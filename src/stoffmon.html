@@ -1,0 +1,2027 @@
+<title>Stoffmon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Pixelify+Sans:wght@500;700&display=swap">
+<style>
+/* Layout: Vollbild-Spielwelt (Pixel-Canvas), darüber HUD, Dialogbox und Fenster im Stil eines Forscher-Handhelds.
+   Bewusst ein einziges Farbschema (Spielwelt), alle Farben explizit gesetzt. */
+:root{
+  --night:#141a33; --ink:#1d2340; --ink-2:#3a4368; --muted:#5a6488;
+  --panel:#f8fbff; --panel-2:#e9f1fb; --line:#c6d3e6;
+  --accent:#2d6cdf; --accent-2:#1f55b8; --sun:#ffd23f; --sun-2:#ffe98a;
+  --ok:#1f9d55; --ok-bg:#e1f5e9; --bad:#d23f3f; --bad-bg:#fde8e8; --info-bg:#e7f0fc;
+  --f-display:"Pixelify Sans","Nunito",system-ui,sans-serif;
+  --f-body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--night);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.45;overflow:hidden;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+#world{position:fixed;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;touch-action:none;background:#1b4d1f}
+
+/* HUD */
+.hud{position:fixed;z-index:5;top:calc(10px + env(safe-area-inset-top,0px));left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
+.hud>*{pointer-events:auto}
+.hud-card{background:var(--panel);border:3px solid var(--ink);border-radius:12px;padding:5px 12px;box-shadow:0 3px 0 var(--ink);display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;font-weight:800;font-size:14px;max-width:min(62vw,560px)}
+.hud-card .nm{font-family:var(--f-display);font-size:18px;font-weight:700}
+.hud-card .k{color:var(--muted);font-weight:700}
+.hud-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.gbtn{min-height:46px;padding:6px 16px;border-radius:12px;border:3px solid var(--ink);background:var(--sun);font-weight:900;box-shadow:0 4px 0 var(--ink);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center;line-height:1.15;transition:transform .06s,box-shadow .06s}
+.gbtn:hover:not(:disabled){filter:brightness(1.05)}
+.gbtn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.gbtn.blue{background:var(--accent);color:#fff}
+.gbtn.white{background:#fff}
+.gbtn.green{background:var(--ok);color:#fff}
+.gbtn.big{min-height:56px;font-size:19px;padding-inline:24px}
+.gbtn.sm{min-height:40px;padding:4px 12px;font-size:15px}
+.gbtn:disabled{opacity:.45;cursor:not-allowed}
+.gbtn svg{flex:0 0 auto}
+
+/* Touch-Steuerung */
+.pad{position:fixed;z-index:4;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(3,62px);grid-template-rows:repeat(3,62px);gap:2px;-webkit-user-select:none;user-select:none}
+.pad button,.abtn{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.pad button{border:3px solid var(--ink);background:rgba(248,251,255,.88);border-radius:12px;font-size:22px;font-weight:900;color:var(--ink);box-shadow:0 3px 0 var(--ink)}
+.pad button.on{background:var(--sun);transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.pad .u{grid-column:2;grid-row:1}.pad .l{grid-column:1;grid-row:2}.pad .r{grid-column:3;grid-row:2}.pad .d{grid-column:2;grid-row:3}
+.abtn{position:fixed;z-index:4;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(30px + env(safe-area-inset-bottom,0px));width:86px;height:86px;border-radius:50%;border:4px solid var(--ink);background:var(--sun);font-family:var(--f-display);font-size:30px;font-weight:700;box-shadow:0 5px 0 var(--ink);color:var(--ink)}
+.abtn.on{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
+body:not(.touch) .pad,body:not(.touch) .abtn{display:none}
+
+/* Dialogbox */
+.dialog{position:fixed;z-index:10;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(780px,calc(100% - 32px));background:var(--panel);border:4px solid var(--ink);border-radius:16px;box-shadow:0 6px 0 var(--ink),inset 0 0 0 4px var(--panel),inset 0 0 0 6px var(--line);padding:22px 26px 20px;font-size:19px;font-weight:600;min-height:118px;cursor:pointer}
+.dialog .who{position:absolute;top:-20px;left:18px;background:var(--accent);color:#fff;border:3px solid var(--ink);border-radius:10px;padding:1px 12px;font-family:var(--f-display);font-size:17px}
+.dialog p{margin:0;max-width:64ch}
+.dialog .more{position:absolute;right:18px;bottom:10px;font-size:14px;color:var(--accent);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+body.touch .dialog{width:min(780px,calc(100% - 460px))}
+@media (max-width:900px){body.touch .dialog{width:calc(100% - 32px);bottom:calc(222px + env(safe-area-inset-bottom,0px))}}
+
+/* Fenster */
+.screen{position:fixed;inset:0;z-index:20;background:rgba(14,19,40,.6);display:grid;place-items:center;padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(12px + env(safe-area-inset-bottom,0px))}
+.screen.solid{background:radial-gradient(ellipse at 50% 30%,#2b3f7a 0%,#141a33 70%)}
+.win{background:var(--panel);border:4px solid var(--ink);border-radius:18px;width:min(1080px,100%);max-height:100%;overflow:auto;box-shadow:0 8px 0 var(--ink);display:flex;flex-direction:column;overscroll-behavior:contain}
+.win.narrow{width:min(720px,100%)}
+.win-head{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 18px;background:var(--accent);color:#fff;border-bottom:4px solid var(--ink);position:sticky;top:0;z-index:3}
+.win-head h2{font-family:var(--f-display);font-size:24px;font-weight:700;margin:0;flex:1;line-height:1.1;letter-spacing:.01em}
+.win-head .x{width:44px;height:44px;border-radius:10px;border:3px solid var(--ink);background:#fff;color:var(--ink);font-size:20px;font-weight:900}
+.win-body{padding:16px 18px 20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+h3{margin:0;font-size:18px;font-weight:900}
+.lead{margin:0;max-width:66ch}
+.note{margin:0;font-size:14.5px;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.msgs{display:flex;flex-direction:column;gap:8px}
+.msgs:empty{display:none}
+.msg{margin:0;padding:10px 12px 10px 42px;border-radius:12px;background:var(--info-bg);position:relative;font-size:16px;border:2px solid transparent}
+.msg::before{content:"i";position:absolute;left:11px;top:10px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:13px;background:var(--accent);color:#fff}
+.msg.ok{background:var(--ok-bg);border-color:rgba(31,157,85,.35)}
+.msg.ok::before{content:"✓";background:var(--ok)}
+.msg.bad{background:var(--bad-bg);border-color:rgba(210,63,63,.3)}
+.msg.bad::before{content:"!";background:var(--bad)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tab{min-height:42px;padding:4px 14px;border-radius:10px;border:3px solid var(--ink);background:#fff;font-weight:800}
+.tab[aria-selected="true"]{background:var(--sun)}
+
+/* Titel */
+.title-card{width:min(760px,100%);display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;color:#fff}
+.logo{font-family:var(--f-display);font-weight:700;font-size:clamp(54px,11vw,104px);line-height:.9;letter-spacing:.02em;color:var(--sun);text-shadow:0 5px 0 var(--ink),4px 0 0 var(--ink),-4px 0 0 var(--ink),0 -4px 0 var(--ink),4px 5px 0 var(--ink),-4px 5px 0 var(--ink)}
+.subtitle{font-weight:800;font-size:18px;color:#cfdcff;margin:0}
+.title-mons{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.title-mons .mon{width:clamp(70px,14vw,110px);height:auto}
+.title-box{background:var(--panel);color:var(--ink);border:4px solid var(--ink);border-radius:18px;box-shadow:0 8px 0 #0b0f22;padding:18px;display:flex;flex-direction:column;gap:12px;width:min(520px,100%);text-align:left}
+.field{display:flex;flex-direction:column;gap:4px;font-weight:800;font-size:14px;color:var(--ink-2)}
+.field input,.inp{min-height:48px;padding:8px 12px;border-radius:10px;border:3px solid var(--ink);background:#fff;font-size:18px;font-weight:700}
+.linkish{border:0;background:none;color:#cfdcff;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:8px;min-height:40px}
+.title-box .linkish{color:var(--accent)}
+
+/* Stoffmon-Karten */
+.mon{display:block}
+.mon.bob{animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.pick3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:640px){.pick3{grid-template-columns:1fr}}
+.pickcard{border:3px solid var(--ink);border-radius:16px;background:#fff;padding:12px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;box-shadow:0 4px 0 var(--ink)}
+.pickcard .mon{width:120px;height:120px}
+.typ{display:inline-block;padding:1px 10px;border-radius:999px;border:2px solid var(--ink);font-size:13px;font-weight:900;color:#fff}
+.team{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tcard{border:3px solid var(--ink);border-radius:16px;background:#fff;padding:10px 12px;display:grid;grid-template-columns:86px 1fr;gap:4px 12px;align-items:center}
+.tcard .mon{width:86px;height:86px;grid-row:span 3}
+.tcard h3{font-size:19px}
+.tcard .wish{grid-column:1/-1;font-size:15px;background:var(--panel-2);border-radius:10px;padding:8px 10px}
+.lvl{display:flex;gap:3px}
+.lvl i{width:14px;height:14px;border-radius:4px;border:2px solid var(--ink);background:#fff}
+.lvl i.on{background:var(--sun)}
+.feedbox{border:3px dashed var(--accent);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--info-bg)}
+
+/* Stoffe */
+.stoffs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.sbtn{display:flex;align-items:center;gap:8px;min-height:52px;padding:6px 10px 6px 6px;border-radius:12px;border:3px solid var(--ink);background:#fff;text-align:left;font-weight:800;font-size:15px;line-height:1.15}
+.sbtn small{display:block;font-weight:600;color:var(--muted);font-size:12.5px}
+.sbtn[aria-pressed="true"]{background:var(--sun)}
+.sbtn:disabled{opacity:.45;cursor:not-allowed}
+.sbtn.locked{border-style:dashed;color:var(--muted);background:var(--panel-2)}
+.sbtn svg{flex:0 0 auto}
+.sbtn>span,.st-btn>span{min-width:0;-webkit-hyphens:auto;hyphens:auto}
+@media (max-width:520px){.sbtn{font-size:14px;padding-right:6px;gap:6px}.sbtn svg{width:28px;height:28px}.st-btn{font-size:13.5px;padding-inline:8px;gap:6px}.stations,.shelf .stoffs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Forscherbuch */
+.tbl-wrap{overflow-x:auto;border:3px solid var(--ink);border-radius:14px;background:#fff}
+table.dex{border-collapse:collapse;width:100%;min-width:900px;font-size:14.5px}
+table.dex th,table.dex td{padding:7px 9px;border-bottom:2px solid var(--panel-2);text-align:left;vertical-align:middle;white-space:nowrap}
+table.dex th{background:var(--panel-2);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);position:sticky;top:0}
+table.dex td.nm{font-weight:900}
+table.dex tr:last-child td{border-bottom:0}
+.q{display:inline-grid;place-items:center;min-width:26px;height:24px;border-radius:7px;background:var(--panel-2);color:var(--muted);font-weight:900}
+.v{font-weight:800}
+.v.yes{color:var(--ok)}
+.v.no{color:var(--ink-2)}
+
+/* Labor */
+.lab{display:grid;grid-template-columns:minmax(200px,240px) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:820px){.lab{grid-template-columns:minmax(0,1fr)}}
+.shelf{display:flex;flex-direction:column;gap:8px;min-width:0}
+.shelf .stoffs{grid-template-columns:minmax(0,1fr)}
+@media (max-width:820px){.shelf .stoffs{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+.bench{display:flex;flex-direction:column;gap:12px;min-width:0}
+.stations{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.st-btn{display:flex;align-items:center;gap:8px;min-height:50px;padding:6px 10px;border-radius:12px;border:3px solid var(--ink);background:#fff;font-weight:800;font-size:14.5px;text-align:left;line-height:1.1;position:relative}
+.st-btn[aria-pressed="true"]{background:var(--sun)}
+.st-btn .ck{position:absolute;top:-8px;right:-8px;width:22px;height:22px;border-radius:50%;background:var(--ok);color:#fff;border:2px solid var(--ink);display:grid;place-items:center;font-size:12px;font-weight:900}
+.st-btn:disabled{opacity:.4;cursor:not-allowed}
+.stage{border:3px solid var(--ink);border-radius:16px;overflow:hidden;background:#eef4fb}
+.stage svg{display:block;width:100%;height:auto;max-height:52vh;touch-action:pan-y}
+.ask{display:flex;flex-direction:column;gap:12px;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:14px 16px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{min-height:48px;padding:8px 16px;border-radius:12px;border:3px solid var(--ink);background:#fff;font-weight:800;box-shadow:0 3px 0 var(--ink);text-align:left}
+.opt:hover:not(:disabled){background:var(--sun-2)}
+.opt.right{background:var(--ok-bg);border-color:var(--ok)}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.opt:disabled{cursor:default}
+.numrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.numrow label{font-weight:800;min-width:150px}
+.num-in{width:120px;min-height:48px;padding:6px 10px;border-radius:10px;border:3px solid var(--ink);background:#fff;font-size:19px;font-weight:800;text-align:center}
+.toggle{min-height:44px;padding:6px 12px;border-radius:10px;border:3px solid var(--ink);background:#fff;font-weight:800}
+.toggle[aria-pressed="true"]{background:var(--sun)}
+.data{display:flex;flex-wrap:wrap;gap:8px}
+.data span{padding:6px 12px;border-radius:999px;background:var(--panel-2);font-weight:800;font-variant-numeric:tabular-nums}
+.readout{font-weight:800;font-variant-numeric:tabular-nums;color:var(--accent-2)}
+
+/* Begegnung */
+.enc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:0;min-height:0}
+@media (max-width:820px){.enc{grid-template-columns:minmax(0,1fr)}}
+.scene{position:relative;min-height:320px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:16px;overflow:hidden;border-right:4px solid var(--ink)}
+@media (max-width:820px){.scene{border-right:0;border-bottom:4px solid var(--ink);min-height:260px}}
+.scene .mon{width:min(240px,60vw);height:auto;position:relative;z-index:1}
+.scene .plate{position:absolute;left:12px;top:12px;background:var(--panel);border:3px solid var(--ink);border-radius:12px;padding:4px 12px;font-weight:900;z-index:2;display:flex;flex-direction:column;gap:2px}
+.hearts{display:flex;gap:4px}
+.hearts svg{width:20px;height:20px}
+.ground{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);width:70%;height:44px;border-radius:50%;background:rgba(0,0,0,.18)}
+.hab-wiese{background:linear-gradient(#bfe6ff 0 55%,#8fd16a 55% 100%)}
+.hab-see{background:linear-gradient(#cdefff 0 50%,#5fb4ec 50% 100%)}
+.hab-schneefeld{background:linear-gradient(#dfe9f5 0 55%,#f4f9ff 55% 100%)}
+.hab-mine{background:linear-gradient(#6f6358 0 55%,#a39583 55% 100%)}
+.hab-vulkan{background:linear-gradient(#ffb48a 0 50%,#7a625c 50% 100%)}
+.hab-zitronenhain{background:linear-gradient(#e9f7c6 0 55%,#a5d65a 55% 100%)}
+.encp{padding:16px 18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.bubble{margin:0;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:12px 14px;font-size:18px;font-weight:700;position:relative}
+.bubble b{background:var(--sun-2);padding:0 4px;border-radius:4px}
+.jar{width:130px;height:130px}
+.jar.shake{animation:shake .5s ease-in-out 3}
+@keyframes shake{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+.mon.catch{animation:suck .7s ease-in forwards}
+@keyframes suck{to{transform:scale(.1) translateY(160px);opacity:0}}
+.mon.hit{animation:hit .45s ease-in-out}
+@keyframes hit{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+
+/* Arena */
+.battle{display:flex;flex-direction:column}
+.bfield{position:relative;height:300px;background:linear-gradient(#e7ddff 0 50%,#b9a6e8 50% 100%);border-bottom:4px solid var(--ink);overflow:hidden}
+.bfield .foe{position:absolute;right:8%;top:26px;display:flex;flex-direction:column;align-items:center}
+.bfield .me{position:absolute;left:8%;bottom:10px;display:flex;flex-direction:column;align-items:center}
+.bfield .mon{width:150px;height:150px}
+.bfield .flip{transform:scaleX(-1)}
+.hpcard{background:var(--panel);border:3px solid var(--ink);border-radius:12px;padding:4px 10px 6px;min-width:190px;font-weight:900;font-size:15px;position:absolute}
+.foe-card{left:6%;top:20px}
+.me-card{right:6%;bottom:24px}
+.hpbar{height:12px;border:2px solid var(--ink);border-radius:8px;background:#fff;overflow:hidden;margin-top:3px}
+.hpbar i{display:block;height:100%;background:var(--ok);transition:width .4s}
+.hpbar i.low{background:#f0a020}
+.hpbar i.crit{background:var(--bad)}
+@media (max-width:640px){.bfield{height:270px}.bfield .mon{width:110px;height:110px}.hpcard{min-width:150px;font-size:13px}.foe-card{left:3%}.me-card{right:3%}}
+.bq{padding:14px 18px 18px;display:flex;flex-direction:column;gap:12px}
+.bq .qq{margin:0;font-size:19px;font-weight:900}
+
+/* Abgabe / Lehrkraft */
+.sumlist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.sumlist li{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:var(--panel-2);font-weight:700}
+.sumlist b{font-variant-numeric:tabular-nums}
+.fields{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+@media (max-width:560px){.fields{grid-template-columns:1fr}}
+.code-out,.codes-in{width:100%;padding:12px;border-radius:12px;border:3px solid var(--ink);background:#fff;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;line-height:1.5;word-break:break-all}
+.code-out{min-height:84px;resize:none;background:var(--panel-2)}
+.codes-in{min-height:150px;resize:vertical}
+table.res{border-collapse:collapse;width:100%;min-width:860px;font-size:14.5px}
+table.res th,table.res td{padding:8px 10px;border-bottom:2px solid var(--panel-2);text-align:left;vertical-align:top}
+table.res th{background:var(--panel-2);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+table.res td small{display:block;color:var(--muted);font-size:12.5px}
+table.res td.nm{font-weight:900}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:900;white-space:nowrap}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.half{background:var(--info-bg);color:var(--accent-2)}
+.pill.none{background:var(--panel-2);color:var(--muted)}
+.quests{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.quests li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:12px;background:var(--panel-2);font-weight:700}
+.quests li::before{content:"";flex:0 0 auto;width:22px;height:22px;border-radius:7px;border:3px solid var(--ink);background:#fff;margin-top:1px}
+.quests li.on{background:var(--ok-bg)}
+.quests li.on::before{background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.4 5 8.8 9.6 3.4' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}
+.keys dt{font-weight:900}
+.keys dd{margin:0}
+.kbd{display:inline-block;padding:0 7px;border:2px solid var(--ink);border-radius:6px;background:#fff;font-weight:900;font-size:14px}
+
+.flash{position:fixed;inset:0;z-index:30;background:#fff;pointer-events:none;animation:flash .6s steps(6) forwards}
+@keyframes flash{0%,33%,66%{opacity:1}16%,50%,83%{opacity:0}100%{opacity:0}}
+.toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top,0px));transform:translateX(-50%);padding:10px 18px;border-radius:14px;background:var(--ink);color:#fff;font-weight:800;z-index:40;box-shadow:0 6px 18px rgba(0,0,0,.3);max-width:calc(100vw - 32px);text-align:center}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:25;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:10px;height:14px;border:2px solid var(--ink);animation:fall 2.8s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){.mon.bob,.jar.shake,.dialog .more{animation:none}.confetti{display:none}}
+</style>
+
+<canvas id="world" aria-label="Spielwelt"></canvas>
+<div class="hud" id="hud" hidden>
+  <div class="hud-card" id="hud-card"></div>
+  <div class="hud-btns">
+    <button type="button" class="gbtn blue" id="btn-lab" data-act="openLab" hidden>Labor</button>
+    <button type="button" class="gbtn" id="btn-menu" data-act="openMenu">Menü</button>
+  </div>
+</div>
+<div class="pad" id="pad" aria-hidden="true">
+  <button type="button" class="u" data-dir="up">▲</button>
+  <button type="button" class="l" data-dir="left">◀</button>
+  <button type="button" class="r" data-dir="right">▶</button>
+  <button type="button" class="d" data-dir="down">▼</button>
+</div>
+<button type="button" class="abtn" id="abtn" aria-label="Sprechen / Weiter">A</button>
+<div class="dialog" id="dialog" hidden role="status" aria-live="polite"><span class="who" id="dlg-who"></span><p id="dlg-text"></p><span class="more" id="dlg-more">▼</span></div>
+<div class="screen" id="screen" lang="de" hidden></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+(function () {
+'use strict';
+
+/* ================= Einstellungen für die Lehrkraft ================= */
+const CONFIG = {
+  // Vorausgefüllter Microsoft-Forms-Link mit dem Platzhalter CODE (optional NAME, KURS). Leer = nur „Code kopieren“.
+  forms: '',
+  placeholder: 'CODE',
+  prefix: 'STM1',
+  salt: 'Stoffmon|NRW7|2026',
+  store: 'stoffmon-v1'
+};
+
+/* ================= Hilfsfunktionen ================= */
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = (v, d = 0) => { const f = Math.pow(10, d); let x = Math.round(v * f) / f; if (Object.is(x, -0)) x = 0; return x.toFixed(d).replace('.', ',').replace('-', '−'); };
+const fmtT = t => num(t, 0) + ' °C';
+const rnd = a => a[Math.floor(Math.random() * a.length)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const reduced = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const O = '#1d2340';
+function parseNum(v) { const x = parseFloat(String(v || '').trim().replace(/\s/g, '').replace(',', '.').replace('−', '-')); return isNaN(x) ? null : x; }
+function mix(a, b, t) {
+  const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const A = p(a), B = p(b);
+  return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * clamp(t, 0, 1)).toString(16).padStart(2, '0')).join('');
+}
+
+/* ================= Fachdaten: Stoffe ================= */
+// Werte: gerundete Literaturwerte (Schulbuch-Niveau). Essig und Kalkwasser sind Lösungen (Gemische).
+const STOFFE = {
+  wasser:     { n: 'Wasser', z: 'flüssig', look: 'farblos, klar, geruchlos', kind: 'liquid', col: '#8fd3ff', smp: 0, sdp: 100, loes: null, rho: 1.00, leit: false, mag: false, brenn: false, ph: 'neutral', start: true,
+                notes: { leit: 'Reines (destilliertes) Wasser leitet kaum. Leitungswasser leitet ein wenig, weil darin Salze gelöst sind.' } },
+  kochsalz:   { n: 'Kochsalz', z: 'fest', look: 'weiße, würfelförmige Kristalle', kind: 'powder', col: '#ffffff', smp: 801, sdp: 1465, loes: true, rho: 2.16, leit: false, mag: false, brenn: false, ph: 'neutral', start: true,
+                notes: { leit: 'Festes Kochsalz leitet nicht. Löst man es in Wasser, leitet die Lösung – das schauen wir uns später genauer an.', brenn: 'Die Flamme färbt sich kurz gelb. Das Salz selbst brennt aber nicht.' } },
+  eisen:      { n: 'Eisen', z: 'fest', look: 'grau, metallisch glänzend', kind: 'metal', col: '#8a929c', smp: 1538, sdp: 2862, loes: false, rho: 7.87, leit: true, mag: true, brenn: false, ph: 'neutral', start: true,
+                notes: { brenn: 'Ein Eisennagel glüht nur. Sehr feine Eisenwolle kann allerdings verbrennen!' } },
+  wachs:      { n: 'Kerzenwachs', z: 'fest', look: 'weiß, weich, fühlt sich fettig an', kind: 'wax', col: '#f6f1e2', smp: 55, sdp: 370, approx: { smp: 1, sdp: 1 }, loes: false, rho: 0.90, leit: false, mag: false, brenn: true, ph: 'neutral', start: true,
+                notes: { smp: 'Kerzenwachs ist ein Gemisch. Es schmilzt deshalb nicht bei einer ganz genauen Temperatur, sondern in einem Bereich um 55 °C.' } },
+  zucker:     { n: 'Zucker', z: 'fest', look: 'weiße Kristalle, schmeckt süß', kind: 'powder', col: '#fffaf0', smp: 186, sdp: null, zers: 200, loes: true, rho: 1.59, leit: false, mag: false, brenn: true, ph: 'neutral',
+                notes: { sdp: 'Zucker siedet nicht: Nach dem Schmelzen wird er braun (Karamell) und zersetzt sich zu schwarzer Kohle.' } },
+  oel:        { n: 'Speiseöl', z: 'flüssig', look: 'gelblich, klar, fettig', kind: 'liquid', col: '#f2c94c', smp: -17, sdp: null, zers: 300, approx: { smp: 1 }, loes: false, rho: 0.92, leit: false, mag: false, brenn: true, ph: 'neutral',
+                notes: { sdp: 'Speiseöl zersetzt sich beim starken Erhitzen und qualmt, bevor es siedet. Vorsicht: Heißes Öl kann sich entzünden!' } },
+  kupfer:     { n: 'Kupfer', z: 'fest', look: 'rotbraun, metallisch glänzend', kind: 'metal', col: '#c8703f', smp: 1085, sdp: 2562, loes: false, rho: 8.96, leit: true, mag: false, brenn: false, ph: 'neutral',
+                notes: { mag: 'Typischer Irrtum: Nicht alle Metalle sind magnetisch! Angezogen werden nur Eisen, Nickel und Cobalt.' } },
+  alu:        { n: 'Aluminium', z: 'fest', look: 'silbrig, metallisch glänzend', kind: 'metal', col: '#c9d0d8', smp: 660, sdp: 2470, loes: false, rho: 2.70, leit: true, mag: false, brenn: false, ph: 'neutral',
+                notes: { mag: 'Typischer Irrtum: Nicht alle Metalle sind magnetisch! Angezogen werden nur Eisen, Nickel und Cobalt.' } },
+  schwefel:   { n: 'Schwefel', z: 'fest', look: 'gelbes Pulver', kind: 'powder', col: '#f2d43a', smp: 115, sdp: 445, loes: false, rho: 2.07, leit: false, mag: false, brenn: true, ph: 'neutral',
+                notes: { brenn: 'Schwefel brennt mit blauer Flamme. Dabei entsteht ein stechend riechendes, giftiges Gas – im echten Labor nur unter dem Abzug!' } },
+  ethanol:    { n: 'Ethanol', z: 'flüssig', look: 'farblos, klar, riecht stechend', kind: 'liquid', col: '#d9ecff', smp: -114, sdp: 78, loes: true, rho: 0.79, leit: false, mag: false, brenn: true, ph: 'neutral',
+                notes: { brenn: 'Ethanol (Alkohol) brennt mit fast unsichtbarer, bläulicher Flamme.' } },
+  essig:      { n: 'Essig', z: 'flüssig', look: 'farblos, riecht sauer', kind: 'liquid', col: '#efe8c0', smp: -2, sdp: 100, approx: { smp: 1, sdp: 1 }, loes: true, rho: 1.01, leit: true, weak: true, mag: false, brenn: false, ph: 'sauer',
+                notes: { ph: 'Essig ist eine saure Lösung: Er enthält Essigsäure, gelöst in Wasser.', leit: 'Die Lampe leuchtet nur schwach: Essig leitet, aber viel schlechter als ein Metall.' } },
+  kalkwasser: { n: 'Kalkwasser', z: 'flüssig', look: 'farblos, klar', kind: 'liquid', col: '#e3f1ff', smp: 0, sdp: 100, approx: { smp: 1, sdp: 1 }, loes: true, rho: 1.00, leit: true, weak: true, mag: false, brenn: false, ph: 'alkalisch',
+                notes: { ph: 'Kalkwasser ist eine alkalische Lösung (Lauge). Man nutzt es auch als Nachweis für Kohlenstoffdioxid.', leit: 'Die Lampe leuchtet schwach: Kalkwasser leitet ein wenig.' } }
+};
+const ORDER = ['wasser', 'kochsalz', 'eisen', 'wachs', 'zucker', 'oel', 'kupfer', 'alu', 'schwefel', 'ethanol', 'essig', 'kalkwasser'];
+ORDER.forEach(id => { STOFFE[id].id = id; });
+const PROPS = ['smp', 'sdp', 'loes', 'rho', 'leit', 'mag', 'brenn', 'ph'];
+const PNAME = { smp: 'Schmelztemperatur', sdp: 'Siedetemperatur', loes: 'Löslichkeit in Wasser', rho: 'Dichte', leit: 'Elektrische Leitfähigkeit', mag: 'Magnetisch', brenn: 'Brennbar', ph: 'Sauer / neutral / alkalisch' };
+const PSHORT = { smp: 'Schmelzt.', sdp: 'Siedet.', loes: 'Löslichkeit', rho: 'Dichte', leit: 'Strom', mag: 'Magnet', brenn: 'Brennbar', ph: 'pH-Test' };
+const DEX_TOTAL = ORDER.length * PROPS.length - 1; // Wasser in Wasser lösen entfällt
+
+function propVal(id, p) {
+  const s = STOFFE[id], ca = k => (s.approx && s.approx[k] ? 'ca. ' : '');
+  switch (p) {
+    case 'smp': return ca('smp') + fmtT(s.smp);
+    case 'sdp': return s.sdp == null ? 'zersetzt sich' : ca('sdp') + fmtT(s.sdp);
+    case 'loes': return s.loes == null ? '—' : s.loes ? (s.kind === 'liquid' ? 'mischbar' : 'löslich') : (s.kind === 'liquid' ? 'nicht mischbar' : 'unlöslich');
+    case 'rho': return num(s.rho, 2) + ' g/cm³';
+    case 'leit': return s.leit ? (s.weak ? 'leitet (schwach)' : 'leitet') : 'leitet nicht';
+    case 'mag': return s.mag ? 'ja' : 'nein';
+    case 'brenn': return s.brenn ? 'ja' : 'nein';
+    case 'ph': return s.ph;
+  }
+  return '';
+}
+function propYes(id, p) { const s = STOFFE[id]; return p === 'loes' ? s.loes === true : p === 'leit' ? s.leit : p === 'mag' ? s.mag : p === 'brenn' ? s.brenn : null; }
+
+/* ================= Versuche ================= */
+const EXPS = {
+  kurve:  { n: 'Temperatur\u00ADkurve', props: ['smp', 'sdp'], dur: 7000 },
+  loes:   { n: 'Löslichkeit', props: ['loes'], dur: 4200 },
+  dichte: { n: 'Dichte', props: ['rho'], dur: 4200 },
+  leit:   { n: 'Leitfähigkeit', props: ['leit'], dur: 3600 },
+  mag:    { n: 'Magnet', props: ['mag'], dur: 3800 },
+  brenn:  { n: 'Brennprobe', props: ['brenn'], dur: 5400 },
+  ph:     { n: 'Indikator', props: ['ph'], dur: 4200 }
+};
+const EXP_ORDER = ['kurve', 'loes', 'dichte', 'leit', 'mag', 'brenn', 'ph'];
+const PROP_EXP = { smp: 'kurve', sdp: 'kurve', loes: 'loes', rho: 'dichte', leit: 'leit', mag: 'mag', brenn: 'brenn', ph: 'ph' };
+const EXP_ICON = {
+  kurve: `<rect x="10" y="3" width="5" height="14" rx="2.5" fill="#fff" stroke="${O}" stroke-width="2"/><rect x="11.5" y="8" width="2" height="9" fill="#e8412c"/><circle cx="12.5" cy="18.5" r="4" fill="#e8412c" stroke="${O}" stroke-width="2"/>`,
+  loes: `<path d="M8 3 V17 a4 4 0 0 0 8 0 V3" fill="#fff" stroke="${O}" stroke-width="2"/><path d="M9 10 H15 V17 a3 3 0 0 1 -6 0Z" fill="#8fd3ff"/>`,
+  dichte: `<rect x="3" y="15" width="18" height="6" rx="2" fill="#fff" stroke="${O}" stroke-width="2"/><rect x="7" y="9" width="10" height="5" rx="1" fill="#ffd23f" stroke="${O}" stroke-width="2"/>`,
+  leit: `<circle cx="12" cy="10" r="6" fill="#ffd23f" stroke="${O}" stroke-width="2"/><rect x="9" y="16" width="6" height="5" rx="1" fill="#c6d3e6" stroke="${O}" stroke-width="2"/>`,
+  mag: `<path d="M7 4 V12 a5 5 0 0 0 10 0 V4" fill="none" stroke="${O}" stroke-width="6"/><path d="M7 5 V12 a5 5 0 0 0 10 0 V5" fill="none" stroke="#e23b3b" stroke-width="2.6"/>`,
+  brenn: `<path d="M12 2 C15 7 19 9 19 14 a7 7 0 0 1 -14 0 C5 10 9 8 12 2Z" fill="#ff8a1f" stroke="${O}" stroke-width="2"/><path d="M12 11 c2 2 3 3 3 5 a3 3 0 0 1 -6 0 c0 -2 1 -3 3 -5Z" fill="#ffe07a"/>`,
+  ph: `<path d="M12 3 C15 8 18 11 18 15 a6 6 0 0 1 -12 0 C6 11 9 8 12 3Z" fill="#4caf50" stroke="${O}" stroke-width="2"/>`
+};
+const icon = (id, s = 24) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">${EXP_ICON[id]}</svg>`;
+function jarIcon(id, s = 34) {
+  const st = STOFFE[id], liquid = st.kind === 'liquid';
+  const c = st.col;
+  const content = liquid
+    ? `<path d="M9 15 H23 V25 a3 3 0 0 1 -3 3 H12 a3 3 0 0 1 -3 -3Z" fill="${c}" stroke="${O}" stroke-width="1"/>`
+    : st.kind === 'metal' ? `<rect x="10" y="18" width="12" height="9" rx="2" fill="${c}" stroke="${O}" stroke-width="1.4"/>`
+    : `<path d="M9 27 Q16 14 23 27Z" fill="${c}" stroke="${O}" stroke-width="1.4"/>`;
+  return `<svg width="${s}" height="${s}" viewBox="0 0 32 32" aria-hidden="true"><rect x="9" y="3" width="14" height="5" rx="1.5" fill="${O}"/><rect x="6" y="7" width="20" height="23" rx="6" fill="#fff" stroke="${O}" stroke-width="2.2"/>${content}<rect x="9" y="10" width="3" height="8" rx="1.5" fill="#fff" opacity=".8"/></svg>`;
+}
+
+/* ================= Wünsche der Stoffmon ================= */
+const COND = {
+  mag:        { t: 'magnetisch ist', p: ['mag'], f: s => s.mag },
+  leit:       { t: 'elektrischen Strom leitet', p: ['leit'], f: s => s.leit },
+  nichtleit:  { t: 'keinen elektrischen Strom leitet', p: ['leit'], f: s => !s.leit },
+  brenn:      { t: 'brennbar ist', p: ['brenn'], f: s => s.brenn },
+  nichtbrenn: { t: 'nicht brennbar ist', p: ['brenn'], f: s => !s.brenn },
+  loes:       { t: 'sich in Wasser löst (oder mit Wasser mischt)', p: ['loes'], f: s => s.loes === true },
+  unloes:     { t: 'sich nicht in Wasser löst', p: ['loes'], f: s => s.loes === false },
+  sauer:      { t: 'sauer ist', p: ['ph'], f: s => s.ph === 'sauer' },
+  alk:        { t: 'alkalisch ist', p: ['ph'], f: s => s.ph === 'alkalisch' },
+  neutral:    { t: 'neutral ist – weder sauer noch alkalisch', p: ['ph'], f: s => s.ph === 'neutral' },
+  leicht:     { t: 'eine kleinere Dichte als Wasser hat', p: ['rho'], f: s => s.rho < 1 },
+  schwer:     { t: 'eine Dichte von über 5 g/cm³ hat', p: ['rho'], f: s => s.rho > 5 },
+  mittel:     { t: 'eine Dichte zwischen 1,5 und 3 g/cm³ hat', p: ['rho'], f: s => s.rho >= 1.5 && s.rho <= 3 },
+  smp0:       { t: 'schon unter 0 °C schmilzt', p: ['smp'], f: s => s.smp < 0 },
+  smp100:     { t: 'bei 20 °C fest ist, aber unter 100 °C schmilzt', p: ['smp'], f: s => s.smp > 20 && s.smp < 100 },
+  smp500:     { t: 'erst über 500 °C schmilzt', p: ['smp'], f: s => s.smp > 500 },
+  smp1000:    { t: 'erst über 1000 °C schmilzt', p: ['smp'], f: s => s.smp > 1000 },
+  sdp100:     { t: 'schon unter 100 °C siedet', p: ['sdp'], f: s => s.sdp != null && s.sdp < 100 },
+  fl150:      { t: 'bei 150 °C flüssig ist', p: ['smp', 'sdp'], f: s => s.smp < 150 && (s.sdp != null ? s.sdp > 150 : s.zers > 150) },
+  gas200:     { t: 'bei 200 °C gasförmig ist', p: ['sdp'], f: s => s.sdp != null && s.sdp < 200 }
+};
+const SPECIES = {
+  flammi:   { n: 'Flammi', evo: 'Flammdor', typ: 'Feuer', tc: '#f06a1a', pool: ['brenn', 'fl150', 'smp100'], hab: 'Vulkan' },
+  tropfi:   { n: 'Tropfi', evo: 'Tropfaron', typ: 'Wasser', tc: '#2d8fe0', pool: ['loes', 'gas200', 'neutral'], hab: 'See' },
+  magnetix: { n: 'Magnetix', evo: 'Magnetron', typ: 'Magnet', tc: '#d64545', pool: ['mag', 'schwer', 'smp1000'], hab: 'Mine' },
+  brocki:   { n: 'Brocki', evo: 'Brockaton', typ: 'Gestein', tc: '#9c6b45', pool: ['mittel', 'unloes', 'smp500', 'nichtbrenn'], hab: 'Mine' },
+  voltaro:  { n: 'Voltaro', evo: 'Voltarion', typ: 'Strom', tc: '#d9a300', pool: ['leit', 'smp500', 'schwer'], hab: 'Wiese' },
+  frosti:   { n: 'Frosti', evo: 'Frostaria', typ: 'Eis', tc: '#3fa7c9', pool: ['smp0', 'gas200', 'sdp100'], hab: 'Schneefeld' },
+  zitrolli: { n: 'Zitrolli', evo: 'Zitronix', typ: 'Säure', tc: '#b5a300', pool: ['sauer'], feed: ['sauer', 'loes', 'leit'], hab: 'Zitronenhain' },
+  laugo:    { n: 'Laugo', evo: 'Laugolia', typ: 'Lauge', tc: '#8e5bd9', pool: ['alk'], feed: ['alk', 'leit', 'loes'], hab: 'See' },
+  flaumi:   { n: 'Flaumi', evo: 'Flaumara', typ: 'Schwebe', tc: '#e0508f', pool: ['leicht', 'nichtleit', 'brenn'], hab: 'Wiese' }
+};
+const SP_ORDER = Object.keys(SPECIES);
+const monName = m => (m.lvl >= 3 ? SPECIES[m.sp].evo : SPECIES[m.sp].n);
+const typBadge = sp => `<span class="typ" style="background:${SPECIES[sp].tc}">${SPECIES[sp].typ}</span>`;
+
+/* ================= Stoffmon-Grafik (SVG) ================= */
+let UID = 0;
+function monSVG(sp, evo, cls) {
+  const u = 'm' + (UID++);
+  const eyes = (x1, x2, y, r) => [x1, x2].map(x => `<ellipse cx="${x}" cy="${y}" rx="${r * 0.78}" ry="${r}" fill="${O}"/><circle cx="${x + r * 0.28}" cy="${y - r * 0.38}" r="${r * 0.34}" fill="#fff"/>`).join('');
+  const blush = (x1, x2, y, c) => `<ellipse cx="${x1}" cy="${y}" rx="6" ry="3.5" fill="${c || '#ff8fa3'}" opacity=".55"/><ellipse cx="${x2}" cy="${y}" rx="6" ry="3.5" fill="${c || '#ff8fa3'}" opacity=".55"/>`;
+  const smile = (x, y, w) => { w = w || 8; return `<path d="M${x - w / 2} ${y} Q${x} ${y + w * 0.7} ${x + w / 2} ${y}" fill="none" stroke="${O}" stroke-width="2.6" stroke-linecap="round"/>`; };
+  const lg = (a, b) => `<linearGradient id="${u}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+  const F = `url(#${u}a)`, SW = `stroke="${O}" stroke-width="3.5" stroke-linejoin="round"`;
+  let d = '', b = '';
+  switch (sp) {
+    case 'flammi':
+      d = evo ? lg('#ff9a1f', '#d8261c') : lg('#ffd23f', '#ff6a13');
+      b += `<ellipse cx="47" cy="105" rx="8" ry="4" fill="#c2410c" stroke="${O}" stroke-width="2.5"/><ellipse cx="73" cy="105" rx="8" ry="4" fill="#c2410c" stroke="${O}" stroke-width="2.5"/>`;
+      if (evo) b += `<path d="M86 90 C 106 86, 110 64, 100 50 C 98 64, 92 70, 86 72 Z" fill="${F}" ${SW}/><path d="M42 52 L30 30 L50 44Z" fill="#ffd23f" ${SW}/><path d="M78 52 L90 30 L70 44Z" fill="#ffd23f" ${SW}/>`;
+      b += `<path d="M60 16 C 70 36, 90 46, 90 74 C 90 94, 76 106, 60 106 C 44 106, 30 94, 30 74 C 30 58, 40 50, 45 40 C 48 50, 53 52, 55 46 C 57 38, 55 30, 60 16 Z" fill="${F}" ${SW}/>`;
+      b += `<ellipse cx="60" cy="88" rx="16" ry="13" fill="#ffe7a0" opacity=".85"/>` + eyes(50, 70, 72, 6.5) + blush(42, 78, 83) + smile(60, 85);
+      if (evo) b += `<path d="M43 61 L55 65 M77 61 L65 65" stroke="${O}" stroke-width="3.2" stroke-linecap="round"/>`;
+      break;
+    case 'tropfi':
+      d = evo ? lg('#4fb3f2', '#1257b0') : lg('#8fdcff', '#1f7fd6');
+      if (evo) b += `<path d="M31 78 C 15 74, 10 90, 21 97 C 25 91, 29 89, 34 89Z" fill="#bdeaff" ${SW}/><path d="M89 78 C 105 74, 110 90, 99 97 C 95 91, 91 89, 86 89Z" fill="#bdeaff" ${SW}/>`;
+      b += `<path d="M60 12 C 72 34, 92 54, 92 76 C 92 96, 78 106, 60 106 C 42 106, 28 96, 28 76 C 28 54, 48 34, 60 12 Z" fill="${F}" ${SW}/>`;
+      if (evo) b += `<path d="M60 13 C 50 2, 36 8, 40 20 C 46 13, 53 15, 55 21Z" fill="#bdeaff" ${SW}/>`;
+      b += `<ellipse cx="45" cy="58" rx="6" ry="11" fill="#fff" opacity=".55" transform="rotate(25 45 58)"/>` + eyes(50, 70, 77, 6.5) + blush(42, 78, 87, '#ff9fb8') + smile(60, 88);
+      break;
+    case 'magnetix': {
+      d = evo ? lg('#e6ebf2', '#6f7a8a') : lg('#f0f3f7', '#8f99a8');
+      const mag = `<path d="M42 50 V30 A18 18 0 0 1 78 30 V50" fill="none" stroke="${O}" stroke-width="16"/><path d="M42 50 V30 A18 18 0 0 1 78 30 V50" fill="none" stroke="#e23b3b" stroke-width="9.5"/><rect x="36" y="42" width="12" height="10" fill="#dfe4ea" stroke="${O}" stroke-width="2.5"/><rect x="72" y="42" width="12" height="10" fill="#dfe4ea" stroke="${O}" stroke-width="2.5"/>`;
+      b += evo ? `<g transform="rotate(-26 60 62) translate(-8 0)">${mag}</g><g transform="rotate(26 60 62) translate(8 0)">${mag}</g>` : mag;
+      b += `<circle cx="60" cy="75" r="32" fill="${F}" ${SW}/>`;
+      b += [30, 90].map(x => `<circle cx="${x}" cy="76" r="5.5" fill="#c5ccd6" stroke="${O}" stroke-width="2.5"/><path d="M${x - 3} 76 H${x + 3} M${x} 73 V79" stroke="${O}" stroke-width="1.8"/>`).join('');
+      if (evo) b += `<rect x="37" y="62" width="46" height="19" rx="9.5" fill="#35c2c9" stroke="${O}" stroke-width="3"/>`;
+      b += eyes(50, 70, 71, 6) + blush(41, 79, 86) + smile(60, 89);
+      break; }
+    case 'brocki':
+      d = evo ? lg('#a8998a', '#5f4b3b') : lg('#c49a6c', '#7f5539');
+      b += evo
+        ? `<path d="M40 48 L40 20 L52 42Z" fill="#c58cff" ${SW}/><path d="M52 42 L58 8 L67 40Z" fill="#dab2ff" ${SW}/><path d="M66 42 L78 16 L80 46Z" fill="#c58cff" ${SW}/><path d="M78 48 L94 28 L88 54Z" fill="#b57bf5" ${SW}/>`
+        : `<path d="M50 42 L55 24 L61 41Z" fill="#7fe3ff" ${SW}/><path d="M63 41 L71 28 L73 44Z" fill="#a8eeff" ${SW}/>`;
+      b += `<path d="M30 105 L21 75 L33 48 L58 38 L85 44 L99 70 L92 105 Z" fill="${F}" ${SW}/>`;
+      b += `<path d="M36 60 L45 66 L40 75 M86 63 L79 72 L85 81" stroke="#4a3322" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+      b += eyes(49, 71, 73, 6) + `<path d="M41 62 L55 66 M79 62 L65 66" stroke="${O}" stroke-width="3.4" stroke-linecap="round"/>` + smile(60, 88, 10);
+      break;
+    case 'voltaro':
+      d = evo ? lg('#ffe14d', '#e08e00') : lg('#fff27a', '#f5b700');
+      b += `<path d="M86 82 L100 72 L93 67 L108 52 L96 56 L100 45" fill="none" stroke="${O}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M86 82 L100 72 L93 67 L108 52 L96 56 L100 45" fill="none" stroke="#ffd23f" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+      if (evo) b += `<path d="M60 28 L67 40 L78 31 L79 45 L92 41 L87 53 L99 56 L88 64 L32 64 L21 56 L33 53 L28 41 L41 45 L42 31 L53 40 Z" fill="#ff9d00" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>`;
+      b += `<path d="M60 46 V28" stroke="${O}" stroke-width="3"/><circle cx="60" cy="24" r="6" fill="#fff27a" stroke="${O}" stroke-width="2.5"/>`;
+      b += `<ellipse cx="60" cy="75" rx="32" ry="30" fill="${F}" ${SW}/>`;
+      b += `<circle cx="37" cy="83" r="6" fill="#ff5a3c" stroke="${O}" stroke-width="2"/><circle cx="83" cy="83" r="6" fill="#ff5a3c" stroke="${O}" stroke-width="2"/>` + eyes(50, 70, 71, 6.5) + smile(60, 86);
+      if (evo) b += `<path d="M14 34 l7 7 l-5 2 l7 9" stroke="#ffb000" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M104 20 l-6 8 l5 1 l-6 9" stroke="#ffb000" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+      break;
+    case 'frosti':
+      d = evo ? lg('#f2fbff', '#6fbde3') : lg('#ffffff', '#a8d8f0');
+      b += evo
+        ? `<path d="M36 58 L34 28 L48 50Z" fill="#bdf0ff" ${SW}/><path d="M46 50 L50 18 L58 46Z" fill="#dff8ff" ${SW}/><path d="M56 46 L60 8 L66 46Z" fill="#bdf0ff" ${SW}/><path d="M64 46 L72 18 L76 50Z" fill="#dff8ff" ${SW}/><path d="M74 50 L86 28 L84 58Z" fill="#bdf0ff" ${SW}/>`
+        : `<path d="M44 52 L47 30 L56 48Z" fill="#bdf0ff" ${SW}/><path d="M54 47 L60 22 L66 47Z" fill="#dff8ff" ${SW}/><path d="M64 48 L73 30 L76 52Z" fill="#bdf0ff" ${SW}/>`;
+      b += `<path d="M28 80 C 28 58, 44 45, 60 45 C 76 45, 92 58, 92 80 C 92 98, 78 106, 60 106 C 42 106, 28 98, 28 80Z" fill="${F}" ${SW}/>`;
+      b += `<g stroke="#6fb5dc" stroke-width="2.2" stroke-linecap="round"><path d="M60 88 V102 M54 91 L66 99 M66 91 L54 99"/></g>`;
+      b += eyes(50, 70, 71, 6) + blush(41, 79, 80, '#8fd3ff') + smile(60, 79, 7);
+      if (evo) b += `<path d="M32 83 C 48 91, 72 91, 88 83 L88 91 C 72 99, 48 99, 32 91Z" fill="#35c2c9" stroke="${O}" stroke-width="2.5"/><path d="M75 91 L81 108 L90 104 L84 89Z" fill="#35c2c9" stroke="${O}" stroke-width="2.5"/>`;
+      break;
+    case 'zitrolli':
+      d = evo ? lg('#fff176', '#e0a800') : lg('#fff59d', '#f2c200');
+      b += `<path d="M18 74 C 22 70, 26 66, 30 62 C 40 47, 80 47, 90 62 C 94 66, 98 70, 102 74 C 98 78, 94 82, 90 86 C 80 102, 40 102, 30 86 C 26 82, 22 78, 18 74Z" fill="${F}" ${SW}/>`;
+      b += [[40, 66], [80, 66], [72, 92], [46, 91], [88, 78]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="1.8" fill="#d9a800" opacity=".7"/>`).join('');
+      b += `<path d="M60 50 C 62 34, 76 28, 86 31 C 82 42, 72 48, 60 50Z" fill="#6cc24a" ${SW}/><path d="M62 48 Q72 40 82 33" stroke="#3f8f33" stroke-width="2" fill="none"/>`;
+      if (evo) b += `<path d="M60 50 C 58 34, 44 28, 34 31 C 38 42, 48 48, 60 50Z" fill="#8bd35f" ${SW}/><path d="M86 95 q4 7 0 11 q-4 -4 0 -11Z" fill="#fff59d" stroke="${O}" stroke-width="2"/><path d="M33 94 q4 7 0 11 q-4 -4 0 -11Z" fill="#fff59d" stroke="${O}" stroke-width="2"/>`;
+      b += eyes(50, 70, 72, 6) + blush(40, 80, 81) + `<path d="M52 87 Q56 83 60 87 Q64 91 68 87" fill="none" stroke="${O}" stroke-width="2.6" stroke-linecap="round"/>`;
+      break;
+    case 'laugo':
+      d = `<radialGradient id="${u}a" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${evo ? '#e6d4ff' : '#f3e6ff'}"/><stop offset="1" stop-color="${evo ? '#6a3cc0' : '#8e5bd9'}"/></radialGradient>`;
+      b += [[26, 50, 7], [97, 46, 5], [93, 92, 6]].concat(evo ? [[20, 88, 5], [102, 70, 8], [36, 26, 5]] : []).map(c => `<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}" fill="#efe4ff" opacity=".9" stroke="${O}" stroke-width="2"/>`).join('');
+      if (evo) b += [[47, 42, 7], [60, 35, 8], [73, 42, 7]].map(c => `<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}" fill="#f3e6ff" stroke="${O}" stroke-width="2.5"/>`).join('');
+      b += `<circle cx="60" cy="73" r="32" fill="${F}" ${SW}/><path d="M40 60 A22 22 0 0 1 55 45" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".85"/>`;
+      b += eyes(50, 70, 73, 6) + blush(42, 78, 83, '#ff9fd0') + smile(60, 85);
+      break;
+    case 'flaumi': {
+      d = evo ? lg('#fff5fa', '#ff9fca') : lg('#ffffff', '#ffc2dc');
+      const w = evo ? 1.35 : 1;
+      b += `<g transform="translate(34 70) scale(${w}) translate(-34 -70)"><path d="M32 66 C 14 54, 8 70, 17 79 C 22 74, 26 74, 33 76Z" fill="#fff" ${SW}/></g><g transform="translate(86 70) scale(${w}) translate(-86 -70)"><path d="M88 66 C 106 54, 112 70, 103 79 C 98 74, 94 74, 87 76Z" fill="#fff" ${SW}/></g>`;
+      if (evo) b += `<ellipse cx="60" cy="30" rx="16" ry="5" fill="none" stroke="${O}" stroke-width="7"/><ellipse cx="60" cy="30" rx="16" ry="5" fill="none" stroke="#ffd23f" stroke-width="3.5"/>`;
+      const cs = `<circle cx="42" cy="79" r="20"/><circle cx="60" cy="64" r="24"/><circle cx="78" cy="79" r="20"/><circle cx="60" cy="89" r="17"/>`;
+      b += `<g fill="${O}" stroke="${O}" stroke-width="7">${cs}</g><g fill="${F}">${cs}</g>`;
+      b += eyes(51, 69, 73, 5.5) + blush(41, 79, 83) + smile(60, 83, 7);
+      break; }
+  }
+  const body = evo ? `<g transform="translate(60 106) scale(1.08) translate(-60 -106)">${b}</g>` : b;
+  return `<svg class="mon ${cls || ''}" viewBox="0 0 120 120" aria-hidden="true"><defs>${d}</defs><ellipse cx="60" cy="110" rx="30" ry="6" fill="#000" opacity=".15"/>${body}</svg>`;
+}
+const jarSVG = cls => `<svg class="jar ${cls || ''}" viewBox="0 0 120 120" aria-hidden="true"><rect x="38" y="14" width="44" height="14" rx="4" fill="#2d6cdf" stroke="${O}" stroke-width="3.5"/><path d="M34 30 H86 C 94 30, 96 36, 96 44 V94 C 96 104, 90 108, 80 108 H40 C 30 108, 24 104, 24 94 V44 C 24 36, 26 30, 34 30Z" fill="#e8f6ff" stroke="${O}" stroke-width="3.5"/><path d="M34 44 V90" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="60" cy="70" r="16" fill="#ffd23f" stroke="${O}" stroke-width="3"/><path d="M52 70 L58 76 L69 63" fill="none" stroke="${O}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const heart = on => `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17 C 3 12, 1 9, 1 6 a4.5 4.5 0 0 1 9 -1 a4.5 4.5 0 0 1 9 1 c0 3 -2 6 -9 11Z" fill="${on ? '#e8412c' : '#fff'}" stroke="${O}" stroke-width="2"/></svg>`;
+
+/* ================= Spielstand ================= */
+function fresh() {
+  return { v: 1, started: false, name: '', kurs: '', x: 17, y: 23, dir: 'down', flags: {}, stoffe: ORDER.filter(id => STOFFE[id].start),
+    dex: {}, exp: {}, team: [], caught: {}, selR: 0, selW: 0, arena: { tries: 0, won: false, qr: 0, qt: 0 }, items: {}, lab: { stoff: 'wasser', exp: 'kurve' } };
+}
+function load() {
+  const s = fresh();
+  try {
+    const o = JSON.parse(localStorage.getItem(CONFIG.store) || 'null');
+    if (!o || o.v !== 1) return s;
+    Object.keys(s).forEach(k => { if (o[k] !== undefined && typeof o[k] === typeof s[k]) s[k] = o[k]; });
+    s.stoffe = s.stoffe.filter(id => STOFFE[id]);
+    s.team = s.team.filter(m => m && SPECIES[m.sp]);
+  } catch (e) { return fresh(); }
+  return s;
+}
+let S = load();
+function save() { try { localStorage.setItem(CONFIG.store, JSON.stringify(S)); } catch (e) { /* ohne Speicher weiter */ } }
+const known = (id, p) => !!(S.dex[id] && S.dex[id][p]);
+function learn(id, p) { (S.dex[id] || (S.dex[id] = {}))[p] = 1; }
+function dexCount() { let n = 0; Object.keys(S.dex).forEach(id => { n += Object.keys(S.dex[id]).length; }); return n; }
+const caughtCount = () => Object.keys(S.caught).length;
+function firstTry() { return Object.keys(S.exp).filter(k => S.exp[k].s === 1).length; }
+function expWrong() { return Object.keys(S.exp).reduce((a, k) => a + (S.exp[k].w || 0), 0); }
+function lvlSum() { return S.team.reduce((a, m) => a + m.lvl, 0); }
+
+/* ================= Welt: Karte ================= */
+const TS = 16, MW = 48, MH = 36;
+const BUILDINGS = [
+  { id: 'lab', kind: 'lab', x: 27, y: 17, w: 7, h: 5, door: { x: 30, y: 21 } },
+  { id: 'home', kind: 'house', x: 15, y: 18, w: 5, h: 4, door: { x: 17, y: 21 }, roof: '#c8453a' },
+  { id: 'oma', kind: 'house', x: 15, y: 27, w: 5, h: 4, door: { x: 17, y: 30 }, roof: '#3f7fbf' },
+  { id: 'arena', kind: 'arena', x: 21, y: 9, w: 7, h: 5, door: { x: 24, y: 13 } },
+  { id: 'huette', kind: 'hut', x: 9, y: 4, w: 4, h: 3, door: { x: 10, y: 6 } }
+];
+const NPCS = [
+  { id: 'prof', x: 31, y: 22, dir: 'down', pal: 'prof', name: 'Prof. Kolbe' },
+  { id: 'guard', x: 24, y: 14, dir: 'down', pal: 'guard', name: 'Arenawächter', still: true },
+  { id: 'oma', x: 19, y: 32, dir: 'down', pal: 'oma', name: 'Oma Hilde', gives: 'zucker' },
+  { id: 'koch', x: 22, y: 27, dir: 'left', pal: 'koch', name: 'Koch Karl', gives: 'oel' },
+  { id: 'lina', x: 14, y: 19, dir: 'left', pal: 'kid', name: 'Lina' },
+  { id: 'bea', x: 22, y: 7, dir: 'down', pal: 'miner', name: 'Bergfrau Bea' },
+  { id: 'vito', x: 34, y: 12, dir: 'down', pal: 'vito', name: 'Vulkanforscher Vito' }
+];
+const ITEMS = [
+  { id: 'kupfer', x: 27, y: 3 }, { id: 'schwefel', x: 38, y: 4 }, { id: 'alu', x: 35, y: 30 },
+  { id: 'ethanol', x: 8, y: 7 }, { id: 'essig', x: 40, y: 19 }, { id: 'kalkwasser', x: 4, y: 15 }
+];
+const SIGNS = [
+  { x: 25, y: 23, t: 'Kolbenhausen · ↑ Arena und Mine · ← See · → Zitronenhain · ↖ Schneefeld · ↗ Vulkan' },
+  { x: 19, y: 9, t: 'Alte Mine. Vorsicht: Im Geröll wohnen Stoffmon!' },
+  { x: 34, y: 23, t: 'Zitronenhain. Hier wachsen saure Früchte.' },
+  { x: 7, y: 13, t: 'Schneefeld. Hier ist es so kalt, dass Wasser gefriert.' },
+  { x: 37, y: 16, t: 'Zum Vulkan. Heiß, heißer, am heißesten!' }
+];
+let M = [];
+function buildMap() {
+  M = []; for (let y = 0; y < MH; y++) M.push(new Array(MW).fill('.'));
+  const set = (x, y, c) => { if (x >= 0 && y >= 0 && x < MW && y < MH) M[y][x] = c; };
+  const rect = (x, y, w, h, c) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) set(i, j, c); };
+  // Schneefeld
+  rect(2, 2, 14, 11, '*'); rect(3, 5, 5, 3, 'n'); rect(10, 8, 4, 3, 'n');
+  [[3, 3], [6, 2], [14, 3], [2, 10], [14, 11], [7, 11], [13, 6], [8, 3]].forEach(p => set(p[0], p[1], 'P'));
+  // Mine
+  rect(17, 2, 13, 7, 'g'); rect(18, 3, 4, 3, 'k'); rect(25, 4, 4, 3, 'k');
+  [[17, 2], [18, 2], [22, 2], [23, 2], [29, 2], [29, 3], [23, 5], [29, 8], [17, 8], [21, 7]].forEach(p => set(p[0], p[1], 'r'));
+  // Vulkan
+  rect(32, 2, 14, 11, 'a'); rect(40, 3, 4, 3, '^'); rect(33, 4, 4, 3, 'v'); rect(35, 9, 6, 2, 'v');
+  [[32, 2], [45, 8], [38, 7], [44, 11], [32, 12], [43, 7]].forEach(p => set(p[0], p[1], 'r'));
+  // See
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
+    const d = Math.pow((x - 9) / 5.5, 2) + Math.pow((y - 21) / 4, 2);
+    if (d <= 1) set(x, y, '~'); else if (d <= 1.5 && x <= 14 && M[y][x] === '.') set(x, y, 'w');
+  }
+  // Zitronenhain
+  rect(35, 17, 10, 9, 'y'); [35, 38, 41, 44].forEach(x => [17, 20, 23].forEach(y => set(x, y, 'L')));
+  // Wiesen
+  rect(27, 27, 7, 5, ','); rect(37, 28, 8, 5, ','); rect(3, 27, 6, 4, ',');
+  // Wege
+  for (let y = 9; y <= 31; y++) set(20, y, '=');
+  for (let y = 14; y <= 32; y++) set(24, y, '=');
+  for (let x = 15; x <= 44; x++) set(x, 24, '=');
+  for (let y = 22; y <= 23; y++) { set(30, y, '='); set(17, y, '='); }
+  for (let x = 17; x <= 20; x++) set(x, 31, '=');
+  for (let x = 25; x <= 38; x++) set(x, 15, '=');
+  for (let y = 11; y <= 15; y++) set(38, y, '=');
+  for (let x = 6; x <= 19; x++) set(x, 14, '=');
+  for (let y = 12; y <= 13; y++) set(6, y, '=');
+  // Deko
+  [[16, 12], [14, 16], [10, 31], [5, 32], [11, 26], [26, 31], [34, 33], [36, 13], [42, 14], [44, 15], [31, 33], [22, 33], [13, 33], [28, 13], [16, 16]].forEach(p => set(p[0], p[1], 'T'));
+  [[21, 21], [22, 20], [25, 21], [26, 25], [21, 26], [23, 28], [28, 23], [33, 23], [18, 25], [14, 25], [26, 16], [22, 17]].forEach(p => { if (M[p[1]][p[0]] === '.') set(p[0], p[1], 'f'); });
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (x < 2 || y < 2 || x >= MW - 2 || y >= MH - 2) set(x, y, 'T');
+  BUILDINGS.forEach(b => rect(b.x, b.y, b.w, b.h, 'B'));
+}
+const WALK = new Set(['.', ',', 'f', '=', '*', 'n', 'g', 'k', 'a', 'v', 'y', 'w']);
+const ENC = { ',': [['flaumi', 45], ['voltaro', 45], ['laugo', 10]], 'w': [['tropfi', 70], ['laugo', 30]], 'n': [['frosti', 100]], 'k': [['magnetix', 50], ['brocki', 50]], 'v': [['flammi', 100]], 'y': [['zitrolli', 100]] };
+const HAB_OF = { ',': 'wiese', 'w': 'see', 'n': 'schneefeld', 'k': 'mine', 'v': 'vulkan', 'y': 'zitronenhain' };
+const tileAt = (x, y) => (x < 0 || y < 0 || x >= MW || y >= MH) ? 'T' : M[y][x];
+const npcAt = (x, y) => NPCS.find(n => n.x === x && n.y === y);
+const signAt = (x, y) => SIGNS.find(s => s.x === x && s.y === y);
+const itemAt = (x, y) => ITEMS.find(i => i.x === x && i.y === y && !S.items[i.id]);
+const doorAt = (x, y) => BUILDINGS.find(b => b.door.x === x && b.door.y === y);
+function walkable(x, y) { return WALK.has(tileAt(x, y)) && !npcAt(x, y) && !signAt(x, y); }
+
+/* ================= Pixelgrafik ================= */
+function R(g, c, x, y, w, h) { g.fillStyle = c; g.fillRect(x, y, w || 1, h || 1); }
+function mk(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+function grassBase(g, v, base, dk, lt) {
+  R(g, base || '#6cc24a', 0, 0, 16, 16);
+  [[2, 3], [9, 5], [13, 11], [5, 12], [11, 1], [7, 9], [1, 8], [14, 6]].forEach((p, i) => {
+    if ((i + v) % 3 === 0) R(g, lt || '#84d45c', p[0], p[1], 2, 1); else if ((i + v) % 3 === 1) R(g, dk || '#5aae3d', p[0], p[1], 1, 2);
+  });
+}
+function speck(g, v, base, a, b) { R(g, base, 0, 0, 16, 16); [[3, 2], [11, 4], [6, 9], [13, 12], [1, 13], [9, 14], [14, 1], [5, 5]].forEach((p, i) => R(g, (i + v) % 2 ? a : b, p[0], p[1], 1 + ((i + v) % 2), 1)); }
+function tufts(g, f, dk, lt) {
+  [[1, 2], [9, 1], [4, 9], [11, 9]].forEach((p, i) => {
+    const x = p[0], y = p[1], s = (f + i) % 2;
+    R(g, dk, x, y + 2, 1, 4); R(g, dk, x + 2, y, 1, 6); R(g, dk, x + 4, y + 2, 1, 4); R(g, dk, x + 1, y + 4, 3, 2);
+    R(g, lt, x + (s ? 1 : 0), y + 2, 1, 1); R(g, lt, x + 2, y + s, 1, 1); R(g, lt, x + 4 - (s ? 1 : 0), y + 2, 1, 1);
+  });
+}
+function paintTile(g, ch, v, f, mask) {
+  switch (ch) {
+    case '.': case 'B': grassBase(g, v); break;
+    case ',': grassBase(g, v, '#58b23f'); tufts(g, f, '#2f7d2a', '#8fe06a'); break;
+    case 'f': grassBase(g, v); [[3, 4], [10, 9]].forEach((p, i) => { const c = (v + i) % 2 ? '#ff5a5a' : '#ffffff'; R(g, c, p[0], p[1] - 1, 1, 1); R(g, c, p[0] - 1, p[1], 1, 1); R(g, c, p[0] + 1, p[1], 1, 1); R(g, c, p[0], p[1] + 1, 1, 1); R(g, '#ffd23f', p[0], p[1], 1, 1); }); break;
+    case '=': speck(g, v, '#e5c98f', '#cfb071', '#f3dfae');
+      if (mask & 1) R(g, '#c9a869', 0, 0, 16, 1); if (mask & 2) R(g, '#c9a869', 15, 0, 1, 16); if (mask & 4) R(g, '#c9a869', 0, 15, 16, 1); if (mask & 8) R(g, '#c9a869', 0, 0, 1, 16); break;
+    case '~': R(g, '#3b8fe0', 0, 0, 16, 16); R(g, '#7cc0ff', (2 + f * 3 + v) % 11, 4, 4, 1); R(g, '#7cc0ff', (8 + f * 3 + v) % 11, 11, 4, 1); R(g, '#2f7fcc', (v * 5) % 12, 8, 3, 1);
+      if (mask & 1) { R(g, '#e8f6ff', 0, 0, 16, 2); } if (mask & 2) R(g, '#e8f6ff', 14, 0, 2, 16); if (mask & 4) R(g, '#e8f6ff', 0, 14, 16, 2); if (mask & 8) R(g, '#e8f6ff', 0, 0, 2, 16); break;
+    case 'T': grassBase(g, v); R(g, 'rgba(0,0,0,.18)', 3, 13, 10, 3); R(g, O, 6, 10, 4, 5); R(g, '#8a5a2b', 7, 10, 2, 5);
+      R(g, '#1b4d1f', 2, 1, 12, 11); R(g, '#1b4d1f', 1, 3, 14, 7); R(g, '#2e8b3a', 3, 2, 10, 9); R(g, '#2e8b3a', 2, 4, 12, 5); R(g, '#4cb050', 4, 3, 5, 3); R(g, '#6fcf6a', 5, 3, 2, 1); R(g, '#23702e', 9, 8, 3, 2); break;
+    case 'L': grassBase(g, v, '#7cc84a'); R(g, 'rgba(0,0,0,.18)', 3, 13, 10, 3); R(g, O, 6, 10, 4, 5); R(g, '#8a5a2b', 7, 10, 2, 5);
+      R(g, '#2d5e1e', 2, 1, 12, 11); R(g, '#2d5e1e', 1, 3, 14, 7); R(g, '#4f9a2f', 3, 2, 10, 9); R(g, '#4f9a2f', 2, 4, 12, 5); R(g, '#77c24a', 4, 3, 5, 2);
+      [[4, 6], [9, 4], [11, 8], [6, 9]].forEach(p => { R(g, O, p[0], p[1], 2, 2); R(g, '#ffe14d', p[0], p[1], 2, 1); R(g, '#f2c200', p[0], p[1] + 1, 2, 1); }); break;
+    case '*': speck(g, v, '#eef6ff', '#d3e4f5', '#ffffff'); break;
+    case 'n': speck(g, v, '#e4f0fb', '#d3e4f5', '#ffffff'); tufts(g, f, '#3f7f86', '#b8ece4'); break;
+    case 'P': speck(g, v, '#eef6ff', '#d3e4f5', '#ffffff'); R(g, 'rgba(0,0,0,.12)', 3, 13, 10, 3); R(g, O, 7, 11, 2, 4);
+      for (let i = 0; i < 11; i++) { const w = 2 + Math.floor(i * 1.1); R(g, '#16392c', 8 - w / 2 - 1, i + 1, w + 2, 1); R(g, '#2f6b4f', 8 - w / 2, i + 1, w, 1); }
+      R(g, '#ffffff', 7, 1, 2, 2); R(g, '#ffffff', 5, 5, 3, 1); R(g, '#ffffff', 9, 7, 3, 1); R(g, '#ffffff', 4, 10, 3, 1); break;
+    case 'g': speck(g, v, '#a39583', '#8a7c6b', '#c2b5a3'); break;
+    case 'k': speck(g, v, '#998a78', '#8a7c6b', '#c2b5a3');
+      [[1, 3], [8, 1], [4, 9], [11, 8], [13, 2]].forEach((p, i) => { R(g, '#4d4640', p[0], p[1] + 1, 4, 3); R(g, (i + f) % 2 ? '#cfc6bb' : '#b3a898', p[0], p[1], 3, 2); R(g, '#e9e2d8', p[0], p[1], 1, 1); }); break;
+    case 'r': speck(g, v, '#a39583', '#8a7c6b', '#c2b5a3'); R(g, '#3d3d45', 2, 4, 12, 10); R(g, '#3d3d45', 3, 3, 10, 12); R(g, '#8b8b96', 3, 4, 10, 9); R(g, '#b3b3bf', 4, 4, 4, 2); R(g, '#6b6b76', 4, 11, 9, 2); break;
+    case 'a': speck(g, v, '#7a625c', '#5e4a45', '#95807a'); break;
+    case 'v': speck(g, v, '#7a625c', '#5e4a45', '#95807a'); tufts(g, f, '#8c2d12', '#ffae52'); break;
+    case '^': R(g, '#e0450f', 0, 0, 16, 16); R(g, '#ff8a1f', 2, 3, 6, 3); R(g, '#ff8a1f', 9, 9, 5, 3); R(g, '#ffd23f', (3 + f * 6 + v) % 13, (5 + f * 5) % 13, 2, 2); R(g, '#6b1d05', (v * 7) % 14, 13, 2, 1); break;
+    case 'y': grassBase(g, v, '#8fcf4a', '#79b83a', '#a8e05a'); tufts(g, f, '#4f8a22', '#e3f27a'); break;
+    case 'w': grassBase(g, v, '#5fb244'); [[2, 1], [7, 3], [12, 0], [4, 8], [10, 8]].forEach((p, i) => { const s = (i + f) % 2; R(g, '#245c30', p[0], p[1] + 2, 1, 7); R(g, '#245c30', p[0] + 1, p[1] + 4, 1, 5); R(g, '#7b4a2a', p[0] - (s ? 0 : 1) + 1, p[1], 2, 3); }); break;
+    default: grassBase(g, v);
+  }
+}
+const tileCache = {};
+function tileImg(ch, v, f, mask) {
+  const k = ch + v + '_' + f + '_' + mask;
+  if (tileCache[k]) return tileCache[k];
+  const c = mk(TS, TS); paintTile(c.getContext('2d'), ch, v, f, mask);
+  return (tileCache[k] = c);
+}
+const ANIM = new Set([',', '~', 'n', 'k', 'v', '^', 'y', 'w']);
+function maskOf(x, y, ch) {
+  if (ch !== '=' && ch !== '~') return 0;
+  const same = (i, j) => { const t = tileAt(i, j); return ch === '~' ? t === '~' : (t === '=' || t === 'B'); };
+  return (same(x, y - 1) ? 0 : 1) | (same(x + 1, y) ? 0 : 2) | (same(x, y + 1) ? 0 : 4) | (same(x - 1, y) ? 0 : 8);
+}
+
+// Gebäude
+function paintBuilding(b) {
+  const c = mk(b.w * TS, b.h * TS), g = c.getContext('2d'), W = b.w * TS, H = b.h * TS;
+  const dx = (b.door.x - b.x) * TS;
+  const win = (x, y, w, h) => { R(g, O, x - 1, y - 1, w + 2, h + 2); R(g, '#9fd3ff', x, y, w, h); R(g, '#d8f0ff', x + 1, y + 1, 2, h - 3); R(g, O, x + Math.floor(w / 2), y, 1, h); };
+  if (b.kind === 'lab') {
+    R(g, O, 0, 2, W, 32); R(g, '#2f8f9d', 1, 3, W - 2, 30); for (let y = 8; y < 32; y += 6) R(g, '#28808c', 1, y, W - 2, 1); R(g, '#23707b', 1, 30, W - 2, 3);
+    R(g, O, 84, 0, 12, 10); R(g, '#c6d3e6', 85, 1, 10, 9);
+    R(g, O, 1, 33, W - 2, H - 33); R(g, '#e6edf5', 2, 34, W - 4, H - 36); R(g, '#b9c6d6', 2, H - 5, W - 4, 3);
+    win(8, 46, 18, 14); win(86, 46, 18, 14);
+    R(g, O, 38, 36, 36, 9); R(g, '#ffffff', 39, 37, 34, 7); R(g, '#2f8f9d', 53, 38, 6, 2); R(g, '#2f8f9d', 51, 40, 10, 3); R(g, '#8fd3ff', 52, 41, 8, 2);
+    R(g, O, dx, H - 17, 16, 17); R(g, '#6fb7e8', dx + 1, H - 16, 14, 16); R(g, O, dx + 8, H - 16, 1, 16); R(g, '#bfe4ff', dx + 2, H - 15, 2, 9); R(g, '#bfe4ff', dx + 10, H - 15, 2, 9);
+  } else if (b.kind === 'arena') {
+    R(g, O, 0, 4, W, 30); R(g, '#b23a48', 1, 5, W - 2, 28); for (let y = 10; y < 32; y += 6) R(g, '#9c2f3c', 1, y, W - 2, 1);
+    R(g, O, 4, 0, 2, 8); R(g, '#ffd23f', 6, 0, 6, 4); R(g, O, W - 6, 0, 2, 8); R(g, '#2d6cdf', W - 12, 0, 6, 4);
+    R(g, O, 45, 8, 22, 22); R(g, '#ffd23f', 46, 9, 20, 20); R(g, '#fff3a6', 49, 12, 6, 6); R(g, O, 55, 13, 2, 12); R(g, O, 51, 23, 10, 2);
+    R(g, O, 1, 33, W - 2, H - 33); R(g, '#ece6f7', 2, 34, W - 4, H - 36); R(g, '#c9bfe0', 2, H - 5, W - 4, 3);
+    [[20, 36], [86, 36]].forEach(p => { R(g, O, p[0] - 1, p[1], 8, H - p[1]); R(g, '#ffffff', p[0], p[1], 6, H - p[1] - 1); R(g, '#d8d2ea', p[0] + 4, p[1], 2, H - p[1] - 1); });
+    win(6, 44, 10, 12); win(96, 44, 10, 12);
+    R(g, O, dx - 4, H - 20, 24, 20); R(g, '#5b2a86', dx - 3, H - 19, 22, 19); R(g, O, dx + 8, H - 19, 1, 19); R(g, '#ffd23f', dx + 5, H - 10, 2, 2); R(g, '#ffd23f', dx + 10, H - 10, 2, 2);
+  } else if (b.kind === 'house') {
+    R(g, O, 0, 0, W, 30); R(g, b.roof, 1, 1, W - 2, 28); for (let y = 6; y < 28; y += 5) R(g, 'rgba(0,0,0,.14)', 1, y, W - 2, 1); R(g, 'rgba(0,0,0,.22)', 1, 26, W - 2, 3);
+    R(g, O, 58, 2, 8, 10); R(g, '#9c5a3c', 59, 3, 6, 9);
+    R(g, O, 1, 29, W - 2, H - 29); R(g, '#f7ecd6', 2, 30, W - 4, H - 32); R(g, '#dcc9a8', 2, H - 4, W - 4, 2);
+    win(8, 36, 14, 12); win(58, 36, 14, 12);
+    R(g, O, dx + 1, H - 17, 14, 17); R(g, '#8d5a2b', dx + 2, H - 16, 12, 16); R(g, '#a8713c', dx + 3, H - 15, 4, 14); R(g, '#ffd23f', dx + 11, H - 9, 2, 2);
+  } else if (b.kind === 'hut') {
+    R(g, O, 0, 0, W, 22); R(g, '#ffffff', 1, 1, W - 2, 20); R(g, '#cfe2f3', 1, 16, W - 2, 5); R(g, '#e7f1fb', 3, 3, 12, 3);
+    R(g, O, 2, 21, W - 4, H - 21); R(g, '#a8743f', 3, 22, W - 6, H - 23); for (let y = 25; y < H; y += 4) R(g, '#8a5a2b', 3, y, W - 6, 1);
+    win(42, 26, 10, 9);
+    R(g, O, dx + 1, H - 15, 14, 15); R(g, '#6b3f1d', dx + 2, H - 14, 12, 14); R(g, '#ffd23f', dx + 11, H - 8, 2, 2);
+  }
+  return c;
+}
+const bCache = {};
+const bImg = b => bCache[b.id] || (bCache[b.id] = paintBuilding(b));
+
+// Figuren
+const PALS = {
+  player: { hair: '#6b3e26', coat: '#f5f7fb', shirt: '#2d6cdf', pants: '#2e3a5c', skin: '#f7c9a1', acc: '#35c2c9' },
+  prof: { hair: '#d8dde6', coat: '#ffffff', shirt: '#1f9d55', pants: '#5a4a3a', skin: '#f1c29a', glasses: true },
+  guard: { hair: '#2b2b2b', coat: '#c0392b', shirt: '#ffd23f', pants: '#2e3a5c', skin: '#e0a878', hat: '#1d2340' },
+  oma: { hair: '#eeeeee', coat: '#b0579a', shirt: '#f5d0e6', pants: '#6b4a7a', skin: '#f7d2b3', glasses: true },
+  koch: { hair: '#3b2a1a', coat: '#ffffff', shirt: '#ff8a3d', pants: '#444a55', skin: '#e8b48c', hat: '#ffffff' },
+  kid: { hair: '#f2c14e', coat: '#4caf50', shirt: '#8bc34a', pants: '#3a5a8c', skin: '#f7c9a1' },
+  miner: { hair: '#7a4a2a', coat: '#ff9800', shirt: '#ffd23f', pants: '#5d4037', skin: '#d9a066', hat: '#ffd23f' },
+  vito: { hair: '#1d2340', coat: '#8d6e63', shirt: '#e64a19', pants: '#3e2723', skin: '#c68b59', acc: '#ffd23f' }
+};
+function paintChar(g, P, dir, fr) {
+  const side = dir === 'right';
+  R(g, 'rgba(0,0,0,.22)', 4, 14, 8, 2);
+  // Beine
+  R(g, O, 4, 11, 8, 4);
+  const la = fr === 1 ? 2 : 3, lb = fr === 3 ? 2 : 3;
+  if (side) { R(g, P.pants, 5, 11, 3, la); R(g, P.pants, 8, 11, 3, lb); }
+  else { R(g, P.pants, 5, 11, 2, la); R(g, P.pants, 9, 11, 2, lb); }
+  // Körper
+  R(g, O, 3, 7, 10, 6); R(g, P.coat, 4, 8, 8, 4);
+  if (dir === 'down') R(g, P.shirt, 7, 8, 2, 4);
+  if (side) { R(g, P.shirt, 9, 8, 2, 4); R(g, P.skin, 7, 11, 2, 1); }
+  else { R(g, P.skin, 3, 11, 1, 1); R(g, P.skin, 12, 11, 1, 1); }
+  // Kopf
+  R(g, O, 3, 1, 10, 8); R(g, O, 4, 0, 8, 1); R(g, P.skin, 4, 2, 8, 6);
+  if (dir === 'down') {
+    R(g, P.hair, 4, 1, 8, 2); R(g, P.hair, 4, 3, 1, 2); R(g, P.hair, 11, 3, 1, 2);
+    R(g, O, 6, 4, 1, 2); R(g, O, 9, 4, 1, 2); R(g, '#f29a8a', 5, 6, 1, 1); R(g, '#f29a8a', 10, 6, 1, 1);
+    if (P.glasses) { R(g, O, 5, 4, 3, 1); R(g, O, 8, 4, 3, 1); }
+    if (P.acc) { R(g, P.acc, 5, 2, 2, 1); R(g, P.acc, 9, 2, 2, 1); }
+  } else if (dir === 'up') {
+    R(g, P.hair, 4, 1, 8, 6);
+    if (P.acc) R(g, P.acc, 4, 3, 8, 1);
+  } else {
+    R(g, P.hair, 4, 1, 8, 2); R(g, P.hair, 4, 3, 3, 4); R(g, O, 10, 4, 1, 2); R(g, '#f29a8a', 10, 6, 1, 1);
+    if (P.glasses) R(g, O, 9, 4, 3, 1);
+    if (P.acc) R(g, P.acc, 8, 2, 3, 1);
+  }
+  if (P.hat) { R(g, O, 3, 0, 10, 3); R(g, P.hat, 4, 0, 8, 2); if (dir === 'down' || side) R(g, O, side ? 9 : 3, 2, side ? 5 : 10, 1); }
+}
+const cCache = {};
+function charImg(pal, dir, fr) {
+  const k = pal + dir + fr; if (cCache[k]) return cCache[k];
+  const c = mk(TS, TS), g = c.getContext('2d');
+  if (dir === 'left') { const r = charImg(pal, 'right', fr); g.translate(TS, 0); g.scale(-1, 1); g.drawImage(r, 0, 0); }
+  else paintChar(g, PALS[pal], dir, fr);
+  return (cCache[k] = c);
+}
+function itemImg(id) {
+  const k = 'item' + id; if (cCache[k]) return cCache[k];
+  const c = mk(TS, TS), g = c.getContext('2d');
+  R(g, 'rgba(0,0,0,.2)', 4, 14, 8, 2);
+  R(g, O, 6, 2, 4, 4); R(g, '#2d6cdf', 7, 2, 2, 1); R(g, '#e8f6ff', 7, 3, 2, 3);
+  R(g, O, 3, 5, 10, 10); R(g, '#e8f6ff', 4, 6, 8, 8); R(g, STOFFE[id].col === '#ffffff' ? '#e3e8f0' : STOFFE[id].col, 4, 9, 8, 5); R(g, '#ffffff', 5, 7, 1, 3);
+  return (cCache[k] = c);
+}
+function signImg() {
+  if (cCache.sign) return cCache.sign;
+  const c = mk(TS, TS), g = c.getContext('2d');
+  R(g, 'rgba(0,0,0,.2)', 5, 14, 6, 2); R(g, O, 7, 8, 2, 7); R(g, '#8a5a2b', 7, 9, 2, 6);
+  R(g, O, 2, 2, 12, 8); R(g, '#c89456', 3, 3, 10, 6); R(g, '#8a5a2b', 4, 5, 8, 1); R(g, '#8a5a2b', 4, 7, 6, 1);
+  return (cCache.sign = c);
+}
+
+/* ================= Canvas, Kamera, Bewegung ================= */
+const cv = $('#world'), ctx = cv.getContext('2d');
+let SC = 3;
+function resize() {
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr);
+  const target = innerWidth < 700 ? 10 : 15;
+  SC = Math.max(2, Math.round(cv.width / (target * TS)));
+  ctx.imageSmoothingEnabled = false;
+  draw(performance.now());
+}
+const PL = { x: 17, y: 23, tx: 17, ty: 23, moving: false, prog: 0, dir: 'down', step: 0 };
+const DIRV = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+const MOVE_MS = 165;
+let held = [], armed = false, encSteps = 0, lastSave = 0;
+const hash = (x, y) => (((x * 73856093) ^ (y * 19349663)) >>> 0);
+
+function draw(now) {
+  if (!M.length) return;
+  const ts = TS * SC, W = cv.width, H = cv.height;
+  const fx = PL.moving ? PL.x + (PL.tx - PL.x) * PL.prog : PL.x;
+  const fy = PL.moving ? PL.y + (PL.ty - PL.y) * PL.prog : PL.y;
+  let camX = fx * ts + ts / 2 - W / 2, camY = fy * ts + ts / 2 - H / 2;
+  camX = MW * ts <= W ? (MW * ts - W) / 2 : clamp(camX, 0, MW * ts - W);
+  camY = MH * ts <= H ? (MH * ts - H) / 2 : clamp(camY, 0, MH * ts - H);
+  camX = Math.round(camX); camY = Math.round(camY);
+  ctx.fillStyle = '#1b4d1f'; ctx.fillRect(0, 0, W, H);
+  const f = Math.floor(now / 480) % 2;
+  const x0 = Math.max(0, Math.floor(camX / ts)), y0 = Math.max(0, Math.floor(camY / ts));
+  const x1 = Math.min(MW - 1, Math.ceil((camX + W) / ts)), y1 = Math.min(MH - 1, Math.ceil((camY + H) / ts));
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    const ch = M[y][x];
+    ctx.drawImage(tileImg(ch, hash(x, y) % 4, ANIM.has(ch) ? f : 0, maskOf(x, y, ch)), x * ts - camX, y * ts - camY, ts, ts);
+  }
+  BUILDINGS.forEach(b => ctx.drawImage(bImg(b), b.x * ts - camX, b.y * ts - camY, b.w * ts, b.h * ts));
+  SIGNS.forEach(s => ctx.drawImage(signImg(), s.x * ts - camX, s.y * ts - camY, ts, ts));
+  const bobI = Math.floor(now / 300) % 4;
+  ITEMS.forEach(it => {
+    if (S.items[it.id]) return;
+    const px = it.x * ts - camX, py = it.y * ts - camY - (bobI === 1 || bobI === 2 ? SC : 0);
+    ctx.drawImage(itemImg(it.id), px, py, ts, ts);
+    if (f) { ctx.fillStyle = '#ffffff'; ctx.fillRect(px + 12 * SC, py + 1 * SC, SC, 3 * SC); ctx.fillRect(px + 11 * SC, py + 2 * SC, 3 * SC, SC); }
+  });
+  const ents = NPCS.map(n => ({ pal: n.pal, dir: n.dir, fr: 0, x: n.x, y: n.y }));
+  const pfr = PL.moving ? (PL.step + (PL.prog > 0.5 ? 1 : 0)) % 4 : 0;
+  ents.push({ pal: 'player', dir: PL.dir, fr: pfr, x: fx, y: fy, me: true });
+  ents.sort((a, b) => a.y - b.y).forEach(e => {
+    const px = Math.round(e.x * ts - camX), py = Math.round(e.y * ts - camY - 2 * SC);
+    ctx.drawImage(charImg(e.pal, e.dir, e.fr), px, py, ts, ts);
+    if (e.me) {
+      const tx = Math.round(fx), ty = Math.round(fy), ch = tileAt(tx, ty);
+      if (ENC[ch] && !PL.moving) ctx.drawImage(tileImg(ch, hash(tx, ty) % 4, f, 0), 0, 10, 16, 6, px, py + 12 * SC, ts, 6 * SC);
+    }
+  });
+  // Marker über Prof, solange es etwas abzuholen gibt
+  if (!S.flags.starter) {
+    const n = NPCS[0], px = n.x * ts - camX + ts / 2, py = n.y * ts - camY - 6 * SC - (f ? SC : 0);
+    ctx.fillStyle = O; ctx.fillRect(px - 3 * SC, py - 7 * SC, 6 * SC, 8 * SC);
+    ctx.fillStyle = '#ffd23f'; ctx.fillRect(px - 2 * SC, py - 6 * SC, 4 * SC, 4 * SC); ctx.fillRect(px - 2 * SC, py - SC, 4 * SC, SC);
+    ctx.fillStyle = O; ctx.fillRect(px - SC / 2, py - 5 * SC, SC, 2 * SC);
+  }
+}
+const heldDir = () => held.length ? held[held.length - 1] : null;
+const busy = () => !!(DLG || UI.screen || UI.trans);
+let npcTimer = 0;
+function update(dt) {
+  npcTimer += dt;
+  if (npcTimer > 2200) { npcTimer = 0; const n = rnd(NPCS); if (!n.still) n.dir = rnd(['down', 'left', 'right', 'down']); }
+  if (PL.moving) {
+    PL.prog += dt / MOVE_MS;
+    if (PL.prog >= 1) { PL.moving = false; PL.prog = 0; PL.x = PL.tx; PL.y = PL.ty; PL.step = (PL.step + 2) % 4; afterStep(); }
+  }
+  if (!PL.moving && !busy()) { const d = heldDir(); if (d) tryStep(d); }
+}
+function tryStep(d) {
+  PL.dir = d; const nx = PL.x + DIRV[d][0], ny = PL.y + DIRV[d][1];
+  if (walkable(nx, ny)) { PL.tx = nx; PL.ty = ny; PL.moving = true; PL.prog = 0; armed = true; }
+  else if (armed) { armed = false; interactAt(nx, ny); }
+}
+// Kurzes Antippen: sofort einen Schritt versuchen, auch wenn die Taste vor dem nächsten Bild losgelassen wird
+function nudge(d) { armed = true; if (!PL.moving && !busy()) tryStep(d); }
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(60, now - last); last = now;
+  if (!busy() || PL.moving) update(dt);
+  if (!UI.screen) draw(now);
+  requestAnimationFrame(loop);
+}
+function afterStep() {
+  S.x = PL.x; S.y = PL.y; S.dir = PL.dir;
+  const it = itemAt(PL.x, PL.y);
+  if (it) { pickItem(it); return; }
+  const ch = tileAt(PL.x, PL.y);
+  encSteps++;
+  if (ENC[ch] && S.flags.starter && encSteps >= 3 && Math.random() < 0.13) { encSteps = 0; startEncounter(ch); return; }
+  const now = performance.now(); if (now - lastSave > 1500) { lastSave = now; save(); }
+}
+function facing() { const v = DIRV[PL.dir]; return [PL.x + v[0], PL.y + v[1]]; }
+function pressA() {
+  if (DLG) { advance(); return; }
+  if (UI.screen || UI.trans || PL.moving) return;
+  const p = facing(); interactAt(p[0], p[1]);
+}
+
+/* ================= Dialoge ================= */
+let DLG = null, typeTimer = null;
+function say(lines, cb) {
+  if (typeof lines === 'string') lines = [lines];
+  DLG = { lines: lines.map(l => typeof l === 'string' ? { who: '', t: l } : l), i: 0, cb: cb };
+  held = []; showLine();
+}
+function showLine() {
+  const L = DLG.lines[DLG.i], box = $('#dialog'), txt = $('#dlg-text');
+  box.hidden = false; $('#dlg-who').textContent = L.who || ''; $('#dlg-who').hidden = !L.who;
+  const full = L.t.replace(/\{name\}/g, S.name || 'Forscher');
+  clearInterval(typeTimer);
+  if (reduced) { txt.textContent = full; DLG.typing = false; $('#dlg-more').hidden = false; return; }
+  let n = 0; DLG.typing = true; DLG.full = full; $('#dlg-more').hidden = true; txt.textContent = '';
+  typeTimer = setInterval(() => { n += 2; txt.textContent = full.slice(0, n); if (n >= full.length) { clearInterval(typeTimer); DLG.typing = false; $('#dlg-more').hidden = false; } }, 22);
+}
+function advance() {
+  if (!DLG) return;
+  if (DLG.typing) { clearInterval(typeTimer); DLG.typing = false; $('#dlg-text').textContent = DLG.full; $('#dlg-more').hidden = false; return; }
+  DLG.i++;
+  if (DLG.i < DLG.lines.length) { showLine(); return; }
+  const cb = DLG.cb; DLG = null; $('#dialog').hidden = true; armed = false; held = [];
+  if (cb) cb();
+}
+$('#dialog').addEventListener('click', advance);
+
+/* ================= Interaktionen in der Welt ================= */
+const P = t => ({ who: 'Prof. Kolbe', t: t });
+function interactAt(x, y) {
+  const n = npcAt(x, y);
+  if (n) { const back = { up: 'down', down: 'up', left: 'right', right: 'left' }; n.dir = back[PL.dir]; talk(n); return; }
+  const s = signAt(x, y); if (s) { say({ who: 'Schild', t: s.t }); return; }
+  const b = doorAt(x, y); if (b) { enterDoor(b); return; }
+}
+function nextHint() {
+  const d = dexCount(), c = caughtCount();
+  if (!S.flags.firstExp) return 'Geh durch die Labortür neben mir und mach deinen ersten Versuch!';
+  if (c < 2) return 'Lauf durchs hohe Gras. Wenn ein wildes Stoffmon auftaucht, biete ihm einen passenden Stoff an.';
+  if (S.stoffe.length < 8) return 'In der Umgebung liegen noch Stoffproben herum – schau am See, in der Mine, am Vulkan, im Schneefeld und im Zitronenhain.';
+  if (c < 4) return 'Fang mindestens vier verschiedene Stoffmon. Dann lässt dich der Wächter in die Arena.';
+  if (!S.arena.won) return 'Du bist bereit für die Arena! Füttere vorher deine Stoffmon – dann sind sie stärker.';
+  if (d < DEX_TOTAL) return 'Du hast den Orden! Schaffst du es, das ganze Forscherbuch zu füllen? Dir fehlen noch ' + (DEX_TOTAL - d) + ' Einträge.';
+  return 'Unglaublich, dein Forscherbuch ist komplett! Du bist ein echter Profi.';
+}
+function talk(n) {
+  const who = n.name;
+  if (n.id === 'prof') {
+    if (!S.flags.starter) {
+      say([P('Hallo {name}! Ich bin Prof. Kolbe, die Chemikerin von Kolbenhausen.'),
+        P('In unserer Gegend leben Stoffmon. Sie fressen Stoffe – aber jedes Stoffmon mag nur Stoffe mit ganz bestimmten Eigenschaften.'),
+        P('Ein Flammi zum Beispiel frisst nur Stoffe, die brennbar sind. Aber welche Stoffe brennen? Das findest du im Labor heraus!'),
+        P('Im Labor bestimmst du Schmelz- und Siedetemperatur, Löslichkeit, Dichte, Leitfähigkeit, Magnetismus, Brennbarkeit – und ob ein Stoff sauer, neutral oder alkalisch ist.'),
+        P('Alles, was du herausfindest, steht danach in deinem Forscherbuch. Nur mit diesem Wissen kannst du Stoffmon fangen und füttern.'),
+        P('Bevor es losgeht: Such dir ein Stoffmon als Begleiter aus!')], () => openScreen('starter'));
+    } else say(P(nextHint()));
+    return;
+  }
+  if (n.id === 'guard') {
+    const c = caughtCount();
+    if (c < 4) say({ who, t: 'Halt! In die Arena darf nur, wer mindestens 4 verschiedene Stoffmon gefangen hat. Du hast ' + c + '.' });
+    else if (!S.flags.gate) { S.flags.gate = 1; n.x = (PL.x === 25 && PL.y === 14) ? 23 : 25; n.dir = 'down'; save(); say({ who, t: 'Du hast ' + c + ' verschiedene Stoffmon! Die Arena ist offen. Viel Glück bei Arenaleiterin Marie!' }); }
+    else say({ who, t: 'Arenaleiterin Marie wartet drinnen auf dich.' });
+    return;
+  }
+  if (n.gives && S.stoffe.indexOf(n.gives) < 0) {
+    const t = n.id === 'oma' ? ['Ach, du forschst? Wie schön! Nimm dieses Päckchen Zucker mit.', 'Ob Zucker wohl brennt? Und schmilzt er in der Pfanne? Probier es aus!']
+      : ['Hallo! Für deine Forschung schenke ich dir eine Flasche Speiseöl.', 'Schwimmt Öl eigentlich auf Wasser? Das wollte ich schon immer wissen!'];
+    say(t.map(x => ({ who, t: x })), () => gainStoff(n.gives));
+    return;
+  }
+  const T = {
+    oma: 'Weißt du schon, bei welcher Temperatur Zucker schmilzt? Beim Karamell kochen ist das wichtig!',
+    koch: 'In der Küche sind viele Stoffe: Salz, Zucker, Öl, Essig … Jeder hat andere Eigenschaften.',
+    lina: 'Am See leben Tropfi. Die mögen Stoffe, die sich in Wasser lösen. Manchmal taucht hier auch ein Laugo auf – das mag nur alkalische Stoffe!',
+    bea: 'In der Mine leben Magnetix und Brocki. Und irgendwo hier liegt ein Stück Kupfer herum!',
+    vito: 'Flammi lieben Stoffe, die brennen. Hier am Vulkan gibt es gelben Schwefel. Vorsicht: Beim Verbrennen riecht er stechend!'
+  };
+  say({ who, t: T[n.id] || 'Hallo!' });
+}
+function enterDoor(b) {
+  if (b.id === 'lab') {
+    if (!S.flags.starter) say({ who: 'Tür', t: 'Die Labortür ist noch zu. Sprich zuerst mit Prof. Kolbe – sie steht direkt rechts daneben.' });
+    else openLab();
+  } else if (b.id === 'arena') {
+    if (S.flags.gate || caughtCount() >= 4) {
+      say([{ who: 'Marie', t: S.arena.won ? 'Schön, dich wiederzusehen, {name}! Lust auf eine Revanche?' : 'Willkommen in der Arena, {name}! Ich bin Marie, die Arenaleiterin.' },
+        { who: 'Marie', t: 'Hier kämpft man mit Wissen über Stoffe: Beantwortest du eine Frage richtig, greift dein Stoffmon an. Liegst du falsch, greift meins an.' },
+        { who: 'Marie', t: 'Je höher die Stufe deiner Stoffmon, desto stärker sind sie. Los geht’s!' }], startBattle);
+    } else say({ who: 'Tür', t: 'Die Arena ist verschlossen. Der Wächter steht davor.' });
+  } else if (b.id === 'home') say({ who: 'Zuhause', t: 'Hier wohnst du. Dein Spielstand wird automatisch auf diesem Gerät gespeichert.' });
+  else if (b.id === 'oma') say({ who: 'Tür', t: 'Niemand da. Oma Hilde ist draußen im Garten.' });
+  else if (b.id === 'huette') say({ who: 'Zettel an der Tür', t: 'Bin forschen! Tipp: Frosti mögen Stoffe, die schon unter 0 °C schmelzen oder unter 100 °C sieden.' });
+}
+function gainStoff(id) {
+  if (S.stoffe.indexOf(id) < 0) S.stoffe.push(id);
+  save(); updateHUD();
+  toast('Neu im Stoffschrank: ' + STOFFE[id].n);
+}
+function pickItem(it) {
+  S.items[it.id] = 1;
+  const s = STOFFE[it.id];
+  say([{ who: 'Fund', t: 'Du hast eine Probe gefunden: ' + s.n + ' (' + s.look + ').' }, { who: 'Fund', t: 'Sie steht jetzt in deinem Stoffschrank. Untersuche sie im Labor!' }], () => gainStoff(it.id));
+}
+
+/* ================= UI-Grundgerüst ================= */
+const UI = { screen: null, trans: false, menuTab: 'team', lab: null, enc: null, bat: null, feed: null, code: '', teacher: '' };
+function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.tm); toast.tm = setTimeout(() => { el.hidden = true; }, 2600); }
+function winHTML(title, body, opt) {
+  opt = opt || {};
+  return `<div class="win ${opt.cls || ''}" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="win-head"><h2>${title}</h2>${opt.close === false ? '' : '<button type="button" class="x" id="win-close" data-act="close" aria-label="Schließen">✕</button>'}</div><div class="win-body">${body}</div></div>`;
+}
+const msgsHTML = list => `<div class="msgs">${(list || []).map(m => `<p class="msg ${m[0] === 'info' ? '' : m[0]}">${m[1]}</p>`).join('')}</div>`;
+function openScreen(name) { UI.screen = name; held = []; renderScreen(); }
+function closeScreen() {
+  const was = UI.screen; UI.screen = null; cancelAnim(); renderScreen(); save(); updateHUD();
+  if (was === 'lab' && S.flags.firstExp && !S.flags.pocket) {
+    S.flags.pocket = 1; save(); updateHUD();
+    say([P('Stark, dein erster Versuch! Hier, nimm dieses Taschenlabor mit.'), P('Damit kannst du überall forschen: Tippe einfach oben auf „Labor“.'), P('Und jetzt ab ins hohe Gras – dort warten wilde Stoffmon!')]);
+  }
+}
+function renderScreen() {
+  const el = $('#screen');
+  if (!UI.screen) { el.hidden = true; el.innerHTML = ''; el.className = 'screen'; $('#hud').hidden = !S.started; return; }
+  const fid = document.activeElement && document.activeElement.id;
+  el.hidden = false; $('#hud').hidden = true;
+  el.className = 'screen' + (UI.screen === 'title' || UI.screen === 'teacher' ? ' solid' : '');
+  el.innerHTML = SCREENS[UI.screen]();
+  if (UI.screen === 'lab') afterLabRender();
+  const f = fid && document.getElementById(fid);
+  if (f && !f.disabled) f.focus({ preventScroll: true });
+}
+function updateHUD() {
+  $('#hud').hidden = !S.started || !!UI.screen;
+  $('#hud-card').innerHTML = `<span class="nm">${esc(S.name || 'Forscher')}</span><span><span class="k">Forscherbuch</span> ${dexCount()}/${DEX_TOTAL}</span><span><span class="k">Stoffmon</span> ${caughtCount()}/9</span>${S.arena.won ? '<span>Orden ★</span>' : ''}`;
+  $('#btn-lab').hidden = !S.flags.pocket;
+}
+
+/* ================= Titel & Start ================= */
+const SCREENS = {};
+SCREENS.title = () => {
+  const has = S.started;
+  return `<div class="title-card">
+    <div class="title-mons">${monSVG('flammi', false, 'bob')}${monSVG('tropfi', false, 'bob')}${monSVG('magnetix', false, 'bob')}</div>
+    <div class="logo">STOFFMON</div>
+    <p class="subtitle">Das Forscher-Abenteuer · Stoffe und ihre Eigenschaften · Chemie Klasse 7</p>
+    <div class="title-box">
+      ${has ? `<button type="button" class="gbtn big green" id="t-cont" data-act="continue">Weiterspielen als ${esc(S.name)}</button>` : ''}
+      ${UI.newGame || !has ? `<label class="field" for="t-name">Dein Name (so erscheint er auch im Ergebnis-Code)<input id="t-name" maxlength="30" autocomplete="name" value="${esc(UI.tname || '')}"></label>
+        ${has ? '<p class="msg bad">Achtung: Ein neues Spiel löscht deinen bisherigen Spielstand auf diesem Gerät.</p>' : ''}
+        <button type="button" class="gbtn big" id="t-new" data-act="newGame">Neues Spiel starten</button>`
+      : `<button type="button" class="gbtn white" id="t-newq" data-act="askNew">Neues Spiel</button>`}
+      <p class="note">Steuerung: Pfeiltasten oder WASD, Leertaste zum Sprechen. Auf dem iPad mit dem Steuerkreuz und der A-Taste.</p>
+    </div>
+    <button type="button" class="linkish" id="t-teacher" data-act="teacher">Für Lehrkräfte: Ergebnis-Codes auswerten</button>
+  </div>`;
+};
+SCREENS.starter = () => winHTML('Wähle deinen Begleiter', `
+  <p class="lead">Prof. Kolbe hat drei Stoffmon im Labor. Welches soll dich begleiten?</p>
+  <div class="pick3">${['flammi', 'tropfi', 'magnetix'].map(sp => `<div class="pickcard">${monSVG(sp, false, 'bob')}<h3>${SPECIES[sp].n}</h3>${typBadge(sp)}
+    <p class="note">Mag Stoffe, die ${COND[SPECIES[sp].pool[0]].t}.</p><button type="button" class="gbtn" id="st-${sp}" data-act="pickStarter" data-arg="${sp}">${SPECIES[sp].n} wählen</button></div>`).join('')}</div>`, { close: false, cls: 'narrow' });
+
+function addMon(sp) {
+  const m = { sp: sp, lvl: 1, wish: null };
+  S.team.push(m); S.caught[sp] = 1; m.wish = pickCond(feedPool(sp));
+  return m;
+}
+function feedPool(sp) { return SPECIES[sp].feed || SPECIES[sp].pool; }
+function pickCond(pool, prev) {
+  let p = pool.filter(c => c !== prev); if (!p.length) p = pool;
+  const ok = p.filter(c => S.stoffe.some(id => COND[c].f(STOFFE[id])));
+  return rnd(ok.length ? ok : p);
+}
+
+/* ================= Labor ================= */
+function openLab() {
+  if (!UI.lab) {
+    const st = S.stoffe.indexOf(S.lab.stoff) >= 0 ? S.lab.stoff : S.stoffe[0];
+    UI.lab = { stoff: st, exp: S.lab.exp || 'kurve', phase: 'setup', p: 0, msgs: [], inp: {}, zers: false };
+    prepLab();
+  }
+  openScreen('lab');
+}
+function prepLab() {
+  const L = UI.lab, s = STOFFE[L.stoff];
+  L.phase = 'setup'; L.p = 0; L.msgs = []; L.inp = {}; L.zers = false; L.cursor = null; L.picked = null;
+  L.curve = makeCurve(s);
+  const Vs = s.kind === 'liquid' ? [20, 25, 40, 50] : [5, 8, 10, 12, 20];
+  const V = rnd(Vs); L.sample = { V: V, m: Math.round(s.rho * V * 100) / 100 };
+  S.lab = { stoff: L.stoff, exp: L.exp };
+}
+const expDone = (id, e) => EXPS[e].props.every(p => known(id, p) || (p === 'loes' && id === 'wasser'));
+SCREENS.lab = () => {
+  const L = UI.lab, s = STOFFE[L.stoff];
+  const shelf = S.stoffe.map(id => {
+    const k = PROPS.filter(p => known(id, p)).length, tot = id === 'wasser' ? 7 : 8;
+    return `<button type="button" class="sbtn" id="ls-${id}" data-act="labStoff" data-arg="${id}" aria-pressed="${id === L.stoff}">${jarIcon(id)}<span>${esc(STOFFE[id].n)}<small>${k}/${tot} bekannt</small></span></button>`;
+  }).join('');
+  const missing = ORDER.length - S.stoffe.length;
+  const stations = EXP_ORDER.map(e => {
+    const dis = e === 'loes' && L.stoff === 'wasser';
+    return `<button type="button" class="st-btn" id="le-${e}" data-act="labExp" data-arg="${e}" aria-pressed="${e === L.exp}"${dis ? ' disabled' : ''}>${icon(e)}<span>${EXPS[e].n}</span>${!dis && expDone(L.stoff, e) ? '<span class="ck" aria-label="erledigt">✓</span>' : ''}</button>`;
+  }).join('');
+  return winHTML('Labor', `<div class="lab">
+    <aside class="shelf"><h3>Stoffschrank</h3><div class="stoffs">${shelf}${missing ? `<div class="sbtn locked">${missing} Proben liegen noch versteckt in der Umgebung.</div>` : ''}</div></aside>
+    <section class="bench">
+      <div class="row"><h3 style="flex:1">${esc(s.n)} <span class="note">· ${esc(s.z)} bei 20 °C · ${esc(s.look)}</span></h3></div>
+      <div class="stations" role="group" aria-label="Versuche">${stations}</div>
+      <div class="stage"><svg id="lab-svg" viewBox="0 0 640 360" role="img" aria-label="Versuchsaufbau ${esc(EXPS[L.exp].n)}"></svg></div>
+      <div class="ask" id="lab-ask">${labAsk()}</div>
+    </section></div>`);
+};
+const SETUP = {
+  kurve: 'Die Probe wird gleichmäßig erhitzt. Das Thermometer misst laufend die Temperatur – daraus entsteht ein Temperatur-Zeit-Diagramm.',
+  loes: 'Gib eine Probe in ein Reagenzglas mit Wasser und schüttle kräftig.',
+  dichte: 'Bestimme Masse und Volumen der Probe. Daraus berechnest du die Dichte.',
+  leit: 'Die Probe wird in einen Stromkreis mit Batterie und Lampe eingebaut. Schließt sie den Stromkreis?',
+  mag: 'Ein Magnet wird über die Probe gehalten.',
+  brenn: 'Die Probe wird auf einem Verbrennungslöffel in die Brennerflamme gehalten und wieder herausgenommen.',
+  ph: 'Die Probe kommt in Wasser, dann tropfst du Universalindikator dazu. Vergleiche die Farbe mit der Farbskala.'
+};
+function labAsk() {
+  const L = UI.lab, s = STOFFE[L.stoff], e = L.exp, done = expDone(L.stoff, e);
+  const rec = EXPS[e].props.filter(p => known(L.stoff, p)).map(p => `<span>${PNAME[p]}: ${propVal(L.stoff, p)}</span>`).join('');
+  const replay = `<button type="button" class="gbtn white sm" id="lab-replay" data-act="labRun">Nochmal ansehen</button>`;
+  if (L.phase === 'setup') {
+    return `<p class="lead">${SETUP[e]}</p><div class="row"><button type="button" class="gbtn big blue" id="lab-run" data-act="labRun">Versuch starten</button>${done ? '<span class="note">Diesen Versuch hast du schon ausgewertet.</span>' : ''}</div>${rec ? `<div class="data">${rec}</div>` : ''}`;
+  }
+  if (L.phase === 'run') return `<p class="lead">Der Versuch läuft … beobachte genau!</p>`;
+  if (L.phase === 'done') {
+    const next = EXP_ORDER.find(x => !expDone(L.stoff, x) && !(x === 'loes' && L.stoff === 'wasser'));
+    return `${msgsHTML(L.msgs)}${rec ? `<div class="data">${rec}</div>` : ''}<div class="row">${replay}${next ? `<button type="button" class="gbtn sm" id="lab-next" data-act="labExp" data-arg="${next}">Weiter: ${EXPS[next].n}</button>` : '<span class="note">Alle Versuche mit diesem Stoff erledigt – wähle links einen anderen Stoff.</span>'}</div>`;
+  }
+  // Frage
+  let h = '';
+  if (e === 'kurve') {
+    h += `<p class="lead"><b>Werte das Diagramm aus.</b> Tippe oder fahre über die Kurve, um Werte abzulesen.</p>
+      <p class="readout" id="lab-read">${L.cursor ? L.cursor : 'Ablesen: noch kein Punkt gewählt'}</p>
+      <div class="numrow"><label for="in-smp">Schmelztemperatur</label><input class="num-in" id="in-smp" data-inp="smp" inputmode="decimal" autocomplete="off" value="${esc(L.inp.smp || '')}"><span>°C</span></div>
+      <div class="numrow"><label for="in-sdp">Siedetemperatur</label><input class="num-in" id="in-sdp" data-inp="sdp" inputmode="decimal" autocomplete="off" value="${esc(L.inp.sdp || '')}"${L.zers ? ' disabled' : ''}><span>°C</span>
+        <button type="button" class="toggle" id="tg-zers" data-act="toggleZers" aria-pressed="${L.zers}">oder: zersetzt sich vorher</button></div>
+      <div class="row"><button type="button" class="gbtn blue" id="chk-kurve" data-act="checkKurve">Prüfen</button>${replay}</div>`;
+  } else if (e === 'dichte') {
+    const V = L.sample.V, m = L.sample.m;
+    const vol = s.kind === 'liquid' ? `<span>Volumen V = ${V} mL</span>` : `<span>Messzylinder vorher: 50 mL</span><span>nachher: ${50 + V} mL</span>`;
+    h += `<div class="data"><span>Masse m = ${num(m, 2)} g</span>${vol}</div>
+      <p class="lead"><b>Berechne die Dichte:</b> ρ = m : V. (1 mL = 1 cm³, runde auf zwei Nachkommastellen)</p>
+      <div class="numrow"><label for="in-rho">Dichte ρ</label><input class="num-in" id="in-rho" data-inp="rho" inputmode="decimal" autocomplete="off" value="${esc(L.inp.rho || '')}"><span>g/cm³</span></div>
+      <div class="row"><button type="button" class="gbtn blue" id="chk-rho" data-act="checkRho">Prüfen</button>${replay}</div>`;
+  } else {
+    const Q = {
+      loes: ['Löst sich ' + s.n + ' in Wasser?', [['ja', s.kind === 'liquid' ? 'Ja, mischt sich mit Wasser' : 'Ja, löst sich'], ['nein', 'Nein']]],
+      leit: ['Leitet ' + s.n + ' den elektrischen Strom?', [['ja', 'Ja, leitet'], ['nein', 'Nein, leitet nicht']]],
+      mag: ['Ist ' + s.n + ' magnetisch?', [['ja', 'Ja, magnetisch'], ['nein', 'Nein']]],
+      brenn: ['Ist ' + s.n + ' brennbar?', [['ja', 'Ja, brennbar'], ['nein', 'Nein, nicht brennbar']]],
+      ph: ['Ist ' + s.n + ' sauer, neutral oder alkalisch?', [['sauer', 'sauer'], ['neutral', 'neutral'], ['alkalisch', 'alkalisch']]]
+    }[e];
+    h += `<p class="lead"><b>${Q[0]}</b></p><div class="opts">${Q[1].map(o => `<button type="button" class="opt${L.picked === o[0] ? ' wrong' : ''}" id="ans-${o[0]}" data-act="labAnswer" data-arg="${o[0]}">${o[1]}</button>`).join('')}</div><div class="row">${replay}</div>`;
+  }
+  return h + msgsHTML(L.msgs);
+}
+function obs(e, s) {
+  switch (e) {
+    case 'loes':
+      if (s.loes) return s.kind === 'liquid' ? s.n + ' verteilt sich gleichmäßig im Wasser. Man sieht keine Grenze.' : s.n + ' ist nach dem Schütteln nicht mehr zu sehen. Das Wasser ist klar.';
+      if (s.kind === 'liquid') return s.n + ' bildet eine eigene Schicht über dem Wasser.';
+      return s.rho < 1 ? s.n + ' schwimmt unverändert oben auf dem Wasser.' : s.n + ' liegt unverändert am Boden des Reagenzglases.';
+    case 'leit': return s.leit ? (s.weak ? 'Die Lampe leuchtet schwach.' : 'Die Lampe leuchtet hell.') : 'Die Lampe bleibt aus.';
+    case 'mag': return s.mag ? s.n + ' wird vom Magneten angezogen und bleibt an ihm hängen.' : s.n + ' bleibt einfach liegen.';
+    case 'brenn':
+      if (s.brenn) return s.n + ' entzündet sich und brennt auch außerhalb der Brennerflamme weiter.';
+      if (s.kind === 'liquid') return s.n + ' zischt und verdampft, entzündet sich aber nicht.';
+      if (s.kind === 'metal') return s.n + ' glüht in der Flamme, brennt aber nicht. Außerhalb der Flamme kühlt es wieder ab.';
+      return s.n + ' brennt nicht.';
+    case 'ph': return 'Der Universalindikator färbt sich ' + { sauer: 'rot', neutral: 'grün', alkalisch: 'violett' }[s.ph] + '.';
+  }
+  return '';
+}
+function record(ok, learned) {
+  const L = UI.lab, key = L.stoff + ':' + L.exp, r = S.exp[key] || (S.exp[key] = { s: 0, w: 0 });
+  learned.forEach(p => learn(L.stoff, p));
+  if (ok) { if (!r.s) r.s = r.w ? 2 : 1; S.flags.firstExp = 1; L.phase = 'done'; }
+  else r.w++;
+  save(); updateHUD();
+}
+const LAB_ACT = {
+  labStoff(id) { UI.lab.stoff = id; if (id === 'wasser' && UI.lab.exp === 'loes') UI.lab.exp = 'kurve'; cancelAnim(); prepLab(); },
+  labExp(e) { UI.lab.exp = e; cancelAnim(); prepLab(); },
+  labRun() {
+    const L = UI.lab; const wasDone = expDone(L.stoff, L.exp); const back = L.phase;
+    L.phase = 'run'; L.cursor = null; renderScreen();
+    play(EXPS[L.exp].dur, () => { L.phase = (wasDone || back === 'done') ? 'done' : 'ask'; if (L.phase === 'done' && !L.msgs.length) L.msgs = obsMsgs(); renderScreen(); });
+    return 'keep';
+  },
+  labAnswer(a) {
+    const L = UI.lab, s = STOFFE[L.stoff], e = L.exp;
+    const truth = e === 'ph' ? s.ph : (propYes(L.stoff, EXPS[e].props[0]) ? 'ja' : 'nein');
+    if (a === truth) { record(true, EXPS[e].props); L.picked = null; L.msgs = [['ok', 'Richtig! ' + PNAME[EXPS[e].props[0]] + ': ' + propVal(L.stoff, EXPS[e].props[0]) + '.']].concat(obsMsgs()); toast('Neu im Forscherbuch: ' + s.n); return; }
+    L.picked = a; record(false, []);
+    let t;
+    if (e === 'loes') t = s.loes ? 'Schau noch mal hin: Ist nach dem Schütteln noch etwas von ' + s.n + ' zu sehen? Wenn nicht, hat es sich gelöst.' : 'Schau noch mal hin: ' + s.n + ' ist nach dem Schütteln noch zu sehen – am Boden, oben schwimmend oder als eigene Schicht.';
+    else if (e === 'leit') t = s.leit ? 'Achte auf die Lampe: Auch ein schwaches Leuchten bedeutet, dass Strom fließt.' : 'Achte auf die Lampe: Leuchtet sie wirklich?';
+    else if (e === 'mag') t = (s.kind === 'metal' && !s.mag) ? 'Vorsicht, typischer Irrtum: Nicht alle Metalle sind magnetisch! Bewegt sich ' + s.n + ' wirklich zum Magneten?' : 'Beobachte genau, ob die Probe zum Magneten springt.';
+    else if (e === 'brenn') t = s.brenn ? 'Schau, was nach dem Herausnehmen aus der Flamme passiert.' : 'Entscheidend ist, ob die Probe auch außerhalb der Brennerflamme weiterbrennt. Glühen allein heißt nicht brennen.';
+    else t = 'Vergleiche die Farbe im Reagenzglas mit der Farbskala: rot bis orange = sauer, grün = neutral, blau bis violett = alkalisch.';
+    L.msgs = [['bad', 'Nicht ganz. ' + t]];
+  },
+  toggleZers() { UI.lab.zers = !UI.lab.zers; },
+  checkKurve() {
+    const L = UI.lab, s = STOFFE[L.stoff], C = L.curve;
+    const a = parseNum(L.inp.smp), b = parseNum(L.inp.sdp);
+    const tol = Math.max(3, Math.round((C.ax.hi - C.ax.lo) * 0.01));
+    if (a === null || (!L.zers && b === null)) { L.msgs = [['info', 'Trag beide Werte ein – oder wähle „zersetzt sich vorher“.']]; return; }
+    const okA = Math.abs(a - s.smp) <= tol;
+    const okB = s.sdp == null ? L.zers : (!L.zers && Math.abs(b - s.sdp) <= tol);
+    const msgs = [];
+    if (!okA) {
+      if (s.sdp != null && Math.abs(a - s.sdp) <= tol) msgs.push(['bad', 'Schmelztemperatur: Das ist das zweite waagerechte Stück – dort siedet der Stoff. Geschmolzen wird vorher.']);
+      else if (Math.abs(a - C.T0) <= tol) msgs.push(['bad', 'Schmelztemperatur: Das ist die Starttemperatur. Gesucht ist die Temperatur, bei der die Kurve zum ersten Mal waagerecht verläuft.']);
+      else msgs.push(['bad', 'Schmelztemperatur: Such die Stelle, an der die Kurve zum ersten Mal waagerecht verläuft. Dort bleibt die Temperatur gleich, obwohl weiter geheizt wird.']);
+    }
+    if (!okB) {
+      if (s.sdp == null) msgs.push(['bad', 'Siedetemperatur: Schau genau hin! Nach dem Schmelzen gibt es kein zweites waagerechtes Stück. Die Probe wird dunkel und qualmt.']);
+      else if (L.zers) msgs.push(['bad', 'Siedetemperatur: Die Probe zersetzt sich nicht – es gibt ein zweites waagerechtes Stück.']);
+      else if (Math.abs(b - s.smp) <= tol) msgs.push(['bad', 'Siedetemperatur: Das ist das erste waagerechte Stück – dort schmilzt der Stoff. Das Sieden kommt danach.']);
+      else msgs.push(['bad', 'Siedetemperatur: Such das zweite waagerechte Stück der Kurve.']);
+    }
+    const learned = []; if (okA) learned.push('smp'); if (okB) learned.push('sdp');
+    if (okA && okB) {
+      record(true, learned);
+      const more = [['ok', 'Richtig! Schmelztemperatur: ' + propVal(L.stoff, 'smp') + ', Siedetemperatur: ' + propVal(L.stoff, 'sdp') + '.'],
+        ['info', 'Beim Schmelzen und Sieden bleibt die Temperatur gleich, obwohl weiter geheizt wird: Die Energie wird für die Änderung des Aggregatzustands gebraucht.']];
+      if (s.notes && s.notes.smp) more.push(['info', s.notes.smp]);
+      if (s.notes && s.notes.sdp) more.push(['info', s.notes.sdp]);
+      if (C.top > 1000) more.push(['info', 'Im Schullabor schafft der Gasbrenner nur etwa 1000 °C. So hohe Temperaturen misst man in Spezialöfen.']);
+      L.msgs = more; toast('Neu im Forscherbuch: ' + s.n);
+    } else {
+      record(false, learned);
+      if (learned.length) msgs.unshift(['ok', 'Ein Wert stimmt schon und steht im Forscherbuch.']);
+      L.msgs = msgs;
+    }
+  },
+  checkRho() {
+    const L = UI.lab, s = STOFFE[L.stoff], v = parseNum(L.inp.rho), V = L.sample.V, m = L.sample.m;
+    if (v === null) { L.msgs = [['info', 'Trag einen Wert ein, z. B. 2,5.']]; return; }
+    const exact = m / V;
+    if (Math.abs(v - exact) <= 0.03) {
+      record(true, ['rho']);
+      L.msgs = [['ok', 'Richtig! ρ = ' + num(m, 2) + ' g : ' + V + ' cm³ ≈ ' + num(exact, 2) + ' g/cm³.'],
+        ['info', s.rho < 1 ? 'Die Dichte ist kleiner als die von Wasser (1 g/cm³). Löst sich der Stoff nicht, schwimmt er auf Wasser.' : s.rho > 1.05 ? 'Die Dichte ist größer als die von Wasser (1 g/cm³). Löst sich der Stoff nicht, geht er in Wasser unter.' : 'Die Dichte ist fast genauso groß wie die von Wasser.']];
+      toast('Neu im Forscherbuch: ' + s.n);
+      return;
+    }
+    record(false, []);
+    let t = 'Rechne Masse geteilt durch Volumen. Beispiel: 20 g : 10 cm³ = 2 g/cm³.';
+    if (Math.abs(v - V / m) <= 0.03) t = 'Du hast V : m gerechnet. Die Dichte ist Masse geteilt durch Volumen: ρ = m : V.';
+    else if (s.kind !== 'liquid' && Math.abs(v - m / (50 + V)) <= 0.03) t = 'Du hast das Gesamtvolumen genommen. Das Volumen der Probe ist die Differenz: nachher minus vorher.';
+    else if (Math.abs(v - m * V) < 0.5) t = 'Du hast malgenommen. Die Dichte ist Masse geteilt durch Volumen.';
+    L.msgs = [['bad', 'Nicht ganz. ' + t]];
+  }
+};
+function obsMsgs() {
+  const L = UI.lab, s = STOFFE[L.stoff], e = L.exp;
+  if (e === 'kurve' || e === 'dichte') return [];
+  const p = EXPS[e].props[0], out = [['info', 'Beobachtung: ' + obs(e, s)]];
+  if (s.notes && s.notes[p]) out.push(['info', s.notes[p]]);
+  return out;
+}
+function afterLabRender() {
+  drawStage(UI.lab.phase === 'setup' || UI.lab.phase === 'run' ? 0 : 1);
+  const svg = $('#lab-svg');
+  if (UI.lab.exp === 'kurve' && (UI.lab.phase === 'ask' || UI.lab.phase === 'done')) {
+    const h = ev => {
+      const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+      const q = pt.matrixTransform(svg.getScreenCTM().inverse());
+      const C = UI.lab.curve, t = clamp((q.x - KX0) / (KX1 - KX0) * 9, 0, C.tEnd);
+      drawCursor(t);
+    };
+    svg.addEventListener('pointermove', h); svg.addEventListener('pointerdown', h);
+  }
+}
+
+/* ---------- Versuchs-Animationen (SVG, p = 0 … 1) ---------- */
+let animId = null;
+function cancelAnim() { if (animId) cancelAnimationFrame(animId); animId = null; }
+function play(dur, done) {
+  cancelAnim();
+  if (reduced) { drawStage(1); done(); return; }
+  const t0 = performance.now();
+  const f = now => { const p = Math.min(1, (now - t0) / dur); drawStage(p); if (p < 1) animId = requestAnimationFrame(f); else { animId = null; done(); } };
+  animId = requestAnimationFrame(f);
+}
+function drawStage(p) {
+  UI.lab.p = p; const el = $('#lab-svg'); if (!el) return;
+  const s = STOFFE[UI.lab.stoff];
+  el.innerHTML = BG + SCENE[UI.lab.exp](s, p, UI.lab);
+}
+const BG = `<rect width="640" height="360" fill="#eef4fb"/><g stroke="#dde7f3" stroke-width="2">${[70, 140, 210].map(y => `<line x1="0" x2="640" y1="${y}" y2="${y}"/>`).join('')}${[100, 260, 420, 580].map(x => `<line y1="0" y2="300" x1="${x}" x2="${x}"/>`).join('')}</g><rect y="300" width="640" height="60" fill="#c9d4e2"/><rect y="300" width="640" height="6" fill="#aebccf"/>`;
+const TXT = 'font-family="Nunito,system-ui,sans-serif" font-weight="800"';
+const seg = (p, a, b) => clamp((p - a) / (b - a), 0, 1);
+function solidShape(s, cx, cy, k) {
+  k = k || 1;
+  let inner;
+  if (s.kind === 'metal') inner = `<rect x="-24" y="-12" width="48" height="24" rx="4" fill="${s.col}" stroke="${O}" stroke-width="2.5"/><rect x="-18" y="-8" width="30" height="4" rx="2" fill="#fff" opacity=".5"/>`;
+  else if (s.kind === 'wax') inner = `<rect x="-20" y="-15" width="40" height="30" rx="7" fill="${s.col}" stroke="${O}" stroke-width="2.5"/><rect x="-14" y="-10" width="10" height="4" rx="2" fill="#fff" opacity=".8"/>`;
+  else inner = `<path d="M-26 12 Q-14 -14 0 -15 Q14 -14 26 12 Z" fill="${s.col}" stroke="${O}" stroke-width="2.5"/><rect x="-8" y="-4" width="4" height="4" fill="#fff" opacity=".9"/><rect x="6" y="2" width="4" height="4" fill="#fff" opacity=".9"/><rect x="-16" y="4" width="3" height="3" fill="#fff" opacity=".9"/>`;
+  return `<g transform="translate(${cx} ${cy}) scale(${k})">${inner}</g>`;
+}
+function burner(x, y, h, t) {
+  const fl = h + Math.sin(t * 40) * 3;
+  return `<rect x="${x - 26}" y="${y + 70}" width="52" height="14" rx="4" fill="#6b7a8f" stroke="${O}" stroke-width="2.5"/><rect x="${x - 9}" y="${y}" width="18" height="72" fill="#8a99ad" stroke="${O}" stroke-width="2.5"/>` +
+    (h > 0 ? `<path d="M${x - 10} ${y} Q${x - 12} ${y - fl * 0.5} ${x} ${y - fl} Q${x + 12} ${y - fl * 0.5} ${x + 10} ${y} Z" fill="#6a8cff" opacity=".85"/><path d="M${x - 5} ${y} Q${x - 6} ${y - fl * 0.3} ${x} ${y - fl * 0.55} Q${x + 6} ${y - fl * 0.3} ${x + 5} ${y} Z" fill="#b8e3ff"/>` : '');
+}
+const LIQ = s => s.col;
+const SCENE = {};
+
+// Temperaturkurve
+const KX0 = 262, KX1 = 616, KY0 = 34, KY1 = 262;
+function niceAxis(a, b) {
+  const raw = (b - a) / 6, steps = [5, 10, 20, 25, 50, 100, 200, 250, 500, 1000];
+  const step = steps.find(x => x >= raw) || 1000;
+  return { lo: Math.floor(a / step) * step, hi: Math.ceil(b / step) * step, step: step };
+}
+function makeCurve(s) {
+  const top = s.sdp != null ? s.sdp : s.zers, span = top - s.smp;
+  const T0 = s.smp > 20 ? 20 : Math.round(s.smp - Math.max(20, span * 0.25));
+  const pts = [[0, T0], [2, s.smp], [3.5, s.smp], [6.5, top]];
+  if (s.sdp != null) { pts.push([8, top]); pts.push([9, top + Math.max(15, Math.round(span * 0.12))]); }
+  const tEnd = pts[pts.length - 1][0];
+  const at = t => { for (let i = 1; i < pts.length; i++) if (t <= pts[i][0]) { const a = pts[i - 1], b = pts[i]; return a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0]); } return pts[pts.length - 1][1]; };
+  const ax = niceAxis(T0, pts[pts.length - 1][1]);
+  return { pts, tEnd, at, T0, top, ax };
+}
+const kx = t => KX0 + t / 9 * (KX1 - KX0);
+const ky = (C, T) => KY1 - (T - C.ax.lo) / (C.ax.hi - C.ax.lo) * (KY1 - KY0);
+SCENE.kurve = (s, p, L) => {
+  const C = L.curve, t = p * C.tEnd, T = C.at(t);
+  let h = '';
+  // Achsen & Gitter
+  for (let v = C.ax.lo; v <= C.ax.hi + 0.001; v += C.ax.step) {
+    const y = ky(C, v);
+    h += `<line x1="${KX0}" x2="${KX1}" y1="${y}" y2="${y}" stroke="#cfdbea" stroke-width="1.5"/><text x="${KX0 - 6}" y="${y + 4}" text-anchor="end" font-size="12" fill="#3a4368" ${TXT}>${num(v, 0)}</text>`;
+  }
+  for (let m = 0; m <= 9; m++) h += `<line x1="${kx(m)}" x2="${kx(m)}" y1="${KY0}" y2="${KY1}" stroke="#e1e9f3" stroke-width="1"/><text x="${kx(m)}" y="${KY1 + 17}" text-anchor="middle" font-size="12" fill="#3a4368" ${TXT}>${m}</text>`;
+  h += `<rect x="${KX0}" y="${KY0}" width="${KX1 - KX0}" height="${KY1 - KY0}" fill="none" stroke="${O}" stroke-width="2.5"/>`;
+  h += `<text x="${KX0 - 44}" y="${KY0 - 12}" font-size="13" fill="${O}" ${TXT}>Temperatur in °C</text><text x="${KX1}" y="${KY1 + 34}" text-anchor="end" font-size="13" fill="${O}" ${TXT}>Zeit in min</text>`;
+  // Kurve
+  const pts = C.pts.filter(q => q[0] <= t).map(q => [kx(q[0]), ky(C, q[1])]); pts.push([kx(t), ky(C, T)]);
+  h += `<polyline points="${pts.map(q => q.join(',')).join(' ')}" fill="none" stroke="#e8412c" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+  h += `<circle cx="${kx(t)}" cy="${ky(C, T)}" r="5" fill="#e8412c" stroke="${O}" stroke-width="2"/>`;
+  if (s.sdp == null && p >= 0.99) h += `<text x="${kx(C.tEnd) - 6}" y="${ky(C, C.top) - 14}" text-anchor="end" font-size="13" fill="${O}" ${TXT}>Probe wird schwarz und qualmt</text>`;
+  h += `<g id="cur"></g>`;
+  // Apparatur links
+  const tt = C.pts, phase = t < tt[1][0] ? 0 : t < tt[2][0] ? 1 : (s.sdp == null || t < tt[3][0]) ? 2 : t < tt[4][0] ? 3 : 4;
+  const big = C.top > 1000;
+  h += `<rect x="18" y="26" width="178" height="50" rx="10" fill="${O}"/><rect x="24" y="32" width="166" height="38" rx="6" fill="#123"/><text x="107" y="59" text-anchor="middle" font-size="24" fill="#7dffb0" font-family="ui-monospace,Menlo,monospace" font-weight="700">${num(T, 0)} °C</text>`;
+  h += `<text x="18" y="326" font-size="13" fill="${O}" ${TXT}>${big ? 'Spezialofen (bis 3000 °C)' : 'Gasbrenner'}</text>` + (C.T0 < 20 ? `<text x="18" y="344" font-size="13" fill="#3a4368" ${TXT}>Probe vorher tiefgekühlt</text>` : '');
+  const bx = 60, by = 128, bw = 94, bh = 104;
+  let content = '';
+  const decomp = s.sdp == null ? seg(t, C.tEnd - 1.4, C.tEnd) : 0;
+  const lcol = s.kind === 'liquid' ? LIQ(s) : mix(s.col === '#ffffff' ? '#f2f5f9' : s.col, '#3b2412', decomp);
+  const solidCol = s.kind === 'liquid' ? mix(s.col, '#ffffff', 0.55) : s.col;
+  const solidK = phase === 0 ? 1 : phase === 1 ? 1 - seg(t, tt[1][0], tt[2][0]) : 0;
+  let level = phase === 0 ? 0 : phase === 1 ? seg(t, tt[1][0], tt[2][0]) : 1;
+  if (phase === 3) level = 1 - 0.45 * seg(t, tt[3][0], tt[4][0]);
+  if (phase === 4) level = 0.55 - 0.35 * seg(t, tt[4][0], tt[5][0]);
+  if (level > 0) { const lh = 46 * level; content += `<rect x="${bx + 4}" y="${by + bh - 6 - lh}" width="${bw - 8}" height="${lh}" fill="${lcol}" opacity=".9"/>`; }
+  if (solidK > 0.05) content += s.kind === 'liquid'
+    ? `<g transform="translate(${bx + bw / 2} ${by + bh - 24}) scale(${0.4 + 0.6 * solidK})"><rect x="-26" y="-18" width="52" height="36" rx="6" fill="${solidCol}" stroke="${O}" stroke-width="2.5"/><rect x="-18" y="-12" width="14" height="5" rx="2" fill="#fff"/></g>`
+    : solidShape(s, bx + bw / 2, by + bh - 22, 0.5 + 0.5 * solidK);
+  if (phase === 3 || phase === 4) for (let i = 0; i < 6; i++) { const yy = by + bh - 10 - ((t * 60 + i * 13) % 40); content += `<circle cx="${bx + 16 + i * 13}" cy="${yy}" r="3.5" fill="#fff" stroke="${O}" stroke-width="1.2"/>`; }
+  if (phase >= 3 || decomp > 0) for (let i = 0; i < 3; i++) { const yy = by - 8 - ((t * 30 + i * 18) % 50); content += `<circle cx="${bx + 30 + i * 18}" cy="${yy}" r="${9 + i * 2}" fill="${decomp > 0 ? '#6b6b6b' : '#ffffff'}" opacity="${decomp > 0 ? 0.35 + decomp * 0.4 : 0.75}"/>`; }
+  h += content;
+  h += `<path d="M${bx} ${by} V${by + bh - 8} Q${bx} ${by + bh} ${bx + 8} ${by + bh} H${bx + bw - 8} Q${bx + bw} ${by + bh} ${bx + bw} ${by + bh - 8} V${by}" fill="rgba(255,255,255,.35)" stroke="${O}" stroke-width="3"/>`;
+  h += `<rect x="${bx + bw - 22}" y="${by - 30}" width="9" height="${bh + 12}" rx="4.5" fill="#fff" stroke="${O}" stroke-width="2"/><rect x="${bx + bw - 20}" y="${by + 40}" width="5" height="${bh - 44}" fill="#e8412c"/>`;
+  h += `<path d="M${bx - 6} ${by + bh + 4} H${bx + bw + 6} M${bx + 6} ${by + bh + 4} L${bx - 4} 300 M${bx + bw - 6} ${by + bh + 4} L${bx + bw + 4} 300" stroke="${O}" stroke-width="4" stroke-linecap="round"/>`;
+  h += burner(bx + bw / 2, by + bh + 16, p > 0 && p < 1 ? 22 : 0, t);
+  return h;
+};
+function drawCursor(t) {
+  const C = UI.lab.curve, T = C.at(t), g = $('#cur'); if (!g) return;
+  const x = kx(t), y = ky(C, T), label = num(t, 1) + ' min · ' + num(T, 0) + ' °C';
+  const lx = clamp(x + 10, KX0 + 4, KX1 - 150);
+  g.innerHTML = `<line x1="${x}" x2="${x}" y1="${KY0}" y2="${KY1}" stroke="${O}" stroke-dasharray="4 4" stroke-width="1.5"/><line x1="${KX0}" x2="${x}" y1="${y}" y2="${y}" stroke="${O}" stroke-dasharray="4 4" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="6" fill="#ffd23f" stroke="${O}" stroke-width="2.5"/><rect x="${lx}" y="${KY0 + 6}" width="144" height="24" rx="6" fill="${O}"/><text x="${lx + 72}" y="${KY0 + 23}" text-anchor="middle" font-size="13" fill="#fff" ${TXT}>${label}</text>`;
+  UI.lab.cursor = 'Ablesen: ' + label;
+  const r = $('#lab-read'); if (r) r.textContent = UI.lab.cursor;
+}
+
+// Löslichkeit
+SCENE.loes = (s, p) => {
+  const cx = 320, top = 60, bot = 238, w = 90, wl = 150;
+  const shake = p > 0.3 && p < 0.62 ? Math.sin(p * 90) * 9 : 0;
+  const fall = seg(p, 0, 0.28), mixP = seg(p, 0.3, 0.62), settle = seg(p, 0.6, 0.9);
+  let inside = `<rect x="${cx - w / 2}" y="${wl}" width="${w}" height="${bot - wl + 45}" fill="#bfe6ff" opacity=".85"/>`;
+  if (fall >= 1) {
+    if (s.loes) {
+      if (s.kind === 'liquid') inside += `<rect x="${cx - w / 2}" y="${wl}" width="${w}" height="${30 * (1 - mixP)}" fill="${s.col}" opacity=".9"/>`;
+      else inside += `<g opacity="${1 - mixP}">${solidShape(s, cx, bot + 12, 0.55)}</g>`;
+    } else if (s.kind === 'liquid') {
+      const yLayer = wl - 26;
+      inside += p < 0.62 ? [0, 1, 2, 3, 4].map(i => `<circle cx="${cx - 30 + i * 15}" cy="${wl + 20 + ((i * 23 + p * 300) % 90)}" r="7" fill="${s.col}" stroke="${O}" stroke-width="1.2"/>`).join('')
+        : `<rect x="${cx - w / 2}" y="${yLayer}" width="${w}" height="${26 * settle + 2}" fill="${s.col}" opacity=".95"/>`;
+    } else if (s.rho < 1) inside += solidShape(s, cx, wl + 4, 0.55);
+    else inside += solidShape(s, cx, (p < 0.62 ? wl + 60 + Math.sin(p * 50) * 20 : bot + 16), 0.55);
+  }
+  const tube = `<path d="M${cx - w / 2} ${top} V${bot} A${w / 2} ${w / 2} 0 0 0 ${cx + w / 2} ${bot} V${top}" fill="rgba(255,255,255,.4)" stroke="${O}" stroke-width="3.5"/>`;
+  const clip = `<clipPath id="tclip"><path d="M${cx - w / 2} ${top} V${bot} A${w / 2} ${w / 2} 0 0 0 ${cx + w / 2} ${bot} V${top}Z"/></clipPath>`;
+  let drop = '';
+  if (fall < 1) drop = s.kind === 'liquid' ? `<path d="M${cx - 6} 20 H${cx + 6} V40 H${cx - 6}Z" fill="${O}"/><rect x="${cx - 4}" y="40" width="8" height="${(wl - 40) * fall}" fill="${s.col}" stroke="${O}" stroke-width="1"/>` : solidShape(s, cx, 20 + fall * (wl - 10), 0.5);
+  return `<defs>${clip}</defs><g transform="rotate(${shake} ${cx} 300)"><g clip-path="url(#tclip)">${inside}</g>${tube}<rect x="${cx - w / 2 - 12}" y="${top - 12}" width="${w + 24}" height="14" rx="5" fill="#c6d3e6" stroke="${O}" stroke-width="2.5"/></g>${drop}
+    <rect x="${cx - 70}" y="286" width="140" height="16" rx="4" fill="#8a99ad" stroke="${O}" stroke-width="2.5"/>`;
+};
+
+// Leitfähigkeit
+SCENE.leit = (s, p) => {
+  const down = seg(p, 0, 0.35), on = p > 0.45;
+  const liquid = s.kind === 'liquid';
+  const eY = liquid ? 150 + 70 * down : 0;
+  let h = '';
+  // Batterie
+  h += `<rect x="60" y="210" width="100" height="56" rx="8" fill="#2d6cdf" stroke="${O}" stroke-width="3"/><rect x="160" y="226" width="10" height="24" fill="#8a99ad" stroke="${O}" stroke-width="2.5"/><text x="110" y="245" text-anchor="middle" font-size="16" fill="#fff" ${TXT}>4,5 V</text>`;
+  // Lampe
+  const glow = on && s.leit ? (s.weak ? 0.35 : 0.9) : 0;
+  if (glow) h += `<circle cx="320" cy="78" r="${s.weak ? 40 : 66}" fill="#ffd23f" opacity="${glow * 0.55}"/>`;
+  h += `<circle cx="320" cy="78" r="26" fill="${glow ? mix('#fff6c8', '#ffd23f', glow) : '#f4f7fb'}" stroke="${O}" stroke-width="3"/><path d="M310 84 Q315 70 320 84 Q325 70 330 84" fill="none" stroke="${glow ? '#e08e00' : '#8a99ad'}" stroke-width="2.5"/><rect x="306" y="102" width="28" height="18" rx="3" fill="#c6d3e6" stroke="${O}" stroke-width="3"/>`;
+  // Schalter
+  const sw = on ? 0 : -28;
+  h += `<circle cx="200" cy="120" r="5" fill="${O}"/><circle cx="240" cy="120" r="5" fill="${O}"/><line x1="200" y1="120" x2="${200 + 40 * Math.cos(sw * Math.PI / 180)}" y2="${120 + 40 * Math.sin(sw * Math.PI / 180)}" stroke="${O}" stroke-width="5" stroke-linecap="round"/>`;
+  // Probe
+  const L = 270, Rr = 370;
+  if (liquid) {
+    h += `<rect x="236" y="206" width="168" height="90" fill="${s.col}" opacity=".85"/><path d="M230 170 V290 Q230 300 240 300 H400 Q410 300 410 290 V170" fill="rgba(255,255,255,.3)" stroke="${O}" stroke-width="3"/>`;
+    h += `<rect x="${L - 6}" y="${eY - 90}" width="12" height="100" fill="#8a929c" stroke="${O}" stroke-width="2.5"/><rect x="${Rr - 6}" y="${eY - 90}" width="12" height="100" fill="#8a929c" stroke="${O}" stroke-width="2.5"/>`;
+  } else {
+    h += s.kind === 'metal' ? `<rect x="${L - 20}" y="266" width="${Rr - L + 40}" height="20" rx="4" fill="${s.col}" stroke="${O}" stroke-width="3"/>` :
+      s.kind === 'wax' ? `<rect x="${L - 18}" y="252" width="${Rr - L + 36}" height="34" rx="8" fill="${s.col}" stroke="${O}" stroke-width="3"/>` :
+        `<path d="M${L - 34} 286 Q${(L + Rr) / 2} 214 ${Rr + 34} 286Z" fill="${s.col}" stroke="${O}" stroke-width="3"/>`;
+    const cy = 150 + 108 * down;
+    h += `<rect x="${L - 7}" y="${cy - 60}" width="14" height="66" rx="3" fill="#e23b3b" stroke="${O}" stroke-width="2.5"/><rect x="${Rr - 7}" y="${cy - 60}" width="14" height="66" rx="3" fill="#1d2340" stroke="${O}" stroke-width="2.5"/>`;
+  }
+  const top = liquid ? eY - 90 : 150 + 108 * down - 60;
+  h += `<path d="M170 238 H190 V120 H200 M240 120 H294 M346 110 H${Rr} V${top}" fill="none" stroke="${O}" stroke-width="3.5" stroke-linejoin="round"/><path d="M60 238 H40 V${top - 20} H${L} V${top}" fill="none" stroke="${O}" stroke-width="3.5" stroke-linejoin="round"/><path d="M294 120 H306 M334 110 H346" stroke="${O}" stroke-width="3.5"/>`;
+  return h;
+};
+
+// Magnet
+SCENE.mag = (s, p) => {
+  const cx = 320;
+  let my = 30 + 150 * seg(p, 0, 0.5);
+  if (p > 0.7) my = 180 - 110 * seg(p, 0.7, 1);
+  const tip = my + 84;
+  const jump = s.mag ? seg(p, 0.5, 0.58) : 0;
+  let sy = 272;
+  if (s.mag && p > 0.5) sy = p <= 0.7 ? 272 - (272 - (tip + 14)) * jump : tip + 14;
+  let h = `<ellipse cx="${cx}" cy="292" rx="90" ry="12" fill="#c6d3e6" stroke="${O}" stroke-width="2.5"/>`;
+  h += s.kind === 'liquid' ? `<ellipse cx="${cx}" cy="286" rx="60" ry="8" fill="${s.col}" stroke="${O}" stroke-width="2"/>` : solidShape(s, cx, sy, 0.8);
+  if (s.mag && p > 0.5 && p < 0.75) h += `<path d="M${cx - 50} ${sy + 20} l-12 8 M${cx + 50} ${sy + 20} l12 8" stroke="${O}" stroke-width="3" stroke-linecap="round"/>`;
+  h += `<g transform="translate(${cx} ${my})"><path d="M-34 70 V30 A34 34 0 0 1 34 30 V70" fill="none" stroke="${O}" stroke-width="30"/><path d="M-34 70 V30 A34 34 0 0 1 34 30 V70" fill="none" stroke="#e23b3b" stroke-width="22"/><rect x="-47" y="66" width="26" height="18" fill="#dfe4ea" stroke="${O}" stroke-width="3"/><rect x="21" y="66" width="26" height="18" fill="#dfe4ea" stroke="${O}" stroke-width="3"/><text x="-34" y="80" text-anchor="middle" font-size="13" fill="${O}" ${TXT}>N</text><text x="34" y="80" text-anchor="middle" font-size="13" fill="${O}" ${TXT}>S</text></g>`;
+  return h;
+};
+
+// Brennprobe
+SCENE.brenn = (s, p) => {
+  const bx = 250, by = 190;
+  let sx, sy = 132;
+  if (p < 0.3) sx = 520 - 270 * seg(p, 0, 0.3);
+  else if (p < 0.65) sx = 250;
+  else sx = 250 + 230 * seg(p, 0.65, 0.9);
+  const inFlame = p >= 0.3 && p < 0.65;
+  const ign = s.brenn && p > 0.44;
+  const heat = inFlame ? seg(p, 0.3, 0.5) : p >= 0.65 ? 1 - seg(p, 0.65, 0.95) : 0;
+  let h = burner(bx, by, 66, p * 9);
+  if (s.id === 'kochsalz' && inFlame) h += `<path d="M${bx - 14} ${by} Q${bx - 16} ${by - 40} ${bx} ${by - 72} Q${bx + 16} ${by - 40} ${bx + 14} ${by} Z" fill="#ffd23f" opacity=".75"/>`;
+  // Löffel
+  h += `<line x1="${sx + 16}" y1="${sy}" x2="${sx + 190}" y2="${sy - 30}" stroke="#8a99ad" stroke-width="7" stroke-linecap="round"/><rect x="${sx + 170}" y="${sy - 42}" width="60" height="18" rx="6" fill="#8d5a2b" stroke="${O}" stroke-width="2.5" transform="rotate(-9 ${sx + 200} ${sy - 33})"/>`;
+  let sc = s.kind === 'liquid' ? s.col : s.col;
+  if (s.id === 'zucker') sc = mix('#fffaf0', '#3b2412', seg(p, 0.34, 0.6));
+  if (s.kind === 'metal') sc = mix(s.col, '#ff5a1f', heat * 0.8);
+  const shrink = s.kind === 'liquid' && !s.brenn ? 1 - 0.7 * seg(p, 0.32, 0.64) : 1;
+  h += `<path d="M${sx - 22} ${sy} Q${sx} ${sy + 24} ${sx + 22} ${sy} Z" fill="#b3bfcf" stroke="${O}" stroke-width="3"/>`;
+  h += s.kind === 'liquid' ? `<ellipse cx="${sx}" cy="${sy + 4}" rx="${16 * shrink}" ry="${5 * shrink}" fill="${sc}" stroke="${O}" stroke-width="1.5"/>` : `<g transform="translate(${sx} ${sy - 2}) scale(.34)">${solidShape(Object.assign({}, s, { col: sc }), 0, 0, 1)}</g>`;
+  if (ign) {
+    const fc = s.id === 'schwefel' ? '#5a7dff' : s.id === 'ethanol' ? '#7fb2ff' : '#ff8a1f', fh = 34 + Math.sin(p * 120) * 5;
+    h += `<path d="M${sx - 14} ${sy} Q${sx - 16} ${sy - fh * 0.5} ${sx} ${sy - fh} Q${sx + 16} ${sy - fh * 0.5} ${sx + 14} ${sy} Z" fill="${fc}" opacity=".85" stroke="${O}" stroke-width="1.5"/><path d="M${sx - 6} ${sy} Q${sx - 7} ${sy - fh * 0.3} ${sx} ${sy - fh * 0.55} Q${sx + 7} ${sy - fh * 0.3} ${sx + 6} ${sy} Z" fill="#ffe07a" opacity="${s.id === 'schwefel' || s.id === 'ethanol' ? 0.35 : 0.9}"/>`;
+  }
+  if (!s.brenn && s.kind === 'liquid' && inFlame) for (let i = 0; i < 3; i++) h += `<circle cx="${sx - 10 + i * 10}" cy="${sy - 20 - ((p * 400 + i * 15) % 40)}" r="7" fill="#fff" opacity=".7"/>`;
+  if (p > 0.9) h += `<text x="470" y="72" text-anchor="middle" font-size="15" fill="${O}" ${TXT}>außerhalb der Flamme</text>`;
+  return h;
+};
+
+// Indikator
+const PHC = { sauer: '#f0582a', neutral: '#4caf50', alkalisch: '#5b3fbf' };
+SCENE.ph = (s, p) => {
+  const cx = 320, top = 90, bot = 240, w = 80, wl = 150;
+  const base = s.kind === 'liquid' && s.loes !== false ? s.col : '#bfe6ff';
+  const c = mix(base, PHC[s.ph], seg(p, 0.35, 0.75));
+  let inside = `<rect x="${cx - w / 2}" y="${wl}" width="${w}" height="${bot - wl + 40}" fill="${c}" opacity=".9"/>`;
+  if (s.kind === 'liquid' && s.loes === false) inside += `<rect x="${cx - w / 2}" y="${wl - 22}" width="${w}" height="22" fill="${s.col}"/>`;
+  if (s.kind !== 'liquid') inside += s.loes ? `<g opacity="${1 - seg(p, 0, 0.3)}">${solidShape(s, cx, bot + 12, 0.45)}</g>` : solidShape(s, cx, s.rho < 1 ? wl + 2 : bot + 14, 0.45);
+  let h = `<defs><clipPath id="pclip"><path d="M${cx - w / 2} ${top} V${bot} A${w / 2} ${w / 2} 0 0 0 ${cx + w / 2} ${bot} V${top}Z"/></clipPath><linearGradient id="phs" x1="0" x2="1"><stop offset="0" stop-color="#e8412c"/><stop offset=".25" stop-color="#ff9a1f"/><stop offset=".42" stop-color="#e6d12a"/><stop offset=".55" stop-color="#4caf50"/><stop offset=".75" stop-color="#2d6cdf"/><stop offset="1" stop-color="#5b3fbf"/></linearGradient></defs>`;
+  h += `<g clip-path="url(#pclip)">${inside}</g><path d="M${cx - w / 2} ${top} V${bot} A${w / 2} ${w / 2} 0 0 0 ${cx + w / 2} ${bot} V${top}" fill="rgba(255,255,255,.3)" stroke="${O}" stroke-width="3.5"/>`;
+  // Pipette
+  h += `<rect x="${cx - 7}" y="18" width="14" height="46" rx="5" fill="#e8f6ff" stroke="${O}" stroke-width="2.5"/><ellipse cx="${cx}" cy="18" rx="14" ry="10" fill="#e23b3b" stroke="${O}" stroke-width="2.5"/><path d="M${cx - 3} 64 L${cx} 76 L${cx + 3} 64" fill="#e8f6ff" stroke="${O}" stroke-width="2"/>`;
+  [0.08, 0.18, 0.28].forEach(t0 => { const q = seg(p, t0, t0 + 0.09); if (q > 0 && q < 1) h += `<circle cx="${cx}" cy="${80 + q * (wl - 80)}" r="5" fill="#6a8f3a" stroke="${O}" stroke-width="1.5"/>`; });
+  // Skala
+  h += `<rect x="130" y="312" width="380" height="20" rx="6" fill="url(#phs)" stroke="${O}" stroke-width="2.5"/><text x="150" y="350" font-size="14" fill="${O}" ${TXT}>sauer</text><text x="340" y="350" text-anchor="middle" font-size="14" fill="${O}" ${TXT}>neutral</text><text x="490" y="350" text-anchor="end" font-size="14" fill="${O}" ${TXT}>alkalisch</text>`;
+  return h;
+};
+
+// Dichte
+SCENE.dichte = (s, p, L) => {
+  const V = L.sample.V, m = L.sample.m, liquid = s.kind === 'liquid';
+  const cyl = (x, fillMl, col) => {
+    const y0 = 280, k = 2, y = y0 - fillMl * k;
+    let g = `<rect x="${x}" y="${y}" width="56" height="${fillMl * k}" fill="${col}" opacity=".85"/>`;
+    g += `<path d="M${x} 60 V${y0} H${x + 56} V60" fill="rgba(255,255,255,.35)" stroke="${O}" stroke-width="3"/><rect x="${x - 14}" y="${y0}" width="84" height="12" rx="4" fill="#c6d3e6" stroke="${O}" stroke-width="2.5"/>`;
+    for (let ml = 0; ml <= 100; ml += 10) g += `<line x1="${x + 40}" x2="${x + 56}" y1="${y0 - ml * k}" y2="${y0 - ml * k}" stroke="${O}" stroke-width="${ml % 50 ? 1.2 : 2}"/>` + (ml % 20 === 0 ? `<text x="${x + 36}" y="${y0 - ml * k + 4}" text-anchor="end" font-size="11" fill="${O}" ${TXT}>${ml}</text>` : '');
+    return g;
+  };
+  const scale = (x, val) => `<rect x="${x}" y="244" width="170" height="44" rx="8" fill="#e6edf5" stroke="${O}" stroke-width="3"/><rect x="${x + 20}" y="232" width="130" height="12" rx="3" fill="#8a99ad" stroke="${O}" stroke-width="2.5"/><rect x="${x + 36}" y="254" width="98" height="26" rx="4" fill="#123"/><text x="${x + 85}" y="273" text-anchor="middle" font-size="16" fill="#7dffb0" font-family="ui-monospace,Menlo,monospace" font-weight="700">${num(val, 2)} g</text>`;
+  let h = '';
+  if (liquid) {
+    const f = seg(p, 0.1, 0.8);
+    h += `<g transform="translate(-12 0)">${scale(236, m * f)}</g>`;
+    h += `<g transform="translate(0 -46)">${cyl(292, V * f, s.col)}</g>`;
+    if (f > 0 && f < 1) h += `<rect x="317" y="0" width="6" height="${280 - 46 - V * f * 2}" fill="${s.col}" stroke="${O}" stroke-width="1"/>`;
+    h += `<text x="320" y="30" text-anchor="middle" font-size="14" fill="${O}" ${TXT}>Waage zeigt nur die Flüssigkeit (Zylinder vorher auf 0 gestellt)</text>`;
+  } else {
+    const mf = seg(p, 0.05, 0.35);
+    h += scale(70, m * mf) + solidShape(s, 155, 214, 0.9);
+    const oil = s.loes === true;
+    const drop = seg(p, 0.45, 0.7);
+    h += cyl(430, 50 + V * drop, oil ? '#f2c94c' : '#bfe6ff');
+    if (drop < 1) h += solidShape(s, 458, 40 + drop * 200, 0.45);
+    else h += solidShape(s, 458, 266, 0.45);
+    if (oil) h += `<text x="458" y="40" text-anchor="middle" font-size="12" fill="${O}" ${TXT}>Messflüssigkeit: Öl</text>`;
+  }
+  return h;
+};
+
+/* ================= Begegnung ================= */
+function startEncounter(ch) {
+  const tbl = ENC[ch], tot = tbl.reduce((a, e) => a + e[1], 0);
+  let r = Math.random() * tot, sp = tbl[0][0];
+  for (const e of tbl) { if (r < e[1]) { sp = e[0]; break; } r -= e[1]; }
+  UI.enc = { sp, hab: HAB_OF[ch], cond: pickCond(SPECIES[sp].pool), hearts: 3, msgs: [], phase: 'offer', showDex: false };
+  UI.trans = true; held = [];
+  const fl = document.createElement('div'); fl.className = 'flash'; document.body.appendChild(fl);
+  setTimeout(() => { fl.remove(); UI.trans = false; openScreen('enc'); }, reduced ? 50 : 620);
+}
+SCREENS.enc = () => {
+  const E = UI.enc, sp = SPECIES[E.sp], c = COND[E.cond];
+  let scene = `<div class="scene hab-${E.hab}"><div class="plate"><span>${E.phase === 'caught' ? '' : 'Wildes '}${sp.n} ${typBadge(E.sp)}</span><span class="hearts" aria-label="Geduld: ${E.hearts} von 3">${[0, 1, 2].map(i => heart(i < E.hearts)).join('')}</span></div><div class="ground"></div>`;
+  if (E.phase === 'catching') scene += `${monSVG(E.sp, false, 'catch')}`;
+  else if (E.phase === 'caught') scene += jarSVG('');
+  else if (E.phase === 'fled') scene += `<p class="bubble" style="margin-bottom:60px">${sp.n} ist weggelaufen.</p>`;
+  else scene += monSVG(E.sp, false, 'bob');
+  scene += '</div>';
+  let panel = '';
+  if (E.phase === 'offer') {
+    panel += `<p class="bubble">${sp.n} schnuppert neugierig. Es frisst nur einen Stoff, der <b>${c.t}</b>.</p>`;
+    panel += msgsHTML(E.msgs);
+    panel += `<h3>Welchen Stoff bietest du an?</h3><div class="stoffs">${S.stoffe.map(id => `<button type="button" class="sbtn" id="off-${id}" data-act="offer" data-arg="${id}">${jarIcon(id)}<span>${esc(STOFFE[id].n)}</span></button>`).join('')}</div>`;
+    panel += `<div class="row"><button type="button" class="gbtn white sm" id="enc-dex" data-act="encDex">${E.showDex ? 'Forscherbuch schließen' : 'Forscherbuch ansehen'}</button><button type="button" class="gbtn white sm" id="enc-flee" data-act="flee">Weglaufen</button></div>`;
+    if (E.showDex) panel += dexTable(true);
+  } else if (E.phase === 'catching') {
+    panel += `<p class="bubble">${sp.n} frisst den Stoff … und hüpft in dein Forscherglas!</p>`;
+  } else if (E.phase === 'caught') {
+    panel += msgsHTML(E.msgs);
+    panel += `<div class="row"><button type="button" class="gbtn big green" id="enc-ok" data-act="encEnd">Weiter</button></div>`;
+  } else {
+    panel += msgsHTML(E.msgs) + `<p class="lead">Kein Problem – im hohen Gras triffst du bestimmt wieder eins. Schau vorher ins Forscherbuch oder mach im Labor noch Versuche.</p><div class="row"><button type="button" class="gbtn big" id="enc-ok" data-act="encEnd">Weiter</button></div>`;
+  }
+  return winHTML(E.phase === 'caught' ? 'Gefangen!' : 'Ein wildes Stoffmon!', `<div class="enc" style="margin:-16px -18px -20px">${scene}<div class="encp">${panel}</div></div>`, { close: false });
+};
+function missingKnow(id, cond) {
+  return COND[cond].p.filter(p => !known(id, p) && !(p === 'loes' && id === 'wasser'));
+}
+function whyText(id, cond) { return STOFFE[id].n + ': ' + COND[cond].p.map(p => PNAME[p] + ' ' + propVal(id, p)).join(', ') + '.'; }
+function missingMsg(id, miss) {
+  const exps = Array.from(new Set(miss.map(p => EXPS[PROP_EXP[p]].n)));
+  return 'Du weißt noch nicht, wie es bei ' + STOFFE[id].n + ' mit „' + miss.map(p => PNAME[p]).join('“ und „') + '“ aussieht. Untersuche es zuerst im Labor (Versuch: ' + exps.join(', ') + ').';
+}
+const ENC_ACT = {
+  offer(id) {
+    const E = UI.enc, c = COND[E.cond], s = STOFFE[id];
+    const miss = missingKnow(id, E.cond);
+    if (miss.length) { E.msgs = [['info', missingMsg(id, miss)]]; return; }
+    if (c.f(s)) {
+      S.selR++;
+      E.phase = 'catching';
+      const sp = SPECIES[E.sp];
+      const own = S.team.find(m => m.sp === E.sp);
+      if (!own) { addMon(E.sp); E.msgs = [['ok', 'Richtig! ' + whyText(id, E.cond)], ['info', sp.n + ' ist jetzt in deinem Team. Im Menü unter „Team“ kannst du es füttern, damit es stärker wird.']]; }
+      else if (own.lvl < 5) { own.lvl++; E.msgs = [['ok', 'Richtig! ' + whyText(id, E.cond)], ['info', 'Du hast schon ein ' + sp.n + '. Das wilde ' + sp.n + ' schließt sich ihm an – es steigt auf Stufe ' + own.lvl + '!' + (own.lvl === 3 ? ' Es entwickelt sich zu ' + sp.evo + '!' : '')]]; }
+      else E.msgs = [['ok', 'Richtig! ' + whyText(id, E.cond)], ['info', 'Dein ' + monName(own) + ' ist schon auf der höchsten Stufe. Das wilde ' + sp.n + ' winkt dir zum Abschied.']];
+      save(); updateHUD();
+      setTimeout(() => { if (UI.enc === E) { E.phase = 'caught'; renderScreen(); } }, reduced ? 100 : 1500);
+      return;
+    }
+    S.selW++; E.hearts--;
+    let why = whyText(id, E.cond);
+    if (id === 'wasser' && E.cond.indexOf('loes') >= 0) why = 'Wasser kann sich nicht in Wasser lösen – es ist ja selbst Wasser.';
+    E.msgs = [['bad', 'Das mag ' + SPECIES[E.sp].n + ' nicht. ' + why]];
+    if (E.hearts <= 0) { E.phase = 'fled'; E.msgs.push(['info', SPECIES[E.sp].n + ' hat keine Geduld mehr.']); }
+    save();
+  },
+  encDex() { UI.enc.showDex = !UI.enc.showDex; },
+  flee() { UI.enc.phase = 'fled'; UI.enc.msgs = [['info', 'Du ziehst dich leise zurück.']]; },
+  encEnd() {
+    const firstCatch = S.team.length >= 2 && !S.flags.caughtHint;
+    UI.enc = null; UI.screen = null; renderScreen(); updateHUD(); save();
+    if (firstCatch) { S.flags.caughtHint = 1; save(); say([P('Glückwunsch zu deinem neuen Stoffmon!'), P('Wenn du ' + (4 - Math.min(4, caughtCount())) + ' weitere verschiedene Stoffmon fängst, lässt dich der Wächter in die Arena. Sie liegt im Norden.')]); }
+  }
+};
+
+/* ================= Forscherbuch & Menü ================= */
+function dexTable(compact) {
+  const cols = PROPS;
+  const rows = ORDER.map(id => {
+    const own = S.stoffe.indexOf(id) >= 0;
+    if (!own) return compact ? '' : `<tr><td class="nm" style="color:var(--muted)">??? (noch nicht gefunden)</td><td>—</td>${cols.map(() => '<td><span class="q">·</span></td>').join('')}</tr>`;
+    return `<tr><td class="nm">${esc(STOFFE[id].n)}</td><td>${STOFFE[id].z}</td>${cols.map(p => {
+      if (p === 'loes' && id === 'wasser') return '<td>—</td>';
+      if (!known(id, p)) return '<td><span class="q" title="noch nicht untersucht">?</span></td>';
+      const y = propYes(id, p);
+      return `<td><span class="v ${y === true ? 'yes' : y === false ? 'no' : ''}">${propVal(id, p)}</span></td>`;
+    }).join('')}</tr>`;
+  }).join('');
+  return `<div class="tbl-wrap"><table class="dex"><thead><tr><th>Stoff</th><th>bei 20 °C</th>${cols.map(p => `<th>${PSHORT[p]}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+const MENU_TABS = [['team', 'Team'], ['dex', 'Forscherbuch'], ['stoffe', 'Stoffe'], ['quest', 'Aufträge'], ['abgabe', 'Abgabe'], ['hilfe', 'Hilfe']];
+SCREENS.menu = () => {
+  const t = UI.menuTab;
+  let body = `<div class="tabs" role="tablist">${MENU_TABS.map(x => `<button type="button" role="tab" class="tab" id="mt-${x[0]}" data-act="menuTab" data-arg="${x[0]}" aria-selected="${t === x[0]}">${x[1]}</button>`).join('')}</div>`;
+  body += ({ team: menuTeam, dex: () => `<p class="lead">Hier steht alles, was du im Labor herausgefunden hast. <span class="q">?</span> = noch nicht untersucht.</p><p class="note">${dexCount()} von ${DEX_TOTAL} Einträgen · ${firstTry()} Versuche im ersten Anlauf richtig ausgewertet</p>` + dexTable(false),
+    stoffe: menuStoffe, quest: menuQuest, abgabe: menuAbgabe, hilfe: menuHilfe })[t]();
+  return winHTML('Menü', body);
+};
+function menuTeam() {
+  if (!S.team.length) return '<p class="lead">Noch keine Stoffmon. Sprich mit Prof. Kolbe!</p>';
+  let h = '<p class="lead">Füttere deine Stoffmon mit passenden Stoffen. Bei Stufe 3 entwickeln sie sich, Stufe 5 ist das Maximum. Stärkere Stoffmon helfen dir in der Arena.</p><div class="team">';
+  S.team.forEach((m, i) => {
+    h += `<div class="tcard">${monSVG(m.sp, m.lvl >= 3, '')}<h3>${monName(m)}</h3><div>${typBadge(m.sp)}</div><div class="lvl" aria-label="Stufe ${m.lvl} von 5">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= m.lvl ? 'on' : ''}"></i>`).join('')}</div>
+      <div class="wish">${m.lvl >= 5 ? 'Höchste Stufe erreicht!' : `Wunsch: ein Stoff, der <b>${COND[m.wish].t}</b>.`}</div>
+      ${m.lvl < 5 ? `<div style="grid-column:1/-1"><button type="button" class="gbtn sm" id="feed-${i}" data-act="feedOpen" data-arg="${i}">Füttern</button></div>` : ''}</div>`;
+  });
+  h += '</div>';
+  const F = UI.feed;
+  if (F && S.team[F.i]) {
+    const m = S.team[F.i];
+    h += `<div class="feedbox" id="feedbox"><h3>Was gibst du ${monName(m)}?</h3><p class="note">Es wünscht sich einen Stoff, der ${COND[m.wish].t}.</p>${msgsHTML(F.msgs)}
+      <div class="stoffs">${S.stoffe.map(id => `<button type="button" class="sbtn" id="fd-${id}" data-act="feed" data-arg="${id}"${m.lvl >= 5 ? ' disabled' : ''}>${jarIcon(id)}<span>${esc(STOFFE[id].n)}</span></button>`).join('')}</div></div>`;
+  }
+  return h;
+}
+function menuStoffe() {
+  return `<p class="lead">Deine Proben. Fehlende Proben liegen irgendwo in der Umgebung oder werden dir geschenkt.</p><div class="stoffs">${ORDER.map(id => S.stoffe.indexOf(id) >= 0
+    ? `<div class="sbtn">${jarIcon(id)}<span>${esc(STOFFE[id].n)}<small>${esc(STOFFE[id].z)} · ${esc(STOFFE[id].look)}</small></span></div>`
+    : `<div class="sbtn locked">???<small>noch nicht gefunden</small></div>`).join('')}</div>`;
+}
+function quests() {
+  const d = dexCount(), c = caughtCount();
+  return [
+    [!!S.flags.starter, 'Hol dir bei Prof. Kolbe dein erstes Stoffmon.'],
+    [!!S.flags.firstExp, 'Werte im Labor deinen ersten Versuch aus.'],
+    [c >= 2, 'Fang ein wildes Stoffmon im hohen Gras.'],
+    [S.stoffe.length >= 8, 'Finde mindestens 4 weitere Stoffproben (' + S.stoffe.length + '/8).'],
+    [d >= 30, 'Trag 30 Eigenschaften ins Forscherbuch ein (' + Math.min(d, 30) + '/30).'],
+    [S.team.some(m => m.lvl >= 3), 'Bring ein Stoffmon auf Stufe 3, damit es sich entwickelt.'],
+    [c >= 4, 'Fang 4 verschiedene Stoffmon – dann öffnet sich die Arena (' + Math.min(c, 4) + '/4).'],
+    [S.arena.won, 'Besiege Arenaleiterin Marie und hol dir den Orden.'],
+    [d >= DEX_TOTAL, '★ Füll das ganze Forscherbuch (' + d + '/' + DEX_TOTAL + ').'],
+    [c >= 9, '★ Fang alle 9 Stoffmon (' + c + '/9).']
+  ];
+}
+function menuQuest() { return `<ul class="quests">${quests().map(q => `<li class="${q[0] ? 'on' : ''}">${q[1]}</li>`).join('')}</ul><p class="note">Tipp von Prof. Kolbe: ${esc(nextHint())}</p>`; }
+function menuHilfe() {
+  return `<dl class="keys"><dt><span class="kbd">↑ ↓ ← →</span> oder <span class="kbd">WASD</span></dt><dd>Laufen (iPad: Steuerkreuz)</dd><dt><span class="kbd">Leertaste</span> / <span class="kbd">Enter</span></dt><dd>Sprechen, Türen öffnen, Text weiter (iPad: A-Taste)</dd><dt><span class="kbd">M</span></dt><dd>Menü öffnen</dd><dt><span class="kbd">Esc</span></dt><dd>Fenster schließen</dd></dl>
+  <p class="lead">So funktioniert das Spiel: Im Labor findest du Eigenschaften von Stoffen heraus. Diese Eigenschaften brauchst du, um Stoffmon zu fangen und zu füttern – jedes Stoffmon mag nur Stoffe mit bestimmten Eigenschaften. In der Arena beantwortest du Fragen zu Stoffeigenschaften.</p>
+  <p class="note">Dein Spielstand wird automatisch auf diesem Gerät gespeichert.</p>
+  <div class="row"><button type="button" class="gbtn white sm" id="to-title" data-act="toTitle">Zum Titelbild</button></div>`;
+}
+const MENU_ACT = {
+  menuTab(t) { UI.menuTab = t; UI.feed = null; },
+  feedOpen(i) { UI.feed = { i: +i, msgs: [] }; setTimeout(() => { const b = $('#feedbox'); if (b) b.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' }); }, 30); },
+  feed(id) {
+    const F = UI.feed, m = S.team[F.i], s = STOFFE[id];
+    const miss = missingKnow(id, m.wish);
+    if (miss.length) { F.msgs = [['info', missingMsg(id, miss)]]; return; }
+    if (COND[m.wish].f(s)) {
+      S.selR++; const old = monName(m); m.lvl = Math.min(5, m.lvl + 1);
+      F.msgs = [['ok', 'Mjam! ' + whyText(id, m.wish) + ' ' + old + ' steigt auf Stufe ' + m.lvl + '.' + (m.lvl === 3 ? ' Es entwickelt sich zu ' + SPECIES[m.sp].evo + '!' : '')]];
+      m.wish = pickCond(feedPool(m.sp), m.wish);
+      toast(monName(m) + ': Stufe ' + m.lvl);
+    } else {
+      S.selW++;
+      let why = whyText(id, m.wish);
+      if (id === 'wasser' && m.wish.indexOf('loes') >= 0) why = 'Wasser kann sich nicht in Wasser lösen – es ist ja selbst Wasser.';
+      F.msgs = [['bad', 'Bäh! Das mag ' + monName(m) + ' nicht. ' + why]];
+    }
+    save(); updateHUD();
+  },
+  toTitle() { UI.newGame = false; openScreen('title'); }
+};
+
+/* ================= Arena ================= */
+const FOES = [{ sp: 'voltaro', lvl: 3, hp: 80 }, { sp: 'flammi', lvl: 4, hp: 100 }, { sp: 'magnetix', lvl: 5, hp: 120 }];
+function startBattle() {
+  S.arena.tries++; save();
+  UI.bat = { foes: FOES.map(f => Object.assign({}, f, { max: f.hp })), fi: 0, mine: S.team.map(m => ({ sp: m.sp, lvl: m.lvl, hp: 70 + 15 * m.lvl, max: 70 + 15 * m.lvl })), mi: 0, used: {}, phase: 'ask', msgs: [], hit: null };
+  UI.bat.q = genQ(UI.bat.used);
+  openScreen('battle');
+}
+const TEST_NAME = { mag: 'Magnet-Test', leit: 'Leitfähigkeits-Test', brenn: 'Brennprobe', loes: 'Löslichkeits-Test in Wasser', ph: 'Indikator-Test' };
+const QGEN = [
+  [3, () => {
+    const id = rnd(ORDER.filter(x => x !== 'kalkwasser' && x !== 'essig')), s = STOFFE[id];
+    const temps = [-150, -50, -10, 10, 20, 40, 70, 90, 120, 150, 250, 400, 700, 1000, 1300, 2000, 2700, 3000].filter(T => Math.abs(T - s.smp) > 8 && (s.sdp == null ? T < s.zers - 10 : Math.abs(T - s.sdp) > 8));
+    const T = rnd(temps), stt = T < s.smp ? 'fest' : (s.sdp != null && T > s.sdp) ? 'gasförmig' : 'flüssig';
+    const o = ['fest', 'flüssig', 'gasförmig'];
+    return { q: 'Welchen Aggregatzustand hat ' + s.n + ' bei ' + fmtT(T) + '?', o, a: o.indexOf(stt),
+      exp: s.n + ' schmilzt bei ' + propVal(id, 'smp') + (s.sdp == null ? ' und zersetzt sich ab etwa ' + fmtT(s.zers) : ' und siedet bei ' + propVal(id, 'sdp')) + '. Bei ' + fmtT(T) + ' ist es also ' + stt + '.' };
+  }],
+  [2, () => {
+    const p = rnd(['smp', 'rho']);
+    let a, b; do { a = rnd(ORDER); b = rnd(ORDER); } while (a === b || (p === 'smp' ? Math.abs(STOFFE[a].smp - STOFFE[b].smp) < 30 : Math.abs(STOFFE[a].rho - STOFFE[b].rho) < 0.3));
+    const hi = STOFFE[a][p] > STOFFE[b][p] ? 0 : 1;
+    return { q: p === 'smp' ? 'Welcher Stoff hat die höhere Schmelztemperatur?' : 'Welcher Stoff hat die größere Dichte?', o: [STOFFE[a].n, STOFFE[b].n], a: hi,
+      exp: STOFFE[a].n + ': ' + propVal(a, p) + ' · ' + STOFFE[b].n + ': ' + propVal(b, p) + '.' };
+  }],
+  [1, () => {
+    const f = rnd(['wachs', 'oel']), sinks = shuffle(['eisen', 'kupfer', 'alu', 'schwefel']).slice(0, 2);
+    const ids = shuffle([f].concat(sinks));
+    return { q: 'Keiner dieser Stoffe löst sich in Wasser. Welcher schwimmt auf Wasser?', o: ids.map(i => STOFFE[i].n), a: ids.indexOf(f),
+      exp: 'Ein Stoff schwimmt, wenn seine Dichte kleiner ist als die von Wasser (1 g/cm³). ' + STOFFE[f].n + ': ' + propVal(f, 'rho') + '.' };
+  }],
+  [2, () => {
+    const pr = rnd([['eisen', 'alu'], ['kochsalz', 'zucker'], ['wasser', 'ethanol'], ['wasser', 'essig'], ['essig', 'kalkwasser'], ['wachs', 'kochsalz'], ['kupfer', 'eisen'], ['oel', 'ethanol']]);
+    const tests = Object.keys(TEST_NAME).filter(t => !(t === 'loes' && pr.indexOf('wasser') >= 0));
+    const val = (id, t) => t === 'ph' ? STOFFE[id].ph : propYes(id, t);
+    const diff = tests.filter(t => val(pr[0], t) !== val(pr[1], t)), same = tests.filter(t => val(pr[0], t) === val(pr[1], t));
+    const right = rnd(diff), o = shuffle([right].concat(shuffle(same).slice(0, 2)));
+    return { q: 'Beide Stoffe sehen ähnlich aus. Mit welchem Versuch kannst du ' + STOFFE[pr[0]].n + ' und ' + STOFFE[pr[1]].n + ' sicher unterscheiden?', o: o.map(t => TEST_NAME[t]), a: o.indexOf(right),
+      exp: TEST_NAME[right] + ': ' + STOFFE[pr[0]].n + ' – ' + propVal(pr[0], right === 'ph' ? 'ph' : right) + ', ' + STOFFE[pr[1]].n + ' – ' + propVal(pr[1], right === 'ph' ? 'ph' : right) + '.' };
+  }],
+  [1, () => {
+    const pool = ['eisen', 'kupfer', 'alu', 'schwefel', 'kochsalz', 'zucker', 'wachs'];
+    const id = rnd(pool), V = rnd([5, 10, 20]), m = Math.round(STOFFE[id].rho * V * 10) / 10;
+    const others = shuffle(pool.filter(x => Math.abs(STOFFE[x].rho - STOFFE[id].rho) > 0.3)).slice(0, 2);
+    const ids = shuffle([id].concat(others));
+    return { q: 'Eine Probe hat die Masse ' + num(m, 1) + ' g und das Volumen ' + V + ' cm³. Um welchen Stoff handelt es sich?', o: ids.map(i => STOFFE[i].n), a: ids.indexOf(id),
+      exp: 'ρ = m : V = ' + num(m, 1) + ' g : ' + V + ' cm³ ≈ ' + num(m / V, 2) + ' g/cm³ – das ist ' + STOFFE[id].n + '.' };
+  }],
+  [1, () => {
+    const c = rnd([['rot', 'sauer'], ['grün', 'neutral'], ['violett', 'alkalisch']]), o = ['sauer', 'neutral', 'alkalisch'];
+    return { q: 'Du gibst Universalindikator in eine Lösung. Er färbt sich ' + c[0] + '. Die Lösung ist …', o, a: o.indexOf(c[1]), exp: 'Rot bis orange = sauer, grün = neutral, blau bis violett = alkalisch.' };
+  }],
+  [2, () => rnd([
+    { q: 'Was passiert mit der Temperatur, während ein Stoff schmilzt?', o: ['Sie steigt weiter.', 'Sie bleibt gleich.', 'Sie sinkt.'], a: 1, exp: 'Während des Schmelzens bleibt die Temperatur gleich – die Energie wird für die Änderung des Aggregatzustands gebraucht.' },
+    { q: 'Welche Eigenschaft haben alle Metalle gemeinsam?', o: ['Sie leiten elektrischen Strom.', 'Sie sind magnetisch.', 'Sie schwimmen auf Wasser.'], a: 0, exp: 'Alle Metalle leiten Strom. Magnetisch sind nur Eisen, Nickel und Cobalt.' },
+    { q: 'In welcher Einheit gibt man die Dichte an?', o: ['g/cm³', '°C', 'g'], a: 0, exp: 'Dichte = Masse : Volumen, also Gramm pro Kubikzentimeter (g/cm³).' },
+    { q: 'Welcher Stoff ist ein Metall, aber nicht magnetisch?', o: ['Kupfer', 'Eisen', 'Schwefel'], a: 0, exp: 'Kupfer ist ein Metall, wird aber nicht vom Magneten angezogen. Schwefel ist kein Metall.' },
+    { q: 'Kerzenwachs schmilzt bei ca. 55 °C. Was passiert, wenn du es in 80 °C heißes Wasser legst?', o: ['Es schmilzt.', 'Es siedet.', 'Es passiert nichts.'], a: 0, exp: '80 °C liegt über der Schmelztemperatur, aber weit unter der Siedetemperatur von Wachs.' },
+    { q: 'Woran erkennst du im Temperatur-Zeit-Diagramm die Siedetemperatur?', o: ['Am zweiten waagerechten Stück', 'Am Anfang der Kurve', 'Am steilsten Stück'], a: 0, exp: 'Erst schmilzt der Stoff (erstes waagerechtes Stück), dann siedet er (zweites waagerechtes Stück).' },
+    { q: 'Ein Stoff glüht in der Brennerflamme, hört aber sofort auf, wenn du ihn herausnimmst. Er ist …', o: ['nicht brennbar', 'brennbar', 'magnetisch'], a: 0, exp: 'Brennbar ist ein Stoff nur, wenn er auch außerhalb der Flamme weiterbrennt.' }
+  ])]
+];
+function genQ(used) {
+  const tot = QGEN.reduce((a, g) => a + g[0], 0);
+  for (let k = 0; k < 20; k++) {
+    let r = Math.random() * tot, g = QGEN[0][1];
+    for (const x of QGEN) { if (r < x[0]) { g = x[1]; break; } r -= x[0]; }
+    const q = g(); if (!used[q.q]) { used[q.q] = 1; return q; }
+  }
+  return QGEN[0][1]();
+}
+const hpbar = u => { const r = u.hp / u.max; return `<div class="hpbar"><i class="${r < 0.25 ? 'crit' : r < 0.5 ? 'low' : ''}" style="width:${Math.max(0, r * 100)}%"></i></div>`; };
+SCREENS.battle = () => {
+  const B = UI.bat, foe = B.foes[B.fi], me = B.mine[B.mi];
+  const fm = { sp: foe.sp, lvl: foe.lvl }, mm = { sp: me.sp, lvl: me.lvl };
+  let h = `<div class="battle" style="margin:-16px -18px -20px"><div class="bfield">
+    <div class="hpcard foe-card">Marie: ${monName(fm)} · St. ${foe.lvl}${hpbar(foe)}<span class="note">${B.foes.filter(f => f.hp > 0).length} von 3 übrig</span></div>
+    <div class="foe">${monSVG(foe.sp, foe.lvl >= 3, B.hit === 'foe' ? 'hit' : 'bob')}</div>
+    <div class="me"><div class="flip">${monSVG(me.sp, me.lvl >= 3, B.hit === 'me' ? 'hit' : 'bob')}</div></div>
+    <div class="hpcard me-card">${monName(mm)} · St. ${me.lvl}${hpbar(me)}<span class="note">${Math.max(0, Math.round(me.hp))} / ${me.max} KP</span></div>
+  </div><div class="bq">`;
+  if (B.phase === 'ask') {
+    h += `<p class="qq">${esc(B.q.q)}</p><div class="opts">${B.q.o.map((o, i) => `<button type="button" class="opt" id="bo-${i}" data-act="bAnswer" data-arg="${i}">${esc(o)}</button>`).join('')}</div>`;
+  } else if (B.phase === 'fb') {
+    h += `<p class="qq">${esc(B.q.q)}</p><div class="opts">${B.q.o.map((o, i) => `<button type="button" class="opt ${i === B.q.a ? 'right' : i === B.pick ? 'wrong' : ''}" disabled>${esc(o)}</button>`).join('')}</div>${msgsHTML(B.msgs)}<div class="row"><button type="button" class="gbtn big" id="b-next" data-act="bNext">Weiter</button></div>`;
+  } else if (B.phase === 'won') {
+    h += msgsHTML([['ok', 'Du hast Marie besiegt! Du bekommst den Arena-Orden „Goldener Kolben“.'], ['info', 'Du hast ' + B.right + ' von ' + B.total + ' Fragen richtig beantwortet.']]) + `<div class="row"><button type="button" class="gbtn big green" id="b-code" data-act="bCode">Ergebnis-Code erzeugen</button><button type="button" class="gbtn white" id="b-leave" data-act="bLeave">Zurück in die Welt</button></div>`;
+  } else {
+    h += msgsHTML([['bad', 'Alle deine Stoffmon sind erschöpft.'], ['info', 'Kein Problem: Füttere deine Stoffmon, damit sie stärker werden, fang weitere, und versuch es noch einmal. Tipp: Die Fragen drehen sich um das, was du im Labor herausgefunden hast.']]) + `<div class="row"><button type="button" class="gbtn big" id="b-retry" data-act="bRetry">Nochmal kämpfen</button><button type="button" class="gbtn white" id="b-leave" data-act="bLeave">Zurück in die Welt</button></div>`;
+  }
+  return winHTML('Arena · Marie', h + '</div></div>', { close: false });
+};
+const BAT_ACT = {
+  bAnswer(i) {
+    const B = UI.bat; i = +i; B.pick = i; B.total = (B.total || 0) + 1; S.arena.qt++;
+    const foe = B.foes[B.fi], me = B.mine[B.mi];
+    if (i === B.q.a) {
+      B.right = (B.right || 0) + 1; S.arena.qr++;
+      const dmg = 20 + 6 * me.lvl; foe.hp -= dmg; B.hit = 'foe';
+      B.msgs = [['ok', 'Richtig! ' + B.q.exp], ['info', monName(me) + ' greift an: −' + dmg + ' KP.' + (foe.hp <= 0 ? ' ' + monName(foe) + ' ist erschöpft!' : '')]];
+    } else {
+      const dmg = 26; me.hp -= dmg; B.hit = 'me';
+      B.msgs = [['bad', 'Leider falsch. ' + B.q.exp], ['info', monName(foe) + ' greift an: −' + dmg + ' KP.' + (me.hp <= 0 ? ' ' + monName(me) + ' ist erschöpft!' : '')]];
+    }
+    B.phase = 'fb'; save();
+    setTimeout(() => { if (UI.bat === B) { B.hit = null; } }, 500);
+  },
+  bNext() {
+    const B = UI.bat;
+    if (B.foes[B.fi].hp <= 0) { B.fi++; if (B.fi >= B.foes.length) { B.phase = 'won'; winArena(); return; } }
+    if (B.mine[B.mi].hp <= 0) { B.mi = B.mine.findIndex(m => m.hp > 0); if (B.mi < 0) { B.mi = 0; B.phase = 'lost'; return; } }
+    B.q = genQ(B.used); B.phase = 'ask'; B.hit = null;
+  },
+  bRetry() { startBattle(); },
+  bLeave() { UI.bat = null; UI.screen = null; renderScreen(); updateHUD(); },
+  bCode() { UI.bat = null; UI.menuTab = 'abgabe'; openScreen('menu'); }
+};
+function winArena() {
+  const first = !S.arena.won; S.arena.won = true; save(); updateHUD();
+  if (first && !reduced) {
+    const c = document.createElement('div'); c.className = 'confetti';
+    const cols = ['#ffd23f', '#2d6cdf', '#e8412c', '#1f9d55', '#8e5bd9'];
+    for (let i = 0; i < 60; i++) { const e = document.createElement('i'); e.style.left = Math.random() * 100 + '%'; e.style.background = cols[i % 5]; e.style.animationDelay = Math.random() * 1.2 + 's'; c.appendChild(e); }
+    document.body.appendChild(c); setTimeout(() => c.remove(), 4500);
+  }
+}
+
+/* ================= Ergebnis-Code ================= */
+function checksum(s) {
+  const str = s + '|' + CONFIG.salt; let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return (h >>> 0).toString(36).toUpperCase().padStart(7, '0');
+}
+function toB64(str) { const b = new TextEncoder().encode(str); let s = ''; for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function fromB64(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const bin = atob(s), b = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i); return new TextDecoder().decode(b); }
+// Inhalt: [1, Name, Kurs, Zeit, Forscherbuch, 1.-Versuch-richtig, Fehlversuche, Stoffe, Stoffmon, Stufensumme, Auswahl richtig, Auswahl falsch, Arena(0/1/2), Arena-Fragen richtig, Arena-Fragen gesamt]
+function statsArr() { return [dexCount(), firstTry(), expWrong(), S.stoffe.length, caughtCount(), lvlSum(), S.selR, S.selW, S.arena.won ? 2 : S.arena.tries ? 1 : 0, S.arena.qr, S.arena.qt]; }
+function encodeArr(name, kurs, arr) {
+  const p = toB64(JSON.stringify([1, String(name).trim().slice(0, 40), String(kurs).trim().slice(0, 16), Math.floor(Date.now() / 60000).toString(36)].concat(arr)));
+  return CONFIG.prefix + '-' + p + '.' + checksum(p);
+}
+const CODE_RE = new RegExp(CONFIG.prefix + '-[A-Za-z0-9_-]+\\.[0-9A-Z]{7}', 'g');
+function decode(code) {
+  const m = new RegExp('^' + CONFIG.prefix + '-([A-Za-z0-9_-]+)\\.([0-9A-Z]{7})$').exec(code.trim());
+  if (!m) return null;
+  if (checksum(m[1]) !== m[2]) return { bad: true };
+  try {
+    const a = JSON.parse(fromB64(m[1]));
+    if (!Array.isArray(a) || a[0] !== 1 || a.length !== 15) return { bad: true };
+    return { name: String(a[1] || '–'), kurs: String(a[2] || ''), t: parseInt(a[3], 36) * 60000, v: a.slice(4) };
+  } catch (e) { return { bad: true }; }
+}
+function formsURL(code) {
+  const f = CONFIG.forms; if (!f) return '';
+  const put = (url, ph, val) => url.replace(new RegExp('=(%22)?' + ph + '(%22)?(?=&|$)'), (_, a, b) => '=' + (a || '') + encodeURIComponent(val) + (b || ''));
+  return put(put(put(f, CONFIG.placeholder, code), 'NAME', S.name.trim()), 'KURS', S.kurs.trim());
+}
+const formsPrefill = () => !!CONFIG.forms && new RegExp('=(%22)?' + CONFIG.placeholder + '(%22)?(?=&|$)').test(CONFIG.forms);
+function menuAbgabe() {
+  const v = statsArr();
+  let h = `<p class="lead">Erzeuge deinen Ergebnis-Code und gib ihn ab. Du kannst jederzeit einen neuen Code erzeugen – deine Lehrkraft sieht immer den neuesten.</p>
+    <ul class="sumlist"><li>Forscherbuch <b>${v[0]} / ${DEX_TOTAL}</b></li><li>Versuche im 1. Anlauf richtig <b>${v[1]}</b></li><li>Stoffe gefunden <b>${v[3]} / 12</b></li><li>Stoffmon gefangen <b>${v[4]} / 9</b></li><li>Stoffe richtig ausgewählt <b>${v[6]} von ${v[6] + v[7]}</b></li><li>Arena <b>${v[8] === 2 ? 'Orden ★' : v[8] ? 'versucht' : 'noch nicht'}</b></li></ul>
+    <div class="fields"><label class="field" for="ab-name">Name<input id="ab-name" data-inp="abname" maxlength="40" value="${esc(S.name)}"></label><label class="field" for="ab-kurs">Klasse / Kurs<input id="ab-kurs" data-inp="abkurs" maxlength="16" placeholder="z. B. 7b" value="${esc(S.kurs)}"></label></div>
+    <div class="row"><button type="button" class="gbtn big blue" id="ab-make" data-act="makeCode">Ergebnis-Code erzeugen</button></div>`;
+  if (UI.code) {
+    const url = formsURL(UI.code);
+    h += `<textarea class="code-out" id="code-out" readonly rows="3" aria-label="Dein Ergebnis-Code">${esc(UI.code)}</textarea>
+      <div class="row">${url ? `<a class="gbtn big green" id="forms-link" href="${esc(url)}" target="_blank" rel="noopener">Im Formular abgeben</a>` : ''}<button type="button" class="gbtn white" id="copy-code" data-act="copyCode">Code kopieren</button></div>
+      <p class="note">${formsPrefill() ? 'Der Code wird automatisch ins Formular eingetragen. Prüfe dort, dass er auf „' + UI.code.slice(-7) + '“ endet, und sende ab.' : CONFIG.forms ? 'Kopiere den Code und füge ihn im Formular ein. Er endet auf „' + UI.code.slice(-7) + '“.' : 'Kopiere den Code und gib ihn so ab, wie es deine Lehrkraft sagt. Er endet auf „' + UI.code.slice(-7) + '“.'}</p>`;
+  }
+  return h;
+}
+function copyText(text, okMsg, field) {
+  const fb = () => { if (field) { field.hidden = false; field.focus(); field.select(); } toast('Text ist markiert – jetzt „Kopieren“ wählen'); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => toast(okMsg), fb); else fb();
+}
+
+/* ================= Lehrkraft-Ansicht ================= */
+let lastRows = [];
+SCREENS.teacher = () => winHTML('Für Lehrkräfte: Ergebnis-Codes auswerten', `
+  <p class="lead">Füge die Codes ein – zum Beispiel die ganze Code-Spalte aus der Excel-Datei deines Formulars. Text drumherum stört nicht. Von derselben Person (Name + Kurs) zählt der neueste Code; veränderte Codes werden erkannt.</p>
+  <label class="sr-only" for="codes">Ergebnis-Codes</label><textarea class="codes-in" id="codes" placeholder="Codes hier einfügen">${esc(UI.teacher)}</textarea>
+  <div class="row"><button type="button" class="gbtn white sm" id="ex-load" data-act="exLoad">Beispiel-Codes laden</button><button type="button" class="gbtn white sm" id="tsv-copy" data-act="tsvCopy">Tabelle für Excel kopieren</button><button type="button" class="gbtn white sm" id="codes-clear" data-act="codesClear">Leeren</button></div>
+  <div id="t-out">${teacherTable()}</div>
+  <textarea class="codes-in" id="tsv-out" readonly hidden aria-label="Tabelle zum Kopieren"></textarea>
+  <p class="note">Forscherbuch: eingetragene Eigenschaften (max. ${DEX_TOTAL}). 1. Anlauf: Versuche, die ohne Fehler ausgewertet wurden; Fehler: falsche Auswertungen insgesamt. Auswahl: angebotene/verfütterte Stoffe richtig/falsch. Arena: Orden, versucht oder nicht betreten, dazu richtige von allen Arena-Fragen.</p>
+  <div class="row"><button type="button" class="gbtn" id="t-back" data-act="toTitle">Zurück zum Titelbild</button></div>`);
+function teacherRows() {
+  const text = UI.teacher, found = text.match(CODE_RE) || [], rows = [], map = {};
+  let bad = 0, dup = 0;
+  found.forEach(c => { const d = decode(c); if (!d || d.bad) bad++; else rows.push(d); });
+  rows.forEach(r => { const k = r.name.trim().toLowerCase() + '|' + r.kurs.trim().toLowerCase(); if (!map[k]) map[k] = r; else { dup++; if (r.t > map[k].t) map[k] = r; } });
+  const list = Object.keys(map).map(k => map[k]).sort((a, b) => a.name.localeCompare(b.name, 'de'));
+  return { found: found.length, list, bad, dup };
+}
+function teacherTable() {
+  const R0 = teacherRows(); lastRows = R0.list;
+  if (!R0.found) return UI.teacher.trim() ? `<p class="msg bad">Im Text wurde kein Code gefunden. Codes dieses Spiels beginnen mit „${CONFIG.prefix}-“.</p>` : '<p class="note">Noch keine Codes eingefügt. Mit „Beispiel-Codes laden“ siehst du, wie die Übersicht aussieht.</p>';
+  let h = `<div class="data"><span>${R0.list.length} Abgaben</span><span>Orden: ${R0.list.filter(r => r.v[8] === 2).length}</span><span>Ø Forscherbuch: ${R0.list.length ? Math.round(R0.list.reduce((a, r) => a + r.v[0], 0) / R0.list.length) : 0} / ${DEX_TOTAL}</span></div>`;
+  if (R0.dup) h += `<p class="note">${R0.dup} ältere Code(s) derselben Person ausgeblendet.</p>`;
+  if (R0.bad) h += `<p class="msg bad">${R0.bad} Code(s) sind unvollständig oder verändert und wurden nicht gewertet.</p>`;
+  h += `<div class="tbl-wrap"><table class="res"><thead><tr><th>Name</th><th>Kurs</th><th>Abgegeben</th><th>Forscherbuch</th><th>Versuche</th><th>Stoffe</th><th>Stoffmon</th><th>Auswahl</th><th>Arena</th></tr></thead><tbody>`;
+  R0.list.forEach(r => {
+    const v = r.v, when = isNaN(r.t) ? '–' : new Date(r.t).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+    const ar = v[8] === 2 ? ['ok', 'Orden'] : v[8] === 1 ? ['half', 'versucht'] : ['none', '—'];
+    h += `<tr><td class="nm">${esc(r.name)}</td><td>${esc(r.kurs || '–')}</td><td>${when}</td><td><b>${v[0]}</b> / ${DEX_TOTAL}</td><td>${v[1]} im 1. Anlauf<small>${v[2]} Fehler</small></td><td>${v[3]} / 12</td><td>${v[4]} / 9<small>Stufen gesamt: ${v[5]}</small></td><td>${v[6]} richtig<small>${v[7]} falsch</small></td><td><span class="pill ${ar[0]}">${ar[1]}</span><small>${v[10] ? v[9] + ' / ' + v[10] + ' Fragen' : ''}</small></td></tr>`;
+  });
+  return h + '</tbody></table></div>';
+}
+function tsv(list) {
+  const head = ['Name', 'Kurs', 'Abgegeben', 'Forscherbuch', 'Versuche 1. Anlauf', 'Fehler', 'Stoffe', 'Stoffmon', 'Stufen', 'Auswahl richtig', 'Auswahl falsch', 'Arena', 'Arena-Fragen richtig', 'Arena-Fragen gesamt'];
+  return [head.join('\t')].concat(list.map(r => [r.name, r.kurs, isNaN(r.t) ? '' : new Date(r.t).toLocaleString('de-DE')].concat(r.v.map((x, i) => i === 8 ? (x === 2 ? 'Orden' : x ? 'versucht' : 'nein') : x)).map(x => String(x).replace(/[\t\n]/g, ' ')).join('\t'))).join('\n');
+}
+function exampleCodes() {
+  return [encodeArr('Beispiel: Aylin S.', '7b', [71, 24, 5, 12, 8, 21, 30, 4, 2, 14, 17]),
+    encodeArr('Beispiel: Jonas B.', '7b', [38, 10, 9, 9, 5, 9, 14, 7, 1, 8, 16]),
+    encodeArr('Beispiel: Mia K.', '7b', [12, 4, 3, 6, 2, 3, 3, 2, 0, 0, 0])];
+}
+const TEACH_ACT = {
+  exLoad() { UI.teacher = exampleCodes().join('\n'); },
+  codesClear() { UI.teacher = ''; },
+  tsvCopy() { if (!lastRows.length) { toast('Noch keine gültigen Codes'); return 'keep'; } const t = tsv(lastRows), f = $('#tsv-out'); f.value = t; copyText(t, 'Tabelle kopiert – in Excel einfügen', f); return 'keep'; }
+};
+
+/* ================= Ereignisse ================= */
+const ACT = Object.assign({}, LAB_ACT, ENC_ACT, MENU_ACT, BAT_ACT, TEACH_ACT, {
+  close() { closeScreen(); return 'keep'; },
+  openMenu() { UI.feed = null; UI.code = ''; openScreen('menu'); return 'keep'; },
+  openLab() { openLab(); return 'keep'; },
+  continue() { UI.screen = null; renderScreen(); placePlayer(); updateHUD(); return 'keep'; },
+  askNew() { UI.newGame = true; },
+  newGame() {
+    const n = ($('#t-name').value || '').trim();
+    if (!n) { toast('Bitte gib zuerst deinen Namen ein.'); $('#t-name').focus(); return 'keep'; }
+    S = fresh(); S.name = n; S.started = true; UI.lab = null; UI.newGame = false; UI.tname = ''; buildMap(); resetNpcs(); save();
+    UI.screen = null; renderScreen(); placePlayer(); updateHUD();
+    say([{ who: 'Erzähler', t: 'Willkommen in Kolbenhausen, ' + n + '!' }, { who: 'Erzähler', t: 'Prof. Kolbe wartet vor ihrem Labor auf dich – rechts neben dem großen Haus mit dem blauen Dach. Geh zu ihr und sprich sie an.' }]);
+    return 'keep';
+  },
+  pickStarter(sp) {
+    addMon(sp); S.flags.starter = 1; save(); UI.screen = null; renderScreen(); updateHUD();
+    say([P('Gute Wahl! ' + SPECIES[sp].n + ' freut sich schon auf dich.'), P(SPECIES[sp].n + ' frisst nur Stoffe, die ' + COND[S.team[0].wish].t + '. Welche Stoffe das sind, findest du im Labor heraus.'),
+      P('Die Labortür ist direkt links neben mir. Mach dort deinen ersten Versuch!')]);
+    return 'keep';
+  },
+  teacher() { UI.teacher = UI.teacher || ''; openScreen('teacher'); return 'keep'; },
+  makeCode() {
+    S.name = ($('#ab-name').value || '').trim() || S.name; S.kurs = ($('#ab-kurs').value || '').trim(); save();
+    if (!S.name) { toast('Bitte trag deinen Namen ein.'); return 'keep'; }
+    UI.code = encodeArr(S.name, S.kurs, statsArr());
+  },
+  copyCode() { copyText(UI.code, 'Code kopiert', $('#code-out')); return 'keep'; }
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+  const f = ACT[b.dataset.act]; if (!f) return;
+  const r = f(b.dataset.arg);
+  if (r !== 'keep' && UI.screen) renderScreen();
+});
+document.addEventListener('input', e => {
+  const k = e.target.dataset && e.target.dataset.inp;
+  if (k && UI.lab && ['smp', 'sdp', 'rho'].indexOf(k) >= 0) UI.lab.inp[k] = e.target.value;
+  if (k === 'abname') { S.name = e.target.value; UI.code = ''; }
+  if (k === 'abkurs') { S.kurs = e.target.value; UI.code = ''; }
+  if (e.target.id === 't-name') UI.tname = e.target.value;
+  if (e.target.id === 'codes') { UI.teacher = e.target.value; clearTimeout(tTimer); tTimer = setTimeout(() => { const o = $('#t-out'); if (o) o.innerHTML = teacherTable(); }, 200); }
+});
+let tTimer = null;
+const KEYDIR = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right', W: 'up', S: 'down', A: 'left', D: 'right' };
+document.addEventListener('keydown', e => {
+  const tag = (e.target.tagName || '').toLowerCase();
+  const typing = tag === 'input' || tag === 'textarea';
+  if (e.key === 'Enter' && typing && e.target.dataset.inp) {
+    const k = e.target.dataset.inp;
+    if (k === 'rho') { ACT.checkRho(); renderScreen(); } else if (k === 'smp' || k === 'sdp') { ACT.checkKurve(); renderScreen(); }
+    e.preventDefault(); return;
+  }
+  if (typing) return;
+  if (e.key === 'Escape') { if (UI.screen && ['lab', 'menu'].indexOf(UI.screen) >= 0) closeScreen(); return; }
+  if (UI.screen) return;
+  if (DLG && (e.key === ' ' || e.key === 'Enter' || e.key === 'e' || e.key === 'E')) { e.preventDefault(); advance(); return; }
+  const d = KEYDIR[e.key];
+  if (d) { e.preventDefault(); if (!e.repeat) { held = held.filter(x => x !== d); held.push(d); nudge(d); } return; }
+  if (e.key === ' ' || e.key === 'Enter' || e.key === 'e' || e.key === 'E') { e.preventDefault(); pressA(); return; }
+  if ((e.key === 'm' || e.key === 'M') && S.started && !DLG) { ACT.openMenu(); }
+});
+document.addEventListener('keyup', e => { const d = KEYDIR[e.key]; if (d) held = held.filter(x => x !== d); });
+window.addEventListener('blur', () => { held = []; });
+// Touch-Steuerkreuz
+$('#pad').addEventListener('pointerdown', e => {
+  const b = e.target.closest('[data-dir]'); if (!b) return;
+  e.preventDefault(); const d = b.dataset.dir; held = held.filter(x => x !== d); held.push(d); nudge(d); b.classList.add('on');
+  try { b.setPointerCapture(e.pointerId); } catch (err) { /* egal */ }
+});
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => $('#pad').addEventListener(t, e => {
+  const b = e.target.closest('[data-dir]'); if (!b) return; held = held.filter(x => x !== b.dataset.dir); b.classList.remove('on');
+}));
+$('#abtn').addEventListener('pointerdown', e => { e.preventDefault(); $('#abtn').classList.add('on'); pressA(); });
+['pointerup', 'pointercancel', 'pointerleave'].forEach(t => $('#abtn').addEventListener(t, () => $('#abtn').classList.remove('on')));
+function markTouch() { document.body.classList.add('touch'); }
+if (window.matchMedia && matchMedia('(pointer: coarse)').matches) markTouch();
+window.addEventListener('touchstart', markTouch, { passive: true, once: true });
+cv.addEventListener('contextmenu', e => e.preventDefault());
+
+/* ================= Start ================= */
+const NPC_START = NPCS.map(n => ({ x: n.x, y: n.y, dir: n.dir }));
+function resetNpcs() { NPCS.forEach((n, i) => Object.assign(n, NPC_START[i])); if (S.flags.gate) { const g = NPCS.find(n => n.id === 'guard'); g.x = 25; g.dir = 'left'; } }
+function placePlayer() {
+  let x = S.x, y = S.y;
+  if (!walkable(x, y)) { x = 17; y = 23; }
+  PL.x = PL.tx = x; PL.y = PL.ty = y; PL.dir = S.dir || 'down'; PL.moving = false;
+}
+function selfCheck() {
+  try {
+    const d = decode(encodeArr('Test Ä', '7a', statsArr()));
+    if (!d || d.bad || d.name !== 'Test Ä') console.error('Selbsttest: Code-Rundreise');
+    Object.keys(COND).forEach(c => { if (!ORDER.some(id => COND[c].f(STOFFE[id]))) console.error('Selbsttest: Bedingung ohne Stoff', c); });
+    Object.keys(SPECIES).forEach(sp => SPECIES[sp].pool.concat(SPECIES[sp].feed || []).forEach(c => { if (!COND[c]) console.error('Selbsttest: unbekannte Bedingung', c); }));
+    ITEMS.concat(NPCS).forEach(o => { const t = tileAt(o.x, o.y); if (!WALK.has(t)) console.error('Selbsttest: Objekt auf blockiertem Feld', o.id || o, t); });
+    BUILDINGS.forEach(b => { if (!WALK.has(tileAt(b.door.x, b.door.y + 1))) console.error('Selbsttest: Tür nicht erreichbar', b.id); });
+    if (CONFIG.forms && !/^https:\/\//.test(CONFIG.forms)) console.error('Selbsttest: Forms-Link');
+  } catch (err) { console.error('Selbsttest-Fehler', err); }
+}
+buildMap(); resetNpcs(); placePlayer();
+window.addEventListener('resize', resize);
+resize(); updateHUD(); selfCheck();
+if (location.hash === '#lehrkraft') openScreen('teacher'); else openScreen('title');
+window.addEventListener('hashchange', () => { if (location.hash === '#lehrkraft') openScreen('teacher'); });
+requestAnimationFrame(loop);
+})();
+</script>

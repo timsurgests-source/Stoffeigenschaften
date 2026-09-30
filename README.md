@@ -1,0 +1,33 @@
+# Stoffmon – das Forscher-Abenteuer
+
+Browser-Spiel für Chemie Klasse 7 (NRW, Inhaltsfeld „Stoffe und Stoffeigenschaften“).
+Die Lernenden bestimmen im Labor Stoffeigenschaften und brauchen dieses Wissen, um Stoffmon zu fangen, zu füttern und in der Arena zu bestehen.
+Am Ende erzeugen sie einen Ergebnis-Code für Microsoft Forms.
+
+## Dateien
+
+- `index.html` – das fertige Spiel als eine Datei (zum Öffnen im Browser oder Hosten, z. B. über GitHub Pages)
+- `src/stoffmon.html` – Quelle ohne `<html>`-Gerüst (für die Veröffentlichung als Claude-Artifact)
+- `tools/wrap.py` – baut `index.html` aus der Quelle: `python3 tools/wrap.py src/stoffmon.html index.html`
+
+## Inhalt
+
+- **Labor:** 7 Versuche an 12 Stoffen: Temperaturkurve (Schmelz- und Siedetemperatur aus dem Diagramm ablesen), Löslichkeit, Dichte (aus m und V berechnen), Leitfähigkeit, Magnetismus, Brennprobe, Universalindikator (sauer/neutral/alkalisch). Rückmeldungen gehen auf typische Fehler ein, z. B. vertauschte Plateaus, V : m statt m : V, „alle Metalle sind magnetisch“.
+- **Forscherbuch:** 95 Einträge, die nur durch richtig ausgewertete Versuche gefüllt werden.
+- **Stoffmon:** 9 Arten, jede mag Stoffe mit bestimmten Eigenschaften (z. B. „schmilzt unter 0 °C“, „Dichte kleiner als Wasser“). Anbieten geht nur, wenn die Eigenschaft im Forscherbuch steht.
+- **Arena:** Quizkampf mit gemischten Fragen (Aggregatzustand bei gegebener Temperatur, Dichte-Rechnung, passender Versuch zum Unterscheiden zweier Stoffe …).
+
+## Abgabe über Microsoft Forms
+
+1. Formular mit einer Textfrage „Ergebnis-Code“ anlegen (optional „Name“, „Kurs“).
+2. In Forms „Vorausgefüllte URL abrufen“, in die Code-Frage `CODE` eintragen (optional `NAME`, `KURS`), Link kopieren.
+3. Den Link in `src/stoffmon.html` bei `CONFIG.forms` eintragen und `index.html` neu bauen.
+
+Ohne Link zeigt das Spiel nur „Code kopieren“.
+
+## Lehrkraft-Ansicht
+
+Auf dem Titelbild „Für Lehrkräfte“ oder die Adresse mit `#lehrkraft` öffnen. Codes einfügen (auch die ganze Code-Spalte aus der Forms-Excel-Datei), dann „Tabelle für Excel kopieren“.
+Die Prüfsumme erkennt Tippfehler und einfaches Verändern, schützt aber nicht vor gezielter Manipulation.
+
+Der Spielstand wird pro Gerät im Browser gespeichert (`localStorage`).
