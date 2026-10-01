@@ -199,6 +199,8 @@ table.dex tr:last-child td{border-bottom:0}
 .hab-schneefeld{background:linear-gradient(#dfe9f5 0 55%,#f4f9ff 55% 100%)}
 .hab-mine{background:linear-gradient(#6f6358 0 55%,#a39583 55% 100%)}
 .hab-vulkan{background:linear-gradient(#ffb48a 0 50%,#7a625c 50% 100%)}
+.hab-duene{background:linear-gradient(#cdefff 0 50%,#f0dc9c 50% 100%)}
+.hab-salzwiese{background:linear-gradient(#dff3ff 0 50%,#e9eef2 50% 100%)}
 .hab-zitronenhain{background:linear-gradient(#e9f7c6 0 55%,#a5d65a 55% 100%)}
 .encp{padding:16px 18px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .bubble{margin:0;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:12px 14px;font-size:18px;font-weight:700;position:relative}
@@ -238,7 +240,7 @@ table.dex tr:last-child td{border-bottom:0}
 .code-out,.codes-in{width:100%;padding:12px;border-radius:12px;border:3px solid var(--ink);background:#fff;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;line-height:1.5;word-break:break-all}
 .code-out{min-height:84px;resize:none;background:var(--panel-2)}
 .codes-in{min-height:150px;resize:vertical}
-table.res{border-collapse:collapse;width:100%;min-width:960px;font-size:14.5px}
+table.res{border-collapse:collapse;width:100%;min-width:1100px;font-size:14.5px}
 table.res th,table.res td{padding:8px 10px;border-bottom:2px solid var(--panel-2);text-align:left;vertical-align:top}
 table.res th{background:var(--panel-2);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
 table.res td small{display:block;color:var(--muted);font-size:12.5px}
@@ -297,7 +299,9 @@ const CONFIG = {
   // Vorausgefüllter Microsoft-Forms-Link mit dem Platzhalter CODE (optional NAME, KURS). Leer = nur „Code kopieren“.
   forms: '',
   placeholder: 'CODE',
-  prefix: 'STM2',
+  prefix: 'STM3',
+  // Code, mit dem man auf dem Titelbild direkt die Erweiterung „Salzhafen“ starten kann
+  dlcCode: 'SALZHAFEN',
   salt: 'Stoffmon|NRW7|2026',
   store: 'stoffmon-v1'
 };
@@ -438,10 +442,16 @@ const SPECIES = {
   laugo:    { n: 'Laugo', evo: 'Laugolia', typ: 'Lauge', tc: '#8e5bd9', pool: ['alk'], feed: ['alk', 'leit', 'loes'], hab: 'See' },
   flaumi:   { n: 'Flaumi', evo: 'Flaumara', typ: 'Schwebe', tc: '#e0508f', pool: ['leicht', 'nichtleit', 'brenn'], hab: 'Wiese' },
   kristallo: { n: 'Kristallo', evo: 'Kristallon', typ: 'Kristall', tc: '#2a9fb5', pool: ['mittel', 'loes', 'smp500', 'nichtleit'], rare: 'selten' },
+  salzling: { n: 'Salzling', evo: 'Salzkristor', typ: 'Salz', tc: '#7a8fa6', pool: ['loes', 'mittel'], c2: 1, hab: 'Salzwiese' },
+  sandkrab: { n: 'Sandkrab', evo: 'Dünkrab', typ: 'Sand', tc: '#c49a3a', pool: ['unloes', 'nichtbrenn', 'mittel'], c2: 1, hab: 'Dünen' },
+  ferrox:   { n: 'Ferrox', evo: 'Ferrodon', typ: 'Eisen', tc: '#4a4f57', pool: ['mag', 'schwer'], c2: 1, hab: 'Dünen' },
+  destillo: { n: 'Destillo', evo: 'Destillaris', typ: 'Wasser', tc: '#2d8fe0', pool: ['neutral', 'gas200'], c2: 1, hab: 'Salzwiese' },
   atomion:  { n: 'Atomion', evo: 'Atomaxis', typ: 'Element', tc: '#6b4fd6', pool: ['mag', 'sauer', 'alk', 'smp0', 'leicht', 'sdp100', 'schwer'], rare: 'legendär' }
 };
 const SP_ORDER = Object.keys(SPECIES);
-const SP_TOTAL = SP_ORDER.length;
+const SP_SAVE1 = ['flammi', 'tropfi', 'magnetix', 'brocki', 'voltaro', 'frosti', 'zitrolli', 'laugo', 'flaumi', 'kristallo', 'atomion'];
+const SP_MAIN = SP_ORDER.filter(sp => !SPECIES[sp].c2);
+const SP_TOTAL = SP_MAIN.length;
 const monName = m => (m.lvl >= 3 ? SPECIES[m.sp].evo : SPECIES[m.sp].n);
 const typBadge = sp => `<span class="typ" style="background:${SPECIES[sp].tc}">${SPECIES[sp].typ}</span>`;
 
@@ -532,6 +542,35 @@ function monSVG(sp, evo, cls) {
       b += `<g fill="${O}" stroke="${O}" stroke-width="7">${cs}</g><g fill="${F}">${cs}</g>`;
       b += eyes(51, 69, 73, 5.5) + blush(41, 79, 83) + smile(60, 83, 7);
       break; }
+    case 'salzling':
+      d = evo ? lg('#ffffff', '#9fc0e0') : lg('#ffffff', '#cfe3f2');
+      if (evo) b += `<path d="M44 26 L50 14 L56 26Z M64 26 L70 10 L76 26Z" fill="#e8f6ff" ${SW}/>`;
+      b += `<path d="M60 28 L94 45 L60 62 L26 45Z" fill="#ffffff" ${SW}/><path d="M26 45 L60 62 L60 104 L26 87Z" fill="#e6f0f8" ${SW}/><path d="M94 45 L60 62 L60 104 L94 87Z" fill="${F}" ${SW}/>`;
+      b += `<path d="M34 40 L44 36" stroke="#fff" stroke-width="3" stroke-linecap="round"/>` + eyes(46, 74, 74, 5.5) + blush(40, 80, 84, '#8fd3ff') + smile(60, 88, 7);
+      break;
+    case 'sandkrab':
+      d = evo ? lg('#f0c878', '#b07a2a') : lg('#f6dca8', '#d4a95a');
+      b += [[34, 92, 22, 104], [40, 96, 32, 108], [86, 92, 98, 104], [80, 96, 88, 108]].map(q => `<path d="M${q[0]} ${q[1]} L${q[2]} ${q[3]}" stroke="${O}" stroke-width="4" stroke-linecap="round"/>`).join('');
+      b += `<path d="M34 70 L20 56 M86 70 L100 56" stroke="${O}" stroke-width="5" stroke-linecap="round"/>`;
+      b += [[18, 50], [102, 50]].map(c => `<circle cx="${c[0]}" cy="${c[1]}" r="${evo ? 13 : 10}" fill="#e8743c" ${SW}/><path d="M${c[0] - 4} ${c[1] - (evo ? 12 : 9)} L${c[0]} ${c[1]} L${c[0] + 4} ${c[1] - (evo ? 12 : 9)}" fill="#f6dca8" stroke="${O}" stroke-width="2"/>`).join('');
+      b += `<ellipse cx="60" cy="82" rx="32" ry="20" fill="${F}" ${SW}/>`;
+      if (evo) b += `<path d="M40 66 L46 54 L52 64 L60 50 L68 64 L74 54 L80 66" fill="#e8743c" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/>`;
+      b += `<path d="M50 66 V50 M70 66 V50" stroke="${O}" stroke-width="3"/><circle cx="50" cy="46" r="7" fill="#fff" stroke="${O}" stroke-width="2.5"/><circle cx="70" cy="46" r="7" fill="#fff" stroke="${O}" stroke-width="2.5"/><circle cx="51" cy="47" r="3.2" fill="${O}"/><circle cx="71" cy="47" r="3.2" fill="${O}"/>` + smile(60, 86, 9);
+      break;
+    case 'ferrox': {
+      d = evo ? lg('#9aa3ae', '#2f343b') : lg('#a3abb5', '#4a4f57');
+      let sp = '';
+      for (let i = 0; i < 16; i++) { const a = Math.PI * (0.95 + i / 15 * 1.1), r1 = 30, r2 = evo ? 48 : 42, a2 = a + 0.1, a3 = a - 0.1;
+        sp += `<path d="M${(60 + r1 * Math.cos(a2)).toFixed(1)} ${(76 + r1 * Math.sin(a2)).toFixed(1)} L${(60 + r2 * Math.cos(a)).toFixed(1)} ${(76 + r2 * Math.sin(a)).toFixed(1)} L${(60 + r1 * Math.cos(a3)).toFixed(1)} ${(76 + r1 * Math.sin(a3)).toFixed(1)}Z" fill="${evo && i % 2 ? '#e23b3b' : '#3a3f47'}" stroke="${O}" stroke-width="2"/>`; }
+      b += sp + `<circle cx="60" cy="78" r="31" fill="${F}" ${SW}/><ellipse cx="60" cy="86" rx="20" ry="15" fill="#d5dae1"/>` + eyes(51, 69, 76, 5.5) + `<circle cx="60" cy="86" r="3" fill="${O}"/>` + blush(42, 78, 88);
+      break; }
+    case 'destillo':
+      d = evo ? lg('#bfe6ff', '#1f7fd6') : lg('#d6f0ff', '#4fb3f2');
+      if (evo) b += `<path d="M66 30 q14 4 0 8 q-14 4 0 8 q14 4 0 8" fill="none" stroke="#35c2c9" stroke-width="4"/>`;
+      b += `<rect x="51" y="26" width="18" height="30" rx="3" fill="rgba(255,255,255,.7)" ${SW}/><circle cx="60" cy="78" r="30" fill="rgba(255,255,255,.75)" ${SW}/>`;
+      b += `<path d="M31 84 A30 30 0 0 0 89 84 Z" fill="${F}"/><circle cx="60" cy="78" r="30" fill="none" ${SW}/>`;
+      b += `<path d="M60 6 C64 12 67 15 67 19 a7 7 0 0 1 -14 0 C53 15 56 12 60 6Z" fill="#8fd3ff" stroke="${O}" stroke-width="2.5"/>` + eyes(50, 70, 72, 6) + blush(42, 78, 82, '#8fd3ff') + smile(60, 82, 7);
+      break;
     case 'kristallo':
       d = evo ? lg('#e0f7ff', '#5b6fe0') : lg('#e6fdff', '#2fa9c4');
       if (evo) b += `<path d="M42 34 L46 12 L53 30 L60 4 L67 30 L74 12 L78 34Z" fill="#ffd23f" ${SW}/><path d="M30 74 L14 50 L36 62Z" fill="#b9a2ff" ${SW}/><path d="M90 74 L106 50 L84 62Z" fill="#b9a2ff" ${SW}/>`;
@@ -559,7 +598,8 @@ const heart = on => `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17
 function fresh() {
   return { v: 1, started: false, name: '', kurs: '', x: 17, y: 23, dir: 'down', flags: {}, stoffe: ORDER.filter(id => STOFFE[id].start),
     dex: {}, exp: {}, team: [], caught: {}, selR: 0, selW: 0, arena: { tries: 0, won: false, qr: 0, qt: 0 }, items: {}, lab: { stoff: 'wasser', exp: 'kurve' },
-    probe: null, probeNr: 0, rp: 0, rpSolved: 0, rpW: 0, expBase: { first: 0, wrong: 0 } };
+    probe: null, probeNr: 0, rp: 0, rpSolved: 0, rpW: 0, expBase: { first: 0, wrong: 0 }, world: 1,
+    c2: { unlocked: 0, arrived: 0, direct: 0, medal: 0, m: {}, v: {}, kf: 0, vf: 0, pf: 0, steps: 0, pa: {} } };
 }
 function load() {
   const s = fresh();
@@ -568,6 +608,8 @@ function load() {
     if (!o || o.v !== 1) return s;
     Object.keys(s).forEach(k => { if (o[k] !== undefined && o[k] !== null && typeof o[k] === typeof s[k]) s[k] = o[k]; });
     if (o.probe && o.probe.stoff && STOFFE[o.probe.stoff]) s.probe = o.probe;
+    s.c2 = Object.assign(fresh().c2, o.c2 || {});
+    s.team = s.team.filter(m => SPECIES[m.sp]);
     s.stoffe = s.stoffe.filter(id => STOFFE[id]);
     s.team = s.team.filter(m => m && SPECIES[m.sp]);
   } catch (e) { return fresh(); }
@@ -578,7 +620,7 @@ function save() { try { localStorage.setItem(CONFIG.store, JSON.stringify(S)); }
 const known = (id, p) => !!(S.dex[id] && S.dex[id][p]);
 function learn(id, p) { (S.dex[id] || (S.dex[id] = {}))[p] = 1; }
 function dexCount() { let n = 0; Object.keys(S.dex).forEach(id => { n += Object.keys(S.dex[id]).length; }); return n; }
-const caughtCount = () => Object.keys(S.caught).length;
+const caughtCount = () => Object.keys(S.caught).filter(sp => SPECIES[sp] && !SPECIES[sp].c2).length;
 function firstTry() { return (S.expBase.first || 0) + Object.keys(S.exp).filter(k => S.exp[k].s === 1).length; }
 function expWrong() { return (S.expBase.wrong || 0) + Object.keys(S.exp).reduce((a, k) => a + (S.exp[k].w || 0), 0); }
 
@@ -590,10 +632,15 @@ function saveHash(bits) { const str = bits + '|' + CONFIG.salt + '|save'; let h 
 function makeSave() {
   const w = [];
   const put = (n, v) => { v = clamp(Math.round(v) || 0, 0, Math.pow(2, n) - 1); for (let i = n - 1; i >= 0; i--) w.push(Math.floor(v / Math.pow(2, i)) % 2); };
-  put(4, 1);
+  put(4, 2);
   ORDER.forEach(id => put(1, S.stoffe.indexOf(id) >= 0 ? 1 : 0));
   ORDER.forEach(id => PROPS.forEach(p => put(1, known(id, p) ? 1 : 0)));
   SP_ORDER.forEach(sp => { const m = S.team.find(x => x.sp === sp); put(3, m ? m.lvl : 0); });
+  const c2 = S.c2;
+  put(1, S.world === 2 ? 1 : 0); put(1, c2.unlocked); put(1, c2.arrived); put(1, c2.direct); put(1, c2.medal);
+  MISS.forEach(m => put(2, c2.m[m.id] || 0));
+  put(6, c2.kf); put(7, c2.vf); put(6, c2.pf); put(7, c2.steps);
+  VERF_ORDER.forEach(v => put(1, c2.pa[v] ? 1 : 0));
   SAVE_FLAGS.forEach(f => put(1, S.flags[f] ? 1 : 0));
   put(1, S.arena.won ? 1 : 0); put(4, S.arena.tries); put(8, S.arena.qr); put(8, S.arena.qt);
   put(8, S.selR); put(8, S.selW); put(3, S.rp); put(6, S.rpSolved); put(6, S.rpW); put(7, S.probeNr);
@@ -606,14 +653,24 @@ function makeSave() {
 }
 function readSave(code) {
   const c = String(code || '').toUpperCase().replace(/O/g, '0').split('').filter(ch => SAVE_ALPHA.indexOf(ch) >= 0).join('');
-  if (c.length !== 50) return { err: 'Der Code muss 50 Zeichen lang sein (ohne Bindestriche). Du hast ' + c.length + ' eingegeben.' };
+  if (c.length < 10) return { err: 'Der Code ist zu kurz. Du hast ' + c.length + ' Zeichen eingegeben.' };
   const bits = c.split('').map(ch => SAVE_ALPHA.indexOf(ch).toString(2).padStart(5, '0')).join('');
   let pos = 0;
   const get = n => { const v = parseInt(bits.slice(pos, pos + n), 2); pos += n; return v; };
-  if (get(4) !== 1) return { err: 'Dieser Code gehört zu einer anderen Spielversion.' };
+  const ver = get(4);
+  if (ver !== 1 && ver !== 2) return { err: 'Dieser Code gehört zu einer anderen Spielversion.' };
+  const need = ver === 1 ? 50 : 63;
+  if (c.length !== need) return { err: 'Der Code muss ' + need + ' Zeichen lang sein (ohne Bindestriche). Du hast ' + c.length + ' eingegeben.' };
   const o = { stoffe: ORDER.filter(() => get(1)), dex: {} };
   ORDER.forEach(id => PROPS.forEach(p => { if (get(1)) (o.dex[id] || (o.dex[id] = {}))[p] = 1; }));
-  o.lvls = SP_ORDER.map(sp => [sp, get(3)]);
+  o.lvls = (ver === 1 ? SP_SAVE1 : SP_ORDER).map(sp => [sp, get(3)]);
+  o.c2 = { unlocked: 0, arrived: 0, direct: 0, medal: 0, m: {}, v: {}, kf: 0, vf: 0, pf: 0, steps: 0, pa: {} }; o.world = 1;
+  if (ver === 2) {
+    o.world = get(1) ? 2 : 1; o.c2.unlocked = get(1); o.c2.arrived = get(1); o.c2.direct = get(1); o.c2.medal = get(1);
+    MISS.forEach(m => { const v = get(2); if (v) o.c2.m[m.id] = v; });
+    o.c2.kf = get(6); o.c2.vf = get(7); o.c2.pf = get(6); o.c2.steps = get(7);
+    VERF_ORDER.forEach(v => { if (get(1)) o.c2.pa[v] = 1; });
+  }
   o.flags = {}; SAVE_FLAGS.forEach(f => { if (get(1)) o.flags[f] = 1; });
   o.arena = { won: !!get(1), tries: get(4), qr: get(8), qt: get(8) };
   o.selR = get(8); o.selW = get(8); o.rp = get(3); o.rpSolved = get(6); o.rpW = get(6); o.probeNr = get(7);
@@ -627,6 +684,8 @@ function applySave(o, name) {
   s.name = name; s.started = true; s.flags = o.flags;
   s.stoffe = ORDER.filter(id => STOFFE[id].start || o.stoffe.indexOf(id) >= 0);
   ITEMS.forEach(it => { if (s.stoffe.indexOf(it.id) >= 0) s.items[it.id] = 1; });
+  s.c2 = o.c2; s.world = o.world;
+  if (s.world === 2) { s.x = ARRIVE[2].x; s.y = ARRIVE[2].y; }
   s.dex = o.dex; s.arena = o.arena; s.selR = o.selR; s.selW = o.selW; s.rp = o.rp; s.rpSolved = o.rpSolved; s.rpW = o.rpW; s.probeNr = o.probeNr; s.expBase = o.expBase;
   S = s;
   o.lvls.forEach(([sp, lvl]) => { if (lvl > 0) { const m = addMon(sp); m.lvl = clamp(lvl, 1, 5); } });
@@ -634,15 +693,17 @@ function applySave(o, name) {
 function lvlSum() { return S.team.reduce((a, m) => a + m.lvl, 0); }
 
 /* ================= Welt: Karte ================= */
-const TS = 16, MW = 48, MH = 36;
-const BUILDINGS = [
+const TS = 16;
+let MW = 48, MH = 36;
+const B1 = [
   { id: 'lab', kind: 'lab', x: 27, y: 17, w: 7, h: 5, door: { x: 30, y: 21 } },
   { id: 'home', kind: 'house', x: 15, y: 18, w: 5, h: 4, door: { x: 17, y: 21 }, roof: '#c8453a' },
   { id: 'oma', kind: 'house', x: 15, y: 27, w: 5, h: 4, door: { x: 17, y: 30 }, roof: '#3f7fbf' },
   { id: 'arena', kind: 'arena', x: 21, y: 9, w: 7, h: 5, door: { x: 24, y: 13 } },
   { id: 'huette', kind: 'hut', x: 9, y: 4, w: 4, h: 3, door: { x: 10, y: 6 } }
 ];
-const NPCS = [
+const N1 = [
+  { id: 'bus', x: 45, y: 24, dir: 'left', pal: 'bus', name: 'Busfahrer Bodo', still: true },
   { id: 'prof', x: 31, y: 22, dir: 'down', pal: 'prof', name: 'Prof. Kolbe' },
   { id: 'guard', x: 24, y: 14, dir: 'down', pal: 'guard', name: 'Arenawächter', still: true },
   { id: 'oma', x: 19, y: 32, dir: 'down', pal: 'oma', name: 'Oma Hilde', gives: 'zucker' },
@@ -651,11 +712,11 @@ const NPCS = [
   { id: 'bea', x: 22, y: 7, dir: 'down', pal: 'miner', name: 'Bergfrau Bea' },
   { id: 'vito', x: 34, y: 12, dir: 'down', pal: 'vito', name: 'Vulkanforscher Vito' }
 ];
-const ITEMS = [
+const I1 = [
   { id: 'kupfer', x: 27, y: 3 }, { id: 'schwefel', x: 38, y: 4 }, { id: 'alu', x: 35, y: 30 },
   { id: 'ethanol', x: 8, y: 7 }, { id: 'essig', x: 40, y: 19 }, { id: 'kalkwasser', x: 4, y: 15 }
 ];
-const SIGNS = [
+const S1 = [
   { x: 25, y: 23, t: 'Kolbenhausen · ↑ Arena und Mine · ← See · → Zitronenhain · ↖ Schneefeld · ↗ Vulkan' },
   { x: 19, y: 9, t: 'Alte Mine. Vorsicht: Im Geröll wohnen Stoffmon!' },
   { x: 34, y: 23, t: 'Zitronenhain. Hier wachsen saure Früchte.' },
@@ -663,7 +724,9 @@ const SIGNS = [
   { x: 37, y: 16, t: 'Zum Vulkan. Heiß, heißer, am heißesten!' }
 ];
 let M = [];
-function buildMap() {
+let BUILDINGS = B1, NPCS = N1, ITEMS = I1, SIGNS = S1, WORLD = 1;
+function buildMap() { if (WORLD === 2) buildMap2(); else buildMap1(); }
+function buildMap1() {
   M = []; for (let y = 0; y < MH; y++) M.push(new Array(MW).fill('.'));
   const set = (x, y, c) => { if (x >= 0 && y >= 0 && x < MW && y < MH) M[y][x] = c; };
   const rect = (x, y, w, h, c) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) set(i, j, c); };
@@ -701,9 +764,16 @@ function buildMap() {
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (x < 2 || y < 2 || x >= MW - 2 || y >= MH - 2) set(x, y, 'T');
   BUILDINGS.forEach(b => rect(b.x, b.y, b.w, b.h, 'B'));
 }
-const WALK = new Set(['.', ',', 'f', '=', '*', 'n', 'g', 'k', 'a', 'v', 'y', 'w']);
-const ENC = { ',': [['flaumi', 45], ['voltaro', 45], ['laugo', 10]], 'w': [['tropfi', 70], ['laugo', 30]], 'n': [['frosti', 100]], 'k': [['magnetix', 50], ['brocki', 50]], 'v': [['flammi', 100]], 'y': [['zitrolli', 100]] };
-const HAB_OF = { ',': 'wiese', 'w': 'see', 'n': 'schneefeld', 'k': 'mine', 'v': 'vulkan', 'y': 'zitronenhain' };
+const WALK = new Set(['.', ',', 'f', '=', '*', 'n', 'g', 'k', 'a', 'v', 'y', 'w', 's', 'd', 'c', 'q', 'h', 'e']);
+const ENC1 = { ',': [['flaumi', 45], ['voltaro', 45], ['laugo', 10]], 'w': [['tropfi', 70], ['laugo', 30]], 'n': [['frosti', 100]], 'k': [['magnetix', 50], ['brocki', 50]], 'v': [['flammi', 100]], 'y': [['zitrolli', 100]] };
+const HAB1 = { ',': 'wiese', 'w': 'see', 'n': 'schneefeld', 'k': 'mine', 'v': 'vulkan', 'y': 'zitronenhain' };
+let ENC = ENC1, HAB_OF = HAB1;
+function setWorld(w) {
+  WORLD = w === 2 ? 2 : 1;
+  if (WORLD === 2) { MW = 40; MH = 30; BUILDINGS = B2; NPCS = N2; ITEMS = []; SIGNS = S2; ENC = ENC2; HAB_OF = HAB2; }
+  else { MW = 48; MH = 36; BUILDINGS = B1; NPCS = N1; ITEMS = I1; SIGNS = S1; ENC = ENC1; HAB_OF = HAB1; }
+  buildMap(); resetNpcs();
+}
 const tileAt = (x, y) => (x < 0 || y < 0 || x >= MW || y >= MH) ? 'T' : M[y][x];
 const npcAt = (x, y) => NPCS.find(n => n.x === x && n.y === y);
 const signAt = (x, y) => SIGNS.find(s => s.x === x && s.y === y);
@@ -756,6 +826,12 @@ function paintTile(g, ch, v, f, mask) {
     case '^': R(g, '#e0450f', 0, 0, 16, 16); R(g, '#ff8a1f', 2, 3, 6, 3); R(g, '#ff8a1f', 9, 9, 5, 3); R(g, '#ffd23f', (3 + f * 6 + v) % 13, (5 + f * 5) % 13, 2, 2); R(g, '#6b1d05', (v * 7) % 14, 13, 2, 1); break;
     case 'y': grassBase(g, v, '#8fcf4a', '#79b83a', '#a8e05a'); tufts(g, f, '#4f8a22', '#e3f27a'); break;
     case 'w': grassBase(g, v, '#5fb244'); [[2, 1], [7, 3], [12, 0], [4, 8], [10, 8]].forEach((p, i) => { const s = (i + f) % 2; R(g, '#245c30', p[0], p[1] + 2, 1, 7); R(g, '#245c30', p[0] + 1, p[1] + 4, 1, 5); R(g, '#7b4a2a', p[0] - (s ? 0 : 1) + 1, p[1], 2, 3); }); break;
+    case 'e': grassBase(g, v, '#9fcb62', '#8cb852', '#b8dc80'); R(g, '#e9d69a', (v * 7) % 13, (v * 5) % 13, 2, 1); break;
+    case 's': speck(g, v, '#f0dc9c', '#e2c985', '#fbedc0'); break;
+    case 'd': speck(g, v, '#f0dc9c', '#e2c985', '#fbedc0'); tufts(g, f, '#6f8a2a', '#d8e07a'); break;
+    case 'c': speck(g, v, '#eef1f4', '#d3dbe3', '#ffffff'); R(g, '#cfd8e1', (v * 5) % 12, 6, 4, 1); R(g, '#cfd8e1', 3, 12, 1, 3); break;
+    case 'q': speck(g, v, '#eef1f4', '#d3dbe3', '#ffffff'); tufts(g, f, '#3f7a55', '#a8e0b8'); break;
+    case 'h': R(g, '#a8743f', 0, 0, 16, 16); for (let y = 3; y < 16; y += 4) R(g, '#7a4f25', 0, y, 16, 1); R(g, '#c48a4f', 2, 1, 5, 1); R(g, '#c48a4f', 9, 9, 5, 1); R(g, O, 0, 0, 1, 16); R(g, O, 15, 0, 1, 16); break;
     default: grassBase(g, v);
   }
 }
@@ -766,7 +842,7 @@ function tileImg(ch, v, f, mask) {
   const c = mk(TS, TS); paintTile(c.getContext('2d'), ch, v, f, mask);
   return (tileCache[k] = c);
 }
-const ANIM = new Set([',', '~', 'n', 'k', 'v', '^', 'y', 'w']);
+const ANIM = new Set([',', '~', 'n', 'k', 'v', '^', 'y', 'w', 'd', 'q']);
 function maskOf(x, y, ch) {
   if (ch !== '=' && ch !== '~') return 0;
   const same = (i, j) => { const t = tileAt(i, j); return ch === '~' ? t === '~' : (t === '=' || t === 'B'); };
@@ -779,11 +855,12 @@ function paintBuilding(b) {
   const dx = (b.door.x - b.x) * TS;
   const win = (x, y, w, h) => { R(g, O, x - 1, y - 1, w + 2, h + 2); R(g, '#9fd3ff', x, y, w, h); R(g, '#d8f0ff', x + 1, y + 1, 2, h - 3); R(g, O, x + Math.floor(w / 2), y, 1, h); };
   if (b.kind === 'lab') {
-    R(g, O, 0, 2, W, 32); R(g, '#2f8f9d', 1, 3, W - 2, 30); for (let y = 8; y < 32; y += 6) R(g, '#28808c', 1, y, W - 2, 1); R(g, '#23707b', 1, 30, W - 2, 3);
+    const rf = b.roof || '#2f8f9d';
+    R(g, O, 0, 2, W, 32); R(g, rf, 1, 3, W - 2, 30); for (let y = 8; y < 32; y += 6) R(g, mix(rf, '#000000', 0.12), 1, y, W - 2, 1); R(g, mix(rf, '#000000', 0.25), 1, 30, W - 2, 3);
     R(g, O, 84, 0, 12, 10); R(g, '#c6d3e6', 85, 1, 10, 9);
     R(g, O, 1, 33, W - 2, H - 33); R(g, '#e6edf5', 2, 34, W - 4, H - 36); R(g, '#b9c6d6', 2, H - 5, W - 4, 3);
     win(8, 46, 18, 14); win(86, 46, 18, 14);
-    R(g, O, 38, 36, 36, 9); R(g, '#ffffff', 39, 37, 34, 7); R(g, '#2f8f9d', 53, 38, 6, 2); R(g, '#2f8f9d', 51, 40, 10, 3); R(g, '#8fd3ff', 52, 41, 8, 2);
+    R(g, O, 38, 36, 36, 9); R(g, '#ffffff', 39, 37, 34, 7); R(g, rf, 53, 38, 6, 2); R(g, rf, 51, 40, 10, 3); R(g, '#8fd3ff', 52, 41, 8, 2);
     R(g, O, dx, H - 17, 16, 17); R(g, '#6fb7e8', dx + 1, H - 16, 14, 16); R(g, O, dx + 8, H - 16, 1, 16); R(g, '#bfe4ff', dx + 2, H - 15, 2, 9); R(g, '#bfe4ff', dx + 10, H - 15, 2, 9);
   } else if (b.kind === 'arena') {
     R(g, O, 0, 4, W, 30); R(g, '#b23a48', 1, 5, W - 2, 28); for (let y = 10; y < 32; y += 6) R(g, '#9c2f3c', 1, y, W - 2, 1);
@@ -819,6 +896,10 @@ const PALS = {
   koch: { hair: '#3b2a1a', coat: '#ffffff', shirt: '#ff8a3d', pants: '#444a55', skin: '#e8b48c', hat: '#ffffff' },
   kid: { hair: '#f2c14e', coat: '#4caf50', shirt: '#8bc34a', pants: '#3a5a8c', skin: '#f7c9a1' },
   miner: { hair: '#7a4a2a', coat: '#ff9800', shirt: '#ffd23f', pants: '#5d4037', skin: '#d9a066', hat: '#ffd23f' },
+  bus: { hair: '#3b2a1a', coat: '#2d6cdf', shirt: '#ffffff', pants: '#2e3a5c', skin: '#e8b48c', hat: '#2d6cdf' },
+  hanne: { hair: '#c8453a', coat: '#1f3a6b', shirt: '#ffd23f', pants: '#2e3a5c', skin: '#f1c29a', hat: '#ffffff' },
+  fischer: { hair: '#6b3e26', coat: '#ffd23f', shirt: '#2d6cdf', pants: '#2e3a5c', skin: '#e0a878', hat: '#ffd23f' },
+  kapitaen: { hair: '#eeeeee', coat: '#1d2340', shirt: '#ffffff', pants: '#1d2340', skin: '#f1c29a', hat: '#ffffff' },
   vito: { hair: '#1d2340', coat: '#8d6e63', shirt: '#e64a19', pants: '#3e2723', skin: '#c68b59', acc: '#ffd23f' }
 };
 function paintChar(g, P, dir, fr) {
@@ -901,7 +982,7 @@ function draw(now) {
   camX = MW * ts <= W ? (MW * ts - W) / 2 : clamp(camX, 0, MW * ts - W);
   camY = MH * ts <= H ? (MH * ts - H) / 2 : clamp(camY, 0, MH * ts - H);
   camX = Math.round(camX); camY = Math.round(camY);
-  ctx.fillStyle = '#1b4d1f'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = WORLD === 2 ? '#3b8fe0' : '#1b4d1f'; ctx.fillRect(0, 0, W, H);
   const f = Math.floor(now / 480) % 2;
   const x0 = Math.max(0, Math.floor(camX / ts)), y0 = Math.max(0, Math.floor(camY / ts));
   const x1 = Math.min(MW - 1, Math.ceil((camX + W) / ts)), y1 = Math.min(MH - 1, Math.ceil((camY + H) / ts));
@@ -930,8 +1011,8 @@ function draw(now) {
     }
   });
   // Marker über Prof, solange es etwas abzuholen gibt
-  if (!S.flags.starter) {
-    const n = NPCS[0], px = n.x * ts - camX + ts / 2, py = n.y * ts - camY - 6 * SC - (f ? SC : 0);
+  if (WORLD === 1 && !S.flags.starter) {
+    const n = NPCS.find(x => x.id === 'prof'), px = n.x * ts - camX + ts / 2, py = n.y * ts - camY - 6 * SC - (f ? SC : 0);
     ctx.fillStyle = O; ctx.fillRect(px - 3 * SC, py - 7 * SC, 6 * SC, 8 * SC);
     ctx.fillStyle = '#ffd23f'; ctx.fillRect(px - 2 * SC, py - 6 * SC, 4 * SC, 4 * SC); ctx.fillRect(px - 2 * SC, py - SC, 4 * SC, SC);
     ctx.fillStyle = O; ctx.fillRect(px - SC / 2, py - 5 * SC, SC, 2 * SC);
@@ -1021,11 +1102,18 @@ function nextHint() {
   if (S.stoffe.length < 8) return 'In der Umgebung liegen noch Stoffproben herum – schau am See, in der Mine, am Vulkan, im Schneefeld und im Zitronenhain.';
   if (c < 4) return 'Fang mindestens vier verschiedene Stoffmon. Dann lässt dich der Wächter in die Arena.';
   if (!S.arena.won) return 'Du bist bereit für die Arena! Füttere vorher deine Stoffmon – dann sind sie stärker.';
+  if (!S.c2.arrived) return 'Ein Hilferuf aus Salzhafen! Der Sturm hat dort alles zu Gemischen verwirbelt. Nimm den Bus am östlichen Ende der Hauptstraße.';
   if (d < DEX_TOTAL) return 'Du hast den Orden! Schaffst du es, das ganze Forscherbuch zu füllen? Dir fehlen noch ' + (DEX_TOTAL - d) + ' Einträge.';
   return 'Unglaublich, dein Forscherbuch ist komplett! Du bist ein echter Profi.';
 }
 function talk(n) {
+  if (WORLD === 2) { talk2(n); return; }
   const who = n.name;
+  if (n.id === 'bus') {
+    if (S.c2.unlocked) openScreen('travel');
+    else say([{ who, t: 'Ich fahre nach Salzhafen an der Küste.' }, { who, t: 'Mitfahren dürfen aber nur Forscher mit dem Arena-Orden. Komm wieder, wenn du Marie besiegt hast!' }]);
+    return;
+  }
   if (n.id === 'prof') {
     if (!S.flags.starter) {
       say([P('Hallo {name}! Ich bin Prof. Kolbe, die Chemikerin von Kolbenhausen.'),
@@ -1060,6 +1148,11 @@ function talk(n) {
   say({ who, t: T[n.id] || 'Hallo!' });
 }
 function enterDoor(b) {
+  if (WORLD === 2) {
+    if (b.id === 'trennlabor') { if (S.c2.arrived) openLab2(); return; }
+    const T = { hafenamt: 'Das Hafenamt. Hafenmeisterin Hanne steht draußen davor.', fischer: 'Das Fischerhaus. Fischer Finn ist draußen.', siederei: 'Die Salzsiederei. Hier wird aus Meerwasser Salz gewonnen.' };
+    say({ who: 'Tür', t: T[b.id] || 'Verschlossen.' }); return;
+  }
   if (b.id === 'lab') {
     if (!S.flags.starter) say({ who: 'Tür', t: 'Die Labortür ist noch zu. Sprich zuerst mit Prof. Kolbe – sie steht direkt rechts daneben.' });
     else openLab();
@@ -1108,11 +1201,18 @@ function renderScreen() {
   el.className = 'screen' + (UI.screen === 'title' || UI.screen === 'teacher' ? ' solid' : '');
   el.innerHTML = SCREENS[UI.screen]();
   if (UI.screen === 'lab') afterLabRender();
+  if (UI.screen === 'lab2') afterLab2Render();
   const f = fid && document.getElementById(fid);
   if (f && !f.disabled) f.focus({ preventScroll: true });
 }
 function updateHUD() {
   $('#hud').hidden = !S.started || !!UI.screen;
+  if (WORLD === 2) {
+    $('#hud-card').innerHTML = `<span class="nm">${esc(S.name || 'Forscher')}</span><span><span class="k">Salzhafen · Aufträge</span> ${c2Done()}/${C2_MAIN.length}</span><span><span class="k">Küsten-Stoffmon</span> ${caughtC2()}/${C2_SP.length}</span>${S.c2.medal ? '<span>Trennmeister ★</span>' : ''}`;
+    $('#btn-lab').hidden = !S.c2.arrived; $('#btn-lab').textContent = 'Trennlabor';
+    return;
+  }
+  $('#btn-lab').textContent = 'Labor';
   $('#hud-card').innerHTML = `<span class="nm">${esc(S.name || 'Forscher')}</span><span><span class="k">Forscherbuch</span> ${dexCount()}/${DEX_TOTAL}</span><span><span class="k">Stoffmon</span> ${caughtCount()}/${SP_TOTAL}</span>${S.arena.won ? '<span>Orden ★</span>' : ''}`;
   $('#btn-lab').hidden = !S.flags.pocket;
 }
@@ -1137,6 +1237,12 @@ SCREENS.title = () => {
         ${has ? '<p class="msg bad">Achtung: Der Spielstand auf diesem Gerät wird dabei ersetzt.</p>' : ''}${UI.rerr ? `<p class="msg bad">${esc(UI.rerr)}</p>` : ''}
         <div class="row"><button type="button" class="gbtn green" id="r-load" data-act="restore">Spielstand laden</button><button type="button" class="gbtn white sm" id="r-cancel" data-act="restoreCancel">Abbrechen</button></div></div>`
       : `<button type="button" class="gbtn white" id="t-restoreq" data-act="restoreShow">Mit Fortsetzungs-Code weiterspielen</button>`}
+      ${UI.dlc ? `<div class="feedbox"><h3>Erweiterung „Salzhafen“ direkt starten</h3><p class="note">Gemische und Trennverfahren – ohne das Hauptspiel. Den Erweiterungs-Code bekommst du von deiner Lehrkraft.</p>
+        <label class="field" for="x-name">Dein Name<input id="x-name" maxlength="30" autocomplete="name" value="${esc(UI.xname || '')}"></label>
+        <label class="field" for="x-code">Erweiterungs-Code<input id="x-code" autocomplete="off" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase"></label>
+        ${has ? '<p class="msg bad">Achtung: Der Spielstand auf diesem Gerät wird dabei ersetzt.</p>' : ''}${UI.xerr ? `<p class="msg bad">${esc(UI.xerr)}</p>` : ''}
+        <div class="row"><button type="button" class="gbtn green" id="x-start" data-act="dlcStart">Salzhafen starten</button><button type="button" class="gbtn white sm" id="x-cancel" data-act="dlcCancel">Abbrechen</button></div></div>`
+      : `<button type="button" class="gbtn white" id="t-dlcq" data-act="dlcShow">Erweiterung „Salzhafen“ direkt starten</button>`}
       <p class="note">Steuerung: Pfeiltasten oder WASD, Leertaste zum Sprechen. Auf dem iPad mit dem Steuerkreuz und der A-Taste.</p>
     </div>
     <button type="button" class="linkish" id="t-teacher" data-act="teacher">Für Lehrkräfte: Ergebnis-Codes auswerten</button>
@@ -1795,7 +1901,7 @@ function startEncounter(ch) {
   const tbl = ENC[ch], tot = tbl.reduce((a, e) => a + e[1], 0);
   let r = Math.random() * tot, sp = tbl[0][0];
   for (const e of tbl) { if (r < e[1]) { sp = e[0]; break; } r -= e[1]; }
-  UI.enc = { sp, hab: HAB_OF[ch], cond: pickCond(SPECIES[sp].pool), hearts: 3, msgs: [], phase: 'offer', showDex: false };
+  UI.enc = { sp, hab: HAB_OF[ch], cond: SPECIES[sp].c2 ? sp : pickCond(SPECIES[sp].pool), c2: !!SPECIES[sp].c2, hearts: 3, msgs: [], phase: 'offer', showDex: false };
   UI.trans = true; held = [];
   const fl = document.createElement('div'); fl.className = 'flash'; document.body.appendChild(fl);
   setTimeout(() => { fl.remove(); UI.trans = false; openScreen('enc'); }, reduced ? 50 : 620);
@@ -1809,7 +1915,13 @@ SCREENS.enc = () => {
   else scene += monSVG(E.sp, false, 'bob');
   scene += '</div>';
   let panel = '';
-  if (E.phase === 'offer') {
+  if (E.phase === 'offer' && E.c2) {
+    const items = c2Items();
+    panel += `<p class="bubble">${sp.n} schnuppert neugierig. Es frisst nur <b>${COND2[E.sp].t}</b>.</p>` + msgsHTML(E.msgs);
+    panel += items.length ? `<h3>Was bietest du an?</h3><div class="stoffs">${items.map(it => `<button type="button" class="sbtn" id="off-${it.id.replace(':', '-')}" data-act="offer" data-arg="${it.id}">${itemIcon(it)}<span>${esc(it.n)}<small>${it.g ? 'Gemisch' : 'Reinstoff'}</small></span></button>`).join('')}</div>`
+      : '<p class="msg">Du hast noch nichts dabei. Hol dir Aufträge im Hafen und trenne Gemische im Trennlabor – so bekommst du Reinstoffe.</p>';
+    panel += `<div class="row"><button type="button" class="gbtn white sm" id="enc-flee" data-act="flee">Weglaufen</button></div>`;
+  } else if (E.phase === 'offer') {
     panel += `<p class="bubble">${sp.n} schnuppert neugierig. Es frisst nur einen Stoff, der <b>${c.t}</b>.</p>`;
     panel += msgsHTML(E.msgs);
     panel += `<h3>Welchen Stoff bietest du an?</h3><div class="stoffs">${S.stoffe.map(id => `<button type="button" class="sbtn" id="off-${id}" data-act="offer" data-arg="${id}">${jarIcon(id)}<span>${esc(STOFFE[id].n)}</span></button>`).join('')}</div>`;
@@ -1833,8 +1945,26 @@ function missingMsg(id, miss) {
   const exps = Array.from(new Set(miss.map(p => EXPS[PROP_EXP[p]].n)));
   return 'Du weißt noch nicht, wie es bei ' + STOFFE[id].n + ' mit „' + miss.map(p => PNAME[p]).join('“ und „') + '“ aussieht. Untersuche es zuerst im Labor (Versuch: ' + exps.join(', ') + ').';
 }
+function offer2(id) {
+  const E = UI.enc, sp = SPECIES[E.sp], it = c2Items().find(x => x.id === id); if (!it) return;
+  if (COND2[E.sp].f(it)) {
+    S.selR++; E.phase = 'catching';
+    const own = S.team.find(m => m.sp === E.sp);
+    if (!own) { addMon(E.sp); E.msgs = [['ok', 'Richtig! ' + k2Trait(it.k)], ['info', sp.n + ' ist jetzt in deinem Team.']]; }
+    else if (own.lvl < 5) { own.lvl++; E.msgs = [['ok', 'Richtig! ' + k2Trait(it.k)], ['info', 'Dein ' + sp.n + ' bekommt Verstärkung und steigt auf Stufe ' + own.lvl + '!']]; }
+    else E.msgs = [['ok', 'Richtig! ' + k2Trait(it.k)], ['info', 'Dein ' + monName(own) + ' ist schon auf der höchsten Stufe.']];
+    save(); updateHUD();
+    setTimeout(() => { if (UI.enc === E) { E.phase = 'caught'; renderScreen(); } }, reduced ? 100 : 1500);
+    return;
+  }
+  S.selW++; E.hearts--;
+  E.msgs = [['bad', it.g ? '„' + esc(it.n) + '“ ist ein Gemisch (' + compText(it.m.comps()) + '), kein Reinstoff! Trenne es zuerst im Trennlabor.' : 'Das mag ' + sp.n + ' nicht. ' + k2Trait(it.k)]];
+  if (E.hearts <= 0) { E.phase = 'fled'; E.msgs.push(['info', sp.n + ' hat keine Geduld mehr.']); }
+  save();
+}
 const ENC_ACT = {
   offer(id) {
+    if (UI.enc.c2) return offer2(id);
     const E = UI.enc, c = COND[E.cond], s = STOFFE[id];
     const miss = missingKnow(id, E.cond);
     if (miss.length) { E.msgs = [['info', missingMsg(id, miss)]]; return; }
@@ -1881,12 +2011,15 @@ function dexTable(compact) {
   }).join('');
   return `<div class="tbl-wrap"><table class="dex"><thead><tr><th>Stoff</th><th>bei 20 °C</th>${cols.map(p => `<th>${PSHORT[p]}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
-const MENU_TABS = [['team', 'Team'], ['dex', 'Forscherbuch'], ['stoffe', 'Stoffe'], ['quest', 'Aufträge'], ['abgabe', 'Abgabe'], ['save', 'Speicher-Code'], ['hilfe', 'Hilfe']];
+const MENU_TABS1 = [['team', 'Team'], ['dex', 'Forscherbuch'], ['stoffe', 'Stoffe'], ['quest', 'Aufträge'], ['abgabe', 'Abgabe'], ['save', 'Speicher-Code'], ['hilfe', 'Hilfe']];
+const MENU_TABS2 = [['team', 'Team'], ['trenn', 'Trennbuch'], ['quest', 'Aufträge'], ['abgabe', 'Abgabe'], ['save', 'Speicher-Code'], ['hilfe', 'Hilfe']];
 SCREENS.menu = () => {
+  const MENU_TABS = WORLD === 2 ? MENU_TABS2 : MENU_TABS1;
+  if (!MENU_TABS.some(x => x[0] === UI.menuTab)) UI.menuTab = 'team';
   const t = UI.menuTab;
   let body = `<div class="tabs" role="tablist">${MENU_TABS.map(x => `<button type="button" role="tab" class="tab" id="mt-${x[0]}" data-act="menuTab" data-arg="${x[0]}" aria-selected="${t === x[0]}">${x[1]}</button>`).join('')}</div>`;
   body += ({ team: menuTeam, dex: () => `<p class="lead">Hier steht alles, was du im Labor herausgefunden hast. <span class="q">?</span> = noch nicht untersucht.</p><p class="note">${dexCount()} von ${DEX_TOTAL} Einträgen · ${firstTry()} Versuche im ersten Anlauf richtig ausgewertet</p>` + dexTable(false),
-    stoffe: menuStoffe, quest: menuQuest, abgabe: menuAbgabe, save: menuSave, hilfe: menuHilfe })[t]();
+    stoffe: menuStoffe, trenn: menuTrenn, quest: menuQuest, abgabe: menuAbgabe, save: menuSave, hilfe: menuHilfe })[t]();
   return winHTML('Menü', body);
 };
 function menuTeam() {
@@ -1912,6 +2045,18 @@ function menuStoffe() {
     : `<div class="sbtn locked">???<small>noch nicht gefunden</small></div>`).join('')}</div>`;
 }
 function quests() {
+  if (WORLD === 2) {
+    const dn = c2Done(), cc = caughtC2();
+    return [
+      [!!S.c2.arrived, 'Fahr mit dem Bus nach Salzhafen.'],
+      [dn >= 1, 'Hilf einer Person im Hafen und trenne ihr Gemisch im Trennlabor.'],
+      [cc >= 1, 'Fang ein Küsten-Stoffmon. Achtung: Sie fressen nur Reinstoffe!'],
+      [dn >= FINAL_AT, 'Erledige ' + FINAL_AT + ' Aufträge (' + Math.min(dn, FINAL_AT) + '/' + FINAL_AT + ') – dann wartet die Hafenmeisterin.'],
+      [!!S.c2.medal, 'Besteh die große Prüfung: Trenne den Hafenschlamm.'],
+      [dn >= C2_MAIN.length, '★ Erledige alle ' + C2_MAIN.length + ' Aufträge (' + dn + '/' + C2_MAIN.length + ').'],
+      [cc >= C2_SP.length, '★ Fang alle ' + C2_SP.length + ' Küsten-Stoffmon (' + cc + '/' + C2_SP.length + ').']
+    ];
+  }
   const d = dexCount(), c = caughtCount();
   return [
     [!!S.flags.starter, 'Hol dir bei Prof. Kolbe dein erstes Stoffmon.'],
@@ -1929,7 +2074,14 @@ function quests() {
     [c >= SP_TOTAL, '★ Sammle alle ' + SP_TOTAL + ' Stoffmon (' + c + '/' + SP_TOTAL + ').']
   ];
 }
-function menuQuest() { return `<ul class="quests">${quests().map(q => `<li class="${q[0] ? 'on' : ''}">${q[1]}</li>`).join('')}</ul><p class="note">Tipp von Prof. Kolbe: ${esc(nextHint())}</p>`; }
+function menuQuest() { return `<ul class="quests">${quests().map(q => `<li class="${q[0] ? 'on' : ''}">${q[1]}</li>`).join('')}</ul>${WORLD === 2 ? '' : `<p class="note">Tipp von Prof. Kolbe: ${esc(nextHint())}</p>`}`; }
+function menuTrenn() {
+  const items = c2Items();
+  let h = `<h3>Rucksack</h3>${items.length ? `<div class="stoffs">${items.map(it => `<div class="sbtn">${itemIcon(it)}<span>${esc(it.n)}<small>${it.g ? 'Gemisch: ' + compText(it.m.comps()) : 'Reinstoff'}</small></span></div>`).join('')}</div>` : '<p class="note">Noch leer. Hol dir Aufträge im Hafen!</p>'}`;
+  h += `<h3>Gemischarten</h3><div class="tbl-wrap"><table class="dex" style="min-width:560px"><thead><tr><th>Art</th><th></th><th>Merkmal</th></tr></thead><tbody>${GT_ORDER.map(g => `<tr><td class="nm">${GTYP[g].n}</td><td>${GTYP[g].h}</td><td style="white-space:normal">${GTYP[g].d}</td></tr>`).join('')}</tbody></table></div>`;
+  h += `<h3>Trennverfahren</h3><div class="tbl-wrap"><table class="dex" style="min-width:620px"><thead><tr><th>Verfahren</th><th>So funktioniert es</th><th>nutzt die Eigenschaft</th></tr></thead><tbody>${VERF_ORDER.map(v => `<tr><td class="nm">${vIcon(v, 20)} ${VERF[v].n}</td><td style="white-space:normal">${VERF[v].how}</td><td>${S.c2.pa[v] ? `<span class="v yes">${EIG[VERF[v].prop]}</span>` : '<span class="q" title="noch nicht herausgefunden">?</span>'}</td></tr>`).join('')}</tbody></table></div><p class="note">Die Eigenschaft trägst du ein, sobald du ein Verfahren zum ersten Mal erfolgreich benutzt hast.</p>`;
+  return h;
+}
 function menuSave() {
   const code = makeSave();
   return `<p class="lead">Mit diesem Code spielst du auf einem anderen iPad weiter. <b>Schreib ihn ab oder kopiere ihn</b>, z. B. in deine Notizen – am besten am Ende jeder Stunde.</p>
@@ -2053,7 +2205,7 @@ SCREENS.battle = () => {
   } else if (B.phase === 'fb') {
     h += `<p class="qq">${esc(B.q.q)}</p><div class="opts">${B.q.o.map((o, i) => `<button type="button" class="opt ${i === B.q.a ? 'right' : i === B.pick ? 'wrong' : ''}" disabled>${esc(o)}</button>`).join('')}</div>${msgsHTML(B.msgs)}<div class="row"><button type="button" class="gbtn big" id="b-next" data-act="bNext">Weiter</button></div>`;
   } else if (B.phase === 'won') {
-    h += msgsHTML([['ok', 'Du hast Marie besiegt! Du bekommst den Arena-Orden „Goldener Kolben“.'], ['info', 'Du hast ' + B.right + ' von ' + B.total + ' Fragen richtig beantwortet.']]) + `<div class="row"><button type="button" class="gbtn big green" id="b-code" data-act="bCode">Ergebnis-Code erzeugen</button><button type="button" class="gbtn white" id="b-leave" data-act="bLeave">Zurück in die Welt</button></div>`;
+    h += msgsHTML([['ok', 'Du hast Marie besiegt! Du bekommst den Arena-Orden „Goldener Kolben“.'], ['info', 'Du hast ' + B.right + ' von ' + B.total + ' Fragen richtig beantwortet.'], ['info', '<b>Neu freigeschaltet: die Erweiterung „Salzhafen“!</b> Der Bus am östlichen Ende der Hauptstraße bringt dich an die Küste. Dort geht es um Gemische und Trennverfahren.']]) + `<div class="row"><button type="button" class="gbtn big green" id="b-code" data-act="bCode">Ergebnis-Code erzeugen</button><button type="button" class="gbtn white" id="b-leave" data-act="bLeave">Zurück in die Welt</button></div>`;
   } else {
     h += msgsHTML([['bad', 'Alle deine Stoffmon sind erschöpft.'], ['info', 'Kein Problem: Füttere deine Stoffmon, damit sie stärker werden, fang weitere, und versuch es noch einmal. Tipp: Die Fragen drehen sich um das, was du im Labor herausgefunden hast.']]) + `<div class="row"><button type="button" class="gbtn big" id="b-retry" data-act="bRetry">Nochmal kämpfen</button><button type="button" class="gbtn white" id="b-leave" data-act="bLeave">Zurück in die Welt</button></div>`;
   }
@@ -2085,9 +2237,477 @@ const BAT_ACT = {
   bCode() { UI.bat = null; UI.menuTab = 'abgabe'; openScreen('menu'); }
 };
 function winArena() {
-  const first = !S.arena.won; S.arena.won = true; save(); updateHUD();
+  const first = !S.arena.won; S.arena.won = true; S.c2.unlocked = 1; save(); updateHUD();
   if (first) confetti();
 }
+
+/* =====================================================================
+   ERWEITERUNG „SALZHAFEN“ – Gemische und Trennverfahren
+   ===================================================================== */
+// Reinstoffe der Küste (eigene, einfache Eigenschaftsliste für das Trennen)
+const K2 = {
+  eisen:    { n: 'Eisenspäne', col: '#4a4f57', korn: 'fein', mag: 1 },
+  schwefel: { n: 'Schwefel', col: '#f2d43a', korn: 'fein' },
+  kies:     { n: 'Kies', col: '#9c8f80', korn: 'grob' },
+  sand:     { n: 'Sand', col: '#e0c48a', korn: 'fein' },
+  salz:     { n: 'Kochsalz', col: '#ffffff', korn: 'fein', loes: 1 },
+  wasser:   { n: 'reines Wasser', col: '#8fd3ff', liq: 1, misch: 1 },
+  oel:      { n: 'Speiseöl', col: '#f2c94c', liq: 1, misch: 0 }
+};
+const GTYP = {
+  gemenge: { n: 'Gemenge', h: 'heterogen', d: 'Feste Stoffe sind miteinander vermischt. Man kann die Bestandteile oft mit bloßem Auge oder der Lupe erkennen.' },
+  suspension: { n: 'Suspension', h: 'heterogen', d: 'Ein ungelöster Feststoff schwimmt in einer Flüssigkeit. Das Gemisch ist trüb, mit der Zeit setzt sich der Feststoff ab.' },
+  emulsion: { n: 'Emulsion', h: 'heterogen', d: 'Zwei Flüssigkeiten, die sich nicht mischen, sind fein ineinander verteilt (Tröpfchen). Mit der Zeit bilden sich Schichten.' },
+  loesung: { n: 'Lösung', h: 'homogen', d: 'Ein Stoff ist in einer Flüssigkeit gelöst. Die Lösung ist klar – man sieht den gelösten Stoff nicht mehr.' }
+};
+const GT_ORDER = ['gemenge', 'suspension', 'emulsion', 'loesung'];
+const VERF = {
+  sieben:      { n: 'Sieben', prop: 'korn', how: 'Grobe Teilchen bleiben im Sieb, feine fallen durch.' },
+  magnet:      { n: 'Magnettrennung', prop: 'mag', how: 'Der Magnet zieht magnetische Stoffe heraus.' },
+  loesen:      { n: 'In Wasser lösen', prop: 'loes', how: 'Lösliche Stoffe lösen sich, unlösliche bleiben fest.' },
+  dekantieren: { n: 'Absetzen & Dekantieren', prop: 'dichte', how: 'Der schwerere Feststoff setzt sich ab, die Flüssigkeit wird vorsichtig abgegossen.' },
+  filtrieren:  { n: 'Filtrieren', prop: 'korn', how: 'Feste Teilchen bleiben im Filter (Rückstand), Flüssigkeit und Gelöstes laufen durch (Filtrat).' },
+  eindampfen:  { n: 'Eindampfen', prop: 'sdp', how: 'Die Flüssigkeit verdampft, der gelöste Feststoff bleibt zurück.' },
+  destillieren:{ n: 'Destillieren', prop: 'sdp', how: 'Die Flüssigkeit verdampft, wird im Kühler wieder flüssig und aufgefangen (Destillat).' },
+  scheiden:    { n: 'Scheidetrichter', prop: 'dichte', how: 'Zwei Flüssigkeiten, die sich nicht mischen, bilden Schichten. Die untere wird abgelassen.' }
+};
+const VERF_ORDER = ['sieben', 'magnet', 'loesen', 'dekantieren', 'filtrieren', 'eindampfen', 'destillieren', 'scheiden'];
+const EIG = { korn: 'Korngröße (Teilchengröße)', mag: 'Magnetismus', loes: 'Löslichkeit', dichte: 'Dichte', sdp: 'Siedetemperatur' };
+const EIG_ORDER = ['korn', 'mag', 'loes', 'dichte', 'sdp'];
+const V_ICON = {
+  sieben: `<path d="M3 9 h18 l-3 7 h-12z" fill="#c9a869" stroke="${O}" stroke-width="2"/><path d="M7 11 v4 M11 11 v4 M15 11 v4" stroke="${O}" stroke-width="1"/>`,
+  magnet: EXP_ICON.mag,
+  loesen: `<path d="M5 5 v14 h14 v-14" fill="#e8f6ff" stroke="${O}" stroke-width="2"/><path d="M6 12 h12 v6 h-12z" fill="#8fd3ff"/><path d="M15 3 l-4 13" stroke="${O}" stroke-width="2"/>`,
+  dekantieren: `<path d="M3 8 l8 -3 l3 9 l-8 3z" fill="#e8f6ff" stroke="${O}" stroke-width="2"/><path d="M14 12 q4 2 4 8" fill="none" stroke="#8fd3ff" stroke-width="2.5"/>`,
+  filtrieren: `<path d="M4 4 h16 l-6 9 v6 h-4 v-6z" fill="#fff" stroke="${O}" stroke-width="2"/><path d="M8 7 h8 l-4 5z" fill="#e0c48a"/>`,
+  eindampfen: `<path d="M4 13 q8 7 16 0z" fill="#fff" stroke="${O}" stroke-width="2"/><path d="M8 9 q-2 -3 0 -6 M12 9 q-2 -3 0 -6 M16 9 q-2 -3 0 -6" fill="none" stroke="#8a99ad" stroke-width="1.6"/>`,
+  destillieren: `<circle cx="7" cy="15" r="5" fill="#e8f6ff" stroke="${O}" stroke-width="2"/><path d="M10 11 l10 4 v5" fill="none" stroke="${O}" stroke-width="2"/><circle cx="20" cy="21" r="1.8" fill="#8fd3ff"/>`,
+  scheiden: `<path d="M6 3 h12 q0 10 -5 13 v5 h-2 v-5 q-5 -3 -5 -13z" fill="#8fd3ff" stroke="${O}" stroke-width="2"/><path d="M6.5 4 h11 q0 3 -0.6 5 h-9.8 q-0.6 -2 -0.6 -5z" fill="#f2c94c"/>`
+};
+const vIcon = (id, s) => `<svg width="${s || 24}" height="${s || 24}" viewBox="0 0 24 24" aria-hidden="true">${V_ICON[id]}</svg>`;
+const C = (k, ph) => ({ k: k, ph: ph || (K2[k].liq ? 'flüssig' : 'fest') });
+// Aufträge der Leute im Hafen
+const MISS = [
+  { id: 'm1', npc: 'finn', g: 'Eisen-Schwefel-Gemenge', typ: 'gemenge', comps: () => [C('eisen'), C('schwefel')], targets: ['schwefel'], gives: ['schwefel', 'eisen'],
+    ask: ['Ahoi! Beim Sturm ist ein Sack Eisenspäne in meinen Schwefel gekippt.', 'Ich brauche den Schwefel wieder sauber. Kannst du das im Trennlabor trennen?'], thanks: 'Danke! Mit sauberem Schwefel kann ich weiterarbeiten.' },
+  { id: 'm2', npc: 'kira', g: 'Kies-Sand-Gemenge', typ: 'gemenge', comps: () => [C('kies'), C('sand')], targets: ['sand'], gives: ['sand', 'kies'],
+    ask: ['Ich baue eine Sandburg für das Hafenfest – aber im Sand sind lauter Kieselsteine!', 'Ich brauche feinen Sand ohne Kies.'], thanks: 'Perfekter Sand! Das wird die schönste Sandburg im Hafen.' },
+  { id: 'm3', npc: 'lotte', g: 'Meerwasser', typ: 'loesung', comps: () => [C('wasser'), C('salz', 'gelöst')], targets: ['salz'], gives: ['salz'],
+    ask: ['Ich koche Fischsuppe, aber das Salz ist ausgegangen.', 'Im Meerwasser ist doch Salz! Kannst du mir daraus Salz gewinnen?'], thanks: 'Hmm, lecker – mit echtem Meersalz!' },
+  { id: 'm4', npc: 'jorge', g: 'Meerwasser', typ: 'loesung', comps: () => [C('wasser'), C('salz', 'gelöst')], targets: ['wasser'], gives: ['wasser'],
+    ask: ['Mein Trinkwasser ist alle, und ich muss bald auslaufen.', 'Meerwasser kann man nicht trinken – viel zu salzig. Ich brauche reines Wasser daraus!'], thanks: 'Reines Wasser! Jetzt kann ich in See stechen.' },
+  { id: 'm5', npc: 'ole', g: 'Öl-Wasser-Gemisch', typ: 'emulsion', comps: () => [C('wasser'), C('oel')], targets: ['oel'], gives: ['oel', 'wasser'],
+    ask: ['Aus einem Boot ist Öl ins Hafenbecken gelaufen. Die Wellen haben alles durchgeschüttelt.', 'Hier ist ein Eimer davon. Hol das Öl aus dem Wasser, bevor es den Stoffmon schadet!'], thanks: 'Super, das Öl ist raus! Die Stoffmon im Hafen sind dir dankbar.' },
+  { id: 'm6', npc: 'mia', g: 'Schlammwasser', typ: 'suspension', comps: () => [C('wasser'), C('sand')], targets: ['wasser'], gives: ['wasser', 'sand'],
+    ask: ['Der Sturm hat Sand in unseren Brunnen gespült. Das Wasser ist ganz trüb!', 'Wie bekomme ich das Wasser wieder klar?'], thanks: 'Klares Wasser! Vielen Dank.' },
+  { id: 'm7', npc: 'sami', g: 'Streusalz mit Sand', typ: 'gemenge', comps: () => [C('sand'), C('salz')], targets: ['salz'], gives: ['salz', 'sand'],
+    ask: ['Ich bin Salzsieder. In mein Salzlager ist Sand geweht.', 'Salz und Sand sehen ähnlich aus und sind beide fein – Sieben klappt nicht. Kannst du das Salz trotzdem zurückgewinnen? Tipp: Das geht in mehreren Schritten.'], thanks: 'Mein Salz ist wieder rein. Du bist ein echter Trennprofi!' },
+  { id: 'fin', npc: 'hanne', g: 'Hafenschlamm', typ: 'suspension', comps: () => [C('wasser'), C('sand'), C('eisen'), C('salz', 'gelöst')], targets: ['eisen', 'sand', 'salz'], gives: ['eisen', 'sand', 'salz'],
+    ask: ['Jetzt kommt meine große Prüfung: der Hafenschlamm!', 'Darin stecken Eisenspäne, Sand und gelöstes Salz in Wasser. Gewinne Eisen, Sand und Salz zurück – jeden Stoff rein!'], thanks: 'Hervorragend! Du bist offiziell Trennmeister von Salzhafen!' }
+];
+const MISS_BY = {}; MISS.forEach(m => { MISS_BY[m.id] = m; MISS_BY['npc:' + m.npc] = m; });
+const C2_MAIN = MISS.filter(m => m.id !== 'fin');
+const FINAL_AT = 5;
+const C2_SP = ['salzling', 'sandkrab', 'ferrox', 'destillo'];
+const COND2 = {
+  salzling: { t: 'einen Reinstoff, der sich in Wasser löst', f: it => !it.g && K2[it.k].loes },
+  sandkrab: { t: 'einen festen Reinstoff, der sich nicht in Wasser löst und nicht magnetisch ist', f: it => !it.g && !K2[it.k].liq && !K2[it.k].loes && !K2[it.k].mag },
+  ferrox: { t: 'einen magnetischen Reinstoff', f: it => !it.g && K2[it.k].mag },
+  destillo: { t: 'eine reine Flüssigkeit – also einen flüssigen Reinstoff', f: it => !it.g && K2[it.k].liq }
+};
+const c2Done = () => C2_MAIN.filter(m => S.c2.m[m.id] === 2).length;
+const caughtC2 = () => C2_SP.filter(sp => S.caught[sp]).length;
+function c2Items() {
+  const out = [], seen = {};
+  MISS.forEach(m => { if (S.c2.m[m.id] === 2) m.gives.forEach(k => { if (!seen[k]) { seen[k] = 1; out.push({ id: 'r:' + k, k: k, n: K2[k].n, g: false }); } }); });
+  MISS.forEach(m => { if (S.c2.m[m.id] >= 1 && !seen['g' + m.g]) { seen['g' + m.g] = 1; out.push({ id: 'g:' + m.id, n: m.g, g: true, m: m }); } });
+  return out;
+}
+const compText = list => list.map(c => K2[c.k].n.replace('reines ', '') + (c.ph === 'gelöst' ? ' (gelöst)' : '')).join(', ');
+function k2Trait(k) { const s = K2[k]; return s.n + ': ' + (s.liq ? 'flüssig' : 'fest') + (s.liq ? '' : s.loes ? ', löst sich in Wasser' : ', löst sich nicht in Wasser') + (s.mag ? ', magnetisch' : '') + '.'; }
+function itemIcon(it, s) {
+  s = s || 34;
+  if (it.g) { const cs = it.m.comps(); return `<svg width="${s}" height="${s}" viewBox="0 0 32 32" aria-hidden="true"><rect x="9" y="3" width="14" height="5" rx="1.5" fill="${O}"/><rect x="6" y="7" width="20" height="23" rx="6" fill="#fff" stroke="${O}" stroke-width="2.2"/>${cs.map((c, i) => `<circle cx="${11 + i * 4}" cy="${21 + (i % 2) * 3}" r="3.2" fill="${K2[c.k].col}" stroke="${O}" stroke-width=".8"/>`).join('')}</svg>`; }
+  return `<svg width="${s}" height="${s}" viewBox="0 0 32 32" aria-hidden="true"><rect x="9" y="3" width="14" height="5" rx="1.5" fill="${O}"/><rect x="6" y="7" width="20" height="23" rx="6" fill="#fff" stroke="${O}" stroke-width="2.2"/><path d="M9 15 H23 V25 a3 3 0 0 1 -3 3 H12 a3 3 0 0 1 -3 -3Z" fill="${K2[it.k].col}" stroke="${O}" stroke-width="1"/></svg>`;
+}
+
+/* ---------- Trenn-Regeln ---------- */
+// v = Liste von Bestandteilen {k, ph: 'fest' | 'gelöst' | 'flüssig'}
+function applyVerf(verf, v, mis) {
+  const liq = v.filter(c => c.ph === 'flüssig'), fest = v.filter(c => c.ph === 'fest'), gel = v.filter(c => c.ph === 'gelöst');
+  const F = (msg, view) => ({ ok: false, msg: msg, view: view || { stay: v, move: [] } });
+  const asFest = l => l.map(c => ({ k: c.k, ph: 'fest' }));
+  if (v.length === 1) return F('Das ist schon ein Reinstoff – da gibt es nichts mehr zu trennen.');
+  switch (verf) {
+    case 'sieben': {
+      if (liq.length) return F('Die Flüssigkeit läuft mitsamt allem Feinen durchs Sieb. Sieben trennt nur trockene, feste Stoffe mit unterschiedlicher Korngröße.', { stay: [], move: v });
+      const grob = fest.filter(c => K2[c.k].korn === 'grob'), fein = fest.filter(c => K2[c.k].korn !== 'grob');
+      if (!grob.length) return F('Alle Körner sind fein und fallen gemeinsam durchs Sieb. Sieben klappt nur, wenn die Körner unterschiedlich groß sind.', { stay: [], move: v });
+      if (!fein.length) return F('Alle Körner sind grob und bleiben im Sieb.', { stay: v, move: [] });
+      return { ok: true, fr: [grob, fein], view: { stay: grob, move: fein }, msg: 'Die groben Teilchen (' + compText(grob) + ') bleiben im Sieb, die feinen (' + compText(fein) + ') fallen durch.' };
+    }
+    case 'magnet': {
+      const mag = fest.filter(c => K2[c.k].mag), rest = v.filter(c => mag.indexOf(c) < 0);
+      if (!mag.length) return F('Der Magnet zieht nichts an – keiner der Bestandteile ist magnetisch.');
+      return { ok: true, fr: [mag, rest], view: { stay: rest, move: mag }, msg: 'Der Magnet zieht ' + compText(mag) + ' heraus. Zurück bleibt: ' + compText(rest) + '.' };
+    }
+    case 'loesen': {
+      if (liq.length) return F('Hier ist schon Flüssigkeit drin. „In Wasser lösen“ hilft bei trockenen Gemengen.');
+      const sol = fest.filter(c => K2[c.k].loes);
+      if (!sol.length) return F('Nichts davon löst sich in Wasser. Du hast jetzt nur nasse Feststoffe – das trennt nichts.');
+      const nv = fest.map(c => K2[c.k].loes ? { k: c.k, ph: 'gelöst' } : c).concat([{ k: 'wasser', ph: 'flüssig' }]);
+      return { ok: true, fr: [nv], view: { stay: nv, move: [] }, msg: compText(sol) + ' löst sich im Wasser, ' + (fest.length > sol.length ? compText(fest.filter(c => !K2[c.k].loes)) + ' bleibt ungelöst. Jetzt ist es eine Suspension.' : 'es entsteht eine Lösung.') };
+    }
+    case 'filtrieren': case 'dekantieren': {
+      const word = verf === 'filtrieren' ? 'filtrieren' : 'abgießen';
+      if (!liq.length) return F('Ohne Flüssigkeit kann man nichts ' + word + '.');
+      if (!fest.length) return F(verf === 'filtrieren' ? 'Alles läuft durch den Filter! Gelöste Stoffe und Flüssigkeiten sind so klein, dass sie durch die Poren des Filterpapiers passen.' : 'Es setzt sich nichts ab – Gelöstes und Flüssigkeiten bleiben verteilt. Beim Abgießen kommt alles mit.', { stay: [], move: v });
+      if (liq.length > 1) return F('Die zwei Flüssigkeiten laufen beide durch – sie werden so nicht getrennt.', { stay: fest, move: liq.concat(gel) });
+      const filtrat = liq.concat(gel);
+      return { ok: true, fr: [fest, filtrat], view: { stay: fest, move: filtrat }, msg: (verf === 'filtrieren' ? 'Im Filter bleibt der Rückstand: ' : 'Am Boden bleibt der Bodensatz: ') + compText(fest) + '. ' + (verf === 'filtrieren' ? 'Durch läuft das Filtrat: ' : 'Abgegossen wird: ') + compText(filtrat) + '.' };
+    }
+    case 'eindampfen': {
+      if (!liq.length) return F('Da ist keine Flüssigkeit, die verdampfen könnte.');
+      if (mis.targets.some(t => liq.some(c => c.k === t))) return F('Halt! Beim Eindampfen verdampft ' + compText(liq) + ' in die Luft – genau das brauchst du doch!', { stay: [], move: liq });
+      if (liq.length > 1) return F('Bei zwei Flüssigkeiten verdampft zuerst die eine – das Öl wird dabei gefährlich heiß. Dafür gibt es ein besseres Verfahren.', { stay: [], move: liq });
+      if (fest.length) return F('Der ungelöste Feststoff bleibt mit im Rückstand – dann ist wieder alles vermischt. Trenne ihn vorher ab.', { stay: fest.concat(asFest(gel)), move: liq });
+      if (!gel.length) return F('Das Wasser verdampft einfach – zurück bleibt nichts.', { stay: [], move: liq });
+      return { ok: true, fr: [asFest(gel)], view: { stay: asFest(gel), move: liq }, msg: 'Das Wasser verdampft, zurück bleiben Kristalle: ' + compText(asFest(gel)) + '.' };
+    }
+    case 'destillieren': {
+      if (!liq.length) return F('Destillieren geht nur mit Flüssigkeiten.');
+      if (fest.length) return F('Mit ungelöstem Feststoff spritzt und brennt es im Kolben an. Trenne den Feststoff vorher ab – das geht viel einfacher.');
+      if (liq.length > 1) return F('Öl und Wasser mischen sich gar nicht. Sie zu destillieren ist umständlich und gefährlich – nimm ein einfacheres Verfahren.');
+      return { ok: true, fr: [liq, asFest(gel)], view: { stay: asFest(gel), move: liq }, msg: 'Das Wasser verdampft, wird im Kühler wieder flüssig und tropft als Destillat in die Vorlage. Im Kolben bleibt: ' + compText(asFest(gel)) + '.' };
+    }
+    case 'scheiden': {
+      if (liq.length < 2) return F('Den Scheidetrichter nimmt man für zwei Flüssigkeiten, die sich nicht mischen. Die gibt es hier nicht.', { stay: [], move: v });
+      if (fest.length) return F('Erst die Feststoffe abtrennen, sonst verstopft der Hahn.');
+      const unten = v.filter(c => c.k !== 'oel'), oben = v.filter(c => c.k === 'oel');
+      return { ok: true, fr: [oben, unten], view: { stay: oben, move: unten }, msg: 'Nach kurzer Zeit bilden sich zwei Schichten: Öl oben, Wasser unten. Das Wasser wird unten abgelassen, das Öl bleibt im Trichter.' };
+    }
+  }
+  return F('Das klappt nicht.');
+}
+function c2Solved(st, mis) { return mis.targets.every(t => st.ves.some(v => v.length === 1 && v[0].k === t && v[0].ph !== 'gelöst')); }
+
+/* ---------- Zeichnen der Gemische ---------- */
+function rng(seed) { let x = seed; return () => { x = (x * 9301 + 49297) % 233280; return x / 233280; }; }
+const KSEED = { eisen: 3, schwefel: 7, kies: 11, sand: 13, salz: 17, wasser: 19, oel: 23 };
+function stuff(comps, x, y, w, h, op, mode) {
+  if (!comps.length || op <= 0.02) return '';
+  const liq = comps.filter(c => c.ph === 'flüssig'), fest = comps.filter(c => c.ph === 'fest'), gel = comps.filter(c => c.ph === 'gelöst');
+  let s = `<g opacity="${op.toFixed(2)}">`, bottom = y + h;
+  const dots = (c, x0, y0, w0, h0, n) => {
+    const r = rng(KSEED[c.k]), K = K2[c.k], big = K.korn === 'grob';
+    let o = '';
+    for (let i = 0; i < (big ? Math.max(3, n / 4) : n); i++) {
+      const cx = x0 + 4 + r() * (w0 - 8), cy = y0 + 3 + r() * Math.max(1, h0 - 6);
+      o += big ? `<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="6" ry="4.5" fill="${K.col}" stroke="${O}" stroke-width="1.2"/>`
+        : c.k === 'salz' ? `<rect x="${(cx - 2).toFixed(1)}" y="${(cy - 2).toFixed(1)}" width="4" height="4" fill="#fff" stroke="#8a99ad" stroke-width=".8"/>`
+        : `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${c.k === 'eisen' ? 1.8 : 2.2}" fill="${K.col}"${c.k === 'sand' || c.k === 'schwefel' ? ` stroke="${mix(K.col, O, 0.4)}" stroke-width=".6"` : ''}/>`;
+    }
+    return o;
+  };
+  if (liq.length) {
+    const water = liq.filter(c => c.k !== 'oel'), oil = liq.filter(c => c.k === 'oel');
+    const lh = h * 0.72, top = bottom - lh;
+    if (mode === 'emul' && water.length && oil.length) {
+      s += `<rect x="${x}" y="${top}" width="${w}" height="${lh}" fill="${K2.wasser.col}" opacity=".85"/>`;
+      const r = rng(5); for (let i = 0; i < 14; i++) s += `<circle cx="${(x + 6 + r() * (w - 12)).toFixed(1)}" cy="${(top + 6 + r() * (lh - 12)).toFixed(1)}" r="${(3 + r() * 3).toFixed(1)}" fill="${K2.oel.col}" stroke="${O}" stroke-width=".6"/>`;
+    } else {
+      const wh = water.length ? (oil.length ? lh * 0.6 : lh) : 0;
+      if (wh) s += `<rect x="${x}" y="${bottom - wh}" width="${w}" height="${wh}" fill="${K2.wasser.col}" opacity=".85"/>`;
+      if (oil.length) s += `<rect x="${x}" y="${top}" width="${w}" height="${lh - wh}" fill="${K2.oel.col}" opacity=".95"/>`;
+    }
+    if (gel.length) { const r = rng(9); for (let i = 0; i < 10; i++) s += `<path d="M${(x + 5 + r() * (w - 10)).toFixed(1)} ${(top + 5 + r() * (lh - 10)).toFixed(1)} l2 -2 l2 2 l-2 2z" fill="#ffffff" opacity=".9"/>`; }
+    if (fest.length) {
+      const sh = Math.min(22, h * 0.25);
+      if (mode === 'trueb') { fest.forEach(c => { s += dots(c, x, top + 4, w, lh - 8, 26); }); s += `<rect x="${x}" y="${top}" width="${w}" height="${lh}" fill="#c9a869" opacity=".18"/>`; }
+      else fest.forEach((c, i) => { s += dots(c, x, bottom - sh, w, sh, 30); });
+    }
+  } else if (fest.length) {
+    const hh = Math.min(h * 0.55, 46), top = bottom - hh;
+    s += `<path d="M${x} ${bottom} Q${x + w * 0.2} ${top} ${x + w / 2} ${top} Q${x + w * 0.8} ${top} ${x + w} ${bottom} Z" fill="${mix(K2[fest[0].k].col, fest.length > 1 ? K2[fest[1].k].col : K2[fest[0].k].col, 0.5)}" stroke="${O}" stroke-width="1.5"/>`;
+    fest.forEach(c => { s += dots(c, x + w * 0.15, top + hh * 0.25, w * 0.7, hh * 0.7, 22); });
+  } else if (gel.length) s += dots({ k: gel[0].k }, x, bottom - 12, w, 12, 16);
+  return s + '</g>';
+}
+const lbl = (x, y, t, anchor) => `<text x="${x}" y="${y}" text-anchor="${anchor || 'middle'}" font-size="14" fill="${O}" ${TXT}>${esc(t)}</text>`;
+const beaker = (x, y, w, h, id) => `<clipPath id="${id}"><rect x="${x + 3}" y="${y}" width="${w - 6}" height="${h - 3}" rx="6"/></clipPath>`;
+const beakerLine = (x, y, w, h) => `<path d="M${x} ${y} V${y + h - 8} Q${x} ${y + h} ${x + 8} ${y + h} H${x + w - 8} Q${x + w} ${y + h} ${x + w} ${y + h - 8} V${y}" fill="rgba(255,255,255,.35)" stroke="${O}" stroke-width="3"/>`;
+function mixMode(v, typ) { return typ === 'emulsion' ? 'emul' : (v.some(c => c.ph === 'flüssig') && v.some(c => c.ph === 'fest') ? 'trueb' : ''); }
+// Zeigt ein Gefäß mit Gemisch (für die Einordnung)
+function sceneShow(v, typ) {
+  return BG + `<defs>${beaker(250, 110, 140, 180, 'cs')}</defs><g clip-path="url(#cs)">${stuff(v, 253, 110, 134, 177, 1, mixMode(v, typ))}</g>${beakerLine(250, 110, 140, 180)}`;
+}
+function sceneVerf(verf, v, res, p, typ) {
+  const t = seg(p, 0.2, 0.85), stay = res.view.stay, move = res.view.move, md = mixMode(v, typ);
+  const end = p >= 0.99, fin = (l, x, y) => end && l.length ? lbl(x, y, compText(l)) : '';
+  let h = BG, defs = '';
+  const src = (x, y, w, hh, id) => { defs += beaker(x, y, w, hh, id); return `<g clip-path="url(#${id})">${t < 1 ? stuff(v.filter(c => stay.indexOf(c) < 0 && move.indexOf(c) < 0), x + 3, y, w - 6, hh - 3, 1, md) : ''}${stuff(stay, x + 3, y, w - 6, hh - 3, 1, t > 0.5 ? '' : md)}${stuff(move, x + 3, y, w - 6, hh - 3, 1 - t, md)}</g>`; };
+  const dst = (x, y, w, hh, id) => { defs += beaker(x, y, w, hh, id); return `<g clip-path="url(#${id})">${stuff(move, x + 3, y, w - 6, hh - 3, t, '')}</g>${beakerLine(x, y, w, hh)}`; };
+  const stream = (x1, y1, x2, y2) => t > 0 && t < 1 && move.length ? [0, 1, 2, 3].map(i => { const q = ((p * 6 + i / 4) % 1); return `<circle cx="${x1 + (x2 - x1) * q}" cy="${y1 + (y2 - y1) * q}" r="4" fill="${K2[move[0].k].col}" stroke="${O}" stroke-width="1"/>`; }).join('') : '';
+  switch (verf) {
+    case 'sieben':
+      h += src(210, 90, 220, 70, 'c1') + `<path d="M210 90 L230 160 H410 L430 90" fill="none" stroke="${O}" stroke-width="3"/>` + [0, 1, 2, 3, 4, 5, 6, 7].map(i => `<line x1="${238 + i * 22}" y1="160" x2="${238 + i * 22}" y2="166" stroke="${O}" stroke-width="2"/>`).join('');
+      h += `<line x1="230" y1="163" x2="410" y2="163" stroke="${O}" stroke-width="2" stroke-dasharray="3 3"/>` + stream(320, 170, 320, 240) + dst(250, 220, 140, 80, 'c2') + fin(stay, 320, 80) + fin(move, 320, 325);
+      break;
+    case 'magnet': {
+      const my = 40 + 70 * seg(p, 0, 0.25);
+      h += src(230, 220, 180, 75, 'c1') + `<ellipse cx="320" cy="296" rx="100" ry="10" fill="#c6d3e6" stroke="${O}" stroke-width="2.5"/>`;
+      h += `<g transform="translate(320 ${my})"><path d="M-30 60 V22 A30 30 0 0 1 30 22 V60" fill="none" stroke="${O}" stroke-width="26"/><path d="M-30 60 V22 A30 30 0 0 1 30 22 V60" fill="none" stroke="#e23b3b" stroke-width="18"/><rect x="-42" y="56" width="24" height="14" fill="#dfe4ea" stroke="${O}" stroke-width="2.5"/><rect x="18" y="56" width="24" height="14" fill="#dfe4ea" stroke="${O}" stroke-width="2.5"/></g>`;
+      h += stuff(move, 270, my + 70, 100, 30, t, '') + stream(320, 220, 320, my + 85) + fin(stay, 320, 330) + fin(move, 450, my + 80);
+      break; }
+    case 'loesen': {
+      const nv = res.ok ? res.fr[0] : v;
+      defs += beaker(250, 120, 140, 175, 'c1');
+      h += `<g clip-path="url(#c1)">${stuff(v, 253, 120, 134, 172, 1 - t, '')}${stuff(nv, 253, 120, 134, 172, t, res.ok ? 'trueb' : '')}</g>${beakerLine(250, 120, 140, 175)}`;
+      if (p < 0.5) h += `<path d="M120 60 l60 -10 l10 50 l-60 10z" fill="#e8f6ff" stroke="${O}" stroke-width="3"/><path d="M188 70 Q230 70 280 ${150}" fill="none" stroke="${K2.wasser.col}" stroke-width="7"/>`;
+      if (p > 0.4 && p < 0.95) h += `<line x1="${330 + Math.sin(p * 40) * 25}" y1="90" x2="${320 - Math.sin(p * 40) * 20}" y2="270" stroke="#8a99ad" stroke-width="6" stroke-linecap="round"/>`;
+      if (end) h += lbl(320, 325, res.ok ? compText(nv) : 'keine Trennung');
+      break; }
+    case 'filtrieren':
+      defs += `<clipPath id="c1"><path d="M240 70 H400 L330 170 H310 Z"/></clipPath>`;
+      h += `<g clip-path="url(#c1)">${stuff(v.filter(c => stay.indexOf(c) < 0 && move.indexOf(c) < 0), 240, 70, 160, 100, 1, md)}${stuff(stay, 270, 110, 100, 60, 1, '')}${stuff(move, 240, 70, 160, 100, 1 - t, md)}</g>`;
+      h += `<path d="M240 70 H400 L330 170 V215 H310 V170 Z" fill="rgba(255,255,255,.3)" stroke="${O}" stroke-width="3"/><path d="M252 76 H388 L322 160Z" fill="none" stroke="#c9b48a" stroke-width="2" stroke-dasharray="5 3"/>`;
+      h += stream(320, 215, 320, 250) + dst(260, 230, 120, 75, 'c2') + fin(stay, 470, 120) + fin(move, 320, 330);
+      break;
+    case 'dekantieren': {
+      const ang = -55 * seg(p, 0.15, 0.6);
+      defs += beaker(140, 170, 120, 120, 'c1');
+      h += `<g transform="rotate(${ang} 255 170)"><g clip-path="url(#c1)">${stuff(stay, 143, 170, 114, 117, 1, '')}${stuff(move, 143, 170, 114, 117, 1 - t, md)}</g>${beakerLine(140, 170, 120, 120)}</g>`;
+      h += stream(270, 150, 400, 240) + dst(370, 210, 130, 90, 'c2') + fin(stay, 200, 330) + fin(move, 435, 330);
+      break; }
+    case 'eindampfen':
+      defs += `<clipPath id="c1"><path d="M240 230 Q320 290 400 230 Z"/></clipPath>`;
+      h += `<path d="M240 230 Q320 290 400 230 Z" fill="#f4f7fb"/><g clip-path="url(#c1)">${stuff(move, 240, 200, 160, 70, 1 - t, '')}${stuff(stay, 255, 226, 130, 34, t, '')}</g><path d="M232 230 Q320 296 408 230" fill="none" stroke="${O}" stroke-width="3"/>`;
+      h += `<path d="M250 268 L230 300 M390 268 L410 300 M245 262 H395" stroke="${O}" stroke-width="4"/>` + burner(320, 280, p > 0 && p < 1 ? 16 : 0, p * 9);
+      if (t > 0 && t < 1 && move.length) for (let i = 0; i < 4; i++) { const q = (p * 3 + i / 4) % 1; h += `<circle cx="${280 + i * 25}" cy="${220 - q * 120}" r="${10 + q * 8}" fill="#fff" opacity="${(0.8 - q * 0.7).toFixed(2)}"/>`; }
+      h += fin(stay, 320, 195) + (end && move.length ? lbl(320, 70, compText(move) + ' ist verdampft') : '');
+      break;
+    case 'destillieren':
+      defs += `<clipPath id="c1"><circle cx="190" cy="215" r="52"/></clipPath>`;
+      h += `<g clip-path="url(#c1)">${stuff(v.filter(c => stay.indexOf(c) < 0 && move.indexOf(c) < 0), 138, 163, 104, 104, 1, md)}${stuff(stay, 138, 240, 104, 27, Math.max(t, 0.3), '')}${stuff(move, 138, 163, 104, 104, 1 - t, '')}</g>`;
+      h += `<circle cx="190" cy="215" r="52" fill="rgba(255,255,255,.3)" stroke="${O}" stroke-width="3"/><rect x="180" y="120" width="20" height="48" fill="rgba(255,255,255,.4)" stroke="${O}" stroke-width="3"/>`;
+      h += `<path d="M200 135 L460 205" stroke="${O}" stroke-width="10" stroke-linecap="round"/><path d="M200 135 L460 205" stroke="#e8f6ff" stroke-width="5" stroke-linecap="round"/><path d="M280 140 L420 178 L410 205 L270 167Z" fill="#bfe6ff" opacity=".7" stroke="${O}" stroke-width="2.5"/>`;
+      h += lbl(350, 128, 'Kühler') + burner(190, 270, p > 0 && p < 1 ? 18 : 0, p * 9) + stream(460, 210, 470, 250) + dst(420, 230, 100, 70, 'c2') + fin(stay, 190, 335) + fin(move, 470, 335);
+      break;
+    case 'scheiden': {
+      defs += `<clipPath id="c1"><path d="M250 50 H390 Q390 170 330 205 H310 Q250 170 250 50Z"/></clipPath>`;
+      const settle = seg(p, 0, 0.3);
+      h += `<g clip-path="url(#c1)">${stuff(v.filter(c => stay.indexOf(c) < 0 && move.indexOf(c) < 0), 250, 50, 140, 155, 1, md)}${stuff(stay, 250, 50, 140, 155, 1, settle < 1 ? md : '')}${stuff(move, 250, 50, 140, 155, 1 - t, settle < 1 ? md : '')}</g>`;
+      h += `<path d="M250 50 H390 Q390 170 330 205 H310 Q250 170 250 50Z" fill="rgba(255,255,255,.25)" stroke="${O}" stroke-width="3"/><rect x="314" y="205" width="12" height="35" fill="#e8f6ff" stroke="${O}" stroke-width="2.5"/><rect x="304" y="215" width="32" height="8" rx="3" fill="#e23b3b" stroke="${O}" stroke-width="2"/>`;
+      h += stream(320, 240, 320, 262) + dst(265, 250, 110, 55, 'c2') + fin(stay, 470, 100) + fin(move, 470, 290);
+      break; }
+  }
+  if (end) h += `<rect x="16" y="14" width="${res.ok ? 150 : 210}" height="30" rx="8" fill="${res.ok ? '#1f9d55' : '#d23f3f'}"/>` + `<text x="28" y="35" font-size="16" fill="#fff" ${TXT}>${res.ok ? '✓ getrennt' : '✗ keine Trennung'}</text>`;
+  return `<defs>${defs}</defs>` + h;
+}
+
+/* ---------- Trennlabor ---------- */
+function c2State(mid) {
+  const m = MISS_BY[mid];
+  if (!S.c2.v[mid]) S.c2.v[mid] = { kl: 0, ves: [m.comps()] };
+  return S.c2.v[mid];
+}
+function openLab2() {
+  if (!UI.lab2) UI.lab2 = { mid: null, ves: 0, verf: null, phase: 'pick', res: null, msgs: [], p: 0 };
+  const L = UI.lab2;
+  if (!L.mid || S.c2.m[L.mid] === undefined) { const open = MISS.find(m => S.c2.m[m.id] === 1); L.mid = open ? open.id : (MISS.find(m => S.c2.m[m.id]) || {}).id || null; }
+  openScreen('lab2');
+}
+SCREENS.lab2 = () => {
+  const L = UI.lab2;
+  const list = MISS.filter(m => S.c2.m[m.id]);
+  let left = '<h3>Aufträge</h3>';
+  left += list.length ? `<div class="stoffs">${list.map(m => `<button type="button" class="sbtn" id="l2m-${m.id}" data-act="l2mis" data-arg="${m.id}" aria-pressed="${L.mid === m.id}">${itemIcon({ g: true, m: m })}<span>${esc(m.g)}<small>${S.c2.m[m.id] === 2 ? '✓ erledigt' : 'für ' + esc(npcName(m.npc))}</small></span></button>`).join('')}</div>`
+    : '<p class="note">Noch keine Aufträge. Sprich mit den Leuten im Hafen – sie brauchen deine Hilfe!</p>';
+  const items = c2Items().filter(i => !i.g);
+  left += `<h3>Reinstoffe</h3>${items.length ? `<div class="stoffs">${items.map(it => `<div class="sbtn">${itemIcon(it)}<span>${esc(it.n)}</span></div>`).join('')}</div>` : '<p class="note">Noch keine. Jeder erledigte Auftrag bringt dir Reinstoffe.</p>'}`;
+  let bench = '';
+  if (!L.mid) bench = `<div class="ask"><p class="lead">Hier trennst du Gemische in ihre Bestandteile. Hol dir zuerst einen Auftrag von den Leuten im Hafen.</p></div>`;
+  else {
+    const m = MISS_BY[L.mid], st = c2State(L.mid), done = S.c2.m[m.id] === 2;
+    bench += `<div class="row"><h3 style="flex:1">${esc(m.g)} <span class="note">· Auftrag von ${esc(npcName(m.npc))}: Gewinne ${m.targets.map(k => K2[k].n).join(', ')}</span></h3></div>`;
+    if (done) bench += `<div class="ask">${msgsHTML(L.msgs.length ? L.msgs : [['ok', 'Auftrag erledigt! ' + esc(m.thanks)]])}</div>`;
+    else if (!st.kl) {
+      bench += `<div class="stage"><svg id="lab2-svg" viewBox="0 0 640 360" role="img" aria-label="Gemisch im Becherglas">${sceneShow(st.ves[0], m.typ)}</svg></div>`;
+      bench += `<div class="ask"><p class="lead"><b>Schritt 1 – Einordnen:</b> Was für ein Gemisch ist „${esc(m.g)}“? <span class="note">(Bestandteile: ${compText(st.ves[0])})</span></p><div class="opts">${GT_ORDER.map(g => `<button type="button" class="opt" id="gt-${g}" data-act="l2klass" data-arg="${g}">${GTYP[g].n} <small>(${GTYP[g].h})</small></button>`).join('')}</div>${msgsHTML(L.msgs)}</div>`;
+    } else {
+      const sel = clamp(L.ves, 0, st.ves.length - 1);
+      bench += `<div class="ask"><p class="lead"><b>Deine Gefäße</b> – wähle eins aus und dann ein Trennverfahren. Ziel: ${m.targets.map(k => K2[k].n).join(', ')} jeweils als Reinstoff.</p>
+        <div class="opts">${st.ves.map((v, i) => `<button type="button" class="opt${i === sel ? ' right' : ''}" id="ves-${i}" data-act="l2ves" data-arg="${i}">Gefäß ${i + 1}: ${compText(v)} ${v.length === 1 ? '<small>(Reinstoff)</small>' : '<small>(Gemisch)</small>'}</button>`).join('')}</div></div>`;
+      bench += `<div class="stations" role="group" aria-label="Trennverfahren">${VERF_ORDER.map(vf => `<button type="button" class="st-btn" id="vf-${vf}" data-act="l2verf" data-arg="${vf}" aria-pressed="${L.verf === vf}"${L.phase === 'run' || L.phase === 'prop' ? ' disabled' : ''}>${vIcon(vf)}<span>${VERF[vf].n}</span></button>`).join('')}</div>`;
+      bench += `<div class="stage"><svg id="lab2-svg" viewBox="0 0 640 360" role="img" aria-label="Trennversuch"></svg></div>`;
+      bench += `<div class="ask">${lab2Ask(m, st, sel)}</div>`;
+    }
+  }
+  return winHTML('Trennlabor', `<div class="lab"><aside class="shelf">${left}</aside><section class="bench">${bench}</section></div>`);
+};
+function lab2Ask(m, st, sel) {
+  const L = UI.lab2;
+  if (L.phase === 'run') return '<p class="lead">Das Verfahren läuft … beobachte genau!</p>';
+  if (L.phase === 'prop') return `${msgsHTML(L.msgs)}<p class="lead"><b>Welche Eigenschaft der Stoffe nutzt „${VERF[L.verf].n}“ aus?</b></p><div class="opts">${EIG_ORDER.map(e => `<button type="button" class="opt" id="eig-${e}" data-act="l2prop" data-arg="${e}">${EIG[e]}</button>`).join('')}</div>`;
+  if (!L.verf) return `<p class="lead">Wähle oben ein Trennverfahren.</p>${msgsHTML(L.msgs)}<div class="row"><button type="button" class="gbtn white sm" id="l2-reset" data-act="l2reset">Auftrag neu beginnen</button></div>`;
+  return `<p class="lead"><b>${VERF[L.verf].n}</b> mit Gefäß ${sel + 1} (${compText(st.ves[sel])})</p><div class="row"><button type="button" class="gbtn big blue" id="l2-run" data-act="l2run">Trennen!</button><button type="button" class="gbtn white sm" id="l2-reset" data-act="l2reset">Auftrag neu beginnen</button></div>${msgsHTML(L.msgs)}`;
+}
+function drawStage2(p) {
+  const L = UI.lab2, el = $('#lab2-svg'); if (!el || !L.res || !L.mid) return;
+  const m = MISS_BY[L.mid];
+  el.innerHTML = sceneVerf(L.verf, L.resVes, L.res, p, L.typ || m.typ);
+}
+function afterLab2Render() { const L = UI.lab2; if (L && L.res && (L.phase === 'run' || L.phase === 'res' || L.phase === 'prop')) drawStage2(L.phase === 'run' ? L.p || 0 : 1); }
+function c2Commit() {
+  const L = UI.lab2, m = MISS_BY[L.mid], st = c2State(L.mid);
+  st.ves.splice(L.resIdx, 1, ...L.res.fr.filter(f => f.length));
+  S.c2.steps++;
+  L.ves = clamp(st.ves.findIndex(v => v.length > 1), 0, st.ves.length - 1);
+  if (c2Solved(st, m)) {
+    S.c2.m[m.id] = 2; delete S.c2.v[m.id];
+    const msgs = [['ok', '<b>Auftrag erfüllt!</b> ' + esc(m.thanks)], ['info', 'Neue Reinstoffe im Rucksack: ' + m.gives.map(k => K2[k].n).join(', ') + '. Damit kannst du Küsten-Stoffmon fangen!']];
+    const mon = S.team.filter(x => x.lvl < 5).sort((a, b) => a.lvl - b.lvl)[0];
+    if (mon) { const old = monName(mon); mon.lvl++; msgs.push(['info', 'Belohnung: ' + old + ' steigt auf Stufe ' + mon.lvl + '.' + (mon.lvl === 3 ? ' Es entwickelt sich zu ' + SPECIES[mon.sp].evo + '!' : '')]); }
+    if (m.id === 'fin') { S.c2.medal = 1; confetti(); }
+    else if (c2Done() === FINAL_AT && !S.c2.m.fin) msgs.push(['info', 'Du hast ' + FINAL_AT + ' Aufträge erledigt! Hafenmeisterin Hanne hat jetzt eine große Prüfung für dich.']);
+    L.msgs = msgs; L.verf = null; L.res = null; L.phase = 'pick';
+    save(); updateHUD();
+    if (m.id === 'fin') setTimeout(() => openScreen('c2end'), reduced ? 50 : 1200);
+    return;
+  }
+  L.msgs = [['ok', L.res.msg]]; L.phase = 'res';
+  save();
+}
+const LAB2_ACT = {
+  l2mis(id) { const L = UI.lab2; L.mid = id; L.ves = 0; L.verf = null; L.res = null; L.phase = 'pick'; L.msgs = []; cancelAnim(); },
+  l2klass(g) {
+    const L = UI.lab2, m = MISS_BY[L.mid], st = c2State(L.mid);
+    if (g === m.typ) { st.kl = 1; L.msgs = [['ok', 'Richtig: ' + GTYP[g].n + ' (' + GTYP[g].h + '). ' + GTYP[g].d]]; save(); return; }
+    S.c2.kf++; save();
+    L.msgs = [['bad', 'Nicht ganz. Eine ' + GTYP[g].n + ' ist so: ' + GTYP[g].d + ' Passt das zu „' + esc(m.g) + '“? Schau dir die Bestandteile und das Bild genau an.']];
+  },
+  l2ves(i) { const L = UI.lab2; L.ves = +i; L.res = null; L.phase = 'pick'; L.msgs = []; },
+  l2verf(v) { const L = UI.lab2; L.verf = v; L.res = null; L.phase = 'pick'; L.msgs = []; },
+  l2reset() { const L = UI.lab2; delete S.c2.v[L.mid]; L.ves = 0; L.verf = null; L.res = null; L.phase = 'pick'; L.msgs = [['info', 'Der Auftrag beginnt von vorn – das Gemisch ist wieder vollständig.']]; save(); },
+  l2run() {
+    const L = UI.lab2, m = MISS_BY[L.mid], st = c2State(L.mid), sel = clamp(L.ves, 0, st.ves.length - 1);
+    L.resIdx = sel; L.resVes = st.ves[sel]; L.typ = st.ves.length === 1 && sel === 0 && st.ves[0].length === m.comps().length ? m.typ : '';
+    L.res = applyVerf(L.verf, L.resVes, m); L.phase = 'run'; L.p = 0; L.msgs = [];
+    renderScreen();
+    const done = () => {
+      if (!L.res.ok) { S.c2.vf++; L.msgs = [['bad', L.res.msg], ['info', 'Tipp: ' + VERF[L.verf].how]]; L.phase = 'res'; save(); }
+      else if (!S.c2.pa[L.verf]) { L.phase = 'prop'; L.msgs = [['ok', L.res.msg]]; }
+      else c2Commit();
+      renderScreen();
+    };
+    cancelAnim();
+    if (reduced) { done(); return 'keep'; }
+    const t0 = performance.now();
+    const f = now => { L.p = Math.min(1, (now - t0) / 3800); drawStage2(L.p); if (L.p < 1) animId = requestAnimationFrame(f); else { animId = null; done(); } };
+    animId = requestAnimationFrame(f);
+    return 'keep';
+  },
+  l2prop(e) {
+    const L = UI.lab2;
+    if (e === VERF[L.verf].prop) { S.c2.pa[L.verf] = 1; c2Commit(); if (L.phase === 'res') L.msgs.push(['info', VERF[L.verf].n + ' nutzt die ' + EIG[e] + ': ' + VERF[L.verf].how]); return; }
+    S.c2.pf++; save();
+    L.msgs = [['bad', 'Nicht ganz. Überlege: ' + VERF[L.verf].how + ' Worin unterscheiden sich die Stoffe dabei?']];
+  }
+};
+SCREENS.c2end = () => winHTML('Trennmeister!', `<div style="display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center">
+  <svg width="130" height="130" viewBox="0 0 120 120" aria-hidden="true"><path d="M40 6 L60 40 L80 6" fill="none" stroke="#2d6cdf" stroke-width="12"/><circle cx="60" cy="72" r="40" fill="#ffd23f" stroke="${O}" stroke-width="5"/><circle cx="60" cy="72" r="30" fill="#ffe98a" stroke="${O}" stroke-width="2"/><path d="M52 52 h16 M55 52 v14 l-12 20 h34 l-12 -20 v-14" fill="#8fd3ff" stroke="${O}" stroke-width="3" stroke-linejoin="round"/></svg>
+  <p class="lead"><b>Du hast den Hafenschlamm getrennt und bist jetzt Trennmeister von Salzhafen!</b></p>
+  <p class="lead">Du kennst jetzt Gemenge, Suspensionen, Emulsionen und Lösungen – und weißt, welches Trennverfahren welche Eigenschaft der Stoffe ausnutzt.</p>
+  <div class="row" style="justify-content:center"><button type="button" class="gbtn big green" id="c2end-code" data-act="bCode">Ergebnis-Code erzeugen</button><button type="button" class="gbtn white" id="c2end-on" data-act="close">Weiter erkunden</button></div></div>`, { cls: 'narrow' });
+
+/* ---------- Reisen ---------- */
+const ARRIVE = { 1: { x: 43, y: 24, dir: 'left' }, 2: { x: 35, y: 18, dir: 'left' } };
+SCREENS.travel = () => {
+  const to = S.world === 2 ? 1 : 2;
+  return winHTML('Bushaltestelle', `<p class="lead">${to === 2 ? 'Mit dem Bus nach <b>Salzhafen</b> an der Küste fahren? Dort geht es um Gemische und Trennverfahren.' : 'Zurück nach <b>Kolbenhausen</b> fahren? Dein Fortschritt in Salzhafen bleibt erhalten.'}</p>
+    <div class="row"><button type="button" class="gbtn big green" id="tr-go" data-act="travelGo">Ja, losfahren</button><button type="button" class="gbtn white" id="tr-no" data-act="close">Nein, noch nicht</button></div>`, { cls: 'narrow' });
+};
+function travel(to) {
+  UI.screen = null; renderScreen(); UI.trans = true; held = [];
+  const fl = document.createElement('div'); fl.className = 'flash'; document.body.appendChild(fl);
+  setTimeout(() => {
+    fl.remove(); UI.trans = false;
+    S.world = to; setWorld(to);
+    const a = ARRIVE[to]; S.x = a.x; S.y = a.y; S.dir = a.dir; placePlayer(); save(); updateHUD();
+    if (to === 2 && !S.c2.arrived) c2Arrive();
+  }, reduced ? 50 : 620);
+}
+function c2Arrive() {
+  S.c2.arrived = 1; save(); updateHUD();
+  const H = t => ({ who: 'Hafenmeisterin Hanne', t: t });
+  say([{ who: 'Erzähler', t: 'Der Bus hält in Salzhafen. Es riecht nach Meer – und überall liegt Chaos herum.' },
+    H('Willkommen in Salzhafen, {name}! Ich bin Hanne, die Hafenmeisterin.'),
+    H('Der Sturm hat alles durcheinandergewirbelt: Sand im Salz, Öl im Wasser, Eisen im Schwefel … lauter Gemische!'),
+    H('Unsere Küsten-Stoffmon fressen nur Reinstoffe. Ein Gemisch rühren sie nicht an.'),
+    H('Sprich mit den Leuten im Hafen. Ihre Gemische kannst du im Trennlabor trennen – oben im Haus mit dem orangen Dach, oder unterwegs über den Knopf „Trennlabor“.'),
+    H('Wenn du ' + FINAL_AT + ' Leuten geholfen hast, wartet meine große Prüfung auf dich.')]);
+}
+
+/* ---------- Gespräche in Salzhafen ---------- */
+function npcName(id) { const n = N2.find(x => x.id === id); return n ? n.name : id; }
+function talk2(n) {
+  const who = n.name;
+  if (n.id === 'bus2') { openScreen('travel'); return; }
+  const m = MISS_BY['npc:' + n.id];
+  if (!m) { say({ who, t: n.t || 'Moin!' }); return; }
+  const st = S.c2.m[m.id] || 0;
+  if (m.id === 'fin') {
+    if (st === 2) { say({ who, t: 'Du bist unser Trennmeister! Erkunde gern weiter und fang alle Küsten-Stoffmon.' }); return; }
+    if (c2Done() < FINAL_AT) { say([{ who, t: 'Hilf zuerst den Leuten im Hafen. Du hast ' + c2Done() + ' von ' + FINAL_AT + ' Aufträgen erledigt.' }, { who, t: 'Tipp: Wer etwas braucht, steht draußen – sprich alle an!' }]); return; }
+  }
+  if (!st) {
+    S.c2.m[m.id] = 1; save(); updateHUD();
+    say(m.ask.map(t => ({ who, t })).concat([{ who: 'Auftrag', t: '„' + m.g + '“ ist jetzt in deinem Trennlabor. Ziel: ' + m.targets.map(k => K2[k].n).join(', ') + ' als Reinstoff.' }]), () => { UI.lab2 = null; });
+  } else if (st === 1) say({ who, t: 'Hast du mein Gemisch schon getrennt? Es wartet im Trennlabor auf dich.' });
+  else say({ who, t: m.thanks });
+}
+
+/* ---------- Karte Salzhafen ---------- */
+const B2 = [
+  { id: 'trennlabor', kind: 'lab', x: 16, y: 9, w: 7, h: 5, door: { x: 19, y: 13 }, roof: '#d9822b' },
+  { id: 'hafenamt', kind: 'house', x: 25, y: 12, w: 6, h: 4, door: { x: 27, y: 15 }, roof: '#3f7fbf' },
+  { id: 'fischer', kind: 'house', x: 31, y: 12, w: 5, h: 4, door: { x: 33, y: 15 }, roof: '#c8453a' },
+  { id: 'siederei', kind: 'house', x: 6, y: 13, w: 5, h: 4, door: { x: 8, y: 16 }, roof: '#8d6e63' }
+];
+const N2 = [
+  { id: 'hanne', x: 28, y: 16, dir: 'down', pal: 'hanne', name: 'Hafenmeisterin Hanne' },
+  { id: 'bus2', x: 37, y: 17, dir: 'left', pal: 'bus', name: 'Busfahrer Bodo', still: true },
+  { id: 'finn', x: 34, y: 19, dir: 'left', pal: 'fischer', name: 'Fischer Finn' },
+  { id: 'kira', x: 29, y: 10, dir: 'down', pal: 'miner', name: 'Bauarbeiterin Kira' },
+  { id: 'lotte', x: 14, y: 19, dir: 'up', pal: 'koch', name: 'Köchin Lotte' },
+  { id: 'jorge', x: 25, y: 26, dir: 'left', pal: 'kapitaen', name: 'Kapitän Jorge' },
+  { id: 'ole', x: 21, y: 22, dir: 'down', pal: 'vito', name: 'Hafenarbeiter Ole' },
+  { id: 'mia', x: 12, y: 11, dir: 'down', pal: 'kid', name: 'Mia vom Brunnen' },
+  { id: 'sami', x: 10, y: 17, dir: 'down', pal: 'oma', name: 'Salzsieder Sami' }
+];
+const S2 = [
+  { x: 20, y: 17, t: 'Salzhafen · ↑ Trennlabor · ← Salzwiese · ↗ Dünen · ↓ Strand und Hafen' },
+  { x: 36, y: 19, t: 'Bushaltestelle · Linie 7 nach Kolbenhausen' }
+];
+function buildMap2() {
+  M = []; for (let y = 0; y < MH; y++) M.push(new Array(MW).fill('e'));
+  const set = (x, y, c) => { if (x >= 0 && y >= 0 && x < MW && y < MH) M[y][x] = c; };
+  const rect = (x, y, w, h, c) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) set(i, j, c); };
+  rect(2, 2, 12, 9, 'c'); rect(3, 3, 4, 3, 'q'); rect(8, 7, 5, 3, 'q');
+  rect(26, 2, 12, 8, 's'); rect(27, 3, 4, 3, 'd'); rect(32, 6, 5, 3, 'd');
+  rect(0, 21, MW, 3, 's'); rect(0, 24, MW, MH - 24, '~');
+  rect(24, 21, 2, 6, 'h');
+  for (let x = 3; x <= 37; x++) set(x, 18, '=');
+  for (let y = 14; y <= 20; y++) set(19, y, '=');
+  for (let y = 16; y <= 17; y++) { set(27, y, '='); set(33, y, '='); }
+  set(8, 17, '=');
+  [[14, 14], [23, 7], [3, 14], [36, 12], [2, 19], [15, 2], [24, 2]].forEach(p => set(p[0], p[1], 'T'));
+  [[12, 15], [22, 16], [30, 19], [5, 20], [16, 20], [23, 19], [9, 19]].forEach(p => { if (M[p[1]][p[0]] === 'e') set(p[0], p[1], 'f'); });
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (x < 2 || y < 2 || x >= MW - 2) { if (M[y][x] !== '~') set(x, y, 'T'); }
+  B2.forEach(b => rect(b.x, b.y, b.w, b.h, 'B'));
+}
+const ENC2 = { 'd': [['sandkrab', 50], ['ferrox', 50]], 'q': [['salzling', 60], ['destillo', 40]] };
+const HAB2 = { 'd': 'duene', 'q': 'salzwiese' };
 
 /* ================= Ergebnis-Code ================= */
 function checksum(s) {
@@ -2098,20 +2718,22 @@ function checksum(s) {
 function toB64(str) { const b = new TextEncoder().encode(str); let s = ''; for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
 function fromB64(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const bin = atob(s), b = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i); return new TextDecoder().decode(b); }
 // Inhalt: [1, Name, Kurs, Zeit, Forscherbuch, 1.-Versuch-richtig, Fehlversuche, Stoffe, Stoffmon, Stufensumme, Auswahl richtig, Auswahl falsch, Arena(0/1/2), Arena-Fragen richtig, Arena-Fragen gesamt, Rätselproben gelöst, Rätselproben falsch benannt]
-function statsArr() { return [dexCount(), firstTry(), expWrong(), S.stoffe.length, caughtCount(), lvlSum(), S.selR, S.selW, S.arena.won ? 2 : S.arena.tries ? 1 : 0, S.arena.qr, S.arena.qt, S.rpSolved || 0, S.rpW || 0]; }
+function statsArr() { return [dexCount(), firstTry(), expWrong(), S.stoffe.length, caughtCount(), lvlSum(), S.selR, S.selW, S.arena.won ? 2 : S.arena.tries ? 1 : 0, S.arena.qr, S.arena.qt, S.rpSolved || 0, S.rpW || 0,
+  S.c2.medal ? 3 : S.c2.arrived ? 2 : S.c2.unlocked ? 1 : 0, c2Done(), S.c2.kf, S.c2.vf, S.c2.pf, caughtC2(), S.c2.direct ? 1 : 0]; }
 function encodeArr(name, kurs, arr) {
   const p = toB64(JSON.stringify([1, String(name).trim().slice(0, 40), String(kurs).trim().slice(0, 16), Math.floor(Date.now() / 60000).toString(36)].concat(arr)));
   return CONFIG.prefix + '-' + p + '.' + checksum(p);
 }
-const CODE_RE = new RegExp(CONFIG.prefix + '-[A-Za-z0-9_-]+\\.[0-9A-Z]{7}', 'g');
+const CODE_RE = /STM[23]-[A-Za-z0-9_-]+\.[0-9A-Z]{7}/g;
 function decode(code) {
-  const m = new RegExp('^' + CONFIG.prefix + '-([A-Za-z0-9_-]+)\\.([0-9A-Z]{7})$').exec(code.trim());
+  const m = /^STM([23])-([A-Za-z0-9_-]+)\.([0-9A-Z]{7})$/.exec(code.trim());
   if (!m) return null;
-  if (checksum(m[1]) !== m[2]) return { bad: true };
+  if (checksum(m[2]) !== m[3]) return { bad: true };
   try {
-    const a = JSON.parse(fromB64(m[1]));
-    if (!Array.isArray(a) || a[0] !== 1 || a.length !== 17) return { bad: true };
-    return { name: String(a[1] || '–'), kurs: String(a[2] || ''), t: parseInt(a[3], 36) * 60000, v: a.slice(4) };
+    const a = JSON.parse(fromB64(m[2]));
+    if (!Array.isArray(a) || a[0] !== 1 || a.length !== (m[1] === '2' ? 17 : 24)) return { bad: true };
+    const v = a.slice(4); while (v.length < 20) v.push(0);
+    return { name: String(a[1] || '–'), kurs: String(a[2] || ''), t: parseInt(a[3], 36) * 60000, v: v };
   } catch (e) { return { bad: true }; }
 }
 function formsURL(code) {
@@ -2123,7 +2745,7 @@ const formsPrefill = () => !!CONFIG.forms && new RegExp('=(%22)?' + CONFIG.place
 function menuAbgabe() {
   const v = statsArr();
   let h = `<p class="lead">Erzeuge deinen Ergebnis-Code und gib ihn ab. (Zum Weiterspielen auf einem anderen iPad brauchst du den <b>Speicher-Code</b> – eigener Reiter.) Du kannst jederzeit einen neuen Code erzeugen – deine Lehrkraft sieht immer den neuesten.</p>
-    <ul class="sumlist"><li>Forscherbuch <b>${v[0]} / ${DEX_TOTAL}</b></li><li>Versuche im 1. Anlauf richtig <b>${v[1]}</b></li><li>Stoffe gefunden <b>${v[3]} / 12</b></li><li>Stoffmon gefangen <b>${v[4]} / ${SP_TOTAL}</b></li><li>Rätselproben gelöst <b>${v[11]}</b></li><li>Stoffe richtig ausgewählt <b>${v[6]} von ${v[6] + v[7]}</b></li><li>Arena <b>${v[8] === 2 ? 'Orden ★' : v[8] ? 'versucht' : 'noch nicht'}</b></li></ul>
+    <ul class="sumlist"><li>Forscherbuch <b>${v[0]} / ${DEX_TOTAL}</b></li><li>Versuche im 1. Anlauf richtig <b>${v[1]}</b></li><li>Stoffe gefunden <b>${v[3]} / 12</b></li><li>Stoffmon gefangen <b>${v[4]} / ${SP_TOTAL}</b></li><li>Rätselproben gelöst <b>${v[11]}</b></li><li>Stoffe richtig ausgewählt <b>${v[6]} von ${v[6] + v[7]}</b></li><li>Arena <b>${v[8] === 2 ? 'Orden ★' : v[8] ? 'versucht' : 'noch nicht'}</b></li>${v[13] ? `<li>Salzhafen <b>${v[14]} / ${C2_MAIN.length} Aufträge${v[13] === 3 ? ' · Trennmeister ★' : ''}</b></li>` : ''}</ul>
     <div class="fields"><label class="field" for="ab-name">Name<input id="ab-name" data-inp="abname" maxlength="40" value="${esc(S.name)}"></label><label class="field" for="ab-kurs">Klasse / Kurs<input id="ab-kurs" data-inp="abkurs" maxlength="16" placeholder="z. B. 7b" value="${esc(S.kurs)}"></label></div>
     <div class="row"><button type="button" class="gbtn big blue" id="ab-make" data-act="makeCode">Ergebnis-Code erzeugen</button></div>`;
   if (UI.code) {
@@ -2147,7 +2769,8 @@ SCREENS.teacher = () => winHTML('Für Lehrkräfte: Ergebnis-Codes auswerten', `
   <div class="row"><button type="button" class="gbtn white sm" id="ex-load" data-act="exLoad">Beispiel-Codes laden</button><button type="button" class="gbtn white sm" id="tsv-copy" data-act="tsvCopy">Tabelle für Excel kopieren</button><button type="button" class="gbtn white sm" id="codes-clear" data-act="codesClear">Leeren</button></div>
   <div id="t-out">${teacherTable()}</div>
   <textarea class="codes-in" id="tsv-out" readonly hidden aria-label="Tabelle zum Kopieren"></textarea>
-  <p class="note">Forscherbuch: eingetragene Eigenschaften (max. ${DEX_TOTAL}). 1. Anlauf: Versuche, die ohne Fehler ausgewertet wurden; Fehler: falsche Auswertungen insgesamt. Auswahl: angebotene/verfütterte Stoffe richtig/falsch. Rätselproben: richtig bestimmte und falsch benannte unbekannte Proben. Arena: Orden, versucht oder nicht betreten, dazu richtige von allen Arena-Fragen.</p>
+  <p class="note">Forscherbuch: eingetragene Eigenschaften (max. ${DEX_TOTAL}). 1. Anlauf: Versuche, die ohne Fehler ausgewertet wurden; Fehler: falsche Auswertungen insgesamt. Auswahl: angebotene/verfütterte Stoffe richtig/falsch. Rätselproben: richtig bestimmte und falsch benannte unbekannte Proben. Salzhafen (Erweiterung): erledigte Aufträge, Fehler beim Einordnen der Gemische, bei der Wahl des Trennverfahrens und bei der genutzten Eigenschaft. Arena: Orden, versucht oder nicht betreten, dazu richtige von allen Arena-Fragen.</p>
+  <p class="msg">Erweiterungs-Code für den Direktstart von „Salzhafen“ (Gemische und Trennverfahren): <b>${esc(CONFIG.dlcCode)}</b>. Damit starten Lernende auf dem Titelbild direkt in der Erweiterung, ohne das Hauptspiel.</p>
   <div class="row"><button type="button" class="gbtn" id="t-back" data-act="toTitle">Zurück zum Titelbild</button></div>`);
 function teacherRows() {
   const text = UI.teacher, found = text.match(CODE_RE) || [], rows = [], map = {};
@@ -2157,28 +2780,33 @@ function teacherRows() {
   const list = Object.keys(map).map(k => map[k]).sort((a, b) => a.name.localeCompare(b.name, 'de'));
   return { found: found.length, list, bad, dup };
 }
+function c2Cell(v) {
+  if (!v[13]) return '<span class="pill none">—</span>';
+  const st = v[13] === 3 ? ['ok', 'Trennmeister'] : v[13] === 2 ? ['half', 'in Salzhafen'] : ['none', 'freigeschaltet'];
+  return `<span class="pill ${st[0]}">${st[1]}</span><small>${v[14]} / ${C2_MAIN.length} Aufträge · ${v[18]} / ${C2_SP.length} Stoffmon${v[19] ? ' · Direktstart' : ''}</small><small>Fehler: Einordnung ${v[15]} · Verfahren ${v[16]} · Eigenschaft ${v[17]}</small>`;
+}
 function teacherTable() {
   const R0 = teacherRows(); lastRows = R0.list;
   if (!R0.found) return UI.teacher.trim() ? `<p class="msg bad">Im Text wurde kein Code gefunden. Codes dieses Spiels beginnen mit „${CONFIG.prefix}-“.</p>` : '<p class="note">Noch keine Codes eingefügt. Mit „Beispiel-Codes laden“ siehst du, wie die Übersicht aussieht.</p>';
   let h = `<div class="data"><span>${R0.list.length} Abgaben</span><span>Orden: ${R0.list.filter(r => r.v[8] === 2).length}</span><span>Ø Forscherbuch: ${R0.list.length ? Math.round(R0.list.reduce((a, r) => a + r.v[0], 0) / R0.list.length) : 0} / ${DEX_TOTAL}</span></div>`;
   if (R0.dup) h += `<p class="note">${R0.dup} ältere Code(s) derselben Person ausgeblendet.</p>`;
   if (R0.bad) h += `<p class="msg bad">${R0.bad} Code(s) sind unvollständig oder verändert und wurden nicht gewertet.</p>`;
-  h += `<div class="tbl-wrap"><table class="res"><thead><tr><th>Name</th><th>Kurs</th><th>Abgegeben</th><th>Forscherbuch</th><th>Versuche</th><th>Stoffe</th><th>Stoffmon</th><th>Auswahl</th><th>Rätselproben</th><th>Arena</th></tr></thead><tbody>`;
+  h += `<div class="tbl-wrap"><table class="res"><thead><tr><th>Name</th><th>Kurs</th><th>Abgegeben</th><th>Forscherbuch</th><th>Versuche</th><th>Stoffe</th><th>Stoffmon</th><th>Auswahl</th><th>Rätselproben</th><th>Arena</th><th>Salzhafen</th></tr></thead><tbody>`;
   R0.list.forEach(r => {
     const v = r.v, when = isNaN(r.t) ? '–' : new Date(r.t).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
     const ar = v[8] === 2 ? ['ok', 'Orden'] : v[8] === 1 ? ['half', 'versucht'] : ['none', '—'];
-    h += `<tr><td class="nm">${esc(r.name)}</td><td>${esc(r.kurs || '–')}</td><td>${when}</td><td><b>${v[0]}</b> / ${DEX_TOTAL}</td><td>${v[1]} im 1. Anlauf<small>${v[2]} Fehler</small></td><td>${v[3]} / 12</td><td>${v[4]} / ${SP_TOTAL}<small>Stufen gesamt: ${v[5]}</small></td><td>${v[6]} richtig<small>${v[7]} falsch</small></td><td>${v[11]} gelöst<small>${v[12]} falsch benannt</small></td><td><span class="pill ${ar[0]}">${ar[1]}</span><small>${v[10] ? v[9] + ' / ' + v[10] + ' Fragen' : ''}</small></td></tr>`;
+    h += `<tr><td class="nm">${esc(r.name)}</td><td>${esc(r.kurs || '–')}</td><td>${when}</td><td><b>${v[0]}</b> / ${DEX_TOTAL}</td><td>${v[1]} im 1. Anlauf<small>${v[2]} Fehler</small></td><td>${v[3]} / 12</td><td>${v[4]} / ${SP_TOTAL}<small>Stufen gesamt: ${v[5]}</small></td><td>${v[6]} richtig<small>${v[7]} falsch</small></td><td>${v[11]} gelöst<small>${v[12]} falsch benannt</small></td><td><span class="pill ${ar[0]}">${ar[1]}</span><small>${v[10] ? v[9] + ' / ' + v[10] + ' Fragen' : ''}</small></td><td>${c2Cell(v)}</td></tr>`;
   });
   return h + '</tbody></table></div>';
 }
 function tsv(list) {
-  const head = ['Name', 'Kurs', 'Abgegeben', 'Forscherbuch', 'Versuche 1. Anlauf', 'Fehler', 'Stoffe', 'Stoffmon', 'Stufen', 'Auswahl richtig', 'Auswahl falsch', 'Arena', 'Arena-Fragen richtig', 'Arena-Fragen gesamt', 'Rätselproben gelöst', 'Rätselproben falsch'];
-  return [head.join('\t')].concat(list.map(r => [r.name, r.kurs, isNaN(r.t) ? '' : new Date(r.t).toLocaleString('de-DE')].concat(r.v.map((x, i) => i === 8 ? (x === 2 ? 'Orden' : x ? 'versucht' : 'nein') : x)).map(x => String(x).replace(/[\t\n]/g, ' ')).join('\t'))).join('\n');
+  const head = ['Name', 'Kurs', 'Abgegeben', 'Forscherbuch', 'Versuche 1. Anlauf', 'Fehler', 'Stoffe', 'Stoffmon', 'Stufen', 'Auswahl richtig', 'Auswahl falsch', 'Arena', 'Arena-Fragen richtig', 'Arena-Fragen gesamt', 'Rätselproben gelöst', 'Rätselproben falsch', 'Salzhafen', 'Aufträge', 'Fehler Einordnung', 'Fehler Verfahren', 'Fehler Eigenschaft', 'Küsten-Stoffmon', 'Direktstart'];
+  return [head.join('\t')].concat(list.map(r => [r.name, r.kurs, isNaN(r.t) ? '' : new Date(r.t).toLocaleString('de-DE')].concat(r.v.map((x, i) => i === 8 ? (x === 2 ? 'Orden' : x ? 'versucht' : 'nein') : i === 13 ? ['nein', 'freigeschaltet', 'in Salzhafen', 'Trennmeister'][x] || '' : i === 19 ? (x ? 'ja' : 'nein') : x)).map(x => String(x).replace(/[\t\n]/g, ' ')).join('\t'))).join('\n');
 }
 function exampleCodes() {
-  return [encodeArr('Beispiel: Aylin S.', '7b', [71, 24, 5, 12, 9, 27, 30, 4, 2, 14, 17, 5, 1]),
-    encodeArr('Beispiel: Jonas B.', '7b', [38, 10, 9, 9, 5, 9, 14, 7, 1, 8, 16, 2, 2]),
-    encodeArr('Beispiel: Mia K.', '7b', [12, 4, 3, 6, 2, 3, 3, 2, 0, 0, 0, 0, 0])];
+  return [encodeArr('Beispiel: Aylin S.', '7b', [71, 24, 5, 12, 9, 27, 30, 4, 2, 14, 17, 5, 1, 3, 7, 1, 3, 2, 4, 0]),
+    encodeArr('Beispiel: Jonas B.', '7b', [38, 10, 9, 9, 5, 9, 14, 7, 1, 8, 16, 2, 2, 0, 0, 0, 0, 0, 0, 0]),
+    encodeArr('Beispiel: Mia K.', '7b', [12, 4, 3, 6, 2, 3, 3, 2, 0, 0, 0, 0, 0, 2, 3, 2, 5, 1, 1, 1])];
 }
 const TEACH_ACT = {
   exLoad() { UI.teacher = exampleCodes().join('\n'); },
@@ -2187,21 +2815,38 @@ const TEACH_ACT = {
 };
 
 /* ================= Ereignisse ================= */
-const ACT = Object.assign({}, LAB_ACT, ENC_ACT, MENU_ACT, BAT_ACT, TEACH_ACT, {
+const ACT = Object.assign({}, LAB_ACT, LAB2_ACT, ENC_ACT, MENU_ACT, BAT_ACT, TEACH_ACT, {
   close() { closeScreen(); return 'keep'; },
   openMenu() { UI.feed = null; UI.code = ''; openScreen('menu'); return 'keep'; },
-  openLab() { openLab(); return 'keep'; },
+  openLab() { if (WORLD === 2) openLab2(); else openLab(); return 'keep'; },
+  travelGo() { travel(S.world === 2 ? 1 : 2); return 'keep'; },
   continue() { UI.screen = null; renderScreen(); placePlayer(); updateHUD(); return 'keep'; },
-  askNew() { UI.newGame = true; UI.restore = false; },
-  restoreShow() { UI.restore = true; UI.newGame = false; UI.rerr = ''; },
+  askNew() { UI.newGame = true; UI.restore = false; UI.dlc = false; },
+  restoreShow() { UI.restore = true; UI.newGame = false; UI.dlc = false; UI.rerr = ''; },
+  dlcShow() { UI.dlc = true; UI.restore = false; UI.newGame = false; UI.xerr = ''; },
+  dlcCancel() { UI.dlc = false; UI.xerr = ''; },
+  dlcStart() {
+    const name = ($('#x-name').value || '').trim(), norm = t => String(t || '').toUpperCase().replace(/[^A-Z0-9ÄÖÜ]/g, '');
+    UI.xname = name;
+    if (!name) { UI.xerr = 'Bitte gib deinen Namen ein.'; return; }
+    if (norm($('#x-code').value) !== norm(CONFIG.dlcCode)) { UI.xerr = 'Dieser Erweiterungs-Code stimmt nicht. Frag deine Lehrkraft.'; return; }
+    S = fresh(); S.name = name; S.started = true;
+    S.flags = { starter: 1, firstExp: 1, caughtHint: 1 };
+    S.c2.unlocked = 1; S.c2.direct = 1; S.world = 2; S.x = ARRIVE[2].x; S.y = ARRIVE[2].y; S.dir = 'left';
+    const m = addMon('tropfi'); m.lvl = 2;
+    UI.dlc = false; UI.lab = null; UI.lab2 = null;
+    setWorld(2); save(); UI.screen = null; renderScreen(); placePlayer(); updateHUD();
+    c2Arrive();
+    return 'keep';
+  },
   restoreCancel() { UI.restore = false; UI.rerr = ''; },
   restore() {
     const name = ($('#r-name').value || '').trim(), o = readSave($('#r-code').value);
     UI.rname = name; UI.rcode = $('#r-code').value;
     if (!name) { UI.rerr = 'Bitte gib deinen Namen ein.'; return; }
     if (o.err) { UI.rerr = o.err; return; }
-    applySave(o, name); UI.restore = false; UI.rerr = ''; UI.rcode = ''; UI.lab = null;
-    buildMap(); resetNpcs(); save(); UI.screen = null; renderScreen(); placePlayer(); updateHUD();
+    applySave(o, name); UI.restore = false; UI.rerr = ''; UI.rcode = ''; UI.lab = null; UI.lab2 = null;
+    setWorld(S.world); save(); UI.screen = null; renderScreen(); placePlayer(); updateHUD();
     say({ who: 'Erzähler', t: 'Willkommen zurück, ' + name + '! Dein Spielstand ist geladen: ' + dexCount() + ' Einträge im Forscherbuch, ' + caughtCount() + ' Stoffmon.' });
     return 'keep';
   },
@@ -2209,7 +2854,7 @@ const ACT = Object.assign({}, LAB_ACT, ENC_ACT, MENU_ACT, BAT_ACT, TEACH_ACT, {
   newGame() {
     const n = ($('#t-name').value || '').trim();
     if (!n) { toast('Bitte gib zuerst deinen Namen ein.'); $('#t-name').focus(); return 'keep'; }
-    S = fresh(); S.name = n; S.started = true; UI.lab = null; UI.newGame = false; UI.tname = ''; buildMap(); resetNpcs(); save();
+    S = fresh(); S.name = n; S.started = true; UI.lab = null; UI.lab2 = null; UI.newGame = false; UI.tname = ''; setWorld(1); save();
     UI.screen = null; renderScreen(); placePlayer(); updateHUD();
     say([{ who: 'Erzähler', t: 'Willkommen in Kolbenhausen, ' + n + '!' }, { who: 'Erzähler', t: 'Prof. Kolbe wartet vor ihrem Labor auf dich – rechts neben dem großen Haus mit dem blauen Dach. Geh zu ihr und sprich sie an.' }]);
     return 'keep';
@@ -2280,11 +2925,13 @@ window.addEventListener('touchstart', markTouch, { passive: true, once: true });
 cv.addEventListener('contextmenu', e => e.preventDefault());
 
 /* ================= Start ================= */
-const NPC_START = NPCS.map(n => ({ x: n.x, y: n.y, dir: n.dir }));
-function resetNpcs() { NPCS.forEach((n, i) => Object.assign(n, NPC_START[i])); if (S.flags.gate) { const g = NPCS.find(n => n.id === 'guard'); g.x = 25; g.dir = 'left'; } }
+function resetNpcs() {
+  NPCS.forEach(n => { if (!n.start) n.start = { x: n.x, y: n.y, dir: n.dir }; Object.assign(n, n.start); });
+  const g = NPCS.find(n => n.id === 'guard'); if (g && S.flags.gate) { g.x = 25; g.dir = 'left'; }
+}
 function placePlayer() {
   let x = S.x, y = S.y;
-  if (!walkable(x, y)) { x = 17; y = 23; }
+  if (!walkable(x, y)) { if (WORLD === 2) { x = ARRIVE[2].x; y = ARRIVE[2].y; } else { x = 17; y = 23; } }
   PL.x = PL.tx = x; PL.y = PL.ty = y; PL.dir = S.dir || 'down'; PL.moving = false;
 }
 function selfCheck() {
@@ -2293,13 +2940,30 @@ function selfCheck() {
     if (!d || d.bad || d.name !== 'Test Ä') console.error('Selbsttest: Code-Rundreise');
     Object.keys(COND).forEach(c => { if (!ORDER.some(id => COND[c].f(STOFFE[id]))) console.error('Selbsttest: Bedingung ohne Stoff', c); });
     Object.keys(SPECIES).forEach(sp => SPECIES[sp].pool.concat(SPECIES[sp].feed || []).forEach(c => { if (!COND[c]) console.error('Selbsttest: unbekannte Bedingung', c); }));
-    ITEMS.concat(NPCS).forEach(o => { const t = tileAt(o.x, o.y); if (!WALK.has(t)) console.error('Selbsttest: Objekt auf blockiertem Feld', o.id || o, t); });
-    BUILDINGS.forEach(b => { if (!WALK.has(tileAt(b.door.x, b.door.y + 1))) console.error('Selbsttest: Tür nicht erreichbar', b.id); });
-    const sv = readSave(makeSave()); if (sv.err) console.error('Selbsttest: Speicher-Code', sv.err);
+    [1, 2].forEach(w => {
+      setWorld(w);
+      ITEMS.concat(NPCS).concat(SIGNS).forEach(o => { const t = tileAt(o.x, o.y); if (!WALK.has(t)) console.error('Selbsttest: Objekt auf blockiertem Feld', w, o.id || o.t, t); });
+      BUILDINGS.forEach(b => { if (!WALK.has(tileAt(b.door.x, b.door.y + 1))) console.error('Selbsttest: Tür nicht erreichbar', b.id); });
+      if (!walkable(ARRIVE[w].x, ARRIVE[w].y)) console.error('Selbsttest: Ankunft blockiert', w);
+    });
+    setWorld(S.world);
+    MISS.forEach(m => { const st = { ves: [m.comps()] }; if (!solveCheck(st, m, 4)) console.error('Selbsttest: Auftrag nicht lösbar', m.id); });
+    const sv = readSave(makeSave()); if (sv.err) console.error('Selbsttest: Speicher-Code', sv.err, makeSave().replace(/-/g, '').length);
     if (CONFIG.forms && !/^https:\/\//.test(CONFIG.forms)) console.error('Selbsttest: Forms-Link');
   } catch (err) { console.error('Selbsttest-Fehler', err); }
 }
-buildMap(); resetNpcs(); placePlayer();
+// Prüft per Breitensuche, ob ein Auftrag mit den Verfahren lösbar ist (nur Selbsttest)
+function solveCheck(st, m, depth) {
+  if (c2Solved(st, m)) return true; if (!depth) return false;
+  for (let i = 0; i < st.ves.length; i++) for (const vf of VERF_ORDER) {
+    const r = applyVerf(vf, st.ves[i], m); if (!r.ok) continue;
+    const nv = st.ves.slice(); nv.splice(i, 1, ...r.fr.filter(f => f.length));
+    if (solveCheck({ ves: nv }, m, depth - 1)) return true;
+  }
+  return false;
+}
+if (S.arena.won) S.c2.unlocked = 1;
+setWorld(S.world || 1); placePlayer();
 window.addEventListener('resize', resize);
 resize(); updateHUD(); selfCheck();
 if (location.hash === '#lehrkraft') openScreen('teacher'); else openScreen('title');

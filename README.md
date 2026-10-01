@@ -19,6 +19,18 @@ Am Ende erzeugen sie einen Ergebnis-Code für Microsoft Forms.
 - **Stoffmon:** 9 Arten in der Wildnis plus 2 Belohnungs-Stoffmon, jede mag Stoffe mit bestimmten Eigenschaften (z. B. „schmilzt unter 0 °C“, „Dichte kleiner als Wasser“). Anbieten geht nur, wenn die Eigenschaft im Forscherbuch steht.
 - **Arena:** Quizkampf mit gemischten Fragen (Aggregatzustand bei gegebener Temperatur, Dichte-Rechnung, passender Versuch zum Unterscheiden zweier Stoffe …).
 
+## Erweiterung „Salzhafen“: Gemische und Trennverfahren
+
+Eigene Karte mit eigenem Trennlabor, wird nach dem Arena-Sieg freigeschaltet (Bus am östlichen Ende der Hauptstraße). Inhalt:
+
+- Gemische einordnen: Gemenge, Suspension, Emulsion (heterogen), Lösung (homogen)
+- 8 Trennverfahren: Sieben, Magnettrennung, In Wasser lösen, Absetzen & Dekantieren, Filtrieren, Eindampfen, Destillieren, Scheidetrichter – jeweils mit der genutzten Stoffeigenschaft
+- 7 Aufträge der Leute im Hafen (u. a. Salz aus Meerwasser, Trinkwasser durch Destillieren, Öl vom Wasser, Streusalz in drei Schritten) und als Abschluss der „Hafenschlamm“ (Eisen, Sand, Salz zurückgewinnen) mit der Trennmeister-Medaille
+- 4 Küsten-Stoffmon, die nur Reinstoffe fressen – Gemische werden abgelehnt
+- Ein falsch gewähltes Verfahren wird trotzdem vorgeführt („Alles läuft durch den Filter“) und als Fehler gezählt.
+
+**Direktstart:** Auf dem Titelbild „Erweiterung ‚Salzhafen‘ direkt starten“ mit dem Erweiterungs-Code (Standard: `SALZHAFEN`, änderbar in `CONFIG.dlcCode`; er steht auch in der Lehrkraft-Ansicht).
+
 ## Abgabe über Microsoft Forms
 
 1. Formular mit einer Textfrage „Ergebnis-Code“ anlegen (optional „Name“, „Kurs“).
@@ -36,6 +48,6 @@ Der Spielstand wird pro Gerät im Browser gespeichert (`localStorage`).
 
 ## Geteilte iPads: Fortsetzungs-Code
 
-Im Menü unter „Speicher-Code“ steht ein 50-stelliger Code (10 Fünfergruppen, ohne 0/O und 1/I). Auf einem anderen Gerät: Titelbild → „Mit Fortsetzungs-Code weiterspielen“ → Name und Code eingeben. Gespeichert sind Forscherbuch, Stoffe, Stoffmon mit Stufen, Arena, Rätselpunkte und die Statistik für den Ergebnis-Code; nicht gespeichert werden Position in der Welt und eine angefangene Rätselprobe. Eine Prüfsumme erkennt Tippfehler.
+Im Menü unter „Speicher-Code“ steht ein 63-stelliger Code (Fünfergruppen, ohne 0/O und 1/I; ältere 50-stellige Codes werden weiter gelesen). Auf einem anderen Gerät: Titelbild → „Mit Fortsetzungs-Code weiterspielen“ → Name und Code eingeben. Gespeichert sind Forscherbuch, Stoffe, Stoffmon mit Stufen, Arena, Rätselpunkte, der Fortschritt in Salzhafen und die Statistik für den Ergebnis-Code; nicht gespeichert werden Position in der Welt und eine angefangene Rätselprobe. Eine Prüfsumme erkennt Tippfehler.
 
 Tipp: Fügt man im Formular eine zweite Textfrage hinzu und trägt beim vorausgefüllten Link dort `SPEICHER` ein, landet der Fortsetzungs-Code automatisch mit im Formular – so kann die Lehrkraft vergessene Codes nachschlagen.
