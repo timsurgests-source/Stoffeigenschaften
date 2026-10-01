@@ -123,6 +123,14 @@ h3{margin:0;font-size:18px;font-weight:900}
 .sbtn small{display:block;font-weight:600;color:var(--muted);font-size:12.5px}
 .sbtn[aria-pressed="true"]{background:var(--sun)}
 .sbtn:disabled{opacity:.45;cursor:not-allowed}
+.sbtn.probe{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.rp{display:flex;flex-direction:column;gap:4px;padding:8px 10px;border-radius:12px;background:var(--panel-2);font-size:14px}
+.rp small{color:var(--muted);font-weight:700}
+.rpbar{display:flex;gap:3px}
+.rpbar i{flex:1;height:12px;border:2px solid var(--ink);border-radius:4px;background:#fff}
+.rpbar i.on{background:var(--sun)}
+.rpbar i.goal{box-shadow:0 0 0 2px var(--accent)}
+.probe-panel{border-color:var(--accent);background:var(--info-bg)}
 .sbtn.locked{border-style:dashed;color:var(--muted);background:var(--panel-2)}
 .sbtn svg{flex:0 0 auto}
 .sbtn>span,.st-btn>span{min-width:0;-webkit-hyphens:auto;hyphens:auto}
@@ -224,7 +232,7 @@ table.dex tr:last-child td{border-bottom:0}
 .code-out,.codes-in{width:100%;padding:12px;border-radius:12px;border:3px solid var(--ink);background:#fff;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;line-height:1.5;word-break:break-all}
 .code-out{min-height:84px;resize:none;background:var(--panel-2)}
 .codes-in{min-height:150px;resize:vertical}
-table.res{border-collapse:collapse;width:100%;min-width:860px;font-size:14.5px}
+table.res{border-collapse:collapse;width:100%;min-width:960px;font-size:14.5px}
 table.res th,table.res td{padding:8px 10px;border-bottom:2px solid var(--panel-2);text-align:left;vertical-align:top}
 table.res th{background:var(--panel-2);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
 table.res td small{display:block;color:var(--muted);font-size:12.5px}
@@ -280,7 +288,7 @@ const CONFIG = {
   // Vorausgefüllter Microsoft-Forms-Link mit dem Platzhalter CODE (optional NAME, KURS). Leer = nur „Code kopieren“.
   forms: '',
   placeholder: 'CODE',
-  prefix: 'STM1',
+  prefix: 'STM2',
   salt: 'Stoffmon|NRW7|2026',
   store: 'stoffmon-v1'
 };
@@ -337,8 +345,9 @@ const PNAME = { smp: 'Schmelztemperatur', sdp: 'Siedetemperatur', loes: 'Löslic
 const PSHORT = { smp: 'Schmelzt.', sdp: 'Siedet.', loes: 'Löslichkeit', rho: 'Dichte', leit: 'Strom', mag: 'Magnet', brenn: 'Brennbar', ph: 'pH-Test' };
 const DEX_TOTAL = ORDER.length * PROPS.length - 1; // Wasser in Wasser lösen entfällt
 
-function propVal(id, p) {
-  const s = STOFFE[id], ca = k => (s.approx && s.approx[k] ? 'ca. ' : '');
+function propVal(id, p) { return propValS(STOFFE[id], p); }
+function propValS(s, p) {
+  const ca = k => (s.approx && s.approx[k] ? 'ca. ' : '');
   switch (p) {
     case 'smp': return ca('smp') + fmtT(s.smp);
     case 'sdp': return s.sdp == null ? 'zersetzt sich' : ca('sdp') + fmtT(s.sdp);
@@ -351,7 +360,8 @@ function propVal(id, p) {
   }
   return '';
 }
-function propYes(id, p) { const s = STOFFE[id]; return p === 'loes' ? s.loes === true : p === 'leit' ? s.leit : p === 'mag' ? s.mag : p === 'brenn' ? s.brenn : null; }
+function propYes(id, p) { return propYesS(STOFFE[id], p); }
+function propYesS(s, p) { return p === 'loes' ? s.loes === true : p === 'leit' ? s.leit : p === 'mag' ? s.mag : p === 'brenn' ? s.brenn : null; }
 
 /* ================= Versuche ================= */
 const EXPS = {
@@ -417,9 +427,12 @@ const SPECIES = {
   frosti:   { n: 'Frosti', evo: 'Frostaria', typ: 'Eis', tc: '#3fa7c9', pool: ['smp0', 'gas200', 'sdp100'], hab: 'Schneefeld' },
   zitrolli: { n: 'Zitrolli', evo: 'Zitronix', typ: 'Säure', tc: '#b5a300', pool: ['sauer'], feed: ['sauer', 'loes', 'leit'], hab: 'Zitronenhain' },
   laugo:    { n: 'Laugo', evo: 'Laugolia', typ: 'Lauge', tc: '#8e5bd9', pool: ['alk'], feed: ['alk', 'leit', 'loes'], hab: 'See' },
-  flaumi:   { n: 'Flaumi', evo: 'Flaumara', typ: 'Schwebe', tc: '#e0508f', pool: ['leicht', 'nichtleit', 'brenn'], hab: 'Wiese' }
+  flaumi:   { n: 'Flaumi', evo: 'Flaumara', typ: 'Schwebe', tc: '#e0508f', pool: ['leicht', 'nichtleit', 'brenn'], hab: 'Wiese' },
+  kristallo: { n: 'Kristallo', evo: 'Kristallon', typ: 'Kristall', tc: '#2a9fb5', pool: ['mittel', 'loes', 'smp500', 'nichtleit'], rare: 'selten' },
+  atomion:  { n: 'Atomion', evo: 'Atomaxis', typ: 'Element', tc: '#6b4fd6', pool: ['mag', 'sauer', 'alk', 'smp0', 'leicht', 'sdp100', 'schwer'], rare: 'legendär' }
 };
 const SP_ORDER = Object.keys(SPECIES);
+const SP_TOTAL = SP_ORDER.length;
 const monName = m => (m.lvl >= 3 ? SPECIES[m.sp].evo : SPECIES[m.sp].n);
 const typBadge = sp => `<span class="typ" style="background:${SPECIES[sp].tc}">${SPECIES[sp].typ}</span>`;
 
@@ -510,6 +523,22 @@ function monSVG(sp, evo, cls) {
       b += `<g fill="${O}" stroke="${O}" stroke-width="7">${cs}</g><g fill="${F}">${cs}</g>`;
       b += eyes(51, 69, 73, 5.5) + blush(41, 79, 83) + smile(60, 83, 7);
       break; }
+    case 'kristallo':
+      d = evo ? lg('#e0f7ff', '#5b6fe0') : lg('#e6fdff', '#2fa9c4');
+      if (evo) b += `<path d="M42 34 L46 12 L53 30 L60 4 L67 30 L74 12 L78 34Z" fill="#ffd23f" ${SW}/><path d="M30 74 L14 50 L36 62Z" fill="#b9a2ff" ${SW}/><path d="M90 74 L106 50 L84 62Z" fill="#b9a2ff" ${SW}/>`;
+      b += `<path d="M60 22 L89 44 L85 92 L60 106 L35 92 L31 44 Z" fill="${F}" ${SW}/>`;
+      b += `<path d="M31 44 L60 56 L89 44 M60 56 V106 M35 92 L60 84 L85 92" fill="none" stroke="#ffffff" stroke-width="2" opacity=".55"/><path d="M42 48 L50 44 L46 64Z" fill="#fff" opacity=".85"/>`;
+      b += eyes(50, 70, 70, 6) + blush(41, 79, 80, '#ff9fd0') + smile(60, 81);
+      break;
+    case 'atomion': {
+      d = `<radialGradient id="${u}a" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${evo ? '#f3e9ff' : '#e6dcff'}"/><stop offset="1" stop-color="${evo ? '#5236c2' : '#6b4fd6'}"/></radialGradient>`;
+      const rots = evo ? [0, 60, -60] : [28, -28];
+      if (evo) b += `<circle cx="60" cy="66" r="44" fill="#ffd23f" opacity=".22"/>`;
+      b += rots.map(r => `<ellipse cx="60" cy="66" rx="48" ry="15" fill="none" stroke="${O}" stroke-width="6" transform="rotate(${r} 60 66)"/><ellipse cx="60" cy="66" rx="48" ry="15" fill="none" stroke="#35c2c9" stroke-width="3" transform="rotate(${r} 60 66)"/>`).join('');
+      b += `<circle cx="60" cy="66" r="25" fill="${F}" ${SW}/>`;
+      b += rots.map((r, i) => { const a = r * Math.PI / 180, t = i % 2 ? Math.PI : 0, x = 48 * Math.cos(t), y = 15 * Math.sin(t); return `<circle cx="${(60 + x * Math.cos(a) - y * Math.sin(a)).toFixed(1)}" cy="${(66 + x * Math.sin(a) + y * Math.cos(a)).toFixed(1)}" r="6" fill="#ffd23f" stroke="${O}" stroke-width="2.5"/>`; }).join('');
+      b += eyes(52, 68, 63, 5.5) + blush(45, 75, 72, '#ff9fd0') + smile(60, 73, 7);
+      break; }
   }
   const body = evo ? `<g transform="translate(60 106) scale(1.08) translate(-60 -106)">${b}</g>` : b;
   return `<svg class="mon ${cls || ''}" viewBox="0 0 120 120" aria-hidden="true"><defs>${d}</defs><ellipse cx="60" cy="110" rx="30" ry="6" fill="#000" opacity=".15"/>${body}</svg>`;
@@ -520,14 +549,16 @@ const heart = on => `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17
 /* ================= Spielstand ================= */
 function fresh() {
   return { v: 1, started: false, name: '', kurs: '', x: 17, y: 23, dir: 'down', flags: {}, stoffe: ORDER.filter(id => STOFFE[id].start),
-    dex: {}, exp: {}, team: [], caught: {}, selR: 0, selW: 0, arena: { tries: 0, won: false, qr: 0, qt: 0 }, items: {}, lab: { stoff: 'wasser', exp: 'kurve' } };
+    dex: {}, exp: {}, team: [], caught: {}, selR: 0, selW: 0, arena: { tries: 0, won: false, qr: 0, qt: 0 }, items: {}, lab: { stoff: 'wasser', exp: 'kurve' },
+    probe: null, probeNr: 0, rp: 0, rpSolved: 0, rpW: 0 };
 }
 function load() {
   const s = fresh();
   try {
     const o = JSON.parse(localStorage.getItem(CONFIG.store) || 'null');
     if (!o || o.v !== 1) return s;
-    Object.keys(s).forEach(k => { if (o[k] !== undefined && typeof o[k] === typeof s[k]) s[k] = o[k]; });
+    Object.keys(s).forEach(k => { if (o[k] !== undefined && o[k] !== null && typeof o[k] === typeof s[k]) s[k] = o[k]; });
+    if (o.probe && o.probe.stoff && STOFFE[o.probe.stoff]) s.probe = o.probe;
     s.stoffe = s.stoffe.filter(id => STOFFE[id]);
     s.team = s.team.filter(m => m && SPECIES[m.sp]);
   } catch (e) { return fresh(); }
@@ -927,6 +958,7 @@ function nextHint() {
   const d = dexCount(), c = caughtCount();
   if (!S.flags.firstExp) return 'Geh durch die Labortür neben mir und mach deinen ersten Versuch!';
   if (c < 2) return 'Lauf durchs hohe Gras. Wenn ein wildes Stoffmon auftaucht, biete ihm einen passenden Stoff an.';
+  if (!S.rpSolved && probeGroups().length) return 'Hol dir im Labor eine Rätselprobe und finde heraus, welcher Stoff es ist. Dafür gibt es Belohnungen – sogar seltene Stoffmon!';
   if (S.stoffe.length < 8) return 'In der Umgebung liegen noch Stoffproben herum – schau am See, in der Mine, am Vulkan, im Schneefeld und im Zitronenhain.';
   if (c < 4) return 'Fang mindestens vier verschiedene Stoffmon. Dann lässt dich der Wächter in die Arena.';
   if (!S.arena.won) return 'Du bist bereit für die Arena! Füttere vorher deine Stoffmon – dann sind sie stärker.';
@@ -1006,7 +1038,7 @@ function closeScreen() {
   const was = UI.screen; UI.screen = null; cancelAnim(); renderScreen(); save(); updateHUD();
   if (was === 'lab' && S.flags.firstExp && !S.flags.pocket) {
     S.flags.pocket = 1; save(); updateHUD();
-    say([P('Stark, dein erster Versuch! Hier, nimm dieses Taschenlabor mit.'), P('Damit kannst du überall forschen: Tippe einfach oben auf „Labor“.'), P('Und jetzt ab ins hohe Gras – dort warten wilde Stoffmon!')]);
+    say([P('Stark, dein erster Versuch! Hier, nimm dieses Taschenlabor mit.'), P('Damit kannst du überall forschen: Tippe einfach oben auf „Labor“.'), P('Und noch etwas: Im Labor kannst du dir Rätselproben holen. Bestimmst du, welcher Stoff darin ist, werden deine Stoffmon stärker – und es warten seltene Stoffmon!'), P('Und jetzt ab ins hohe Gras – dort warten wilde Stoffmon!')]);
   }
 }
 function renderScreen() {
@@ -1022,7 +1054,7 @@ function renderScreen() {
 }
 function updateHUD() {
   $('#hud').hidden = !S.started || !!UI.screen;
-  $('#hud-card').innerHTML = `<span class="nm">${esc(S.name || 'Forscher')}</span><span><span class="k">Forscherbuch</span> ${dexCount()}/${DEX_TOTAL}</span><span><span class="k">Stoffmon</span> ${caughtCount()}/9</span>${S.arena.won ? '<span>Orden ★</span>' : ''}`;
+  $('#hud-card').innerHTML = `<span class="nm">${esc(S.name || 'Forscher')}</span><span><span class="k">Forscherbuch</span> ${dexCount()}/${DEX_TOTAL}</span><span><span class="k">Stoffmon</span> ${caughtCount()}/${SP_TOTAL}</span>${S.arena.won ? '<span>Orden ★</span>' : ''}`;
   $('#btn-lab').hidden = !S.flags.pocket;
 }
 
@@ -1063,38 +1095,133 @@ function pickCond(pool, prev) {
 }
 
 /* ================= Labor ================= */
+/* ---------- Rätselproben: unbekannte Probe bestimmen ---------- */
+// Gruppen ähnlich aussehender Stoffe: Das Aussehen verrät die Probe nicht, nur Versuche helfen.
+const GROUPS = {
+  weiss: { t: 'weißer Feststoff (als Pulver)', ids: ['kochsalz', 'zucker', 'wachs'], col: '#ffffff', kind: 'powder' },
+  fluessig: { t: 'farblose, klare Flüssigkeit', ids: ['wasser', 'ethanol', 'essig', 'kalkwasser'], col: '#e3f1ff', kind: 'liquid' },
+  metall: { t: 'silbrig glänzendes Metall', ids: ['eisen', 'alu'], col: '#b8c0ca', kind: 'metal' }
+};
+const PROBE_PORTIONS = 4, RARE_AT = 3, LEGEND_AT = 5;
+const pxS = id => { const r = STOFFE[id]; return Object.assign({}, r, { loes: r.loes == null ? true : r.loes }); };
+function probeStoff() {
+  const P = S.probe, g = GROUPS[P.grp];
+  return Object.assign(pxS(P.stoff), { n: 'Rätselprobe ' + P.nr, look: g.t, col: g.col, kind: g.kind, notes: {}, approx: {}, probe: true });
+}
+function sameProp(a, b, p) {
+  if (p === 'smp') return Math.abs(a.smp - b.smp) <= 5;
+  if (p === 'sdp') return (a.sdp == null) === (b.sdp == null) && (a.sdp == null || Math.abs(a.sdp - b.sdp) <= 5);
+  if (p === 'rho') return Math.abs(a.rho - b.rho) < 0.1;
+  return a[p] === b[p];
+}
+const owned = id => S.stoffe.indexOf(id) >= 0;
+const probeGroups = () => Object.keys(GROUPS).filter(g => GROUPS[g].ids.filter(owned).length >= 2);
+const probeActive = () => !!(S.probe && !S.probe.done);
+const portionsLeft = () => PROBE_PORTIONS - Object.keys(S.probe.used).length;
+function probeCands() { const P = S.probe, real = pxS(P.stoff); return GROUPS[P.grp].ids.filter(owned).filter(id => Object.keys(P.res).every(p => sameProp(pxS(id), real, p))); }
+function newProbe() {
+  const gs = probeGroups(); if (!gs.length) return;
+  const grp = rnd(gs), ids = GROUPS[grp].ids.filter(owned);
+  let id = rnd(ids);
+  if (S.probe && ids.length > 1) while (id === S.probe.stoff) id = rnd(ids);
+  S.probeNr = (S.probeNr || 0) + 1;
+  S.probe = { nr: S.probeNr, stoff: id, grp: grp, used: {}, res: {}, done: null };
+}
+function confetti() {
+  if (reduced) return;
+  const c = document.createElement('div'); c.className = 'confetti';
+  const cols = ['#ffd23f', '#2d6cdf', '#e8412c', '#1f9d55', '#8e5bd9'];
+  for (let i = 0; i < 60; i++) { const e = document.createElement('i'); e.style.left = Math.random() * 100 + '%'; e.style.background = cols[i % 5]; e.style.animationDelay = Math.random() * 1.2 + 's'; c.appendChild(e); }
+  document.body.appendChild(c); setTimeout(() => c.remove(), 4500);
+}
+function probeReward() {
+  S.rp = (S.rp || 0) + 1; S.rpSolved = (S.rpSolved || 0) + 1;
+  const out = [];
+  const m = S.team.filter(x => x.lvl < 5).sort((a, b) => a.lvl - b.lvl)[0];
+  if (m) { const old = monName(m); m.lvl++; out.push(['info', 'Belohnung: ' + old + ' steigt auf Stufe ' + m.lvl + '.' + (m.lvl === 3 ? ' Es entwickelt sich zu ' + SPECIES[m.sp].evo + '!' : '')]); }
+  if (S.rp >= RARE_AT && !S.caught.kristallo) { addMon('kristallo'); out.push(['ok', '<b>Seltener Fund!</b> In der Probe hat sich ein Kristallo versteckt. Es schließt sich deinem Team an!']); confetti(); }
+  if (S.rp >= LEGEND_AT && !S.caught.atomion) { addMon('atomion'); out.push(['ok', '<b>Legendär!</b> Atomion erscheint und schließt sich dir an. Das schaffen nur echte Profis!']); confetti(); }
+  const next = !S.caught.kristallo ? ['das seltene Kristallo', RARE_AT] : !S.caught.atomion ? ['das legendäre Atomion', LEGEND_AT] : null;
+  if (next) out.push(['info', 'Rätselpunkte: ' + S.rp + '. Bei ' + next[1] + ' Punkten wartet ' + next[0] + '.']);
+  return out;
+}
+function rpHTML() {
+  const rp = S.rp || 0;
+  return `<div class="rp"><b>Rätselpunkte: ${rp}</b><div class="rpbar" aria-hidden="true">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= rp ? 'on' : ''}${i === RARE_AT || i === LEGEND_AT ? ' goal' : ''}"></i>`).join('')}</div><small>3 Punkte: seltenes Kristallo${S.caught.kristallo ? ' ✓' : ''} · 5 Punkte: legendäres Atomion${S.caught.atomion ? ' ✓' : ''}</small></div>`;
+}
+function probeJar(s) { return `<svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><rect x="9" y="3" width="14" height="5" rx="1.5" fill="${O}"/><rect x="6" y="7" width="20" height="23" rx="6" fill="#ffd23f" stroke="${O}" stroke-width="2.2"/><text x="16" y="25" text-anchor="middle" font-size="15" font-weight="900" fill="${O}" font-family="Nunito,sans-serif">?</text></svg>`; }
+function shelfProbe() {
+  if (!S.flags.firstExp) return '';
+  let h = '<h3>Rätselprobe</h3>';
+  if (probeActive()) {
+    h += `<div class="stoffs"><button type="button" class="sbtn probe" id="ls-probe" data-act="labStoff" data-arg="probe" aria-pressed="${UI.lab.stoff === 'probe'}">${probeJar()}<span>Rätselprobe ${S.probe.nr}<small>${portionsLeft()} von ${PROBE_PORTIONS} Portionen übrig</small></span></button></div>`;
+  } else {
+    const ok = probeGroups().length > 0;
+    h += `<button type="button" class="gbtn sm" id="probe-new" data-act="newProbe"${ok ? '' : ' disabled'}>Rätselprobe holen</button>`;
+    if (!ok) h += '<p class="note">Dafür brauchst du mindestens zwei ähnlich aussehende Stoffe im Stoffschrank.</p>';
+  }
+  h += msgsHTML(UI.lab.pmsgs) + rpHTML();
+  return h;
+}
+function probePanel() {
+  const P = S.probe, g = GROUPS[P.grp], L = UI.lab, s = labS();
+  const possible = g.ids.filter(owned);
+  const props = PROPS.filter(p => P.res[p]);
+  let h = `<h3>Rätselprobe ${P.nr} · ${g.t}</h3>
+    <p class="note">Mögliche Stoffe: ${possible.map(id => STOFFE[id].n).join(', ')}. Jeder neue Versuch verbraucht eine Portion (noch ${portionsLeft()} von ${PROBE_PORTIONS}). Überlege vorher: Welcher Versuch unterscheidet diese Stoffe?</p>
+    <div class="data">${props.length ? props.map(p => `<span>${PNAME[p]}: ${propValS(s, p)}</span>`).join('') : '<span>Noch keine Ergebnisse im Protokoll</span>'}</div>`;
+  if (L.cmp) {
+    const cols = props.length ? props : ['smp', 'sdp', 'rho', 'leit', 'ph'];
+    h += `<div class="tbl-wrap"><table class="dex" style="min-width:0"><thead><tr><th>Vergleich</th>${cols.map(p => `<th>${PSHORT[p]}</th>`).join('')}</tr></thead><tbody>
+      <tr><td class="nm">Rätselprobe ${P.nr}</td>${cols.map(p => `<td>${P.res[p] ? `<span class="v">${propValS(s, p)}</span>` : '<span class="q">·</span>'}</td>`).join('')}</tr>
+      ${possible.map(id => `<tr><td class="nm">${esc(STOFFE[id].n)}</td>${cols.map(p => `<td>${known(id, p) || (p === 'loes' && id === 'wasser') ? `<span class="v">${propValS(pxS(id), p)}</span>` : '<span class="q" title="noch nicht untersucht">?</span>'}</td>`).join('')}</tr>`).join('')}
+      </tbody></table></div><p class="note">Werte aus deinem Forscherbuch. Fehlt ein Wert (?), untersuche den Stoff vorher selbst.</p>`;
+  }
+  const cands = probeCands();
+  if (cands.length > 1) h += `<p class="msg">Deine Ergebnisse passen noch zu mehreren Stoffen. ${portionsLeft() ? 'Mach einen weiteren Versuch.' : 'Leider sind keine Portionen mehr übrig – gib die Probe zurück und hol dir eine neue.'}</p>`;
+  else h += `<p class="lead"><b>Welcher Stoff ist es?</b> Vergleiche dein Protokoll mit dem Forscherbuch. Achtung: Wer falsch benennt, verliert einen Rätselpunkt – raten lohnt sich nicht.</p><div class="opts">${possible.map(id => `<button type="button" class="opt" id="pn-${id}" data-act="nameProbe" data-arg="${id}">${esc(STOFFE[id].n)}</button>`).join('')}</div>`;
+  h += `<div class="row"><button type="button" class="gbtn white sm" id="probe-cmp" data-act="toggleCmp">${L.cmp ? 'Vergleich ausblenden' : 'Mit Forscherbuch vergleichen'}</button><button type="button" class="gbtn white sm" id="probe-drop" data-act="dropProbe">Probe zurückgeben</button></div>`;
+  return h;
+}
+
+/* ---------- Labor ---------- */
+const isProbe = () => UI.lab && UI.lab.stoff === 'probe';
+const labS = () => (isProbe() ? probeStoff() : STOFFE[UI.lab.stoff]);
+const knownL = p => (isProbe() ? !!S.probe.res[p] : known(UI.lab.stoff, p));
+const expDoneL = e => EXPS[e].props.every(p => knownL(p) || (p === 'loes' && UI.lab.stoff === 'wasser'));
 function openLab() {
   if (!UI.lab) {
-    const st = S.stoffe.indexOf(S.lab.stoff) >= 0 ? S.lab.stoff : S.stoffe[0];
-    UI.lab = { stoff: st, exp: S.lab.exp || 'kurve', phase: 'setup', p: 0, msgs: [], inp: {}, zers: false };
+    const st = S.lab.stoff === 'probe' && probeActive() ? 'probe' : owned(S.lab.stoff) ? S.lab.stoff : S.stoffe[0];
+    UI.lab = { stoff: st, exp: S.lab.exp || 'kurve', phase: 'setup', p: 0, msgs: [], inp: {}, zers: false, pmsgs: [] };
     prepLab();
   }
   openScreen('lab');
 }
 function prepLab() {
-  const L = UI.lab, s = STOFFE[L.stoff];
-  L.phase = 'setup'; L.p = 0; L.msgs = []; L.inp = {}; L.zers = false; L.cursor = null; L.picked = null;
+  const L = UI.lab, s = labS();
+  L.phase = 'setup'; L.p = 0; L.msgs = []; L.inp = {}; L.zers = false; L.cursor = null; L.picked = null; L.step = 'obs'; L.lock = false;
   L.curve = makeCurve(s);
   const Vs = s.kind === 'liquid' ? [20, 25, 40, 50] : [5, 8, 10, 12, 20];
   const V = rnd(Vs); L.sample = { V: V, m: Math.round(s.rho * V * 100) / 100 };
   S.lab = { stoff: L.stoff, exp: L.exp };
 }
-const expDone = (id, e) => EXPS[e].props.every(p => known(id, p) || (p === 'loes' && id === 'wasser'));
 SCREENS.lab = () => {
-  const L = UI.lab, s = STOFFE[L.stoff];
+  const L = UI.lab, s = labS(), P = isProbe();
   const shelf = S.stoffe.map(id => {
     const k = PROPS.filter(p => known(id, p)).length, tot = id === 'wasser' ? 7 : 8;
     return `<button type="button" class="sbtn" id="ls-${id}" data-act="labStoff" data-arg="${id}" aria-pressed="${id === L.stoff}">${jarIcon(id)}<span>${esc(STOFFE[id].n)}<small>${k}/${tot} bekannt</small></span></button>`;
   }).join('');
   const missing = ORDER.length - S.stoffe.length;
+  const noPortion = P && !portionsLeft();
   const stations = EXP_ORDER.map(e => {
-    const dis = e === 'loes' && L.stoff === 'wasser';
-    return `<button type="button" class="st-btn" id="le-${e}" data-act="labExp" data-arg="${e}" aria-pressed="${e === L.exp}"${dis ? ' disabled' : ''}>${icon(e)}<span>${EXPS[e].n}</span>${!dis && expDone(L.stoff, e) ? '<span class="ck" aria-label="erledigt">✓</span>' : ''}</button>`;
+    const dis = (e === 'loes' && L.stoff === 'wasser') || (noPortion && !S.probe.used[e]);
+    return `<button type="button" class="st-btn" id="le-${e}" data-act="labExp" data-arg="${e}" aria-pressed="${e === L.exp}"${dis ? ' disabled' : ''}>${icon(e)}<span>${EXPS[e].n}</span>${!dis && expDoneL(e) ? '<span class="ck" aria-label="erledigt">✓</span>' : ''}</button>`;
   }).join('');
   return winHTML('Labor', `<div class="lab">
-    <aside class="shelf"><h3>Stoffschrank</h3><div class="stoffs">${shelf}${missing ? `<div class="sbtn locked">${missing} Proben liegen noch versteckt in der Umgebung.</div>` : ''}</div></aside>
+    <aside class="shelf">${shelfProbe()}<h3>Stoffschrank</h3><div class="stoffs">${shelf}${missing ? `<div class="sbtn locked">${missing} Proben liegen noch versteckt in der Umgebung.</div>` : ''}</div></aside>
     <section class="bench">
       <div class="row"><h3 style="flex:1">${esc(s.n)} <span class="note">· ${esc(s.z)} bei 20 °C · ${esc(s.look)}</span></h3></div>
+      ${P ? `<div class="ask probe-panel">${probePanel()}</div>` : ''}
       <div class="stations" role="group" aria-label="Versuche">${stations}</div>
       <div class="stage"><svg id="lab-svg" viewBox="0 0 640 360" role="img" aria-label="Versuchsaufbau ${esc(EXPS[L.exp].n)}"></svg></div>
       <div class="ask" id="lab-ask">${labAsk()}</div>
@@ -1109,20 +1236,49 @@ const SETUP = {
   brenn: 'Die Probe wird auf einem Verbrennungslöffel in die Brennerflamme gehalten und wieder herausgenommen.',
   ph: 'Die Probe kommt in Wasser, dann tropfst du Universalindikator dazu. Vergleiche die Farbe mit der Farbskala.'
 };
+// Beobachtungen (Schritt 1) – getrennt von der Deutung (Schritt 2)
+function obsOpts(e, s) {
+  const liq = s.kind === 'liquid';
+  switch (e) {
+    case 'loes': return liq ? [['misch', 'Sie verteilt sich gleichmäßig im Wasser, man sieht keine Grenze.'], ['schicht', 'Sie bildet eine eigene Schicht über dem Wasser.']]
+      : [['weg', 'Die Probe ist nicht mehr zu sehen, das Wasser ist klar.'], ['boden', 'Die Probe liegt unverändert am Boden.'], ['oben', 'Die Probe schwimmt oben auf dem Wasser.']];
+    case 'leit': return [['hell', 'Die Lampe leuchtet hell.'], ['schwach', 'Die Lampe leuchtet schwach.'], ['aus', 'Die Lampe bleibt aus.']];
+    case 'mag': return [['an', 'Die Probe wird angezogen und bleibt am Magneten hängen.'], ['liegt', 'Die Probe bleibt liegen.'], ['weg', 'Die Probe wird vom Magneten weggeschoben.']];
+    case 'brenn': return liq ? [['brennt', 'Sie brennt auch außerhalb der Flamme weiter.'], ['zischt', 'Sie zischt und verdampft, brennt aber nicht.']]
+      : [['brennt', 'Sie brennt auch außerhalb der Flamme weiter.'], ['gluet', 'Sie glüht in der Flamme, brennt danach aber nicht weiter.'], ['gelb', 'Die Flamme färbt sich kurz gelb, die Probe brennt nicht.']];
+    case 'ph': return [['rot', 'rot bis orange'], ['gelb', 'gelb'], ['gruen', 'grün'], ['violett', 'blau bis violett']];
+  }
+  return [];
+}
+function obsKey(e, s) {
+  const liq = s.kind === 'liquid';
+  switch (e) {
+    case 'loes': return liq ? (s.loes ? 'misch' : 'schicht') : (s.loes ? 'weg' : s.rho < 1 ? 'oben' : 'boden');
+    case 'leit': return s.leit ? (s.weak ? 'schwach' : 'hell') : 'aus';
+    case 'mag': return s.mag ? 'an' : 'liegt';
+    case 'brenn': return s.brenn ? 'brennt' : liq ? 'zischt' : s.kind === 'metal' ? 'gluet' : 'gelb';
+    case 'ph': return { sauer: 'rot', neutral: 'gruen', alkalisch: 'violett' }[s.ph];
+  }
+  return '';
+}
 function labAsk() {
-  const L = UI.lab, s = STOFFE[L.stoff], e = L.exp, done = expDone(L.stoff, e);
-  const rec = EXPS[e].props.filter(p => known(L.stoff, p)).map(p => `<span>${PNAME[p]}: ${propVal(L.stoff, p)}</span>`).join('');
-  const replay = `<button type="button" class="gbtn white sm" id="lab-replay" data-act="labRun">Nochmal ansehen</button>`;
+  const L = UI.lab, s = labS(), e = L.exp, done = expDoneL(e);
+  const rec = EXPS[e].props.filter(p => knownL(p)).map(p => `<span>${PNAME[p]}: ${propValS(s, p)}</span>`).join('');
+  const replay = `<button type="button" class="gbtn ${L.lock ? 'blue' : 'white sm'}" id="lab-replay" data-act="labRun">Nochmal ansehen</button>`;
+  const lockNote = L.lock ? '<p class="note"><b>Sieh dir den Versuch noch einmal genau an.</b> Danach kannst du wieder antworten.</p>' : '';
   if (L.phase === 'setup') {
-    return `<p class="lead">${SETUP[e]}</p><div class="row"><button type="button" class="gbtn big blue" id="lab-run" data-act="labRun">Versuch starten</button>${done ? '<span class="note">Diesen Versuch hast du schon ausgewertet.</span>' : ''}</div>${rec ? `<div class="data">${rec}</div>` : ''}`;
+    const cost = isProbe() && !S.probe.used[e] ? '<span class="note">Verbraucht 1 Portion der Rätselprobe.</span>' : '';
+    return `<p class="lead">${SETUP[e]}</p><div class="row"><button type="button" class="gbtn big blue" id="lab-run" data-act="labRun">Versuch starten</button>${cost}${done ? '<span class="note">Diesen Versuch hast du schon ausgewertet.</span>' : ''}</div>${rec ? `<div class="data">${rec}</div>` : ''}${msgsHTML(L.msgs)}`;
   }
   if (L.phase === 'run') return `<p class="lead">Der Versuch läuft … beobachte genau!</p>`;
   if (L.phase === 'done') {
-    const next = EXP_ORDER.find(x => !expDone(L.stoff, x) && !(x === 'loes' && L.stoff === 'wasser'));
-    return `${msgsHTML(L.msgs)}${rec ? `<div class="data">${rec}</div>` : ''}<div class="row">${replay}${next ? `<button type="button" class="gbtn sm" id="lab-next" data-act="labExp" data-arg="${next}">Weiter: ${EXPS[next].n}</button>` : '<span class="note">Alle Versuche mit diesem Stoff erledigt – wähle links einen anderen Stoff.</span>'}</div>`;
+    const next = EXP_ORDER.find(x => !expDoneL(x) && !(x === 'loes' && L.stoff === 'wasser'));
+    const nextBtn = isProbe() ? '<span class="note">Ergebnis steht im Probenprotokoll oben.</span>' : next ? `<button type="button" class="gbtn sm" id="lab-next" data-act="labExp" data-arg="${next}">Weiter: ${EXPS[next].n}</button>` : '<span class="note">Alle Versuche mit diesem Stoff erledigt – wähle links einen anderen Stoff.</span>';
+    return `${msgsHTML(L.msgs)}${rec ? `<div class="data">${rec}</div>` : ''}<div class="row">${replay}${nextBtn}</div>`;
   }
   // Frage
   let h = '';
+  const dis = L.lock ? ' disabled' : '';
   if (e === 'kurve') {
     h += `<p class="lead"><b>Werte das Diagramm aus.</b> Tippe oder fahre über die Kurve, um Werte abzulesen.</p>
       <p class="readout" id="lab-read">${L.cursor ? L.cursor : 'Ablesen: noch kein Punkt gewählt'}</p>
@@ -1137,6 +1293,8 @@ function labAsk() {
       <p class="lead"><b>Berechne die Dichte:</b> ρ = m : V. (1 mL = 1 cm³, runde auf zwei Nachkommastellen)</p>
       <div class="numrow"><label for="in-rho">Dichte ρ</label><input class="num-in" id="in-rho" data-inp="rho" inputmode="decimal" autocomplete="off" value="${esc(L.inp.rho || '')}"><span>g/cm³</span></div>
       <div class="row"><button type="button" class="gbtn blue" id="chk-rho" data-act="checkRho">Prüfen</button>${replay}</div>`;
+  } else if (L.step !== 'deut') {
+    h += `<p class="lead"><b>Schritt 1 – Beobachtung:</b> Was hast du gesehen?</p><div class="opts">${obsOpts(e, s).map(o => `<button type="button" class="opt" id="obs-${o[0]}" data-act="labObs" data-arg="${o[0]}"${dis}>${o[1]}</button>`).join('')}</div>${lockNote}<div class="row">${replay}</div>`;
   } else {
     const Q = {
       loes: ['Löst sich ' + s.n + ' in Wasser?', [['ja', s.kind === 'liquid' ? 'Ja, mischt sich mit Wasser' : 'Ja, löst sich'], ['nein', 'Nein']]],
@@ -1145,7 +1303,7 @@ function labAsk() {
       brenn: ['Ist ' + s.n + ' brennbar?', [['ja', 'Ja, brennbar'], ['nein', 'Nein, nicht brennbar']]],
       ph: ['Ist ' + s.n + ' sauer, neutral oder alkalisch?', [['sauer', 'sauer'], ['neutral', 'neutral'], ['alkalisch', 'alkalisch']]]
     }[e];
-    h += `<p class="lead"><b>${Q[0]}</b></p><div class="opts">${Q[1].map(o => `<button type="button" class="opt${L.picked === o[0] ? ' wrong' : ''}" id="ans-${o[0]}" data-act="labAnswer" data-arg="${o[0]}">${o[1]}</button>`).join('')}</div><div class="row">${replay}</div>`;
+    h += `<p class="lead"><b>Schritt 2 – Deutung:</b> ${Q[0]}</p><div class="opts">${Q[1].map(o => `<button type="button" class="opt${L.picked === o[0] ? ' wrong' : ''}" id="ans-${o[0]}" data-act="labAnswer" data-arg="${o[0]}"${dis}>${o[1]}</button>`).join('')}</div>${lockNote}<div class="row">${replay}</div>`;
   }
   return h + msgsHTML(L.msgs);
 }
@@ -1161,43 +1319,82 @@ function obs(e, s) {
       if (s.brenn) return s.n + ' entzündet sich und brennt auch außerhalb der Brennerflamme weiter.';
       if (s.kind === 'liquid') return s.n + ' zischt und verdampft, entzündet sich aber nicht.';
       if (s.kind === 'metal') return s.n + ' glüht in der Flamme, brennt aber nicht. Außerhalb der Flamme kühlt es wieder ab.';
-      return s.n + ' brennt nicht.';
+      return 'Die Flamme färbt sich kurz gelb, ' + s.n + ' brennt aber nicht.';
     case 'ph': return 'Der Universalindikator färbt sich ' + { sauer: 'rot', neutral: 'grün', alkalisch: 'violett' }[s.ph] + '.';
   }
   return '';
 }
 function record(ok, learned) {
-  const L = UI.lab, key = L.stoff + ':' + L.exp, r = S.exp[key] || (S.exp[key] = { s: 0, w: 0 });
-  learned.forEach(p => learn(L.stoff, p));
+  const L = UI.lab, P = isProbe(), key = (P ? 'P' + S.probe.nr : L.stoff) + ':' + L.exp, r = S.exp[key] || (S.exp[key] = { s: 0, w: 0 });
+  learned.forEach(p => { if (P) S.probe.res[p] = 1; else learn(L.stoff, p); });
   if (ok) { if (!r.s) r.s = r.w ? 2 : 1; S.flags.firstExp = 1; L.phase = 'done'; }
   else r.w++;
   save(); updateHUD();
 }
+const newMsg = s => (isProbe() ? 'Ins Probenprotokoll eingetragen' : 'Neu im Forscherbuch: ' + s.n);
 const LAB_ACT = {
-  labStoff(id) { UI.lab.stoff = id; if (id === 'wasser' && UI.lab.exp === 'loes') UI.lab.exp = 'kurve'; cancelAnim(); prepLab(); },
+  labStoff(id) { UI.lab.stoff = id; if (id === 'wasser' && UI.lab.exp === 'loes') UI.lab.exp = 'kurve'; UI.lab.cmp = false; cancelAnim(); prepLab(); },
   labExp(e) { UI.lab.exp = e; cancelAnim(); prepLab(); },
   labRun() {
-    const L = UI.lab; const wasDone = expDone(L.stoff, L.exp); const back = L.phase;
+    const L = UI.lab;
+    if (isProbe() && !S.probe.used[L.exp]) {
+      if (!portionsLeft()) { L.msgs = [['bad', 'Von dieser Probe ist nichts mehr übrig.']]; return; }
+      S.probe.used[L.exp] = 1; save();
+    }
+    const wasDone = expDoneL(L.exp), back = L.phase;
     L.phase = 'run'; L.cursor = null; renderScreen();
-    play(EXPS[L.exp].dur, () => { L.phase = (wasDone || back === 'done') ? 'done' : 'ask'; if (L.phase === 'done' && !L.msgs.length) L.msgs = obsMsgs(); renderScreen(); });
+    play(EXPS[L.exp].dur, () => {
+      L.phase = (wasDone || back === 'done') ? 'done' : 'ask';
+      if (back === 'ask' && L.lock) { L.lock = false; L.msgs = []; }
+      if (L.phase === 'done' && !L.msgs.length) L.msgs = obsMsgs();
+      renderScreen();
+    });
     return 'keep';
   },
+  labObs(k) {
+    const L = UI.lab, s = labS();
+    if (L.lock) return;
+    if (k === obsKey(L.exp, s)) { L.step = 'deut'; L.msgs = [['ok', 'Genau beobachtet!']]; return; }
+    record(false, []); L.lock = true;
+    L.msgs = [['bad', 'Das passt nicht zu dem, was im Versuch passiert ist.']];
+  },
   labAnswer(a) {
-    const L = UI.lab, s = STOFFE[L.stoff], e = L.exp;
-    const truth = e === 'ph' ? s.ph : (propYes(L.stoff, EXPS[e].props[0]) ? 'ja' : 'nein');
-    if (a === truth) { record(true, EXPS[e].props); L.picked = null; L.msgs = [['ok', 'Richtig! ' + PNAME[EXPS[e].props[0]] + ': ' + propVal(L.stoff, EXPS[e].props[0]) + '.']].concat(obsMsgs()); toast('Neu im Forscherbuch: ' + s.n); return; }
-    L.picked = a; record(false, []);
+    const L = UI.lab, s = labS(), e = L.exp;
+    if (L.lock) return;
+    const truth = e === 'ph' ? s.ph : (propYesS(s, EXPS[e].props[0]) ? 'ja' : 'nein');
+    if (a === truth) { record(true, EXPS[e].props); L.picked = null; L.msgs = [['ok', 'Richtig! ' + PNAME[EXPS[e].props[0]] + ': ' + propValS(s, EXPS[e].props[0]) + '.']].concat(obsMsgs()); toast(newMsg(s)); return; }
+    L.picked = a; record(false, []); L.lock = true;
     let t;
-    if (e === 'loes') t = s.loes ? 'Schau noch mal hin: Ist nach dem Schütteln noch etwas von ' + s.n + ' zu sehen? Wenn nicht, hat es sich gelöst.' : 'Schau noch mal hin: ' + s.n + ' ist nach dem Schütteln noch zu sehen – am Boden, oben schwimmend oder als eigene Schicht.';
-    else if (e === 'leit') t = s.leit ? 'Achte auf die Lampe: Auch ein schwaches Leuchten bedeutet, dass Strom fließt.' : 'Achte auf die Lampe: Leuchtet sie wirklich?';
-    else if (e === 'mag') t = (s.kind === 'metal' && !s.mag) ? 'Vorsicht, typischer Irrtum: Nicht alle Metalle sind magnetisch! Bewegt sich ' + s.n + ' wirklich zum Magneten?' : 'Beobachte genau, ob die Probe zum Magneten springt.';
-    else if (e === 'brenn') t = s.brenn ? 'Schau, was nach dem Herausnehmen aus der Flamme passiert.' : 'Entscheidend ist, ob die Probe auch außerhalb der Brennerflamme weiterbrennt. Glühen allein heißt nicht brennen.';
-    else t = 'Vergleiche die Farbe im Reagenzglas mit der Farbskala: rot bis orange = sauer, grün = neutral, blau bis violett = alkalisch.';
+    if (e === 'loes') t = s.loes ? 'Wenn nach dem Schütteln nichts mehr von der Probe zu sehen ist, hat sie sich gelöst.' : 'Ist die Probe nach dem Schütteln noch zu sehen – am Boden, oben oder als eigene Schicht –, hat sie sich nicht gelöst.';
+    else if (e === 'leit') t = s.leit ? 'Auch ein schwaches Leuchten bedeutet, dass Strom fließt.' : 'Wenn die Lampe aus bleibt, fließt kein Strom.';
+    else if (e === 'mag') t = (s.kind === 'metal' && !s.mag) ? 'Vorsicht, typischer Irrtum: Nicht alle Metalle sind magnetisch!' : 'Magnetisch ist ein Stoff, wenn er vom Magneten angezogen wird.';
+    else if (e === 'brenn') t = s.brenn ? 'Brennt die Probe außerhalb der Flamme weiter, ist sie brennbar.' : 'Glühen oder verdampfen heißt nicht brennen. Brennbar ist nur, was außerhalb der Flamme weiterbrennt.';
+    else t = 'Rot bis orange = sauer, grün = neutral, blau bis violett = alkalisch.';
     L.msgs = [['bad', 'Nicht ganz. ' + t]];
   },
   toggleZers() { UI.lab.zers = !UI.lab.zers; },
+  toggleCmp() { UI.lab.cmp = !UI.lab.cmp; },
+  newProbe() {
+    newProbe(); UI.lab.pmsgs = []; UI.lab.stoff = 'probe'; UI.lab.cmp = false; cancelAnim(); prepLab(); save();
+    toast('Neue Rätselprobe ' + S.probe.nr);
+  },
+  dropProbe() { S.probe = null; UI.lab.stoff = S.stoffe[0]; UI.lab.pmsgs = [['info', 'Probe zurückgegeben. Hol dir eine neue, wenn du bereit bist.']]; cancelAnim(); prepLab(); save(); },
+  nameProbe(id) {
+    const P = S.probe, real = STOFFE[P.stoff];
+    if (probeCands().length > 1) return;
+    let msgs;
+    if (id === P.stoff) msgs = [['ok', '<b>Richtig bestimmt!</b> Rätselprobe ' + P.nr + ' ist ' + real.n + '.']].concat(probeReward());
+    else {
+      S.rp = Math.max(0, (S.rp || 0) - 1); S.rpW = (S.rpW || 0) + 1;
+      const diff = Object.keys(P.res).filter(p => !sameProp(pxS(id), pxS(P.stoff), p));
+      msgs = [['bad', 'Leider falsch: Rätselprobe ' + P.nr + ' war ' + real.n + '. Du verlierst einen Rätselpunkt.']];
+      if (diff.length) msgs.push(['info', 'Daran hättest du es erkennen können – ' + diff.map(p => PNAME[p] + ': Probe ' + propValS(pxS(P.stoff), p) + ', ' + STOFFE[id].n + ' ' + propValS(pxS(id), p)).join('; ') + '.']);
+    }
+    P.done = id === P.stoff ? 'ok' : 'bad';
+    UI.lab.pmsgs = msgs; UI.lab.stoff = S.stoffe[0]; cancelAnim(); prepLab(); save(); updateHUD();
+  },
   checkKurve() {
-    const L = UI.lab, s = STOFFE[L.stoff], C = L.curve;
+    const L = UI.lab, s = labS(), C = L.curve;
     const a = parseNum(L.inp.smp), b = parseNum(L.inp.sdp);
     const tol = Math.max(3, Math.round((C.ax.hi - C.ax.lo) * 0.01));
     if (a === null || (!L.zers && b === null)) { L.msgs = [['info', 'Trag beide Werte ein – oder wähle „zersetzt sich vorher“.']]; return; }
@@ -1218,27 +1415,27 @@ const LAB_ACT = {
     const learned = []; if (okA) learned.push('smp'); if (okB) learned.push('sdp');
     if (okA && okB) {
       record(true, learned);
-      const more = [['ok', 'Richtig! Schmelztemperatur: ' + propVal(L.stoff, 'smp') + ', Siedetemperatur: ' + propVal(L.stoff, 'sdp') + '.'],
+      const more = [['ok', 'Richtig! Schmelztemperatur: ' + propValS(s, 'smp') + ', Siedetemperatur: ' + propValS(s, 'sdp') + '.'],
         ['info', 'Beim Schmelzen und Sieden bleibt die Temperatur gleich, obwohl weiter geheizt wird: Die Energie wird für die Änderung des Aggregatzustands gebraucht.']];
       if (s.notes && s.notes.smp) more.push(['info', s.notes.smp]);
       if (s.notes && s.notes.sdp) more.push(['info', s.notes.sdp]);
       if (C.top > 1000) more.push(['info', 'Im Schullabor schafft der Gasbrenner nur etwa 1000 °C. So hohe Temperaturen misst man in Spezialöfen.']);
-      L.msgs = more; toast('Neu im Forscherbuch: ' + s.n);
+      L.msgs = more; toast(newMsg(s));
     } else {
       record(false, learned);
-      if (learned.length) msgs.unshift(['ok', 'Ein Wert stimmt schon und steht im Forscherbuch.']);
+      if (learned.length) msgs.unshift(['ok', 'Ein Wert stimmt schon und ist eingetragen.']);
       L.msgs = msgs;
     }
   },
   checkRho() {
-    const L = UI.lab, s = STOFFE[L.stoff], v = parseNum(L.inp.rho), V = L.sample.V, m = L.sample.m;
+    const L = UI.lab, s = labS(), v = parseNum(L.inp.rho), V = L.sample.V, m = L.sample.m;
     if (v === null) { L.msgs = [['info', 'Trag einen Wert ein, z. B. 2,5.']]; return; }
     const exact = m / V;
     if (Math.abs(v - exact) <= 0.03) {
       record(true, ['rho']);
       L.msgs = [['ok', 'Richtig! ρ = ' + num(m, 2) + ' g : ' + V + ' cm³ ≈ ' + num(exact, 2) + ' g/cm³.'],
         ['info', s.rho < 1 ? 'Die Dichte ist kleiner als die von Wasser (1 g/cm³). Löst sich der Stoff nicht, schwimmt er auf Wasser.' : s.rho > 1.05 ? 'Die Dichte ist größer als die von Wasser (1 g/cm³). Löst sich der Stoff nicht, geht er in Wasser unter.' : 'Die Dichte ist fast genauso groß wie die von Wasser.']];
-      toast('Neu im Forscherbuch: ' + s.n);
+      toast(newMsg(s));
       return;
     }
     record(false, []);
@@ -1250,7 +1447,7 @@ const LAB_ACT = {
   }
 };
 function obsMsgs() {
-  const L = UI.lab, s = STOFFE[L.stoff], e = L.exp;
+  const L = UI.lab, s = labS(), e = L.exp;
   if (e === 'kurve' || e === 'dichte') return [];
   const p = EXPS[e].props[0], out = [['info', 'Beobachtung: ' + obs(e, s)]];
   if (s.notes && s.notes[p]) out.push(['info', s.notes[p]]);
@@ -1282,7 +1479,7 @@ function play(dur, done) {
 }
 function drawStage(p) {
   UI.lab.p = p; const el = $('#lab-svg'); if (!el) return;
-  const s = STOFFE[UI.lab.stoff];
+  const s = labS();
   el.innerHTML = BG + SCENE[UI.lab.exp](s, p, UI.lab);
 }
 const BG = `<rect width="640" height="360" fill="#eef4fb"/><g stroke="#dde7f3" stroke-width="2">${[70, 140, 210].map(y => `<line x1="0" x2="640" y1="${y}" y2="${y}"/>`).join('')}${[100, 260, 420, 580].map(x => `<line y1="0" y2="300" x1="${x}" x2="${x}"/>`).join('')}</g><rect y="300" width="640" height="60" fill="#c9d4e2"/><rect y="300" width="640" height="6" fill="#aebccf"/>`;
@@ -1518,7 +1715,7 @@ SCENE.dichte = (s, p, L) => {
   } else {
     const mf = seg(p, 0.05, 0.35);
     h += scale(70, m * mf) + solidShape(s, 155, 214, 0.9);
-    const oil = s.loes === true;
+    const oil = s.loes === true || (s.probe && s.kind === 'powder');
     const drop = seg(p, 0.45, 0.7);
     h += cyl(430, 50 + V * drop, oil ? '#f2c94c' : '#bfe6ff');
     if (drop < 1) h += solidShape(s, 458, 40 + drop * 200, 0.45);
@@ -1631,7 +1828,7 @@ function menuTeam() {
   if (!S.team.length) return '<p class="lead">Noch keine Stoffmon. Sprich mit Prof. Kolbe!</p>';
   let h = '<p class="lead">Füttere deine Stoffmon mit passenden Stoffen. Bei Stufe 3 entwickeln sie sich, Stufe 5 ist das Maximum. Stärkere Stoffmon helfen dir in der Arena.</p><div class="team">';
   S.team.forEach((m, i) => {
-    h += `<div class="tcard">${monSVG(m.sp, m.lvl >= 3, '')}<h3>${monName(m)}</h3><div>${typBadge(m.sp)}</div><div class="lvl" aria-label="Stufe ${m.lvl} von 5">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= m.lvl ? 'on' : ''}"></i>`).join('')}</div>
+    h += `<div class="tcard">${monSVG(m.sp, m.lvl >= 3, '')}<h3>${monName(m)}</h3><div>${typBadge(m.sp)}${SPECIES[m.sp].rare ? ` <span class="pill ok">${SPECIES[m.sp].rare}</span>` : ''}</div><div class="lvl" aria-label="Stufe ${m.lvl} von 5">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= m.lvl ? 'on' : ''}"></i>`).join('')}</div>
       <div class="wish">${m.lvl >= 5 ? 'Höchste Stufe erreicht!' : `Wunsch: ein Stoff, der <b>${COND[m.wish].t}</b>.`}</div>
       ${m.lvl < 5 ? `<div style="grid-column:1/-1"><button type="button" class="gbtn sm" id="feed-${i}" data-act="feedOpen" data-arg="${i}">Füttern</button></div>` : ''}</div>`;
   });
@@ -1657,11 +1854,14 @@ function quests() {
     [c >= 2, 'Fang ein wildes Stoffmon im hohen Gras.'],
     [S.stoffe.length >= 8, 'Finde mindestens 4 weitere Stoffproben (' + S.stoffe.length + '/8).'],
     [d >= 30, 'Trag 30 Eigenschaften ins Forscherbuch ein (' + Math.min(d, 30) + '/30).'],
+    [(S.rpSolved || 0) >= 1, 'Bestimme im Labor eine Rätselprobe.'],
     [S.team.some(m => m.lvl >= 3), 'Bring ein Stoffmon auf Stufe 3, damit es sich entwickelt.'],
     [c >= 4, 'Fang 4 verschiedene Stoffmon – dann öffnet sich die Arena (' + Math.min(c, 4) + '/4).'],
     [S.arena.won, 'Besiege Arenaleiterin Marie und hol dir den Orden.'],
     [d >= DEX_TOTAL, '★ Füll das ganze Forscherbuch (' + d + '/' + DEX_TOTAL + ').'],
-    [c >= 9, '★ Fang alle 9 Stoffmon (' + c + '/9).']
+    [!!S.caught.kristallo, 'Sammle ' + RARE_AT + ' Rätselpunkte für das seltene Kristallo (' + Math.min(S.rp || 0, RARE_AT) + '/' + RARE_AT + ').'],
+    [!!S.caught.atomion, '★ Sammle ' + LEGEND_AT + ' Rätselpunkte für das legendäre Atomion (' + Math.min(S.rp || 0, LEGEND_AT) + '/' + LEGEND_AT + ').'],
+    [c >= SP_TOTAL, '★ Sammle alle ' + SP_TOTAL + ' Stoffmon (' + c + '/' + SP_TOTAL + ').']
   ];
 }
 function menuQuest() { return `<ul class="quests">${quests().map(q => `<li class="${q[0] ? 'on' : ''}">${q[1]}</li>`).join('')}</ul><p class="note">Tipp von Prof. Kolbe: ${esc(nextHint())}</p>`; }
@@ -1813,12 +2013,7 @@ const BAT_ACT = {
 };
 function winArena() {
   const first = !S.arena.won; S.arena.won = true; save(); updateHUD();
-  if (first && !reduced) {
-    const c = document.createElement('div'); c.className = 'confetti';
-    const cols = ['#ffd23f', '#2d6cdf', '#e8412c', '#1f9d55', '#8e5bd9'];
-    for (let i = 0; i < 60; i++) { const e = document.createElement('i'); e.style.left = Math.random() * 100 + '%'; e.style.background = cols[i % 5]; e.style.animationDelay = Math.random() * 1.2 + 's'; c.appendChild(e); }
-    document.body.appendChild(c); setTimeout(() => c.remove(), 4500);
-  }
+  if (first) confetti();
 }
 
 /* ================= Ergebnis-Code ================= */
@@ -1829,8 +2024,8 @@ function checksum(s) {
 }
 function toB64(str) { const b = new TextEncoder().encode(str); let s = ''; for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
 function fromB64(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const bin = atob(s), b = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i); return new TextDecoder().decode(b); }
-// Inhalt: [1, Name, Kurs, Zeit, Forscherbuch, 1.-Versuch-richtig, Fehlversuche, Stoffe, Stoffmon, Stufensumme, Auswahl richtig, Auswahl falsch, Arena(0/1/2), Arena-Fragen richtig, Arena-Fragen gesamt]
-function statsArr() { return [dexCount(), firstTry(), expWrong(), S.stoffe.length, caughtCount(), lvlSum(), S.selR, S.selW, S.arena.won ? 2 : S.arena.tries ? 1 : 0, S.arena.qr, S.arena.qt]; }
+// Inhalt: [1, Name, Kurs, Zeit, Forscherbuch, 1.-Versuch-richtig, Fehlversuche, Stoffe, Stoffmon, Stufensumme, Auswahl richtig, Auswahl falsch, Arena(0/1/2), Arena-Fragen richtig, Arena-Fragen gesamt, Rätselproben gelöst, Rätselproben falsch benannt]
+function statsArr() { return [dexCount(), firstTry(), expWrong(), S.stoffe.length, caughtCount(), lvlSum(), S.selR, S.selW, S.arena.won ? 2 : S.arena.tries ? 1 : 0, S.arena.qr, S.arena.qt, S.rpSolved || 0, S.rpW || 0]; }
 function encodeArr(name, kurs, arr) {
   const p = toB64(JSON.stringify([1, String(name).trim().slice(0, 40), String(kurs).trim().slice(0, 16), Math.floor(Date.now() / 60000).toString(36)].concat(arr)));
   return CONFIG.prefix + '-' + p + '.' + checksum(p);
@@ -1842,7 +2037,7 @@ function decode(code) {
   if (checksum(m[1]) !== m[2]) return { bad: true };
   try {
     const a = JSON.parse(fromB64(m[1]));
-    if (!Array.isArray(a) || a[0] !== 1 || a.length !== 15) return { bad: true };
+    if (!Array.isArray(a) || a[0] !== 1 || a.length !== 17) return { bad: true };
     return { name: String(a[1] || '–'), kurs: String(a[2] || ''), t: parseInt(a[3], 36) * 60000, v: a.slice(4) };
   } catch (e) { return { bad: true }; }
 }
@@ -1855,7 +2050,7 @@ const formsPrefill = () => !!CONFIG.forms && new RegExp('=(%22)?' + CONFIG.place
 function menuAbgabe() {
   const v = statsArr();
   let h = `<p class="lead">Erzeuge deinen Ergebnis-Code und gib ihn ab. Du kannst jederzeit einen neuen Code erzeugen – deine Lehrkraft sieht immer den neuesten.</p>
-    <ul class="sumlist"><li>Forscherbuch <b>${v[0]} / ${DEX_TOTAL}</b></li><li>Versuche im 1. Anlauf richtig <b>${v[1]}</b></li><li>Stoffe gefunden <b>${v[3]} / 12</b></li><li>Stoffmon gefangen <b>${v[4]} / 9</b></li><li>Stoffe richtig ausgewählt <b>${v[6]} von ${v[6] + v[7]}</b></li><li>Arena <b>${v[8] === 2 ? 'Orden ★' : v[8] ? 'versucht' : 'noch nicht'}</b></li></ul>
+    <ul class="sumlist"><li>Forscherbuch <b>${v[0]} / ${DEX_TOTAL}</b></li><li>Versuche im 1. Anlauf richtig <b>${v[1]}</b></li><li>Stoffe gefunden <b>${v[3]} / 12</b></li><li>Stoffmon gefangen <b>${v[4]} / ${SP_TOTAL}</b></li><li>Rätselproben gelöst <b>${v[11]}</b></li><li>Stoffe richtig ausgewählt <b>${v[6]} von ${v[6] + v[7]}</b></li><li>Arena <b>${v[8] === 2 ? 'Orden ★' : v[8] ? 'versucht' : 'noch nicht'}</b></li></ul>
     <div class="fields"><label class="field" for="ab-name">Name<input id="ab-name" data-inp="abname" maxlength="40" value="${esc(S.name)}"></label><label class="field" for="ab-kurs">Klasse / Kurs<input id="ab-kurs" data-inp="abkurs" maxlength="16" placeholder="z. B. 7b" value="${esc(S.kurs)}"></label></div>
     <div class="row"><button type="button" class="gbtn big blue" id="ab-make" data-act="makeCode">Ergebnis-Code erzeugen</button></div>`;
   if (UI.code) {
@@ -1879,7 +2074,7 @@ SCREENS.teacher = () => winHTML('Für Lehrkräfte: Ergebnis-Codes auswerten', `
   <div class="row"><button type="button" class="gbtn white sm" id="ex-load" data-act="exLoad">Beispiel-Codes laden</button><button type="button" class="gbtn white sm" id="tsv-copy" data-act="tsvCopy">Tabelle für Excel kopieren</button><button type="button" class="gbtn white sm" id="codes-clear" data-act="codesClear">Leeren</button></div>
   <div id="t-out">${teacherTable()}</div>
   <textarea class="codes-in" id="tsv-out" readonly hidden aria-label="Tabelle zum Kopieren"></textarea>
-  <p class="note">Forscherbuch: eingetragene Eigenschaften (max. ${DEX_TOTAL}). 1. Anlauf: Versuche, die ohne Fehler ausgewertet wurden; Fehler: falsche Auswertungen insgesamt. Auswahl: angebotene/verfütterte Stoffe richtig/falsch. Arena: Orden, versucht oder nicht betreten, dazu richtige von allen Arena-Fragen.</p>
+  <p class="note">Forscherbuch: eingetragene Eigenschaften (max. ${DEX_TOTAL}). 1. Anlauf: Versuche, die ohne Fehler ausgewertet wurden; Fehler: falsche Auswertungen insgesamt. Auswahl: angebotene/verfütterte Stoffe richtig/falsch. Rätselproben: richtig bestimmte und falsch benannte unbekannte Proben. Arena: Orden, versucht oder nicht betreten, dazu richtige von allen Arena-Fragen.</p>
   <div class="row"><button type="button" class="gbtn" id="t-back" data-act="toTitle">Zurück zum Titelbild</button></div>`);
 function teacherRows() {
   const text = UI.teacher, found = text.match(CODE_RE) || [], rows = [], map = {};
@@ -1895,22 +2090,22 @@ function teacherTable() {
   let h = `<div class="data"><span>${R0.list.length} Abgaben</span><span>Orden: ${R0.list.filter(r => r.v[8] === 2).length}</span><span>Ø Forscherbuch: ${R0.list.length ? Math.round(R0.list.reduce((a, r) => a + r.v[0], 0) / R0.list.length) : 0} / ${DEX_TOTAL}</span></div>`;
   if (R0.dup) h += `<p class="note">${R0.dup} ältere Code(s) derselben Person ausgeblendet.</p>`;
   if (R0.bad) h += `<p class="msg bad">${R0.bad} Code(s) sind unvollständig oder verändert und wurden nicht gewertet.</p>`;
-  h += `<div class="tbl-wrap"><table class="res"><thead><tr><th>Name</th><th>Kurs</th><th>Abgegeben</th><th>Forscherbuch</th><th>Versuche</th><th>Stoffe</th><th>Stoffmon</th><th>Auswahl</th><th>Arena</th></tr></thead><tbody>`;
+  h += `<div class="tbl-wrap"><table class="res"><thead><tr><th>Name</th><th>Kurs</th><th>Abgegeben</th><th>Forscherbuch</th><th>Versuche</th><th>Stoffe</th><th>Stoffmon</th><th>Auswahl</th><th>Rätselproben</th><th>Arena</th></tr></thead><tbody>`;
   R0.list.forEach(r => {
     const v = r.v, when = isNaN(r.t) ? '–' : new Date(r.t).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
     const ar = v[8] === 2 ? ['ok', 'Orden'] : v[8] === 1 ? ['half', 'versucht'] : ['none', '—'];
-    h += `<tr><td class="nm">${esc(r.name)}</td><td>${esc(r.kurs || '–')}</td><td>${when}</td><td><b>${v[0]}</b> / ${DEX_TOTAL}</td><td>${v[1]} im 1. Anlauf<small>${v[2]} Fehler</small></td><td>${v[3]} / 12</td><td>${v[4]} / 9<small>Stufen gesamt: ${v[5]}</small></td><td>${v[6]} richtig<small>${v[7]} falsch</small></td><td><span class="pill ${ar[0]}">${ar[1]}</span><small>${v[10] ? v[9] + ' / ' + v[10] + ' Fragen' : ''}</small></td></tr>`;
+    h += `<tr><td class="nm">${esc(r.name)}</td><td>${esc(r.kurs || '–')}</td><td>${when}</td><td><b>${v[0]}</b> / ${DEX_TOTAL}</td><td>${v[1]} im 1. Anlauf<small>${v[2]} Fehler</small></td><td>${v[3]} / 12</td><td>${v[4]} / ${SP_TOTAL}<small>Stufen gesamt: ${v[5]}</small></td><td>${v[6]} richtig<small>${v[7]} falsch</small></td><td>${v[11]} gelöst<small>${v[12]} falsch benannt</small></td><td><span class="pill ${ar[0]}">${ar[1]}</span><small>${v[10] ? v[9] + ' / ' + v[10] + ' Fragen' : ''}</small></td></tr>`;
   });
   return h + '</tbody></table></div>';
 }
 function tsv(list) {
-  const head = ['Name', 'Kurs', 'Abgegeben', 'Forscherbuch', 'Versuche 1. Anlauf', 'Fehler', 'Stoffe', 'Stoffmon', 'Stufen', 'Auswahl richtig', 'Auswahl falsch', 'Arena', 'Arena-Fragen richtig', 'Arena-Fragen gesamt'];
+  const head = ['Name', 'Kurs', 'Abgegeben', 'Forscherbuch', 'Versuche 1. Anlauf', 'Fehler', 'Stoffe', 'Stoffmon', 'Stufen', 'Auswahl richtig', 'Auswahl falsch', 'Arena', 'Arena-Fragen richtig', 'Arena-Fragen gesamt', 'Rätselproben gelöst', 'Rätselproben falsch'];
   return [head.join('\t')].concat(list.map(r => [r.name, r.kurs, isNaN(r.t) ? '' : new Date(r.t).toLocaleString('de-DE')].concat(r.v.map((x, i) => i === 8 ? (x === 2 ? 'Orden' : x ? 'versucht' : 'nein') : x)).map(x => String(x).replace(/[\t\n]/g, ' ')).join('\t'))).join('\n');
 }
 function exampleCodes() {
-  return [encodeArr('Beispiel: Aylin S.', '7b', [71, 24, 5, 12, 8, 21, 30, 4, 2, 14, 17]),
-    encodeArr('Beispiel: Jonas B.', '7b', [38, 10, 9, 9, 5, 9, 14, 7, 1, 8, 16]),
-    encodeArr('Beispiel: Mia K.', '7b', [12, 4, 3, 6, 2, 3, 3, 2, 0, 0, 0])];
+  return [encodeArr('Beispiel: Aylin S.', '7b', [71, 24, 5, 12, 9, 27, 30, 4, 2, 14, 17, 5, 1]),
+    encodeArr('Beispiel: Jonas B.', '7b', [38, 10, 9, 9, 5, 9, 14, 7, 1, 8, 16, 2, 2]),
+    encodeArr('Beispiel: Mia K.', '7b', [12, 4, 3, 6, 2, 3, 3, 2, 0, 0, 0, 0, 0])];
 }
 const TEACH_ACT = {
   exLoad() { UI.teacher = exampleCodes().join('\n'); },

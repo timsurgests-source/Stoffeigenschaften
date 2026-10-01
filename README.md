@@ -13,8 +13,10 @@ Am Ende erzeugen sie einen Ergebnis-Code für Microsoft Forms.
 ## Inhalt
 
 - **Labor:** 7 Versuche an 12 Stoffen: Temperaturkurve (Schmelz- und Siedetemperatur aus dem Diagramm ablesen), Löslichkeit, Dichte (aus m und V berechnen), Leitfähigkeit, Magnetismus, Brennprobe, Universalindikator (sauer/neutral/alkalisch). Rückmeldungen gehen auf typische Fehler ein, z. B. vertauschte Plateaus, V : m statt m : V, „alle Metalle sind magnetisch“.
+- **Beobachtung vor Deutung:** Bei den Ja/Nein-Versuchen wählen die Lernenden erst, was sie beobachtet haben, dann die Deutung. Nach einer falschen Antwort muss der Versuch erneut angesehen werden – Raten lohnt sich nicht.
+- **Rätselproben:** Unbekannte Probe aus einer Gruppe ähnlich aussehender Stoffe (weiße Feststoffe, farblose Flüssigkeiten, silbrige Metalle). Nur 4 Portionen pro Probe, Benennen erst möglich, wenn die Ergebnisse eindeutig sind; falsches Benennen kostet einen Rätselpunkt. Belohnung: Stufenaufstieg, bei 3 Punkten das seltene Kristallo, bei 5 das legendäre Atomion.
 - **Forscherbuch:** 95 Einträge, die nur durch richtig ausgewertete Versuche gefüllt werden.
-- **Stoffmon:** 9 Arten, jede mag Stoffe mit bestimmten Eigenschaften (z. B. „schmilzt unter 0 °C“, „Dichte kleiner als Wasser“). Anbieten geht nur, wenn die Eigenschaft im Forscherbuch steht.
+- **Stoffmon:** 9 Arten in der Wildnis plus 2 Belohnungs-Stoffmon, jede mag Stoffe mit bestimmten Eigenschaften (z. B. „schmilzt unter 0 °C“, „Dichte kleiner als Wasser“). Anbieten geht nur, wenn die Eigenschaft im Forscherbuch steht.
 - **Arena:** Quizkampf mit gemischten Fragen (Aggregatzustand bei gegebener Temperatur, Dichte-Rechnung, passender Versuch zum Unterscheiden zweier Stoffe …).
 
 ## Abgabe über Microsoft Forms
