@@ -1187,7 +1187,9 @@ function winHTML(title, body, opt) {
 const msgsHTML = list => `<div class="msgs">${(list || []).map(m => `<p class="msg ${m[0] === 'info' ? '' : m[0]}">${m[1]}</p>`).join('')}</div>`;
 function openScreen(name) { UI.screen = name; held = []; renderScreen(); }
 function closeScreen() {
-  const was = UI.screen; UI.screen = null; cancelAnim(); renderScreen(); save(); updateHUD();
+  const was = UI.screen;
+  if (was === 'lab' && UI.lab && UI.lab.phase === 'ask') toast('Achtung: Der Versuch „' + EXPS[UI.lab.exp].n + '“ ist noch nicht fertig ausgewertet – es steht noch nichts im Forscherbuch.');
+  UI.screen = null; cancelAnim(); renderScreen(); save(); updateHUD();
   if (was === 'lab' && S.flags.firstExp && !S.flags.pocket) {
     S.flags.pocket = 1; save(); updateHUD();
     say([P('Stark, dein erster Versuch! Hier, nimm dieses Taschenlabor mit.'), P('Damit kannst du überall forschen: Tippe einfach oben auf „Labor“.'), P('Und noch etwas: Im Labor kannst du dir Rätselproben holen. Bestimmst du, welcher Stoff darin ist, werden deine Stoffmon stärker – und es warten seltene Stoffmon!'), P('Und jetzt ab ins hohe Gras – dort warten wilde Stoffmon!')]);
@@ -1465,7 +1467,7 @@ function labAsk() {
       <div class="numrow"><label for="in-rho">Dichte ρ</label><input class="num-in" id="in-rho" data-inp="rho" inputmode="decimal" autocomplete="off" value="${esc(L.inp.rho || '')}"><span>g/cm³</span></div>
       <div class="row"><button type="button" class="gbtn blue" id="chk-rho" data-act="checkRho">Prüfen</button>${replay}</div>`;
   } else if (L.step !== 'deut') {
-    h += `<p class="lead"><b>Schritt 1 – Beobachtung:</b> Was hast du gesehen?</p><div class="opts">${obsOpts(e, s).map(o => `<button type="button" class="opt" id="obs-${o[0]}" data-act="labObs" data-arg="${o[0]}"${dis}>${o[1]}</button>`).join('')}</div>${lockNote}<div class="row">${replay}</div>`;
+    h += `<p class="lead"><b>Schritt 1 von 2 – Beobachtung:</b> Was hast du gesehen?</p><div class="opts">${obsOpts(e, s).map(o => `<button type="button" class="opt" id="obs-${o[0]}" data-act="labObs" data-arg="${o[0]}"${dis}>${o[1]}</button>`).join('')}</div>${lockNote}<div class="row">${replay}</div>`;
   } else {
     const Q = {
       loes: ['Löst sich ' + s.n + ' in Wasser?', [['ja', s.kind === 'liquid' ? 'Ja, mischt sich mit Wasser' : 'Ja, löst sich'], ['nein', 'Nein']]],
@@ -1474,8 +1476,10 @@ function labAsk() {
       brenn: ['Ist ' + s.n + ' brennbar?', [['ja', 'Ja, brennbar'], ['nein', 'Nein, nicht brennbar']]],
       ph: ['Ist ' + s.n + ' sauer, neutral oder alkalisch?', [['sauer', 'sauer'], ['neutral', 'neutral'], ['alkalisch', 'alkalisch']]]
     }[e];
-    h += `<p class="lead"><b>Schritt 2 – Deutung:</b> ${Q[0]}</p><div class="opts">${Q[1].map(o => `<button type="button" class="opt${L.picked === o[0] ? ' wrong' : ''}" id="ans-${o[0]}" data-act="labAnswer" data-arg="${o[0]}"${dis}>${o[1]}</button>`).join('')}</div>${lockNote}<div class="row">${replay}</div>`;
+    L.msgsShown = true;
+    h += `${msgsHTML(L.msgs)}<p class="lead"><b>Schritt 2 von 2 – Deutung:</b> ${Q[0]}</p><div class="opts">${Q[1].map(o => `<button type="button" class="opt${L.picked === o[0] ? ' wrong' : ''}" id="ans-${o[0]}" data-act="labAnswer" data-arg="${o[0]}"${dis}>${o[1]}</button>`).join('')}</div>${lockNote}<div class="row">${replay}</div>`;
   }
+  if (L.msgsShown) { L.msgsShown = false; return h; }
   return h + msgsHTML(L.msgs);
 }
 function obs(e, s) {
@@ -1518,6 +1522,7 @@ const LAB_ACT = {
       L.phase = (wasDone || back === 'done') ? 'done' : 'ask';
       if (back === 'ask' && L.lock) { L.lock = false; L.msgs = []; }
       if (L.phase === 'done' && !L.msgs.length) L.msgs = obsMsgs();
+      L.scroll = true;
       renderScreen();
     });
     return 'keep';
@@ -1525,14 +1530,15 @@ const LAB_ACT = {
   labObs(k) {
     const L = UI.lab, s = labS();
     if (L.lock) return;
-    if (k === obsKey(L.exp, s)) { L.step = 'deut'; L.msgs = [['ok', 'Genau beobachtet!']]; return; }
-    record(false, []); L.lock = true;
+    if (k === obsKey(L.exp, s)) { L.step = 'deut'; L.scroll = true; L.msgs = [['ok', '<b>Schritt 1 geschafft – genau beobachtet!</b> Jetzt fehlt noch Schritt 2: Was bedeutet deine Beobachtung? Erst danach steht das Ergebnis im Forscherbuch.']]; return; }
+    record(false, []); L.lock = true; L.scroll = true;
     L.msgs = [['bad', 'Das passt nicht zu dem, was im Versuch passiert ist.']];
   },
   labAnswer(a) {
     const L = UI.lab, s = labS(), e = L.exp;
     if (L.lock) return;
     const truth = e === 'ph' ? s.ph : (propYesS(s, EXPS[e].props[0]) ? 'ja' : 'nein');
+    L.scroll = true;
     if (a === truth) { record(true, EXPS[e].props); L.picked = null; L.msgs = [['ok', 'Richtig! ' + PNAME[EXPS[e].props[0]] + ': ' + propValS(s, EXPS[e].props[0]) + '.']].concat(obsMsgs()); toast(newMsg(s)); return; }
     L.picked = a; record(false, []); L.lock = true;
     let t;
@@ -1565,7 +1571,7 @@ const LAB_ACT = {
     UI.lab.pmsgs = msgs; UI.lab.stoff = S.stoffe[0]; cancelAnim(); prepLab(); save(); updateHUD();
   },
   checkKurve() {
-    const L = UI.lab, s = labS(), C = L.curve;
+    const L = UI.lab, s = labS(), C = L.curve; L.scroll = true;
     const a = parseNum(L.inp.smp), b = parseNum(L.inp.sdp);
     const tol = Math.max(3, Math.round((C.ax.hi - C.ax.lo) * 0.01));
     if (a === null || (!L.zers && b === null)) { L.msgs = [['info', 'Trag beide Werte ein – oder wähle „zersetzt sich vorher“.']]; return; }
@@ -1599,6 +1605,7 @@ const LAB_ACT = {
     }
   },
   checkRho() {
+    UI.lab.scroll = true;
     const L = UI.lab, s = labS(), v = parseNum(L.inp.rho), V = L.sample.V, m = L.sample.m;
     if (v === null) { L.msgs = [['info', 'Trag einen Wert ein, z. B. 2,5.']]; return; }
     const exact = m / V;
@@ -1625,6 +1632,7 @@ function obsMsgs() {
   return out;
 }
 function afterLabRender() {
+  if (UI.lab.scroll) { UI.lab.scroll = false; const a = $('#lab-ask'); if (a && a.scrollIntoView) a.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' }); }
   drawStage(UI.lab.phase === 'setup' || UI.lab.phase === 'run' ? 0 : 1);
   const svg = $('#lab-svg');
   if (UI.lab.exp === 'kurve' && (UI.lab.phase === 'ask' || UI.lab.phase === 'done')) {
