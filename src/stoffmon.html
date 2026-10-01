@@ -63,7 +63,8 @@ body.touch .dialog{width:min(780px,calc(100% - 460px))}
 
 /* Fenster */
 .screen{position:fixed;inset:0;z-index:20;background:rgba(14,19,40,.6);display:grid;place-items:center;padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(12px + env(safe-area-inset-bottom,0px))}
-.screen.solid{background:radial-gradient(ellipse at 50% 30%,#2b3f7a 0%,#141a33 70%)}
+.screen.solid{background:radial-gradient(ellipse at 50% 30%,#2b3f7a 0%,#141a33 70%);display:flex;flex-direction:column;align-items:center;overflow-y:auto;overscroll-behavior:contain}
+.screen.solid>*{margin-block:auto;flex:0 0 auto}
 .win{background:var(--panel);border:4px solid var(--ink);border-radius:18px;width:min(1080px,100%);max-height:100%;overflow:auto;box-shadow:0 8px 0 var(--ink);display:flex;flex-direction:column;overscroll-behavior:contain}
 .win.narrow{width:min(720px,100%)}
 .win-head{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 18px;background:var(--accent);color:#fff;border-bottom:4px solid var(--ink);position:sticky;top:0;z-index:3}
@@ -241,6 +242,7 @@ table.res td.nm{font-weight:900}
 .pill.ok{background:var(--ok-bg);color:var(--ok)}
 .pill.half{background:var(--info-bg);color:var(--accent-2)}
 .pill.none{background:var(--panel-2);color:var(--muted)}
+.savecode{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:clamp(18px,3.4vw,26px);font-weight:700;letter-spacing:.06em;line-height:1.6;padding:12px 16px;border:3px solid var(--ink);border-radius:12px;background:#fff;word-spacing:.2em;overflow-wrap:anywhere}
 .quests{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .quests li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:12px;background:var(--panel-2);font-weight:700}
 .quests li::before{content:"";flex:0 0 auto;width:22px;height:22px;border-radius:7px;border:3px solid var(--ink);background:#fff;margin-top:1px}
@@ -550,7 +552,7 @@ const heart = on => `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17
 function fresh() {
   return { v: 1, started: false, name: '', kurs: '', x: 17, y: 23, dir: 'down', flags: {}, stoffe: ORDER.filter(id => STOFFE[id].start),
     dex: {}, exp: {}, team: [], caught: {}, selR: 0, selW: 0, arena: { tries: 0, won: false, qr: 0, qt: 0 }, items: {}, lab: { stoff: 'wasser', exp: 'kurve' },
-    probe: null, probeNr: 0, rp: 0, rpSolved: 0, rpW: 0 };
+    probe: null, probeNr: 0, rp: 0, rpSolved: 0, rpW: 0, expBase: { first: 0, wrong: 0 } };
 }
 function load() {
   const s = fresh();
@@ -570,8 +572,58 @@ const known = (id, p) => !!(S.dex[id] && S.dex[id][p]);
 function learn(id, p) { (S.dex[id] || (S.dex[id] = {}))[p] = 1; }
 function dexCount() { let n = 0; Object.keys(S.dex).forEach(id => { n += Object.keys(S.dex[id]).length; }); return n; }
 const caughtCount = () => Object.keys(S.caught).length;
-function firstTry() { return Object.keys(S.exp).filter(k => S.exp[k].s === 1).length; }
-function expWrong() { return Object.keys(S.exp).reduce((a, k) => a + (S.exp[k].w || 0), 0); }
+function firstTry() { return (S.expBase.first || 0) + Object.keys(S.exp).filter(k => S.exp[k].s === 1).length; }
+function expWrong() { return (S.expBase.wrong || 0) + Object.keys(S.exp).reduce((a, k) => a + (S.exp[k].w || 0), 0); }
+
+/* ================= Fortsetzungs-Code (Spielstand auf ein anderes Gerät mitnehmen) ================= */
+// 50 Zeichen aus einem Alphabet ohne 0/O und 1/I. Enthält den Fortschritt, aber nicht den Namen,
+// die Position in der Welt und eine angefangene Rätselprobe.
+const SAVE_ALPHA = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ', SAVE_FLAGS = ['starter', 'firstExp', 'pocket', 'gate', 'caughtHint'];
+function saveHash(bits) { const str = bits + '|' + CONFIG.salt + '|save'; let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0) & 0xFFFFF; }
+function makeSave() {
+  const w = [];
+  const put = (n, v) => { v = clamp(Math.round(v) || 0, 0, Math.pow(2, n) - 1); for (let i = n - 1; i >= 0; i--) w.push(Math.floor(v / Math.pow(2, i)) % 2); };
+  put(4, 1);
+  ORDER.forEach(id => put(1, S.stoffe.indexOf(id) >= 0 ? 1 : 0));
+  ORDER.forEach(id => PROPS.forEach(p => put(1, known(id, p) ? 1 : 0)));
+  SP_ORDER.forEach(sp => { const m = S.team.find(x => x.sp === sp); put(3, m ? m.lvl : 0); });
+  SAVE_FLAGS.forEach(f => put(1, S.flags[f] ? 1 : 0));
+  put(1, S.arena.won ? 1 : 0); put(4, S.arena.tries); put(8, S.arena.qr); put(8, S.arena.qt);
+  put(8, S.selR); put(8, S.selW); put(3, S.rp); put(6, S.rpSolved); put(6, S.rpW); put(7, S.probeNr);
+  put(8, firstTry()); put(9, expWrong());
+  put(20, saveHash(w.join('')));
+  while (w.length % 5) w.push(0);
+  let out = '';
+  for (let i = 0; i < w.length; i += 5) out += SAVE_ALPHA[parseInt(w.slice(i, i + 5).join(''), 2)];
+  return out.match(/.{1,5}/g).join('-');
+}
+function readSave(code) {
+  const c = String(code || '').toUpperCase().replace(/O/g, '0').split('').filter(ch => SAVE_ALPHA.indexOf(ch) >= 0).join('');
+  if (c.length !== 50) return { err: 'Der Code muss 50 Zeichen lang sein (ohne Bindestriche). Du hast ' + c.length + ' eingegeben.' };
+  const bits = c.split('').map(ch => SAVE_ALPHA.indexOf(ch).toString(2).padStart(5, '0')).join('');
+  let pos = 0;
+  const get = n => { const v = parseInt(bits.slice(pos, pos + n), 2); pos += n; return v; };
+  if (get(4) !== 1) return { err: 'Dieser Code gehört zu einer anderen Spielversion.' };
+  const o = { stoffe: ORDER.filter(() => get(1)), dex: {} };
+  ORDER.forEach(id => PROPS.forEach(p => { if (get(1)) (o.dex[id] || (o.dex[id] = {}))[p] = 1; }));
+  o.lvls = SP_ORDER.map(sp => [sp, get(3)]);
+  o.flags = {}; SAVE_FLAGS.forEach(f => { if (get(1)) o.flags[f] = 1; });
+  o.arena = { won: !!get(1), tries: get(4), qr: get(8), qt: get(8) };
+  o.selR = get(8); o.selW = get(8); o.rp = get(3); o.rpSolved = get(6); o.rpW = get(6); o.probeNr = get(7);
+  o.expBase = { first: get(8), wrong: get(9) };
+  const body = bits.slice(0, pos);
+  if (get(20) !== saveHash(body)) return { err: 'Der Code stimmt nicht. Prüfe jedes Zeichen – vielleicht hast du dich vertippt.' };
+  return o;
+}
+function applySave(o, name) {
+  const s = fresh();
+  s.name = name; s.started = true; s.flags = o.flags;
+  s.stoffe = ORDER.filter(id => STOFFE[id].start || o.stoffe.indexOf(id) >= 0);
+  ITEMS.forEach(it => { if (s.stoffe.indexOf(it.id) >= 0) s.items[it.id] = 1; });
+  s.dex = o.dex; s.arena = o.arena; s.selR = o.selR; s.selW = o.selW; s.rp = o.rp; s.rpSolved = o.rpSolved; s.rpW = o.rpW; s.probeNr = o.probeNr; s.expBase = o.expBase;
+  S = s;
+  o.lvls.forEach(([sp, lvl]) => { if (lvl > 0) { const m = addMon(sp); m.lvl = clamp(lvl, 1, 5); } });
+}
 function lvlSum() { return S.team.reduce((a, m) => a + m.lvl, 0); }
 
 /* ================= Welt: Karte ================= */
@@ -923,7 +975,7 @@ function pressA() {
 /* ================= Dialoge ================= */
 let DLG = null, typeTimer = null;
 function say(lines, cb) {
-  if (typeof lines === 'string') lines = [lines];
+  if (!Array.isArray(lines)) lines = [lines];
   DLG = { lines: lines.map(l => typeof l === 'string' ? { who: '', t: l } : l), i: 0, cb: cb };
   held = []; showLine();
 }
@@ -1072,6 +1124,12 @@ SCREENS.title = () => {
         ${has ? '<p class="msg bad">Achtung: Ein neues Spiel löscht deinen bisherigen Spielstand auf diesem Gerät.</p>' : ''}
         <button type="button" class="gbtn big" id="t-new" data-act="newGame">Neues Spiel starten</button>`
       : `<button type="button" class="gbtn white" id="t-newq" data-act="askNew">Neues Spiel</button>`}
+      ${UI.restore ? `<div class="feedbox"><h3>Mit Fortsetzungs-Code weiterspielen</h3>
+        <label class="field" for="r-name">Dein Name<input id="r-name" maxlength="30" autocomplete="name" value="${esc(UI.rname || '')}"></label>
+        <label class="field" for="r-code">Fortsetzungs-Code (50 Zeichen, Bindestriche sind egal)<input id="r-code" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(UI.rcode || '')}" style="font-family:ui-monospace,Menlo,monospace;text-transform:uppercase"></label>
+        ${has ? '<p class="msg bad">Achtung: Der Spielstand auf diesem Gerät wird dabei ersetzt.</p>' : ''}${UI.rerr ? `<p class="msg bad">${esc(UI.rerr)}</p>` : ''}
+        <div class="row"><button type="button" class="gbtn green" id="r-load" data-act="restore">Spielstand laden</button><button type="button" class="gbtn white sm" id="r-cancel" data-act="restoreCancel">Abbrechen</button></div></div>`
+      : `<button type="button" class="gbtn white" id="t-restoreq" data-act="restoreShow">Mit Fortsetzungs-Code weiterspielen</button>`}
       <p class="note">Steuerung: Pfeiltasten oder WASD, Leertaste zum Sprechen. Auf dem iPad mit dem Steuerkreuz und der A-Taste.</p>
     </div>
     <button type="button" class="linkish" id="t-teacher" data-act="teacher">Für Lehrkräfte: Ergebnis-Codes auswerten</button>
@@ -1816,12 +1874,12 @@ function dexTable(compact) {
   }).join('');
   return `<div class="tbl-wrap"><table class="dex"><thead><tr><th>Stoff</th><th>bei 20 °C</th>${cols.map(p => `<th>${PSHORT[p]}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
-const MENU_TABS = [['team', 'Team'], ['dex', 'Forscherbuch'], ['stoffe', 'Stoffe'], ['quest', 'Aufträge'], ['abgabe', 'Abgabe'], ['hilfe', 'Hilfe']];
+const MENU_TABS = [['team', 'Team'], ['dex', 'Forscherbuch'], ['stoffe', 'Stoffe'], ['quest', 'Aufträge'], ['abgabe', 'Abgabe'], ['save', 'Speicher-Code'], ['hilfe', 'Hilfe']];
 SCREENS.menu = () => {
   const t = UI.menuTab;
   let body = `<div class="tabs" role="tablist">${MENU_TABS.map(x => `<button type="button" role="tab" class="tab" id="mt-${x[0]}" data-act="menuTab" data-arg="${x[0]}" aria-selected="${t === x[0]}">${x[1]}</button>`).join('')}</div>`;
   body += ({ team: menuTeam, dex: () => `<p class="lead">Hier steht alles, was du im Labor herausgefunden hast. <span class="q">?</span> = noch nicht untersucht.</p><p class="note">${dexCount()} von ${DEX_TOTAL} Einträgen · ${firstTry()} Versuche im ersten Anlauf richtig ausgewertet</p>` + dexTable(false),
-    stoffe: menuStoffe, quest: menuQuest, abgabe: menuAbgabe, hilfe: menuHilfe })[t]();
+    stoffe: menuStoffe, quest: menuQuest, abgabe: menuAbgabe, save: menuSave, hilfe: menuHilfe })[t]();
   return winHTML('Menü', body);
 };
 function menuTeam() {
@@ -1865,6 +1923,14 @@ function quests() {
   ];
 }
 function menuQuest() { return `<ul class="quests">${quests().map(q => `<li class="${q[0] ? 'on' : ''}">${q[1]}</li>`).join('')}</ul><p class="note">Tipp von Prof. Kolbe: ${esc(nextHint())}</p>`; }
+function menuSave() {
+  const code = makeSave();
+  return `<p class="lead">Mit diesem Code spielst du auf einem anderen iPad weiter. <b>Schreib ihn ab oder kopiere ihn</b>, z. B. in deine Notizen – am besten am Ende jeder Stunde.</p>
+    <div class="savecode" id="save-code" aria-label="Dein Fortsetzungs-Code">${code}</div>
+    <div class="row"><button type="button" class="gbtn white" id="save-copy" data-act="copySave">Code kopieren</button></div>
+    <textarea class="code-out" id="save-out" readonly hidden aria-label="Fortsetzungs-Code zum Kopieren">${code}</textarea>
+    <p class="note">So geht’s: Auf dem neuen Gerät das Spiel öffnen → „Mit Fortsetzungs-Code weiterspielen“ → Namen und Code eingeben. Gespeichert sind Forscherbuch, Stoffe, Stoffmon, Arena und Rätselpunkte. Nicht gespeichert: deine Position in der Welt und eine angefangene Rätselprobe. Der Code ändert sich, sobald du weiterspielst.</p>`;
+}
 function menuHilfe() {
   return `<dl class="keys"><dt><span class="kbd">↑ ↓ ← →</span> oder <span class="kbd">WASD</span></dt><dd>Laufen (iPad: Steuerkreuz)</dd><dt><span class="kbd">Leertaste</span> / <span class="kbd">Enter</span></dt><dd>Sprechen, Türen öffnen, Text weiter (iPad: A-Taste)</dd><dt><span class="kbd">M</span></dt><dd>Menü öffnen</dd><dt><span class="kbd">Esc</span></dt><dd>Fenster schließen</dd></dl>
   <p class="lead">So funktioniert das Spiel: Im Labor findest du Eigenschaften von Stoffen heraus. Diese Eigenschaften brauchst du, um Stoffmon zu fangen und zu füttern – jedes Stoffmon mag nur Stoffe mit bestimmten Eigenschaften. In der Arena beantwortest du Fragen zu Stoffeigenschaften.</p>
@@ -2044,12 +2110,12 @@ function decode(code) {
 function formsURL(code) {
   const f = CONFIG.forms; if (!f) return '';
   const put = (url, ph, val) => url.replace(new RegExp('=(%22)?' + ph + '(%22)?(?=&|$)'), (_, a, b) => '=' + (a || '') + encodeURIComponent(val) + (b || ''));
-  return put(put(put(f, CONFIG.placeholder, code), 'NAME', S.name.trim()), 'KURS', S.kurs.trim());
+  return put(put(put(put(f, CONFIG.placeholder, code), 'NAME', S.name.trim()), 'KURS', S.kurs.trim()), 'SPEICHER', makeSave());
 }
 const formsPrefill = () => !!CONFIG.forms && new RegExp('=(%22)?' + CONFIG.placeholder + '(%22)?(?=&|$)').test(CONFIG.forms);
 function menuAbgabe() {
   const v = statsArr();
-  let h = `<p class="lead">Erzeuge deinen Ergebnis-Code und gib ihn ab. Du kannst jederzeit einen neuen Code erzeugen – deine Lehrkraft sieht immer den neuesten.</p>
+  let h = `<p class="lead">Erzeuge deinen Ergebnis-Code und gib ihn ab. (Zum Weiterspielen auf einem anderen iPad brauchst du den <b>Speicher-Code</b> – eigener Reiter.) Du kannst jederzeit einen neuen Code erzeugen – deine Lehrkraft sieht immer den neuesten.</p>
     <ul class="sumlist"><li>Forscherbuch <b>${v[0]} / ${DEX_TOTAL}</b></li><li>Versuche im 1. Anlauf richtig <b>${v[1]}</b></li><li>Stoffe gefunden <b>${v[3]} / 12</b></li><li>Stoffmon gefangen <b>${v[4]} / ${SP_TOTAL}</b></li><li>Rätselproben gelöst <b>${v[11]}</b></li><li>Stoffe richtig ausgewählt <b>${v[6]} von ${v[6] + v[7]}</b></li><li>Arena <b>${v[8] === 2 ? 'Orden ★' : v[8] ? 'versucht' : 'noch nicht'}</b></li></ul>
     <div class="fields"><label class="field" for="ab-name">Name<input id="ab-name" data-inp="abname" maxlength="40" value="${esc(S.name)}"></label><label class="field" for="ab-kurs">Klasse / Kurs<input id="ab-kurs" data-inp="abkurs" maxlength="16" placeholder="z. B. 7b" value="${esc(S.kurs)}"></label></div>
     <div class="row"><button type="button" class="gbtn big blue" id="ab-make" data-act="makeCode">Ergebnis-Code erzeugen</button></div>`;
@@ -2119,7 +2185,20 @@ const ACT = Object.assign({}, LAB_ACT, ENC_ACT, MENU_ACT, BAT_ACT, TEACH_ACT, {
   openMenu() { UI.feed = null; UI.code = ''; openScreen('menu'); return 'keep'; },
   openLab() { openLab(); return 'keep'; },
   continue() { UI.screen = null; renderScreen(); placePlayer(); updateHUD(); return 'keep'; },
-  askNew() { UI.newGame = true; },
+  askNew() { UI.newGame = true; UI.restore = false; },
+  restoreShow() { UI.restore = true; UI.newGame = false; UI.rerr = ''; },
+  restoreCancel() { UI.restore = false; UI.rerr = ''; },
+  restore() {
+    const name = ($('#r-name').value || '').trim(), o = readSave($('#r-code').value);
+    UI.rname = name; UI.rcode = $('#r-code').value;
+    if (!name) { UI.rerr = 'Bitte gib deinen Namen ein.'; return; }
+    if (o.err) { UI.rerr = o.err; return; }
+    applySave(o, name); UI.restore = false; UI.rerr = ''; UI.rcode = ''; UI.lab = null;
+    buildMap(); resetNpcs(); save(); UI.screen = null; renderScreen(); placePlayer(); updateHUD();
+    say({ who: 'Erzähler', t: 'Willkommen zurück, ' + name + '! Dein Spielstand ist geladen: ' + dexCount() + ' Einträge im Forscherbuch, ' + caughtCount() + ' Stoffmon.' });
+    return 'keep';
+  },
+  copySave() { copyText(makeSave(), 'Fortsetzungs-Code kopiert', $('#save-out')); return 'keep'; },
   newGame() {
     const n = ($('#t-name').value || '').trim();
     if (!n) { toast('Bitte gib zuerst deinen Namen ein.'); $('#t-name').focus(); return 'keep'; }
@@ -2209,6 +2288,7 @@ function selfCheck() {
     Object.keys(SPECIES).forEach(sp => SPECIES[sp].pool.concat(SPECIES[sp].feed || []).forEach(c => { if (!COND[c]) console.error('Selbsttest: unbekannte Bedingung', c); }));
     ITEMS.concat(NPCS).forEach(o => { const t = tileAt(o.x, o.y); if (!WALK.has(t)) console.error('Selbsttest: Objekt auf blockiertem Feld', o.id || o, t); });
     BUILDINGS.forEach(b => { if (!WALK.has(tileAt(b.door.x, b.door.y + 1))) console.error('Selbsttest: Tür nicht erreichbar', b.id); });
+    const sv = readSave(makeSave()); if (sv.err) console.error('Selbsttest: Speicher-Code', sv.err);
     if (CONFIG.forms && !/^https:\/\//.test(CONFIG.forms)) console.error('Selbsttest: Forms-Link');
   } catch (err) { console.error('Selbsttest-Fehler', err); }
 }

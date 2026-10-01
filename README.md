@@ -22,7 +22,7 @@ Am Ende erzeugen sie einen Ergebnis-Code für Microsoft Forms.
 ## Abgabe über Microsoft Forms
 
 1. Formular mit einer Textfrage „Ergebnis-Code“ anlegen (optional „Name“, „Kurs“).
-2. In Forms „Vorausgefüllte URL abrufen“, in die Code-Frage `CODE` eintragen (optional `NAME`, `KURS`), Link kopieren.
+2. In Forms „Vorausgefüllte URL abrufen“, in die Code-Frage `CODE` eintragen (optional `NAME`, `KURS`, `SPEICHER`), Link kopieren.
 3. Den Link in `src/stoffmon.html` bei `CONFIG.forms` eintragen und `index.html` neu bauen.
 
 Ohne Link zeigt das Spiel nur „Code kopieren“.
@@ -33,3 +33,9 @@ Auf dem Titelbild „Für Lehrkräfte“ oder die Adresse mit `#lehrkraft` öffn
 Die Prüfsumme erkennt Tippfehler und einfaches Verändern, schützt aber nicht vor gezielter Manipulation.
 
 Der Spielstand wird pro Gerät im Browser gespeichert (`localStorage`).
+
+## Geteilte iPads: Fortsetzungs-Code
+
+Im Menü unter „Speicher-Code“ steht ein 50-stelliger Code (10 Fünfergruppen, ohne 0/O und 1/I). Auf einem anderen Gerät: Titelbild → „Mit Fortsetzungs-Code weiterspielen“ → Name und Code eingeben. Gespeichert sind Forscherbuch, Stoffe, Stoffmon mit Stufen, Arena, Rätselpunkte und die Statistik für den Ergebnis-Code; nicht gespeichert werden Position in der Welt und eine angefangene Rätselprobe. Eine Prüfsumme erkennt Tippfehler.
+
+Tipp: Fügt man im Formular eine zweite Textfrage hinzu und trägt beim vorausgefüllten Link dort `SPEICHER` ein, landet der Fortsetzungs-Code automatisch mit im Formular – so kann die Lehrkraft vergessene Codes nachschlagen.
