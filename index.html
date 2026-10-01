@@ -262,6 +262,8 @@ table.res td.nm{font-weight:900}
 
 .flash{position:fixed;inset:0;z-index:30;background:#fff;pointer-events:none;animation:flash .6s steps(6) forwards}
 @keyframes flash{0%,33%,66%{opacity:1}16%,50%,83%{opacity:0}100%{opacity:0}}
+.drop{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;padding:22px 16px;border:3px dashed var(--accent);border-radius:16px;background:var(--info-bg);text-align:center}
+.drop.over{background:var(--sun-2);border-color:var(--ink)}
 .toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top,0px));transform:translateX(-50%);padding:10px 18px;border-radius:14px;background:var(--ink);color:#fff;font-weight:800;z-index:40;box-shadow:0 6px 18px rgba(0,0,0,.3);max-width:calc(100vw - 32px);text-align:center}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:25;overflow:hidden}
 .confetti i{position:absolute;top:-20px;width:10px;height:14px;border:2px solid var(--ink);animation:fall 2.8s linear forwards}
@@ -276,6 +278,7 @@ table.res td.nm{font-weight:900}
   <div class="hud-card" id="hud-card"></div>
   <div class="hud-btns">
     <button type="button" class="gbtn blue" id="btn-lab" data-act="openLab" hidden>Labor</button>
+    <button type="button" class="gbtn white" id="btn-snd" data-act="toggleSound" aria-label="Ton ausschalten"></button>
     <button type="button" class="gbtn" id="btn-menu" data-act="openMenu">Menü</button>
   </div>
 </div>
@@ -593,6 +596,54 @@ function monSVG(sp, evo, cls) {
 }
 const jarSVG = cls => `<svg class="jar ${cls || ''}" viewBox="0 0 120 120" aria-hidden="true"><rect x="38" y="14" width="44" height="14" rx="4" fill="#2d6cdf" stroke="${O}" stroke-width="3.5"/><path d="M34 30 H86 C 94 30, 96 36, 96 44 V94 C 96 104, 90 108, 80 108 H40 C 30 108, 24 104, 24 94 V44 C 24 36, 26 30, 34 30Z" fill="#e8f6ff" stroke="${O}" stroke-width="3.5"/><path d="M34 44 V90" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="60" cy="70" r="16" fill="#ffd23f" stroke="${O}" stroke-width="3"/><path d="M52 70 L58 76 L69 63" fill="none" stroke="${O}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const heart = on => `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17 C 3 12, 1 9, 1 6 a4.5 4.5 0 0 1 9 -1 a4.5 4.5 0 0 1 9 1 c0 3 -2 6 -9 11Z" fill="${on ? '#e8412c' : '#fff'}" stroke="${O}" stroke-width="2"/></svg>`;
+
+
+/* ================= Töne (im Browser erzeugt, keine Audiodateien) ================= */
+const SFX = (() => {
+  let ctx = null, master = null, on = true;
+  try { on = localStorage.getItem('stoffmon-ton') !== '0'; } catch (e) { /* Standard: an */ }
+  function ac() {
+    if (!ctx) {
+      const A = window.AudioContext || window.webkitAudioContext; if (!A) return null;
+      try { ctx = new A(); master = ctx.createGain(); master.gain.value = 0.35; master.connect(ctx.destination); } catch (e) { ctx = null; return null; }
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  function tone(f, t, d, type, v, f2) {
+    const c = ctx, now = c.currentTime + t, o = c.createOscillator(), g = c.createGain();
+    o.type = type || 'square'; o.frequency.setValueAtTime(f, now);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, now + d);
+    g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(v || 0.15, now + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, now + d);
+    o.connect(g); g.connect(master); o.start(now); o.stop(now + d + 0.03);
+  }
+  const seq = (notes, step, type, v, len) => notes.forEach((f, i) => tone(f, i * step, len || step * 0.9, type, v));
+  const P = {
+    click: () => tone(1200, 0, 0.035, 'square', 0.04),
+    blip: () => tone(880, 0, 0.03, 'square', 0.035),
+    tick: () => seq([660, 990], 0.06, 'square', 0.09),
+    ok: () => seq([523, 659, 784, 1047], 0.07, 'square', 0.1),
+    bad: () => tone(200, 0, 0.25, 'sawtooth', 0.12, 110),
+    item: () => seq([784, 988, 1175, 1568], 0.08, 'triangle', 0.22),
+    enc: () => { tone(300, 0, 0.45, 'square', 0.1, 900); tone(900, 0.45, 0.25, 'square', 0.08, 400); },
+    catch: () => seq([523, 659, 784, 659, 784, 1047], 0.09, 'square', 0.1),
+    fanfare: () => { seq([523, 523, 523, 698], 0.12, 'square', 0.1); tone(880, 0.5, 0.45, 'square', 0.1); },
+    hit: () => tone(700, 0, 0.16, 'square', 0.13, 140),
+    hurt: () => tone(170, 0, 0.3, 'sawtooth', 0.14, 70),
+    win: () => { seq([392, 523, 659, 784, 659, 784], 0.11, 'square', 0.1); tone(1047, 0.66, 0.7, 'triangle', 0.2); },
+    lose: () => seq([392, 330, 262, 196], 0.18, 'triangle', 0.2),
+    travel: () => tone(200, 0, 0.6, 'triangle', 0.2, 800)
+  };
+  return {
+    play(n) { if (!on || !P[n] || !ac()) return; try { P[n](); } catch (e) { /* ohne Ton weiter */ } },
+    unlock() { if (on) ac(); },
+    get on() { return on; },
+    toggle() { on = !on; try { localStorage.setItem('stoffmon-ton', on ? '1' : '0'); } catch (e) { /* egal */ } if (on && ac()) P.ok(); return on; }
+  };
+})();
+const sfx = n => SFX.play(n);
+const sndIcon = () => `<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9 h4 l5 -4 v14 l-5 -4 h-4z" fill="currentColor"/>${SFX.on ? '<path d="M16 8 q3 4 0 8 M18.5 5.5 q5 6.5 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' : '<path d="M16 9 l6 6 M22 9 l-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'}</svg>`;
+function updateSndBtn() { const b = $('#btn-snd'); if (b) { b.innerHTML = sndIcon(); b.setAttribute('aria-label', SFX.on ? 'Ton ausschalten' : 'Ton einschalten'); b.setAttribute('aria-pressed', String(SFX.on)); } }
 
 /* ================= Spielstand ================= */
 function fresh() {
@@ -1069,6 +1120,7 @@ function say(lines, cb) {
 }
 function showLine() {
   const L = DLG.lines[DLG.i], box = $('#dialog'), txt = $('#dlg-text');
+  sfx('blip');
   box.hidden = false; $('#dlg-who').textContent = L.who || ''; $('#dlg-who').hidden = !L.who;
   const full = L.t.replace(/\{name\}/g, S.name || 'Forscher');
   clearInterval(typeTimer);
@@ -1168,6 +1220,7 @@ function enterDoor(b) {
 }
 function gainStoff(id) {
   if (S.stoffe.indexOf(id) < 0) S.stoffe.push(id);
+  sfx('item');
   save(); updateHUD();
   toast('Neu im Stoffschrank: ' + STOFFE[id].n);
 }
@@ -1245,6 +1298,7 @@ SCREENS.title = () => {
         ${has ? '<p class="msg bad">Achtung: Der Spielstand auf diesem Gerät wird dabei ersetzt.</p>' : ''}${UI.xerr ? `<p class="msg bad">${esc(UI.xerr)}</p>` : ''}
         <div class="row"><button type="button" class="gbtn green" id="x-start" data-act="dlcStart">Salzhafen starten</button><button type="button" class="gbtn white sm" id="x-cancel" data-act="dlcCancel">Abbrechen</button></div></div>`
       : `<button type="button" class="gbtn white" id="t-dlcq" data-act="dlcShow">Erweiterung „Salzhafen“ direkt starten</button>`}
+      <button type="button" class="linkish" id="t-snd" data-act="toggleSoundMenu" style="color:var(--accent);padding:0;min-height:0">${SFX.on ? 'Ton ist an – ausschalten' : 'Ton ist aus – einschalten'}</button>
       <p class="note">Steuerung: Pfeiltasten oder WASD, Leertaste zum Sprechen. Auf dem iPad mit dem Steuerkreuz und der A-Taste.</p>
     </div>
     <button type="button" class="linkish" id="t-teacher" data-act="teacher">Für Lehrkräfte: Ergebnis-Codes auswerten</button>
@@ -1308,6 +1362,7 @@ function confetti() {
   document.body.appendChild(c); setTimeout(() => c.remove(), 4500);
 }
 function probeReward() {
+  sfx('fanfare');
   S.rp = (S.rp || 0) + 1; S.rpSolved = (S.rpSolved || 0) + 1;
   const out = [];
   const m = S.team.filter(x => x.lvl < 5).sort((a, b) => a.lvl - b.lvl)[0];
@@ -1502,8 +1557,8 @@ function obs(e, s) {
 function record(ok, learned) {
   const L = UI.lab, P = isProbe(), key = (P ? 'P' + S.probe.nr : L.stoff) + ':' + L.exp, r = S.exp[key] || (S.exp[key] = { s: 0, w: 0 });
   learned.forEach(p => { if (P) S.probe.res[p] = 1; else learn(L.stoff, p); });
-  if (ok) { if (!r.s) r.s = r.w ? 2 : 1; S.flags.firstExp = 1; L.phase = 'done'; }
-  else r.w++;
+  if (ok) { if (!r.s) r.s = r.w ? 2 : 1; S.flags.firstExp = 1; L.phase = 'done'; sfx('ok'); }
+  else { r.w++; sfx('bad'); }
   save(); updateHUD();
 }
 const newMsg = s => (isProbe() ? 'Ins Probenprotokoll eingetragen' : 'Neu im Forscherbuch: ' + s.n);
@@ -1530,7 +1585,7 @@ const LAB_ACT = {
   labObs(k) {
     const L = UI.lab, s = labS();
     if (L.lock) return;
-    if (k === obsKey(L.exp, s)) { L.step = 'deut'; L.scroll = true; L.msgs = [['ok', '<b>Schritt 1 geschafft – genau beobachtet!</b> Jetzt fehlt noch Schritt 2: Was bedeutet deine Beobachtung? Erst danach steht das Ergebnis im Forscherbuch.']]; return; }
+    if (k === obsKey(L.exp, s)) { L.step = 'deut'; L.scroll = true; sfx('tick'); L.msgs = [['ok', '<b>Schritt 1 geschafft – genau beobachtet!</b> Jetzt fehlt noch Schritt 2: Was bedeutet deine Beobachtung? Erst danach steht das Ergebnis im Forscherbuch.']]; return; }
     record(false, []); L.lock = true; L.scroll = true;
     L.msgs = [['bad', 'Das passt nicht zu dem, was im Versuch passiert ist.']];
   },
@@ -1562,7 +1617,7 @@ const LAB_ACT = {
     let msgs;
     if (id === P.stoff) msgs = [['ok', '<b>Richtig bestimmt!</b> Rätselprobe ' + P.nr + ' ist ' + real.n + '.']].concat(probeReward());
     else {
-      S.rp = Math.max(0, (S.rp || 0) - 1); S.rpW = (S.rpW || 0) + 1;
+      S.rp = Math.max(0, (S.rp || 0) - 1); S.rpW = (S.rpW || 0) + 1; sfx('bad');
       const diff = Object.keys(P.res).filter(p => !sameProp(pxS(id), pxS(P.stoff), p));
       msgs = [['bad', 'Leider falsch: Rätselprobe ' + P.nr + ' war ' + real.n + '. Du verlierst einen Rätselpunkt.']];
       if (diff.length) msgs.push(['info', 'Daran hättest du es erkennen können – ' + diff.map(p => PNAME[p] + ': Probe ' + propValS(pxS(P.stoff), p) + ', ' + STOFFE[id].n + ' ' + propValS(pxS(id), p)).join('; ') + '.']);
@@ -1909,6 +1964,7 @@ function startEncounter(ch) {
   const tbl = ENC[ch], tot = tbl.reduce((a, e) => a + e[1], 0);
   let r = Math.random() * tot, sp = tbl[0][0];
   for (const e of tbl) { if (r < e[1]) { sp = e[0]; break; } r -= e[1]; }
+  sfx('enc');
   UI.enc = { sp, hab: HAB_OF[ch], cond: SPECIES[sp].c2 ? sp : pickCond(SPECIES[sp].pool), c2: !!SPECIES[sp].c2, hearts: 3, msgs: [], phase: 'offer', showDex: false };
   UI.trans = true; held = [];
   const fl = document.createElement('div'); fl.className = 'flash'; document.body.appendChild(fl);
@@ -1956,7 +2012,7 @@ function missingMsg(id, miss) {
 function offer2(id) {
   const E = UI.enc, sp = SPECIES[E.sp], it = c2Items().find(x => x.id === id); if (!it) return;
   if (COND2[E.sp].f(it)) {
-    S.selR++; E.phase = 'catching';
+    S.selR++; E.phase = 'catching'; sfx('catch');
     const own = S.team.find(m => m.sp === E.sp);
     if (!own) { addMon(E.sp); E.msgs = [['ok', 'Richtig! ' + k2Trait(it.k)], ['info', sp.n + ' ist jetzt in deinem Team.']]; }
     else if (own.lvl < 5) { own.lvl++; E.msgs = [['ok', 'Richtig! ' + k2Trait(it.k)], ['info', 'Dein ' + sp.n + ' bekommt Verstärkung und steigt auf Stufe ' + own.lvl + '!']]; }
@@ -1965,7 +2021,7 @@ function offer2(id) {
     setTimeout(() => { if (UI.enc === E) { E.phase = 'caught'; renderScreen(); } }, reduced ? 100 : 1500);
     return;
   }
-  S.selW++; E.hearts--;
+  S.selW++; E.hearts--; sfx('bad');
   E.msgs = [['bad', it.g ? '„' + esc(it.n) + '“ ist ein Gemisch (' + compText(it.m.comps()) + '), kein Reinstoff! Trenne es zuerst im Trennlabor.' : 'Das mag ' + sp.n + ' nicht. ' + k2Trait(it.k)]];
   if (E.hearts <= 0) { E.phase = 'fled'; E.msgs.push(['info', sp.n + ' hat keine Geduld mehr.']); }
   save();
@@ -1977,7 +2033,7 @@ const ENC_ACT = {
     const miss = missingKnow(id, E.cond);
     if (miss.length) { E.msgs = [['info', missingMsg(id, miss)]]; return; }
     if (c.f(s)) {
-      S.selR++;
+      S.selR++; sfx('catch');
       E.phase = 'catching';
       const sp = SPECIES[E.sp];
       const own = S.team.find(m => m.sp === E.sp);
@@ -1988,7 +2044,7 @@ const ENC_ACT = {
       setTimeout(() => { if (UI.enc === E) { E.phase = 'caught'; renderScreen(); } }, reduced ? 100 : 1500);
       return;
     }
-    S.selW++; E.hearts--;
+    S.selW++; E.hearts--; sfx('bad');
     let why = whyText(id, E.cond);
     if (id === 'wasser' && E.cond.indexOf('loes') >= 0) why = 'Wasser kann sich nicht in Wasser lösen – es ist ja selbst Wasser.';
     E.msgs = [['bad', 'Das mag ' + SPECIES[E.sp].n + ' nicht. ' + why]];
@@ -2099,7 +2155,7 @@ function menuSave() {
     <p class="note">So geht’s: Auf dem neuen Gerät das Spiel öffnen → „Mit Fortsetzungs-Code weiterspielen“ → Namen und Code eingeben. Gespeichert sind Forscherbuch, Stoffe, Stoffmon, Arena und Rätselpunkte. Nicht gespeichert: deine Position in der Welt und eine angefangene Rätselprobe. Der Code ändert sich, sobald du weiterspielst.</p>`;
 }
 function menuHilfe() {
-  return `<dl class="keys"><dt><span class="kbd">↑ ↓ ← →</span> oder <span class="kbd">WASD</span></dt><dd>Laufen (iPad: Steuerkreuz)</dd><dt><span class="kbd">Leertaste</span> / <span class="kbd">Enter</span></dt><dd>Sprechen, Türen öffnen, Text weiter (iPad: A-Taste)</dd><dt><span class="kbd">M</span></dt><dd>Menü öffnen</dd><dt><span class="kbd">Esc</span></dt><dd>Fenster schließen</dd></dl>
+  return `<div class="row"><button type="button" class="gbtn white sm" id="help-snd" data-act="toggleSoundMenu">${SFX.on ? 'Ton ausschalten' : 'Ton einschalten'}</button><span class="note">Auf dem iPad hört man nichts, wenn der Stummschalter aktiv oder die Lautstärke ganz leise ist.</span></div><dl class="keys"><dt><span class="kbd">↑ ↓ ← →</span> oder <span class="kbd">WASD</span></dt><dd>Laufen (iPad: Steuerkreuz)</dd><dt><span class="kbd">Leertaste</span> / <span class="kbd">Enter</span></dt><dd>Sprechen, Türen öffnen, Text weiter (iPad: A-Taste)</dd><dt><span class="kbd">M</span></dt><dd>Menü öffnen</dd><dt><span class="kbd">Esc</span></dt><dd>Fenster schließen</dd></dl>
   <p class="lead">So funktioniert das Spiel: Im Labor findest du Eigenschaften von Stoffen heraus. Diese Eigenschaften brauchst du, um Stoffmon zu fangen und zu füttern – jedes Stoffmon mag nur Stoffe mit bestimmten Eigenschaften. In der Arena beantwortest du Fragen zu Stoffeigenschaften.</p>
   <p class="note">Dein Spielstand wird automatisch auf diesem Gerät gespeichert.</p>
   <div class="row"><button type="button" class="gbtn white sm" id="to-title" data-act="toTitle">Zum Titelbild</button></div>`;
@@ -2112,12 +2168,12 @@ const MENU_ACT = {
     const miss = missingKnow(id, m.wish);
     if (miss.length) { F.msgs = [['info', missingMsg(id, miss)]]; return; }
     if (COND[m.wish].f(s)) {
-      S.selR++; const old = monName(m); m.lvl = Math.min(5, m.lvl + 1);
+      S.selR++; sfx('fanfare'); const old = monName(m); m.lvl = Math.min(5, m.lvl + 1);
       F.msgs = [['ok', 'Mjam! ' + whyText(id, m.wish) + ' ' + old + ' steigt auf Stufe ' + m.lvl + '.' + (m.lvl === 3 ? ' Es entwickelt sich zu ' + SPECIES[m.sp].evo + '!' : '')]];
       m.wish = pickCond(feedPool(m.sp), m.wish);
       toast(monName(m) + ': Stufe ' + m.lvl);
     } else {
-      S.selW++;
+      S.selW++; sfx('bad');
       let why = whyText(id, m.wish);
       if (id === 'wasser' && m.wish.indexOf('loes') >= 0) why = 'Wasser kann sich nicht in Wasser lösen – es ist ja selbst Wasser.';
       F.msgs = [['bad', 'Bäh! Das mag ' + monName(m) + ' nicht. ' + why]];
@@ -2224,11 +2280,11 @@ const BAT_ACT = {
     const B = UI.bat; i = +i; B.pick = i; B.total = (B.total || 0) + 1; S.arena.qt++;
     const foe = B.foes[B.fi], me = B.mine[B.mi];
     if (i === B.q.a) {
-      B.right = (B.right || 0) + 1; S.arena.qr++;
+      B.right = (B.right || 0) + 1; S.arena.qr++; sfx('hit');
       const dmg = 20 + 6 * me.lvl; foe.hp -= dmg; B.hit = 'foe';
       B.msgs = [['ok', 'Richtig! ' + B.q.exp], ['info', monName(me) + ' greift an: −' + dmg + ' KP.' + (foe.hp <= 0 ? ' ' + monName(foe) + ' ist erschöpft!' : '')]];
     } else {
-      const dmg = 26; me.hp -= dmg; B.hit = 'me';
+      const dmg = 26; me.hp -= dmg; B.hit = 'me'; sfx('hurt');
       B.msgs = [['bad', 'Leider falsch. ' + B.q.exp], ['info', monName(foe) + ' greift an: −' + dmg + ' KP.' + (me.hp <= 0 ? ' ' + monName(me) + ' ist erschöpft!' : '')]];
     }
     B.phase = 'fb'; save();
@@ -2237,7 +2293,7 @@ const BAT_ACT = {
   bNext() {
     const B = UI.bat;
     if (B.foes[B.fi].hp <= 0) { B.fi++; if (B.fi >= B.foes.length) { B.phase = 'won'; winArena(); return; } }
-    if (B.mine[B.mi].hp <= 0) { B.mi = B.mine.findIndex(m => m.hp > 0); if (B.mi < 0) { B.mi = 0; B.phase = 'lost'; return; } }
+    if (B.mine[B.mi].hp <= 0) { B.mi = B.mine.findIndex(m => m.hp > 0); if (B.mi < 0) { B.mi = 0; B.phase = 'lost'; sfx('lose'); return; } }
     B.q = genQ(B.used); B.phase = 'ask'; B.hit = null;
   },
   bRetry() { startBattle(); },
@@ -2245,6 +2301,7 @@ const BAT_ACT = {
   bCode() { UI.bat = null; UI.menuTab = 'abgabe'; openScreen('menu'); }
 };
 function winArena() {
+  sfx('win');
   const first = !S.arena.won; S.arena.won = true; S.c2.unlocked = 1; save(); updateHUD();
   if (first) confetti();
 }
@@ -2576,6 +2633,7 @@ function c2Commit() {
     const msgs = [['ok', '<b>Auftrag erfüllt!</b> ' + esc(m.thanks)], ['info', 'Neue Reinstoffe im Rucksack: ' + m.gives.map(k => K2[k].n).join(', ') + '. Damit kannst du Küsten-Stoffmon fangen!']];
     const mon = S.team.filter(x => x.lvl < 5).sort((a, b) => a.lvl - b.lvl)[0];
     if (mon) { const old = monName(mon); mon.lvl++; msgs.push(['info', 'Belohnung: ' + old + ' steigt auf Stufe ' + mon.lvl + '.' + (mon.lvl === 3 ? ' Es entwickelt sich zu ' + SPECIES[mon.sp].evo + '!' : '')]); }
+    sfx(m.id === 'fin' ? 'win' : 'fanfare');
     if (m.id === 'fin') { S.c2.medal = 1; confetti(); }
     else if (c2Done() === FINAL_AT && !S.c2.m.fin) msgs.push(['info', 'Du hast ' + FINAL_AT + ' Aufträge erledigt! Hafenmeisterin Hanne hat jetzt eine große Prüfung für dich.']);
     L.msgs = msgs; L.verf = null; L.res = null; L.phase = 'pick';
@@ -2583,15 +2641,15 @@ function c2Commit() {
     if (m.id === 'fin') setTimeout(() => openScreen('c2end'), reduced ? 50 : 1200);
     return;
   }
-  L.msgs = [['ok', L.res.msg]]; L.phase = 'res';
+  L.msgs = [['ok', L.res.msg]]; L.phase = 'res'; sfx('ok');
   save();
 }
 const LAB2_ACT = {
   l2mis(id) { const L = UI.lab2; L.mid = id; L.ves = 0; L.verf = null; L.res = null; L.phase = 'pick'; L.msgs = []; cancelAnim(); },
   l2klass(g) {
     const L = UI.lab2, m = MISS_BY[L.mid], st = c2State(L.mid);
-    if (g === m.typ) { st.kl = 1; L.msgs = [['ok', 'Richtig: ' + GTYP[g].n + ' (' + GTYP[g].h + '). ' + GTYP[g].d]]; save(); return; }
-    S.c2.kf++; save();
+    if (g === m.typ) { st.kl = 1; sfx('ok'); L.msgs = [['ok', 'Richtig: ' + GTYP[g].n + ' (' + GTYP[g].h + '). ' + GTYP[g].d]]; save(); return; }
+    S.c2.kf++; save(); sfx('bad');
     L.msgs = [['bad', 'Nicht ganz. Eine ' + GTYP[g].n + ' ist so: ' + GTYP[g].d + ' Passt das zu „' + esc(m.g) + '“? Schau dir die Bestandteile und das Bild genau an.']];
   },
   l2ves(i) { const L = UI.lab2; L.ves = +i; L.res = null; L.phase = 'pick'; L.msgs = []; },
@@ -2603,8 +2661,8 @@ const LAB2_ACT = {
     L.res = applyVerf(L.verf, L.resVes, m); L.phase = 'run'; L.p = 0; L.msgs = [];
     renderScreen();
     const done = () => {
-      if (!L.res.ok) { S.c2.vf++; L.msgs = [['bad', L.res.msg], ['info', 'Tipp: ' + VERF[L.verf].how]]; L.phase = 'res'; save(); }
-      else if (!S.c2.pa[L.verf]) { L.phase = 'prop'; L.msgs = [['ok', L.res.msg]]; }
+      if (!L.res.ok) { S.c2.vf++; sfx('bad'); L.msgs = [['bad', L.res.msg], ['info', 'Tipp: ' + VERF[L.verf].how]]; L.phase = 'res'; save(); }
+      else if (!S.c2.pa[L.verf]) { sfx('tick'); L.phase = 'prop'; L.msgs = [['ok', L.res.msg]]; }
       else c2Commit();
       renderScreen();
     };
@@ -2618,7 +2676,7 @@ const LAB2_ACT = {
   l2prop(e) {
     const L = UI.lab2;
     if (e === VERF[L.verf].prop) { S.c2.pa[L.verf] = 1; c2Commit(); if (L.phase === 'res') L.msgs.push(['info', VERF[L.verf].n + ' nutzt die ' + EIG[e] + ': ' + VERF[L.verf].how]); return; }
-    S.c2.pf++; save();
+    S.c2.pf++; save(); sfx('bad');
     L.msgs = [['bad', 'Nicht ganz. Überlege: ' + VERF[L.verf].how + ' Worin unterscheiden sich die Stoffe dabei?']];
   }
 };
@@ -2636,6 +2694,7 @@ SCREENS.travel = () => {
     <div class="row"><button type="button" class="gbtn big green" id="tr-go" data-act="travelGo">Ja, losfahren</button><button type="button" class="gbtn white" id="tr-no" data-act="close">Nein, noch nicht</button></div>`, { cls: 'narrow' });
 };
 function travel(to) {
+  sfx('travel');
   UI.screen = null; renderScreen(); UI.trans = true; held = [];
   const fl = document.createElement('div'); fl.className = 'flash'; document.body.appendChild(fl);
   setTimeout(() => {
@@ -2773,6 +2832,8 @@ function copyText(text, okMsg, field) {
 let lastRows = [];
 SCREENS.teacher = () => winHTML('Für Lehrkräfte: Ergebnis-Codes auswerten', `
   <p class="lead">Füge die Codes ein – zum Beispiel die ganze Code-Spalte aus der Excel-Datei deines Formulars. Text drumherum stört nicht. Von derselben Person (Name + Kurs) zählt der neueste Code; veränderte Codes werden erkannt.</p>
+  <div class="drop" id="drop"><b>Excel- oder CSV-Datei aus Forms hierher ziehen</b><span class="note">oder</span><label class="gbtn white sm" for="file-in">Datei auswählen</label><input type="file" id="file-in" class="sr-only" accept=".xlsx,.csv,.tsv,.txt" multiple></div>
+  <p class="note">Die Datei wird nur hier im Browser gelesen und nirgendwohin hochgeladen. Alternativ kannst du die Codes unten auch einfügen.</p>
   <label class="sr-only" for="codes">Ergebnis-Codes</label><textarea class="codes-in" id="codes" placeholder="Codes hier einfügen">${esc(UI.teacher)}</textarea>
   <div class="row"><button type="button" class="gbtn white sm" id="ex-load" data-act="exLoad">Beispiel-Codes laden</button><button type="button" class="gbtn white sm" id="tsv-copy" data-act="tsvCopy">Tabelle für Excel kopieren</button><button type="button" class="gbtn white sm" id="codes-clear" data-act="codesClear">Leeren</button></div>
   <div id="t-out">${teacherTable()}</div>
@@ -2821,6 +2882,51 @@ const TEACH_ACT = {
   codesClear() { UI.teacher = ''; },
   tsvCopy() { if (!lastRows.length) { toast('Noch keine gültigen Codes'); return 'keep'; } const t = tsv(lastRows), f = $('#tsv-out'); f.value = t; copyText(t, 'Tabelle kopiert – in Excel einfügen', f); return 'keep'; }
 };
+
+/* ---------- Lehrkraft: Excel-/CSV-Dateien lesen (ohne Bibliothek) ---------- */
+// .xlsx ist ein ZIP-Archiv. Wir entpacken nur die Tabellen-XML und suchen darin die Codes.
+async function xlsxText(buf) {
+  const dv = new DataView(buf), u8 = new Uint8Array(buf);
+  let eocd = -1;
+  for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 66000); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error('keine Excel-Datei');
+  const n = dv.getUint16(eocd + 10, true); let p = dv.getUint32(eocd + 16, true), out = '';
+  for (let k = 0; k < n; k++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) break;
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), nlen = dv.getUint16(p + 28, true), elen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nlen));
+    p += 46 + nlen + elen + clen;
+    if (!/\.xml$/i.test(name) || !/sharedStrings|worksheets/i.test(name)) continue;
+    const start = off + 30 + dv.getUint16(off + 26, true) + dv.getUint16(off + 28, true), data = u8.subarray(start, start + csize);
+    let bytes;
+    if (method === 0) bytes = data;
+    else if (method === 8) {
+      if (typeof DecompressionStream === 'undefined') throw new Error('Dieser Browser kann Excel-Dateien nicht entpacken. Speichere die Datei in Excel als CSV und zieh die CSV hierher.');
+      bytes = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+    } else continue;
+    out += new TextDecoder().decode(bytes) + '\n';
+  }
+  return out;
+}
+async function readCodeFiles(files) {
+  let added = 0; const notes = [];
+  for (const f of Array.from(files || [])) {
+    try {
+      let text;
+      if (/\.xlsx$/i.test(f.name)) text = await xlsxText(await f.arrayBuffer());
+      else if (/\.xls$/i.test(f.name)) { notes.push(f.name + ': Das alte .xls-Format wird nicht gelesen – bitte als .xlsx oder .csv speichern.'); continue; }
+      else text = await f.text();
+      const codes = text.match(CODE_RE) || [];
+      if (codes.length) { UI.teacher = (UI.teacher.trim() ? UI.teacher.trim() + '\n' : '') + codes.join('\n'); added += codes.length; }
+      else notes.push(f.name + ': keine Ergebnis-Codes gefunden.');
+    } catch (err) { notes.push(f.name + ': ' + ((err && err.message) || 'konnte nicht gelesen werden')); }
+  }
+  if (UI.screen === 'teacher') { const c = $('#codes'); if (c) c.value = UI.teacher; const o = $('#t-out'); if (o) o.innerHTML = teacherTable(); }
+  toast(added ? added + ' Codes übernommen' + (notes.length ? ' · ' + notes.join(' ') : '') : (notes.join(' ') || 'Keine Codes gefunden'));
+}
+document.addEventListener('change', e => { if (e.target.id === 'file-in') { readCodeFiles(e.target.files); e.target.value = ''; } });
+['dragenter', 'dragover'].forEach(t => document.addEventListener(t, e => { if (UI.screen !== 'teacher') return; e.preventDefault(); const d = $('#drop'); if (d) d.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => document.addEventListener(t, e => { if (UI.screen !== 'teacher') return; e.preventDefault(); const d = $('#drop'); if (d) d.classList.remove('over'); if (t === 'drop' && e.dataTransfer) readCodeFiles(e.dataTransfer.files); }));
 
 /* ================= Ereignisse ================= */
 const ACT = Object.assign({}, LAB_ACT, LAB2_ACT, ENC_ACT, MENU_ACT, BAT_ACT, TEACH_ACT, {
@@ -2879,10 +2985,13 @@ const ACT = Object.assign({}, LAB_ACT, LAB2_ACT, ENC_ACT, MENU_ACT, BAT_ACT, TEA
     if (!S.name) { toast('Bitte trag deinen Namen ein.'); return 'keep'; }
     UI.code = encodeArr(S.name, S.kurs, statsArr());
   },
+  toggleSoundMenu() { SFX.toggle(); updateSndBtn(); },
+  toggleSound() { SFX.toggle(); updateSndBtn(); toast(SFX.on ? 'Ton an' : 'Ton aus'); return 'keep'; },
   copyCode() { copyText(UI.code, 'Code kopiert', $('#code-out')); return 'keep'; }
 });
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+  sfx('click');
   const f = ACT[b.dataset.act]; if (!f) return;
   const r = f(b.dataset.arg);
   if (r !== 'keep' && UI.screen) renderScreen();
@@ -2927,6 +3036,7 @@ $('#pad').addEventListener('pointerdown', e => {
 }));
 $('#abtn').addEventListener('pointerdown', e => { e.preventDefault(); $('#abtn').classList.add('on'); pressA(); });
 ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => $('#abtn').addEventListener(t, () => $('#abtn').classList.remove('on')));
+window.addEventListener('pointerdown', () => SFX.unlock(), { once: true, capture: true });
 function markTouch() { document.body.classList.add('touch'); }
 if (window.matchMedia && matchMedia('(pointer: coarse)').matches) markTouch();
 window.addEventListener('touchstart', markTouch, { passive: true, once: true });
@@ -2973,7 +3083,7 @@ function solveCheck(st, m, depth) {
 if (S.arena.won) S.c2.unlocked = 1;
 setWorld(S.world || 1); placePlayer();
 window.addEventListener('resize', resize);
-resize(); updateHUD(); selfCheck();
+resize(); updateHUD(); updateSndBtn(); selfCheck();
 if (location.hash === '#lehrkraft') openScreen('teacher'); else openScreen('title');
 window.addEventListener('hashchange', () => { if (location.hash === '#lehrkraft') openScreen('teacher'); });
 requestAnimationFrame(loop);

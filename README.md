@@ -41,10 +41,14 @@ Ohne Link zeigt das Spiel nur „Code kopieren“.
 
 ## Lehrkraft-Ansicht
 
-Auf dem Titelbild „Für Lehrkräfte“ oder die Adresse mit `#lehrkraft` öffnen. Codes einfügen (auch die ganze Code-Spalte aus der Forms-Excel-Datei), dann „Tabelle für Excel kopieren“.
+Auf dem Titelbild „Für Lehrkräfte“ oder die Adresse mit `#lehrkraft` öffnen. Die Antwort-Datei aus Forms (Excel `.xlsx` oder `.csv`) einfach in das Ablagefeld ziehen oder über „Datei auswählen“ laden – mehrere Dateien gehen auch. Die Datei wird nur im Browser gelesen, nicht hochgeladen. Alternativ Codes einfügen. Danach „Tabelle für Excel kopieren“.
 Die Prüfsumme erkennt Tippfehler und einfaches Verändern, schützt aber nicht vor gezielter Manipulation.
 
 Der Spielstand wird pro Gerät im Browser gespeichert (`localStorage`).
+
+## Töne
+
+Einfache Soundeffekte (Dialog, Fund, Begegnung, richtig/falsch, Fangen, Arena, Reise), im Browser erzeugt – keine Audiodateien. Ein- und ausschalten über den Lautsprecher-Knopf oben rechts, im Menü unter „Hilfe“ oder auf dem Titelbild; die Einstellung merkt sich das Gerät. Auf iPads ist nichts zu hören, wenn der Stummschalter aktiv ist.
 
 ## Geteilte iPads: Fortsetzungs-Code
 
