@@ -2249,7 +2249,7 @@ function genQ(used) {
 }
 const hpbar = u => { const r = u.hp / u.max; return `<div class="hpbar"><i class="${r < 0.25 ? 'crit' : r < 0.5 ? 'low' : ''}" style="width:${Math.max(0, r * 100)}%"></i></div>`; };
 SCREENS.battle = () => {
-  const B = UI.bat, foe = B.foes[B.fi], me = B.mine[B.mi];
+  const B = UI.bat, foe = B.foes[Math.min(B.fi, B.foes.length - 1)], me = B.mine[Math.min(B.mi, B.mine.length - 1)];
   const fm = { sp: foe.sp, lvl: foe.lvl }, mm = { sp: me.sp, lvl: me.lvl };
   let h = `<div class="battle" style="margin:-16px -18px -20px"><div class="bfield">
     <div class="hpcard foe-card">Marie: ${monName(fm)} · St. ${foe.lvl}${hpbar(foe)}<span class="note">${B.foes.filter(f => f.hp > 0).length} von 3 übrig</span></div>
@@ -2270,7 +2270,8 @@ SCREENS.battle = () => {
 };
 const BAT_ACT = {
   bAnswer(i) {
-    const B = UI.bat; i = +i; B.pick = i; B.total = (B.total || 0) + 1; S.arena.qt++;
+    const B = UI.bat; if (!B || B.phase !== 'ask') return;
+    i = +i; B.pick = i; B.total = (B.total || 0) + 1; S.arena.qt++;
     const foe = B.foes[B.fi], me = B.mine[B.mi];
     if (i === B.q.a) {
       B.right = (B.right || 0) + 1; S.arena.qr++; sfx('hit');
@@ -2285,7 +2286,11 @@ const BAT_ACT = {
   },
   bNext() {
     const B = UI.bat;
-    if (B.foes[B.fi].hp <= 0) { B.fi++; if (B.fi >= B.foes.length) { B.phase = 'won'; winArena(); return; } }
+    if (!B || B.phase !== 'fb') return;
+    if (B.foes[B.fi].hp <= 0) {
+      if (B.fi + 1 >= B.foes.length) { B.phase = 'won'; winArena(); return; }   // letztes Stoffmon besiegt: Index nicht weiterzählen
+      B.fi++;
+    }
     if (B.mine[B.mi].hp <= 0) { B.mi = B.mine.findIndex(m => m.hp > 0); if (B.mi < 0) { B.mi = 0; B.phase = 'lost'; sfx('lose'); return; } }
     B.q = genQ(B.used); B.phase = 'ask'; B.hit = null;
   },
