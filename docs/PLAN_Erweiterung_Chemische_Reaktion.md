@@ -172,3 +172,18 @@ Jede Etappe wird mit denselben automatischen Browser-Tests geprüft wie bisher (
 5. **Ton der Story:** Passt ein Bösewicht wie Prof. Inert, oder lieber ohne Gegenspieler?
 6. **Auswertung:** Gefällt dir die Kompetenz-Ampel mit Lehrplan-Codes in der Lehrkraft-Ansicht?
 7. **Umfang:** Alle fünf Kapitel, oder zuerst nur Etappe 1 und dann mit Rückmeldung der Lerngruppe weiter?
+
+---
+
+## 11. Umsetzung (Stand: alle fünf Kapitel gebaut)
+
+Antworten auf die offenen Fragen: Jahrgang 7; Sauerstoff/Verbrennung ausgeklammert; Freischaltung **nach der Trennmeister-Prüfung in Salzhafen** oder per Direktstart `FUNKEN`; Prof. Inert als Gegenspieler; Kompetenz-Ampel umgesetzt; alle fünf Kapitel direkt.
+
+Abweichungen und Entscheidungen beim Bau:
+
+- **Freischaltung:** Bus ab Salzhafen erst nach der Medaille (`S.c2.medal`), nicht schon nach dem Arena-Sieg. Direktstart und Bus zurück nach Kolbenhausen/Salzhafen funktionieren in allen drei Welten.
+- **Stoffmon:** 8 wilde Arten (Stadtpark und Funkenfeld), dazu **Fenix** (seltener Fund nach 3 gelösten Rätselfällen) und **Energeon** (legendär, nach dem Finale). Die Stoffmon fressen *Reaktionskarten* aus dem Reaktionsbuch statt Stoffe; physikalische Vorgänge werden als „keine chemische Reaktion“ zurückgewiesen.
+- **Rätselfälle:** drei Hinweise, die zusammen genau eine Reaktion festlegen (Energie, Start, Tempo/Gas/Dauer-Energie); ab 5 Reaktionen im Reaktionsbuch.
+- **Codes:** Ergebnis-Code `STM4` (44 Werte inkl. Kompetenz-Ampel), ältere `STM2`/`STM3` werden weiter gelesen. Speicher-Code Version 3 (110 Zeichen); Version 1 und 2 bleiben lesbar.
+- **Kompetenz-Ampel:** sieben Bereiche (UF2/UF3, UF1/K1, UF1, UF1, E4/E5/K1, E2/UF4, B1/K4), je ab 3 Aufgaben; für Lernende im Menü („Kompetenzen“), für die Lehrkraft als zweite Tabelle unter der Auswertung und als Spalten im Excel-Export.
+- **Prüfung:** automatisierte Durchläufe (Zufalls- und Orakel-Spieler über alle Bildschirme, Kapitel 1 bis 5 bis zur Medaille, Begegnungen aller Arten, Reisen, alte Speicher-Codes, Handybreite).

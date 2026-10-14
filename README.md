@@ -31,6 +31,22 @@ Eigene Karte mit eigenem Trennlabor, wird nach dem Arena-Sieg freigeschaltet (Bu
 
 **Direktstart:** Auf dem Titelbild „Erweiterung ‚Salzhafen‘ direkt starten“ mit dem Erweiterungs-Code (Standard: `SALZHAFEN`, änderbar in `CONFIG.dlcCode`; er steht auch in der Lehrkraft-Ansicht).
 
+## Erweiterung „Funkenstadt“: Chemische Reaktion (Inhaltsfeld 2, Jg. 7)
+
+Eigene Karte mit Reaktionslabor, Bus ab Salzhafen (nach der Trennmeister-Prüfung) oder per Direktstart. Konzept und Lehrplanbezug: `docs/PLAN_Erweiterung_Chemische_Reaktion.md`. Fünf Kapitel mit 20 Aufträgen (etwa 3–5 Stunden):
+
+1. **Der Funke ist weg:** Chemische Reaktion oder physikalischer Vorgang? Reaktionslabor (Sicherheit → Vermutung → Beobachtung → Protokoll), Sortier-Rush, Spurensuche
+2. **Neu aus Alt:** Reaktionsschemata in Worten (Schema-Werkstatt), Duell mit Schmiedemeisterin Ferda
+3. **Energie im Spiel:** Energieumwandlungen (Energiewandler-Werkstatt), Prüfung bei Volta
+4. **Der Anstoß:** Aktivierungsenergie im Anstoß-Minispiel und im Berg-Diagramm, Prüfung bei Flora
+5. **Das Ewige Licht:** Reaktionen im Alltag erkennen (Foto-Modus), Stadtrat (begründet bewerten), Meisterprüfung, Finale gegen Prof. Inert
+
+Dazu 8 wilde Stoffmon, die nur bestimmte *Reaktionen* aus dem Reaktionsbuch fressen, das seltene Fenix (nach 3 Rätselfällen) und das legendäre Energeon (Finale). Sauerstoff und Verbrennung als Reaktion mit Sauerstoff sind bewusst ausgeklammert (Jg. 8).
+
+**Kompetenz-Ampel:** Jede Aufgabe wird einem Bereich des Kernlehrplans zugeordnet (UF2/UF3, UF1/K1, E4/E5/K1, E2/UF4, B1/K4). Lernende sehen ihre Ampel im Menü unter „Kompetenzen“, die Lehrkraft in der Auswertung als zweite Tabelle (grün ab 75 %, gelb ab 50 %, ab 3 Aufgaben je Bereich).
+
+**Direktstart:** Erweiterungs-Code `FUNKEN` (änderbar in `CONFIG.dlcCode3`), auf dem Titelbild unter „Erweiterung direkt starten“, gemeinsam mit dem Salzhafen-Code.
+
 ## Abgabe über Microsoft Forms
 
 1. Formular mit einer Textfrage „Ergebnis-Code“ anlegen (optional „Name“, „Kurs“).
@@ -52,6 +68,6 @@ Einfache Soundeffekte (Dialog, Fund, Begegnung, richtig/falsch, Fangen, Arena, R
 
 ## Geteilte iPads: Fortsetzungs-Code
 
-Im Menü unter „Speicher-Code“ steht ein 63-stelliger Code (Fünfergruppen, ohne 0/O und 1/I; ältere 50-stellige Codes werden weiter gelesen). Auf einem anderen Gerät: Titelbild → „Mit Fortsetzungs-Code weiterspielen“ → Name und Code eingeben. Gespeichert sind Forscherbuch, Stoffe, Stoffmon mit Stufen, Arena, Rätselpunkte, der Fortschritt in Salzhafen und die Statistik für den Ergebnis-Code; nicht gespeichert werden Position in der Welt und eine angefangene Rätselprobe. Eine Prüfsumme erkennt Tippfehler.
+Im Menü unter „Speicher-Code“ steht ein 110-stelliger Code (Fünfergruppen, ohne 0/O und 1/I; ältere 50- und 63-stellige Codes werden weiter gelesen). Auf einem anderen Gerät: Titelbild → „Mit Fortsetzungs-Code weiterspielen“ → Name und Code eingeben. Gespeichert sind Forscherbuch, Stoffe, Stoffmon mit Stufen, Arena, Rätselpunkte, der Fortschritt in Salzhafen und Funkenstadt (Reaktionsbuch, Aufträge, Kompetenz-Ampel) und die Statistik für den Ergebnis-Code; nicht gespeichert werden Position in der Welt und eine angefangene Rätselprobe. Eine Prüfsumme erkennt Tippfehler.
 
 Tipp: Fügt man im Formular eine zweite Textfrage hinzu und trägt beim vorausgefüllten Link dort `SPEICHER` ein, landet der Fortsetzungs-Code automatisch mit im Formular – so kann die Lehrkraft vergessene Codes nachschlagen.
