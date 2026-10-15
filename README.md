@@ -53,8 +53,18 @@ Dazu 8 wilde Stoffmon, die nur bestimmte *Reaktionen* aus dem Reaktionsbuch fres
 - Rätselfälle: ein Fehlversuch frei. Spurensuche: Belohnung nur ohne Fehlversuch. Foto-Modus: Eine falsche Antwort verwackelt das Foto, ein neuer Versuch geht erst nach einer Minute.
 - Reaktionskarten verraten bei Begegnungen nicht mehr, ob es eine chemische Reaktion ist.
 - Ein „!“ über Personen oder Türen zeigt in allen drei Welten, wo der nächste Auftrag wartet.
-- **Abzeichen-Album** (Menü → „Abzeichen“): 25 Abzeichen aus allen Welten. Neue Abzeichen werden gemeldet; sind alle Stoffmon auf Stufe 5, weisen Belohnungen auf das Album hin.
+- **Abzeichen-Album** (Menü → „Abzeichen“): 30 Abzeichen aus allen Welten, davon fünf für die Liga. Neue Abzeichen werden gemeldet; sind alle Stoffmon auf Stufe 5, weisen Belohnungen auf das Album hin.
 - **Vorlesen:** auf dem Titelbild oder im Menü unter „Hilfe“ einschalten. Dialoge werden dann vorgelesen; in Fenstern liest der gelbe Lautsprecher-Knopf oben den Inhalt vor (Sprachausgabe des Browsers, Qualität je nach Gerät).
+
+## Stoffmon-Kämpfe und Trainer-Liga
+
+- **Kampftypen:** Jedes Stoffmon hat einen von acht Typen (Feuer, Wasser, Kälte, Säure, Lauge, Metall, Strom, Gestein), zum Beispiel Zitrolli → Säure. Der Typ steht auf den Team-Karten.
+- **Typen-Tabelle mit Begründung:** 14 Paarungen wirken besonders gut, schwach oder gar nicht (z. B. Wasser löscht Feuer, Strom wirkt nicht gegen Gestein, weil Gestein den Strom nicht leitet). Einen Volltreffer gibt es nur, wenn die Spielerin oder der Spieler aus zwei Begründungen die richtige wählt. Sonst gibt es nur einen normalen Treffer.
+- **Kampfbuch** (Kampf-Fenster und Menü → „Team“): sammelt jede entdeckte Paarung mit ihrer Begründung.
+- **Arena-Ereignisse:** Jede dritte Runde ändert ein Ereignis die Lage (Hitze, Frost, Magnet, Regen, Gewitter) und stärkt oder schwächt bestimmte Typen. Wer erkennt, welcher Typ geschwächt wird, bekommt +15 KP.
+- **Trainer-Liga:** In jeder Welt warten drei Trainer (mit „!“ markiert, ansprechen wie andere Personen). Jeder setzt auf bestimmte Typen. Man wählt bis zu drei Stoffmon. Der erste Sieg gegen einen Trainer hebt das schwächste beteiligte Stoffmon um eine Stufe. Nach allen neun Siegen fordert Prof. Kolbe in Kolbenhausen zum Champion-Kampf.
+- **Balance** (per Simulation abgestimmt): Wer nur rät, gewinnt die späteren Kämpfe selten. Wer die Typen gezielt einsetzt und richtig begründet, gewinnt fast immer. Verlorene Kämpfe lassen sich sofort wiederholen.
+- Antworten im Kampf zählen **nicht** in die Kompetenz-Ampeln und den Ergebnis-Code. Liga-Fortschritt und Kampfbuch stehen im Fortsetzungs-Code.
 
 ## Abgabe über Microsoft Forms
 
@@ -78,6 +88,6 @@ Einfache Soundeffekte (Dialog, Fund, Begegnung, richtig/falsch, Fangen, Arena, R
 
 ## Geteilte iPads: Fortsetzungs-Code
 
-Im Menü unter „Speicher-Code“ steht ein 138-stelliger Code (Fünfergruppen, ohne 0/O und 1/I; ältere 50-, 63- und 110-stellige Codes werden weiter gelesen). Auf einem anderen Gerät: Titelbild → „Mit Fortsetzungs-Code weiterspielen“ → Name und Code eingeben. Gespeichert sind Forscherbuch, Stoffe, Stoffmon mit Stufen, Arena, Rätselpunkte, der Fortschritt in Salzhafen und Funkenstadt (Reaktionsbuch, Aufträge), die Kompetenz-Ampeln, die Spielzeit und die Statistik für den Ergebnis-Code; nicht gespeichert werden Position in der Welt und eine angefangene Rätselprobe. Eine Prüfsumme erkennt Tippfehler.
+Im Menü unter „Speicher-Code“ steht ein 143-stelliger Code (Fünfergruppen, ohne 0/O und 1/I; ältere 50-, 63-, 110- und 138-stellige Codes werden weiter gelesen). Auf einem anderen Gerät: Titelbild → „Mit Fortsetzungs-Code weiterspielen“ → Name und Code eingeben. Gespeichert sind Forscherbuch, Stoffe, Stoffmon mit Stufen, Arena, Rätselpunkte, der Fortschritt in Salzhafen und Funkenstadt (Reaktionsbuch, Aufträge), die Kompetenz-Ampeln, die Spielzeit, Liga-Fortschritt und Kampfbuch sowie die Statistik für den Ergebnis-Code; nicht gespeichert werden Position in der Welt und eine angefangene Rätselprobe. Eine Prüfsumme erkennt Tippfehler.
 
 Tipp: Fügt man im Formular eine zweite Textfrage hinzu und trägt beim vorausgefüllten Link dort `SPEICHER` ein, landet der Fortsetzungs-Code automatisch mit im Formular – so kann die Lehrkraft vergessene Codes nachschlagen.

@@ -301,6 +301,18 @@ button.slot{cursor:pointer}
 .badge small{display:block;font-size:13px;font-weight:600;color:var(--muted)}
 .badge svg{flex:0 0 auto}
 #win-tts{background:var(--sun)}
+.duteam{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.dmon{display:flex;align-items:center;gap:8px;border:3px solid var(--ink);border-radius:14px;background:#fff;padding:6px 8px;text-align:left;font:inherit;color:inherit}
+.dmon .mon{width:58px;height:58px;flex:0 0 auto}
+.dmon b{display:block;font-size:15px}.dmon small{display:block;color:var(--muted);font-weight:700;font-size:12.5px}
+.dmon .typ{font-size:11.5px;padding:0 7px;margin-top:2px;white-space:nowrap}
+button.dmon{cursor:pointer;box-shadow:0 3px 0 var(--ink)}
+button.dmon[aria-pressed="true"]{background:var(--sun)}
+.dmon.foe{background:var(--panel-2)}
+.hpcard .typ{font-size:11px;padding:0 6px;vertical-align:middle}
+.evline{margin:0;padding:8px 12px;border:3px solid var(--ink);border-radius:12px;background:#fff3b0;font-weight:900}
+.evline small{display:block;font-weight:700;color:var(--ink-2)}
+.amp.locked{border-style:dashed;color:var(--muted);background:var(--panel-2)}
 .scrollbox{max-height:34vh;overflow:auto;padding:2px;-webkit-overflow-scrolling:touch}
 .pill.bad{background:var(--bad-bg);color:var(--bad)}
 </style>
@@ -795,7 +807,7 @@ function updateSndBtn() { const b = $('#btn-snd'); if (b) { b.innerHTML = sndIco
 function fresh() {
   return { v: 1, started: false, name: '', kurs: '', x: 17, y: 23, dir: 'down', flags: {}, stoffe: ORDER.filter(id => STOFFE[id].start),
     dex: {}, exp: {}, team: [], caught: {}, selR: 0, selW: 0, arena: { tries: 0, won: false, qr: 0, qt: 0 }, items: {}, lab: { stoff: 'wasser', exp: 'kurve' },
-    probe: null, probeNr: 0, rp: 0, rpSolved: 0, rpW: 0, expBase: { first: 0, wrong: 0 }, world: 1, badges: null, st: {}, time: [0, 0, 0],
+    probe: null, probeNr: 0, rp: 0, rpSolved: 0, rpW: 0, expBase: { first: 0, wrong: 0 }, world: 1, badges: null, st: {}, time: [0, 0, 0], liga: 0, kbuch: 0,
     c2: { unlocked: 0, arrived: 0, direct: 0, medal: 0, m: {}, v: {}, kf: 0, vf: 0, pf: 0, steps: 0, pa: {} }, c3: newC3() };
 }
 function load() {
@@ -830,7 +842,7 @@ function saveHash(bits) { const str = bits + '|' + CONFIG.salt + '|save'; let h 
 function makeSave() {
   const w = [];
   const put = (n, v) => { v = clamp(Math.round(v) || 0, 0, Math.pow(2, n) - 1); for (let i = n - 1; i >= 0; i--) w.push(Math.floor(v / Math.pow(2, i)) % 2); };
-  put(4, 4);
+  put(4, 5);
   ORDER.forEach(id => put(1, S.stoffe.indexOf(id) >= 0 ? 1 : 0));
   ORDER.forEach(id => PROPS.forEach(p => put(1, known(id, p) ? 1 : 0)));
   SP_ORDER.forEach(sp => { const m = S.team.find(x => x.sp === sp); put(3, m ? m.lvl : 0); });
@@ -839,7 +851,7 @@ function makeSave() {
   MISS.forEach(m => put(2, c2.m[m.id] || 0));
   put(6, c2.kf); put(7, c2.vf); put(6, c2.pf); put(7, c2.steps);
   VERF_ORDER.forEach(v => put(1, c2.pa[v] ? 1 : 0));
-  c3Pack(put); extraPack(put);
+  c3Pack(put); extraPack(put); put(LIGA_ORDER.length, S.liga); put(KT_CHART.length, S.kbuch);
   SAVE_FLAGS.forEach(f => put(1, S.flags[f] ? 1 : 0));
   put(1, S.arena.won ? 1 : 0); put(4, S.arena.tries); put(8, S.arena.qr); put(8, S.arena.qt);
   put(8, S.selR); put(8, S.selW); put(3, S.rp); put(6, S.rpSolved); put(6, S.rpW); put(7, S.probeNr);
@@ -857,8 +869,8 @@ function readSave(code) {
   let pos = 0;
   const get = n => { const v = parseInt(bits.slice(pos, pos + n), 2); pos += n; return v; };
   const ver = get(4);
-  if (ver < 1 || ver > 4) return { err: 'Dieser Code gehört zu einer anderen Spielversion.' };
-  const need = ver === 1 ? 50 : ver === 2 ? 63 : ver === 3 ? 110 : save4Len();
+  if (ver < 1 || ver > 5) return { err: 'Dieser Code gehört zu einer anderen Spielversion.' };
+  const need = ver === 1 ? 50 : ver === 2 ? 63 : ver === 3 ? 110 : ver === 4 ? 138 : saveLenNow();
   if (c.length !== need) return { err: 'Der Code muss ' + need + ' Zeichen lang sein (ohne Bindestriche). Du hast ' + c.length + ' eingegeben.' };
   const o = { stoffe: ORDER.filter(() => get(1)), dex: {} };
   ORDER.forEach(id => PROPS.forEach(p => { if (get(1)) (o.dex[id] || (o.dex[id] = {}))[p] = 1; }));
@@ -871,6 +883,7 @@ function readSave(code) {
     VERF_ORDER.forEach(v => { if (get(1)) o.c2.pa[v] = 1; });
     if (ver >= 3) o.c3 = c3Unpack(get);
     if (ver >= 4) extraUnpack(get, o);
+    if (ver >= 5) { o.liga = get(LIGA_ORDER.length); o.kbuch = get(KT_CHART.length); }
   }
   o.flags = {}; SAVE_FLAGS.forEach(f => { if (get(1)) o.flags[f] = 1; });
   o.arena = { won: !!get(1), tries: get(4), qr: get(8), qt: get(8) };
@@ -885,7 +898,7 @@ function applySave(o, name) {
   s.name = name; s.started = true; s.flags = o.flags;
   s.stoffe = ORDER.filter(id => STOFFE[id].start || o.stoffe.indexOf(id) >= 0);
   ITEMS.forEach(it => { if (s.stoffe.indexOf(it.id) >= 0) s.items[it.id] = 1; });
-  s.c2 = o.c2; s.c3 = o.c3; s.world = o.world; s.time = o.time || [0, 0, 0]; s.st = o.st || {};
+  s.c2 = o.c2; s.c3 = o.c3; s.world = o.world; s.time = o.time || [0, 0, 0]; s.st = o.st || {}; s.liga = o.liga || 0; s.kbuch = o.kbuch || 0;
   if (s.world > 1) { s.x = ARRIVE[s.world].x; s.y = ARRIVE[s.world].y; }
   s.dex = o.dex; s.arena = o.arena; s.selR = o.selR; s.selW = o.selW; s.rp = o.rp; s.rpSolved = o.rpSolved; s.rpW = o.rpW; s.probeNr = o.probeNr; s.expBase = o.expBase;
   S = s;
@@ -1113,7 +1126,16 @@ const PALS = {
   flora: { hair: '#8e5bd9', coat: '#8e5bd9', shirt: '#ffe14d', pants: '#2e3a5c', skin: '#f7c9a1', hat: '#ffd23f' },
   rita: { hair: '#4a3a2a', coat: '#1d2340', shirt: '#e1f5e9', pants: '#1d2340', skin: '#e8b48c', glasses: true },
   eddi: { hair: '#6b3e26', coat: '#f08fb0', shirt: '#ffffff', pants: '#4a4f57', skin: '#f1c29a', hat: '#ffffff' },
-  inert: { hair: '#d8dde6', coat: '#2b2b33', shirt: '#4a4f57', pants: '#1d1d22', skin: '#cfc4b8', glasses: true, hat: '#2b2b33' }
+  inert: { hair: '#d8dde6', coat: '#2b2b33', shirt: '#4a4f57', pants: '#1d1d22', skin: '#cfc4b8', glasses: true, hat: '#2b2b33' },
+  ella: { hair: '#c8453a', coat: '#2d8fe0', shirt: '#ffffff', pants: '#2e3a5c', skin: '#f7c9a1', acc: '#ffd23f' },
+  bruno: { hair: '#4a3a2a', coat: '#7a6a58', shirt: '#ffd23f', pants: '#3e2723', skin: '#d9a066', hat: '#ffd23f' },
+  lisa: { hair: '#1d2340', coat: '#ffffff', shirt: '#b5a300', pants: '#3a4a5c', skin: '#e8b48c', glasses: true },
+  malte: { hair: '#f2c14e', coat: '#1d2340', shirt: '#ffffff', pants: '#2e3a5c', skin: '#f1c29a', hat: '#1d2340' },
+  tess: { hair: '#2b2b2b', coat: '#35c2c9', shirt: '#1d2340', pants: '#1d2340', skin: '#c68b59', acc: '#ffffff' },
+  sven: { hair: '#c49a3a', coat: '#e8412c', shirt: '#ffd23f', pants: '#2e3a5c', skin: '#f1c29a', hat: '#e8412c' },
+  fritz: { hair: '#e8601a', coat: '#3a2a22', shirt: '#ff8a3d', pants: '#2b2b2b', skin: '#f7c9a1', acc: '#ffd23f' },
+  elif: { hair: '#2b2b2b', coat: '#c99700', shirt: '#1d2340', pants: '#2e3a5c', skin: '#e0a878', hat: '#ffd23f' },
+  pia: { hair: '#8e5bd9', coat: '#ffffff', shirt: '#3fa7c9', pants: '#3a4a5c', skin: '#f1c29a', glasses: true }
 };
 function paintChar(g, P, dir, fr) {
   const side = dir === 'right';
@@ -1325,6 +1347,7 @@ function nextHint() {
   return 'Unglaublich, dein Forscherbuch ist komplett! Du bist ein echter Profi.';
 }
 function talk(n) {
+  if (n.trainer) { talkTrainer(n); return; }
   if (WORLD === 3) { talk3(n); return; }
   if (WORLD === 2) { talk2(n); return; }
   const who = n.name;
@@ -1341,6 +1364,8 @@ function talk(n) {
         P('Im Labor bestimmst du Schmelz- und Siedetemperatur, Löslichkeit, Dichte, Leitfähigkeit, Magnetismus, Brennbarkeit – und ob ein Stoff sauer, neutral oder alkalisch ist.'),
         P('Alles, was du herausfindest, steht danach in deinem Forscherbuch. Nur mit diesem Wissen kannst du Stoffmon fangen und füttern.'),
         P('Bevor es losgeht: Such dir ein Stoffmon als Begleiter aus!')], () => openScreen('starter'));
+    } else if (ligaNine() === 9) {
+      say(ligaHas('champ') ? [P('Liga-Champion {name}! Lust auf eine Revanche?')] : [P('Du hast alle neun Liga-Trainer besiegt, {name}!'), P('Jetzt fehlt nur noch ein Kampf: gegen mich. Mein Team ist bunt gemischt, also wähle deine Typen gut.')], () => startDuel('champ'));
     } else say(P(nextHint()));
     return;
   }
@@ -1401,7 +1426,7 @@ function pickItem(it) {
 /* ================= UI-Grundgerüst ================= */
 const UI = { screen: null, trans: false, menuTab: 'team', lab: null, enc: null, bat: null, feed: null, code: '', teacher: '' };
 // Spielbezogene Fensterzustände (Labore, Werkstätten, Prüfungen) beim Wechsel des Spielstands zurücksetzen
-function resetUI() { ['lab', 'lab2', 'l3', 'so', 'sp', 'rf', 'sc', 'en', 'an', 'rt', 'ho', 'hoLock', 'q3', 'fi', 'feed', 'enc', 'bat'].forEach(k => { UI[k] = null; }); UI.code = ''; UI.menuTab = 'team'; }
+function resetUI() { ['lab', 'lab2', 'l3', 'so', 'sp', 'rf', 'sc', 'en', 'an', 'rt', 'ho', 'hoLock', 'q3', 'fi', 'feed', 'enc', 'bat', 'duel'].forEach(k => { UI[k] = null; }); UI.code = ''; UI.menuTab = 'team'; }
 function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.tm); toast.tm = setTimeout(() => { el.hidden = true; }, 2600); }
 function winHTML(title, body, opt) {
   opt = opt || {};
@@ -2289,7 +2314,7 @@ function menuTeam() {
   if (!S.team.length) return '<p class="lead">Noch keine Stoffmon. Sprich mit Prof. Kolbe!</p>';
   let h = (WORLD === 3 ? '<p class="lead">Die Stoffmon aus Funkenstadt fressen keine Stoffe, sondern Reaktionen aus deinem Reaktionsbuch. Bei Stufe 3 entwickeln sie sich, Stufe 5 ist das Maximum.</p>' : '<p class="lead">Füttere deine Stoffmon mit passenden Stoffen. Bei Stufe 3 entwickeln sie sich, Stufe 5 ist das Maximum. Stärkere Stoffmon helfen dir in der Arena.</p>') + '<div class="team">';
   S.team.forEach((m, i) => {
-    h += `<div class="tcard">${monSVG(m.sp, m.lvl >= 3, '')}<h3>${monName(m)}</h3><div>${typBadge(m.sp)}${SPECIES[m.sp].rare ? ` <span class="pill ok">${SPECIES[m.sp].rare}</span>` : ''}</div><div class="lvl" aria-label="Stufe ${m.lvl} von 5">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= m.lvl ? 'on' : ''}"></i>`).join('')}</div>
+    h += `<div class="tcard">${monSVG(m.sp, m.lvl >= 3, '')}<h3>${monName(m)}</h3><div>${typBadge(m.sp)} ${ktPill(m.sp)}${SPECIES[m.sp].rare ? ` <span class="pill ok">${SPECIES[m.sp].rare}</span>` : ''}</div><div class="lvl" aria-label="Stufe ${m.lvl} von 5">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= m.lvl ? 'on' : ''}"></i>`).join('')}</div>
       <div class="wish">${m.lvl >= 5 ? 'Höchste Stufe erreicht!' : `Wunsch: ${SPECIES[m.sp].c3 ? 'eine Reaktion, die' : 'ein Stoff, der'} <b>${condText(m.wish)}</b>.`}</div>
       ${m.lvl < 5 ? `<div style="grid-column:1/-1"><button type="button" class="gbtn sm" id="feed-${i}" data-act="feedOpen" data-arg="${i}">Füttern</button></div>` : ''}</div>`;
   });
@@ -2300,6 +2325,7 @@ function menuTeam() {
     h += `<div class="feedbox" id="feedbox"><h3>Was gibst du ${monName(m)}?</h3><p class="note">Es wünscht sich ${SPECIES[m.sp].c3 ? 'eine Reaktion, die' : 'einen Stoff, der'} ${condText(m.wish)}.</p>${msgsHTML(F.msgs)}
       ${feedItems(m)}</div>`;
   }
+  h += `<h3>Kampfbuch: Welcher Typ wirkt gegen welchen?</h3>${kampfbuchHTML()}<p class="note">Liga: ${ligaNine()} von 9 Trainern besiegt${ligaHas('champ') ? ' · Liga-Champion ★' : ''}. In jeder Welt warten drei Trainer – sprich sie an.</p>`;
   return h;
 }
 function menuStoffe() {
@@ -2307,7 +2333,8 @@ function menuStoffe() {
     ? `<div class="sbtn">${jarIcon(id)}<span>${esc(STOFFE[id].n)}<small>${esc(STOFFE[id].z)} · ${esc(STOFFE[id].look)}</small></span></div>`
     : `<div class="sbtn locked">???<small>noch nicht gefunden</small></div>`).join('')}</div>`;
 }
-function quests() {
+function quests() { return questsBase().concat(ligaQuests(WORLD)); }
+function questsBase() {
   if (WORLD === 3) return quests3();
   if (WORLD === 2) {
     const dn = c2Done(), cc = caughtC2();
@@ -2357,6 +2384,7 @@ function menuSave() {
 function menuHilfe() {
   return `<div class="row"><button type="button" class="gbtn white sm" id="help-snd" data-act="toggleSoundMenu">${SFX.on ? 'Ton ausschalten' : 'Ton einschalten'}</button>${TTS.avail ? `<button type="button" class="gbtn white sm" id="help-tts" data-act="toggleTTS">${TTS.on ? 'Vorlesen ausschalten' : 'Vorlesen einschalten'}</button>` : ''}<span class="note">Auf dem iPad hört man nichts, wenn der Stummschalter aktiv oder die Lautstärke ganz leise ist.</span></div><dl class="keys"><dt><span class="kbd">↑ ↓ ← →</span> oder <span class="kbd">WASD</span></dt><dd>Laufen (iPad: Steuerkreuz)</dd><dt><span class="kbd">Leertaste</span> / <span class="kbd">Enter</span></dt><dd>Sprechen, Türen öffnen, Text weiter (iPad: A-Taste)</dd><dt><span class="kbd">M</span></dt><dd>Menü öffnen</dd><dt><span class="kbd">Esc</span></dt><dd>Fenster schließen</dd></dl>
   <p class="lead">${WORLD === 3 ? 'So funktioniert Funkenstadt: Im Reaktionslabor führst du Reaktionen durch und schreibst ein Protokoll. Was stimmt, kommt ins Reaktionsbuch. Die Stoffmon hier fressen Reaktionen mit bestimmten Merkmalen. Deine Aufträge stehen im Menü unter „Aufträge“.' : WORLD === 2 ? 'So funktioniert Salzhafen: Die Leute im Hafen geben dir Gemische. Im Trennlabor ordnest du sie ein und trennst sie mit dem passenden Verfahren. Die Küsten-Stoffmon fressen nur Reinstoffe.' : 'So funktioniert das Spiel: Im Labor findest du Eigenschaften von Stoffen heraus. Diese Eigenschaften brauchst du, um Stoffmon zu fangen und zu füttern – jedes Stoffmon mag nur Stoffe mit bestimmten Eigenschaften. In der Arena beantwortest du Fragen zu Stoffeigenschaften.'}</p>
+  <p class="note">Stoffmon-Liga: In jeder Welt warten drei Trainer. Sprich sie an, um mit bis zu drei Stoffmon zu kämpfen. Was gegen was wirkt, steht im Kampfbuch (Menü → Team). Nach allen neun Trainern fordert dich Prof. Kolbe heraus.</p>
   <p class="note">Dein Spielstand wird automatisch auf diesem Gerät gespeichert.</p>
   <div class="row"><button type="button" class="gbtn white sm" id="to-title" data-act="toTitle">Zum Titelbild</button></div>`;
 }
@@ -4544,13 +4572,251 @@ function camImg(done) {
   return (camCache[done] = c);
 }
 const condText = k => (COND[k] || COND3[k]).t;
-const save4Len = () => makeSave().replace(/-/g, '').length;
+const saveLenNow = () => makeSave().replace(/-/g, '').length;
 function c3Stats() {
   const c = S.c3, v = [c.medal ? 3 : c.arrived ? 2 : (S.c2.medal || c.direct) ? 1 : 0, Math.min(c3Ch(), 6), TASKS3.filter(t => c3Done(t.id)).length, bookChem(), fotoCount(), c.cases, caughtC3(), c.direct ? 1 : 0, c.examBest, c.finTry];
   ST_GROUPS.forEach(g => { const s = c.st[g] || [0, 0]; v.push(s[0], s[1]); });
   return v;
 }
 
+/* ================= Stoffmon-Kämpfe: Kampftypen, Arena-Ereignisse, Trainer-Liga ================= */
+// Acht Kampftypen. Was gegen was wirkt, folgt echter Chemie und wird im Kampfbuch gesammelt.
+const KT = {
+  feuer: { n: 'Feuer', c: '#e8601a', atk: 'Flammenstoß' }, wasser: { n: 'Wasser', c: '#2d8fe0', atk: 'Wasserguss' },
+  kaelte: { n: 'Kälte', c: '#3fa7c9', atk: 'Frostwind' }, saeure: { n: 'Säure', c: '#b5a300', atk: 'Säurespritzer' },
+  lauge: { n: 'Lauge', c: '#8e5bd9', atk: 'Laugenwelle' }, metall: { n: 'Metall', c: '#5b6676', atk: 'Magnetgriff' },
+  strom: { n: 'Strom', c: '#c99700', atk: 'Stromschlag' }, gestein: { n: 'Gestein', c: '#9c6b45', atk: 'Sandsturm' }
+};
+const KT_OF = { flammi: 'feuer', zuendel: 'feuer', funki: 'feuer', fenix: 'feuer', flaumi: 'feuer', karamello: 'feuer', tropfi: 'wasser', destillo: 'wasser', blaeschi: 'wasser',
+  frosti: 'kaelte', kuehli: 'kaelte', zitrolli: 'saeure', laugo: 'lauge', magnetix: 'metall', ferrox: 'metall', atomion: 'metall', voltaro: 'strom', akkuli: 'strom', gluehli: 'strom', energeon: 'strom',
+  brocki: 'gestein', sandkrab: 'gestein', salzling: 'gestein', kristallo: 'gestein', rostel: 'gestein' };
+const ktOf = sp => KT_OF[sp] || 'gestein';
+// [Angreifer, Ziel, Wirkung (2 sehr wirksam, 0.5 wenig, 0 keine), Begründung, falsche Begründung für die Volltreffer-Frage]
+const KT_CHART = [
+  ['wasser', 'feuer', 2, 'Wasser löscht Feuer: Es kühlt den brennenden Stoff ab.', 'Wasser ist schwerer als Feuer und drückt die Flamme weg.'],
+  ['gestein', 'feuer', 2, 'Sand deckt das Feuer ab, sodass es ausgeht.', 'Sand brennt selbst und verbraucht dabei das Feuer.'],
+  ['feuer', 'kaelte', 2, 'Hitze lässt Eis schmelzen: Es wird flüssig.', 'Hitze macht Eis immer härter, bis es zerspringt.'],
+  ['kaelte', 'wasser', 2, 'Unter 0 °C gefriert Wasser zu festem Eis.', 'Kälte lässt Wasser schneller verdampfen.'],
+  ['saeure', 'metall', 2, 'Säure greift unedle Metalle wie Eisen an, dabei entsteht ein Gas.', 'Säure macht Metalle magnetisch, sodass sie festkleben.'],
+  ['saeure', 'lauge', 2, 'Säure und Lauge heben sich gegenseitig auf.', 'Säure und Lauge sind derselbe Stoff in anderer Farbe.'],
+  ['lauge', 'saeure', 2, 'Lauge und Säure heben sich gegenseitig auf.', 'Lauge und Säure verdampfen zusammen sofort zu Luft.'],
+  ['strom', 'metall', 2, 'Metalle leiten den elektrischen Strom sehr gut.', 'Metalle speichern den Strom wie eine Batterie.'],
+  ['metall', 'metall', 2, 'Ein Magnet zieht Eisen an und hält es fest.', 'Metalle stoßen sich immer gegenseitig ab.'],
+  ['strom', 'gestein', 0, 'Gestein und festes Salz leiten keinen Strom.'],
+  ['strom', 'kaelte', 0.5, 'Eis leitet den Strom kaum.'],
+  ['feuer', 'gestein', 0.5, 'Gestein brennt nicht und schmilzt erst bei sehr hohen Temperaturen.'],
+  ['feuer', 'metall', 0.5, 'Ein Metallblock brennt nicht und schmilzt erst über 500 °C.'],
+  ['feuer', 'wasser', 0.5, 'Wasser brennt nicht, es kühlt die Flamme ab.']
+];
+const ktIdx = (a, d) => KT_CHART.findIndex(e => e[0] === a && e[1] === d);
+const ktEff = (a, d) => { const i = ktIdx(a, d); return i >= 0 ? KT_CHART[i][2] : 1; };
+const ktPill = sp => `<span class="typ" style="background:${KT[ktOf(sp)].c}">⚔ ${KT[ktOf(sp)].n}</span>`;
+const EFF_TXT = { 2: ['ok', 'sehr wirksam'], 0.5: ['half', 'wenig wirksam'], 0: ['bad', 'keine Wirkung'] };
+function kampfbuchHTML() {
+  const n = KT_CHART.filter((e, i) => S.kbuch & (1 << i)).length;
+  return `<p class="note">Entdeckt: ${n} von ${KT_CHART.length}. Neue Einträge findest du in Liga-Kämpfen heraus.</p><ul class="ampl">${KT_CHART.map((e, i) => S.kbuch & (1 << i)
+    ? `<li class="amp"><div><b>${KT[e[0]].n} → ${KT[e[1]].n}</b><small>${esc(e[3])}</small></div><span class="pill ${EFF_TXT[e[2]][0]}">${EFF_TXT[e[2]][1]}</span></li>`
+    : `<li class="amp locked"><div><b>??? → ???</b><small>noch nicht entdeckt</small></div></li>`).join('')}</ul>`;
+}
+// Arena-Ereignisse: Sie stärken oder schwächen Typen. Wer die Stoffeigenschaft erkennt, bekommt einen Bonus.
+const DUEL_EV = [
+  { id: 'hitze', t: 'Hitzewelle! Die Arena heizt sich auf 150 °C auf.', q: 'Welcher Typ kommt bei 150 °C am schlechtesten zurecht?', weak: ['kaelte', 'wasser'], strong: ['feuer'], exp: 'Bei 150 °C schmilzt Eis, und Wasser verdampft schon bei 100 °C.' },
+  { id: 'frost', t: 'Frost! Die Arena kühlt auf −20 °C ab.', q: 'Welcher Typ erstarrt bei −20 °C?', weak: ['wasser'], strong: ['kaelte'], exp: 'Wasser gefriert bei 0 °C. Bei −20 °C ist es fest.' },
+  { id: 'magnet', t: 'Ein riesiger Magnet wird eingeschaltet.', q: 'Welcher Typ wird jetzt vom Magneten festgehalten?', weak: ['metall'], strong: [], exp: 'Eisen ist magnetisch und wird angezogen. Wasser, Gestein oder Säure nicht.' },
+  { id: 'regen', t: 'Es beginnt heftig zu regnen.', q: 'Welchem Typ schadet der Regen am meisten?', weak: ['feuer'], strong: ['wasser'], exp: 'Wasser kühlt brennende Stoffe ab und löscht Flammen.' },
+  { id: 'gewitter', t: 'Gewitter! In der Arena knistert elektrischer Strom.', q: 'Welcher Typ leitet den Strom gut und bekommt am meisten ab?', weak: ['metall'], strong: ['strom'], exp: 'Metalle leiten Strom sehr gut. Gestein und festes Salz leiten ihn nicht.' }
+];
+const evMod = (D, t) => !D.ev ? 1 : D.ev.strong.indexOf(t) >= 0 ? 1.5 : D.ev.weak.indexOf(t) >= 0 ? 0.5 : 1;
+// Trainer-Liga: je drei Trainer pro Welt, zum Schluss Prof. Kolbe (hp/dm: Stärke, per Simulation abgestimmt: Raten gewinnt selten, Typwissen meist)
+const TRAINERS = {
+  tr_k1: { hp: 1.25, dm: 1.1, w: 1, x: 15, y: 23, dir: 'right', pal: 'ella', name: 'Schülerin Ella', team: [['tropfi', 2], ['flaumi', 2]], hi: 'Du fängst also Stoffmon? Mal sehen, wer mehr über Stoffe weiß!' },
+  tr_k2: { hp: 1.15, dm: 1.05, w: 1, x: 26, y: 8, dir: 'down', pal: 'bruno', name: 'Bergmann Bruno', team: [['brocki', 3], ['magnetix', 3]], hi: 'Hier unten ist alles aus Stein und Eisen. Gegen Gestein hilft kein Strom!' },
+  tr_k3: { hp: 1, dm: 1, w: 1, x: 32, y: 16, dir: 'down', pal: 'lisa', name: 'Laborantin Lisa', team: [['zitrolli', 3], ['laugo', 3], ['voltaro', 3]], hi: 'Säure, Lauge und Strom: Mein Team ist ein ganzes Labor.' },
+  tr_s1: { hp: 1.35, dm: 1.15, w: 2, x: 5, y: 19, dir: 'right', pal: 'malte', name: 'Matrose Malte', team: [['destillo', 3], ['salzling', 3]], hi: 'Ahoi! Wasser und Salz, mehr braucht ein Seemann nicht.' },
+  tr_s2: { hp: 1.25, dm: 1.1, w: 2, x: 12, y: 22, dir: 'up', pal: 'tess', name: 'Taucherin Tess', team: [['tropfi', 4], ['frosti', 3]], hi: 'Im Meer ist es kalt und nass. Hältst du das aus?' },
+  tr_s3: { hp: 1.15, dm: 1.05, w: 2, x: 26, y: 6, dir: 'down', pal: 'sven', name: 'Strandwart Sven', team: [['sandkrab', 4], ['ferrox', 4], ['destillo', 4]], hi: 'Sand, Eisen und Wasser: das ist mein Strand.' },
+  tr_f1: { hp: 1.5, dm: 1.2, w: 3, x: 22, y: 24, dir: 'right', pal: 'fritz', name: 'Funkenfan Fritz', team: [['funki', 4], ['zuendel', 4]], hi: 'Ein Funke genügt, und alles brennt! Hast du etwas zum Löschen dabei?' },
+  tr_f2: { hp: 1.25, dm: 1.1, w: 3, x: 40, y: 15, dir: 'left', pal: 'elif', name: 'Elektrikerin Elif', team: [['akkuli', 4], ['gluehli', 4], ['ferrox', 4]], hi: 'Strom fließt durch Metalle. Weißt du auch, was ihn aufhält?' },
+  tr_f3: { hp: 1.15, dm: 1.05, w: 3, x: 3, y: 25, dir: 'right', pal: 'pia', name: 'Forscherin Pia', team: [['kuehli', 5], ['karamello', 5], ['rostel', 5]], hi: 'Kälte, Zucker und Rost. Mein Team ist schwer zu durchschauen.' },
+  champ: { hp: 1.15, dm: 1.05, w: 1, pal: 'prof', name: 'Prof. Kolbe', team: [['atomion', 5], ['flammi', 5], ['tropfi', 5], ['laugo', 5]] }
+};
+const LIGA_ORDER = ['tr_k1', 'tr_k2', 'tr_k3', 'tr_s1', 'tr_s2', 'tr_s3', 'tr_f1', 'tr_f2', 'tr_f3', 'champ'];
+const WORLD_NAME = { 1: 'Kolbenhausen', 2: 'Salzhafen', 3: 'Funkenstadt' };
+const ligaHas = id => !!(S.liga & (1 << LIGA_ORDER.indexOf(id)));
+const ligaWorld = w => LIGA_ORDER.filter(id => id !== 'champ' && TRAINERS[id].w === w && ligaHas(id)).length;
+const ligaNine = () => LIGA_ORDER.filter(id => id !== 'champ' && ligaHas(id)).length;
+LIGA_ORDER.filter(id => id !== 'champ').forEach(id => { const t = TRAINERS[id]; ({ 1: N1, 2: N2, 3: N3 })[t.w].push({ id, x: t.x, y: t.y, dir: t.dir, pal: t.pal, name: t.name, trainer: 1, still: true }); });
+function ligaQuests(w) {
+  const q = [[ligaWorld(w) >= 3, '★ Liga: Besiege die 3 Trainer in ' + WORLD_NAME[w] + ' (' + ligaWorld(w) + '/3).']];
+  if (w === 1) q.push([ligaHas('champ'), '★ Werde Liga-Champion: Besiege alle 9 Trainer (' + ligaNine() + '/9), dann fordert dich Prof. Kolbe heraus.']);
+  return q;
+}
+function talkTrainer(n) {
+  const T = TRAINERS[n.id], who = n.name;
+  if (!S.team.length) { say({ who, t: 'Komm wieder, wenn du ein Stoffmon hast. Dann kämpfen wir!' }); return; }
+  const lines = [{ who, t: T.hi }];
+  if (ligaHas(n.id)) lines.push({ who, t: 'Du hast mich schon besiegt. Lust auf eine Revanche?' });
+  else lines.push({ who, t: 'Mein Team: ' + T.team.map(([sp]) => SPECIES[sp].n + ' (' + KT[ktOf(sp)].n + ')').join(', ') + '. Wähle dein Team mit Bedacht!' });
+  say(lines, () => startDuel(n.id));
+}
+/* ---------- Kampf ---------- */
+const hpOf = lvl => 50 + 14 * lvl, dmgOf = lvl => 14 + 5 * lvl;
+const fighter = (sp, lvl, ref, mul) => { const hp = Math.round(hpOf(lvl) * (mul || 1)); return { sp, lvl, hp, max: hp, ref }; };
+const duName = m => (m.lvl >= 3 ? SPECIES[m.sp].evo : SPECIES[m.sp].n);
+function startDuel(tid) {
+  const T = TRAINERS[tid];
+  UI.duel = { tid, foes: T.team.map(([sp, l]) => fighter(sp, l, null, T.hp)), fi: 0, mine: [], mi: 0, phase: 'team', msgs: [], round: 0, ev: null, evq: null, why: null, hitF: false, hitM: false, book: false,
+    pick: S.team.map((m, i) => i).sort((a, b) => S.team[b].lvl - S.team[a].lvl).slice(0, 3) };
+  openScreen('duel');
+}
+function duDiscover(a, d, out) {
+  const i = ktIdx(a, d); if (i < 0 || (S.kbuch & (1 << i))) return;
+  S.kbuch |= (1 << i); out.push(['info', 'Neu im Kampfbuch: ' + KT[a].n + ' gegen ' + KT[d].n + '.']);
+}
+function duFoeTurn(D, out) {
+  const T = TRAINERS[D.tid], foe = D.foes[D.fi], me = D.mine[D.mi], a = ktOf(foe.sp), d = ktOf(me.sp), eff = ktEff(a, d);
+  const typ = eff >= 1, m = typ ? (eff === 2 ? 1.5 : 1) : 0.8;   // Gegner weicht bei schwacher Wirkung auf den Rempler aus
+  const dmg = Math.max(1, Math.round(dmgOf(foe.lvl) * (T.dm || 1) * m * evMod(D, a)));
+  me.hp = Math.max(0, me.hp - dmg); D.hitM = true;
+  out.push(['bad', T.name + ': ' + duName(foe) + ' setzt ' + (typ ? KT[a].atk : 'Rempler') + ' ein. −' + dmg + ' KP' + (typ && eff === 2 ? ', sehr wirksam!' : '.')]);
+  if (typ && eff === 2) { out.push(['info', 'Warum? ' + KT_CHART[ktIdx(a, d)][3]]); duDiscover(a, d, out); }
+  if (me.hp <= 0) out.push(['info', duName(me) + ' ist erschöpft.']);
+}
+function duAfter(D, out) {
+  const foe = D.foes[D.fi];
+  if (foe.hp <= 0) {
+    out.push(['ok', duName(foe) + ' ist erschöpft.']);
+    if (D.fi + 1 >= D.foes.length) { duWin(D, out); return; }
+    D.fi++; out.push(['info', TRAINERS[D.tid].name + ' schickt ' + duName(D.foes[D.fi]) + ' (' + KT[ktOf(D.foes[D.fi].sp)].n + ').']);
+    D.msgs = out; D.phase = 'fb'; return;
+  }
+  duFoeTurn(D, out);
+  if (D.mine[D.mi].hp <= 0) {
+    if (D.mine.some(m => m.hp > 0)) { D.msgs = out; D.phase = 'pick'; return; }
+    D.msgs = out.concat([['bad', 'Alle deine Stoffmon sind erschöpft.'], ['info', 'Tipp: Schau ins Kampfbuch, welcher Typ gegen welchen gut wirkt, und stelle dein Team passend zusammen. Gefütterte Stoffmon sind stärker.']]);
+    D.phase = 'lost'; sfx('lose'); return;
+  }
+  D.msgs = out; D.phase = 'fb';
+}
+function duHit(kind, mult, whyOk) {
+  const D = UI.duel, me = D.mine[D.mi], foe = D.foes[D.fi], a = ktOf(me.sp), d = ktOf(foe.sp), out = [];
+  D.hitF = D.hitM = false;
+  const f = kind === 'typ' ? mult : 0.6, dmg = Math.round(dmgOf(me.lvl) * f * evMod(D, a));
+  foe.hp = Math.max(0, foe.hp - dmg); D.hitF = dmg > 0;
+  out.push([dmg > 0 ? 'ok' : 'bad', 'Dein ' + duName(me) + ' setzt ' + (kind === 'typ' ? KT[a].atk : 'Rempler') + ' ein. −' + dmg + ' KP' + (whyOk ? ', Volltreffer!' : '.')]);
+  if (kind === 'typ') {
+    const i = ktIdx(a, d), eff = ktEff(a, d);
+    if (whyOk === true) out.push(['ok', 'Richtig begründet: ' + KT_CHART[i][3]]);
+    else if (whyOk === false) out.push(['bad', 'Die Begründung stimmt nicht, deshalb nur ein normaler Treffer. Richtig ist: ' + KT_CHART[i][3]]);
+    else if (eff === 0) out.push(['bad', 'Keine Wirkung! ' + KT_CHART[i][3]]);
+    else if (eff === 0.5) out.push(['info', 'Wenig wirksam. ' + KT_CHART[i][3]]);
+    if (eff !== 1) duDiscover(a, d, out);
+  }
+  sfx(dmg > 0 ? 'hit' : 'bad');
+  duAfter(D, out);
+}
+function duWin(D, out) {
+  const bit = 1 << LIGA_ORDER.indexOf(D.tid), first = !(S.liga & bit);
+  S.liga |= bit; sfx('win');
+  out.push(['ok', '<b>Gewonnen!</b> Du hast ' + TRAINERS[D.tid].name + ' besiegt.']);
+  if (first) {
+    const m = D.mine.map(x => S.team[x.ref]).filter(x => x && x.lvl < 5).sort((a, b) => a.lvl - b.lvl)[0];
+    if (m) { const old = monName(m); m.lvl++; out.push(['info', 'Belohnung: ' + old + ' steigt auf Stufe ' + m.lvl + '.' + (m.lvl === 3 ? ' Es entwickelt sich zu ' + SPECIES[m.sp].evo + '!' : '')]); }
+    else out.push(['info', 'Deine Kämpfer sind schon auf Stufe 5. Schau im Menü unter „Abzeichen“ nach deinen Liga-Abzeichen.']);
+    const w = TRAINERS[D.tid].w;
+    if (D.tid === 'champ') { out.push(['ok', '<b>Du bist Liga-Champion!</b> Prof. Kolbe gratuliert dir.']); confetti(); }
+    else if (ligaWorld(w) === 3) out.push(['ok', 'Alle drei Liga-Trainer in ' + WORLD_NAME[w] + ' besiegt!']);
+    if (D.tid !== 'champ' && ligaNine() === 9 && !ligaHas('champ')) out.push(['info', 'Alle neun Trainer besiegt! Prof. Kolbe in Kolbenhausen wartet auf dich.']);
+  }
+  D.msgs = out; D.phase = 'won'; save(); updateHUD();
+}
+function duEvent(D) {
+  const ev = rnd(DUEL_EV.filter(e => !D.ev || e.id !== D.ev.id)), right = rnd(ev.weak);
+  const others = shuffle(Object.keys(KT).filter(k => ev.weak.indexOf(k) < 0 && ev.strong.indexOf(k) < 0)).slice(0, 2);
+  D.ev = ev; D.evq = { right, opts: shuffle([right].concat(others)) }; D.phase = 'event'; D.msgs = [];
+}
+SCREENS.duel = () => {
+  const D = UI.duel, T = TRAINERS[D.tid];
+  const monCard = (m, i, sel) => `<button type="button" class="dmon" id="dp-${i}" data-act="duPick" data-arg="${i}" aria-pressed="${sel}">${monSVG(m.sp, m.lvl >= 3, '')}<span><b>${monName(m)}</b><small>Stufe ${m.lvl}</small>${ktPill(m.sp)}</span></button>`;
+  if (D.phase === 'team') {
+    return winHTML('Liga-Kampf: ' + esc(T.name), `<p class="lead">${esc(T.name)} kämpft mit:</p><div class="duteam">${T.team.map(([sp, l]) => `<div class="dmon foe">${monSVG(sp, l >= 3, '')}<span><b>${l >= 3 ? SPECIES[sp].evo : SPECIES[sp].n}</b><small>Stufe ${l}</small>${ktPill(sp)}</span></div>`).join('')}</div>
+      <h3>Wähle bis zu drei Stoffmon (${D.pick.length}/3)</h3><div class="duteam">${S.team.map((m, i) => monCard(m, i, D.pick.indexOf(i) >= 0)).join('')}</div>
+      <p class="note">Tipp: Jeder Typ wirkt gegen manche Typen besonders gut. Einen Volltreffer gibt es nur, wenn du richtig begründest, warum. Im Kampf ändern Arena-Ereignisse wie Hitze oder Regen die Lage.</p>
+      <div class="row"><button type="button" class="gbtn big green" id="du-go" data-act="duGo"${D.pick.length ? '' : ' disabled'}>Kampf starten</button><button type="button" class="gbtn white sm" id="du-book" data-act="duBook">${D.book ? 'Kampfbuch schließen' : 'Kampfbuch ansehen'}</button><button type="button" class="gbtn white sm" id="du-quit" data-act="duQuit">Doch nicht</button></div>
+      ${D.book ? kampfbuchHTML() : ''}`, { close: false });
+  }
+  const foe = D.foes[D.fi], me = D.mine[D.mi], a = ktOf(me.sp), d = ktOf(foe.sp);
+  let h = `<div class="battle" style="margin:-16px -18px -20px"><div class="bfield">
+    <div class="hpcard foe-card">${duName(foe)} · St. ${foe.lvl} ${ktPill(foe.sp)}${hpbar(foe)}<span class="note">${D.foes.filter(f => f.hp > 0).length} von ${D.foes.length} übrig</span></div>
+    <div class="foe">${monSVG(foe.sp, foe.lvl >= 3, D.hitF ? 'hit' : 'bob')}</div>
+    <div class="me"><div class="flip">${monSVG(me.sp, me.lvl >= 3, D.hitM ? 'hit' : 'bob')}</div></div>
+    <div class="hpcard me-card">${duName(me)} · St. ${me.lvl} ${ktPill(me.sp)}${hpbar(me)}<span class="note">${Math.max(0, Math.round(me.hp))} / ${me.max} KP</span></div>
+  </div><div class="bq">`;
+  if (D.ev && D.phase !== 'event') h += `<p class="evline">⚡ ${esc(D.ev.t)} <small>${D.ev.strong.length ? 'Stärker: ' + D.ev.strong.map(t => KT[t].n).join(', ') + ' · ' : ''}Schwächer: ${D.ev.weak.map(t => KT[t].n).join(', ')}</small></p>`;
+  const swaps = (act) => D.mine.map((m, i) => (i === D.mi || m.hp <= 0) ? '' : `<button type="button" class="gbtn white sm" id="dsw-${i}" data-act="${act}" data-arg="${i}">${duName(m)} (${KT[ktOf(m.sp)].n}, ${Math.round(m.hp)} KP)</button>`).join('');
+  if (D.phase === 'act') {
+    h += msgsHTML(D.msgs) + `<p class="qq">Was soll ${duName(me)} tun?</p><div class="opts"><button type="button" class="opt" id="du-typ" data-act="duAtk" data-arg="typ">${KT[a].atk} <small>(${KT[a].n})</small></button><button type="button" class="opt" id="du-norm" data-act="duAtk" data-arg="norm">Rempler <small>(ohne Typ, schwächer)</small></button></div>
+      ${swaps('duSwitch') ? `<p class="note">Oder wechseln (der Gegner greift dann an):</p><div class="row">${swaps('duSwitch')}</div>` : ''}
+      <div class="row"><button type="button" class="gbtn white sm" id="du-book" data-act="duBook">${D.book ? 'Kampfbuch schließen' : 'Kampfbuch'}</button><button type="button" class="gbtn white sm" id="du-quit" data-act="duQuit">Aufgeben</button></div>${D.book ? kampfbuchHTML() : ''}`;
+  } else if (D.phase === 'why') {
+    h += `<p class="qq">Volltreffer möglich! Warum wirkt ${KT[a].atk} gut gegen ${KT[d].n}?</p><div class="opts">${D.why.map((o, i) => `<button type="button" class="opt" id="dw-${i}" data-act="duWhy" data-arg="${o[1]}">${esc(o[0])}</button>`).join('')}</div>`;
+  } else if (D.phase === 'event') {
+    h += `<p class="evline">⚡ ${esc(D.ev.t)}</p><p class="qq">${esc(D.ev.q)}</p><div class="opts">${D.evq.opts.map(k => `<button type="button" class="opt" id="de-${k}" data-act="duEv" data-arg="${k}">${KT[k].n}</button>`).join('')}</div><p class="note">Richtig erkannt? Dann erholt sich dein Stoffmon ein wenig.</p>`;
+  } else if (D.phase === 'fb') {
+    h += msgsHTML(D.msgs) + `<div class="row"><button type="button" class="gbtn big" id="du-next" data-act="duNext">Weiter</button></div>`;
+  } else if (D.phase === 'pick') {
+    h += msgsHTML(D.msgs) + `<p class="qq">Wen schickst du als Nächstes?</p><div class="row">${swaps('duSwitch')}</div>`;
+  } else if (D.phase === 'won') {
+    h += msgsHTML(D.msgs) + `<div class="row"><button type="button" class="gbtn big green" id="du-end" data-act="duQuit">Zurück in die Welt</button></div>`;
+  } else {
+    h += msgsHTML(D.msgs) + `<div class="row"><button type="button" class="gbtn big" id="du-retry" data-act="duRetry">Nochmal kämpfen</button><button type="button" class="gbtn white" id="du-end" data-act="duQuit">Zurück in die Welt</button></div>`;
+  }
+  return winHTML('Liga-Kampf: ' + esc(T.name), h + '</div></div>', { close: false });
+};
+const DUEL_ACT = {
+  duPick(i) { const D = UI.duel; i = +i; const k = D.pick.indexOf(i); if (k >= 0) D.pick.splice(k, 1); else if (D.pick.length < 3) D.pick.push(i); else toast('Höchstens drei Stoffmon pro Kampf.'); },
+  duBook() { UI.duel.book = !UI.duel.book; },
+  duGo() {
+    const D = UI.duel; if (!D.pick.length) return;
+    D.mine = D.pick.map(i => fighter(S.team[i].sp, S.team[i].lvl, i)); D.mi = 0; D.round = 1; D.book = false;
+    D.msgs = [['info', TRAINERS[D.tid].name + ' schickt ' + duName(D.foes[0]) + ' (' + KT[ktOf(D.foes[0].sp)].n + '). Du schickst ' + duName(D.mine[0]) + ' (' + KT[ktOf(D.mine[0].sp)].n + ').']];
+    D.phase = 'act'; sfx('enc');
+  },
+  duAtk(kind) {
+    const D = UI.duel; if (D.phase !== 'act') return;
+    if (kind === 'typ') {
+      const a = ktOf(D.mine[D.mi].sp), d = ktOf(D.foes[D.fi].sp), i = ktIdx(a, d);
+      if (ktEff(a, d) === 2) { D.why = shuffle([[KT_CHART[i][3], '1'], [KT_CHART[i][4], '0']]); D.phase = 'why'; return; }
+      duHit('typ', ktEff(a, d), null); return;
+    }
+    duHit('norm', 1, null);
+  },
+  duWhy(k) { if (UI.duel.phase !== 'why') return; duHit('typ', k === '1' ? 2 : 1, k === '1'); },
+  duSwitch(i) {
+    const D = UI.duel; i = +i; if (!D.mine[i] || D.mine[i].hp <= 0 || i === D.mi) return;
+    const was = D.phase; D.mi = i; D.hitF = D.hitM = false;
+    if (was === 'pick') { D.msgs = [['info', 'Du schickst ' + duName(D.mine[i]) + '.']]; D.phase = 'act'; return; }
+    if (was !== 'act') return;
+    const out = [['info', 'Du wechselst zu ' + duName(D.mine[i]) + '.']];
+    duFoeTurn(D, out);
+    if (D.mine[D.mi].hp <= 0 && !D.mine.some(m => m.hp > 0)) { D.msgs = out; D.phase = 'lost'; sfx('lose'); return; }
+    D.msgs = out; D.phase = D.mine[D.mi].hp <= 0 ? 'pick' : 'fb';
+  },
+  duNext() {
+    const D = UI.duel; if (D.phase !== 'fb') return;
+    D.round++; D.hitF = D.hitM = false; D.msgs = [];
+    if (D.round % 3 === 0) duEvent(D); else D.phase = 'act';
+  },
+  duEv(k) {
+    const D = UI.duel; if (D.phase !== 'event') return;
+    const ok = k === D.evq.right || D.ev.weak.indexOf(k) >= 0, me = D.mine[D.mi];
+    if (ok) { const plus = Math.min(15, me.max - me.hp); me.hp += plus; sfx('ok'); D.msgs = [['ok', 'Gut erkannt! ' + D.ev.exp], ['info', duName(me) + ' nutzt die Pause und erholt sich: +' + plus + ' KP.']]; }
+    else { sfx('bad'); D.msgs = [['bad', 'Nicht ganz. ' + D.ev.exp]]; }
+    D.phase = 'act';
+  },
+  duRetry() { startDuel(UI.duel.tid); return 'keep'; },
+  duQuit() { UI.duel = null; closeScreen(); return 'keep'; }
+};
 /* ---------- Kompetenz-Statistik Kolbenhausen/Salzhafen, Spielzeit ---------- */
 const ST12_GROUPS = ['beob', 'mess', 'klass', 'ident', 'wissen', 'gem', 'verf', 'eig', 'rein'];
 const ST12_LABEL = {
@@ -4623,6 +4889,11 @@ const BADGES = [
   { id: 'buch3', w: 3, n: 'Reaktionsbuch komplett', d: 'Sammle alle chemischen Reaktionen im Reaktionsbuch.', ok: () => bookChem() >= NRC },
   { id: 'wild3', w: 3, n: 'Funkenfänger', d: 'Fang alle 8 wilden Stoffmon von Funkenstadt.', ok: () => SP3_WILD.every(sp => S.caught[sp]) },
   { id: 'gruen', w: 3, n: 'Alles im grünen Bereich', d: 'Bring alle Kompetenzen von Funkenstadt auf Grün.', ok: () => ST_GROUPS.every(g => { const s = S.c3.st[g] || [0, 0]; return ampelOf(s[0], s[1]).k === 'ok'; }) },
+  { id: 'liga1', w: 1, n: 'Liga Kolbenhausen', d: 'Besiege die drei Liga-Trainer in Kolbenhausen.', ok: () => ligaWorld(1) >= 3 },
+  { id: 'liga2', w: 2, n: 'Liga Salzhafen', d: 'Besiege die drei Liga-Trainer in Salzhafen.', ok: () => ligaWorld(2) >= 3 },
+  { id: 'liga3', w: 3, n: 'Liga Funkenstadt', d: 'Besiege die drei Liga-Trainer in Funkenstadt.', ok: () => ligaWorld(3) >= 3 },
+  { id: 'champ', w: 0, n: 'Liga-Champion', d: 'Besiege alle neun Trainer und danach Prof. Kolbe.', ok: () => ligaHas('champ') },
+  { id: 'kbuch', w: 0, n: 'Kampfbuch komplett', d: 'Entdecke alle Einträge im Kampfbuch.', ok: () => KT_CHART.every((e, i) => S.kbuch & (1 << i)) },
   { id: 'welten', w: 0, n: 'Weltenbummler', d: 'Fahr mit dem Bus nach Salzhafen und nach Funkenstadt.', ok: () => !!(S.c2.arrived && S.c3.arrived) }
 ];
 const BADGE_COL = { 0: '#8e5bd9', 1: '#2d6cdf', 2: '#1fa3b3', 3: '#e8601a' };
@@ -4834,7 +5105,7 @@ document.addEventListener('change', e => { if (e.target.id === 'file-in') { read
 ['dragleave', 'drop'].forEach(t => document.addEventListener(t, e => { if (UI.screen !== 'teacher') return; e.preventDefault(); const d = $('#drop'); if (d) d.classList.remove('over'); if (t === 'drop' && e.dataTransfer) readCodeFiles(e.dataTransfer.files); }));
 
 /* ================= Ereignisse ================= */
-const ACT = Object.assign({}, LAB_ACT, LAB2_ACT, ENC_ACT, MENU_ACT, BAT_ACT, TEACH_ACT, ACT3, {
+const ACT = Object.assign({}, LAB_ACT, LAB2_ACT, ENC_ACT, MENU_ACT, BAT_ACT, TEACH_ACT, ACT3, DUEL_ACT, {
   close() { closeScreen(); return 'keep'; },
   openMenu() { UI.feed = null; UI.code = ''; openScreen('menu'); return 'keep'; },
   openLab() { if (WORLD === 3) openLab3(); else if (WORLD === 2) openLab2(); else openLab(); return 'keep'; },
@@ -4985,6 +5256,9 @@ function selfCheck() {
     // Lernaufgaben: Die richtige Antwort darf nicht verlässlich die längste sein (sonst lohnt Raten nach Länge)
     const longCue = (name, items) => { const k = items.filter(([o, a]) => { const L = o.map(x => x.length), rest = L.filter((_, i) => i !== a); return L[a] > 1.15 * Math.max(...rest); }).length; if (k > items.length / 3) console.warn('Selbsttest: richtige Antwort oft deutlich die längste', name, k + '/' + items.length); };
     longCue('Prüfungsfragen', QS3.map(q => [q.o, q.a])); longCue('Stadtrat', RAT3.flatMap(r => r.dec.map(d => [d.r.map(x => x[0]), d.r.findIndex(x => x[1] === 'fakt')])));
+    Object.keys(SPECIES).forEach(sp => { if (!KT_OF[sp]) console.error('Selbsttest: kein Kampftyp', sp); });
+    LIGA_ORDER.forEach(id => TRAINERS[id].team.forEach(([sp]) => { if (!SPECIES[sp]) console.error('Selbsttest: Trainer-Stoffmon fehlt', id, sp); }));
+    longCue('Kampfbuch', KT_CHART.filter(e => e[4]).map(e => [[e[3], e[4]], 0]));
     longCue('Vermutungen', EXPS3.map(e => [e.pred, e.predOk])); longCue('Spurensuche', SPUR.filter(c => c.proof >= 0).map(c => [c.obs, c.proof])); longCue('Anstoß', ANST3.map(c => [c.o, c.a])); longCue('Finale', INERT3.map(c => [[c.f, c.m, c.w], 0]));
     const sv = readSave(makeSave()); if (sv.err) console.error('Selbsttest: Speicher-Code', sv.err, makeSave().replace(/-/g, '').length);
     if (CONFIG.forms && !/^https:\/\//.test(CONFIG.forms)) console.error('Selbsttest: Forms-Link');
