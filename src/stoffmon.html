@@ -807,7 +807,7 @@ function updateSndBtn() { const b = $('#btn-snd'); if (b) { b.innerHTML = sndIco
 function fresh() {
   return { v: 1, started: false, name: '', kurs: '', x: 17, y: 23, dir: 'down', flags: {}, stoffe: ORDER.filter(id => STOFFE[id].start),
     dex: {}, exp: {}, team: [], caught: {}, selR: 0, selW: 0, arena: { tries: 0, won: false, qr: 0, qt: 0 }, items: {}, lab: { stoff: 'wasser', exp: 'kurve' },
-    probe: null, probeNr: 0, rp: 0, rpSolved: 0, rpW: 0, expBase: { first: 0, wrong: 0 }, world: 1, badges: null, st: {}, time: [0, 0, 0], liga: 0, kbuch: 0,
+    probe: null, probeNr: 0, rp: 0, rpSolved: 0, rpW: 0, expBase: { first: 0, wrong: 0 }, world: 1, badges: null, st: {}, time: [0, 0, 0], liga: 0, kbuch: 0, buddy: -1,
     c2: { unlocked: 0, arrived: 0, direct: 0, medal: 0, m: {}, v: {}, kf: 0, vf: 0, pf: 0, steps: 0, pa: {} }, c3: newC3() };
 }
 function load() {
@@ -1203,6 +1203,18 @@ function resize() {
   draw(performance.now());
 }
 const PL = { x: 17, y: 23, tx: 17, ty: 23, moving: false, prog: 0, dir: 'down', step: 0 };
+// Begleiter-Stoffmon: läuft ein Feld hinter der Spielfigur her (steht es auf dem Feld der Figur, ist es unsichtbar)
+const FOL = { x: 17, y: 23, tx: 17, ty: 23 };
+const buddyMon = () => S.team[S.buddy] || null;
+const fCache = {};
+function buddyImg(m) {
+  const k = m.sp + (m.lvl >= 3 ? 'e' : ''), e = fCache[k];
+  if (e) return e.ok ? e.c : null;
+  const c = mk(32, 32), img = new Image(), n = fCache[k] = { c, ok: false };
+  img.onload = () => { c.getContext('2d').drawImage(img, 0, 0, 32, 32); n.ok = true; };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(monSVG(m.sp, m.lvl >= 3, '').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" '));
+  return null;
+}
 const DIRV = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 const MOVE_MS = 165;
 let held = [], armed = false, encSteps = 0, lastSave = 0;
@@ -1236,10 +1248,13 @@ function draw(now) {
     if (f) { ctx.fillStyle = '#ffffff'; ctx.fillRect(px + 12 * SC, py + 1 * SC, SC, 3 * SC); ctx.fillRect(px + 11 * SC, py + 2 * SC, 3 * SC, SC); }
   });
   const ents = NPCS.map(n => ({ pal: n.pal, dir: n.dir, fr: 0, x: n.x, y: n.y }));
+  const bm = buddyMon(), bimg = bm && !(FOL.tx === PL.x && FOL.ty === PL.y && !PL.moving) && buddyImg(bm);
+  if (bimg) ents.push({ img: bimg, x: PL.moving ? FOL.x + (FOL.tx - FOL.x) * PL.prog : FOL.tx, y: PL.moving ? FOL.y + (FOL.ty - FOL.y) * PL.prog : FOL.ty, bob: PL.moving ? PL.prog > 0.5 : bobI === 1 });
   const pfr = PL.moving ? (PL.step + (PL.prog > 0.5 ? 1 : 0)) % 4 : 0;
   ents.push({ pal: 'player', dir: PL.dir, fr: pfr, x: fx, y: fy, me: true });
   ents.sort((a, b) => a.y - b.y).forEach(e => {
     const px = Math.round(e.x * ts - camX), py = Math.round(e.y * ts - camY - 2 * SC);
+    if (e.img) { ctx.drawImage(e.img, px, py - (e.bob ? SC : 0), ts, ts); return; }
     ctx.drawImage(charImg(e.pal, e.dir, e.fr), px, py, ts, ts);
     if (e.me) {
       const tx = Math.round(fx), ty = Math.round(fy), ch = tileAt(tx, ty);
@@ -1268,7 +1283,7 @@ function update(dt) {
 }
 function tryStep(d) {
   PL.dir = d; const nx = PL.x + DIRV[d][0], ny = PL.y + DIRV[d][1];
-  if (walkable(nx, ny)) { PL.tx = nx; PL.ty = ny; PL.moving = true; PL.prog = 0; armed = true; }
+  if (walkable(nx, ny)) { FOL.x = FOL.tx; FOL.y = FOL.ty; FOL.tx = PL.x; FOL.ty = PL.y; PL.tx = nx; PL.ty = ny; PL.moving = true; PL.prog = 0; armed = true; }
   else if (armed) { armed = false; interactAt(nx, ny); }
 }
 // Kurzes Antippen: sofort einen Schritt versuchen, auch wenn die Taste vor dem nächsten Bild losgelassen wird
@@ -1294,7 +1309,9 @@ function facing() { const v = DIRV[PL.dir]; return [PL.x + v[0], PL.y + v[1]]; }
 function pressA() {
   if (DLG) { advance(); return; }
   if (UI.screen || UI.trans || PL.moving) return;
-  const p = facing(); interactAt(p[0], p[1]);
+  const p = facing(), bm = buddyMon();
+  if (bm && p[0] === FOL.tx && p[1] === FOL.ty) { sfx('tick'); toast(monName(bm) + ' freut sich, dass du da bist.'); return; }
+  interactAt(p[0], p[1]);
 }
 
 /* ================= Dialoge ================= */
@@ -2312,11 +2329,11 @@ SCREENS.menu = () => {
 };
 function menuTeam() {
   if (!S.team.length) return '<p class="lead">Noch keine Stoffmon. Sprich mit Prof. Kolbe!</p>';
-  let h = (WORLD === 3 ? '<p class="lead">Die Stoffmon aus Funkenstadt fressen keine Stoffe, sondern Reaktionen aus deinem Reaktionsbuch. Bei Stufe 3 entwickeln sie sich, Stufe 5 ist das Maximum.</p>' : '<p class="lead">Füttere deine Stoffmon mit passenden Stoffen. Bei Stufe 3 entwickeln sie sich, Stufe 5 ist das Maximum. Stärkere Stoffmon helfen dir in der Arena.</p>') + '<div class="team">';
+  let h = (WORLD === 3 ? '<p class="lead">Die Stoffmon aus Funkenstadt fressen keine Stoffe, sondern Reaktionen aus deinem Reaktionsbuch. Bei Stufe 3 entwickeln sie sich, Stufe 5 ist das Maximum.</p>' : '<p class="lead">Füttere deine Stoffmon mit passenden Stoffen. Bei Stufe 3 entwickeln sie sich, Stufe 5 ist das Maximum. Stärkere Stoffmon helfen dir in der Arena.</p>') + '<p class="note">„Mitnehmen“: Dieses Stoffmon läuft als Begleiter auf der Karte hinter dir her.</p><div class="team">';
   S.team.forEach((m, i) => {
     h += `<div class="tcard">${monSVG(m.sp, m.lvl >= 3, '')}<h3>${monName(m)}</h3><div>${typBadge(m.sp)} ${ktPill(m.sp)}${SPECIES[m.sp].rare ? ` <span class="pill ok">${SPECIES[m.sp].rare}</span>` : ''}</div><div class="lvl" aria-label="Stufe ${m.lvl} von 5">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= m.lvl ? 'on' : ''}"></i>`).join('')}</div>
       <div class="wish">${m.lvl >= 5 ? 'Höchste Stufe erreicht!' : `Wunsch: ${SPECIES[m.sp].c3 ? 'eine Reaktion, die' : 'ein Stoff, der'} <b>${condText(m.wish)}</b>.`}</div>
-      ${m.lvl < 5 ? `<div style="grid-column:1/-1"><button type="button" class="gbtn sm" id="feed-${i}" data-act="feedOpen" data-arg="${i}">Füttern</button></div>` : ''}</div>`;
+      <div class="row" style="grid-column:1/-1;margin:0">${m.lvl < 5 ? `<button type="button" class="gbtn sm" id="feed-${i}" data-act="feedOpen" data-arg="${i}">Füttern</button>` : ''}<button type="button" class="gbtn white sm" id="buddy-${i}" data-act="buddy" data-arg="${i}" aria-pressed="${S.buddy === i}" aria-label="${monName(m)} als Begleiter mitnehmen">${S.buddy === i ? 'Begleiter ✓' : 'Mitnehmen'}</button></div></div>`;
   });
   h += '</div>';
   const F = UI.feed;
@@ -2409,6 +2426,11 @@ const MENU_ACT = {
       F.msgs = [['bad', 'Bäh! Das mag ' + monName(m) + ' nicht. ' + why]];
     }
     save(); updateHUD();
+  },
+  buddy(i) {
+    i = +i; if (!S.team[i]) return;
+    S.buddy = S.buddy === i ? -1 : i; FOL.x = FOL.tx = PL.x; FOL.y = FOL.ty = PL.y;
+    toast(monName(S.team[i]) + (S.buddy === i ? ' läuft jetzt hinter dir her.' : ' ruht sich aus.')); save();
   },
   toTitle() { UI.newGame = false; openScreen('title'); }
 };
@@ -5236,6 +5258,7 @@ function placePlayer() {
   let x = S.x, y = S.y;
   if (!walkable(x, y)) { if (WORLD > 1) { x = ARRIVE[WORLD].x; y = ARRIVE[WORLD].y; } else { x = 17; y = 23; } }
   PL.x = PL.tx = x; PL.y = PL.ty = y; PL.dir = S.dir || 'down'; PL.moving = false;
+  FOL.x = FOL.tx = x; FOL.y = FOL.ty = y;
 }
 function selfCheck() {
   try {

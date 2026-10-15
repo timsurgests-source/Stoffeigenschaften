@@ -17,6 +17,7 @@ Am Ende erzeugen sie einen Ergebnis-Code für Microsoft Forms.
 - **Rätselproben:** Unbekannte Probe aus einer Gruppe ähnlich aussehender Stoffe (weiße Feststoffe, farblose Flüssigkeiten, silbrige Metalle). Nur 4 Portionen pro Probe, Benennen erst möglich, wenn die Ergebnisse eindeutig sind; falsches Benennen kostet einen Rätselpunkt. Belohnung: Stufenaufstieg, bei 3 Punkten das seltene Kristallo, bei 5 das legendäre Atomion.
 - **Forscherbuch:** 95 Einträge, die nur durch richtig ausgewertete Versuche gefüllt werden.
 - **Stoffmon:** 9 Arten in der Wildnis plus 2 Belohnungs-Stoffmon, jede mag Stoffe mit bestimmten Eigenschaften (z. B. „schmilzt unter 0 °C“, „Dichte kleiner als Wasser“). Anbieten geht nur, wenn die Eigenschaft im Forscherbuch steht.
+- **Begleiter:** Im Menü unter „Team“ lässt sich ein Stoffmon mit „Mitnehmen“ auswählen; es läuft dann auf der Karte hinter der Spielfigur her (in allen Welten). Die Wahl wird auf dem Gerät gespeichert, aber nicht im Fortsetzungs-Code.
 - **Arena:** Quizkampf mit gemischten Fragen (Aggregatzustand bei gegebener Temperatur, Dichte-Rechnung, passender Versuch zum Unterscheiden zweier Stoffe …).
 
 ## Erweiterung „Salzhafen“: Gemische und Trennverfahren
