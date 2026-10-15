@@ -1229,7 +1229,7 @@ function afterStep() {
   if (it) { pickItem(it); return; }
   const ch = tileAt(PL.x, PL.y);
   encSteps++;
-  if (ENC[ch] && S.flags.starter && encSteps >= 3 && Math.random() < 0.13) { encSteps = 0; startEncounter(ch); return; }
+  if (ENC[ch] && S.flags.starter && encSteps >= 3 && Math.random() < 0.13) { const tbl = encTable(ch); if (tbl.length) { encSteps = 0; startEncounter(ch, tbl); return; } }
   const now = performance.now(); if (now - lastSave > 1500) { lastSave = now; save(); }
 }
 function facing() { const v = DIRV[PL.dir]; return [PL.x + v[0], PL.y + v[1]]; }
@@ -1363,6 +1363,8 @@ function pickItem(it) {
 
 /* ================= UI-Grundgerüst ================= */
 const UI = { screen: null, trans: false, menuTab: 'team', lab: null, enc: null, bat: null, feed: null, code: '', teacher: '' };
+// Spielbezogene Fensterzustände (Labore, Werkstätten, Prüfungen) beim Wechsel des Spielstands zurücksetzen
+function resetUI() { ['lab', 'lab2', 'l3', 'so', 'sp', 'rf', 'sc', 'en', 'an', 'rt', 'ho', 'q3', 'fi', 'feed', 'enc', 'bat'].forEach(k => { UI[k] = null; }); UI.code = ''; UI.menuTab = 'team'; }
 function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.tm); toast.tm = setTimeout(() => { el.hidden = true; }, 2600); }
 function winHTML(title, body, opt) {
   opt = opt || {};
@@ -1371,9 +1373,10 @@ function winHTML(title, body, opt) {
 const msgsHTML = list => `<div class="msgs">${(list || []).map(m => `<p class="msg ${m[0] === 'info' ? '' : m[0]}">${m[1]}</p>`).join('')}</div>`;
 function openScreen(name) { UI.screen = name; held = []; renderScreen(); }
 function closeScreen() {
+  if (!S.started && UI.screen !== 'title') { openScreen('title'); return; }   // z. B. Lehrkraft-Ansicht vom Titelbild aus
   const was = UI.screen;
   if (was === 'lab' && UI.lab && UI.lab.phase === 'ask') toast('Achtung: Der Versuch „' + EXPS[UI.lab.exp].n + '“ ist noch nicht fertig ausgewertet – es steht noch nichts im Forscherbuch.');
-  UI.screen = null; cancelAnim(); renderScreen(); save(); updateHUD();
+  UI.screen = null; finishAnim(); renderScreen(); save(); updateHUD();
   if (WORLD === 3) { c3Check(); c3Flush(); }
   if (was === 'lab' && S.flags.firstExp && !S.flags.pocket) {
     S.flags.pocket = 1; save(); updateHUD();
@@ -1836,14 +1839,16 @@ function afterLabRender() {
 }
 
 /* ---------- Versuchs-Animationen (SVG, p = 0 … 1) ---------- */
-let animId = null;
-function cancelAnim() { if (animId) cancelAnimationFrame(animId); animId = null; }
+let animId = null, animFin = null;
+function cancelAnim() { if (animId) cancelAnimationFrame(animId); animId = null; animFin = null; }
+// Beim Schließen eines Fensters: laufenden Versuch sofort beenden, damit er beim nächsten Öffnen nicht „läuft“
+function finishAnim() { const d = animFin; cancelAnim(); if (d) d(); }
 function play(dur, done) {
   cancelAnim();
   if (reduced) { drawStage(1); done(); return; }
   const t0 = performance.now();
-  const f = now => { const p = Math.min(1, (now - t0) / dur); drawStage(p); if (p < 1) animId = requestAnimationFrame(f); else { animId = null; done(); } };
-  animId = requestAnimationFrame(f);
+  const f = now => { const p = Math.min(1, (now - t0) / dur); drawStage(p); if (p < 1) animId = requestAnimationFrame(f); else { animId = null; animFin = null; done(); } };
+  animId = requestAnimationFrame(f); animFin = done;
 }
 function drawStage(p) {
   UI.lab.p = p; const el = $('#lab-svg'); if (!el) return;
@@ -2094,8 +2099,14 @@ SCENE.dichte = (s, p, L) => {
 };
 
 /* ================= Begegnung ================= */
-function startEncounter(ch) {
-  const tbl = ENC[ch], tot = tbl.reduce((a, e) => a + e[1], 0);
+// In Salzhafen und Funkenstadt tauchen nur Stoffmon auf, denen man schon etwas Passendes anbieten kann
+function encTable(ch) {
+  if (WORLD === 3) return ENC[ch].filter(e => SPECIES[e[0]].pool.some(c => REAK_CHEM.some(r => S.c3.book[r.id] && COND3[c].f(r))));
+  if (WORLD === 2) return ENC[ch].filter(e => c2Items().some(it => COND2[e[0]].f(it)));
+  return ENC[ch];
+}
+function startEncounter(ch, list) {
+  const tbl = list || ENC[ch], tot = tbl.reduce((a, e) => a + e[1], 0);
   let r = Math.random() * tot, sp = tbl[0][0];
   for (const e of tbl) { if (r < e[1]) { sp = e[0]; break; } r -= e[1]; }
   sfx('enc');
@@ -2131,7 +2142,7 @@ SCREENS.enc = () => {
     panel += `<div class="row"><button type="button" class="gbtn white sm" id="enc-dex" data-act="encDex">${E.showDex ? 'Forscherbuch schließen' : 'Forscherbuch ansehen'}</button><button type="button" class="gbtn white sm" id="enc-flee" data-act="flee">Weglaufen</button></div>`;
     if (E.showDex) panel += dexTable(true);
   } else if (E.phase === 'catching') {
-    panel += `<p class="bubble">${sp.n} frisst den Stoff … und hüpft in dein Forscherglas!</p>`;
+    panel += `<p class="bubble">${sp.n} ${E.c3 ? 'schaut sich die Reaktion an' : 'frisst den Stoff'} … und hüpft in dein Forscherglas!</p>`;
   } else if (E.phase === 'caught') {
     panel += msgsHTML(E.msgs);
     panel += `<div class="row"><button type="button" class="gbtn big green" id="enc-ok" data-act="encEnd">Weiter</button></div>`;
@@ -2293,11 +2304,11 @@ function menuSave() {
     <div class="savecode" id="save-code" aria-label="Dein Fortsetzungs-Code">${code}</div>
     <div class="row"><button type="button" class="gbtn white" id="save-copy" data-act="copySave">Code kopieren</button></div>
     <textarea class="code-out" id="save-out" readonly hidden aria-label="Fortsetzungs-Code zum Kopieren">${code}</textarea>
-    <p class="note">So geht’s: Auf dem neuen Gerät das Spiel öffnen → „Mit Fortsetzungs-Code weiterspielen“ → Namen und Code eingeben. Gespeichert sind Forscherbuch, Stoffe, Stoffmon, Arena und Rätselpunkte. Nicht gespeichert: deine Position in der Welt und eine angefangene Rätselprobe. Der Code ändert sich, sobald du weiterspielst.</p>`;
+    <p class="note">So geht’s: Auf dem neuen Gerät das Spiel öffnen → „Mit Fortsetzungs-Code weiterspielen“ → Namen und Code eingeben. Gespeichert sind Forscherbuch, Stoffe, Stoffmon, Arena, Rätselpunkte und dein Fortschritt in Salzhafen und Funkenstadt. Nicht gespeichert: deine Position in der Welt und eine angefangene Rätselprobe. Der Code ändert sich, sobald du weiterspielst.</p>`;
 }
 function menuHilfe() {
   return `<div class="row"><button type="button" class="gbtn white sm" id="help-snd" data-act="toggleSoundMenu">${SFX.on ? 'Ton ausschalten' : 'Ton einschalten'}</button><span class="note">Auf dem iPad hört man nichts, wenn der Stummschalter aktiv oder die Lautstärke ganz leise ist.</span></div><dl class="keys"><dt><span class="kbd">↑ ↓ ← →</span> oder <span class="kbd">WASD</span></dt><dd>Laufen (iPad: Steuerkreuz)</dd><dt><span class="kbd">Leertaste</span> / <span class="kbd">Enter</span></dt><dd>Sprechen, Türen öffnen, Text weiter (iPad: A-Taste)</dd><dt><span class="kbd">M</span></dt><dd>Menü öffnen</dd><dt><span class="kbd">Esc</span></dt><dd>Fenster schließen</dd></dl>
-  <p class="lead">So funktioniert das Spiel: Im Labor findest du Eigenschaften von Stoffen heraus. Diese Eigenschaften brauchst du, um Stoffmon zu fangen und zu füttern – jedes Stoffmon mag nur Stoffe mit bestimmten Eigenschaften. In der Arena beantwortest du Fragen zu Stoffeigenschaften.</p>
+  <p class="lead">${WORLD === 3 ? 'So funktioniert Funkenstadt: Im Reaktionslabor führst du Reaktionen durch und schreibst ein Protokoll. Was stimmt, kommt ins Reaktionsbuch. Die Stoffmon hier fressen Reaktionen mit bestimmten Merkmalen. Deine Aufträge stehen im Menü unter „Aufträge“.' : WORLD === 2 ? 'So funktioniert Salzhafen: Die Leute im Hafen geben dir Gemische. Im Trennlabor ordnest du sie ein und trennst sie mit dem passenden Verfahren. Die Küsten-Stoffmon fressen nur Reinstoffe.' : 'So funktioniert das Spiel: Im Labor findest du Eigenschaften von Stoffen heraus. Diese Eigenschaften brauchst du, um Stoffmon zu fangen und zu füttern – jedes Stoffmon mag nur Stoffe mit bestimmten Eigenschaften. In der Arena beantwortest du Fragen zu Stoffeigenschaften.'}</p>
   <p class="note">Dein Spielstand wird automatisch auf diesem Gerät gespeichert.</p>
   <div class="row"><button type="button" class="gbtn white sm" id="to-title" data-act="toTitle">Zum Titelbild</button></div>`;
 }
@@ -2799,8 +2810,8 @@ const LAB2_ACT = {
     S.c2.kf++; save(); sfx('bad');
     L.msgs = [['bad', 'Nicht ganz. Eine ' + GTYP[g].n + ' ist so: ' + GTYP[g].d + ' Passt das zu „' + esc(m.g) + '“? Schau dir die Bestandteile und das Bild genau an.']];
   },
-  l2ves(i) { const L = UI.lab2; L.ves = +i; L.res = null; L.phase = 'pick'; L.msgs = []; },
-  l2verf(v) { const L = UI.lab2; L.verf = v; L.res = null; L.phase = 'pick'; L.msgs = []; },
+  l2ves(i) { const L = UI.lab2; if (L.phase === 'run') return; L.ves = +i; L.res = null; L.phase = 'pick'; L.msgs = []; },
+  l2verf(v) { const L = UI.lab2; if (L.phase === 'run') return; L.verf = v; L.res = null; L.phase = 'pick'; L.msgs = []; },
   l2reset() { const L = UI.lab2; delete S.c2.v[L.mid]; L.ves = 0; L.verf = null; L.res = null; L.phase = 'pick'; L.msgs = [['info', 'Der Auftrag beginnt von vorn – das Gemisch ist wieder vollständig.']]; save(); },
   l2run() {
     const L = UI.lab2, m = MISS_BY[L.mid], st = c2State(L.mid), sel = clamp(L.ves, 0, st.ves.length - 1);
@@ -2816,8 +2827,8 @@ const LAB2_ACT = {
     cancelAnim();
     if (reduced) { done(); return 'keep'; }
     const t0 = performance.now();
-    const f = now => { L.p = Math.min(1, (now - t0) / 3800); drawStage2(L.p); if (L.p < 1) animId = requestAnimationFrame(f); else { animId = null; done(); } };
-    animId = requestAnimationFrame(f);
+    const f = now => { L.p = Math.min(1, (now - t0) / 3800); drawStage2(L.p); if (L.p < 1) animId = requestAnimationFrame(f); else { animId = null; animFin = null; done(); } };
+    animId = requestAnimationFrame(f); animFin = done;
     return 'keep';
   },
   l2prop(e) {
@@ -2898,7 +2909,7 @@ const N2 = [
 ];
 const S2 = [
   { x: 20, y: 17, t: 'Salzhafen · ↑ Trennlabor · ← Salzwiese · ↗ Dünen · ↓ Strand und Hafen' },
-  { x: 36, y: 19, t: 'Bushaltestelle · Linie 7 nach Kolbenhausen' }
+  { x: 36, y: 19, t: 'Bushaltestelle · Linie 7 nach Kolbenhausen und Funkenstadt' }
 ];
 function buildMap2() {
   M = []; for (let y = 0; y < MH; y++) M.push(new Array(MW).fill('e'));
@@ -2974,7 +2985,6 @@ const REAK = [
 ];
 const REAK_BY = {}; REAK.forEach(r => { REAK_BY[r.id] = r; });
 const REAK_CHEM = REAK.filter(r => r.chem);
-const REAK_ORDER = REAK.map(r => r.id);
 const NRC = REAK_CHEM.length;
 
 // Wünsche der Stoffmon in Funkenstadt (Bedingungen an eine Reaktionskarte)
@@ -2993,7 +3003,6 @@ const COND3 = {
   bewegung: { t: 'Bewegungsenergie liefert', f: r => r.en.indexOf('Bewegung+') >= 0 },
   knick: { t: 'durch Knicken oder Öffnen einer Packung gestartet wird', f: r => r.start === 'knicken' || r.start === 'oeffnen' }
 };
-const COND3_KEYS = Object.keys(COND3);
 const SP3 = ['funki', 'gluehli', 'kuehli', 'blaeschi', 'rostel', 'zuendel', 'akkuli', 'karamello', 'fenix', 'energeon'];
 const SP3_WILD = ['funki', 'gluehli', 'kuehli', 'blaeschi', 'rostel', 'zuendel', 'akkuli', 'karamello'];
 
@@ -3191,7 +3200,6 @@ const QS3 = [
   { tag: 'bew', q: 'Welche Aussage ist faktenbasiert und nicht nur Meinung?', o: ['Beim Feuerwerk wird chemische Energie in Licht, Wärme und Bewegung umgewandelt.', 'Feuerwerk ist einfach schön.', 'Feuerwerk ist blöd.'], a: 0, exp: 'Fakten lassen sich überprüfen. „Schön“ und „blöd“ sind Meinungen.' },
   { tag: 'bew', q: 'Warum sind chemische Reaktionen im Alltag wichtig?', o: ['Sie liefern Energie (Batterie, Heizung, Körper) und neue Stoffe (Brot, Werkstoffe).', 'Sie sind nur im Labor wichtig.', 'Sie sind immer gefährlich.'], a: 0, exp: 'Ohne Reaktionen gäbe es kein Feuer, keine Batterien, keine Verdauung und kein Brot.' }
 ];
-const Q3_TAGS = { uf2: 'Chemisch oder physikalisch?', schema: 'Reaktionsschema', energie: 'Energieumwandlung', anstoss: 'Aktivierungsenergie', alltag: 'Alltag', bew: 'Bedeutung' };
 // Zuordnung der Quizmarken zu den Kompetenzgruppen der Lehrkraft-Ansicht
 const ST_GROUPS = ['uf2', 'schema', 'energie', 'anstoss', 'labor', 'alltag', 'bew'];
 const ST_LABEL = {
@@ -3303,10 +3311,8 @@ function newC3() {
 }
 const bits1 = n => { let c = 0; while (n) { c += n & 1; n >>= 1; } return c; };
 const bookChem = () => REAK_CHEM.filter(r => S.c3.book[r.id]).length;
-const bookAll = () => REAK.filter(r => S.c3.book[r.id]).length;
 const fotoCount = () => Object.keys(S.c3.fotos).length;
 const caughtC3 = () => SP3.filter(sp => S.caught[sp]).length;
-const c3Name = id => { const n = N3.find(x => x.id === id); return n ? n.name : id; };
 
 function c3Rec(g, ok) {
   const s = S.c3.st[g] || (S.c3.st[g] = [0, 0]);
@@ -3360,7 +3366,6 @@ function c3Reward() {
   if (m) { const old = monName(m); m.lvl++; out.push(['info', 'Belohnung: ' + old + ' steigt auf Stufe ' + m.lvl + '.' + (m.lvl === 3 ? ' Es entwickelt sich zu ' + SPECIES[m.sp].evo + '!' : '')]); }
   return out;
 }
-function c3Weakest() { return S.team.filter(x => x.lvl < 5).sort((a, b) => a.lvl - b.lvl)[0]; }
 function c3CaseReward() {
   const out = c3Reward();
   S.c3.cases++;
@@ -3573,8 +3578,8 @@ function runAnim(dur, draw, done) {
   cancelAnim();
   if (reduced) { draw(1); done(); return; }
   const t0 = performance.now();
-  const f = now => { const q = Math.min(1, (now - t0) / dur); draw(q); if (q < 1) animId = requestAnimationFrame(f); else { animId = null; done(); } };
-  animId = requestAnimationFrame(f);
+  const f = now => { const q = Math.min(1, (now - t0) / dur); draw(q); if (q < 1) animId = requestAnimationFrame(f); else { animId = null; animFin = null; done(); } };
+  animId = requestAnimationFrame(f); animFin = done;
 }
 
 /* =====================================================================
@@ -3627,7 +3632,7 @@ SCREENS.lab3 = () => {
       ${L.test ? `<p class="msg">${esc(L.test.res)}</p>` : ''}
       <div class="row"><button type="button" class="gbtn white sm" id="l3-replay" data-act="l3Run">Nochmal ansehen</button><button type="button" class="gbtn blue" id="l3-proto"${need.length ? ' disabled' : ''} data-act="l3Proto">Weiter zum Protokoll</button>${need.length ? '<span class="note">Mach erst die Magnet-Tests.</span>' : ''}</div></div>`;
   } else if (L.phase === 'proto') {
-    const a = L.ans, sc = SCHEMA3[e.reak];
+    const a = L.ans;
     h += stage + `<div class="ask"><h3>Protokoll</h3>
       <p class="qq">1. Ist bei dem Versuch ein neuer Stoff entstanden?</p><div class="opts">${[['ja', 'Ja'], ['nein', 'Nein']].map(o => pick3('pa-neu-' + o[0], o[1], 'l3Set', 'neu|' + o[0], a.neu === o[0])).join('')}</div>
       <p class="qq">2. Was geschieht mit der Energie? (Wähle alle passenden aus.)</p><div class="opts">${EF_ORDER.concat(['keine']).map(k => pick3('pa-en-' + k.replace(/[^a-z]/gi, ''), esc(EF[k]), 'l3En', k, a.en.indexOf(k) >= 0)).join('')}</div>
@@ -4353,7 +4358,6 @@ function offer3(id) {
 function cardBtn(r, act, pre) {
   return `<button type="button" class="sbtn" id="${pre}${r.id}" data-act="${act}" data-arg="${r.id}">${flask(r.chem ? '#ffb25a' : '#cfe9ff', 30)}<span>${esc(r.n)}<small>${r.chem ? 'chemische Reaktion' : 'physikalischer Vorgang'}</small></span></button>`;
 }
-const condOf = k => COND[k] || COND3[k];
 function feedItems(m, act, pre) {
   if (SPECIES[m.sp].c3) { const cards = REAK.filter(r => S.c3.book[r.id]); return cards.length ? `<div class="stoffs scrollbox">${cards.map(r => cardBtn(r, act || 'feed', pre || 'fd-')).join('')}</div>` : '<p class="msg">Dein Reaktionsbuch ist noch leer. Führe zuerst Experimente durch.</p>'; }
   return `<div class="stoffs">${S.stoffe.map(id => `<button type="button" class="sbtn" id="fd-${id}" data-act="feed" data-arg="${id}"${m.lvl >= 5 ? ' disabled' : ''}>${jarIcon(id)}<span>${esc(STOFFE[id].n)}</span></button>`).join('')}</div>`;
@@ -4656,7 +4660,7 @@ const ACT = Object.assign({}, LAB_ACT, LAB2_ACT, ENC_ACT, MENU_ACT, BAT_ACT, TEA
     if (is3) { S.c3.direct = 1; S.world = 3; } else { S.c2.unlocked = 1; S.c2.direct = 1; S.world = 2; }
     S.x = ARRIVE[S.world].x; S.y = ARRIVE[S.world].y; S.dir = 'left';
     const m = addMon(is3 ? 'funki' : 'tropfi'); m.lvl = 2;
-    UI.dlc = false; UI.lab = null; UI.lab2 = null;
+    UI.dlc = false; resetUI();
     setWorld(S.world); save(); UI.screen = null; renderScreen(); placePlayer(); updateHUD();
     if (is3) c3Arrive(); else c2Arrive();
     return 'keep';
@@ -4667,16 +4671,16 @@ const ACT = Object.assign({}, LAB_ACT, LAB2_ACT, ENC_ACT, MENU_ACT, BAT_ACT, TEA
     UI.rname = name; UI.rcode = $('#r-code').value;
     if (!name) { UI.rerr = 'Bitte gib deinen Namen ein.'; return; }
     if (o.err) { UI.rerr = o.err; return; }
-    applySave(o, name); UI.restore = false; UI.rerr = ''; UI.rcode = ''; UI.lab = null; UI.lab2 = null;
+    applySave(o, name); UI.restore = false; UI.rerr = ''; UI.rcode = ''; resetUI();
     setWorld(S.world); save(); UI.screen = null; renderScreen(); placePlayer(); updateHUD();
-    say({ who: 'Erzähler', t: 'Willkommen zurück, ' + name + '! Dein Spielstand ist geladen: ' + dexCount() + ' Einträge im Forscherbuch, ' + caughtCount() + ' Stoffmon.' });
+    say({ who: 'Erzähler', t: 'Willkommen zurück, ' + name + '! Dein Spielstand ist geladen: ' + (S.world === 3 ? 'Funkenstadt, Kapitel ' + Math.min(c3Ch(), 5) + ', ' + bookChem() + ' Reaktionen im Reaktionsbuch.' : S.world === 2 ? 'Salzhafen, ' + c2Done() + ' von ' + C2_MAIN.length + ' Aufträgen erledigt.' : dexCount() + ' Einträge im Forscherbuch, ' + caughtCount() + ' Stoffmon.') });
     return 'keep';
   },
   copySave() { copyText(makeSave(), 'Fortsetzungs-Code kopiert', $('#save-out')); return 'keep'; },
   newGame() {
     const n = ($('#t-name').value || '').trim();
     if (!n) { toast('Bitte gib zuerst deinen Namen ein.'); $('#t-name').focus(); return 'keep'; }
-    S = fresh(); S.name = n; S.started = true; UI.lab = null; UI.lab2 = null; UI.newGame = false; UI.tname = ''; setWorld(1); save();
+    S = fresh(); S.name = n; S.started = true; resetUI(); UI.newGame = false; UI.tname = ''; setWorld(1); save();
     UI.screen = null; renderScreen(); placePlayer(); updateHUD();
     say([{ who: 'Erzähler', t: 'Willkommen in Kolbenhausen, ' + n + '!' }, { who: 'Erzähler', t: 'Prof. Kolbe wartet vor ihrem Labor auf dich – rechts neben dem großen Haus mit dem blauen Dach. Geh zu ihr und sprich sie an.' }]);
     return 'keep';
@@ -4723,7 +4727,7 @@ document.addEventListener('keydown', e => {
     e.preventDefault(); return;
   }
   if (typing) return;
-  if (e.key === 'Escape') { if (UI.screen && ['lab', 'menu'].indexOf(UI.screen) >= 0) closeScreen(); return; }
+  if (e.key === 'Escape') { if (UI.screen && $('#win-close')) closeScreen(); return; }
   if (UI.screen) return;
   if (DLG && (e.key === ' ' || e.key === 'Enter' || e.key === 'e' || e.key === 'E')) { e.preventDefault(); advance(); return; }
   const d = KEYDIR[e.key];
