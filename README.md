@@ -43,9 +43,18 @@ Eigene Karte mit Reaktionslabor, Bus ab Salzhafen (nach der Trennmeister-Prüfun
 
 Dazu 8 wilde Stoffmon, die nur bestimmte *Reaktionen* aus dem Reaktionsbuch fressen, das seltene Fenix (nach 3 Rätselfällen) und das legendäre Energeon (Finale). Sauerstoff und Verbrennung als Reaktion mit Sauerstoff sind bewusst ausgeklammert (Jg. 8).
 
-**Kompetenz-Ampel:** Jede Aufgabe wird einem Bereich des Kernlehrplans zugeordnet (UF2/UF3, UF1/K1, E4/E5/K1, E2/UF4, B1/K4). Lernende sehen ihre Ampel im Menü unter „Kompetenzen“, die Lehrkraft in der Auswertung als zweite Tabelle (grün ab 75 %, gelb ab 50 %, ab 3 Aufgaben je Bereich).
+**Kompetenz-Ampel:** Jede Aufgabe wird einem Bereich des Kernlehrplans zugeordnet. Kolbenhausen (IF 1): E2/E5 Beobachten und deuten, E4/E5/K1 Messbare Eigenschaften ermitteln, UF2/UF3 Stoffe nach Eigenschaften ordnen, UF1/UF2 Reinstoffe identifizieren, UF1 Fachwissen. Salzhafen (IF 1): UF2/UF3 Gemische einordnen, E1–E4 Trennverfahren planen, UF2 genutzte Stoffeigenschaft, UF2/UF3 Reinstoffe erkennen. Funkenstadt (IF 2): UF2/UF3, UF1/K1, UF1, UF1, E4/E5/K1, E2/UF4, B1/K4. Gezählt wird jeweils der erste Versuch einer Aufgabe. Lernende sehen ihre Ampel im Menü unter „Kompetenzen“, die Lehrkraft je Welt als eigene Tabelle unter der Auswertung (grün ab 75 %, gelb ab 50 %, ab 3 Aufgaben je Bereich) und als Spalten im Excel-Export.
 
 **Direktstart:** Erweiterungs-Code `FUNKEN` (änderbar in `CONFIG.dlcCode3`), auf dem Titelbild unter „Erweiterung direkt starten“, gemeinsam mit dem Salzhafen-Code.
+
+## Gegen Raten und für die Orientierung
+
+- Bei den Lernaufgaben ist die richtige Antwort nicht mehr verlässlich die längste. Der Selbsttest beim Laden meldet in der Browser-Konsole, wenn sich das wieder einschleicht.
+- Rätselfälle: ein Fehlversuch frei. Spurensuche: Belohnung nur ohne Fehlversuch. Foto-Modus: Eine falsche Antwort verwackelt das Foto, ein neuer Versuch geht erst nach einer Minute.
+- Reaktionskarten verraten bei Begegnungen nicht mehr, ob es eine chemische Reaktion ist.
+- Ein „!“ über Personen oder Türen zeigt in allen drei Welten, wo der nächste Auftrag wartet.
+- **Abzeichen-Album** (Menü → „Abzeichen“): 25 Abzeichen aus allen Welten. Neue Abzeichen werden gemeldet; sind alle Stoffmon auf Stufe 5, weisen Belohnungen auf das Album hin.
+- **Vorlesen:** auf dem Titelbild oder im Menü unter „Hilfe“ einschalten. Dialoge werden dann vorgelesen; in Fenstern liest der gelbe Lautsprecher-Knopf oben den Inhalt vor (Sprachausgabe des Browsers, Qualität je nach Gerät).
 
 ## Abgabe über Microsoft Forms
 
@@ -59,6 +68,7 @@ Ohne Link zeigt das Spiel nur „Code kopieren“.
 
 Auf dem Titelbild „Für Lehrkräfte“ oder die Adresse mit `#lehrkraft` öffnen. Die Antwort-Datei aus Forms (Excel `.xlsx` oder `.csv`) einfach in das Ablagefeld ziehen oder über „Datei auswählen“ laden – mehrere Dateien gehen auch. Die Datei wird nur im Browser gelesen, nicht hochgeladen. Alternativ Codes einfügen. Danach „Tabelle für Excel kopieren“.
 Die Prüfsumme erkennt Tippfehler und einfaches Verändern, schützt aber nicht vor gezielter Manipulation.
+Die Spalte „Spielzeit“ zeigt die aktiven Minuten je Welt (K/S/F; Pausen über 2 Minuten zählen nicht). Ergebnis-Codes beginnen mit `STM5-`; ältere Codes (`STM2-` bis `STM4-`) werden weiter gelesen, haben aber noch keine Spielzeit und keine Ampel für Kolbenhausen und Salzhafen.
 
 Der Spielstand wird pro Gerät im Browser gespeichert (`localStorage`).
 
@@ -68,6 +78,6 @@ Einfache Soundeffekte (Dialog, Fund, Begegnung, richtig/falsch, Fangen, Arena, R
 
 ## Geteilte iPads: Fortsetzungs-Code
 
-Im Menü unter „Speicher-Code“ steht ein 110-stelliger Code (Fünfergruppen, ohne 0/O und 1/I; ältere 50- und 63-stellige Codes werden weiter gelesen). Auf einem anderen Gerät: Titelbild → „Mit Fortsetzungs-Code weiterspielen“ → Name und Code eingeben. Gespeichert sind Forscherbuch, Stoffe, Stoffmon mit Stufen, Arena, Rätselpunkte, der Fortschritt in Salzhafen und Funkenstadt (Reaktionsbuch, Aufträge, Kompetenz-Ampel) und die Statistik für den Ergebnis-Code; nicht gespeichert werden Position in der Welt und eine angefangene Rätselprobe. Eine Prüfsumme erkennt Tippfehler.
+Im Menü unter „Speicher-Code“ steht ein 138-stelliger Code (Fünfergruppen, ohne 0/O und 1/I; ältere 50-, 63- und 110-stellige Codes werden weiter gelesen). Auf einem anderen Gerät: Titelbild → „Mit Fortsetzungs-Code weiterspielen“ → Name und Code eingeben. Gespeichert sind Forscherbuch, Stoffe, Stoffmon mit Stufen, Arena, Rätselpunkte, der Fortschritt in Salzhafen und Funkenstadt (Reaktionsbuch, Aufträge), die Kompetenz-Ampeln, die Spielzeit und die Statistik für den Ergebnis-Code; nicht gespeichert werden Position in der Welt und eine angefangene Rätselprobe. Eine Prüfsumme erkennt Tippfehler.
 
 Tipp: Fügt man im Formular eine zweite Textfrage hinzu und trägt beim vorausgefüllten Link dort `SPEICHER` ein, landet der Fortsetzungs-Code automatisch mit im Formular – so kann die Lehrkraft vergessene Codes nachschlagen.

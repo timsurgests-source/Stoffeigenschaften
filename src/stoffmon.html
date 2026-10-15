@@ -239,6 +239,7 @@ table.res{border-collapse:collapse;width:100%;min-width:1100px;font-size:14.5px}
 table.res th,table.res td{padding:8px 10px;border-bottom:2px solid var(--panel-2);text-align:left;vertical-align:top}
 table.res th{background:var(--panel-2);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
 table.res td small{display:block;color:var(--muted);font-size:12.5px}
+table.res th small{display:block;font-weight:700;text-transform:none;letter-spacing:0;font-size:12px;color:var(--muted)}
 table.res td.nm{font-weight:900}
 .pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:900;white-space:nowrap}
 .pill.ok{background:var(--ok-bg);color:var(--ok)}
@@ -289,9 +290,17 @@ button.slot{cursor:pointer}
 .ampl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .amp{display:flex;align-items:center;justify-content:space-between;gap:10px;border:3px solid var(--ink);border-radius:12px;background:#fff;padding:8px 12px}
 .amp small{display:block;color:var(--muted);font-weight:600;font-size:13px}
+.amp>div{flex:1;min-width:0}
+.amp .pill{white-space:normal;max-width:9.5em;text-align:center;flex:0 0 auto}
 .dex.wrap td,.dex.wrap th{white-space:normal}
 .dex.wrap td,.dex.wrap th{overflow-wrap:anywhere}
 @media (max-width:520px){.dex.wrap td,.dex.wrap th{padding:6px 5px;font-size:12.5px}}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.badge{display:flex;align-items:center;gap:10px;border:3px dashed var(--line);border-radius:14px;padding:6px 10px;background:var(--panel-2);color:var(--muted)}
+.badge.on{border-style:solid;border-color:var(--ink);background:#fff;color:var(--ink)}
+.badge small{display:block;font-size:13px;font-weight:600;color:var(--muted)}
+.badge svg{flex:0 0 auto}
+#win-tts{background:var(--sun)}
 .scrollbox{max-height:34vh;overflow:auto;padding:2px;-webkit-overflow-scrolling:touch}
 .pill.bad{background:var(--bad-bg);color:var(--bad)}
 </style>
@@ -325,7 +334,7 @@ const CONFIG = {
   // Vorausgefüllter Microsoft-Forms-Link mit dem Platzhalter CODE (optional NAME, KURS). Leer = nur „Code kopieren“.
   forms: '',
   placeholder: 'CODE',
-  prefix: 'STM4',
+  prefix: 'STM5',
   // Code, mit dem man auf dem Titelbild direkt die Erweiterung „Salzhafen“ starten kann
   dlcCode: 'SALZHAFEN',
   // Direktstart der Erweiterung „Funkenstadt“
@@ -755,13 +764,38 @@ const SFX = (() => {
 })();
 const sfx = n => SFX.play(n);
 const sndIcon = () => `<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9 h4 l5 -4 v14 l-5 -4 h-4z" fill="currentColor"/>${SFX.on ? '<path d="M16 8 q3 4 0 8 M18.5 5.5 q5 6.5 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' : '<path d="M16 9 l6 6 M22 9 l-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'}</svg>`;
+/* ================= Vorlesen (Sprachausgabe des Browsers) ================= */
+const TTS = (() => {
+  let on = false;
+  try { on = localStorage.getItem('stoffmon-vorlesen') === '1'; } catch (e) { /* Standard: aus */ }
+  const ok = () => 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+  const clean = t => String(t).replace(/→/g, ' wird zu ').replace(/·/g, ', ').replace(/≈/g, ' ungefähr ').replace(/ρ/g, 'Dichte').replace(/[✓✕★▲▼◀▶]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 1600);
+  const api = {
+    get on() { return on && ok(); },
+    get avail() { return ok(); },
+    stop() { if (ok()) { try { speechSynthesis.cancel(); } catch (e) { /* egal */ } } },
+    toggle() { on = !on; try { localStorage.setItem('stoffmon-vorlesen', on ? '1' : '0'); } catch (e) { /* egal */ } if (!on) api.stop(); return on; },
+    speak(t) {
+      if (!on || !ok() || !t) return;
+      try {
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(clean(t));
+        u.lang = 'de-DE'; u.rate = 0.95;
+        const v = speechSynthesis.getVoices().find(x => /^de([-_]|$)/i.test(x.lang)); if (v) u.voice = v;
+        speechSynthesis.speak(u);
+      } catch (e) { /* ohne Vorlesen weiter */ }
+    }
+  };
+  return api;
+})();
+const ttsIcon = () => `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9 h4 l5 -4 v14 l-5 -4 h-4z" fill="currentColor"/><path d="M16 8 q3 4 0 8 M18.5 5.5 q5 6.5 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
 function updateSndBtn() { const b = $('#btn-snd'); if (b) { b.innerHTML = sndIcon(); b.setAttribute('aria-label', SFX.on ? 'Ton ausschalten' : 'Ton einschalten'); b.setAttribute('aria-pressed', String(SFX.on)); } }
 
 /* ================= Spielstand ================= */
 function fresh() {
   return { v: 1, started: false, name: '', kurs: '', x: 17, y: 23, dir: 'down', flags: {}, stoffe: ORDER.filter(id => STOFFE[id].start),
     dex: {}, exp: {}, team: [], caught: {}, selR: 0, selW: 0, arena: { tries: 0, won: false, qr: 0, qt: 0 }, items: {}, lab: { stoff: 'wasser', exp: 'kurve' },
-    probe: null, probeNr: 0, rp: 0, rpSolved: 0, rpW: 0, expBase: { first: 0, wrong: 0 }, world: 1,
+    probe: null, probeNr: 0, rp: 0, rpSolved: 0, rpW: 0, expBase: { first: 0, wrong: 0 }, world: 1, badges: null, st: {}, time: [0, 0, 0],
     c2: { unlocked: 0, arrived: 0, direct: 0, medal: 0, m: {}, v: {}, kf: 0, vf: 0, pf: 0, steps: 0, pa: {} }, c3: newC3() };
 }
 function load() {
@@ -796,7 +830,7 @@ function saveHash(bits) { const str = bits + '|' + CONFIG.salt + '|save'; let h 
 function makeSave() {
   const w = [];
   const put = (n, v) => { v = clamp(Math.round(v) || 0, 0, Math.pow(2, n) - 1); for (let i = n - 1; i >= 0; i--) w.push(Math.floor(v / Math.pow(2, i)) % 2); };
-  put(4, 3);
+  put(4, 4);
   ORDER.forEach(id => put(1, S.stoffe.indexOf(id) >= 0 ? 1 : 0));
   ORDER.forEach(id => PROPS.forEach(p => put(1, known(id, p) ? 1 : 0)));
   SP_ORDER.forEach(sp => { const m = S.team.find(x => x.sp === sp); put(3, m ? m.lvl : 0); });
@@ -805,7 +839,7 @@ function makeSave() {
   MISS.forEach(m => put(2, c2.m[m.id] || 0));
   put(6, c2.kf); put(7, c2.vf); put(6, c2.pf); put(7, c2.steps);
   VERF_ORDER.forEach(v => put(1, c2.pa[v] ? 1 : 0));
-  c3Pack(put);
+  c3Pack(put); extraPack(put);
   SAVE_FLAGS.forEach(f => put(1, S.flags[f] ? 1 : 0));
   put(1, S.arena.won ? 1 : 0); put(4, S.arena.tries); put(8, S.arena.qr); put(8, S.arena.qt);
   put(8, S.selR); put(8, S.selW); put(3, S.rp); put(6, S.rpSolved); put(6, S.rpW); put(7, S.probeNr);
@@ -823,19 +857,20 @@ function readSave(code) {
   let pos = 0;
   const get = n => { const v = parseInt(bits.slice(pos, pos + n), 2); pos += n; return v; };
   const ver = get(4);
-  if (ver !== 1 && ver !== 2 && ver !== 3) return { err: 'Dieser Code gehört zu einer anderen Spielversion.' };
-  const need = ver === 1 ? 50 : ver === 2 ? 63 : save3Len();
+  if (ver < 1 || ver > 4) return { err: 'Dieser Code gehört zu einer anderen Spielversion.' };
+  const need = ver === 1 ? 50 : ver === 2 ? 63 : ver === 3 ? 110 : save4Len();
   if (c.length !== need) return { err: 'Der Code muss ' + need + ' Zeichen lang sein (ohne Bindestriche). Du hast ' + c.length + ' eingegeben.' };
   const o = { stoffe: ORDER.filter(() => get(1)), dex: {} };
   ORDER.forEach(id => PROPS.forEach(p => { if (get(1)) (o.dex[id] || (o.dex[id] = {}))[p] = 1; }));
   o.lvls = (ver === 1 ? SP_SAVE1 : ver === 2 ? SP_V2 : SP_ORDER).map(sp => [sp, get(3)]);
   o.c2 = { unlocked: 0, arrived: 0, direct: 0, medal: 0, m: {}, v: {}, kf: 0, vf: 0, pf: 0, steps: 0, pa: {} }; o.world = 1; o.c3 = newC3();
   if (ver >= 2) {
-    o.world = ver === 3 ? clamp(get(2), 1, 3) : (get(1) ? 2 : 1); o.c2.unlocked = get(1); o.c2.arrived = get(1); o.c2.direct = get(1); o.c2.medal = get(1);
+    o.world = ver >= 3 ? clamp(get(2), 1, 3) : (get(1) ? 2 : 1); o.c2.unlocked = get(1); o.c2.arrived = get(1); o.c2.direct = get(1); o.c2.medal = get(1);
     MISS.forEach(m => { const v = get(2); if (v) o.c2.m[m.id] = v; });
     o.c2.kf = get(6); o.c2.vf = get(7); o.c2.pf = get(6); o.c2.steps = get(7);
     VERF_ORDER.forEach(v => { if (get(1)) o.c2.pa[v] = 1; });
-    if (ver === 3) o.c3 = c3Unpack(get);
+    if (ver >= 3) o.c3 = c3Unpack(get);
+    if (ver >= 4) extraUnpack(get, o);
   }
   o.flags = {}; SAVE_FLAGS.forEach(f => { if (get(1)) o.flags[f] = 1; });
   o.arena = { won: !!get(1), tries: get(4), qr: get(8), qt: get(8) };
@@ -850,7 +885,7 @@ function applySave(o, name) {
   s.name = name; s.started = true; s.flags = o.flags;
   s.stoffe = ORDER.filter(id => STOFFE[id].start || o.stoffe.indexOf(id) >= 0);
   ITEMS.forEach(it => { if (s.stoffe.indexOf(it.id) >= 0) s.items[it.id] = 1; });
-  s.c2 = o.c2; s.c3 = o.c3; s.world = o.world;
+  s.c2 = o.c2; s.c3 = o.c3; s.world = o.world; s.time = o.time || [0, 0, 0]; s.st = o.st || {};
   if (s.world > 1) { s.x = ARRIVE[s.world].x; s.y = ARRIVE[s.world].y; }
   s.dex = o.dex; s.arena = o.arena; s.selR = o.selR; s.selW = o.selW; s.rp = o.rp; s.rpSolved = o.rpSolved; s.rpW = o.rpW; s.probeNr = o.probeNr; s.expBase = o.expBase;
   S = s;
@@ -1189,13 +1224,13 @@ function draw(now) {
       if (ENC[ch] && !PL.moving) ctx.drawImage(tileImg(ch, hash(tx, ty) % 4, f, 0), 0, 10, 16, 6, px, py + 12 * SC, ts, 6 * SC);
     }
   });
-  // Marker über Prof, solange es etwas abzuholen gibt
-  if (WORLD === 1 && !S.flags.starter) {
-    const n = NPCS.find(x => x.id === 'prof'), px = n.x * ts - camX + ts / 2, py = n.y * ts - camY - 6 * SC - (f ? SC : 0);
+  // „!“ über Personen und Türen, bei denen ein Auftrag wartet
+  questMarks().forEach(q => {
+    const px = q.x * ts - camX + ts / 2, py = q.y * ts - camY - 6 * SC - (f ? SC : 0);
     ctx.fillStyle = O; ctx.fillRect(px - 3 * SC, py - 7 * SC, 6 * SC, 8 * SC);
     ctx.fillStyle = '#ffd23f'; ctx.fillRect(px - 2 * SC, py - 6 * SC, 4 * SC, 4 * SC); ctx.fillRect(px - 2 * SC, py - SC, 4 * SC, SC);
     ctx.fillStyle = O; ctx.fillRect(px - SC / 2, py - 5 * SC, SC, 2 * SC);
-  }
+  });
 }
 const heldDir = () => held.length ? held[held.length - 1] : null;
 const busy = () => !!(DLG || UI.screen || UI.trans);
@@ -1219,6 +1254,7 @@ function nudge(d) { armed = true; if (!PL.moving && !busy()) tryStep(d); }
 let last = performance.now();
 function loop(now) {
   const dt = Math.min(60, now - last); last = now;
+  trackTime(dt);
   if (!busy() || PL.moving) update(dt);
   if (!UI.screen) draw(now);
   requestAnimationFrame(loop);
@@ -1251,6 +1287,7 @@ function showLine() {
   sfx('blip');
   box.hidden = false; $('#dlg-who').textContent = L.who || ''; $('#dlg-who').hidden = !L.who;
   const full = L.t.replace(/\{name\}/g, S.name || 'Forscher');
+  TTS.speak(full);
   clearInterval(typeTimer);
   if (reduced) { txt.textContent = full; DLG.typing = false; $('#dlg-more').hidden = false; return; }
   let n = 0; DLG.typing = true; DLG.full = full; $('#dlg-more').hidden = true; txt.textContent = '';
@@ -1261,7 +1298,7 @@ function advance() {
   if (DLG.typing) { clearInterval(typeTimer); DLG.typing = false; $('#dlg-text').textContent = DLG.full; $('#dlg-more').hidden = false; return; }
   DLG.i++;
   if (DLG.i < DLG.lines.length) { showLine(); return; }
-  const cb = DLG.cb; DLG = null; $('#dialog').hidden = true; armed = false; held = [];
+  const cb = DLG.cb; DLG = null; $('#dialog').hidden = true; TTS.stop(); armed = false; held = [];
   if (cb) cb();
 }
 $('#dialog').addEventListener('click', advance);
@@ -1364,15 +1401,16 @@ function pickItem(it) {
 /* ================= UI-Grundgerüst ================= */
 const UI = { screen: null, trans: false, menuTab: 'team', lab: null, enc: null, bat: null, feed: null, code: '', teacher: '' };
 // Spielbezogene Fensterzustände (Labore, Werkstätten, Prüfungen) beim Wechsel des Spielstands zurücksetzen
-function resetUI() { ['lab', 'lab2', 'l3', 'so', 'sp', 'rf', 'sc', 'en', 'an', 'rt', 'ho', 'q3', 'fi', 'feed', 'enc', 'bat'].forEach(k => { UI[k] = null; }); UI.code = ''; UI.menuTab = 'team'; }
+function resetUI() { ['lab', 'lab2', 'l3', 'so', 'sp', 'rf', 'sc', 'en', 'an', 'rt', 'ho', 'hoLock', 'q3', 'fi', 'feed', 'enc', 'bat'].forEach(k => { UI[k] = null; }); UI.code = ''; UI.menuTab = 'team'; }
 function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.tm); toast.tm = setTimeout(() => { el.hidden = true; }, 2600); }
 function winHTML(title, body, opt) {
   opt = opt || {};
-  return `<div class="win ${opt.cls || ''}" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="win-head"><h2>${title}</h2>${opt.close === false ? '' : '<button type="button" class="x" id="win-close" data-act="close" aria-label="Schließen">✕</button>'}</div><div class="win-body">${body}</div></div>`;
+  return `<div class="win ${opt.cls || ''}" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="win-head"><h2>${title}</h2>${TTS.on ? `<button type="button" class="x" id="win-tts" data-act="speakWin" aria-label="Vorlesen" title="Vorlesen">${ttsIcon()}</button>` : ''}${opt.close === false ? '' : '<button type="button" class="x" id="win-close" data-act="close" aria-label="Schließen">✕</button>'}</div><div class="win-body">${body}</div></div>`;
 }
 const msgsHTML = list => `<div class="msgs">${(list || []).map(m => `<p class="msg ${m[0] === 'info' ? '' : m[0]}">${m[1]}</p>`).join('')}</div>`;
 function openScreen(name) { UI.screen = name; held = []; renderScreen(); }
 function closeScreen() {
+  TTS.stop();
   if (!S.started && UI.screen !== 'title') { openScreen('title'); return; }   // z. B. Lehrkraft-Ansicht vom Titelbild aus
   const was = UI.screen;
   if (was === 'lab' && UI.lab && UI.lab.phase === 'ask') toast('Achtung: Der Versuch „' + EXPS[UI.lab.exp].n + '“ ist noch nicht fertig ausgewertet – es steht noch nichts im Forscherbuch.');
@@ -1398,6 +1436,7 @@ function renderScreen() {
 }
 function updateHUD() {
   $('#hud').hidden = !S.started || !!UI.screen;
+  badgeCheck();
   if (WORLD === 2) {
     $('#hud-card').innerHTML = `<span class="nm">${esc(S.name || 'Forscher')}</span><span><span class="k">Salzhafen · Aufträge</span> ${c2Done()}/${C2_MAIN.length}</span><span><span class="k">Küsten-Stoffmon</span> ${caughtC2()}/${C2_SP.length}</span>${S.c2.medal ? '<span>Trennmeister ★</span>' : ''}`;
     $('#btn-lab').hidden = !S.c2.arrived; $('#btn-lab').textContent = 'Trennlabor';
@@ -1436,6 +1475,7 @@ SCREENS.title = () => {
         <div class="row"><button type="button" class="gbtn green" id="x-start" data-act="dlcStart">Erweiterung starten</button><button type="button" class="gbtn white sm" id="x-cancel" data-act="dlcCancel">Abbrechen</button></div></div>`
       : `<button type="button" class="gbtn white" id="t-dlcq" data-act="dlcShow">Erweiterung direkt starten</button>`}
       <button type="button" class="linkish" id="t-snd" data-act="toggleSoundMenu" style="color:var(--accent);padding:0;min-height:0">${SFX.on ? 'Ton ist an – ausschalten' : 'Ton ist aus – einschalten'}</button>
+      ${TTS.avail ? `<button type="button" class="linkish" id="t-tts" data-act="toggleTTS" style="color:var(--accent);padding:0;min-height:0">${TTS.on ? 'Vorlesen ist an – ausschalten' : 'Vorlesen ist aus – einschalten (liest Texte laut vor)'}</button>` : ''}
       <p class="note">Steuerung: Pfeiltasten oder WASD, Leertaste zum Sprechen. Auf dem iPad mit dem Steuerkreuz und der A-Taste.</p>
     </div>
     <button type="button" class="linkish" id="t-teacher" data-act="teacher">Für Lehrkräfte: Ergebnis-Codes auswerten</button>
@@ -1504,6 +1544,7 @@ function probeReward() {
   const out = [];
   const m = S.team.filter(x => x.lvl < 5).sort((a, b) => a.lvl - b.lvl)[0];
   if (m) { const old = monName(m); m.lvl++; out.push(['info', 'Belohnung: ' + old + ' steigt auf Stufe ' + m.lvl + '.' + (m.lvl === 3 ? ' Es entwickelt sich zu ' + SPECIES[m.sp].evo + '!' : '')]); }
+  else if (S.team.length) out.push(['info', 'Alle deine Stoffmon sind schon auf Stufe 5. Sammle dafür Abzeichen – schau im Menü unter „Abzeichen“.']);
   if (S.rp >= RARE_AT && !S.caught.kristallo) { addMon('kristallo'); out.push(['ok', '<b>Seltener Fund!</b> In der Probe hat sich ein Kristallo versteckt. Es schließt sich deinem Team an!']); confetti(); }
   if (S.rp >= LEGEND_AT && !S.caught.atomion) { addMon('atomion'); out.push(['ok', '<b>Legendär!</b> Atomion erscheint und schließt sich dir an. Das schaffen nur echte Profis!']); confetti(); }
   const next = !S.caught.kristallo ? ['das seltene Kristallo', RARE_AT] : !S.caught.atomion ? ['das legendäre Atomion', LEGEND_AT] : null;
@@ -1564,7 +1605,7 @@ function openLab() {
 }
 function prepLab() {
   const L = UI.lab, s = labS();
-  L.phase = 'setup'; L.p = 0; L.msgs = []; L.inp = {}; L.zers = false; L.cursor = null; L.picked = null; L.step = 'obs'; L.lock = false;
+  L.phase = 'setup'; L.p = 0; L.msgs = []; L.inp = {}; L.zers = false; L.cursor = null; L.picked = null; L.step = 'obs'; L.lock = false; L.t1 = L.t2 = L.t3 = 0;
   L.curve = makeCurve(s);
   const Vs = s.kind === 'liquid' ? [20, 25, 40, 50] : [5, 8, 10, 12, 20];
   const V = rnd(Vs); L.sample = { V: V, m: Math.round(s.rho * V * 100) / 100 };
@@ -1722,6 +1763,7 @@ const LAB_ACT = {
   labObs(k) {
     const L = UI.lab, s = labS();
     if (L.lock) return;
+    if (!L.t1) { L.t1 = 1; stRec('beob', k === obsKey(L.exp, s)); }
     if (k === obsKey(L.exp, s)) { L.step = 'deut'; L.scroll = true; sfx('tick'); L.msgs = [['ok', '<b>Schritt 1 geschafft – genau beobachtet!</b> Jetzt fehlt noch Schritt 2: Was bedeutet deine Beobachtung? Erst danach steht das Ergebnis im Forscherbuch.']]; return; }
     record(false, []); L.lock = true; L.scroll = true;
     L.msgs = [['bad', 'Das passt nicht zu dem, was im Versuch passiert ist.']];
@@ -1731,6 +1773,7 @@ const LAB_ACT = {
     if (L.lock) return;
     const truth = e === 'ph' ? s.ph : (propYesS(s, EXPS[e].props[0]) ? 'ja' : 'nein');
     L.scroll = true;
+    if (!L.t2) { L.t2 = 1; stRec('beob', a === truth); }
     if (a === truth) { record(true, EXPS[e].props); L.picked = null; L.msgs = [['ok', 'Richtig! ' + PNAME[EXPS[e].props[0]] + ': ' + propValS(s, EXPS[e].props[0]) + '.']].concat(obsMsgs()); toast(newMsg(s)); return; }
     L.picked = a; record(false, []); L.lock = true;
     let t;
@@ -1751,6 +1794,7 @@ const LAB_ACT = {
   nameProbe(id) {
     const P = S.probe, real = STOFFE[P.stoff];
     if (probeCands().length > 1) return;
+    stRec('ident', id === P.stoff);
     let msgs;
     if (id === P.stoff) msgs = [['ok', '<b>Richtig bestimmt!</b> Rätselprobe ' + P.nr + ' ist ' + real.n + '.']].concat(probeReward());
     else {
@@ -1769,6 +1813,7 @@ const LAB_ACT = {
     if (a === null || (!L.zers && b === null)) { L.msgs = [['info', 'Trag beide Werte ein – oder wähle „zersetzt sich vorher“.']]; return; }
     const okA = Math.abs(a - s.smp) <= tol;
     const okB = s.sdp == null ? L.zers : (!L.zers && Math.abs(b - s.sdp) <= tol);
+    if (!L.t3) { L.t3 = 1; stRec('mess', okA && okB); }
     const msgs = [];
     if (!okA) {
       if (s.sdp != null && Math.abs(a - s.sdp) <= tol) msgs.push(['bad', 'Schmelztemperatur: Das ist das zweite waagerechte Stück – dort siedet der Stoff. Geschmolzen wird vorher.']);
@@ -1801,6 +1846,7 @@ const LAB_ACT = {
     const L = UI.lab, s = labS(), v = parseNum(L.inp.rho), V = L.sample.V, m = L.sample.m;
     if (v === null) { L.msgs = [['info', 'Trag einen Wert ein, z. B. 2,5.']]; return; }
     const exact = m / V;
+    if (!L.t3) { L.t3 = 1; stRec('mess', Math.abs(v - exact) <= 0.03); }
     if (Math.abs(v - exact) <= 0.03) {
       record(true, ['rho']);
       L.msgs = [['ok', 'Richtig! ρ = ' + num(m, 2) + ' g : ' + V + ' cm³ ≈ ' + num(exact, 2) + ' g/cm³.'],
@@ -2161,6 +2207,7 @@ function missingMsg(id, miss) {
 }
 function offer2(id) {
   const E = UI.enc, sp = SPECIES[E.sp], it = c2Items().find(x => x.id === id); if (!it) return;
+  stRec('rein', !!COND2[E.sp].f(it));
   if (COND2[E.sp].f(it)) {
     S.selR++; E.phase = 'catching'; sfx('catch');
     const own = S.team.find(m => m.sp === E.sp);
@@ -2183,6 +2230,7 @@ const ENC_ACT = {
     const E = UI.enc, c = COND[E.cond], s = STOFFE[id];
     const miss = missingKnow(id, E.cond);
     if (miss.length) { E.msgs = [['info', missingMsg(id, miss)]]; return; }
+    stRec('klass', !!c.f(s));
     if (c.f(s)) {
       S.selR++; sfx('catch');
       E.phase = 'catching';
@@ -2226,15 +2274,15 @@ function dexTable(compact) {
   }).join('');
   return `<div class="tbl-wrap"><table class="dex"><thead><tr><th>Stoff</th><th>bei 20 °C</th>${cols.map(p => `<th>${PSHORT[p]}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
-const MENU_TABS1 = [['team', 'Team'], ['dex', 'Forscherbuch'], ['stoffe', 'Stoffe'], ['quest', 'Aufträge'], ['abgabe', 'Abgabe'], ['save', 'Speicher-Code'], ['hilfe', 'Hilfe']];
-const MENU_TABS2 = [['team', 'Team'], ['trenn', 'Trennbuch'], ['quest', 'Aufträge'], ['abgabe', 'Abgabe'], ['save', 'Speicher-Code'], ['hilfe', 'Hilfe']];
+const MENU_TABS1 = [['team', 'Team'], ['dex', 'Forscherbuch'], ['stoffe', 'Stoffe'], ['ampel', 'Kompetenzen'], ['quest', 'Aufträge'], ['abz', 'Abzeichen'], ['abgabe', 'Abgabe'], ['save', 'Speicher-Code'], ['hilfe', 'Hilfe']];
+const MENU_TABS2 = [['team', 'Team'], ['trenn', 'Trennbuch'], ['ampel', 'Kompetenzen'], ['quest', 'Aufträge'], ['abz', 'Abzeichen'], ['abgabe', 'Abgabe'], ['save', 'Speicher-Code'], ['hilfe', 'Hilfe']];
 SCREENS.menu = () => {
   const MENU_TABS = WORLD === 3 ? MENU_TABS3 : WORLD === 2 ? MENU_TABS2 : MENU_TABS1;
   if (!MENU_TABS.some(x => x[0] === UI.menuTab)) UI.menuTab = 'team';
   const t = UI.menuTab;
   let body = `<div class="tabs" role="tablist">${MENU_TABS.map(x => `<button type="button" role="tab" class="tab" id="mt-${x[0]}" data-act="menuTab" data-arg="${x[0]}" aria-selected="${t === x[0]}">${x[1]}</button>`).join('')}</div>`;
   body += ({ team: menuTeam, dex: () => `<p class="lead">Hier steht alles, was du im Labor herausgefunden hast. <span class="q">?</span> = noch nicht untersucht.</p><p class="note">${dexCount()} von ${DEX_TOTAL} Einträgen · ${firstTry()} Versuche im ersten Anlauf richtig ausgewertet</p>` + dexTable(false),
-    stoffe: menuStoffe, trenn: menuTrenn, reak: menuReak, ampel: menuAmpel, quest: menuQuest, abgabe: menuAbgabe, save: menuSave, hilfe: menuHilfe })[t]();
+    stoffe: menuStoffe, trenn: menuTrenn, reak: menuReak, ampel: menuAmpel, abz: menuBadges, quest: menuQuest, abgabe: menuAbgabe, save: menuSave, hilfe: menuHilfe })[t]();
   return winHTML('Menü', body);
 };
 function menuTeam() {
@@ -2307,7 +2355,7 @@ function menuSave() {
     <p class="note">So geht’s: Auf dem neuen Gerät das Spiel öffnen → „Mit Fortsetzungs-Code weiterspielen“ → Namen und Code eingeben. Gespeichert sind Forscherbuch, Stoffe, Stoffmon, Arena, Rätselpunkte und dein Fortschritt in Salzhafen und Funkenstadt. Nicht gespeichert: deine Position in der Welt und eine angefangene Rätselprobe. Der Code ändert sich, sobald du weiterspielst.</p>`;
 }
 function menuHilfe() {
-  return `<div class="row"><button type="button" class="gbtn white sm" id="help-snd" data-act="toggleSoundMenu">${SFX.on ? 'Ton ausschalten' : 'Ton einschalten'}</button><span class="note">Auf dem iPad hört man nichts, wenn der Stummschalter aktiv oder die Lautstärke ganz leise ist.</span></div><dl class="keys"><dt><span class="kbd">↑ ↓ ← →</span> oder <span class="kbd">WASD</span></dt><dd>Laufen (iPad: Steuerkreuz)</dd><dt><span class="kbd">Leertaste</span> / <span class="kbd">Enter</span></dt><dd>Sprechen, Türen öffnen, Text weiter (iPad: A-Taste)</dd><dt><span class="kbd">M</span></dt><dd>Menü öffnen</dd><dt><span class="kbd">Esc</span></dt><dd>Fenster schließen</dd></dl>
+  return `<div class="row"><button type="button" class="gbtn white sm" id="help-snd" data-act="toggleSoundMenu">${SFX.on ? 'Ton ausschalten' : 'Ton einschalten'}</button>${TTS.avail ? `<button type="button" class="gbtn white sm" id="help-tts" data-act="toggleTTS">${TTS.on ? 'Vorlesen ausschalten' : 'Vorlesen einschalten'}</button>` : ''}<span class="note">Auf dem iPad hört man nichts, wenn der Stummschalter aktiv oder die Lautstärke ganz leise ist.</span></div><dl class="keys"><dt><span class="kbd">↑ ↓ ← →</span> oder <span class="kbd">WASD</span></dt><dd>Laufen (iPad: Steuerkreuz)</dd><dt><span class="kbd">Leertaste</span> / <span class="kbd">Enter</span></dt><dd>Sprechen, Türen öffnen, Text weiter (iPad: A-Taste)</dd><dt><span class="kbd">M</span></dt><dd>Menü öffnen</dd><dt><span class="kbd">Esc</span></dt><dd>Fenster schließen</dd></dl>
   <p class="lead">${WORLD === 3 ? 'So funktioniert Funkenstadt: Im Reaktionslabor führst du Reaktionen durch und schreibst ein Protokoll. Was stimmt, kommt ins Reaktionsbuch. Die Stoffmon hier fressen Reaktionen mit bestimmten Merkmalen. Deine Aufträge stehen im Menü unter „Aufträge“.' : WORLD === 2 ? 'So funktioniert Salzhafen: Die Leute im Hafen geben dir Gemische. Im Trennlabor ordnest du sie ein und trennst sie mit dem passenden Verfahren. Die Küsten-Stoffmon fressen nur Reinstoffe.' : 'So funktioniert das Spiel: Im Labor findest du Eigenschaften von Stoffen heraus. Diese Eigenschaften brauchst du, um Stoffmon zu fangen und zu füttern – jedes Stoffmon mag nur Stoffe mit bestimmten Eigenschaften. In der Arena beantwortest du Fragen zu Stoffeigenschaften.'}</p>
   <p class="note">Dein Spielstand wird automatisch auf diesem Gerät gespeichert.</p>
   <div class="row"><button type="button" class="gbtn white sm" id="to-title" data-act="toTitle">Zum Titelbild</button></div>`;
@@ -2320,6 +2368,7 @@ const MENU_ACT = {
     const F = UI.feed, m = S.team[F.i], s = STOFFE[id];
     const miss = missingKnow(id, m.wish);
     if (miss.length) { F.msgs = [['info', missingMsg(id, miss)]]; return; }
+    stRec('klass', !!COND[m.wish].f(s));
     if (COND[m.wish].f(s)) {
       S.selR++; sfx('fanfare'); const old = monName(m); m.lvl = Math.min(5, m.lvl + 1);
       F.msgs = [['ok', 'Mjam! ' + whyText(id, m.wish) + ' ' + old + ' steigt auf Stufe ' + m.lvl + '.' + (m.lvl === 3 ? ' Es entwickelt sich zu ' + SPECIES[m.sp].evo + '!' : '')]];
@@ -2390,11 +2439,11 @@ const QGEN = [
   }],
   [2, () => rnd([
     { q: 'Was passiert mit der Temperatur, während ein Stoff schmilzt?', o: ['Sie steigt weiter.', 'Sie bleibt gleich.', 'Sie sinkt.'], a: 1, exp: 'Während des Schmelzens bleibt die Temperatur gleich – die Energie wird für die Änderung des Aggregatzustands gebraucht.' },
-    { q: 'Welche Eigenschaft haben alle Metalle gemeinsam?', o: ['Sie leiten elektrischen Strom.', 'Sie sind magnetisch.', 'Sie schwimmen auf Wasser.'], a: 0, exp: 'Alle Metalle leiten Strom. Magnetisch sind nur Eisen, Nickel und Cobalt.' },
+    { q: 'Welche Eigenschaft haben alle Metalle gemeinsam?', o: ['Sie leiten elektrischen Strom.', 'Sie werden alle vom Magneten angezogen.', 'Sie schwimmen auf Wasser.'], a: 0, exp: 'Alle Metalle leiten Strom. Magnetisch sind nur Eisen, Nickel und Cobalt.' },
     { q: 'In welcher Einheit gibt man die Dichte an?', o: ['g/cm³', '°C', 'g'], a: 0, exp: 'Dichte = Masse : Volumen, also Gramm pro Kubikzentimeter (g/cm³).' },
     { q: 'Welcher Stoff ist ein Metall, aber nicht magnetisch?', o: ['Kupfer', 'Eisen', 'Schwefel'], a: 0, exp: 'Kupfer ist ein Metall, wird aber nicht vom Magneten angezogen. Schwefel ist kein Metall.' },
     { q: 'Kerzenwachs schmilzt bei ca. 55 °C. Was passiert, wenn du es in 80 °C heißes Wasser legst?', o: ['Es schmilzt.', 'Es siedet.', 'Es passiert nichts.'], a: 0, exp: '80 °C liegt über der Schmelztemperatur, aber weit unter der Siedetemperatur von Wachs.' },
-    { q: 'Woran erkennst du im Temperatur-Zeit-Diagramm die Siedetemperatur?', o: ['Am zweiten waagerechten Stück', 'Am Anfang der Kurve', 'Am steilsten Stück'], a: 0, exp: 'Erst schmilzt der Stoff (erstes waagerechtes Stück), dann siedet er (zweites waagerechtes Stück).' },
+    { q: 'Woran erkennst du im Temperatur-Zeit-Diagramm die Siedetemperatur?', o: ['Am zweiten waagerechten Stück', 'Am ersten waagerechten Stück', 'Am steilsten Stück der Kurve'], a: 0, exp: 'Erst schmilzt der Stoff (erstes waagerechtes Stück), dann siedet er (zweites waagerechtes Stück).' },
     { q: 'Ein Stoff glüht in der Brennerflamme, hört aber sofort auf, wenn du ihn herausnimmst. Er ist …', o: ['nicht brennbar', 'brennbar', 'magnetisch'], a: 0, exp: 'Brennbar ist ein Stoff nur, wenn er auch außerhalb der Flamme weiterbrennt.' }
   ])]
 ];
@@ -2433,6 +2482,7 @@ const BAT_ACT = {
     const B = UI.bat; if (!B || B.phase !== 'ask') return;
     i = +i; B.pick = i; B.total = (B.total || 0) + 1; S.arena.qt++;
     const foe = B.foes[B.fi], me = B.mine[B.mi];
+    stRec('wissen', i === B.q.a);
     if (i === B.q.a) {
       B.right = (B.right || 0) + 1; S.arena.qr++; sfx('hit');
       const dmg = 20 + 6 * me.lvl; foe.hp -= dmg; B.hit = 'foe';
@@ -2791,6 +2841,7 @@ function c2Commit() {
     const msgs = [['ok', '<b>Auftrag erfüllt!</b> ' + esc(m.thanks)], ['info', 'Neue Reinstoffe im Rucksack: ' + m.gives.map(k => K2[k].n).join(', ') + '. Damit kannst du Küsten-Stoffmon fangen!']];
     const mon = S.team.filter(x => x.lvl < 5).sort((a, b) => a.lvl - b.lvl)[0];
     if (mon) { const old = monName(mon); mon.lvl++; msgs.push(['info', 'Belohnung: ' + old + ' steigt auf Stufe ' + mon.lvl + '.' + (mon.lvl === 3 ? ' Es entwickelt sich zu ' + SPECIES[mon.sp].evo + '!' : '')]); }
+    else if (S.team.length) msgs.push(['info', 'Alle deine Stoffmon sind schon auf Stufe 5. Sammle dafür Abzeichen – schau im Menü unter „Abzeichen“.']);
     sfx(m.id === 'fin' ? 'win' : 'fanfare');
     if (m.id === 'fin') { S.c2.medal = 1; confetti(); }
     else if (c2Done() === FINAL_AT && !S.c2.m.fin) msgs.push(['info', 'Du hast ' + FINAL_AT + ' Aufträge erledigt! Hafenmeisterin Hanne hat jetzt eine große Prüfung für dich.']);
@@ -2803,24 +2854,26 @@ function c2Commit() {
   save();
 }
 const LAB2_ACT = {
-  l2mis(id) { const L = UI.lab2; L.mid = id; L.ves = 0; L.verf = null; L.res = null; L.phase = 'pick'; L.msgs = []; cancelAnim(); },
+  l2mis(id) { const L = UI.lab2; L.t1 = 0; L.mid = id; L.ves = 0; L.verf = null; L.res = null; L.phase = 'pick'; L.msgs = []; cancelAnim(); },
   l2klass(g) {
     const L = UI.lab2, m = MISS_BY[L.mid], st = c2State(L.mid);
+    if (!L.t1) { L.t1 = 1; stRec('gem', g === m.typ); }
     if (g === m.typ) { st.kl = 1; sfx('ok'); L.msgs = [['ok', 'Richtig: ' + GTYP[g].n + ' (' + GTYP[g].h + '). ' + GTYP[g].d]]; save(); return; }
     S.c2.kf++; save(); sfx('bad');
     L.msgs = [['bad', 'Nicht ganz. Eine ' + GTYP[g].n + ' ist so: ' + GTYP[g].d + ' Passt das zu „' + esc(m.g) + '“? Schau dir die Bestandteile und das Bild genau an.']];
   },
   l2ves(i) { const L = UI.lab2; if (L.phase === 'run') return; L.ves = +i; L.res = null; L.phase = 'pick'; L.msgs = []; },
   l2verf(v) { const L = UI.lab2; if (L.phase === 'run') return; L.verf = v; L.res = null; L.phase = 'pick'; L.msgs = []; },
-  l2reset() { const L = UI.lab2; delete S.c2.v[L.mid]; L.ves = 0; L.verf = null; L.res = null; L.phase = 'pick'; L.msgs = [['info', 'Der Auftrag beginnt von vorn – das Gemisch ist wieder vollständig.']]; save(); },
+  l2reset() { const L = UI.lab2; L.t1 = 0; delete S.c2.v[L.mid]; L.ves = 0; L.verf = null; L.res = null; L.phase = 'pick'; L.msgs = [['info', 'Der Auftrag beginnt von vorn – das Gemisch ist wieder vollständig.']]; save(); },
   l2run() {
     const L = UI.lab2, m = MISS_BY[L.mid], st = c2State(L.mid), sel = clamp(L.ves, 0, st.ves.length - 1);
     L.resIdx = sel; L.resVes = st.ves[sel]; L.typ = st.ves.length === 1 && sel === 0 && st.ves[0].length === m.comps().length ? m.typ : '';
     L.res = applyVerf(L.verf, L.resVes, m); L.phase = 'run'; L.p = 0; L.msgs = [];
     renderScreen();
     const done = () => {
+      stRec('verf', !!L.res.ok);
       if (!L.res.ok) { S.c2.vf++; sfx('bad'); L.msgs = [['bad', L.res.msg], ['info', 'Tipp: ' + VERF[L.verf].how]]; L.phase = 'res'; save(); }
-      else if (!S.c2.pa[L.verf]) { sfx('tick'); L.phase = 'prop'; L.msgs = [['ok', L.res.msg]]; }
+      else if (!S.c2.pa[L.verf]) { sfx('tick'); L.phase = 'prop'; L.t2 = 0; L.msgs = [['ok', L.res.msg]]; }
       else c2Commit();
       renderScreen();
     };
@@ -2833,6 +2886,7 @@ const LAB2_ACT = {
   },
   l2prop(e) {
     const L = UI.lab2;
+    if (!L.t2) { L.t2 = 1; stRec('eig', e === VERF[L.verf].prop); }
     if (e === VERF[L.verf].prop) { S.c2.pa[L.verf] = 1; c2Commit(); if (L.phase === 'res') L.msgs.push(['info', VERF[L.verf].n + ' nutzt die ' + EIG[e] + ': ' + VERF[L.verf].how]); return; }
     S.c2.pf++; save(); sfx('bad');
     L.msgs = [['bad', 'Nicht ganz. Überlege: ' + VERF[L.verf].how + ' Worin unterscheiden sich die Stoffe dabei?']];
@@ -3023,63 +3077,63 @@ const EXPS3 = [
   { id: 'zucker', ch: 1, n: 'Zucker erhitzen', reak: 'zucker', safety: 'hot', dur: 6500, v: 'tube',
     col: [[0, '#fffaf0'], [0.3, '#f0d9a0'], [0.5, '#c68a3a'], [0.75, '#5a3a1a'], [1, '#1f1a17']], form: [[0, 'powder'], [0.3, 'liquid'], [0.8, 'powder']],
     burner: [0.05, 0.9], smoke: [0.45, 0.95, '#d8d8d8'], bubbles: [0.4, 0.75, 6], thermo: [[0, 20], [0.3, 190], [1, 260]],
-    pred: ['Der Zucker schmilzt nur und wird beim Abkühlen wieder weiß.', 'Der Zucker wird braun und dann schwarz: Es entsteht ein neuer Stoff.', 'Es passiert nichts.'], predOk: 1,
+    pred: ['Der Zucker schmilzt nur und wird beim Abkühlen wieder zu weißem Zucker.', 'Der Zucker wird braun und dann schwarz: Es entsteht ein neuer Stoff.', 'Es passiert nichts, weil Zucker gar nicht heiß genug werden kann.'], predOk: 1,
     eig: [['Farbe', 'weiß', 'schwarz'], ['Geschmack', 'süß', 'nicht mehr süß'], ['Löslichkeit in Wasser', 'löslich', 'unlöslich']],
     cap: [[0, 'Zucker im Reagenzglas'], [0.3, 'Der Zucker schmilzt (physikalisch) …'], [0.55, '… wird braun …'], [0.85, '… und schließlich schwarz']] },
   { id: 'zuckerloes', ch: 1, n: 'Zucker in Wasser lösen', reak: 'zuckerloes', safety: 'cold', dur: 5200, v: 'beaker',
     col: [[0, '#cfe9ff'], [1, '#cfe9ff']], add: [0.1, 0.3, 'powder'], dissolve: [0.3, 0.85],
-    pred: ['Der Zucker bleibt Zucker, er ist nur im Wasser verteilt.', 'Es entsteht ein neuer Stoff.', 'Der Zucker verschwindet für immer.'], predOk: 0,
+    pred: ['Der Zucker bleibt Zucker, er ist nur im Wasser verteilt.', 'Es entsteht ein neuer Stoff, das süße Zuckerwasser.', 'Der Zucker verschwindet für immer und lässt sich nicht zurückholen.'], predOk: 0,
     eig: [['Aussehen', 'weiße Kristalle', 'klare Flüssigkeit'], ['Geschmack', 'süß', 'süß'], ['Zucker zurückgewinnen', '–', 'ja, durch Eindampfen']],
     cap: [[0, 'Becherglas mit Wasser'], [0.15, 'Zucker wird hineingegeben'], [0.5, 'Er löst sich auf …'], [0.9, 'Die Lösung ist klar und schmeckt süß']] },
   { id: 'wachsschm', ch: 1, n: 'Wachs schmelzen', reak: 'wachsschm', safety: 'hot', dur: 6000, v: 'tube',
     col: [[0, '#f6f1e2'], [0.35, '#f6f1e2'], [0.45, '#f0e4b0'], [0.7, '#f0e4b0'], [0.95, '#f6f1e2']], form: [[0, 'powder'], [0.4, 'liquid'], [0.85, 'powder']],
     burner: [0.05, 0.55], thermo: [[0, 20], [0.45, 58], [0.6, 56], [1, 24]],
-    pred: ['Das Wachs wird flüssig und beim Abkühlen wieder fest: derselbe Stoff.', 'Das Wachs verbrennt zu Asche.', 'Das Wachs wird schwarz.'], predOk: 0,
+    pred: ['Das Wachs wird flüssig und beim Abkühlen wieder fest: derselbe Stoff.', 'Das Wachs verbrennt im heißen Wasserbad zu grauer Asche und Rauch.', 'Das Wachs wird schwarz und hart, weil dabei ein neuer Stoff entsteht.'], predOk: 0,
     eig: [['Zustand', 'fest', 'flüssig, abgekühlt wieder fest'], ['Aussehen', 'weiß', 'weiß'], ['Neuer Stoff?', '–', 'nein']],
     cap: [[0, 'Wachs im Reagenzglas'], [0.4, 'Das Wachs schmilzt'], [0.7, 'Brenner weg: Es kühlt ab …'], [0.95, '… und wird wieder fest']] },
   { id: 'kerze', ch: 1, n: 'Kerze brennt', reak: 'kerze', safety: 'hot', dur: 5200, v: 'candle', flame: [0.12, 0.97],
-    pred: ['Die Kerze brennt, dabei werden Wärme und Licht frei.', 'Die Kerze wird kalt.', 'Die Kerze schmilzt nur.'], predOk: 0,
+    pred: ['Die Kerze brennt, dabei werden Wärme und Licht frei.', 'Die Kerze brennt, aber sie wird dabei immer kälter.', 'Die Kerze schmilzt nur, eine richtige Flamme entsteht dabei nicht.'], predOk: 0,
     eig: [['Energie', 'keine zu spüren', 'Wärme und Licht werden frei'], ['Wachs', 'fest, vorhanden', 'wird weniger: in neue Stoffe umgewandelt'], ['Anstoß', '–', 'Streichholzflamme am Docht']],
     cap: [[0, 'Eine Kerze mit Docht'], [0.12, 'Mit der Streichholzflamme angezündet'], [0.5, 'Die Flamme brennt, das Wachs wird weniger']] },
   { id: 'eisschwefel', ch: 2, n: 'Eisen + Schwefel', reak: 'eisschwefel', safety: 'hot', dur: 7000, v: 'tube',
     col: [[0, '#9a9a62'], [0.27, '#9a9a62'], [0.4, '#d86a2a'], [0.6, '#ff9a3a'], [0.85, '#3a3a3f'], [1, '#2a2a2e']], form: [[0, 'powder']],
     burner: [0.05, 0.33], glow: [0.3, 0.85, '#ff7a1a'], sparks: [0.35, 0.6],
-    pred: ['Es passiert nichts, das Gemisch bleibt ein Gemisch.', 'Das Gemisch glüht auf, es entsteht ein neuer Stoff.', 'Der Schwefel verdampft einfach.'], predOk: 1,
+    pred: ['Es passiert nichts, das Gemisch bleibt ein Gemisch.', 'Das Gemisch glüht auf, es entsteht ein neuer Stoff.', 'Der Schwefel verdampft einfach und das Eisen bleibt übrig.'], predOk: 1,
     tests: [{ id: 'mag0', n: 'Magnet-Test: Gemisch (vorher)', mag: true, col: '#9a9a62' }, { id: 'mag1', n: 'Magnet-Test: Produkt (nachher)', mag: false, col: '#2a2a2e' }],
     eig: [['Farbe', 'graugelbes Pulver', 'schwarzgrauer Stoff'], ['Magnet', 'Eisen wird angezogen', 'wird nicht angezogen'], ['Mit Magnet trennbar?', 'ja', 'nein']],
     cap: [[0, 'Gemisch aus Eisen und Schwefel'], [0.1, 'Kurz erhitzen …'], [0.4, 'Es glüht auf – Brenner ist schon weg!'], [0.9, 'Zurück bleibt ein dunkler, neuer Stoff']] },
   { id: 'kupferschwefel', ch: 2, n: 'Kupfer + Schwefel ★', reak: 'kupferschwefel', safety: 'hot', dur: 6500, v: 'tube', opt: 1,
     col: [[0, '#c8703f'], [0.3, '#c8703f'], [0.45, '#e8923a'], [0.7, '#3a3d52'], [1, '#2a2c3a']], form: [[0, 'powder']],
     burner: [0.05, 0.6], glow: [0.35, 0.8, '#ffa040'],
-    pred: ['Das Kupfer bleibt unverändert.', 'Das Kupfer glüht auf und es entsteht ein neuer blauschwarzer Stoff.', 'Das Kupfer schmilzt.'], predOk: 1,
+    pred: ['Das Kupfer bleibt unverändert rot und glänzend.', 'Es glüht auf, und ein neuer blauschwarzer Stoff entsteht.', 'Das Kupfer schmilzt im Schwefeldampf und tropft nach unten.'], predOk: 1,
     eig: [['Farbe', 'rotbraunes Kupfer, gelber Schwefel', 'blauschwarzer Stoff'], ['Glanz', 'Kupfer glänzt', 'matt, brüchig'], ['Neuer Stoff?', '–', 'ja: Kupfersulfid']],
     cap: [[0, 'Kupfer und Schwefel im Reagenzglas'], [0.4, 'Es glüht auf …'], [0.8, 'Das Kupfer ist blauschwarz geworden']] },
   { id: 'brause', ch: 3, n: 'Brausetablette', reak: 'brause', safety: 'cold', dur: 6000, v: 'beaker',
     col: [[0, '#cfe9ff'], [1, '#e2f2ff']], add: [0.1, 0.22, 'tablet'], dissolve: [0.25, 0.9], bubbles: [0.22, 0.95, 16], thermo: [[0, 21], [0.2, 21], [0.95, 17]],
-    pred: ['Es sprudelt und die Lösung wird kälter.', 'Es sprudelt und die Lösung wird heiß.', 'Nichts passiert.'], predOk: 0,
+    pred: ['Es sprudelt und die Lösung wird kälter.', 'Es sprudelt und die Lösung wird heiß.', 'Nichts passiert, weil das Wasser kalt ist.'], predOk: 0,
     eig: [['Gas', 'keins', 'ja, es sprudelt (bei Zimmertemperatur)'], ['Temperatur', '21 °C', 'nur noch etwa 17 °C'], ['Tablette', 'fest', 'verschwunden']],
     cap: [[0, 'Wasser bei 21 °C'], [0.15, 'Die Tablette fällt hinein'], [0.5, 'Es sprudelt – die Temperatur sinkt'], [0.95, 'Die Lösung ist kälter geworden']] },
   { id: 'handwaermer', ch: 3, n: 'Eisen-Handwärmer', reak: 'handwaermer', safety: 'cold', dur: 6000, v: 'pad',
     col: [[0, '#8a8a92'], [1, '#a1652f']], open: 0.12, thermo: [[0, 21], [0.12, 21], [1, 49]],
-    pred: ['Es wird warm, weil im Pad eine chemische Reaktion abläuft.', 'Es bleibt kalt.', 'Es wird kalt.'], predOk: 0,
+    pred: ['Es wird warm, weil im Pad eine chemische Reaktion abläuft.', 'Es bleibt kalt, weil das Pulver im Pad gar nicht reagieren kann.', 'Es wird kalt, wie bei einem Kühlpack aus dem Sportverein.'], predOk: 0,
     eig: [['Temperatur', '21 °C', 'bis etwa 50 °C'], ['Inhalt', 'graues Eisenpulver', 'rotbraune Krümel'], ['Wiederverwendbar?', '–', 'nein, der Stoff ist umgewandelt']],
     cap: [[0, 'Das Pad ist noch verschlossen'], [0.12, 'Packung geöffnet: Luft kommt an das Eisenpulver'], [0.6, 'Das Pad wird warm'], [0.95, 'Es hält mehrere Stunden warm']] },
   { id: 'leuchtstab', ch: 3, n: 'Leuchtstab', reak: 'leuchtstab', safety: 'cold', dur: 5200, v: 'stick', snap: 0.15, thermo: [[0, 21], [1, 21]],
-    pred: ['Er leuchtet, bleibt aber kalt.', 'Er wird heiß und leuchtet.', 'Er leuchtet nicht.'], predOk: 0,
+    pred: ['Er leuchtet, bleibt aber kalt.', 'Er leuchtet und wird dabei richtig heiß.', 'Er leuchtet nicht, weil keine Batterie drin ist.'], predOk: 0,
     eig: [['Licht', 'dunkel', 'leuchtet grün'], ['Temperatur', '21 °C', 'etwa 21 °C, kalt'], ['Wiederverwendbar?', '–', 'nein']],
     cap: [[0, 'Der Leuchtstab ist dunkel'], [0.15, 'Geknickt: Zwei Flüssigkeiten vermischen sich'], [0.5, 'Er leuchtet, aber er wird nicht warm']] },
   { id: 'batterie', ch: 3, n: 'Batterie und Lampe', reak: 'batterie', safety: 'cold', dur: 5200, v: 'circuit', sw: 0.2,
-    pred: ['Die Lampe leuchtet, weil die Batterie elektrische Energie liefert.', 'Die Lampe leuchtet nicht.', 'Die Batterie wird zu Wasser.'], predOk: 0,
+    pred: ['Die Lampe leuchtet, weil die Batterie elektrische Energie liefert.', 'Die Lampe bleibt aus, weil in einer Batterie keine Reaktion ablaufen kann.', 'Die Batterie wird heiß und verwandelt sich dabei in Wasser.'], predOk: 0,
     eig: [['Lampe', 'aus', 'leuchtet'], ['Energie', 'chemisch in der Batterie gespeichert', 'elektrisch, dann Licht und Wärme'], ['Batterie', 'neu', 'nach langer Zeit leer']],
     cap: [[0, 'Batterie, Schalter und Lampe'], [0.2, 'Schalter geschlossen'], [0.5, 'Die Lampe leuchtet']] },
   { id: 'rost', ch: 4, n: 'Rosten (Zeitraffer)', reak: 'rost', safety: 'cold', dur: 6500, v: 'wool', thermo: [[0, 21], [1, 22]],
     col: [[0, '#8a929c'], [0.4, '#a3724a'], [1, '#a8532a']],
-    pred: ['Das Eisen wird nach einigen Tagen rotbraun und brüchig.', 'Das Eisen bleibt glänzend.', 'Das Eisen löst sich auf.'], predOk: 0,
+    pred: ['Das Eisen wird nach einigen Tagen rotbraun und brüchig.', 'Das Eisen bleibt auch nach vielen Tagen glänzend und grau.', 'Das Eisen löst sich im Wasser auf wie Zucker.'], predOk: 0,
     eig: [['Farbe', 'grau, glänzend', 'rotbraun, matt'], ['Festigkeit', 'fest, biegsam', 'brüchig, bröckelig'], ['Dauer', '–', 'mehrere Tage']],
     cap: [[0, 'Tag 0: Eisenwolle in Salzwasser'], [0.45, 'Tag 2: Die Wolle wird rotbraun'], [0.95, 'Tag 4: Ein neuer, brüchiger Stoff ist entstanden']] },
   { id: 'wasserkocht', ch: 1, n: 'Wasser kocht', reak: 'wasserkocht', safety: 'hot', dur: 5600, v: 'beaker', opt: 1,
     col: [[0, '#cfe9ff'], [1, '#cfe9ff']], burner: [0.05, 1], bubbles: [0.5, 1, 18], steam: [0.55, 1, '#ffffff'], thermo: [[0, 20], [0.55, 100], [1, 100]],
-    pred: ['Die Blasen sind Wasserdampf: Es bleibt Wasser.', 'Es entsteht ein neuer Stoff.', 'Das Wasser wird zu Luft.'], predOk: 0,
+    pred: ['Die Blasen sind Wasserdampf: Es bleibt Wasser.', 'Es entsteht ein neuer Stoff, denn es bilden sich Blasen.', 'Das Wasser wird zu Luft und verschwindet.'], predOk: 0,
     eig: [['Stoff', 'Wasser', 'Wasserdampf = Wasser, gasförmig'], ['Abkühlen', '–', 'der Dampf wird wieder zu Wasser'], ['Neuer Stoff?', '–', 'nein']],
     cap: [[0, 'Wasser wird erhitzt'], [0.55, 'Es siedet bei 100 °C'], [0.9, 'Die Temperatur bleibt gleich']] }
 ];
@@ -3130,14 +3184,14 @@ const SORT_LV = [{ n: 8, need: 6, name: 'Stufe 1' }, { n: 12, need: 9, name: 'St
 
 // Spurensuche: Welcher Beweis zeigt einen neuen Stoff?
 const SPUR = [
-  { id: 'sp1', ch: 1, n: 'Zucker im Tee', chem: 0, scene: 'Ein Löffel Zucker wird im heißen Tee gerührt.', obs: ['Der Zucker ist nicht mehr zu sehen.', 'Der Tee schmeckt süß.', 'Der Tee ist klar.'], proof: -1, why: 'Der Zucker ist nur gelöst. Er schmeckt noch süß und lässt sich durch Eindampfen zurückgewinnen. Nichts davon beweist einen neuen Stoff.' },
-  { id: 'sp2', ch: 1, n: 'Wasser kocht', chem: 0, scene: 'Wasser kocht im Topf.', obs: ['Blasen steigen auf.', 'Der Topf wird heiß.', 'Dampf steigt auf.'], proof: -1, why: 'Blasen, Wärme und Dampf kommen auch bei Wasser vor, das Wasser bleibt. Der Dampf ist wieder Wasser, nur gasförmig.' },
-  { id: 'sp3', ch: 1, n: 'Eisen + Schwefel', chem: 1, scene: 'Ein Gemisch aus Eisen und Schwefel wird erhitzt und glüht auf.', obs: ['Es glüht und wird heiß.', 'Das Produkt wird vom Magneten nicht angezogen, obwohl vorher Eisen im Gemisch war.', 'Das Pulver ist hinterher heiß.'], proof: 1, why: 'Der Beweis ist die neue Eigenschaft: Eisen wäre magnetisch. Wärme und Glühen allein beweisen nichts.' },
-  { id: 'sp4', ch: 2, n: 'Zucker erhitzen', chem: 1, scene: 'Zucker wird in der Pfanne erhitzt.', obs: ['Der Zucker wird flüssig.', 'Der schwarze Rest löst sich nicht mehr in Wasser und schmeckt nicht süß.', 'Es wird heiß.'], proof: 1, why: 'Löslichkeit und Geschmack haben sich geändert: neue Eigenschaften, neuer Stoff. Das Flüssigwerden war nur das Schmelzen.' },
-  { id: 'sp5', ch: 2, n: 'Brausetablette', chem: 1, scene: 'Eine Brausetablette liegt im kalten Wasser.', obs: ['Es bilden sich Blasen.', 'Schon bei Zimmertemperatur, ganz ohne Erhitzen, entsteht ein Gas.', 'Die Tablette wird kleiner.'], proof: 1, why: 'Bei Zimmertemperatur kann Wasser nicht verdampfen. Das Gas ist also ein neuer Stoff. Blasen allein reichen als Beweis nicht aus.' },
-  { id: 'sp6', ch: 2, n: 'Wachs schmilzt', chem: 0, scene: 'Kerzenwachs wird im Wasserbad erwärmt.', obs: ['Das Wachs wird flüssig.', 'Das Wachs wird beim Abkühlen wieder fest.', 'Es sieht anders aus als vorher.'], proof: -1, why: 'Das Wachs bleibt Wachs, es ändert nur den Aggregatzustand. Beim Abkühlen kommt es zurück.' },
-  { id: 'sp7', ch: 3, n: 'Rostiger Nagel', chem: 1, scene: 'Ein Nagel liegt lange feucht an der Luft.', obs: ['Er ist feucht.', 'Es dauert lange.', 'Der rotbraune Stoff ist brüchig, glänzt nicht und lässt sich nicht wie Eisen biegen.'], proof: 2, why: 'Die Eigenschaften unterscheiden sich deutlich von Eisen: Es ist ein neuer Stoff, nämlich Rost.' },
-  { id: 'sp8', ch: 3, n: 'Wärmekissen', chem: 0, scene: 'Ein Wärmekissen mit Natriumacetat wird geknickt.', obs: ['Die Flüssigkeit wird fest.', 'Das Kissen wird heiß.', 'Die Kristalle bilden sich schnell.'], proof: -1, why: 'Die Flüssigkeit erstarrt. Das gibt Wärme ab, ist aber ein physikalischer Vorgang. In heißem Wasser löst sich das Kissen wieder auf.' }
+  { id: 'sp1', ch: 1, n: 'Zucker im Tee', chem: 0, scene: 'Ein Löffel Zucker wird im heißen Tee gerührt.', obs: ['Der Zucker ist nach dem Rühren nicht mehr zu sehen.', 'Der Tee schmeckt hinterher deutlich süßer als vorher.', 'Der Tee bleibt klar und durchsichtig wie vorher.'], proof: -1, why: 'Der Zucker ist nur gelöst. Er schmeckt noch süß und lässt sich durch Eindampfen zurückgewinnen. Nichts davon beweist einen neuen Stoff.' },
+  { id: 'sp2', ch: 1, n: 'Wasser kocht', chem: 0, scene: 'Wasser kocht im Topf.', obs: ['Große Blasen steigen vom Topfboden nach oben.', 'Der Topf und das Wasser werden sehr heiß.', 'Über dem Topf steigt weißer Dampf auf.'], proof: -1, why: 'Blasen, Wärme und Dampf kommen auch bei Wasser vor, das Wasser bleibt. Der Dampf ist wieder Wasser, nur gasförmig.' },
+  { id: 'sp3', ch: 1, n: 'Eisen + Schwefel', chem: 1, scene: 'Ein Gemisch aus Eisen und Schwefel wird erhitzt und glüht auf.', obs: ['Das Gemisch glüht hell auf und wird dabei sehr heiß.', 'Das Produkt bleibt am Magneten nicht hängen, obwohl Eisen darin war.', 'Das Pulver ist hinterher heiß und hat sich etwas dunkler gefärbt als vorher.'], proof: 1, why: 'Der Beweis ist die neue Eigenschaft: Eisen wäre magnetisch. Wärme und Glühen allein beweisen nichts.' },
+  { id: 'sp4', ch: 2, n: 'Zucker erhitzen', chem: 1, scene: 'Zucker wird in der Pfanne erhitzt.', obs: ['Der Zucker wird in der heißen Pfanne erst flüssig und dann immer dunkler.', 'Der schwarze Rest löst sich nicht in Wasser und schmeckt nicht süß.', 'Es wird sehr heiß, und der Zucker brodelt in der Pfanne.'], proof: 1, why: 'Löslichkeit und Geschmack haben sich geändert: neue Eigenschaften, neuer Stoff. Das Flüssigwerden war nur das Schmelzen.' },
+  { id: 'sp5', ch: 2, n: 'Brausetablette', chem: 1, scene: 'Eine Brausetablette liegt im kalten Wasser.', obs: ['Es bilden sich viele Blasen, die nach oben steigen.', 'Ganz ohne Erhitzen, bei Zimmertemperatur, entsteht ein Gas.', 'Die Tablette wird immer kleiner, bis sie ganz verschwunden ist.'], proof: 1, why: 'Bei Zimmertemperatur kann Wasser nicht verdampfen. Das Gas ist also ein neuer Stoff. Blasen allein reichen als Beweis nicht aus.' },
+  { id: 'sp6', ch: 2, n: 'Wachs schmilzt', chem: 0, scene: 'Kerzenwachs wird im Wasserbad erwärmt.', obs: ['Das Wachs wird im warmen Wasserbad flüssig.', 'Das Wachs wird beim Abkühlen wieder fest.', 'Das flüssige Wachs sieht ganz anders aus als vorher.'], proof: -1, why: 'Das Wachs bleibt Wachs, es ändert nur den Aggregatzustand. Beim Abkühlen kommt es zurück.' },
+  { id: 'sp7', ch: 3, n: 'Rostiger Nagel', chem: 1, scene: 'Ein Nagel liegt lange feucht an der Luft.', obs: ['Der Nagel ist die ganze Zeit feucht und fühlt sich kalt an.', 'Die Veränderung dauert viele Tage und ist kaum zu sehen.', 'Der rotbraune Stoff ist brüchig und lässt sich nicht biegen.'], proof: 2, why: 'Die Eigenschaften unterscheiden sich deutlich von Eisen: Es ist ein neuer Stoff, nämlich Rost.' },
+  { id: 'sp8', ch: 3, n: 'Wärmekissen', chem: 0, scene: 'Ein Wärmekissen mit Natriumacetat wird geknickt.', obs: ['Die Flüssigkeit im Kissen wird fest.', 'Das Kissen wird beim Knicken richtig heiß.', 'Im Kissen bilden sich schnell weiße Kristalle.'], proof: -1, why: 'Die Flüssigkeit erstarrt. Das gibt Wärme ab, ist aber ein physikalischer Vorgang. In heißem Wasser löst sich das Kissen wieder auf.' }
 ];
 
 // Energiewandler-Werkstatt
@@ -3156,49 +3210,49 @@ const ENERGIE3 = [
 // Anstoß-Minispiel
 const ANST3 = [
   { id: 'streichholz', n: 'Streichholz anzünden', reak: 'streichholz', mode: 'reiben', th: 100, cont: 1, hint: 'Reibe mit dem Finger kräftig über die Reibefläche.',
-    q: 'Was ist beim Streichholz die Aktivierungsenergie?', o: ['Die Energie durch das Reiben, mit der die Reaktion beginnt.', 'Die Wärme der Flamme danach.', 'Die im Holz gespeicherte Energie.'], a: 0, exp: 'Das Reiben liefert den Anstoß. Danach gibt die Reaktion selbst Energie ab und läuft weiter.' },
+    q: 'Was ist beim Streichholz die Aktivierungsenergie?', o: ['Die Energie durch das Reiben, mit der die Reaktion beginnt.', 'Die Wärme der Flamme, die danach am Holz entsteht.', 'Die im Holz gespeicherte Energie, die beim Brennen frei wird.'], a: 0, exp: 'Das Reiben liefert den Anstoß. Danach gibt die Reaktion selbst Energie ab und läuft weiter.' },
   { id: 'eisschwefel', n: 'Eisen + Schwefel erhitzen', reak: 'eisschwefel', mode: 'halten', th: 100, cont: 1, hint: 'Halte den Finger auf den Brenner, bis die Anzeige voll ist.',
-    q: 'Warum glüht das Gemisch nach dem Wegnehmen des Brenners von selbst weiter?', o: ['Die frei werdende Energie reicht, um die Reaktion im Rest des Gemischs in Gang zu setzen.', 'Der Brenner glüht nach.', 'Es braucht gar keine Aktivierungsenergie.'], a: 0, exp: 'Der Anstoß war kurz. Die Reaktion gibt selbst Energie ab, und die setzt die nächsten Teilchen in Gang.' },
+    q: 'Warum glüht das Gemisch nach dem Wegnehmen des Brenners von selbst weiter?', o: ['Die frei werdende Energie setzt die Reaktion im Rest des Gemischs in Gang.', 'Der Brenner glüht nach und heizt das Gemisch von unten weiter auf.', 'Diese Reaktion braucht gar keine Aktivierungsenergie, sie läuft von allein.'], a: 0, exp: 'Der Anstoß war kurz. Die Reaktion gibt selbst Energie ab, und die setzt die nächsten Teilchen in Gang.' },
   { id: 'wunderkerze', n: 'Wunderkerze zünden', reak: 'wunderkerze', mode: 'halten', th: 70, cont: 1, hint: 'Halte den Finger auf die Flamme des Feuerzeugs.',
-    q: 'Was liefert das Feuerzeug bei der Wunderkerze?', o: ['Die Aktivierungsenergie.', 'Das Licht der Wunderkerze.', 'Die chemische Energie der Kerze.'], a: 0, exp: 'Die chemische Energie steckt schon in der Wunderkerze. Das Feuerzeug liefert nur den Anstoß.' },
+    q: 'Was liefert das Feuerzeug bei der Wunderkerze?', o: ['Die Aktivierungsenergie.', 'Das Licht, das die Wunderkerze danach abgibt.', 'Die chemische Energie, die in der Kerze steckt.'], a: 0, exp: 'Die chemische Energie steckt schon in der Wunderkerze. Das Feuerzeug liefert nur den Anstoß.' },
   { id: 'brause', n: 'Brausetablette ins Wasser', reak: 'brause', mode: 'sofort', th: 10, cont: 1, hint: 'Tippe auf „Tablette ins Wasser“.',
-    q: 'Die Brausetablette sprudelt sofort. Was sagt das über die Aktivierungsenergie?', o: ['Sie ist sehr klein, deshalb startet die Reaktion sofort.', 'Es gibt keine Reaktion.', 'Sie ist besonders groß.'], a: 0, exp: 'Bei kleiner Aktivierungsenergie reicht schon der Kontakt der Stoffe mit Wasser. Man muss nichts erhitzen oder reiben.' },
+    q: 'Die Brausetablette sprudelt sofort. Was sagt das über die Aktivierungsenergie?', o: ['Sie ist sehr klein, deshalb startet die Reaktion sofort.', 'Es gibt gar keine Aktivierungsenergie, weil es keine Reaktion ist.', 'Sie ist besonders groß, deshalb sprudelt es so stark.'], a: 0, exp: 'Bei kleiner Aktivierungsenergie reicht schon der Kontakt der Stoffe mit Wasser. Man muss nichts erhitzen oder reiben.' },
   { id: 'zucker', n: 'Zucker karamellisieren', reak: 'zucker', mode: 'halten', th: 100, cont: 0, hint: 'Halte den Finger auf den Brenner – und lass nicht los!',
-    q: 'Warum geht die Zucker-Reaktion aus, wenn man den Brenner wegnimmt?', o: ['Die Reaktion nimmt Energie auf und gibt keine ab, die weiter reicht.', 'Der Zucker ist schon aufgebraucht.', 'Zucker braucht gar keine Energie.'], a: 0, exp: 'Anders als bei Eisen + Schwefel muss hier dauernd Energie zugeführt werden.' }
+    q: 'Warum geht die Zucker-Reaktion aus, wenn man den Brenner wegnimmt?', o: ['Die Reaktion nimmt Energie auf und gibt keine ab, die weiter reicht.', 'Der Zucker ist schon aufgebraucht, sobald man den Brenner wegnimmt.', 'Zucker braucht gar keine Energie, er hört nur auf, weil er abkühlt.'], a: 0, exp: 'Anders als bei Eisen + Schwefel muss hier dauernd Energie zugeführt werden.' }
 ];
 
 // Quizfragen (statisch). tag: uf2, schema, energie, anstoss, alltag, bew
 const QS3 = [
-  { tag: 'uf2', q: 'Woran erkennst du sicher, dass eine chemische Reaktion abgelaufen ist?', o: ['Es entsteht ein neuer Stoff mit anderen Eigenschaften.', 'Es wird warm.', 'Es bilden sich Blasen.', 'Der Stoff ändert seine Form.'], a: 0, exp: 'Wärme oder Blasen allein beweisen nichts: Auch kochendes Wasser wird heiß und bildet Blasen. Entscheidend sind neue Stoffe mit anderen Eigenschaften.' },
-  { tag: 'uf2', q: 'Was gilt bei einem physikalischen Vorgang?', o: ['Der Stoff bleibt derselbe.', 'Es entsteht immer ein neuer Stoff.', 'Es wird immer Licht frei.'], a: 0, exp: 'Beim Schmelzen, Lösen oder Verdampfen bleibt der Stoff derselbe.' },
-  { tag: 'uf2', q: 'Eis schmilzt. Das ist …', o: ['ein physikalischer Vorgang, denn es bleibt Wasser.', 'eine chemische Reaktion, denn es wird nass.', 'eine chemische Reaktion, denn Energie wird aufgenommen.'], a: 0, exp: 'Energie wird auch bei physikalischen Vorgängen aufgenommen oder abgegeben. Entscheidend ist, ob ein neuer Stoff entsteht.' },
-  { tag: 'uf2', q: 'Wie unterscheiden sich das Eisen-Schwefel-Gemisch und das Produkt Eisensulfid?', o: ['Aus dem Gemisch lässt sich das Eisen mit einem Magneten ziehen, aus dem Eisensulfid nicht.', 'Es gibt keinen Unterschied.', 'Das Gemisch ist schwerer.'], a: 0, exp: 'Im Gemisch behalten beide Stoffe ihre Eigenschaften. Eisensulfid hat neue Eigenschaften.' },
-  { tag: 'uf2', q: 'Wie kannst du zeigen, dass das Lösen von Zucker in Wasser keine chemische Reaktion ist?', o: ['Durch Eindampfen bekommt man den Zucker zurück.', 'Das Wasser wird süß.', 'Man sieht den Zucker nicht mehr.'], a: 0, exp: 'Bekommt man den Stoff mit seinen Eigenschaften zurück, ist er nicht umgewandelt worden.' },
-  { tag: 'uf2', q: 'Eine Kerze brennt: Das Wachs schmilzt (1) und die Flamme brennt (2). Was stimmt?', o: ['(1) ist physikalisch, (2) ist eine chemische Reaktion.', '(1) ist chemisch, (2) ist physikalisch.', 'Beides ist physikalisch.'], a: 0, exp: 'Schmelzen verändert den Stoff nicht. In der Flamme entstehen neue Stoffe.' },
-  { tag: 'uf2', q: 'Warum ist das Wärmekissen mit Natriumacetat keine chemische Reaktion, obwohl es warm wird?', o: ['Es entsteht kein neuer Stoff, die Flüssigkeit wird nur fest.', 'Weil man es knickt.', 'Weil es Wärme abgibt.'], a: 0, exp: 'Auch physikalische Vorgänge können Wärme abgeben. Entscheidend ist der neue Stoff.' },
-  { tag: 'uf2', q: 'Ein Nagel rostet. Was stimmt?', o: ['Es entsteht ein neuer Stoff (Rost) mit anderen Eigenschaften.', 'Der Nagel wird nur schmutzig.', 'Der Nagel schmilzt.'], a: 0, exp: 'Rost ist rotbraun und brüchig, Eisen ist grau und fest: andere Eigenschaften, anderer Stoff.' },
-  { tag: 'schema', q: 'Was bedeutet der Pfeil in „Eisen + Schwefel → Eisensulfid“?', o: ['Es entsteht / wird umgewandelt zu.', 'Ist gleich.', 'Wird gemischt mit.'], a: 0, exp: 'Der Pfeil zeigt die Umwandlung der Ausgangsstoffe in die Produkte.' },
-  { tag: 'schema', q: 'Was steht im Reaktionsschema links vom Pfeil?', o: ['Die Ausgangsstoffe (Edukte).', 'Die Produkte.', 'Nur die Energie.'], a: 0, exp: 'Links stehen die Stoffe, die vor der Reaktion da sind, rechts die neuen Stoffe.' },
+  { tag: 'uf2', q: 'Woran erkennst du sicher, dass eine chemische Reaktion abgelaufen ist?', o: ['Es entsteht ein neuer Stoff mit anderen Eigenschaften.', 'Es wird spürbar warm, und es steigen Blasen auf.', 'Der Stoff ändert seine Form und seinen Aggregatzustand.', 'Es wird hell, und der Stoff leuchtet kurz farbig auf.'], a: 0, exp: 'Wärme oder Blasen allein beweisen nichts: Auch kochendes Wasser wird heiß und bildet Blasen. Entscheidend sind neue Stoffe mit anderen Eigenschaften.' },
+  { tag: 'uf2', q: 'Was gilt bei einem physikalischen Vorgang?', o: ['Der Stoff bleibt derselbe, nur Zustand oder Form ändern sich.', 'Es entsteht immer ein neuer Stoff, aber ohne Energieumsatz.', 'Es wird immer Licht frei, deshalb sieht man ihn gut.'], a: 0, exp: 'Beim Schmelzen, Lösen oder Verdampfen bleibt der Stoff derselbe.' },
+  { tag: 'uf2', q: 'Eis schmilzt. Das ist …', o: ['ein physikalischer Vorgang, denn es bleibt Wasser.', 'eine chemische Reaktion, denn aus Eis wird nasses Wasser.', 'eine chemische Reaktion, denn dabei wird Energie aufgenommen.'], a: 0, exp: 'Energie wird auch bei physikalischen Vorgängen aufgenommen oder abgegeben. Entscheidend ist, ob ein neuer Stoff entsteht.' },
+  { tag: 'uf2', q: 'Wie unterscheiden sich das Eisen-Schwefel-Gemisch und das Produkt Eisensulfid?', o: ['Aus dem Gemisch lässt sich Eisen mit dem Magneten ziehen, aus Eisensulfid nicht.', 'Es gibt keinen Unterschied, denn in beiden stecken dieselben Ausgangsstoffe.', 'Beide sind magnetisch, nur die Farbe des Eisensulfids ist etwas dunkler.'], a: 0, exp: 'Im Gemisch behalten beide Stoffe ihre Eigenschaften. Eisensulfid hat neue Eigenschaften.' },
+  { tag: 'uf2', q: 'Wie kannst du zeigen, dass das Lösen von Zucker in Wasser keine chemische Reaktion ist?', o: ['Durch Eindampfen bekommt man den Zucker zurück.', 'Man sieht den Zucker nicht mehr, er ist also verschwunden.', 'Beim Lösen wird es im Glas weder warm noch hell.'], a: 0, exp: 'Bekommt man den Stoff mit seinen Eigenschaften zurück, ist er nicht umgewandelt worden.' },
+  { tag: 'uf2', q: 'Eine Kerze brennt: Das Wachs schmilzt (1) und die Flamme brennt (2). Was stimmt?', o: ['(1) ist physikalisch, (2) ist eine chemische Reaktion.', '(1) ist eine chemische Reaktion, (2) ist physikalisch.', 'Beides ist physikalisch, weil nur Wachs beteiligt ist.'], a: 0, exp: 'Schmelzen verändert den Stoff nicht. In der Flamme entstehen neue Stoffe.' },
+  { tag: 'uf2', q: 'Warum ist das Wärmekissen mit Natriumacetat keine chemische Reaktion, obwohl es warm wird?', o: ['Es entsteht kein neuer Stoff, die Flüssigkeit wird nur fest.', 'Weil man es vorher knickt, statt es anzuzünden oder zu erhitzen.', 'Weil es Wärme abgibt, und Reaktionen nehmen immer Wärme auf.'], a: 0, exp: 'Auch physikalische Vorgänge können Wärme abgeben. Entscheidend ist der neue Stoff.' },
+  { tag: 'uf2', q: 'Ein Nagel rostet. Was stimmt?', o: ['Es entsteht ein neuer Stoff (Rost) mit anderen Eigenschaften.', 'Der Nagel wird nur schmutzig, der Belag lässt sich einfach abwischen.', 'Das Eisen schmilzt langsam an der Oberfläche und wird dabei rot.'], a: 0, exp: 'Rost ist rotbraun und brüchig, Eisen ist grau und fest: andere Eigenschaften, anderer Stoff.' },
+  { tag: 'schema', q: 'Was bedeutet der Pfeil in „Eisen + Schwefel → Eisensulfid“?', o: ['Es entsteht / wird umgewandelt zu.', 'Ist gleich: links und rechts steht dasselbe.', 'Wird gemischt mit, ohne dass sich etwas ändert.'], a: 0, exp: 'Der Pfeil zeigt die Umwandlung der Ausgangsstoffe in die Produkte.' },
+  { tag: 'schema', q: 'Was steht im Reaktionsschema links vom Pfeil?', o: ['Die Ausgangsstoffe (Edukte).', 'Die Produkte, also die neuen Stoffe.', 'Nur die Energie, die man hineinsteckt.'], a: 0, exp: 'Links stehen die Stoffe, die vor der Reaktion da sind, rechts die neuen Stoffe.' },
   { tag: 'schema', q: 'Zucker wird stark erhitzt und zersetzt sich. Welches Schema passt?', o: ['Zucker → Kohle + Wasser(dampf)', 'Zucker + Kohle → Wasser(dampf)', 'Wasser(dampf) → Zucker + Kohle'], a: 0, exp: 'Aus dem einen Ausgangsstoff Zucker entstehen zwei neue Stoffe.' },
-  { tag: 'schema', q: 'Warum steht im Schema „Eisensulfid“ und nicht „Eisen-Schwefel-Gemisch“?', o: ['Es ist ein neuer Stoff, kein Gemisch aus den alten.', 'Weil es kürzer ist.', 'Weil Eisen verschwindet.'], a: 0, exp: 'Ein Gemisch enthält die Ausgangsstoffe noch. Bei der Reaktion entsteht ein neuer Stoff.' },
-  { tag: 'energie', q: 'Was bedeutet „chemische Energie“?', o: ['Die in Stoffen gespeicherte Energie.', 'Die Wärme einer Flamme.', 'Die Energie von Licht.'], a: 0, exp: 'In Stoffen wie Zucker, Holz oder in der Batterie steckt Energie, die bei Reaktionen frei werden kann.' },
-  { tag: 'energie', q: 'In einer Batterie wird chemische Energie umgewandelt in …', o: ['elektrische Energie.', 'nur Wärme.', 'Bewegungsenergie.'], a: 0, exp: 'Die Lampe macht daraus Licht und Wärme.' },
+  { tag: 'schema', q: 'Warum steht im Schema „Eisensulfid“ und nicht „Eisen-Schwefel-Gemisch“?', o: ['Es ist ein neuer Stoff, kein Gemisch aus den alten.', 'Weil der Name kürzer ist und man ihn leichter schreibt.', 'Weil das Eisen bei der Reaktion vollständig verschwindet.'], a: 0, exp: 'Ein Gemisch enthält die Ausgangsstoffe noch. Bei der Reaktion entsteht ein neuer Stoff.' },
+  { tag: 'energie', q: 'Was bedeutet „chemische Energie“?', o: ['Die in Stoffen gespeicherte Energie.', 'Die Wärme, die eine Flamme an die Umgebung abgibt.', 'Die Energie des Lichts, das bei Reaktionen entsteht.'], a: 0, exp: 'In Stoffen wie Zucker, Holz oder in der Batterie steckt Energie, die bei Reaktionen frei werden kann.' },
+  { tag: 'energie', q: 'In einer Batterie wird chemische Energie umgewandelt in …', o: ['elektrische Energie.', 'nur Wärme, die das Gehäuse aufheizt.', 'Bewegungsenergie der Stoffe im Inneren.'], a: 0, exp: 'Die Lampe macht daraus Licht und Wärme.' },
   { tag: 'energie', q: 'Ein Leuchtstab leuchtet. Welche Energieumwandlung passiert?', o: ['Chemische Energie → Licht', 'Wärme → Licht', 'Elektrische Energie → Licht'], a: 0, exp: 'Zwei Stoffe reagieren, die Energie wird als Licht frei, fast ohne Wärme.' },
-  { tag: 'energie', q: 'Was passiert mit der chemischen Energie im Handwärmer?', o: ['Sie wird in Wärme umgewandelt.', 'Sie verschwindet.', 'Sie wird zu Stoff.'], a: 0, exp: 'Energie geht nicht verloren, sie wird umgewandelt.' },
-  { tag: 'energie', q: 'Brausepulver in Wasser macht die Lösung kalt. Was bedeutet das?', o: ['Die Reaktion nimmt Wärme aus der Umgebung auf.', 'Es findet keine Reaktion statt.', 'Es wird Licht frei.'], a: 0, exp: 'Nicht jede Reaktion gibt Wärme ab. Manche nehmen Energie aus der Umgebung auf.' },
-  { tag: 'energie', q: 'Was gilt für Energie bei chemischen Reaktionen?', o: ['Sie geht nicht verloren, sie wird umgewandelt.', 'Sie wird oft einfach verbraucht und ist weg.', 'Sie wird immer zu Stoff.'], a: 0, exp: 'Die Alltagsvorstellung „Energie wird verbraucht“ stimmt nicht: Sie wird in andere Formen umgewandelt, die wir nicht immer nutzen können.' },
-  { tag: 'energie', q: 'Dein Körper nutzt Traubenzucker beim Sport. Was passiert?', o: ['Chemische Energie wird in Bewegung und Wärme umgewandelt.', 'Der Zucker schmilzt nur.', 'Es passiert nichts Chemisches.'], a: 0, exp: 'Im Körper laufen Reaktionen ab, die die gespeicherte Energie nutzbar machen.' },
-  { tag: 'anstoss', q: 'Was ist die Aktivierungsenergie?', o: ['Die Energie, die nötig ist, um eine Reaktion in Gang zu bringen.', 'Die Energie, die bei der Reaktion frei wird.', 'Die Energie des Lichts.'], a: 0, exp: 'Man braucht einen Anstoß: einen Funken, Reibung oder Erhitzen.' },
-  { tag: 'anstoss', q: 'Warum entzündet sich ein Streichholz nicht von selbst in der Schachtel?', o: ['Es fehlt der Anstoß, also die Aktivierungsenergie, zum Beispiel durch Reibung.', 'Es ist zu kalt.', 'Holz kann nie reagieren.'], a: 0, exp: 'Erst die Reibung liefert genug Energie, um die Reaktion zu starten.' },
-  { tag: 'anstoss', q: 'Eisen und Schwefel glühen nach kurzem Erhitzen von selbst weiter. Warum?', o: ['Die frei werdende Energie setzt die Reaktion im Rest des Gemischs in Gang.', 'Der Brenner glüht nach.', 'Es braucht keine Aktivierungsenergie.'], a: 0, exp: 'Eine kurze Aktivierung genügt, weil die Reaktion selbst Energie abgibt.' },
-  { tag: 'anstoss', q: 'Zucker wird nur so lange braun, wie man erhitzt. Warum?', o: ['Es muss dauernd Energie zugeführt werden, damit die Reaktion weiterläuft.', 'Zucker braucht keine Energie.', 'Die Reaktion startet erst nach dem Abkühlen.'], a: 0, exp: 'Anders als bei Eisen + Schwefel gibt diese Reaktion keine Energie ab, die sie weitertreibt.' },
-  { tag: 'anstoss', q: 'Beim Gasherd erzeugt der Zündfunke …', o: ['die Aktivierungsenergie.', 'die chemische Energie.', 'das Gas.'], a: 0, exp: 'Das Gas hat die chemische Energie schon. Der Funke ist nur der Anstoß.' },
-  { tag: 'anstoss', q: 'Eine Brausetablette sprudelt sofort im Wasser. Was folgt daraus?', o: ['Die Aktivierungsenergie ist klein.', 'Es ist keine Reaktion.', 'Die Reaktion hat keine Energie.'], a: 0, exp: 'Bei kleiner Aktivierungsenergie startet die Reaktion schon beim Zusammenbringen der Stoffe.' },
-  { tag: 'alltag', q: 'Welche Reaktion nutzt dein Körper, um Bewegungsenergie zu bekommen?', o: ['Reaktionen von Nährstoffen (z. B. Traubenzucker).', 'Eis schmilzt.', 'Wasser verdampft.'], a: 0, exp: 'Nährstoffe werden in andere Stoffe umgewandelt, dabei wird Energie frei.' },
-  { tag: 'alltag', q: 'Rost bildet sich nur langsam. Woran erkennst du trotzdem den neuen Stoff?', o: ['Er ist rotbraun, bröckelig und hat andere Eigenschaften als Eisen.', 'Nur an der Wärme.', 'Gar nicht.'], a: 0, exp: 'Auch langsame Reaktionen erkennt man an den neuen Stoffeigenschaften.' },
-  { tag: 'alltag', q: 'Welche Aussage über Backen stimmt?', o: ['In Teig und Kruste entstehen neue Stoffe, und der Ofen muss dauernd Energie zuführen.', 'Beim Backen passiert nur Schmelzen.', 'Der Ofen liefert keine Energie.'], a: 0, exp: 'Kruste, Duft und Farbe zeigen neue Stoffe.' },
-  { tag: 'bew', q: 'Welche Aussage ist faktenbasiert und nicht nur Meinung?', o: ['Beim Feuerwerk wird chemische Energie in Licht, Wärme und Bewegung umgewandelt.', 'Feuerwerk ist einfach schön.', 'Feuerwerk ist blöd.'], a: 0, exp: 'Fakten lassen sich überprüfen. „Schön“ und „blöd“ sind Meinungen.' },
-  { tag: 'bew', q: 'Warum sind chemische Reaktionen im Alltag wichtig?', o: ['Sie liefern Energie (Batterie, Heizung, Körper) und neue Stoffe (Brot, Werkstoffe).', 'Sie sind nur im Labor wichtig.', 'Sie sind immer gefährlich.'], a: 0, exp: 'Ohne Reaktionen gäbe es kein Feuer, keine Batterien, keine Verdauung und kein Brot.' }
+  { tag: 'energie', q: 'Was passiert mit der chemischen Energie im Handwärmer?', o: ['Sie wird in Wärme umgewandelt.', 'Sie verschwindet, wenn das Eisen verbraucht ist.', 'Sie wird zu einem neuen Stoff, dem Rost.'], a: 0, exp: 'Energie geht nicht verloren, sie wird umgewandelt.' },
+  { tag: 'energie', q: 'Brausepulver in Wasser macht die Lösung kalt. Was bedeutet das?', o: ['Die Reaktion nimmt Wärme aus der Umgebung auf.', 'Es findet keine Reaktion statt, weil es nicht warm wird.', 'Die Reaktion gibt Kälte an das Wasser ab.'], a: 0, exp: 'Nicht jede Reaktion gibt Wärme ab. Manche nehmen Energie aus der Umgebung auf.' },
+  { tag: 'energie', q: 'Was gilt für Energie bei chemischen Reaktionen?', o: ['Sie geht nicht verloren, sie wird umgewandelt.', 'Sie wird verbraucht und ist danach für immer weg.', 'Sie wird bei jeder Reaktion vollständig zu Licht.'], a: 0, exp: 'Die Alltagsvorstellung „Energie wird verbraucht“ stimmt nicht: Sie wird in andere Formen umgewandelt, die wir nicht immer nutzen können.' },
+  { tag: 'energie', q: 'Dein Körper nutzt Traubenzucker beim Sport. Was passiert?', o: ['Chemische Energie wird in Bewegung und Wärme umgewandelt.', 'Der Zucker schmilzt im Körper und wird dabei zu Energie.', 'Es passiert nichts Chemisches, der Zucker wird nur gelöst.'], a: 0, exp: 'Im Körper laufen Reaktionen ab, die die gespeicherte Energie nutzbar machen.' },
+  { tag: 'anstoss', q: 'Was ist die Aktivierungsenergie?', o: ['Die Energie, die nötig ist, um eine Reaktion in Gang zu bringen.', 'Die Energie, die bei der Reaktion insgesamt frei wird.', 'Die Energie, die in den neuen Stoffen nach der Reaktion gespeichert bleibt.'], a: 0, exp: 'Man braucht einen Anstoß: einen Funken, Reibung oder Erhitzen.' },
+  { tag: 'anstoss', q: 'Warum entzündet sich ein Streichholz nicht von selbst in der Schachtel?', o: ['Es fehlt der Anstoß, also die Aktivierungsenergie, zum Beispiel durch Reibung.', 'In der Schachtel ist es zu kalt, Streichhölzer brennen erst ab Zimmerwärme.', 'Holz und Zündkopf können ohne Licht von außen niemals miteinander reagieren.'], a: 0, exp: 'Erst die Reibung liefert genug Energie, um die Reaktion zu starten.' },
+  { tag: 'anstoss', q: 'Eisen und Schwefel glühen nach kurzem Erhitzen von selbst weiter. Warum?', o: ['Die frei werdende Energie setzt die Reaktion im Rest des Gemischs in Gang.', 'Der Brenner ist noch heiß und heizt das Reagenzglas von unten weiter auf.', 'Diese Reaktion braucht gar keine Aktivierungsenergie, sie läuft immer von allein.'], a: 0, exp: 'Eine kurze Aktivierung genügt, weil die Reaktion selbst Energie abgibt.' },
+  { tag: 'anstoss', q: 'Zucker wird nur so lange braun, wie man erhitzt. Warum?', o: ['Es muss dauernd Energie zugeführt werden, damit die Reaktion weiterläuft.', 'Zucker braucht keine Energie, er wird von allein mit der Zeit braun.', 'Die Reaktion startet erst richtig, wenn der Zucker wieder abgekühlt ist.'], a: 0, exp: 'Anders als bei Eisen + Schwefel gibt diese Reaktion keine Energie ab, die sie weitertreibt.' },
+  { tag: 'anstoss', q: 'Beim Gasherd erzeugt der Zündfunke …', o: ['die Aktivierungsenergie.', 'die chemische Energie des Gases.', 'das Gas, das danach verbrennt.'], a: 0, exp: 'Das Gas hat die chemische Energie schon. Der Funke ist nur der Anstoß.' },
+  { tag: 'anstoss', q: 'Eine Brausetablette sprudelt sofort im Wasser. Was folgt daraus?', o: ['Die Aktivierungsenergie ist klein.', 'Es ist keine Reaktion, die Tablette löst sich nur auf.', 'Die Reaktion hat überhaupt keine Energie.'], a: 0, exp: 'Bei kleiner Aktivierungsenergie startet die Reaktion schon beim Zusammenbringen der Stoffe.' },
+  { tag: 'alltag', q: 'Welche Reaktion nutzt dein Körper, um Bewegungsenergie zu bekommen?', o: ['Reaktionen von Nährstoffen (z. B. Traubenzucker).', 'Das Schmelzen von Fett in den warmen Muskeln.', 'Das Verdampfen von Wasser beim Schwitzen.'], a: 0, exp: 'Nährstoffe werden in andere Stoffe umgewandelt, dabei wird Energie frei.' },
+  { tag: 'alltag', q: 'Rost bildet sich nur langsam. Woran erkennst du trotzdem den neuen Stoff?', o: ['Er ist rotbraun, bröckelig und hat andere Eigenschaften als Eisen.', 'Nur an der Wärme, die beim Rosten deutlich spürbar ist.', 'Gar nicht, denn Rost ist nur Eisen, das eine andere Farbe angenommen hat.'], a: 0, exp: 'Auch langsame Reaktionen erkennt man an den neuen Stoffeigenschaften.' },
+  { tag: 'alltag', q: 'Welche Aussage über Backen stimmt?', o: ['In Teig und Kruste entstehen neue Stoffe, und der Ofen muss dauernd Energie zuführen.', 'Beim Backen schmilzt der Teig nur, und beim Abkühlen wird er wieder wie vorher.', 'Der Ofen liefert keine Energie, der Teig erwärmt sich durch seine eigene Reaktion.'], a: 0, exp: 'Kruste, Duft und Farbe zeigen neue Stoffe.' },
+  { tag: 'bew', q: 'Welche Aussage ist faktenbasiert und nicht nur Meinung?', o: ['Beim Feuerwerk wird chemische Energie in Licht, Wärme und Bewegung umgewandelt.', 'Feuerwerk ist einfach das Schönste, was es an Silvester überhaupt zu sehen gibt.', 'Ich finde Feuerwerk blöd, weil es mir viel zu laut und zu hell ist.'], a: 0, exp: 'Fakten lassen sich überprüfen. „Schön“ und „blöd“ sind Meinungen.' },
+  { tag: 'bew', q: 'Warum sind chemische Reaktionen im Alltag wichtig?', o: ['Sie liefern Energie (Batterie, Körper) und neue Stoffe (Brot).', 'Sie sind nur im Chemielabor wichtig, im Alltag kommen sie fast nie vor.', 'Sie sind immer gefährlich und sollten deshalb möglichst vermieden werden.'], a: 0, exp: 'Ohne Reaktionen gäbe es kein Feuer, keine Batterien, keine Verdauung und kein Brot.' }
 ];
 // Zuordnung der Quizmarken zu den Kompetenzgruppen der Lehrkraft-Ansicht
 const ST_GROUPS = ['uf2', 'schema', 'energie', 'anstoss', 'labor', 'alltag', 'bew'];
@@ -3236,30 +3290,30 @@ const HOT_BY = {}; HOTS.forEach(h => { HOT_BY[h.id] = h; });
 // Stadtrat: Bewertungssituationen
 const RAT3 = [
   { id: 'r1', n: 'Feuerwerk oder Lichtshow?', text: 'Die Stadt feiert das Fest des Ewigen Lichts. Der Rat muss entscheiden: ein großes Feuerwerk oder eine Lichtshow mit LED-Lampen?',
-    facts: [['Beim Feuerwerk läuft eine chemische Reaktion ab, die chemische Energie in Licht, Wärme und Bewegung umwandelt.', 1], ['LED-Lampen brauchen elektrische Energie, zum Beispiel aus Batterien. Dort läuft eine chemische Reaktion ab.', 1], ['Feuerwerk ist immer völlig ungefährlich.', 0], ['Eine Lichtshow kommt ganz ohne Energie aus.', 0], ['Bei Reaktionen entsteht immer Gift.', 0]],
-    dec: [{ t: 'Feuerwerk', r: [['Ein Funke liefert die Aktivierungsenergie, dann gibt die Reaktion viel Licht und Wärme ab. Genau diesen Effekt wollen wir sehen.', 'fakt'], ['Feuerwerk ist einfach cooler.', 'meinung'], ['Beim Feuerwerk läuft gar keine Reaktion ab.', 'falsch']] },
-      { t: 'Lichtshow', r: [['LED-Lampen brauchen nur elektrische Energie. Beim Feuerwerk entstehen dagegen neue Stoffe als Rauch, die wir nicht erzeugen müssen.', 'fakt'], ['Ich mag keinen Knall.', 'meinung'], ['LED-Lampen leuchten ganz ohne Energie.', 'falsch']] }] },
+    facts: [['Beim Feuerwerk läuft eine chemische Reaktion ab, die chemische Energie in Licht, Wärme und Bewegung umwandelt.', 1], ['LED-Lampen brauchen elektrische Energie, zum Beispiel aus Batterien. Dort läuft eine chemische Reaktion ab.', 1], ['Feuerwerk ist immer völlig ungefährlich, auch wenn man die Raketen in der Hand anzündet.', 0], ['Eine Lichtshow kommt ganz ohne Energie aus, denn LED-Lampen leuchten von selbst.', 0], ['Bei jeder chemischen Reaktion entsteht immer ein giftiger Stoff, auch beim Backen von Brot.', 0]],
+    dec: [{ t: 'Feuerwerk', r: [['Ein Funke liefert die Aktivierungsenergie, dann gibt die Reaktion viel Licht und Wärme ab. Genau diesen Effekt wollen wir sehen.', 'fakt'], ['Feuerwerk ist einfach viel cooler als jede Lichtshow, und die meisten Leute in der Stadt sehen das ganz bestimmt genauso wie ich.', 'meinung'], ['Beim Feuerwerk läuft gar keine Reaktion ab, die Raketen leuchten nur, weil sie vorher in der Sonne gelegen haben.', 'falsch']] },
+      { t: 'Lichtshow', r: [['LED-Lampen brauchen nur elektrische Energie. Beim Feuerwerk entstehen dagegen neue Stoffe als Rauch, die wir nicht erzeugen müssen.', 'fakt'], ['Ich mag den lauten Knall überhaupt nicht, und bunte Lampen finde ich persönlich sowieso viel schöner als alle Raketen zusammen.', 'meinung'], ['LED-Lampen leuchten ganz ohne Energie, deshalb ist eine Lichtshow immer kostenlos und verbraucht nie etwas.', 'falsch']] }] },
   { id: 'r2', n: 'Handwärmer oder Wärmekissen?', text: 'Für den Wintermarkt sollen Wärmequellen verteilt werden: Einweg-Handwärmer mit Eisenpulver oder wiederverwendbare Wärmekissen?',
-    facts: [['Im Eisen-Handwärmer läuft eine chemische Reaktion ab, das Eisen wird umgewandelt und verbraucht.', 1], ['Beim Wärmekissen ändert sich nur der Aggregatzustand, es entsteht kein neuer Stoff.', 1], ['Beide sind gleich: Man kann beide beliebig oft verwenden.', 0], ['Das Wärmekissen gibt Wärme ab, deshalb ist es eine chemische Reaktion.', 0], ['Der Handwärmer braucht keine Luft.', 0]],
-    dec: [{ t: 'Einweg-Handwärmer', r: [['Er ist sofort einsatzbereit, aber die Reaktion verbraucht das Eisen. Danach ist der Stoff umgewandelt und der Handwärmer leer.', 'fakt'], ['Handwärmer sehen schick aus.', 'meinung'], ['Er kann beliebig oft wieder warm werden.', 'falsch']] },
-      { t: 'Wärmekissen', r: [['Beim Kissen entsteht kein neuer Stoff. In heißem Wasser kann man es wieder auflösen und erneut benutzen.', 'fakt'], ['Ich finde Kissen gemütlicher.', 'meinung'], ['Im Kissen läuft eine Reaktion mit Luft ab.', 'falsch']] }] },
+    facts: [['Im Eisen-Handwärmer läuft eine chemische Reaktion ab, das Eisen wird umgewandelt und verbraucht.', 1], ['Beim Wärmekissen ändert sich nur der Aggregatzustand, es entsteht kein neuer Stoff.', 1], ['Beide sind gleich, denn man kann Handwärmer und Wärmekissen beliebig oft verwenden.', 0], ['Das Wärmekissen gibt Wärme ab, deshalb muss darin eine chemische Reaktion ablaufen.', 0], ['Der Eisen-Handwärmer braucht keine Luft, er wird auch in einer luftdichten Dose warm.', 0]],
+    dec: [{ t: 'Einweg-Handwärmer', r: [['Er ist sofort einsatzbereit, aber die Reaktion verbraucht das Eisen. Danach ist der Stoff umgewandelt und der Handwärmer leer.', 'fakt'], ['Handwärmer sehen in ihren bunten Packungen einfach schick aus, und man kann sie bequem in jede Jackentasche stecken.', 'meinung'], ['Er kann beliebig oft wieder warm werden, weil sich das Eisenpulver bei der Reaktion nicht verändert und immer genau gleich bleibt.', 'falsch']] },
+      { t: 'Wärmekissen', r: [['Beim Kissen entsteht kein neuer Stoff. In heißem Wasser kann man es wieder auflösen und erneut benutzen.', 'fakt'], ['Ich finde Kissen viel gemütlicher als Handwärmer, und weich sind sie außerdem. Das ist für mich das Allerwichtigste.', 'meinung'], ['Im Kissen läuft eine Reaktion mit der Luft ab, und deshalb muss man nach jedem Benutzen wieder ein neues kaufen.', 'falsch']] }] },
   { id: 'r3', n: 'Rost am Brückengeländer', text: 'Das Geländer der alten Brücke rostet. Soll es gestrichen oder ausgetauscht werden?',
-    facts: [['Rost ist ein neuer Stoff, er ist brüchig und anders als Eisen.', 1], ['Rost entsteht langsam aus Eisen, Luft und Wasser.', 1], ['Rost verschwindet von selbst, wenn man wartet.', 0], ['Rost ist derselbe Stoff wie Eisen, nur mit anderer Farbe.', 0], ['Beim Rosten entsteht kein neuer Stoff.', 0]],
-    dec: [{ t: 'Streichen', r: [['Die Farbe hält Luft und Wasser vom Eisen fern. Dann kann die langsame Reaktion nicht weiterlaufen.', 'fakt'], ['Rot gestrichen sieht es besser aus.', 'meinung'], ['Farbe verwandelt Rost wieder in Eisen.', 'falsch']] },
-      { t: 'Austauschen', r: [['Ein Teil des Eisens ist schon zu Rost umgewandelt, einem brüchigen Stoff. Er trägt nicht mehr, deshalb muss das Teil ersetzt werden.', 'fakt'], ['Neue Teile sind einfach schöner.', 'meinung'], ['Rost ist stabiler als Eisen.', 'falsch']] }] },
+    facts: [['Rost ist ein neuer Stoff, er ist brüchig und anders als Eisen.', 1], ['Rost entsteht langsam aus Eisen, Luft und Wasser.', 1], ['Rost verschwindet von selbst wieder, wenn man lange genug wartet.', 0], ['Rost ist derselbe Stoff wie Eisen, nur mit anderer Farbe.', 0], ['Beim Rosten entsteht kein neuer Stoff, das Eisen wird nur dunkler.', 0]],
+    dec: [{ t: 'Streichen', r: [['Die Farbe hält Luft und Wasser vom Eisen fern. Dann kann die langsame Reaktion nicht weiterlaufen.', 'fakt'], ['Ein frisch rot gestrichenes Geländer sieht einfach viel besser aus, und Rot ist sowieso meine Lieblingsfarbe.', 'meinung'], ['Die Farbe verwandelt den Rost wieder in Eisen zurück, sodass das Geländer danach wie neu und stabil ist.', 'falsch']] },
+      { t: 'Austauschen', r: [['Ein Teil des Eisens ist schon zu Rost umgewandelt, einem brüchigen Stoff. Er trägt nicht mehr, deshalb muss das Teil ersetzt werden.', 'fakt'], ['Neue Teile glänzen einfach schöner, und eine Stadt wie Funkenstadt hat ein modernes, glänzendes Geländer verdient, finde ich.', 'meinung'], ['Rost ist sogar viel stabiler als Eisen. Wir tauschen nur aus, weil das Geländer durch den Rost eine hässliche braune Farbe bekommen hat.', 'falsch']] }] },
   { id: 'r4', n: 'Batterie oder Kurbellampe?', text: 'Im Notfallkoffer der Stadt soll eine Lampe liegen: Taschenlampe mit Batterie oder Kurbellampe ohne Batterie?',
-    facts: [['In der Batterie läuft eine chemische Reaktion ab, die chemische Energie in elektrische Energie umwandelt.', 1], ['Die Kurbellampe nutzt Bewegungsenergie, es werden keine Stoffe verbraucht.', 1], ['Die Batterie liefert ewig Energie.', 0], ['Eine Lampe braucht gar keine Energie.', 0], ['Die Kurbellampe ist eine chemische Reaktion.', 0]],
-    dec: [{ t: 'Taschenlampe mit Batterie', r: [['Sie liefert sofort elektrische Energie aus der chemischen Energie, solange noch Ausgangsstoffe vorhanden sind.', 'fakt'], ['Batterien sind praktischer.', 'meinung'], ['Eine Batterie wird nie leer.', 'falsch']] },
-      { t: 'Kurbellampe', r: [['Sie wandelt Bewegungsenergie in elektrische Energie um, es wird kein Stoff verbraucht. Dafür muss man kurbeln.', 'fakt'], ['Kurbeln macht Spaß.', 'meinung'], ['Sie braucht keine Energie.', 'falsch']] }] }
+    facts: [['In der Batterie läuft eine chemische Reaktion ab, die chemische Energie in elektrische Energie umwandelt.', 1], ['Die Kurbellampe nutzt Bewegungsenergie, es werden keine Stoffe verbraucht.', 1], ['Die Batterie liefert ewig Energie, weil sich ihre Stoffe bei der Reaktion nicht verändern.', 0], ['Eine Lampe braucht gar keine Energie, sie leuchtet, sobald man sie einschaltet.', 0], ['In der Kurbellampe läuft beim Kurbeln eine chemische Reaktion ab, die Stoffe verbraucht.', 0]],
+    dec: [{ t: 'Taschenlampe mit Batterie', r: [['Sie liefert sofort elektrische Energie aus der chemischen Energie, solange noch Ausgangsstoffe vorhanden sind.', 'fakt'], ['Batterien finde ich einfach praktischer, weil ich sowieso zu Hause immer eine ganze Packung davon im Schrank habe.', 'meinung'], ['Eine Batterie wird nie leer, weil die chemische Energie in ihr bei der Reaktion gar nicht weniger werden kann.', 'falsch']] },
+      { t: 'Kurbellampe', r: [['Sie wandelt Bewegungsenergie in elektrische Energie um, es wird kein Stoff verbraucht. Dafür muss man kurbeln.', 'fakt'], ['Kurbeln macht mir einfach viel Spaß, und so eine Lampe sieht außerdem richtig abenteuerlich und spannend aus.', 'meinung'], ['Die Kurbellampe braucht überhaupt keine Energie, sie leuchtet allein dadurch, dass man sie in der Hand hält.', 'falsch']] }] }
 ];
 
 // Prof. Inert: Argumente
 const INERT3 = [
-  { c: 'Chemische Reaktionen sind unnötig. Alles kann so bleiben, wie es ist.', f: 'Ohne Reaktionen gäbe es keine Batterien, kein Feuer, keine Verdauung und kein Brot: Reaktionen liefern Energie und neue Stoffe.', m: 'Ich persönlich finde Reaktionen spannend und würde sie niemals missen wollen, ganz egal, was andere sagen.', w: 'Stimmt, Feuer, Batterien und Brot kommen ohne Reaktionen aus, dabei verändert sich nämlich kein Stoff.' },
-  { c: 'Wärme ist nur Wärme. Dafür braucht man keine Reaktionen.', f: 'Bei vielen Reaktionen wird in den Stoffen gespeicherte Energie in Wärme umgewandelt, so heizen Holzofen und Handwärmer.', m: 'Mir ist Wärme im Winter am liebsten, und ich finde, ein warmer Raum ist einfach das Gemütlichste überhaupt.', w: 'Wärme entsteht immer aus dem Nichts, deshalb steckt in Stoffen auch keine Energie, die man umwandeln könnte.' },
-  { c: 'Ihr braucht keine Funken. Nichts startet von allein.', f: 'Viele Reaktionen brauchen einen Anstoß, die Aktivierungsenergie. Gibt die Reaktion Energie ab, läuft sie nach dem Funken von selbst weiter.', m: 'Ich mag Funken sehr gern, weil sie so hübsch glitzern, und finde, jede Feier braucht welche.', w: 'Funken sind überflüssig, denn jede Reaktion startet ganz ohne zugeführte Energie von selbst, auch das Streichholz.' },
+  { c: 'Chemische Reaktionen sind unnötig. Alles kann so bleiben, wie es ist.', f: 'Ohne Reaktionen gäbe es keine Batterien, kein Feuer, keine Verdauung und kein Brot: Reaktionen liefern Energie und neue Stoffe.', m: 'Ich persönlich finde Reaktionen spannend und würde sie niemals missen wollen, ganz egal, was andere sagen.', w: 'Stimmt, Feuer, Batterien und Brot kommen ohne Reaktionen aus, dabei verändert sich nämlich kein einziger Stoff, das weiß doch jeder.' },
+  { c: 'Wärme ist nur Wärme. Dafür braucht man keine Reaktionen.', f: 'Bei vielen Reaktionen wird in den Stoffen gespeicherte Energie in Wärme umgewandelt, so heizen Holzofen und Handwärmer.', m: 'Mir ist Wärme im Winter am liebsten, und ich finde, ein warmer Raum ist einfach das Gemütlichste überhaupt.', w: 'Wärme entsteht immer aus dem Nichts, deshalb steckt in Stoffen auch keine Energie, die man bei einer Reaktion umwandeln könnte.' },
+  { c: 'Ihr braucht keine Funken. Nichts startet von allein.', f: 'Viele Reaktionen brauchen einen Anstoß, die Aktivierungsenergie. Gibt die Reaktion Energie ab, läuft sie nach dem Funken von selbst weiter.', m: 'Ich mag Funken sehr gern, weil sie so hübsch glitzern, und finde, dass jede Feier unbedingt welche braucht, ganz egal, was andere sagen.', w: 'Funken sind überflüssig, denn jede Reaktion startet ganz ohne zugeführte Energie von selbst, auch das Streichholz.' },
   { c: 'Stoffe verändern sich nie. Zucker bleibt Zucker, Eisen bleibt Eisen.', f: 'Bei chemischen Reaktionen entstehen neue Stoffe mit anderen Eigenschaften, zum Beispiel Kohle aus Zucker oder Rost aus Eisen.', m: 'Ich mag Zucker viel lieber als Kohle, deshalb wünsche ich mir, dass sich Stoffe nie verändern sollten.', w: 'Das stimmt, bei Reaktionen entstehen nie neue Stoffe, es mischen sich nur die alten Stoffe miteinander.' },
-  { c: 'Eis, das schmilzt, ist doch auch eine Reaktion. Alles ist gleich!', f: 'Beim Schmelzen entsteht kein neuer Stoff. Eis und Wasser sind derselbe Stoff, daher ist es keine chemische Reaktion.', m: 'Eis schmeckt mir besonders gut im Sommer, und ich finde, es sollte gar nicht erst schmelzen.', w: 'Beim Schmelzen entsteht ein ganz neuer Stoff mit anderen Eigenschaften, deshalb ist auch das eine Reaktion.' },
+  { c: 'Eis, das schmilzt, ist doch auch eine Reaktion. Alles ist gleich!', f: 'Beim Schmelzen entsteht kein neuer Stoff. Eis und Wasser sind derselbe Stoff, daher ist es keine chemische Reaktion.', m: 'Eis schmeckt mir besonders gut im Sommer, und ich finde, es sollte gar nicht erst schmelzen.', w: 'Beim Schmelzen entsteht ein ganz neuer Stoff mit anderen Eigenschaften, deshalb ist auch das eine chemische Reaktion wie jede andere.' },
   { c: 'Energie geht bei Reaktionen sowieso verloren. Das lohnt sich nicht.', f: 'Energie geht nicht verloren, sie wird umgewandelt, zum Beispiel in Wärme, Licht oder elektrische Energie, die wir nutzen können.', m: 'Energie finde ich ziemlich anstrengend, und ich hätte lieber, dass sich gar nichts mehr verändern müsste.', w: 'Bei Reaktionen verschwindet die Energie einfach, sie wird vernichtet und ist danach nicht mehr vorhanden.' }
 ];
 
@@ -3364,6 +3418,7 @@ function c3Reward() {
   const out = [];
   const m = S.team.filter(x => x.lvl < 5).sort((a, b) => a.lvl - b.lvl)[0];
   if (m) { const old = monName(m); m.lvl++; out.push(['info', 'Belohnung: ' + old + ' steigt auf Stufe ' + m.lvl + '.' + (m.lvl === 3 ? ' Es entwickelt sich zu ' + SPECIES[m.sp].evo + '!' : '')]); }
+  else if (S.team.length) out.push(['info', 'Alle deine Stoffmon sind schon auf Stufe 5. Sammle dafür Abzeichen – schau im Menü unter „Abzeichen“.']);
   return out;
 }
 function c3CaseReward() {
@@ -3607,8 +3662,8 @@ SCREENS.lab3 = () => {
   if (L.phase === 'list') {
     const ch = c3Ch();
     return winHTML('Reaktionslabor', `<p class="lead">Hier führst du Reaktionen selbst durch. Erst die Sicherheit, dann eine Vermutung, dann beobachten und ein Protokoll schreiben. Erst wenn das Protokoll stimmt, kommt die Reaktion ins Reaktionsbuch.</p>
-      <div class="stoffs">${EXPS3.map(e => { const lock = e.ch > ch, done = !!S.c3.ex[e.id], ph = !REAK_BY[e.reak].chem;
-        return `<button type="button" class="sbtn" id="x-${e.id}" data-act="l3Start" data-arg="${e.id}"${lock ? ' disabled' : ''}>${flask(ph ? '#cfe9ff' : '#ffb25a')}<span>${esc(e.n)}<small>${lock ? 'ab ' + CH3[e.ch].short : done ? '✓ erledigt' : (e.opt ? '★ Zusatz' : 'neu')}</small></span></button>`; }).join('')}</div>
+      <div class="stoffs">${EXPS3.map(e => { const lock = e.ch > ch, done = !!S.c3.ex[e.id];
+        return `<button type="button" class="sbtn" id="x-${e.id}" data-act="l3Start" data-arg="${e.id}"${lock ? ' disabled' : ''}>${flask(done ? '#9be3b0' : '#ffb25a')}<span>${esc(e.n)}<small>${lock ? 'ab ' + CH3[e.ch].short : done ? '✓ erledigt' : (e.opt ? '★ Zusatz' : 'neu')}</small></span></button>`; }).join('')}</div>
       <p class="note">Bei den Aktionen „Streichholz“ und „Wunderkerze“ lernst du die Reaktion im Anstoß-Minispiel bei Feuerwerkerin Flora kennen. Sie landen dann auch im Reaktionsbuch.</p>`);
   }
   const e = EXP3_BY[L.x], r = REAK_BY[e.reak];
@@ -3787,7 +3842,7 @@ function rfHTML() {
   const rf = UI.rf;
   const nb = REAK_CHEM.filter(r => S.c3.book[r.id]).length;
   if (nb < 5) return `<p class="lead">Für Rätselfälle brauchst du mindestens <b>5 chemische Reaktionen</b> in deinem Reaktionsbuch. Du hast erst ${nb}. Führ weitere Experimente im Reaktionslabor durch!</p>`;
-  if (!rf || !rf.c) return `<p class="lead">Ich habe eine Reaktion im Kopf. Mit drei Hinweisen findest du sie heraus. Jede falsche Antwort kostet einen Versuch, du hast 2 Fehler frei. Gelöst bisher: ${S.c3.cases} Fälle.</p><div class="row"><button type="button" class="gbtn big blue" id="rf-new" data-act="rfNew">Neuen Rätselfall starten</button></div>`;
+  if (!rf || !rf.c) return `<p class="lead">Ich habe eine Reaktion im Kopf. Mit drei Hinweisen findest du sie heraus. Du hast einen Fehlversuch frei. Beim zweiten Fehler ist der Fall verloren. Gelöst bisher: ${S.c3.cases} Fälle.</p><div class="row"><button type="button" class="gbtn big blue" id="rf-new" data-act="rfNew">Neuen Rätselfall starten</button></div>`;
   const c = rf.c;
   return `<div class="ask"><p class="lead"><b>Rätselfall:</b> Welche Reaktion ist gemeint?</p><ul class="quests">${c.clues.map(t => `<li class="on">${esc(t)}</li>`).join('')}</ul>
     <div class="opts">${c.opts.map(id => pick3('rf-' + id, esc(REAK_BY[id].n), 'rfAns', id, false, rf.gone[id] ? 'wrong' : '')).join('')}</div>${msgsHTML(rf.msgs)}
@@ -3796,19 +3851,23 @@ function rfHTML() {
 Object.assign(ACT3, {
   spTab(t) { UI.sp = { tab: t }; },
   spBack() { UI.sp = { tab: 'list' }; },
-  spCase(id) { UI.sp = { tab: 'case', id, step: 'obs', msgs: [], t1: 0, t2: 0 }; },
+  spCase(id) { UI.sp = { tab: 'case', id, step: 'obs', msgs: [], t1: 0, t2: 0, err: 0 }; },
   spObs(i) {
     const sp = UI.sp, c = SPUR.find(x => x.id === sp.id), want = c.proof < 0 ? c.obs.length : c.proof, ok = +i === want;
     if (!sp.t1) c3Rec('uf2', ok); sp.t1++;
     if (ok) { sfx('ok'); sp.step = 'ver'; sp.msgs = []; }
-    else { sfx('bad'); sp.msgs = [['bad', +i === c.obs.length ? 'Nicht ganz: Eine dieser Beobachtungen beweist wirklich etwas. Welche zeigt, dass sich die <b>Eigenschaften eines Stoffes</b> geändert haben?' : 'Nicht ganz: Das könnte auch bei einem physikalischen Vorgang passieren. Suche eine Beobachtung, die eine neue <b>Stoffeigenschaft</b> zeigt – oder wähle „Nichts davon“.']]; }
+    else { sp.err = 1; sfx('bad'); sp.msgs = [['bad', +i === c.obs.length ? 'Nicht ganz: Eine dieser Beobachtungen beweist wirklich etwas. Welche zeigt, dass sich die <b>Eigenschaften eines Stoffes</b> geändert haben?' : 'Nicht ganz: Das könnte auch bei einem physikalischen Vorgang passieren. Suche eine Beobachtung, die eine neue <b>Stoffeigenschaft</b> zeigt – oder wähle „Nichts davon“.']]; }
   },
   spVer(v) {
     const sp = UI.sp, c = SPUR.find(x => x.id === sp.id), ok = +v === c.chem;
     if (!sp.t2) c3Rec('uf2', ok); sp.t2++;
-    if (!ok) { sfx('bad'); sp.msgs = [['bad', 'Nicht ganz. Entscheidend ist: Ist ein neuer Stoff entstanden?']]; return; }
+    if (!ok) { sp.err = 1; sfx('bad'); sp.msgs = [['bad', 'Nicht ganz. Entscheidend ist: Ist ein neuer Stoff entstanden?']]; return; }
     const i = SPUR.indexOf(c), m = [['ok', '<b>Fall gelöst!</b> ' + esc(c.why)]];
-    if (!(S.c3.p.spur & (1 << i))) { S.c3.p.spur |= (1 << i); if (bits1(S.c3.p.spur) % 2 === 0) m.push(...c3Reward()); }
+    if (!(S.c3.p.spur & (1 << i))) {
+      S.c3.p.spur |= (1 << i);
+      if (sp.err) m.push(['info', 'Der Fall zählt als gelöst. Eine Belohnung gibt es aber nur, wenn beide Schritte gleich beim ersten Versuch stimmen.']);
+      else m.push(...c3Reward());
+    }
     sfx('win'); sp.step = 'done'; sp.msgs = m; c3Check(); save();
   },
   rfNew() {
@@ -3824,8 +3883,8 @@ Object.assign(ACT3, {
     }
     rf.gone[id] = 1; rf.wrong++; S.c3.caseW++; sfx('bad');
     const why = rf.c.why.find(w => w[0] === id);
-    if (rf.wrong >= 3) { rf.done = true; rf.msgs = [['bad', 'Leider daneben. Gesucht war: <b>' + esc(REAK_BY[rf.c.t].n) + '</b>. ' + esc(REAK_BY[rf.c.t].why)]]; c3Rec('alltag', false); }
-    else rf.msgs = [['bad', esc(why ? why[1] : 'Das passt nicht zu den Hinweisen.') + ' Du hast noch ' + (3 - rf.wrong) + ' Versuch' + (3 - rf.wrong === 1 ? '' : 'e') + '.']];
+    if (rf.wrong >= 2) { rf.done = true; rf.msgs = [['bad', 'Leider daneben. Gesucht war: <b>' + esc(REAK_BY[rf.c.t].n) + '</b>. ' + esc(REAK_BY[rf.c.t].why)]]; c3Rec('alltag', false); }
+    else rf.msgs = [['bad', esc(why ? why[1] : 'Das passt nicht zu den Hinweisen.') + ' Du hast noch einen Versuch.']];
     save();
   }
 });
@@ -4086,14 +4145,20 @@ Object.assign(ACT3, {
 
 /* ---------- Alltags-Hotspots (Foto-Modus) ---------- */
 const hotAt = (x, y) => HOTSP.find(h => h.x === x && h.y === y);
-function openHot(h) { UI.ho = { id: h.id, step: S.c3.fotos[h.id] ? 3 : 1, msgs: [], en: [], t1: 0, t2: 0 }; openScreen('hot'); }
+const HOT_WAIT = 60000;
+function openHot(h) {
+  const lock = UI.hoLock && UI.hoLock[h.id];
+  if (!S.c3.fotos[h.id] && lock && lock > Date.now()) { UI.ho = { id: h.id, step: 4, msgs: [['info', 'Dieses Foto ist noch verwackelt. In ' + Math.ceil((lock - Date.now()) / 1000) + ' Sekunden kannst du es noch einmal versuchen. Schau solange ins Reaktionsbuch (Menü).']], en: [] }; openScreen('hot'); return; }
+  UI.ho = { id: h.id, step: S.c3.fotos[h.id] ? 3 : 1, msgs: [], en: [], t1: 0, t2: 0 }; openScreen('hot');
+}
+function hoBlur(hint) { const ho = UI.ho; (UI.hoLock || (UI.hoLock = {}))[ho.id] = Date.now() + HOT_WAIT; ho.step = 4; ho.msgs = [['bad', hint], ['info', 'Das Foto ist verwackelt. In einer Minute kannst du es hier noch einmal versuchen. Schau solange ins Reaktionsbuch (Menü).']]; }
 SCREENS.hot = () => {
   const ho = UI.ho, h = HOT_BY[ho.id], r = REAK_BY[h.reak];
   let b = `<p class="lead">${esc(h.desc)}</p>`;
   if (ho.step === 1) b += `<p class="qq">Läuft hier eine chemische Reaktion ab?</p><div class="opts">${pick3('ho-j', 'Ja', 'hoChem', '1', false)}${pick3('ho-n', 'Nein, ein physikalischer Vorgang', 'hoChem', '0', false)}</div>`;
   else if (ho.step === 2) b += `<p class="msg ok">Genau, hier läuft eine chemische Reaktion ab.</p><p class="qq">Was geschieht mit der Energie? (Wähle alles Passende.)</p><div class="opts">${EF_ORDER.concat(['keine']).map(k => pick3('ho-' + k.replace(/[^a-z]/gi, ''), esc(EF[k]), 'hoEn', k, ho.en.indexOf(k) >= 0)).join('')}</div><div class="row"><button type="button" class="gbtn blue" id="ho-chk" data-act="hoChk">Prüfen</button></div>`;
-  else b += `<p class="msg ok"><b>${esc(r.n)}</b> – ${r.chem ? 'chemische Reaktion' : 'physikalischer Vorgang'}</p>`;
-  return winHTML('Foto-Modus: ' + h.n, b + msgsHTML(ho.msgs) + (ho.step === 3 ? '<div class="row"><button type="button" class="gbtn big green" id="ho-ok" data-act="close">Weiter erkunden</button></div>' : ''));
+  else if (ho.step === 3) b += `<p class="msg ok"><b>${esc(r.n)}</b> – ${r.chem ? 'chemische Reaktion' : 'physikalischer Vorgang'}</p>`;
+  return winHTML('Foto-Modus: ' + h.n, b + msgsHTML(ho.msgs) + (ho.step >= 3 ? '<div class="row"><button type="button" class="gbtn big green" id="ho-ok" data-act="close">Weiter erkunden</button></div>' : ''));
 };
 function hoDone(h) {
   const ho = UI.ho, r = REAK_BY[h.reak], m = [['ok', esc(r.why)]];
@@ -4106,7 +4171,7 @@ Object.assign(ACT3, {
   hoChem(v) {
     const ho = UI.ho, h = HOT_BY[ho.id], r = REAK_BY[h.reak], ok = (+v === r.chem);
     if (!ho.t1) c3Rec('alltag', ok); ho.t1++;
-    if (!ok) { sfx('bad'); ho.msgs = [['bad', 'Nicht ganz. Entsteht hier ein neuer Stoff mit anderen Eigenschaften, oder bleibt es derselbe Stoff?']]; return; }
+    if (!ok) { sfx('bad'); hoBlur('Nicht ganz. Entsteht hier ein neuer Stoff mit anderen Eigenschaften, oder bleibt es derselbe Stoff?'); return; }
     sfx('ok'); ho.msgs = [];
     if (r.chem) ho.step = 2; else hoDone(h);
   },
@@ -4120,7 +4185,7 @@ Object.assign(ACT3, {
     if (!ho.en.length) { ho.msgs = [['info', 'Wähle mindestens eine Antwort.']]; return; }
     const want = r.en.length ? r.en.slice().sort() : ['keine'], got = ho.en.slice().sort(), ok = want.length === got.length && want.every((x, i) => x === got[i]);
     if (!ho.t2) c3Rec('alltag', ok); ho.t2++;
-    if (!ok) { sfx('bad'); ho.msgs = [['bad', 'Nicht ganz. Denk an Wärme, Licht, Strom oder Bewegung – und daran, ob Energie frei wird oder zugeführt werden muss.']]; return; }
+    if (!ok) { sfx('bad'); hoBlur('Nicht ganz. Denk an Wärme, Licht, Strom oder Bewegung – und daran, ob Energie frei wird oder zugeführt werden muss.'); return; }
     hoDone(h);
   }
 });
@@ -4356,7 +4421,8 @@ function offer3(id) {
   save();
 }
 function cardBtn(r, act, pre) {
-  return `<button type="button" class="sbtn" id="${pre}${r.id}" data-act="${act}" data-arg="${r.id}">${flask(r.chem ? '#ffb25a' : '#cfe9ff', 30)}<span>${esc(r.n)}<small>${r.chem ? 'chemische Reaktion' : 'physikalischer Vorgang'}</small></span></button>`;
+  // Keine Angabe „chemisch/physikalisch“ und einheitliche Farbe: Die Karte soll die Lösung nicht verraten
+  return `<button type="button" class="sbtn" id="${pre}${r.id}" data-act="${act}" data-arg="${r.id}">${flask('#ffd58a', 30)}<span>${esc(r.n)}</span></button>`;
 }
 function feedItems(m, act, pre) {
   if (SPECIES[m.sp].c3) { const cards = REAK.filter(r => S.c3.book[r.id]); return cards.length ? `<div class="stoffs scrollbox">${cards.map(r => cardBtn(r, act || 'feed', pre || 'fd-')).join('')}</div>` : '<p class="msg">Dein Reaktionsbuch ist noch leer. Führe zuerst Experimente durch.</p>'; }
@@ -4439,32 +4505,34 @@ function ampelOf(ok, tot) {
   return q >= 0.75 ? { k: 'ok', t: 'sicher' } : q >= 0.5 ? { k: 'half', t: 'auf dem Weg' } : { k: 'bad', t: 'noch üben' };
 }
 function menuAmpel() {
-  const rows = ST_GROUPS.map(g => {
-    const s = S.c3.st[g] || [0, 0], a = ampelOf(s[0], s[1]), pc = s[1] ? Math.round(s[0] / s[1] * 100) : 0;
-    return `<li class="amp"><div><b>${esc(ST_LABEL[g][1])}</b><small>${esc(ST_LABEL[g][0])} · ${s[1] ? s[0] + ' von ' + s[1] + ' Aufgaben richtig (' + pc + ' %)' : 'noch keine Aufgaben'}</small></div><span class="pill ${a.k}">${a.t}</span></li>`;
-  }).join('');
-  return `<p class="lead">So sicher bist du schon in den Bereichen des Kernlehrplans (Inhaltsfeld „Chemische Reaktion“). Die Ampel zeigt sich nach mindestens 3 Aufgaben. Übe, was noch gelb oder rot ist.</p><ul class="ampl">${rows}</ul>`;
+  const sets = AMP_SETS.slice().sort((a, b) => (b.w === WORLD) - (a.w === WORLD)).filter(set => set.w === WORLD || set.g.some(g => (stStore(set.w)[g] || [0, 0])[1] > 0));
+  return `<p class="lead">So sicher bist du schon in den Bereichen des Kernlehrplans. Die Ampel zeigt sich nach mindestens 3 Aufgaben. Übe, was noch gelb oder rot ist.</p>` + sets.map(set => `<h3>${esc(set.t)}</h3><ul class="ampl">${set.g.map(g => {
+    const s = stStore(set.w)[g] || [0, 0], a = ampelOf(s[0], s[1]), pc = s[1] ? Math.round(s[0] / s[1] * 100) : 0;
+    return `<li class="amp"><div><b>${esc(set.lab[g][1])}</b><small>${esc(set.lab[g][0])} · ${s[1] ? s[0] + ' von ' + s[1] + ' Aufgaben richtig (' + pc + ' %)' : 'noch keine Aufgaben'}</small></div><span class="pill ${a.k}">${a.t}</span></li>`;
+  }).join('')}</ul>`).join('');
 }
 function c3Cell(v) {
   if (!v[20]) return '<span class="pill none">—</span>';
   const st = v[20] === 3 ? ['ok', 'Reaktionsmeister'] : v[20] === 2 ? ['half', 'in Funkenstadt'] : ['none', 'freigeschaltet'];
   return `<span class="pill ${st[0]}">${st[1]}</span><small>Kap. ${Math.min(v[21], 5)}${v[21] > 5 ? ' ✓' : ''} · ${v[22]} / ${TASKS3.length} Aufträge · Buch ${v[23]} / ${NRC}</small><small>Fotos ${v[24]} / ${HOTS.length} · Fälle ${v[25]} · Stoffmon ${v[26]} / ${SP3.length}${v[27] ? ' · Direktstart' : ''}</small>`;
 }
-function ampelCells(v) {
-  return ST_GROUPS.map((g, i) => { const a = ampelOf(v[30 + 2 * i], v[31 + 2 * i]); return `<td><span class="pill ${a.k}">${a.t}</span><small>${v[31 + 2 * i] ? v[30 + 2 * i] + ' / ' + v[31 + 2 * i] : ''}</small></td>`; }).join('');
+function ampelCells(v, set) {
+  return set.g.map((g, i) => { const ok = v[set.off + 2 * i], tot = v[set.off + 2 * i + 1], a = ampelOf(ok, tot); return `<td><span class="pill ${a.k}">${a.t}</span><small>${tot ? ok + ' / ' + tot : ''}</small></td>`; }).join('');
 }
 function ampelTable(list) {
-  const rows = list.filter(r => r.v[20]);
-  if (!rows.length) return '';
-  const head = ST_GROUPS.map(g => `<th>${esc(ST_LABEL[g][0])}<small>${esc(ST_LABEL[g][1])}</small></th>`).join('');
-  const sum = ST_GROUPS.map((g, i) => {
-    const c = { ok: 0, half: 0, bad: 0, none: 0 }; rows.forEach(r => { c[ampelOf(r.v[30 + 2 * i], r.v[31 + 2 * i]).k]++; });
-    return `<td><b>${c.ok}</b> sicher<small>${c.half} auf dem Weg · ${c.bad} üben${c.none ? ' · ' + c.none + ' offen' : ''}</small></td>`;
+  return AMP_SETS.map(set => {
+    const rows = list.filter(r => set.g.some((g, i) => r.v[set.off + 2 * i + 1] > 0));
+    if (!rows.length) return '';
+    const head = set.g.map(g => `<th>${esc(set.lab[g][0])}<small>${esc(set.lab[g][1])}</small></th>`).join('');
+    const sum = set.g.map((g, i) => {
+      const c = { ok: 0, half: 0, bad: 0, none: 0 }; rows.forEach(r => { c[ampelOf(r.v[set.off + 2 * i], r.v[set.off + 2 * i + 1]).k]++; });
+      return `<td><b>${c.ok}</b> sicher<small>${c.half} auf dem Weg · ${c.bad} üben${c.none ? ' · ' + c.none + ' offen' : ''}</small></td>`;
+    }).join('');
+    return `<h3>Kompetenz-Ampel ${esc(set.t)}</h3><p class="note">Pro Bereich ab 3 Aufgaben: grün ab 75 % richtig, gelb ab 50 %, sonst rot. Gezählt wird jeweils der erste Versuch einer Aufgabe.</p>
+      <div class="tbl-wrap"><table class="res" style="min-width:${260 + set.g.length * 120}px"><thead><tr><th>Name</th>${head}</tr></thead><tbody>${rows.map(r => `<tr><td class="nm">${esc(r.name)}</td>${ampelCells(r.v, set)}</tr>`).join('')}<tr><td class="nm">Klasse</td>${sum}</tr></tbody></table></div>`;
   }).join('');
-  return `<h3>Kompetenz-Ampel Funkenstadt (Kernlehrplan Chemie, Inhaltsfeld 2)</h3><p class="note">Pro Bereich ab 3 Aufgaben: grün ab 75 % richtig, gelb ab 50 %, sonst rot. Gezählt werden alle Aufgaben und Prüfungen in Funkenstadt.</p>
-    <div class="tbl-wrap"><table class="res" style="min-width:900px"><thead><tr><th>Name</th>${head}</tr></thead><tbody>${rows.map(r => `<tr><td class="nm">${esc(r.name)}</td>${ampelCells(r.v)}</tr>`).join('')}<tr><td class="nm">Klasse</td>${sum}</tr></tbody></table></div>`;
 }
-const MENU_TABS3 = [['team', 'Team'], ['reak', 'Reaktionsbuch'], ['ampel', 'Kompetenzen'], ['quest', 'Aufträge'], ['abgabe', 'Abgabe'], ['save', 'Speicher-Code'], ['hilfe', 'Hilfe']];
+const MENU_TABS3 = [['team', 'Team'], ['reak', 'Reaktionsbuch'], ['ampel', 'Kompetenzen'], ['quest', 'Aufträge'], ['abz', 'Abzeichen'], ['abgabe', 'Abgabe'], ['save', 'Speicher-Code'], ['hilfe', 'Hilfe']];
 // Kamera-Marker auf der Karte
 let camCache = {};
 function camImg(done) {
@@ -4476,13 +4544,139 @@ function camImg(done) {
   return (camCache[done] = c);
 }
 const condText = k => (COND[k] || COND3[k]).t;
-const save3Len = () => makeSave().replace(/-/g, '').length;
+const save4Len = () => makeSave().replace(/-/g, '').length;
 function c3Stats() {
   const c = S.c3, v = [c.medal ? 3 : c.arrived ? 2 : (S.c2.medal || c.direct) ? 1 : 0, Math.min(c3Ch(), 6), TASKS3.filter(t => c3Done(t.id)).length, bookChem(), fotoCount(), c.cases, caughtC3(), c.direct ? 1 : 0, c.examBest, c.finTry];
   ST_GROUPS.forEach(g => { const s = c.st[g] || [0, 0]; v.push(s[0], s[1]); });
   return v;
 }
 
+/* ---------- Kompetenz-Statistik Kolbenhausen/Salzhafen, Spielzeit ---------- */
+const ST12_GROUPS = ['beob', 'mess', 'klass', 'ident', 'wissen', 'gem', 'verf', 'eig', 'rein'];
+const ST12_LABEL = {
+  beob: ['E2/E5', 'Beobachten und deuten'], mess: ['E4/E5/K1', 'Messbare Eigenschaften ermitteln'], klass: ['UF2/UF3', 'Stoffe nach Eigenschaften ordnen'],
+  ident: ['UF1/UF2', 'Reinstoffe identifizieren'], wissen: ['UF1', 'Fachwissen Stoffeigenschaften'],
+  gem: ['UF2/UF3', 'Gemische einordnen'], verf: ['E1–E4', 'Trennverfahren planen'], eig: ['UF2', 'Genutzte Stoffeigenschaft'], rein: ['UF2/UF3', 'Reinstoffe erkennen']
+};
+const AMP_SETS = [
+  { w: 1, t: 'Kolbenhausen (Inhaltsfeld 1: Stoffe und Stoffeigenschaften)', g: ST12_GROUPS.slice(0, 5), lab: ST12_LABEL, off: 47 },
+  { w: 2, t: 'Salzhafen (Inhaltsfeld 1: Gemische und Stofftrennung)', g: ST12_GROUPS.slice(5), lab: ST12_LABEL, off: 57 },
+  { w: 3, t: 'Funkenstadt (Inhaltsfeld 2: Chemische Reaktion)', g: ST_GROUPS, lab: ST_LABEL, off: 30 }
+];
+const STATS_LEN = 65;   // Länge des Werte-Felds im Ergebnis-Code STM5
+const stStore = w => (w === 3 ? S.c3.st : S.st);
+function stRec(g, ok) {
+  const s = S.st[g] || (S.st[g] = [0, 0]);
+  s[1]++; if (ok) s[0]++;
+  if (s[1] > 120) { s[0] = Math.round(s[0] / 2); s[1] = Math.round(s[1] / 2); }
+}
+const playMin = w => Math.round((S.time[w - 1] || 0) / 60);
+function extraStats() {
+  const v = [playMin(1), playMin(2), playMin(3)];
+  ST12_GROUPS.forEach(g => { const s = S.st[g] || [0, 0]; v.push(s[0], s[1]); });
+  return v;
+}
+function extraPack(put) {
+  [1, 2, 3].forEach(w => put(10, playMin(w)));
+  ST12_GROUPS.forEach(g => { const s = S.st[g] || [0, 0], k = s[1] > 63 ? 63 / s[1] : 1; put(6, s[0] * k); put(6, s[1] * k); });
+}
+function extraUnpack(get, o) {
+  o.time = [get(10) * 60, get(10) * 60, get(10) * 60]; o.st = {};
+  ST12_GROUPS.forEach(g => { const a = get(6), b = get(6); if (b) o.st[g] = [a, b]; });
+}
+function timeCell(v) {
+  if (!(v[44] + v[45] + v[46])) return '<span class="pill none">—</span>';
+  return `<b>${v[44] + v[45] + v[46]} min</b><small>${['K', 'S', 'F'].map((k, i) => v[44 + i] ? k + ' ' + v[44 + i] : '').filter(Boolean).join(' · ')}</small>`;
+}
+// Spielzeit: nur aktive Zeit in der Welt (Seite sichtbar, letzte Eingabe vor höchstens 2 Minuten)
+let lastInput = performance.now();
+['keydown', 'pointerdown'].forEach(t => window.addEventListener(t, () => { lastInput = performance.now(); }, true));
+function trackTime(dt) {
+  if (!S.started || document.hidden || UI.screen === 'title' || UI.screen === 'teacher' || performance.now() - lastInput > 120000) return;
+  const w = (S.world || 1) - 1; if (!Array.isArray(S.time)) S.time = [0, 0, 0];
+  S.time[w] = (S.time[w] || 0) + dt / 1000;
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && S.started) save(); });
+/* ---------- Abzeichen-Album (aus dem Spielstand abgeleitet) ---------- */
+const BADGES = [
+  { id: 'erst', w: 1, n: 'Erster Versuch', d: 'Werte im Labor deinen ersten Versuch aus.', ok: () => firstTry() > 0 || Object.keys(S.exp).some(k => S.exp[k].s) },
+  { id: 'fang', w: 1, n: 'Erster Fang', d: 'Fang ein wildes Stoffmon in Kolbenhausen.', ok: () => caughtCount() >= 2 },
+  { id: 'buch30', w: 1, n: 'Forscher', d: 'Trag 30 Eigenschaften ins Forscherbuch ein.', ok: () => dexCount() >= 30 },
+  { id: 'probe', w: 1, n: 'Detektiv', d: 'Bestimme eine Rätselprobe.', ok: () => (S.rpSolved || 0) >= 1 },
+  { id: 'orden', w: 1, n: 'Goldener Kolben', d: 'Besiege Arenaleiterin Marie.', ok: () => !!S.arena.won },
+  { id: 'kristallo', w: 1, n: 'Kristall-Finder', d: 'Sammle ' + RARE_AT + ' Rätselpunkte für Kristallo.', ok: () => !!S.caught.kristallo },
+  { id: 'atomion', w: 1, n: 'Legende', d: 'Sammle ' + LEGEND_AT + ' Rätselpunkte für Atomion.', ok: () => !!S.caught.atomion },
+  { id: 'buchvoll', w: 1, n: 'Forscherbuch komplett', d: 'Fülle das ganze Forscherbuch.', ok: () => dexCount() >= DEX_TOTAL },
+  { id: 'alle1', w: 1, n: 'Sammler', d: 'Fang alle Stoffmon von Kolbenhausen.', ok: () => caughtCount() >= SP_TOTAL },
+  { id: 'hafen1', w: 2, n: 'Helfer im Hafen', d: 'Erledige einen Auftrag in Salzhafen.', ok: () => c2Done() >= 1 },
+  { id: 'verf', w: 2, n: 'Alle Verfahren', d: 'Nutze jedes Trennverfahren einmal erfolgreich.', ok: () => VERF_ORDER.every(v => S.c2.pa[v]) },
+  { id: 'trenn', w: 2, n: 'Trennmeister', d: 'Trenne den Hafenschlamm.', ok: () => !!S.c2.medal },
+  { id: 'hafenalle', w: 2, n: 'Hafenheld', d: 'Erledige alle Aufträge in Salzhafen.', ok: () => c2Done() >= C2_MAIN.length },
+  { id: 'kueste', w: 2, n: 'Küsten-Sammler', d: 'Fang alle Küsten-Stoffmon.', ok: () => caughtC2() >= C2_SP.length },
+  { id: 'k1', w: 3, n: 'Der Funke ist weg', d: 'Schaff Kapitel 1 in Funkenstadt.', ok: () => c3Ch() > 1 },
+  { id: 'k2', w: 3, n: 'Neu aus Alt', d: 'Schaff Kapitel 2.', ok: () => c3Ch() > 2 },
+  { id: 'k3', w: 3, n: 'Energie im Spiel', d: 'Schaff Kapitel 3.', ok: () => c3Ch() > 3 },
+  { id: 'k4', w: 3, n: 'Der Anstoß', d: 'Schaff Kapitel 4.', ok: () => c3Ch() > 4 },
+  { id: 'k5', w: 3, n: 'Reaktionsmeister', d: 'Besiege Prof. Inert mit Argumenten.', ok: () => !!S.c3.medal },
+  { id: 'fenix', w: 3, n: 'Fenix', d: 'Löse 3 Rätselfälle bei Inspektor Krümel.', ok: () => !!S.caught.fenix },
+  { id: 'fotos', w: 3, n: 'Fotograf', d: 'Fotografiere alle Alltags-Reaktionen.', ok: () => fotoCount() >= HOTS.length },
+  { id: 'buch3', w: 3, n: 'Reaktionsbuch komplett', d: 'Sammle alle chemischen Reaktionen im Reaktionsbuch.', ok: () => bookChem() >= NRC },
+  { id: 'wild3', w: 3, n: 'Funkenfänger', d: 'Fang alle 8 wilden Stoffmon von Funkenstadt.', ok: () => SP3_WILD.every(sp => S.caught[sp]) },
+  { id: 'gruen', w: 3, n: 'Alles im grünen Bereich', d: 'Bring alle Kompetenzen von Funkenstadt auf Grün.', ok: () => ST_GROUPS.every(g => { const s = S.c3.st[g] || [0, 0]; return ampelOf(s[0], s[1]).k === 'ok'; }) },
+  { id: 'welten', w: 0, n: 'Weltenbummler', d: 'Fahr mit dem Bus nach Salzhafen und nach Funkenstadt.', ok: () => !!(S.c2.arrived && S.c3.arrived) }
+];
+const BADGE_COL = { 0: '#8e5bd9', 1: '#2d6cdf', 2: '#1fa3b3', 3: '#e8601a' };
+const BADGE_WORLD = { 1: 'Kolbenhausen', 2: 'Salzhafen', 3: 'Funkenstadt', 0: 'Überall' };
+function badgeSVG(b, on) {
+  const c = on ? BADGE_COL[b.w] : '#c6d3e6';
+  return `<svg width="54" height="64" viewBox="0 0 54 64" aria-hidden="true"><path d="M15 2 L27 22 L39 2" fill="none" stroke="${on ? '#ffd23f' : '#dfe6ef'}" stroke-width="8"/><circle cx="27" cy="38" r="22" fill="${c}" stroke="${O}" stroke-width="3"/><circle cx="27" cy="38" r="16" fill="${on ? '#fff3b0' : '#eef2f7'}" stroke="${O}" stroke-width="1.5"/>${on ? `<path d="M27 26 l3.6 7.4 8.2 1.2 -5.9 5.7 1.4 8.1 -7.3 -3.9 -7.3 3.9 1.4 -8.1 -5.9 -5.7 8.2 -1.2z" fill="${c}" stroke="${O}" stroke-width="1.5" stroke-linejoin="round"/>` : `<text x="27" y="45" text-anchor="middle" font-size="20" font-weight="900" fill="#8a99ad" font-family="Nunito,sans-serif">?</text>`}</svg>`;
+}
+const badgesEarned = () => BADGES.filter(b => { try { return b.ok(); } catch (e) { return false; } });
+function badgeCheck() {
+  if (!S.started) return;
+  const got = badgesEarned();
+  if (!S.badges) { S.badges = {}; got.forEach(b => { S.badges[b.id] = 1; }); return; }
+  const neu = got.filter(b => !S.badges[b.id]);
+  if (!neu.length) return;
+  neu.forEach(b => { S.badges[b.id] = 1; });
+  setTimeout(() => { sfx('item'); toast('Neues Abzeichen: ' + neu.map(b => b.n).join(', ')); }, 900);
+}
+function menuBadges() {
+  const got = {}; badgesEarned().forEach(b => { got[b.id] = 1; });
+  const group = w => `<h3>${BADGE_WORLD[w]}</h3><div class="badges">${BADGES.filter(b => b.w === w).map(b => `<div class="badge${got[b.id] ? ' on' : ''}">${badgeSVG(b, got[b.id])}<div><b>${esc(b.n)}</b><small>${got[b.id] ? 'geschafft' : esc(b.d)}</small></div></div>`).join('')}</div>`;
+  return `<p class="lead">Dein Abzeichen-Album: ${Object.keys(got).length} von ${BADGES.length} Abzeichen. Bei noch fehlenden Abzeichen steht, wie du sie bekommst.</p>` + [1, 2, 3, 0].map(group).join('');
+}
+/* ---------- Auftrags-Markierungen „!“ ---------- */
+const TASK_NPC3 = { k1_buerg: 'buerg', k1_sort1: 'berta', k1_zucker: 'lena', k1_kerze: 'lena', k1_spur: 'kommissar', k2_eisen: 'lena', k2_sort2: 'berta', k2_schema: 'ferda', k2_boss: 'ferda',
+  k3_exp: 'lena', k3_energie: 'volta', k3_boss: 'volta', k4_rost: 'lena', k4_anstoss: 'flora', k4_berg: 'flora', k4_boss: 'flora', k5_rat: 'rita', k5_exam: 'buerg', k5_finale: 'inert' };
+function questMarks() {
+  const ids = {}, out = [], npc = id => NPCS.find(n => n.id === id);
+  const door = b => { const d = BUILDINGS.find(x => x.id === b); if (d) out.push({ x: d.door.x, y: d.door.y }); };
+  if (WORLD === 1) {
+    if (!S.flags.starter) ids.prof = 1;
+    else if (!S.flags.firstExp) door('lab');
+    else {
+      NPCS.forEach(n => { if (n.gives && S.stoffe.indexOf(n.gives) < 0) ids[n.id] = 1; });
+      if (caughtCount() >= 4 && !S.arena.won) door('arena');
+      if (S.arena.won && !S.c2.arrived) ids.bus = 1;
+    }
+  } else if (WORLD === 2) {
+    MISS.forEach(m => { if (!S.c2.m[m.id] && (m.id !== 'fin' || c2Done() >= FINAL_AT)) ids[m.npc] = 1; });
+    if (MISS.some(m => S.c2.m[m.id] === 1)) door('trennlabor');
+    if (S.c2.medal && !S.c3.arrived) ids.bus2 = 1;
+  } else if (WORLD === 3) {
+    const ch = c3Ch();
+    if (!metOf('buerg')) ids.buerg = 1;
+    else if (ch <= 5) TASKS3.forEach(t => {
+      if (t.ch !== ch || c3Done(t.id) || !TASK_NPC3[t.id]) return;
+      if (t.id === 'k5_exam' && !(c3Done('k5_fotos') && c3Done('k5_rat'))) return;
+      if (t.id === 'k5_finale' && !c3Done('k5_exam')) return;
+      ids[TASK_NPC3[t.id]] = 1;
+    });
+  }
+  Object.keys(ids).forEach(id => { const n = npc(id); if (n) out.push({ x: n.x, y: n.y }); });
+  return out;
+}
 /* ================= Ergebnis-Code ================= */
 function checksum(s) {
   const str = s + '|' + CONFIG.salt; let h = 0x811c9dc5;
@@ -4493,21 +4687,21 @@ function toB64(str) { const b = new TextEncoder().encode(str); let s = ''; for (
 function fromB64(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const bin = atob(s), b = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i); return new TextDecoder().decode(b); }
 // Inhalt: [1, Name, Kurs, Zeit, Forscherbuch, 1.-Versuch-richtig, Fehlversuche, Stoffe, Stoffmon, Stufensumme, Auswahl richtig, Auswahl falsch, Arena(0/1/2), Arena-Fragen richtig, Arena-Fragen gesamt, Rätselproben gelöst, Rätselproben falsch benannt]
 function statsArr() { return [dexCount(), firstTry(), expWrong(), S.stoffe.length, caughtCount(), lvlSum(), S.selR, S.selW, S.arena.won ? 2 : S.arena.tries ? 1 : 0, S.arena.qr, S.arena.qt, S.rpSolved || 0, S.rpW || 0,
-  S.c2.medal ? 3 : S.c2.arrived ? 2 : S.c2.unlocked ? 1 : 0, c2Done(), S.c2.kf, S.c2.vf, S.c2.pf, caughtC2(), S.c2.direct ? 1 : 0].concat(c3Stats()); }
+  S.c2.medal ? 3 : S.c2.arrived ? 2 : S.c2.unlocked ? 1 : 0, c2Done(), S.c2.kf, S.c2.vf, S.c2.pf, caughtC2(), S.c2.direct ? 1 : 0].concat(c3Stats(), extraStats()); }
 function encodeArr(name, kurs, arr) {
-  arr = arr.concat(new Array(Math.max(0, 44 - arr.length)).fill(0));
+  arr = arr.concat(new Array(Math.max(0, STATS_LEN - arr.length)).fill(0));
   const p = toB64(JSON.stringify([1, String(name).trim().slice(0, 40), String(kurs).trim().slice(0, 16), Math.floor(Date.now() / 60000).toString(36)].concat(arr)));
   return CONFIG.prefix + '-' + p + '.' + checksum(p);
 }
-const CODE_RE = /STM[234]-[A-Za-z0-9_-]+\.[0-9A-Z]{7}/g;
+const CODE_RE = /STM[2-5]-[A-Za-z0-9_-]+\.[0-9A-Z]{7}/g;
 function decode(code) {
-  const m = /^STM([234])-([A-Za-z0-9_-]+)\.([0-9A-Z]{7})$/.exec(code.trim());
+  const m = /^STM([2-5])-([A-Za-z0-9_-]+)\.([0-9A-Z]{7})$/.exec(code.trim());
   if (!m) return null;
   if (checksum(m[2]) !== m[3]) return { bad: true };
   try {
     const a = JSON.parse(fromB64(m[2]));
-    if (!Array.isArray(a) || a[0] !== 1 || a.length !== (m[1] === '2' ? 17 : m[1] === '3' ? 24 : 48)) return { bad: true };
-    const v = a.slice(4); while (v.length < 44) v.push(0);
+    if (!Array.isArray(a) || a[0] !== 1 || a.length !== { 2: 17, 3: 24, 4: 48, 5: STATS_LEN + 4 }[m[1]]) return { bad: true };
+    const v = a.slice(4); while (v.length < STATS_LEN) v.push(0);
     return { name: String(a[1] || '–'), kurs: String(a[2] || ''), t: parseInt(a[3], 36) * 60000, v: v };
   } catch (e) { return { bad: true }; }
 }
@@ -4520,7 +4714,7 @@ const formsPrefill = () => !!CONFIG.forms && new RegExp('=(%22)?' + CONFIG.place
 function menuAbgabe() {
   const v = statsArr();
   let h = `<p class="lead">Erzeuge deinen Ergebnis-Code und gib ihn ab. (Zum Weiterspielen auf einem anderen iPad brauchst du den <b>Speicher-Code</b> – eigener Reiter.) Du kannst jederzeit einen neuen Code erzeugen – deine Lehrkraft sieht immer den neuesten.</p>
-    <ul class="sumlist"><li>Forscherbuch <b>${v[0]} / ${DEX_TOTAL}</b></li><li>Versuche im 1. Anlauf richtig <b>${v[1]}</b></li><li>Stoffe gefunden <b>${v[3]} / 12</b></li><li>Stoffmon gefangen <b>${v[4]} / ${SP_TOTAL}</b></li><li>Rätselproben gelöst <b>${v[11]}</b></li><li>Stoffe richtig ausgewählt <b>${v[6]} von ${v[6] + v[7]}</b></li><li>Arena <b>${v[8] === 2 ? 'Orden ★' : v[8] ? 'versucht' : 'noch nicht'}</b></li>${v[13] ? `<li>Salzhafen <b>${v[14]} / ${C2_MAIN.length} Aufträge${v[13] === 3 ? ' · Trennmeister ★' : ''}</b></li>` : ''}${v[20] ? `<li>Funkenstadt <b>Kapitel ${Math.min(v[21], 5)} / 5 · ${v[22]} / ${TASKS3.length} Aufträge${v[20] === 3 ? ' · Reaktionsmeister ★' : ''}</b></li>` : ''}</ul>
+    <ul class="sumlist"><li>Forscherbuch <b>${v[0]} / ${DEX_TOTAL}</b></li><li>Versuche im 1. Anlauf richtig <b>${v[1]}</b></li><li>Stoffe gefunden <b>${v[3]} / 12</b></li><li>Stoffmon gefangen <b>${v[4]} / ${SP_TOTAL}</b></li><li>Rätselproben gelöst <b>${v[11]}</b></li><li>Stoffe richtig ausgewählt <b>${v[6]} von ${v[6] + v[7]}</b></li><li>Arena <b>${v[8] === 2 ? 'Orden ★' : v[8] ? 'versucht' : 'noch nicht'}</b></li>${v[13] ? `<li>Salzhafen <b>${v[14]} / ${C2_MAIN.length} Aufträge${v[13] === 3 ? ' · Trennmeister ★' : ''}</b></li>` : ''}${v[20] ? `<li>Funkenstadt <b>Kapitel ${Math.min(v[21], 5)} / 5 · ${v[22]} / ${TASKS3.length} Aufträge${v[20] === 3 ? ' · Reaktionsmeister ★' : ''}</b></li>` : ''}<li>Spielzeit <b>${v[44] + v[45] + v[46]} min</b></li></ul>
     <div class="fields"><label class="field" for="ab-name">Name<input id="ab-name" data-inp="abname" maxlength="40" value="${esc(S.name)}"></label><label class="field" for="ab-kurs">Klasse / Kurs<input id="ab-kurs" data-inp="abkurs" maxlength="16" placeholder="z. B. 7b" value="${esc(S.kurs)}"></label></div>
     <div class="row"><button type="button" class="gbtn big blue" id="ab-make" data-act="makeCode">Ergebnis-Code erzeugen</button></div>`;
   if (UI.code) {
@@ -4546,9 +4740,9 @@ SCREENS.teacher = () => winHTML('Für Lehrkräfte: Ergebnis-Codes auswerten', `
   <div class="row"><button type="button" class="gbtn white sm" id="ex-load" data-act="exLoad">Beispiel-Codes laden</button><button type="button" class="gbtn white sm" id="tsv-copy" data-act="tsvCopy">Tabelle für Excel kopieren</button><button type="button" class="gbtn white sm" id="codes-clear" data-act="codesClear">Leeren</button></div>
   <div id="t-out">${teacherTable()}</div>
   <textarea class="codes-in" id="tsv-out" readonly hidden aria-label="Tabelle zum Kopieren"></textarea>
-  <p class="note">Forscherbuch: eingetragene Eigenschaften (max. ${DEX_TOTAL}). 1. Anlauf: Versuche, die ohne Fehler ausgewertet wurden; Fehler: falsche Auswertungen insgesamt. Auswahl: angebotene/verfütterte Stoffe richtig/falsch. Rätselproben: richtig bestimmte und falsch benannte unbekannte Proben. Salzhafen (Erweiterung): erledigte Aufträge, Fehler beim Einordnen der Gemische, bei der Wahl des Trennverfahrens und bei der genutzten Eigenschaft. Arena: Orden, versucht oder nicht betreten, dazu richtige von allen Arena-Fragen.</p>
+  <p class="note">Forscherbuch: eingetragene Eigenschaften (max. ${DEX_TOTAL}). 1. Anlauf: Versuche, die ohne Fehler ausgewertet wurden; Fehler: falsche Auswertungen insgesamt. Auswahl: angebotene/verfütterte Stoffe richtig/falsch. Rätselproben: richtig bestimmte und falsch benannte unbekannte Proben. Salzhafen (Erweiterung): erledigte Aufträge, Fehler beim Einordnen der Gemische, bei der Wahl des Trennverfahrens und bei der genutzten Eigenschaft. Arena: Orden, versucht oder nicht betreten, dazu richtige von allen Arena-Fragen. Spielzeit: aktive Minuten je Welt (ohne Pausen über 2 Minuten).</p>
   <p class="msg">Erweiterungs-Code für den Direktstart von „Salzhafen“ (Gemische und Trennverfahren): <b>${esc(CONFIG.dlcCode)}</b>. Damit starten Lernende auf dem Titelbild direkt in der Erweiterung, ohne das Hauptspiel.</p>
-  <p class="msg">Erweiterungs-Code für den Direktstart von „Funkenstadt“ (Chemische Reaktionen, Inhaltsfeld 2): <b>${esc(CONFIG.dlcCode3)}</b>. Funkenstadt ist sonst nach der Prüfung in Salzhafen per Bus erreichbar. Die Kompetenz-Ampel unter der Tabelle ordnet die Aufgaben den Kompetenzen des Kernlehrplans zu (UF = Umgang mit Fachwissen, E = Erkenntnisgewinnung, K = Kommunikation, B = Bewertung).</p>
+  <p class="msg">Erweiterungs-Code für den Direktstart von „Funkenstadt“ (Chemische Reaktionen, Inhaltsfeld 2): <b>${esc(CONFIG.dlcCode3)}</b>. Funkenstadt ist sonst nach der Prüfung in Salzhafen per Bus erreichbar. Die Kompetenz-Ampeln unter der Tabelle (je Welt) ordnen die Aufgaben den Kompetenzen des Kernlehrplans zu (UF = Umgang mit Fachwissen, E = Erkenntnisgewinnung, K = Kommunikation, B = Bewertung).</p>
   <div class="row"><button type="button" class="gbtn" id="t-back" data-act="toTitle">Zurück zum Titelbild</button></div>`);
 function teacherRows() {
   const text = UI.teacher, found = text.match(CODE_RE) || [], rows = [], map = {};
@@ -4569,23 +4763,24 @@ function teacherTable() {
   let h = `<div class="data"><span>${R0.list.length} Abgaben</span><span>Orden: ${R0.list.filter(r => r.v[8] === 2).length}</span><span>Ø Forscherbuch: ${R0.list.length ? Math.round(R0.list.reduce((a, r) => a + r.v[0], 0) / R0.list.length) : 0} / ${DEX_TOTAL}</span></div>`;
   if (R0.dup) h += `<p class="note">${R0.dup} ältere Code(s) derselben Person ausgeblendet.</p>`;
   if (R0.bad) h += `<p class="msg bad">${R0.bad} Code(s) sind unvollständig oder verändert und wurden nicht gewertet.</p>`;
-  h += `<div class="tbl-wrap"><table class="res"><thead><tr><th>Name</th><th>Kurs</th><th>Abgegeben</th><th>Forscherbuch</th><th>Versuche</th><th>Stoffe</th><th>Stoffmon</th><th>Auswahl</th><th>Rätselproben</th><th>Arena</th><th>Salzhafen</th><th>Funkenstadt</th></tr></thead><tbody>`;
+  h += `<div class="tbl-wrap"><table class="res"><thead><tr><th>Name</th><th>Kurs</th><th>Abgegeben</th><th>Spielzeit</th><th>Forscherbuch</th><th>Versuche</th><th>Stoffe</th><th>Stoffmon</th><th>Auswahl</th><th>Rätselproben</th><th>Arena</th><th>Salzhafen</th><th>Funkenstadt</th></tr></thead><tbody>`;
   R0.list.forEach(r => {
     const v = r.v, when = isNaN(r.t) ? '–' : new Date(r.t).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
     const ar = v[8] === 2 ? ['ok', 'Orden'] : v[8] === 1 ? ['half', 'versucht'] : ['none', '—'];
-    h += `<tr><td class="nm">${esc(r.name)}</td><td>${esc(r.kurs || '–')}</td><td>${when}</td><td><b>${v[0]}</b> / ${DEX_TOTAL}</td><td>${v[1]} im 1. Anlauf<small>${v[2]} Fehler</small></td><td>${v[3]} / 12</td><td>${v[4]} / ${SP_TOTAL}<small>Stufen gesamt: ${v[5]}</small></td><td>${v[6]} richtig<small>${v[7]} falsch</small></td><td>${v[11]} gelöst<small>${v[12]} falsch benannt</small></td><td><span class="pill ${ar[0]}">${ar[1]}</span><small>${v[10] ? v[9] + ' / ' + v[10] + ' Fragen' : ''}</small></td><td>${c2Cell(v)}</td><td>${c3Cell(v)}</td></tr>`;
+    h += `<tr><td class="nm">${esc(r.name)}</td><td>${esc(r.kurs || '–')}</td><td>${when}</td><td>${timeCell(v)}</td><td><b>${v[0]}</b> / ${DEX_TOTAL}</td><td>${v[1]} im 1. Anlauf<small>${v[2]} Fehler</small></td><td>${v[3]} / 12</td><td>${v[4]} / ${SP_TOTAL}<small>Stufen gesamt: ${v[5]}</small></td><td>${v[6]} richtig<small>${v[7]} falsch</small></td><td>${v[11]} gelöst<small>${v[12]} falsch benannt</small></td><td><span class="pill ${ar[0]}">${ar[1]}</span><small>${v[10] ? v[9] + ' / ' + v[10] + ' Fragen' : ''}</small></td><td>${c2Cell(v)}</td><td>${c3Cell(v)}</td></tr>`;
   });
   return h + '</tbody></table></div>' + ampelTable(R0.list);
 }
 function tsv(list) {
-  const head = ['Name', 'Kurs', 'Abgegeben', 'Forscherbuch', 'Versuche 1. Anlauf', 'Fehler', 'Stoffe', 'Stoffmon', 'Stufen', 'Auswahl richtig', 'Auswahl falsch', 'Arena', 'Arena-Fragen richtig', 'Arena-Fragen gesamt', 'Rätselproben gelöst', 'Rätselproben falsch', 'Salzhafen', 'Aufträge', 'Fehler Einordnung', 'Fehler Verfahren', 'Fehler Eigenschaft', 'Küsten-Stoffmon', 'Direktstart', 'Funkenstadt', 'Kapitel', 'Aufträge Funkenstadt', 'Reaktionsbuch', 'Fotos', 'Rätselfälle', 'Stoffmon Funkenstadt', 'Direktstart Funkenstadt', 'Prüfung beste Punktzahl', 'Finale Versuche'].concat(ST_GROUPS.reduce((a, g) => a.concat(['Ampel ' + ST_LABEL[g][0] + ' richtig', 'Ampel ' + ST_LABEL[g][0] + ' gesamt']), []));
+  const head = ['Name', 'Kurs', 'Abgegeben', 'Forscherbuch', 'Versuche 1. Anlauf', 'Fehler', 'Stoffe', 'Stoffmon', 'Stufen', 'Auswahl richtig', 'Auswahl falsch', 'Arena', 'Arena-Fragen richtig', 'Arena-Fragen gesamt', 'Rätselproben gelöst', 'Rätselproben falsch', 'Salzhafen', 'Aufträge', 'Fehler Einordnung', 'Fehler Verfahren', 'Fehler Eigenschaft', 'Küsten-Stoffmon', 'Direktstart', 'Funkenstadt', 'Kapitel', 'Aufträge Funkenstadt', 'Reaktionsbuch', 'Fotos', 'Rätselfälle', 'Stoffmon Funkenstadt', 'Direktstart Funkenstadt', 'Prüfung beste Punktzahl', 'Finale Versuche'].concat(ST_GROUPS.reduce((a, g) => a.concat(['Ampel ' + ST_LABEL[g][0] + ' richtig', 'Ampel ' + ST_LABEL[g][0] + ' gesamt']), []), ['Spielzeit Kolbenhausen (min)', 'Spielzeit Salzhafen (min)', 'Spielzeit Funkenstadt (min)'], ST12_GROUPS.reduce((a, g) => a.concat(['Ampel ' + ST12_LABEL[g][1] + ' richtig', 'Ampel ' + ST12_LABEL[g][1] + ' gesamt']), []));
   return [head.join('\t')].concat(list.map(r => [r.name, r.kurs, isNaN(r.t) ? '' : new Date(r.t).toLocaleString('de-DE')].concat(r.v.map((x, i) => i === 8 ? (x === 2 ? 'Orden' : x ? 'versucht' : 'nein') : i === 13 ? ['nein', 'freigeschaltet', 'in Salzhafen', 'Trennmeister'][x] || '' : i === 19 || i === 27 ? (x ? 'ja' : 'nein') : i === 20 ? ['nein', 'freigeschaltet', 'in Funkenstadt', 'Reaktionsmeister'][x] || '' : x)).map(x => String(x).replace(/[\t\n]/g, ' ')).join('\t'))).join('\n');
 }
 function exampleCodes() {
-  return [encodeArr('Beispiel: Aylin S.', '7b', [71, 24, 5, 12, 9, 27, 30, 4, 2, 14, 17, 5, 1, 3, 7, 1, 3, 2, 4, 0]),
-    encodeArr('Beispiel: Jonas B.', '7b', [38, 10, 9, 9, 5, 9, 14, 7, 1, 8, 16, 2, 2, 0, 0, 0, 0, 0, 0, 0]),
-    encodeArr('Beispiel: Mia K.', '7b', [12, 4, 3, 6, 2, 3, 3, 2, 0, 0, 0, 0, 0, 2, 3, 2, 5, 1, 1, 1]),
-    encodeArr('Beispiel: Ben T.', '7b', [71, 24, 5, 12, 9, 27, 30, 4, 2, 14, 17, 5, 1, 3, 7, 1, 2, 1, 4, 0, 3, 6, 20, 20, 12, 3, 7, 0, 10, 1, 14, 16, 9, 14, 5, 12, 3, 7, 10, 12, 6, 8, 2, 6])];
+  const z = n => new Array(n).fill(0);   // Felder: 20 Kolbenhausen/Salzhafen, 24 Funkenstadt, 21 Spielzeit und Ampel Kolbenhausen/Salzhafen
+  return [encodeArr('Beispiel: Aylin S.', '7b', [71, 24, 5, 12, 9, 27, 30, 4, 2, 14, 17, 5, 1, 3, 7, 1, 3, 2, 4, 0].concat(z(24), [95, 40, 0, 18, 22, 9, 12, 26, 30, 5, 6, 14, 17, 6, 7, 7, 10, 5, 6, 9, 10])),
+    encodeArr('Beispiel: Jonas B.', '7b', [38, 10, 9, 9, 5, 9, 14, 7, 1, 8, 16, 2, 2, 0, 0, 0, 0, 0, 0, 0].concat(z(24), [60, 0, 0, 10, 20, 3, 9, 14, 21, 2, 4, 8, 16, 0, 0, 0, 0, 0, 0, 0, 0])),
+    encodeArr('Beispiel: Mia K.', '7b', [12, 4, 3, 6, 2, 3, 3, 2, 0, 0, 0, 0, 0, 2, 3, 2, 5, 1, 1, 1].concat(z(24), [25, 30, 0, 4, 9, 1, 5, 3, 5, 0, 0, 0, 0, 2, 3, 3, 8, 1, 2, 2, 4])),
+    encodeArr('Beispiel: Ben T.', '7b', [71, 24, 5, 12, 9, 27, 30, 4, 2, 14, 17, 5, 1, 3, 7, 1, 2, 1, 4, 0, 3, 6, 20, 20, 12, 3, 7, 0, 10, 1, 14, 16, 9, 14, 5, 12, 3, 7, 10, 12, 6, 8, 2, 6, 90, 45, 120, 20, 23, 10, 12, 28, 30, 5, 5, 14, 17, 7, 7, 9, 11, 6, 6, 6, 6])];
 }
 const TEACH_ACT = {
   exLoad() { UI.teacher = exampleCodes().join('\n'); },
@@ -4698,6 +4893,13 @@ const ACT = Object.assign({}, LAB_ACT, LAB2_ACT, ENC_ACT, MENU_ACT, BAT_ACT, TEA
     UI.code = encodeArr(S.name, S.kurs, statsArr());
   },
   toggleSoundMenu() { SFX.toggle(); updateSndBtn(); },
+  toggleTTS() { TTS.toggle(); if (TTS.on) TTS.speak('Vorlesen ist eingeschaltet. Dialoge werden jetzt vorgelesen. In Fenstern tippst du oben auf den Lautsprecher.'); },
+  speakWin() {
+    const h = $('.win-head h2'), bd = $('.win-body'); if (!bd) return 'keep';
+    const svgs = [...bd.querySelectorAll('svg')]; svgs.forEach(x => { x.style.display = 'none'; });   // Bildbeschriftungen nicht mitlesen
+    const t = bd.innerText; svgs.forEach(x => { x.style.display = ''; });
+    TTS.speak((h ? h.textContent + '. ' : '') + t); return 'keep';
+  },
   toggleSound() { SFX.toggle(); updateSndBtn(); toast(SFX.on ? 'Ton an' : 'Ton aus'); return 'keep'; },
   copyCode() { copyText(UI.code, 'Code kopiert', $('#code-out')); return 'keep'; }
 });
@@ -4780,6 +4982,10 @@ function selfCheck() {
     });
     setWorld(S.world);
     MISS.forEach(m => { const st = { ves: [m.comps()] }; if (!solveCheck(st, m, 4)) console.error('Selbsttest: Auftrag nicht lösbar', m.id); });
+    // Lernaufgaben: Die richtige Antwort darf nicht verlässlich die längste sein (sonst lohnt Raten nach Länge)
+    const longCue = (name, items) => { const k = items.filter(([o, a]) => { const L = o.map(x => x.length), rest = L.filter((_, i) => i !== a); return L[a] > 1.15 * Math.max(...rest); }).length; if (k > items.length / 3) console.warn('Selbsttest: richtige Antwort oft deutlich die längste', name, k + '/' + items.length); };
+    longCue('Prüfungsfragen', QS3.map(q => [q.o, q.a])); longCue('Stadtrat', RAT3.flatMap(r => r.dec.map(d => [d.r.map(x => x[0]), d.r.findIndex(x => x[1] === 'fakt')])));
+    longCue('Vermutungen', EXPS3.map(e => [e.pred, e.predOk])); longCue('Spurensuche', SPUR.filter(c => c.proof >= 0).map(c => [c.obs, c.proof])); longCue('Anstoß', ANST3.map(c => [c.o, c.a])); longCue('Finale', INERT3.map(c => [[c.f, c.m, c.w], 0]));
     const sv = readSave(makeSave()); if (sv.err) console.error('Selbsttest: Speicher-Code', sv.err, makeSave().replace(/-/g, '').length);
     if (CONFIG.forms && !/^https:\/\//.test(CONFIG.forms)) console.error('Selbsttest: Forms-Link');
   } catch (err) { console.error('Selbsttest-Fehler', err); }
