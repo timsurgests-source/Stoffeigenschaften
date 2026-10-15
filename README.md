@@ -9,6 +9,7 @@ Am Ende erzeugen sie einen Ergebnis-Code für Microsoft Forms.
 - `index.html` – das fertige Spiel als eine Datei (zum Öffnen im Browser oder Hosten, z. B. über GitHub Pages)
 - `src/stoffmon.html` – Quelle ohne `<html>`-Gerüst (für die Veröffentlichung als Claude-Artifact)
 - `tools/wrap.py` – baut `index.html` aus der Quelle: `python3 tools/wrap.py src/stoffmon.html index.html`
+- `peerjs.min.js` – PeerJS 1.5.4 (MIT-Lizenz) für den Mehrspieler-Modus; muss beim Hosten neben `index.html` liegen
 
 ## Inhalt
 
@@ -54,7 +55,7 @@ Dazu 8 wilde Stoffmon, die nur bestimmte *Reaktionen* aus dem Reaktionsbuch fres
 - Rätselfälle: ein Fehlversuch frei. Spurensuche: Belohnung nur ohne Fehlversuch. Foto-Modus: Eine falsche Antwort verwackelt das Foto, ein neuer Versuch geht erst nach einer Minute.
 - Reaktionskarten verraten bei Begegnungen nicht mehr, ob es eine chemische Reaktion ist.
 - Ein „!“ über Personen oder Türen zeigt in allen drei Welten, wo der nächste Auftrag wartet.
-- **Abzeichen-Album** (Menü → „Abzeichen“): 30 Abzeichen aus allen Welten, davon fünf für die Liga. Neue Abzeichen werden gemeldet; sind alle Stoffmon auf Stufe 5, weisen Belohnungen auf das Album hin.
+- **Abzeichen-Album** (Menü → „Abzeichen“): 33 Abzeichen aus allen Welten, davon fünf für die Liga und drei für den Mehrspieler-Modus. Neue Abzeichen werden gemeldet; sind alle Stoffmon auf Stufe 5, weisen Belohnungen auf das Album hin.
 - **Vorlesen:** auf dem Titelbild oder im Menü unter „Hilfe“ einschalten. Dialoge werden dann vorgelesen; in Fenstern liest der gelbe Lautsprecher-Knopf oben den Inhalt vor (Sprachausgabe des Browsers, Qualität je nach Gerät).
 
 ## Stoffmon-Kämpfe und Trainer-Liga
@@ -66,6 +67,17 @@ Dazu 8 wilde Stoffmon, die nur bestimmte *Reaktionen* aus dem Reaktionsbuch fres
 - **Trainer-Liga:** In jeder Welt warten drei Trainer (mit „!“ markiert, ansprechen wie andere Personen). Jeder setzt auf bestimmte Typen. Man wählt bis zu drei Stoffmon. Der erste Sieg gegen einen Trainer hebt das schwächste beteiligte Stoffmon um eine Stufe. Nach allen neun Siegen fordert Prof. Kolbe in Kolbenhausen zum Champion-Kampf.
 - **Balance** (per Simulation abgestimmt): Wer nur rät, gewinnt die späteren Kämpfe selten. Wer die Typen gezielt einsetzt und richtig begründet, gewinnt fast immer. Verlorene Kämpfe lassen sich sofort wiederholen.
 - Antworten im Kampf zählen **nicht** in die Kompetenz-Ampeln und den Ergebnis-Code. Liga-Fortschritt und Kampfbuch stehen im Fortsetzungs-Code.
+
+## Mehrspieler (live)
+
+- **Raum:** Menü → „Mehrspieler“ → „Raum öffnen“ zeigt einen Code aus vier Buchstaben. Alle anderen geben ihn unter „Einem Raum beitreten“ ein. Den Raum kann ein Kind oder die Lehrkraft öffnen; bis zu 30 Personen.
+- **Gemeinsame Karte:** Alle laufen sichtbar mit Namen (und Begleiter-Stoffmon) durch dieselbe Welt. Den Bus nimmt nur, wer den Raum geöffnet hat; dann fahren alle mit. Es werden nur Welten angeboten, die alle schon freigeschaltet haben, und man kann nur einem Raum beitreten, dessen Welt man freigeschaltet hat.
+- **Tauschen:** Zu jemandem laufen und A/Leertaste drücken (oder in der Liste „Tauschen“). Beide wählen ein Stoffmon und bestätigen. Seltene und legendäre Stoffmon sind nicht tauschbar, eine Art, die man schon hat, kann man nicht bekommen, und ein Stoffmon bleibt immer.
+- **Duell:** Herausforderung annehmen, je bis zu drei Stoffmon wählen. Beide ziehen gleichzeitig, das Gerät mit dem Raum rechnet die Runde aus. Volltreffer nur mit richtiger Begründung, wie in der Liga.
+- **Bosskampf:** Nur wer den Raum geöffnet hat, startet ihn (leicht/normal/schwer). Alle kämpfen 3 Minuten gleichzeitig gegen das Wandelmon, das alle 30 Sekunden den Typ wechselt; jeder Treffer zieht vom gemeinsamen KP-Balken ab. Volltreffer mit richtiger Begründung zählen ×2,5, der Rempler prallt fast ab. Wer alle Stoffmon verliert, erholt sich 20 Sekunden und kämpft weiter.
+- **Technik:** Verbindung per WebRTC über PeerJS wie bei der Galvani-Station. Der öffentliche Vermittlungsdienst `0.peerjs.com` muss erreichbar sein; danach laufen die Daten direkt zwischen den Geräten. Das Gerät mit dem Raum ist der Schiedsrichter – schließt es den Raum oder verliert die Verbindung, endet der Raum für alle. Ein eigener PeerJS-Server lässt sich in `CONFIG.peer` eintragen.
+- Der Mehrspieler-Modus läuft zuverlässig nur in der gehosteten Version (`index.html` + `peerjs.min.js`, z. B. GitHub Pages). Im Claude-Artifact wird PeerJS aus dem Netz nachgeladen; ob die Verbindung dort zugelassen wird, ist nicht sicher.
+- Spielstände bleiben auf jedem Gerät. Getauschte Stoffmon stehen im Fortsetzungs-Code; die Mehrspieler-Abzeichen werden nur auf dem Gerät gespeichert. Mehrspieler-Antworten zählen nicht in Kompetenz-Ampeln und Ergebnis-Code.
 
 ## Abgabe über Microsoft Forms
 

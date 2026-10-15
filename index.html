@@ -315,6 +315,17 @@ button.dmon{cursor:pointer;box-shadow:0 3px 0 var(--ink)}
 button.dmon[aria-pressed="true"]{background:var(--sun)}
 .dmon.foe{background:var(--panel-2)}
 .hpcard .typ{font-size:11px;padding:0 6px;vertical-align:middle}
+.mp-ask{position:fixed;z-index:45;left:50%;transform:translateX(-50%);top:calc(124px + env(safe-area-inset-top,0px));width:min(460px,calc(100% - 32px));background:#fff8d6;border:3px solid var(--ink);border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.3);padding:10px 14px;font-weight:700}
+.mp-ask .row{margin-top:8px}
+.mp-list{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px}
+.mp-list li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border:2px solid var(--ink);border-radius:12px;padding:6px 10px;background:#fff}
+.mp-list li .row{margin-left:auto}
+.mp-dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink);flex:none}
+.mp-code{font-size:26px;letter-spacing:.12em}
+.trade{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:8px 0}
+.trade-ar{font-size:32px;font-weight:900}
+@media (max-width:560px){.trade{grid-template-columns:1fr}.trade-ar{text-align:center}.mp-ask{top:calc(170px + env(safe-area-inset-top,0px))}}
+.bfield .foe.boss .mon{filter:drop-shadow(0 0 10px #ffd23f) drop-shadow(0 0 4px #e8412c)}
 .evline{margin:0;padding:8px 12px;border:3px solid var(--ink);border-radius:12px;background:#fff3b0;font-weight:900}
 .evline small{display:block;font-weight:700;color:var(--ink-2)}
 .amp.locked{border-style:dashed;color:var(--muted);background:var(--panel-2)}
@@ -358,6 +369,8 @@ const CONFIG = {
   dlcCode: 'SALZHAFEN',
   // Direktstart der Erweiterung „Funkenstadt“
   dlcCode3: 'FUNKEN',
+  // Mehrspieler: Einstellungen für PeerJS (null = öffentlicher Dienst 0.peerjs.com; eigener Server z. B. { host: 'meinserver.de', port: 443, path: '/' })
+  peer: null,
   salt: 'Stoffmon|NRW7|2026',
   store: 'stoffmon-v1'
 };
@@ -814,7 +827,7 @@ function updateSndBtn() { const b = $('#btn-snd'); if (b) { b.innerHTML = sndIco
 function fresh() {
   return { v: 1, started: false, name: '', kurs: '', x: 17, y: 23, dir: 'down', flags: {}, stoffe: ORDER.filter(id => STOFFE[id].start),
     dex: {}, exp: {}, team: [], caught: {}, selR: 0, selW: 0, arena: { tries: 0, won: false, qr: 0, qt: 0 }, items: {}, lab: { stoff: 'wasser', exp: 'kurve' },
-    probe: null, probeNr: 0, rp: 0, rpSolved: 0, rpW: 0, expBase: { first: 0, wrong: 0 }, world: 1, badges: null, st: {}, time: [0, 0, 0], liga: 0, kbuch: 0, buddy: -1,
+    probe: null, probeNr: 0, rp: 0, rpSolved: 0, rpW: 0, expBase: { first: 0, wrong: 0 }, world: 1, badges: null, st: {}, time: [0, 0, 0], liga: 0, kbuch: 0, buddy: -1, mpw: { t: 0, d: 0, b: 0 },
     c2: { unlocked: 0, arrived: 0, direct: 0, medal: 0, m: {}, v: {}, kf: 0, vf: 0, pf: 0, steps: 0, pa: {} }, c3: newC3() };
 }
 function load() {
@@ -1142,7 +1155,16 @@ const PALS = {
   sven: { hair: '#c49a3a', coat: '#e8412c', shirt: '#ffd23f', pants: '#2e3a5c', skin: '#f1c29a', hat: '#e8412c' },
   fritz: { hair: '#e8601a', coat: '#3a2a22', shirt: '#ff8a3d', pants: '#2b2b2b', skin: '#f7c9a1', acc: '#ffd23f' },
   elif: { hair: '#2b2b2b', coat: '#c99700', shirt: '#1d2340', pants: '#2e3a5c', skin: '#e0a878', hat: '#ffd23f' },
-  pia: { hair: '#8e5bd9', coat: '#ffffff', shirt: '#3fa7c9', pants: '#3a4a5c', skin: '#f1c29a', glasses: true }
+  pia: { hair: '#8e5bd9', coat: '#ffffff', shirt: '#3fa7c9', pants: '#3a4a5c', skin: '#f1c29a', glasses: true },
+  // Mitspieler im Mehrspieler-Raum
+  mp0: { hair: '#2b2b2b', coat: '#e8412c', shirt: '#ffd23f', pants: '#2e3a5c', skin: '#f7c9a1', acc: '#ffffff' },
+  mp1: { hair: '#f2c14e', coat: '#2d9d8f', shirt: '#ffffff', pants: '#1d2340', skin: '#e0a878' },
+  mp2: { hair: '#6b3e26', coat: '#8e5bd9', shirt: '#ffe14d', pants: '#2e3a5c', skin: '#f1c29a', acc: '#ffd23f' },
+  mp3: { hair: '#1d2340', coat: '#ff9800', shirt: '#1d2340', pants: '#3e2723', skin: '#c68b59' },
+  mp4: { hair: '#c8453a', coat: '#3f7fbf', shirt: '#ffffff', pants: '#2b2b2b', skin: '#f7d2b3', acc: '#35c2c9' },
+  mp5: { hair: '#4a3a2a', coat: '#f08fb0', shirt: '#ffffff', pants: '#4a4f57', skin: '#e8b48c' },
+  mp6: { hair: '#eeeeee', coat: '#6b8e23', shirt: '#ffd23f', pants: '#3a4a5c', skin: '#d9a066', acc: '#e8412c' },
+  mp7: { hair: '#8a5a2b', coat: '#5b5b66', shirt: '#35c2c9', pants: '#1d2340', skin: '#f1c29a', glasses: true }
 };
 function paintChar(g, P, dir, fr) {
   const side = dir === 'right';
@@ -1256,6 +1278,7 @@ function draw(now) {
   });
   const ents = NPCS.map(n => ({ pal: n.pal, dir: n.dir, fr: 0, x: n.x, y: n.y }));
   const bm = buddyMon(), bimg = bm && !(FOL.tx === PL.x && FOL.ty === PL.y && !PL.moving) && buddyImg(bm);
+  mpEnts(ents, now);
   if (bimg) ents.push({ img: bimg, x: PL.moving ? FOL.x + (FOL.tx - FOL.x) * PL.prog : FOL.tx, y: PL.moving ? FOL.y + (FOL.ty - FOL.y) * PL.prog : FOL.ty, bob: PL.moving ? PL.prog > 0.5 : bobI === 1 });
   const pfr = PL.moving ? (PL.step + (PL.prog > 0.5 ? 1 : 0)) % 4 : 0;
   ents.push({ pal: 'player', dir: PL.dir, fr: pfr, x: fx, y: fy, me: true });
@@ -1263,6 +1286,7 @@ function draw(now) {
     const px = Math.round(e.x * ts - camX), py = Math.round(e.y * ts - camY - 2 * SC);
     if (e.img) { ctx.drawImage(e.img, px, py - (e.bob ? SC : 0), ts, ts); return; }
     ctx.drawImage(charImg(e.pal, e.dir, e.fr), px, py, ts, ts);
+    if (e.tag) mpTag(e.tag, px, py, ts);
     if (e.me) {
       const tx = Math.round(fx), ty = Math.round(fy), ch = tileAt(tx, ty);
       if (ENC[ch] && !PL.moving) ctx.drawImage(tileImg(ch, hash(tx, ty) % 4, f, 0), 0, 10, 16, 6, px, py + 12 * SC, ts, 6 * SC);
@@ -1292,6 +1316,7 @@ function tryStep(d) {
   PL.dir = d; const nx = PL.x + DIRV[d][0], ny = PL.y + DIRV[d][1];
   if (walkable(nx, ny)) { FOL.x = FOL.tx; FOL.y = FOL.ty; FOL.tx = PL.x; FOL.ty = PL.y; PL.tx = nx; PL.ty = ny; PL.moving = true; PL.prog = 0; armed = true; }
   else if (armed) { armed = false; interactAt(nx, ny); }
+  mpPos();
 }
 // Kurzes Antippen: sofort einen Schritt versuchen, auch wenn die Taste vor dem nächsten Bild losgelassen wird
 function nudge(d) { armed = true; if (!PL.moving && !busy()) tryStep(d); }
@@ -1316,7 +1341,8 @@ function facing() { const v = DIRV[PL.dir]; return [PL.x + v[0], PL.y + v[1]]; }
 function pressA() {
   if (DLG) { advance(); return; }
   if (UI.screen || UI.trans || PL.moving) return;
-  const p = facing(), bm = buddyMon();
+  const p = facing(), bm = buddyMon(), oid = mpAt(p[0], p[1]);
+  if (oid) { UI.mpp = oid; openScreen('mpPlayer'); return; }
   if (bm && p[0] === FOL.tx && p[1] === FOL.ty) { sfx('tick'); toast(monName(bm) + ' freut sich, dass du da bist.'); return; }
   interactAt(p[0], p[1]);
 }
@@ -1450,7 +1476,7 @@ function pickItem(it) {
 /* ================= UI-Grundgerüst ================= */
 const UI = { screen: null, trans: false, menuTab: 'team', lab: null, enc: null, bat: null, feed: null, code: '', teacher: '' };
 // Spielbezogene Fensterzustände (Labore, Werkstätten, Prüfungen) beim Wechsel des Spielstands zurücksetzen
-function resetUI() { ['lab', 'lab2', 'l3', 'so', 'sp', 'rf', 'sc', 'en', 'an', 'rt', 'ho', 'hoLock', 'q3', 'fi', 'feed', 'enc', 'bat', 'duel'].forEach(k => { UI[k] = null; }); UI.code = ''; UI.menuTab = 'team'; }
+function resetUI() { ['lab', 'lab2', 'l3', 'so', 'sp', 'rf', 'sc', 'en', 'an', 'rt', 'ho', 'hoLock', 'q3', 'fi', 'feed', 'enc', 'bat', 'duel', 'mtr', 'mdu', 'mbs', 'mpp'].forEach(k => { UI[k] = null; }); UI.code = ''; UI.menuTab = 'team'; }
 function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.tm); toast.tm = setTimeout(() => { el.hidden = true; }, 2600); }
 function winHTML(title, body, opt) {
   opt = opt || {};
@@ -2323,15 +2349,15 @@ function dexTable(compact) {
   }).join('');
   return `<div class="tbl-wrap"><table class="dex"><thead><tr><th>Stoff</th><th>bei 20 °C</th>${cols.map(p => `<th>${PSHORT[p]}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
-const MENU_TABS1 = [['team', 'Team'], ['dex', 'Forscherbuch'], ['stoffe', 'Stoffe'], ['ampel', 'Kompetenzen'], ['quest', 'Aufträge'], ['abz', 'Abzeichen'], ['abgabe', 'Abgabe'], ['save', 'Speicher-Code'], ['hilfe', 'Hilfe']];
-const MENU_TABS2 = [['team', 'Team'], ['trenn', 'Trennbuch'], ['ampel', 'Kompetenzen'], ['quest', 'Aufträge'], ['abz', 'Abzeichen'], ['abgabe', 'Abgabe'], ['save', 'Speicher-Code'], ['hilfe', 'Hilfe']];
+const MENU_TABS1 = [['team', 'Team'], ['dex', 'Forscherbuch'], ['stoffe', 'Stoffe'], ['ampel', 'Kompetenzen'], ['quest', 'Aufträge'], ['abz', 'Abzeichen'], ['abgabe', 'Abgabe'], ['save', 'Speicher-Code'], ['mp', 'Mehrspieler'], ['hilfe', 'Hilfe']];
+const MENU_TABS2 = [['team', 'Team'], ['trenn', 'Trennbuch'], ['ampel', 'Kompetenzen'], ['quest', 'Aufträge'], ['abz', 'Abzeichen'], ['abgabe', 'Abgabe'], ['save', 'Speicher-Code'], ['mp', 'Mehrspieler'], ['hilfe', 'Hilfe']];
 SCREENS.menu = () => {
   const MENU_TABS = WORLD === 3 ? MENU_TABS3 : WORLD === 2 ? MENU_TABS2 : MENU_TABS1;
   if (!MENU_TABS.some(x => x[0] === UI.menuTab)) UI.menuTab = 'team';
   const t = UI.menuTab;
   let body = `<div class="tabs" role="tablist">${MENU_TABS.map(x => `<button type="button" role="tab" class="tab" id="mt-${x[0]}" data-act="menuTab" data-arg="${x[0]}" aria-selected="${t === x[0]}">${x[1]}</button>`).join('')}</div>`;
   body += ({ team: menuTeam, dex: () => `<p class="lead">Hier steht alles, was du im Labor herausgefunden hast. <span class="q">?</span> = noch nicht untersucht.</p><p class="note">${dexCount()} von ${DEX_TOTAL} Einträgen · ${firstTry()} Versuche im ersten Anlauf richtig ausgewertet</p>` + dexTable(false),
-    stoffe: menuStoffe, trenn: menuTrenn, reak: menuReak, ampel: menuAmpel, abz: menuBadges, quest: menuQuest, abgabe: menuAbgabe, save: menuSave, hilfe: menuHilfe })[t]();
+    stoffe: menuStoffe, trenn: menuTrenn, reak: menuReak, ampel: menuAmpel, abz: menuBadges, mp: menuMP, quest: menuQuest, abgabe: menuAbgabe, save: menuSave, hilfe: menuHilfe })[t]();
   return winHTML('Menü', body);
 };
 function menuTeam() {
@@ -2437,7 +2463,7 @@ const MENU_ACT = {
   buddy(i) {
     i = +i; if (!S.team[i]) return;
     S.buddy = S.buddy === i ? -1 : i; FOL.x = FOL.tx = PL.x; FOL.y = FOL.ty = PL.y;
-    toast(monName(S.team[i]) + (S.buddy === i ? ' läuft jetzt hinter dir her.' : ' ruht sich aus.')); save();
+    toast(monName(S.team[i]) + (S.buddy === i ? ' läuft jetzt hinter dir her.' : ' ruht sich aus.')); save(); mpPos();
   },
   toTitle() { UI.newGame = false; openScreen('title'); }
 };
@@ -4443,11 +4469,12 @@ function travelOptions() {
   if (S.world !== 1) o.push({ w: 1, n: 'Kolbenhausen', d: 'Das Hauptspiel: Stoffe und Stoffeigenschaften.' });
   if (S.world !== 2 && (S.c2.unlocked || S.c2.direct)) o.push({ w: 2, n: 'Salzhafen', d: 'Gemische und Trennverfahren.' });
   if (S.world !== 3 && (S.c2.medal || S.c3.direct || S.c3.arrived)) o.push({ w: 3, n: 'Funkenstadt', d: 'Chemische Reaktionen.' });
-  return o;
+  return o.filter(x => mpTravelOk(x.w));
 }
 SCREENS.travel = () => {
+  if (mpTravelNote()) return winHTML('Bushaltestelle', `<p class="lead">${mpTravelNote()}</p>`, { cls: 'narrow' });
   const o = travelOptions();
-  if (!o.length) return winHTML('Bushaltestelle', '<p class="lead">Im Moment fährt von hier aus kein Bus.</p>', { cls: 'narrow' });
+  if (!o.length) return winHTML('Bushaltestelle', `<p class="lead">Im Moment fährt von hier aus kein Bus.${MP.on ? ' Im Mehrspieler-Raum fährt der Bus nur in Welten, die alle schon freigeschaltet haben.' : ''}</p>`, { cls: 'narrow' });
   return winHTML('Bushaltestelle', `<p class="lead">Wohin soll es gehen? Dein Fortschritt bleibt überall erhalten.</p>
     <div class="row">${o.map((x, i) => `<button type="button" class="gbtn big green" id="${o.length === 1 ? 'tr-go' : 'tr-go' + x.w}" data-act="travelTo" data-arg="${x.w}">${esc(x.n)}</button>`).join('')}<button type="button" class="gbtn white" id="tr-no" data-act="close">Nein, noch nicht</button></div>
     ${o.map(x => `<p class="note"><b>${esc(x.n)}:</b> ${esc(x.d)}</p>`).join('')}`, { cls: 'narrow' });
@@ -4589,7 +4616,7 @@ function ampelTable(list) {
       <div class="tbl-wrap"><table class="res" style="min-width:${260 + set.g.length * 120}px"><thead><tr><th>Name</th>${head}</tr></thead><tbody>${rows.map(r => `<tr><td class="nm">${esc(r.name)}</td>${ampelCells(r.v, set)}</tr>`).join('')}<tr><td class="nm">Klasse</td>${sum}</tr></tbody></table></div>`;
   }).join('');
 }
-const MENU_TABS3 = [['team', 'Team'], ['reak', 'Reaktionsbuch'], ['ampel', 'Kompetenzen'], ['quest', 'Aufträge'], ['abz', 'Abzeichen'], ['abgabe', 'Abgabe'], ['save', 'Speicher-Code'], ['hilfe', 'Hilfe']];
+const MENU_TABS3 = [['team', 'Team'], ['reak', 'Reaktionsbuch'], ['ampel', 'Kompetenzen'], ['quest', 'Aufträge'], ['abz', 'Abzeichen'], ['abgabe', 'Abgabe'], ['save', 'Speicher-Code'], ['mp', 'Mehrspieler'], ['hilfe', 'Hilfe']];
 // Kamera-Marker auf der Karte
 let camCache = {};
 function camImg(done) {
@@ -4846,6 +4873,638 @@ const DUEL_ACT = {
   duRetry() { startDuel(UI.duel.tid); return 'keep'; },
   duQuit() { UI.duel = null; closeScreen(); return 'keep'; }
 };
+/* ================= Mehrspieler (live über PeerJS) ================= */
+// Ein Gerät öffnet einen Raum mit vier Buchstaben, die anderen treten bei. Das Gerät mit dem Raum ist Schiedsrichter (Host):
+// Es verteilt die Positionen, entscheidet Tausch und Duell und führt den Bosskampf. Alle sind in derselben Welt.
+const MP_PREFIX = 'stoffmon-raum-', MP_MAX = 30;
+const MP = { on: false, host: false, busy: false, code: '', id: '', peer: null, conn: null, conns: new Map(), roster: [], others: {}, msg: '', ask: null, last: '' };
+let MPH = null;   // nur beim Host: verbindlicher Zustand des Raums
+const BOSS_SP = { feuer: 'flammi', wasser: 'tropfi', kaelte: 'frosti', saeure: 'zitrolli', lauge: 'laugo', metall: 'magnetix' };
+const BOSS_DIFF = { leicht: 650, normal: 1000, schwer: 1400 };   // KP des Bosses je Mitspieler
+const BOSS_SECS = 180, BOSS_PREP = 15, BOSS_SWITCH = 30, BOSS_REST = 20;
+function mpLib() {
+  if (window.Peer) return Promise.resolve();
+  const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no(); }; document.head.appendChild(s); });
+  return load('peerjs.min.js').catch(() => load('https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'));
+}
+const mpUnl = () => [1].concat(S.c2.unlocked || S.c2.direct ? [2] : [], S.c2.medal || S.c3.direct || S.c3.arrived ? [3] : []);
+const mpTeam = () => S.team.map(m => [m.sp, m.lvl]);
+const mpWho = id => MP.roster.find(r => r.id === id);
+const mpNm = id => { const r = mpWho(id); return r ? esc(r.name) : 'Jemand'; };
+const mpToHost = m => { if (MP.host) mpHostIn(MP.id, m); else if (MP.conn && MP.conn.open) MP.conn.send(m); };
+const mpSend = (id, m) => { if (id === MP.id) mpIn(JSON.parse(JSON.stringify(m))); else { const c = MP.conns.get(id); if (c && c.open) c.send(m); } };
+const mpAll = m => MPH.players.forEach((p, id) => mpSend(id, m));
+function mpRefresh() {
+  if ((UI.screen === 'menu' && UI.menuTab === 'mp') || ['mpTrade', 'mpDuel', 'mpBoss', 'mpPlayer'].indexOf(UI.screen) >= 0) renderScreen();
+  mpBanner();
+}
+function mpFail(why) { MP.busy = false; MP.msg = why; if (MP.peer && !MP.on) { try { MP.peer.destroy(); } catch (e) { /* egal */ } MP.peer = null; } mpRefresh(); }
+const mpErrText = e => e.type === 'peer-unavailable' ? 'Raum nicht gefunden. Stimmt der Code?' : e.type === 'timeout' ? 'Raum nicht gefunden (keine Antwort).' : e.type === 'lib' ? 'Der Mehrspieler-Teil konnte nicht geladen werden. Er braucht Internet und die Version auf GitHub Pages.' : 'Keine Verbindung (' + e.type + '). Ist das iPad im Internet?';
+function mpCreate() {
+  if (MP.busy || MP.on) return;
+  MP.busy = true; MP.msg = 'Raum wird geöffnet …'; mpRefresh();
+  mpLib().then(() => {
+    const tryOpen = n => {
+      const code = Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random() * 24)]).join('');
+      const peer = new window.Peer(MP_PREFIX + code, CONFIG.peer || {});
+      MP.peer = peer;
+      peer.on('open', id => {
+        Object.assign(MP, { on: true, host: true, busy: false, code, id, msg: '' });
+        MPH = { players: new Map(), w: WORLD, dirty: new Set(), asks: {}, ses: {}, inSes: {}, boss: null, bossDirty: false, n: 0 };
+        mpAddPlayer(id, { name: S.name, unl: mpUnl(), team: mpTeam() });
+        peer.on('connection', c => { c.on('data', m => mpHostIn(c.peer, m, c)); c.on('close', () => mpLeft(c.peer)); c.on('error', () => mpLeft(c.peer)); });
+        peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) { /* egal */ } });
+        MP.tick = setInterval(mpHostTick, 150);
+        mpRoster(); mpPos(true); toast('Raum ' + code + ' ist offen.'); mpRefresh();
+      });
+      peer.on('error', e => {
+        if (MP.on) return;
+        if (e.type === 'unavailable-id' && n < 5) { peer.destroy(); tryOpen(n + 1); } else mpFail(mpErrText(e));
+      });
+    };
+    tryOpen(0);
+  }, () => mpFail(mpErrText({ type: 'lib' })));
+}
+function mpJoin() {
+  if (MP.busy || MP.on) return;
+  const code = String(UI.mpcode || '').toUpperCase().replace(/[^A-Z]/g, '');
+  if (code.length !== 4) { MP.msg = 'Bitte den Raum-Code mit vier Buchstaben eingeben.'; mpRefresh(); return; }
+  MP.busy = true; MP.msg = 'Verbinde …'; mpRefresh();
+  mpLib().then(() => {
+    const peer = new window.Peer(undefined, CONFIG.peer || {});
+    MP.peer = peer;
+    const to = setTimeout(() => mpFail(mpErrText({ type: 'timeout' })), 15000);
+    peer.on('error', e => { clearTimeout(to); if (!MP.on) mpFail(mpErrText(e)); });
+    peer.on('disconnected', () => { if (MP.on) { try { peer.reconnect(); } catch (e) { /* egal */ } } });
+    peer.on('open', id => {
+      const c = peer.connect(MP_PREFIX + code, { reliable: true });
+      c.on('open', () => { clearTimeout(to); MP.conn = c; MP.id = id; MP.code = code; c.send({ t: 'hello', name: S.name, unl: mpUnl(), team: mpTeam() }); });
+      c.on('data', mpIn);
+      c.on('close', () => mpClosed('Die Verbindung zum Raum ist beendet.'));
+    });
+  }, () => mpFail(mpErrText({ type: 'lib' })));
+}
+function mpReset() {
+  if (MP.tick) clearInterval(MP.tick);
+  const p = MP.peer;
+  Object.assign(MP, { on: false, host: false, busy: false, code: '', id: '', peer: null, conn: null, roster: [], others: {}, ask: null, last: '', tick: null });
+  MP.conns = new Map(); MPH = null;
+  setTimeout(() => { try { if (p) p.destroy(); } catch (e) { /* egal */ } }, 300);
+  ['mtr', 'mdu', 'mbs', 'mpp'].forEach(k => { UI[k] = null; });
+}
+function mpLeave() {
+  if (MP.host) MP.conns.forEach(c => { if (c.open) c.send({ t: 'closed' }); });
+  const sc = UI.screen; mpReset();
+  if (['mpTrade', 'mpDuel', 'mpBoss', 'mpPlayer'].indexOf(sc) >= 0) closeScreen();
+  toast('Du hast den Raum verlassen.'); mpRefresh();
+}
+function mpClosed(t) {
+  if (!MP.on && !MP.busy) return;
+  const was = MP.on, sc = UI.screen; mpReset();
+  if (['mpTrade', 'mpDuel', 'mpBoss', 'mpPlayer'].indexOf(sc) >= 0) closeScreen();
+  if (was) toast(t); else MP.msg = t;
+  mpRefresh();
+}
+// eigene Position (Zielfeld, Blickrichtung, Begleiter) an den Host
+function mpPos(force) {
+  if (!MP.on) return;
+  const bm = buddyMon(), b = bm ? bm.sp + '|' + (bm.lvl >= 3 ? 1 : '') : '';
+  const m = { t: 'pos', w: WORLD, x: PL.tx, y: PL.ty, d: PL.dir, fx: FOL.tx, fy: FOL.ty, b }, k = JSON.stringify(m);
+  if (!force && k === MP.last) return;
+  MP.last = k; mpToHost(m);
+}
+function mpGoWorld(w) {
+  if (w === WORLD) return;
+  if (UI.screen) closeScreen();
+  travel(w);
+  setTimeout(mpScatter, (reduced ? 50 : 620) + 40);
+}
+// Nach gemeinsamer Fahrt nicht alle auf dasselbe Feld stellen
+function mpScatter() {
+  const r = mpWho(MP.id), offs = [[0, 1], [1, 1], [-1, 1], [1, 0], [-1, 0], [0, 2], [2, 1], [-2, 1], [2, 0], [-2, 0]];
+  if (!r) return;
+  for (let k = 0; k < offs.length; k++) {
+    const o = offs[(r.c + k) % offs.length], x = PL.x + o[0], y = PL.y + o[1];
+    if (walkable(x, y)) { S.x = x; S.y = y; placePlayer(); return; }
+  }
+}
+
+/* ----- Host ----- */
+function mpAddPlayer(id, m) {
+  const used = new Set([...MPH.players.values()].map(p => p.c));
+  let c = 0; while (used.has(c) && c < 8) c++;
+  MPH.players.set(id, { id, name: String(m.name || 'Forscher').slice(0, 16), c: c % 8, unl: Array.isArray(m.unl) ? m.unl : [1], team: Array.isArray(m.team) ? m.team : [], pos: null });
+}
+function mpRoster() { mpAll({ t: 'roster', l: [...MPH.players.values()].map(p => ({ id: p.id, name: p.name, c: p.c, host: p.id === MP.id })) }); }
+function mpLeft(id) {
+  if (!MPH || !MPH.players.has(id) || id === MP.id) return;
+  const p = MPH.players.get(id); MPH.players.delete(id); MP.conns.delete(id);
+  Object.keys(MPH.asks).forEach(k => { if (k === id || MPH.asks[k].from === id) delete MPH.asks[k]; });
+  const sid = MPH.inSes[id]; if (sid) mpSesEnd(sid, id, p.name + ' hat den Raum verlassen.');
+  mpRoster(); mpAll({ t: 'toast', msg: p.name + ' hat den Raum verlassen.' });
+}
+function mpHostTick() {
+  if (!MPH) return;
+  if (MPH.dirty.size) {
+    const l = [...MPH.dirty].map(id => MPH.players.get(id)).filter(p => p && p.pos).map(p => [p.id].concat(p.pos));
+    MPH.dirty.clear(); if (l.length) mpAll({ t: 'ps', l });
+  }
+  mpBossTick();
+}
+const mpCleanTeam = t => (Array.isArray(t) ? t : []).filter(x => Array.isArray(x) && SPECIES[x[0]]).map(x => [x[0], clamp(+x[1] || 1, 1, 5)]).slice(0, 40);
+function mpHostIn(from, m, c) {
+  if (!m || typeof m.t !== 'string') return;
+  if (m.t === 'hello') {
+    if (!c || MPH.players.has(from)) return;
+    const unl = Array.isArray(m.unl) ? m.unl : [1];
+    const why = MPH.players.size >= MP_MAX ? 'Der Raum ist voll.' : unl.indexOf(MPH.w) < 0 ? 'Der Raum ist gerade in ' + WORLD_NAME[MPH.w] + '. Diese Welt hast du noch nicht freigeschaltet.' : '';
+    if (why) { c.send({ t: 'denied', why }); setTimeout(() => { try { c.close(); } catch (e) { /* egal */ } }, 600); return; }
+    MP.conns.set(from, c); mpAddPlayer(from, { name: m.name, unl, team: mpCleanTeam(m.team) });
+    mpSend(from, { t: 'welcome', w: MPH.w });
+    mpRoster();
+    mpSend(from, { t: 'ps', l: [...MPH.players.values()].filter(p => p.pos).map(p => [p.id].concat(p.pos)) });
+    if (MPH.boss) mpSend(from, mpBossMsg());
+    MPH.players.forEach((p, id) => { if (id !== from) mpSend(id, { t: 'toast', msg: MPH.players.get(from).name + ' ist dem Raum beigetreten.' }); });
+    return;
+  }
+  const p = MPH.players.get(from); if (!p) return;
+  if (m.t === 'pos') {
+    if (!DIRV[m.d] || [1, 2, 3].indexOf(m.w) < 0) return;
+    const b = String(m.b || ''); p.pos = [m.w, +m.x | 0, +m.y | 0, m.d, +m.fx | 0, +m.fy | 0, SPECIES[b.split('|')[0]] ? b.slice(0, 20) : ''];
+    MPH.dirty.add(from);
+  } else if (m.t === 'team') { p.team = mpCleanTeam(m.team); p.unl = Array.isArray(m.unl) ? m.unl : p.unl; }
+  else if (m.t === 'ask') mpHostAsk(p, m);
+  else if (m.t === 'ans') mpHostAns(p, m);
+  else if (m.t.slice(0, 2) === 'tr') mpTrHost(p, m);
+  else if (m.t.slice(0, 2) === 'du') mpDuHost(p, m);
+  else if (m.t.slice(0, 2) === 'bs') mpBossHost(p, m);
+}
+function mpHostAsk(p, m) {
+  const q = MPH.players.get(m.to);
+  if (!q || q.id === p.id || (m.k !== 'tr' && m.k !== 'du')) return;
+  if (m.team) p.team = mpCleanTeam(m.team);
+  if (MPH.inSes[p.id]) { mpSend(p.id, { t: 'toast', msg: 'Beende zuerst deinen laufenden Tausch oder Kampf.' }); return; }
+  if (MPH.inSes[q.id] || MPH.asks[q.id]) { mpSend(p.id, { t: 'toast', msg: q.name + ' ist gerade beschäftigt. Versuch es gleich noch einmal.' }); return; }
+  MPH.asks[q.id] = { from: p.id, k: m.k, at: Date.now() };
+  mpSend(q.id, { t: 'ask', from: p.id, k: m.k });
+  mpSend(p.id, { t: 'toast', msg: 'Anfrage an ' + q.name + ' gesendet …' });
+}
+function mpHostAns(p, m) {
+  const a = MPH.asks[p.id]; if (!a || a.from !== m.from) return;
+  delete MPH.asks[p.id];
+  const q = MPH.players.get(a.from); if (!q) return;
+  if (m.team) p.team = mpCleanTeam(m.team);
+  if (!m.ok) { mpSend(q.id, { t: 'toast', msg: p.name + ' möchte gerade nicht ' + (a.k === 'tr' ? 'tauschen.' : 'kämpfen.') }); return; }
+  if (MPH.inSes[p.id] || MPH.inSes[q.id]) { mpSend(p.id, { t: 'toast', msg: 'Das klappt gerade nicht, einer von euch ist beschäftigt.' }); return; }
+  const sid = 's' + (++MPH.n);
+  MPH.ses[sid] = a.k === 'tr' ? { sid, k: 'tr', a: q.id, b: p.id, off: {}, ok: {} } : { sid, k: 'du', a: q.id, b: p.id, phase: 'team', mons: {}, cur: {}, mv: {}, need: {}, log: [], round: 0, win: null };
+  MPH.inSes[q.id] = MPH.inSes[p.id] = sid;
+  mpSesSend(sid);
+}
+function mpSesSend(sid) {
+  const s = MPH.ses[sid]; if (!s) return;
+  const st = Object.assign({}, s, { na: MPH.players.has(s.a) ? MPH.players.get(s.a).name : '?', nb: MPH.players.has(s.b) ? MPH.players.get(s.b).name : '?' });
+  if (s.k === 'tr') {
+    st.has = {}; [s.a, s.b].forEach(id => { const q = MPH.players.get(id); st.has[id] = q ? q.team.map(x => x[0]) : []; });
+  } else st.mv = { [s.a]: !!s.mv[s.a], [s.b]: !!s.mv[s.b] };   // geplante Züge bleiben geheim
+  [s.a, s.b].forEach(id => mpSend(id, { t: s.k, st }));
+}
+function mpSesEnd(sid, quitter, why) {
+  const s = MPH.ses[sid]; if (!s) return;
+  delete MPH.ses[sid]; delete MPH.inSes[s.a]; delete MPH.inSes[s.b];
+  [s.a, s.b].forEach(id => { if (id !== quitter) mpSend(id, { t: s.k + 'End', why }); });
+  if (s.k === 'du' && !s.win && quitter && MPH.players.has(s.a === quitter ? s.b : s.a)) mpSend(s.a === quitter ? s.b : s.a, { t: 'duWon' });
+}
+// Tausch: beide wählen ein Stoffmon, beide bestätigen
+function mpTrHost(p, m) {
+  const sid = MPH.inSes[p.id], s = sid && MPH.ses[sid]; if (!s || s.k !== 'tr') return;
+  const o = s.a === p.id ? s.b : s.a, q = MPH.players.get(o);
+  if (m.t === 'trCancel') { mpSesEnd(sid, p.id, p.name + ' hat den Tausch abgebrochen.'); return; }
+  if (m.t === 'trOffer') {
+    const own = p.team.find(x => x[0] === m.sp);
+    if (!own || SPECIES[m.sp].rare || p.team.length < 2 || (q && q.team.some(x => x[0] === m.sp))) return;
+    s.off[p.id] = own.slice(); s.ok = {};
+  } else if (m.t === 'trOk') {
+    if (!s.off[s.a] || !s.off[s.b]) return;
+    s.ok[p.id] = true;
+    if (s.ok[s.a] && s.ok[s.b] && q) {
+      const ga = s.off[s.a], gb = s.off[s.b], A = MPH.players.get(s.a), B = MPH.players.get(s.b);
+      A.team = A.team.filter(x => x[0] !== ga[0]).concat([gb]); B.team = B.team.filter(x => x[0] !== gb[0]).concat([ga]);
+      delete MPH.ses[sid]; delete MPH.inSes[s.a]; delete MPH.inSes[s.b];
+      mpSend(s.a, { t: 'trDone', give: ga[0], get: gb, from: B.name }); mpSend(s.b, { t: 'trDone', give: gb[0], get: ga, from: A.name });
+      return;
+    }
+  }
+  mpSesSend(sid);
+}
+// Duell: Teamwahl, dann ziehen beide gleichzeitig; der Host rechnet die Runde aus
+function mpDuHost(p, m) {
+  const sid = MPH.inSes[p.id], s = sid && MPH.ses[sid]; if (!s || s.k !== 'du') return;
+  const me = p.id, o = s.a === me ? s.b : s.a, nm = id => MPH.players.has(id) ? MPH.players.get(id).name : '?';
+  if (m.t === 'duQuit') { if (s.phase !== 'end') { s.win = o; s.phase = 'end'; s.log = [nm(me) + ' gibt auf.']; mpSesSend(sid); mpSend(o, { t: 'duWon' }); } delete MPH.ses[sid]; delete MPH.inSes[s.a]; delete MPH.inSes[s.b]; return; }
+  if (m.t === 'duTeam' && s.phase === 'team' && !s.mons[me]) {
+    const t = mpCleanTeam(m.mons).slice(0, 3).filter(x => p.team.some(y => y[0] === x[0])); if (!t.length) return;
+    s.mons[me] = t.map(([sp, lvl]) => ({ sp, lvl, hp: hpOf(lvl), max: hpOf(lvl) })); s.cur[me] = 0;
+    if (s.mons[o]) { s.phase = 'fight'; s.round = 1; s.log = ['Der Kampf beginnt! ' + nm(s.a) + ' schickt ' + duName(s.mons[s.a][0]) + ', ' + nm(s.b) + ' schickt ' + duName(s.mons[s.b][0]) + '.']; }
+  } else if (m.t === 'duPick' && s.phase === 'fight' && s.need[me]) {
+    const f = s.mons[me][+m.i]; if (!f || f.hp <= 0) return;
+    s.cur[me] = +m.i; s.need[me] = false; s.log = [nm(me) + ' schickt ' + duName(f) + '.'];
+  } else if (m.t === 'duMove' && s.phase === 'fight' && !s.need[me] && !s.need[o] && !s.mv[me]) {
+    if (['typ', 'norm', 'sw'].indexOf(m.a) < 0) return;
+    if (m.a === 'sw') { const f = s.mons[me][+m.i]; if (!f || f.hp <= 0 || +m.i === s.cur[me]) return; }
+    s.mv[me] = { a: m.a, m: [0, 0.5, 1, 2].indexOf(+m.m) >= 0 ? +m.m : 1, ok: m.ok === true ? true : m.ok === false ? false : null, i: +m.i };
+    if (s.mv[o]) mpDuRound(s, nm);
+  } else return;
+  mpSesSend(sid);
+  if (s.phase === 'end') { delete MPH.ses[sid]; delete MPH.inSes[s.a]; delete MPH.inSes[s.b]; }
+}
+function mpDuRound(s, nm) {
+  const L = [], ids = [s.a, s.b], dmg = {};
+  ids.forEach(id => { const v = s.mv[id]; if (v.a === 'sw') { s.cur[id] = v.i; L.push(nm(id) + ' wechselt zu ' + duName(s.mons[id][v.i]) + '.'); } });
+  ids.forEach(id => {
+    const v = s.mv[id]; if (v.a === 'sw') return;
+    const o = id === s.a ? s.b : s.a, me = s.mons[id][s.cur[id]], foe = s.mons[o][s.cur[o]], a = ktOf(me.sp), d = ktOf(foe.sp), eff = ktEff(a, d);
+    const f = v.a === 'typ' ? (eff === 2 ? (v.ok ? 2 : 1) : eff) : 0.6, n = Math.round(dmgOf(me.lvl) * f);
+    dmg[o] = (dmg[o] || 0) + n;
+    let t = nm(id) + ': ' + duName(me) + ' setzt ' + (v.a === 'typ' ? KT[a].atk : 'Rempler') + ' ein. −' + n + ' KP';
+    if (v.a === 'typ') t += eff === 2 ? (v.ok ? ', Volltreffer mit richtiger Begründung!' : ', Begründung falsch, nur ein normaler Treffer.') : eff === 0 ? ', keine Wirkung!' : eff === 0.5 ? ', wenig wirksam.' : '.';
+    else t += '.';
+    L.push(t);
+  });
+  Object.keys(dmg).forEach(id => { const f = s.mons[id][s.cur[id]]; f.hp = Math.max(0, f.hp - dmg[id]); });
+  const lost = {};
+  ids.forEach(id => {
+    const f = s.mons[id][s.cur[id]]; if (f.hp > 0) return;
+    L.push(duName(f) + ' von ' + nm(id) + ' ist erschöpft.');
+    if (s.mons[id].some(x => x.hp > 0)) s.need[id] = true; else lost[id] = true;
+  });
+  s.mv = {}; s.round++;
+  if (lost[s.a] || lost[s.b]) {
+    s.phase = 'end'; s.win = lost[s.a] && lost[s.b] ? 'draw' : lost[s.a] ? s.b : s.a;
+    L.push(s.win === 'draw' ? 'Unentschieden: Beide Teams sind erschöpft.' : nm(s.win) + ' gewinnt das Duell!');
+    if (s.win !== 'draw') mpSend(s.win, { t: 'duWon' });
+  }
+  s.log = L;
+}
+// Bosskampf: ein gemeinsamer KP-Balken, der Boss wechselt alle 30 s den Typ
+function mpBossStart(diff) {
+  if (!MP.host || (MPH.boss && (MPH.boss.phase === 'prep' || MPH.boss.phase === 'fight'))) return;
+  const now = Date.now(), types = shuffle(Object.keys(BOSS_SP));
+  const max = (BOSS_DIFF[diff] || BOSS_DIFF.normal) * MPH.players.size;
+  MPH.boss = { phase: 'prep', hp: max, max, types, ti: 0, type: types[0], start: now + BOSS_PREP * 1000, end: now + (BOSS_PREP + BOSS_SECS) * 1000, next: now + (BOSS_PREP + BOSS_SWITCH) * 1000, diff, hits: 0 };
+  mpAll(mpBossMsg());
+}
+function mpBossMsg() { const b = MPH.boss; return { t: 'bs', st: b && { phase: b.phase, hp: Math.max(0, Math.round(b.hp)), max: b.max, type: b.type, left: Math.max(0, Math.ceil(((b.phase === 'prep' ? b.start : b.end) - Date.now()) / 1000)), n: MPH.players.size } }; }
+function mpBossTick() {
+  const b = MPH.boss; if (!b) return;
+  const now = Date.now(); let ch = b.dirty;
+  if (b.phase === 'prep' && now >= b.start) { b.phase = 'fight'; ch = true; }
+  if (b.phase === 'fight') {
+    if (b.hp <= 0) { b.phase = 'won'; ch = true; }
+    else if (now >= b.end) { b.phase = 'lost'; ch = true; }
+    else if (now >= b.next) { b.ti = (b.ti + 1) % b.types.length; b.type = b.types[b.ti]; b.next += BOSS_SWITCH * 1000; ch = true; }
+  }
+  if (ch || (b.phase === 'prep' || b.phase === 'fight') && now - (b.sent || 0) >= 1000) { b.dirty = false; b.sent = now; mpAll(mpBossMsg()); }
+}
+function mpBossHost(p, m) {
+  const b = MPH.boss; if (!b || b.phase !== 'fight' || m.t !== 'bsHit') return;
+  const n = +m.dmg; if (!(n >= 0 && n <= 200)) return;
+  b.hp = Math.max(0, b.hp - n); b.dirty = true;
+}
+
+/* ----- alle Geräte: Nachrichten vom Host ----- */
+function mpIn(m) {
+  if (!m || typeof m.t !== 'string') return;
+  const T = m.t;
+  if (T === 'welcome') {
+    MP.on = true; MP.busy = false; MP.msg = ''; MP.host = MP.host || false;
+    toast('Du bist im Raum ' + MP.code + '.'); mpGoWorld(m.w); mpPos(true); mpRefresh();
+  } else if (T === 'denied') { mpFail(m.why); }
+  else if (T === 'closed') { mpClosed('Der Raum wurde geschlossen.'); }
+  else if (T === 'roster') {
+    MP.roster = Array.isArray(m.l) ? m.l : [];
+    Object.keys(MP.others).forEach(id => { if (!mpWho(id)) delete MP.others[id]; });
+    mpRefresh();
+  } else if (T === 'ps') { (m.l || []).forEach(e => { if (e[0] !== MP.id) mpSetPos(e); }); }
+  else if (T === 'world') { if (m.by) toast(m.by + ' fährt mit allen nach ' + WORLD_NAME[m.w] + '.'); mpGoWorld(m.w); }
+  else if (T === 'toast') { toast(m.msg); }
+  else if (T === 'ask') { MP.ask = { from: m.from, k: m.k, at: Date.now() }; sfx('enc'); mpBanner(); clearTimeout(mpIn.askT); mpIn.askT = setTimeout(() => { if (MP.ask && MP.ask.from === m.from) mpAnswer(false); }, 25000); }
+  else if (T === 'tr') { mpTrIn(m.st); }
+  else if (T === 'trEnd') { if (UI.mtr) { UI.mtr.end = m.why; mpRefresh(); } }
+  else if (T === 'trDone') { mpTrDone(m); }
+  else if (T === 'du') { mpDuIn(m.st); }
+  else if (T === 'duEnd') { if (UI.mdu) { UI.mdu.end = m.why; mpRefresh(); } }
+  else if (T === 'duWon') { mpDuWon(); }
+  else if (T === 'bs') { mpBossIn(m.st); }
+}
+function mpSetPos(e) {
+  const [id, w, x, y, d, fx, fy, b] = e, now = performance.now();
+  let o = MP.others[id];
+  if (!o || o.w !== w || Math.abs(o.tx - x) + Math.abs(o.ty - y) > 2) o = MP.others[id] = { x, y, fx, fy };
+  else { const k = mpProg(o); o.x += (o.tx - o.x) * k; o.y += (o.ty - o.y) * k; o.fx += (o.ftx - o.fx) * k; o.fy += (o.fty - o.fy) * k; }
+  Object.assign(o, { w, tx: x, ty: y, ftx: fx, fty: fy, d, b, t0: now });
+}
+const mpProg = o => Math.min(1, (performance.now() - o.t0) / MOVE_MS);
+// andere Spieler (und ihre Begleiter) in die Zeichenliste der Karte
+function mpEnts(ents, now) {
+  if (!MP.on) return;
+  Object.keys(MP.others).forEach(id => {
+    const o = MP.others[id], r = mpWho(id); if (!r || o.w !== WORLD) return;
+    const k = mpProg(o), moving = k < 1 && (o.x !== o.tx || o.y !== o.ty);
+    if (o.b && !(o.ftx === o.tx && o.fty === o.ty)) {
+      const [sp, e] = o.b.split('|'), im = SPECIES[sp] && buddyImg({ sp, lvl: e ? 3 : 1 });
+      if (im) ents.push({ img: im, x: o.fx + (o.ftx - o.fx) * k, y: o.fy + (o.fty - o.fy) * k, bob: moving ? k > 0.5 : Math.floor(now / 300) % 4 === 1 });
+    }
+    ents.push({ pal: 'mp' + (r.c % 8), dir: o.d, fr: moving ? (k > 0.5 ? 1 : 3) : 0, x: o.x + (o.tx - o.x) * k, y: o.y + (o.ty - o.y) * k, tag: r.name });
+  });
+}
+function mpTag(name, px, py, ts) {
+  ctx.font = `700 ${Math.max(10, Math.round(4.2 * SC))}px system-ui, sans-serif`;
+  const w = ctx.measureText(name).width + 4 * SC, h = 6 * SC, x = Math.round(px + ts / 2 - w / 2), y = Math.round(py - h - SC);
+  ctx.fillStyle = 'rgba(29,35,64,.82)'; ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(name, x + w / 2, y + h / 2 + 1); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+}
+const mpAt = (x, y) => MP.on ? Object.keys(MP.others).find(id => { const o = MP.others[id]; return o.w === WORLD && o.tx === x && o.ty === y && mpWho(id); }) : null;
+function mpAsk(k, to) {
+  if (!MP.on || !mpWho(to)) return;
+  if (k === 'tr' && S.team.length < 2) { toast('Zum Tauschen brauchst du mindestens zwei Stoffmon.'); return; }
+  if (k === 'du' && !S.team.length) return;
+  mpToHost({ t: 'ask', k, to, team: mpTeam() });
+}
+function mpAnswer(ok) {
+  const a = MP.ask; if (!a) return;
+  MP.ask = null; mpBanner();
+  if (ok && a.k === 'tr' && S.team.length < 2) { toast('Zum Tauschen brauchst du mindestens zwei Stoffmon.'); ok = false; }
+  mpToHost({ t: 'ans', from: a.from, ok: !!ok, team: mpTeam() });
+}
+// Hinweisleiste für Anfragen und den laufenden Bosskampf (liegt über allen Fenstern)
+function mpBanner() {
+  let el = $('#mp-ask');
+  if (!el) { el = document.createElement('div'); el.id = 'mp-ask'; el.className = 'mp-ask'; el.setAttribute('role', 'alert'); document.body.appendChild(el); }
+  const a = MP.on && MP.ask, bs = MP.on && UI.mbs && UI.mbs.st && (UI.mbs.st.phase === 'prep' || UI.mbs.st.phase === 'fight') && UI.screen !== 'mpBoss';
+  if (a) el.innerHTML = `<b>${mpNm(a.from)}</b> ${a.k === 'tr' ? 'möchte mit dir ein Stoffmon tauschen.' : 'fordert dich zum Duell heraus!'}<div class="row"><button type="button" class="gbtn sm green" id="mp-yes" data-act="mpYes">Annehmen</button><button type="button" class="gbtn sm white" id="mp-no" data-act="mpNo">Ablehnen</button></div>`;
+  else if (bs) el.innerHTML = `<b>Bosskampf läuft!</b> Alle zusammen gegen das Wandelmon.<div class="row"><button type="button" class="gbtn sm green" id="mp-boss" data-act="mbsOpen">Mitmachen</button></div>`;
+  el.hidden = !(a || bs);
+}
+// Tausch (eigene Sicht)
+function mpTrIn(st) {
+  const first = !UI.mtr || UI.mtr.st.sid !== st.sid;
+  UI.mtr = Object.assign(first ? {} : UI.mtr, { st, end: null, done: null });
+  if (first || UI.screen !== 'mpTrade') { if (UI.screen && UI.screen !== 'mpTrade') closeScreen(); openScreen('mpTrade'); } else renderScreen();
+}
+function mpTrDone(m) {
+  const i = S.team.findIndex(x => x.sp === m.give), g = m.get;
+  if (i < 0 || !SPECIES[g[0]] || S.team.some(x => x.sp === g[0])) { if (UI.mtr) UI.mtr.end = 'Der Tausch hat nicht geklappt.'; mpRefresh(); return; }
+  const old = monName(S.team[i]);
+  S.team.splice(i, 1); delete S.caught[m.give];
+  if (S.buddy === i) S.buddy = -1; else if (S.buddy > i) S.buddy--;
+  const nm = addMon(g[0]); nm.lvl = clamp(g[1], 1, 5);
+  S.mpw.t++; sfx('fanfare'); save(); updateHUD(); mpPos();
+  mpToHost({ t: 'team', team: mpTeam(), unl: mpUnl() });
+  if (UI.mtr) UI.mtr.done = 'Getauscht! ' + old + ' ist jetzt bei ' + esc(m.from) + ', und ' + monName(nm) + ' (Stufe ' + nm.lvl + ') gehört jetzt dir.';
+  mpRefresh();
+}
+const mpTradeOk = (sp, has) => !SPECIES[sp].rare && has.indexOf(sp) < 0;
+SCREENS.mpTrade = () => {
+  const T = UI.mtr, st = T.st, me = MP.id, o = st.a === me ? st.b : st.a, on = st.a === me ? st.nb : st.na;
+  if (T.done || T.end) return winHTML('Tauschen', `${msgsHTML([[T.done ? 'ok' : 'info', T.done || esc(T.end)]])}<div class="row"><button type="button" class="gbtn big" id="mtr-close" data-act="mtrClose">Fertig</button></div>`, { close: false, cls: 'narrow' });
+  const mine = st.off[me], his = st.off[o], hasO = st.has[o] || [];
+  const card = (x, act) => `<div class="dmon">${monSVG(x[0], x[1] >= 3, '')}<span><b>${x[1] >= 3 ? SPECIES[x[0]].evo : SPECIES[x[0]].n}</b><small>Stufe ${x[1]}</small>${ktPill(x[0])}</span>${act || ''}</div>`;
+  let h = `<p class="lead">Ihr wählt beide ein Stoffmon. Wenn beide auf „Tauschen bestätigen“ tippen, wechseln die Stoffmon den Besitzer.</p>
+    <div class="trade"><div><h3>Du gibst</h3>${mine ? card(mine) : '<p class="note">Wähle unten ein Stoffmon.</p>'}</div><div class="trade-ar" aria-hidden="true">⇄</div><div><h3>${esc(on)} gibt</h3>${his ? card(his) : '<p class="note">' + esc(on) + ' wählt noch …</p>'}</div></div>`;
+  if (his && S.team.some(x => x.sp === his[0])) h += msgsHTML([['bad', 'Dieses Stoffmon hast du schon. ' + esc(on) + ' muss ein anderes wählen.']]);
+  h += `<h3>Deine Stoffmon</h3><div class="duteam">${S.team.map(m => {
+    const ok = mpTradeOk(m.sp, hasO), sel = mine && mine[0] === m.sp;
+    return `<button type="button" class="dmon" id="mtr-${m.sp}" data-act="mtrOffer" data-arg="${m.sp}" aria-pressed="${!!sel}"${ok && S.team.length > 1 ? '' : ' disabled'}>${monSVG(m.sp, m.lvl >= 3, '')}<span><b>${monName(m)}</b><small>Stufe ${m.lvl}${SPECIES[m.sp].rare ? ' · nicht tauschbar' : hasO.indexOf(m.sp) >= 0 ? ' · hat ' + esc(on) + ' schon' : ''}</small>${ktPill(m.sp)}</span></button>`;
+  }).join('')}</div>`;
+  const okMe = !!st.ok[me], okO = !!st.ok[o], can = mine && his && !S.team.some(x => x.sp === his[0]);
+  h += `<p class="note">${okO ? esc(on) + ' hat bestätigt.' : ''} Seltene und legendäre Stoffmon kann man nicht tauschen.</p>
+    <div class="row"><button type="button" class="gbtn big green" id="mtr-ok" data-act="mtrOk"${can && !okMe ? '' : ' disabled'}>${okMe ? 'Bestätigt – warte …' : 'Tauschen bestätigen'}</button><button type="button" class="gbtn white" id="mtr-cancel" data-act="mtrCancel">Abbrechen</button></div>`;
+  return winHTML('Tauschen mit ' + esc(on), h, { close: false });
+};
+// Duell (eigene Sicht)
+function mpDuIn(st) {
+  const first = !UI.mdu || UI.mdu.st.sid !== st.sid;
+  if (first) UI.mdu = { pick: S.team.map((m, i) => i).sort((a, b) => S.team[b].lvl - S.team[a].lvl).slice(0, 3), sent: false, why: null };
+  const D = UI.mdu; D.st = st; D.end = null;
+  if (first || UI.screen !== 'mpDuel') { if (UI.screen && UI.screen !== 'mpDuel') closeScreen(); openScreen('mpDuel'); } else renderScreen();
+}
+function mpDuWon() { S.mpw.d++; save(); updateHUD(); sfx('win'); }
+SCREENS.mpDuel = () => {
+  const D = UI.mdu, st = D.st, me = MP.id, o = st.a === me ? st.b : st.a, on = esc(st.a === me ? st.nb : st.na);
+  if (D.end && st.phase !== 'end') return winHTML('Duell', `${msgsHTML([['info', esc(D.end)]])}<div class="row"><button type="button" class="gbtn big" id="mdu-close" data-act="mduClose">Zurück in die Welt</button></div>`, { close: false, cls: 'narrow' });
+  if (st.phase === 'team') {
+    if (st.mons[me]) return winHTML('Duell gegen ' + on, `<p class="lead">Dein Team ist bereit. Warte auf ${on} …</p><div class="row"><button type="button" class="gbtn white" id="mdu-quit" data-act="mduQuit">Aufgeben</button></div>`, { close: false, cls: 'narrow' });
+    return winHTML('Duell gegen ' + on, `<p class="lead">Wähle bis zu drei Stoffmon (${D.pick.length}/3). Das Team von ${on} siehst du erst im Kampf.</p>
+      <div class="duteam">${S.team.map((m, i) => `<button type="button" class="dmon" id="mdp-${i}" data-act="mduPick" data-arg="${i}" aria-pressed="${D.pick.indexOf(i) >= 0}">${monSVG(m.sp, m.lvl >= 3, '')}<span><b>${monName(m)}</b><small>Stufe ${m.lvl}</small>${ktPill(m.sp)}</span></button>`).join('')}</div>
+      <p class="note">Beide ziehen gleichzeitig. Ein Volltreffer gelingt nur mit der richtigen Begründung.</p>
+      <div class="row"><button type="button" class="gbtn big green" id="mdu-go" data-act="mduReady"${D.pick.length ? '' : ' disabled'}>Bereit</button><button type="button" class="gbtn white sm" id="mdu-book" data-act="mduBook">${D.book ? 'Kampfbuch schließen' : 'Kampfbuch'}</button><button type="button" class="gbtn white sm" id="mdu-quit" data-act="mduQuit">Aufgeben</button></div>${D.book ? kampfbuchHTML() : ''}`, { close: false });
+  }
+  const my = st.mons[me], his = st.mons[o], mf = my[st.cur[me]], hf = his[st.cur[o]], a = ktOf(mf.sp), d = ktOf(hf.sp);
+  let h = `<div class="battle" style="margin:-16px -18px -20px"><div class="bfield">
+    <div class="hpcard foe-card">${duName(hf)} · St. ${hf.lvl} ${ktPill(hf.sp)}${hpbar(hf)}<span class="note">${on}: ${his.filter(f => f.hp > 0).length} von ${his.length} übrig</span></div>
+    <div class="foe">${monSVG(hf.sp, hf.lvl >= 3, 'bob')}</div>
+    <div class="me"><div class="flip">${monSVG(mf.sp, mf.lvl >= 3, 'bob')}</div></div>
+    <div class="hpcard me-card">${duName(mf)} · St. ${mf.lvl} ${ktPill(mf.sp)}${hpbar(mf)}<span class="note">${Math.round(mf.hp)} / ${mf.max} KP</span></div>
+  </div><div class="bq">${msgsHTML((st.log || []).map(t => ['info', esc(t)]))}`;
+  const alive = (act) => my.map((f, i) => (i === st.cur[me] || f.hp <= 0) ? '' : `<button type="button" class="gbtn white sm" id="mds-${i}" data-act="${act}" data-arg="${i}">${duName(f)} (${KT[ktOf(f.sp)].n}, ${Math.round(f.hp)} KP)</button>`).join('');
+  if (st.phase === 'end') {
+    const w = st.win === me, dr = st.win === 'draw';
+    h += msgsHTML([[w ? 'ok' : dr ? 'info' : 'bad', w ? '<b>Gewonnen!</b> Stark gekämpft.' : dr ? 'Unentschieden.' : 'Diesmal hat ' + on + ' gewonnen. Schau ins Kampfbuch und fordere eine Revanche!']]) + `<div class="row"><button type="button" class="gbtn big" id="mdu-close" data-act="mduClose">Zurück in die Welt</button></div>`;
+  } else if (st.need[me]) {
+    h += `<p class="qq">Wen schickst du als Nächstes?</p><div class="row">${alive('mduSw')}</div>`;
+  } else if (st.need[o]) {
+    h += `<p class="note">Warte, bis ${on} das nächste Stoffmon schickt …</p>`;
+  } else if (D.why) {
+    h += `<p class="qq">Volltreffer möglich! Warum wirkt ${KT[a].atk} gut gegen ${KT[d].n}?</p><div class="opts">${D.why.map((x, i) => `<button type="button" class="opt" id="mdw-${i}" data-act="mduWhy" data-arg="${x[1]}">${esc(x[0])}</button>`).join('')}</div>`;
+  } else if (st.mv[me]) {
+    h += `<p class="note">Dein Zug steht fest. Warte auf ${on} …</p>`;
+  } else {
+    h += `<p class="qq">Was soll ${duName(mf)} tun?</p><div class="opts"><button type="button" class="opt" id="mdu-typ" data-act="mduAtk" data-arg="typ">${KT[a].atk} <small>(${KT[a].n})</small></button><button type="button" class="opt" id="mdu-norm" data-act="mduAtk" data-arg="norm">Rempler <small>(ohne Typ, schwächer)</small></button></div>
+      ${alive('mduSw') ? `<p class="note">Oder wechseln:</p><div class="row">${alive('mduSw')}</div>` : ''}${st.mv[o] ? `<p class="note">${on} hat schon gewählt.</p>` : ''}
+      <div class="row"><button type="button" class="gbtn white sm" id="mdu-book" data-act="mduBook">${D.book ? 'Kampfbuch schließen' : 'Kampfbuch'}</button><button type="button" class="gbtn white sm" id="mdu-quit" data-act="mduQuit">Aufgeben</button></div>${D.book ? kampfbuchHTML() : ''}`;
+  }
+  return winHTML('Duell gegen ' + on, h + '</div></div>', { close: false });
+};
+// Bosskampf (eigene Sicht)
+function mpBossIn(st) {
+  const old = UI.mbs && UI.mbs.st;
+  if (!UI.mbs) UI.mbs = { phase: 'team', pick: S.team.map((m, i) => i).sort((a, b) => S.team[b].lvl - S.team[a].lvl).slice(0, 3), mine: [], mi: 0, msgs: [] };
+  const B = UI.mbs; B.st = st;
+  if (!st) { mpBanner(); return; }
+  const fresh = !old || (old.phase !== 'prep' && old.phase !== 'fight' && (st.phase === 'prep' || st.phase === 'fight'));
+  const was = B.phase;
+  if (fresh) { Object.assign(B, { phase: 'team', mine: [], mi: 0, msgs: [], done: false }); if (st.phase === 'prep' || st.phase === 'fight') { if (UI.screen && UI.screen !== 'mpBoss') closeScreen(); openScreen('mpBoss'); sfx('enc'); } }
+  if (old && old.type !== st.type && st.phase === 'fight' && B.phase !== 'team') B.msgs = [['info', 'Das Wandelmon verwandelt sich! Jetzt hat es den Typ ' + KT[st.type].n + '.']].concat(B.phase === 'fb' ? B.msgs : []);
+  if (B.phase === 'rest' && Date.now() >= B.restEnd) { B.mine.forEach(f => { f.hp = Math.round(f.max * 0.6); }); B.mi = 0; B.phase = 'act'; B.msgs = [['ok', 'Deine Stoffmon haben sich erholt. Weiter geht’s!']]; }
+  if ((st.phase === 'won' || st.phase === 'lost') && !B.done && B.mine.length) { B.done = true; if (st.phase === 'won') { S.mpw.b++; save(); updateHUD(); sfx('win'); confetti(); } else sfx('lose'); }
+  // Nur Zeit und KP geändert: Anzeige an Ort und Stelle anpassen, damit Tipps auf Knöpfe nicht verloren gehen
+  if (UI.screen === 'mpBoss') {
+    const hd = $('#mbs-head'), bc = $('#mbs-bosscard'), rs = $('#mbs-rest');
+    if (!fresh && old && old.phase === st.phase && old.type === st.type && B.phase === was && hd && (bc || B.phase === 'team')) {
+      hd.textContent = mpBossHead(st); if (bc) bc.innerHTML = mpBossCard(st); if (rs) rs.textContent = mpRestText();
+    } else renderScreen();
+  }
+  mpBanner();
+}
+const mpBossHead = st => st.phase === 'prep' ? 'Der Kampf beginnt in ' + st.left + ' s. Wählt jetzt euer Team!' : st.phase === 'fight' ? '⏱ Noch ' + Math.floor(st.left / 60) + ':' + String(st.left % 60).padStart(2, '0') + ' · ' + st.n + ' Forschende kämpfen mit · Das Wandelmon wechselt alle ' + BOSS_SWITCH + ' s den Typ.' : st.phase === 'won' ? 'Geschafft! Das Wandelmon ist besiegt.' : 'Die Zeit ist um. Das Wandelmon ist entkommen.';
+const mpBossCard = st => `Wandelmon ${ktPill(BOSS_SP[st.type])}${hpbar({ hp: st.hp, max: st.max })}<span class="note">${st.hp} / ${st.max} KP</span>`;
+const mpRestText = () => 'Erholung: noch ' + Math.max(0, Math.ceil((UI.mbs.restEnd - Date.now()) / 1000)) + ' s';
+function mpBossHit(kind, mult, whyOk, d) {
+  const B = UI.mbs, me = B.mine[B.mi], a = ktOf(me.sp), out = [];
+  d = d || B.st.type;
+  const f = kind === 'typ' ? (mult === 2 ? 2.5 : mult) : 0.4, dmg = Math.round(dmgOf(me.lvl) * f);
+  mpToHost({ t: 'bsHit', dmg });
+  out.push([dmg > 0 ? 'ok' : 'bad', duName(me) + ' setzt ' + (kind === 'typ' ? KT[a].atk : 'Rempler') + ' ein. −' + dmg + ' KP' + (whyOk ? ', Volltreffer!' : '.')]);
+  if (kind === 'typ') {
+    const i = ktIdx(a, d), eff = ktEff(a, d);
+    if (whyOk === false) out.push(['bad', 'Die Begründung stimmt nicht, deshalb nur ein normaler Treffer. Richtig ist: ' + KT_CHART[i][3]]);
+    else if (eff === 0) out.push(['bad', 'Keine Wirkung! ' + KT_CHART[i][3]]);
+    else if (eff === 0.5) out.push(['info', 'Wenig wirksam. ' + KT_CHART[i][3]]);
+    if (eff !== 1) duDiscover(a, d, out);
+  } else out.push(['info', 'Der Rempler prallt am Wandelmon fast ab.']);
+  mpBossBack(out);
+}
+function mpBossBack(out) {
+  const B = UI.mbs, me = B.mine[B.mi], bt = B.st.type, eff = ktEff(bt, ktOf(me.sp));
+  const dmg = Math.round(dmgOf(3) * (eff === 2 ? 1.5 : eff >= 1 ? 1 : 0.8));
+  me.hp = Math.max(0, me.hp - dmg); sfx('hit');
+  out.push(['bad', 'Das Wandelmon schlägt zurück: ' + (eff >= 1 ? KT[bt].atk : 'Rempler') + ', −' + dmg + ' KP' + (eff === 2 ? ', sehr wirksam!' : '.')]);
+  if (me.hp <= 0) {
+    out.push(['info', duName(me) + ' ist erschöpft.']);
+    if (B.mine.some(f => f.hp > 0)) { B.msgs = out; B.phase = 'pick'; return; }
+    B.restEnd = Date.now() + BOSS_REST * 1000; B.phase = 'rest';
+    out.push(['info', 'Alle deine Stoffmon sind erschöpft. Sie erholen sich ' + BOSS_REST + ' Sekunden lang, dann kämpfst du weiter.']);
+  } else B.phase = 'fb';
+  B.msgs = out; save();
+}
+SCREENS.mpBoss = () => {
+  const B = UI.mbs, st = B.st;
+  if (!st) return winHTML('Bosskampf', '<p class="lead">Gerade läuft kein Bosskampf.</p><div class="row"><button type="button" class="gbtn" id="mbs-close" data-act="mbsClose">Zurück</button></div>', { close: false, cls: 'narrow' });
+  const head = `<p class="evline" id="mbs-head">${mpBossHead(st)}</p>`;
+  if (st.phase === 'won' || st.phase === 'lost') return winHTML('Bosskampf', head + msgsHTML([[st.phase === 'won' ? 'ok' : 'bad', st.phase === 'won' ? '<b>Gemeinsam gewonnen!</b> Jeder richtig begründete Volltreffer hat geholfen.' : 'Noch ' + st.hp + ' KP übrig. Beim nächsten Mal: mehr Volltreffer mit dem passenden Typ!']]) + `<div class="row"><button type="button" class="gbtn big" id="mbs-close" data-act="mbsClose">Zurück in die Welt</button></div>`, { close: false, cls: 'narrow' });
+  if (B.phase === 'team') {
+    return winHTML('Bosskampf: Wandelmon', head + `<p class="lead">Das Wandelmon verwandelt sich immer wieder in einen anderen Typ: ${Object.keys(BOSS_SP).map(t => KT[t].n).join(', ')}. Nimm Stoffmon mit verschiedenen Typen mit.</p>
+      <h3>Wähle bis zu drei Stoffmon (${B.pick.length}/3)</h3><div class="duteam">${S.team.map((m, i) => `<button type="button" class="dmon" id="mbp-${i}" data-act="mbsPick" data-arg="${i}" aria-pressed="${B.pick.indexOf(i) >= 0}">${monSVG(m.sp, m.lvl >= 3, '')}<span><b>${monName(m)}</b><small>Stufe ${m.lvl}</small>${ktPill(m.sp)}</span></button>`).join('')}</div>
+      <div class="row"><button type="button" class="gbtn big green" id="mbs-go" data-act="mbsGo"${B.pick.length ? '' : ' disabled'}>${st.phase === 'prep' ? 'Team bereit' : 'Los geht’s'}</button><button type="button" class="gbtn white sm" id="mbs-book" data-act="mbsBook">${B.book ? 'Kampfbuch schließen' : 'Kampfbuch'}</button><button type="button" class="gbtn white sm" id="mbs-close" data-act="mbsClose">Später</button></div>${B.book ? kampfbuchHTML() : ''}`, { close: false });
+  }
+  const me = B.mine[B.mi], a = ktOf(me.sp);
+  let h = head + `<div class="battle" style="margin:0 -18px -20px"><div class="bfield">
+    <div class="hpcard foe-card" id="mbs-bosscard">${mpBossCard(st)}</div>
+    <div class="foe boss">${monSVG(BOSS_SP[st.type], true, 'bob')}</div>
+    <div class="me"><div class="flip">${monSVG(me.sp, me.lvl >= 3, 'bob')}</div></div>
+    <div class="hpcard me-card">${duName(me)} · St. ${me.lvl} ${ktPill(me.sp)}${hpbar(me)}<span class="note">${Math.round(me.hp)} / ${me.max} KP</span></div>
+  </div><div class="bq">`;
+  const swaps = act => B.mine.map((f, i) => (i === B.mi || f.hp <= 0) ? '' : `<button type="button" class="gbtn white sm" id="mbsw-${i}" data-act="${act}" data-arg="${i}">${duName(f)} (${KT[ktOf(f.sp)].n}, ${Math.round(f.hp)} KP)</button>`).join('');
+  if (st.phase === 'prep') h += `<p class="note">Gleich geht’s los …</p>`;
+  else if (B.phase === 'rest') h += msgsHTML(B.msgs) + `<p class="note" id="mbs-rest">${mpRestText()}</p>`;
+  else if (B.phase === 'pick') h += msgsHTML(B.msgs) + `<p class="qq">Wen schickst du als Nächstes?</p><div class="row">${swaps('mbsSw')}</div>`;
+  else if (B.phase === 'why') h += `<p class="qq">Volltreffer möglich! Warum wirkt ${KT[a].atk} gut gegen ${KT[st.type].n}?</p><div class="opts">${B.why.map((x, i) => `<button type="button" class="opt" id="mbw-${i}" data-act="mbsWhy" data-arg="${x[1]}">${esc(x[0])}</button>`).join('')}</div>`;
+  else if (B.phase === 'fb') h += msgsHTML(B.msgs) + `<div class="row"><button type="button" class="gbtn big" id="mbs-next" data-act="mbsNext">Weiter</button></div>`;
+  else h += msgsHTML(B.msgs) + `<p class="qq">Was soll ${duName(me)} tun?</p><div class="opts"><button type="button" class="opt" id="mbs-typ" data-act="mbsAtk" data-arg="typ">${KT[a].atk} <small>(${KT[a].n})</small></button><button type="button" class="opt" id="mbs-norm" data-act="mbsAtk" data-arg="norm">Rempler <small>(prallt fast ab)</small></button></div>
+    ${swaps('mbsSw') ? `<p class="note">Oder wechseln (das Wandelmon greift dann an):</p><div class="row">${swaps('mbsSw')}</div>` : ''}
+    <div class="row"><button type="button" class="gbtn white sm" id="mbs-book" data-act="mbsBook">${B.book ? 'Kampfbuch schließen' : 'Kampfbuch'}</button><button type="button" class="gbtn white sm" id="mbs-close" data-act="mbsClose">Pause</button></div>${B.book ? kampfbuchHTML() : ''}`;
+  return winHTML('Bosskampf: Wandelmon', h + '</div></div>', { close: false });
+};
+SCREENS.mpPlayer = () => {
+  const id = UI.mpp, r = mpWho(id);
+  if (!r) return winHTML('Mehrspieler', '<p class="lead">Diese Person ist nicht mehr im Raum.</p><div class="row"><button type="button" class="gbtn" id="mpp-close" data-act="close">Schließen</button></div>', { cls: 'narrow' });
+  return winHTML(esc(r.name), `<p class="lead">Was möchtest du mit ${esc(r.name)} machen?</p><div class="row"><button type="button" class="gbtn big" id="mpp-tr" data-act="mpAskTr" data-arg="${id}">Tauschen</button><button type="button" class="gbtn big green" id="mpp-du" data-act="mpAskDu" data-arg="${id}">Zum Duell herausfordern</button></div>`, { cls: 'narrow' });
+};
+function menuMP() {
+  if (!MP.on) {
+    return `<p class="lead">Spielt zusammen auf einer Karte: Stoffmon tauschen, gegeneinander kämpfen und gemeinsam gegen das Wandelmon antreten. Eine Person öffnet einen Raum, alle anderen geben den Raum-Code ein.</p>
+      <div class="row"><button type="button" class="gbtn big green" id="mp-create" data-act="mpCreate"${MP.busy ? ' disabled' : ''}>Raum öffnen</button></div>
+      <h3>Einem Raum beitreten</h3><div class="row"><input id="mp-code" class="inp" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="z. B. KRTM" aria-label="Raum-Code" value="${esc(UI.mpcode || '')}" style="width:9em;text-transform:uppercase;font-size:20px;font-weight:800;letter-spacing:.15em"><button type="button" class="gbtn big" id="mp-join" data-act="mpJoin"${MP.busy ? ' disabled' : ''}>Beitreten</button></div>
+      ${MP.msg ? msgsHTML([['info', esc(MP.msg)]]) : ''}
+      <p class="note">Alle sind immer in derselben Welt. Mit dem Bus fährt nur, wer den Raum geöffnet hat, und dann fahren alle mit. Ihr braucht Internet. Dein Spielstand bleibt auf deinem Gerät.</p>`;
+  }
+  const me = MP.id, b = MP.host && MPH.boss, bRun = UI.mbs && UI.mbs.st && (UI.mbs.st.phase === 'prep' || UI.mbs.st.phase === 'fight');
+  let h = `<p class="lead">Raum-Code: <b class="mp-code">${esc(MP.code)}</b> · ${MP.roster.length} ${MP.roster.length === 1 ? 'Person' : 'Personen'} · ${WORLD_NAME[WORLD]}</p>
+    <p class="note">Lauf auf der Karte zu jemandem und drück die A-Taste (Leertaste), oder wähle hier aus.</p>
+    <ul class="mp-list">${MP.roster.map(r => `<li><span class="mp-dot" style="background:${PALS['mp' + (r.c % 8)].coat}"></span><b>${esc(r.name)}</b>${r.host ? ' <small>(Raum)</small>' : ''}${r.id === me ? ' <small>(du)</small>' : `<span class="row"><button type="button" class="gbtn sm" id="mpl-tr-${r.id}" data-act="mpAskTr" data-arg="${r.id}">Tauschen</button><button type="button" class="gbtn sm green" id="mpl-du-${r.id}" data-act="mpAskDu" data-arg="${r.id}">Duell</button></span>`}</li>`).join('')}</ul>`;
+  if (bRun) h += `<div class="row"><button type="button" class="gbtn big green" id="mp-bossopen" data-act="mbsOpen">Zum Bosskampf</button></div>`;
+  if (MP.host && !(b && (b.phase === 'prep' || b.phase === 'fight'))) {
+    h += `<h3>Bosskampf für alle</h3><p class="note">Alle im Raum kämpfen gleichzeitig gegen das Wandelmon (${BOSS_SECS / 60} Minuten). Es wechselt alle ${BOSS_SWITCH} Sekunden den Typ. Die KP richten sich nach der Zahl der Personen im Raum.</p>
+      <div class="row">${Object.keys(BOSS_DIFF).map(k => `<button type="button" class="gbtn ${k === 'normal' ? 'green' : 'white'}" id="mp-boss-${k}" data-act="mpBoss" data-arg="${k}">Starten: ${k}</button>`).join('')}</div>`;
+  }
+  h += `<div class="row" style="margin-top:14px"><button type="button" class="gbtn white" id="mp-leave" data-act="mpLeave">${MP.host ? 'Raum schließen' : 'Raum verlassen'}</button></div>`;
+  return h;
+}
+// Bus im Mehrspieler: nur der Host fährt, und nur in Welten, die alle freigeschaltet haben
+function mpTravelNote() {
+  if (!MP.on) return '';
+  if (!MP.host) { const h = MP.roster.find(r => r.host); return 'Ihr seid zusammen in einem Raum. Nur ' + (h ? esc(h.name) : 'die Person mit dem Raum') + ' kann mit der ganzen Gruppe losfahren.'; }
+  if (Object.keys(MPH.ses).length || (MPH.boss && (MPH.boss.phase === 'prep' || MPH.boss.phase === 'fight'))) return 'Gerade läuft noch ein Tausch, ein Duell oder der Bosskampf. Danach könnt ihr losfahren.';
+  return '';
+}
+const mpTravelOk = w => !MP.on || [...MPH.players.values()].every(p => p.unl.indexOf(w) >= 0);
+function mpHostTravel(w) {
+  if (!MP.on || !MP.host) return;
+  MPH.w = w;
+  MPH.players.forEach((p, id) => { if (id !== MP.id) mpSend(id, { t: 'world', w, by: S.name }); });
+}
+const MP_ACT = {
+  mpCreate() { mpCreate(); },
+  mpJoin() { const i = $('#mp-code'); if (i) UI.mpcode = i.value; mpJoin(); },
+  mpLeave() { mpLeave(); },
+  mpAskTr(id) { closeScreen(); mpAsk('tr', id); return 'keep'; },
+  mpAskDu(id) { closeScreen(); mpAsk('du', id); return 'keep'; },
+  mpYes() { mpAnswer(true); return 'keep'; },
+  mpNo() { mpAnswer(false); return 'keep'; },
+  mpBoss(k) { mpBossStart(k); },
+  mtrOffer(sp) { mpToHost({ t: 'trOffer', sp }); return 'keep'; },
+  mtrOk() { mpToHost({ t: 'trOk' }); return 'keep'; },
+  mtrCancel() { mpToHost({ t: 'trCancel' }); UI.mtr = null; closeScreen(); return 'keep'; },
+  mtrClose() { UI.mtr = null; closeScreen(); return 'keep'; },
+  mduPick(i) { const D = UI.mdu; i = +i; const k = D.pick.indexOf(i); if (k >= 0) D.pick.splice(k, 1); else if (D.pick.length < 3) D.pick.push(i); else toast('Höchstens drei Stoffmon pro Kampf.'); },
+  mduBook() { UI.mdu.book = !UI.mdu.book; },
+  mduReady() { const D = UI.mdu; if (!D.pick.length) return; mpToHost({ t: 'duTeam', mons: D.pick.map(i => [S.team[i].sp, S.team[i].lvl]) }); D.book = false; return 'keep'; },
+  mduAtk(kind) {
+    const D = UI.mdu, st = D.st, me = MP.id, o = st.a === me ? st.b : st.a, a = ktOf(st.mons[me][st.cur[me]].sp), d = ktOf(st.mons[o][st.cur[o]].sp), i = ktIdx(a, d);
+    if (kind === 'typ') {
+      if (ktEff(a, d) === 2) { D.why = shuffle([[KT_CHART[i][3], '1'], [KT_CHART[i][4], '0']]); return; }
+      if (ktEff(a, d) !== 1) { duDiscover(a, d, []); save(); }
+      mpToHost({ t: 'duMove', a: 'typ', m: ktEff(a, d) }); return 'keep';
+    }
+    mpToHost({ t: 'duMove', a: 'norm' }); return 'keep';
+  },
+  mduWhy(k) {
+    const D = UI.mdu, st = D.st, me = MP.id, o = st.a === me ? st.b : st.a; if (!D.why) return;
+    D.why = null; duDiscover(ktOf(st.mons[me][st.cur[me]].sp), ktOf(st.mons[o][st.cur[o]].sp), []); save();
+    mpToHost({ t: 'duMove', a: 'typ', m: 2, ok: k === '1' }); return 'keep';
+  },
+  mduSw(i) { const D = UI.mdu; mpToHost(D.st.need[MP.id] ? { t: 'duPick', i: +i } : { t: 'duMove', a: 'sw', i: +i }); return 'keep'; },
+  mduQuit() { mpToHost({ t: 'duQuit' }); UI.mdu = null; closeScreen(); return 'keep'; },
+  mduClose() { UI.mdu = null; closeScreen(); return 'keep'; },
+  mbsOpen() { if (UI.mbs && UI.mbs.st) { if (UI.screen) closeScreen(); openScreen('mpBoss'); } mpBanner(); return 'keep'; },
+  mbsPick(i) { const B = UI.mbs; i = +i; const k = B.pick.indexOf(i); if (k >= 0) B.pick.splice(k, 1); else if (B.pick.length < 3) B.pick.push(i); else toast('Höchstens drei Stoffmon.'); },
+  mbsBook() { UI.mbs.book = !UI.mbs.book; },
+  mbsGo() {
+    const B = UI.mbs; if (!B.pick.length) return;
+    B.mine = B.pick.map(i => fighter(S.team[i].sp, S.team[i].lvl, i)); B.mi = 0; B.phase = 'act'; B.book = false;
+    B.msgs = [['info', 'Du schickst ' + duName(B.mine[0]) + ' (' + KT[ktOf(B.mine[0].sp)].n + ').']];
+  },
+  mbsAtk(kind) {
+    const B = UI.mbs; if (B.phase !== 'act' || B.st.phase !== 'fight') return;
+    if (kind === 'typ') {
+      const a = ktOf(B.mine[B.mi].sp), d = B.st.type, i = ktIdx(a, d);
+      if (ktEff(a, d) === 2) { B.why = shuffle([[KT_CHART[i][3], '1'], [KT_CHART[i][4], '0']]); B.whyT = d; B.phase = 'why'; return; }
+      mpBossHit('typ', ktEff(a, d), null); return;
+    }
+    mpBossHit('norm', 1, null);
+  },
+  mbsWhy(k) { const B = UI.mbs; if (B.phase !== 'why') return; mpBossHit('typ', k === '1' ? 2 : 1, k === '1', B.whyT); },
+  mbsSw(i) {
+    const B = UI.mbs; i = +i; if (!B.mine[i] || B.mine[i].hp <= 0 || i === B.mi) return;
+    const was = B.phase; B.mi = i;
+    if (was === 'pick') { B.phase = 'act'; B.msgs = [['info', 'Du schickst ' + duName(B.mine[i]) + '.']]; return; }
+    if (was !== 'act' || B.st.phase !== 'fight') return;
+    mpBossBack([['info', 'Du wechselst zu ' + duName(B.mine[i]) + '.']]);
+  },
+  mbsNext() { const B = UI.mbs; if (B.phase === 'fb') { B.phase = 'act'; B.msgs = []; } },
+  mbsClose() { closeScreen(); mpBanner(); return 'keep'; }
+};
 /* ---------- Kompetenz-Statistik Kolbenhausen/Salzhafen, Spielzeit ---------- */
 const ST12_GROUPS = ['beob', 'mess', 'klass', 'ident', 'wissen', 'gem', 'verf', 'eig', 'rein'];
 const ST12_LABEL = {
@@ -4923,6 +5582,9 @@ const BADGES = [
   { id: 'liga3', w: 3, n: 'Liga Funkenstadt', d: 'Besiege die drei Liga-Trainer in Funkenstadt.', ok: () => ligaWorld(3) >= 3 },
   { id: 'champ', w: 0, n: 'Liga-Champion', d: 'Besiege alle neun Trainer und danach Prof. Kolbe.', ok: () => ligaHas('champ') },
   { id: 'kbuch', w: 0, n: 'Kampfbuch komplett', d: 'Entdecke alle Einträge im Kampfbuch.', ok: () => KT_CHART.every((e, i) => S.kbuch & (1 << i)) },
+  { id: 'mptausch', w: 0, n: 'Tauschpartner', d: 'Tausche im Mehrspieler-Raum ein Stoffmon.', ok: () => S.mpw.t > 0 },
+  { id: 'mpduell', w: 0, n: 'Duell-Sieger', d: 'Gewinne ein Duell gegen eine andere Person.', ok: () => S.mpw.d > 0 },
+  { id: 'mpboss', w: 0, n: 'Wandelmon-Bezwinger', d: 'Besiegt das Wandelmon gemeinsam im Bosskampf.', ok: () => S.mpw.b > 0 },
   { id: 'welten', w: 0, n: 'Weltenbummler', d: 'Fahr mit dem Bus nach Salzhafen und nach Funkenstadt.', ok: () => !!(S.c2.arrived && S.c3.arrived) }
 ];
 const BADGE_COL = { 0: '#8e5bd9', 1: '#2d6cdf', 2: '#1fa3b3', 3: '#e8601a' };
@@ -5134,11 +5796,11 @@ document.addEventListener('change', e => { if (e.target.id === 'file-in') { read
 ['dragleave', 'drop'].forEach(t => document.addEventListener(t, e => { if (UI.screen !== 'teacher') return; e.preventDefault(); const d = $('#drop'); if (d) d.classList.remove('over'); if (t === 'drop' && e.dataTransfer) readCodeFiles(e.dataTransfer.files); }));
 
 /* ================= Ereignisse ================= */
-const ACT = Object.assign({}, LAB_ACT, LAB2_ACT, ENC_ACT, MENU_ACT, BAT_ACT, TEACH_ACT, ACT3, DUEL_ACT, {
+const ACT = Object.assign({}, LAB_ACT, LAB2_ACT, ENC_ACT, MENU_ACT, BAT_ACT, TEACH_ACT, ACT3, DUEL_ACT, MP_ACT, {
   close() { closeScreen(); return 'keep'; },
   openMenu() { UI.feed = null; UI.code = ''; openScreen('menu'); return 'keep'; },
   openLab() { if (WORLD === 3) openLab3(); else if (WORLD === 2) openLab2(); else openLab(); return 'keep'; },
-  travelTo(w) { travel(+w); return 'keep'; },
+  travelTo(w) { travel(+w); mpHostTravel(+w); return 'keep'; },
   continue() { UI.screen = null; renderScreen(); placePlayer(); updateHUD(); return 'keep'; },
   askNew() { UI.newGame = true; UI.restore = false; UI.dlc = false; },
   restoreShow() { UI.restore = true; UI.newGame = false; UI.dlc = false; UI.rerr = ''; },
@@ -5216,6 +5878,7 @@ document.addEventListener('input', e => {
   if (k === 'abname') { S.name = e.target.value; UI.code = ''; }
   if (k === 'abkurs') { S.kurs = e.target.value; UI.code = ''; }
   if (e.target.id === 't-name') UI.tname = e.target.value;
+  if (e.target.id === 'mp-code') UI.mpcode = e.target.value;
   if (e.target.id === 'codes') { UI.teacher = e.target.value; clearTimeout(tTimer); tTimer = setTimeout(() => { const o = $('#t-out'); if (o) o.innerHTML = teacherTable(); }, 200); }
 });
 let tTimer = null;
@@ -5266,6 +5929,7 @@ function placePlayer() {
   if (!walkable(x, y)) { if (WORLD > 1) { x = ARRIVE[WORLD].x; y = ARRIVE[WORLD].y; } else { x = 17; y = 23; } }
   PL.x = PL.tx = x; PL.y = PL.ty = y; PL.dir = S.dir || 'down'; PL.moving = false;
   FOL.x = FOL.tx = x; FOL.y = FOL.ty = y;
+  mpPos(true);
 }
 function selfCheck() {
   try {
