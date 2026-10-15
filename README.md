@@ -68,6 +68,15 @@ Dazu 8 wilde Stoffmon, die nur bestimmte *Reaktionen* aus dem Reaktionsbuch fres
 - **Balance** (per Simulation abgestimmt): Wer nur rät, gewinnt die späteren Kämpfe selten. Wer die Typen gezielt einsetzt und richtig begründet, gewinnt fast immer. Verlorene Kämpfe lassen sich sofort wiederholen.
 - Antworten im Kampf zählen **nicht** in die Kompetenz-Ampeln und den Ergebnis-Code. Liga-Fortschritt und Kampfbuch stehen im Fortsetzungs-Code.
 
+## Charakter und Ausrüstung
+
+- **Figur erstellen:** Nach dem Namen (neues Spiel oder Direktstart) wählt man Hautton, Frisur (Kurz, Lang, Zopf, Locken, Stirnband), Haarfarbe, Augen, Kittel-, T-Shirt- und Hosenfarbe und eine Brille – oder würfelt. Später: Menü → „Charakter“ → „Aussehen ändern“.
+- **Charakter-Fenster** (Menü → „Charakter“) im Stil klassischer Rollenspiele: große Figur zum Drehen, sieben Ausrüstungsplätze (Kopf, Augen, Kittel, Hände, Schuhe, Rücken, Werkzeug) plus Begleiter, Inventar mit 29 Teilen in vier Seltenheiten (Gewöhnlich, Selten, Episch, Legendär). Angetippte Teile zeigen, wofür es sie gibt.
+- **Woher:** Jedes Teil gehört zu einem Abzeichen (z. B. Schutzbrille für den ersten Versuch, Hafenmeister-Mütze für die Hafenschlamm-Prüfung, Champion-Krone für den Liga-Champion) oder liegt in einer der 9 versteckten Truhen (3 pro Welt; drüberlaufen öffnet sie).
+- **Komfort-Boni (nie im Kampf):** Flitzer-Turnschuhe/Raketen-Sneaker (schneller laufen), Gras-Stiefel (seltener wilde Stoffmon im Gras), Glücks-Handschuhe (ein Herz mehr Geduld beim Fangen), Großer Rucksack (eine Portion mehr pro Rätselprobe), Kompass-Brille (Pfeil zum nächsten „!“), Leuchtstab (Pfeil zur nächsten Truhe).
+- **Forscher-Stufe:** 1 + Zahl der Abzeichen, mit Titel von „Laborneuling“ bis „Chemie-Legende“.
+- Im Mehrspieler-Raum sehen alle das Aussehen und die Ausrüstung der anderen.
+
 ## Mehrspieler (live)
 
 - **Raum:** Menü → „Mehrspieler“ → „Raum öffnen“ zeigt einen Code aus vier Buchstaben. Alle anderen geben ihn unter „Einem Raum beitreten“ ein. Den Raum kann ein Kind oder die Lehrkraft öffnen; bis zu 30 Personen.
@@ -77,7 +86,7 @@ Dazu 8 wilde Stoffmon, die nur bestimmte *Reaktionen* aus dem Reaktionsbuch fres
 - **Bosskampf:** Nur wer den Raum geöffnet hat, startet ihn (leicht/normal/schwer). Alle kämpfen 3 Minuten gleichzeitig gegen das Wandelmon, das alle 30 Sekunden den Typ wechselt; jeder Treffer zieht vom gemeinsamen KP-Balken ab. Volltreffer mit richtiger Begründung zählen ×2,5, der Rempler prallt fast ab. Wer alle Stoffmon verliert, erholt sich 20 Sekunden und kämpft weiter.
 - **Technik:** Verbindung per WebRTC über PeerJS wie bei der Galvani-Station. Der öffentliche Vermittlungsdienst `0.peerjs.com` muss erreichbar sein; danach laufen die Daten direkt zwischen den Geräten. Das Gerät mit dem Raum ist der Schiedsrichter – schließt es den Raum oder verliert die Verbindung, endet der Raum für alle. Ein eigener PeerJS-Server lässt sich in `CONFIG.peer` eintragen.
 - Der Mehrspieler-Modus läuft zuverlässig nur in der gehosteten Version (`index.html` + `peerjs.min.js`, z. B. GitHub Pages). Im Claude-Artifact wird PeerJS aus dem Netz nachgeladen; ob die Verbindung dort zugelassen wird, ist nicht sicher.
-- Spielstände bleiben auf jedem Gerät. Getauschte Stoffmon stehen im Fortsetzungs-Code; die Mehrspieler-Abzeichen werden nur auf dem Gerät gespeichert. Mehrspieler-Antworten zählen nicht in Kompetenz-Ampeln und Ergebnis-Code.
+- Spielstände bleiben auf jedem Gerät. Getauschte Stoffmon und die Mehrspieler-Erfolge stehen im Fortsetzungs-Code. Mehrspieler-Antworten zählen nicht in Kompetenz-Ampeln und Ergebnis-Code.
 
 ## Abgabe über Microsoft Forms
 
@@ -101,6 +110,6 @@ Einfache Soundeffekte (Dialog, Fund, Begegnung, richtig/falsch, Fangen, Arena, R
 
 ## Geteilte iPads: Fortsetzungs-Code
 
-Im Menü unter „Speicher-Code“ steht ein 143-stelliger Code (Fünfergruppen, ohne 0/O und 1/I; ältere 50-, 63-, 110- und 138-stellige Codes werden weiter gelesen). Auf einem anderen Gerät: Titelbild → „Mit Fortsetzungs-Code weiterspielen“ → Name und Code eingeben. Gespeichert sind Forscherbuch, Stoffe, Stoffmon mit Stufen, Arena, Rätselpunkte, der Fortschritt in Salzhafen und Funkenstadt (Reaktionsbuch, Aufträge), die Kompetenz-Ampeln, die Spielzeit, Liga-Fortschritt und Kampfbuch sowie die Statistik für den Ergebnis-Code; nicht gespeichert werden Position in der Welt und eine angefangene Rätselprobe. Eine Prüfsumme erkennt Tippfehler.
+Im Menü unter „Speicher-Code“ steht ein 153-stelliger Code (Fünfergruppen, ohne 0/O und 1/I; ältere 50-, 63-, 110-, 138- und 143-stellige Codes werden weiter gelesen). Auf einem anderen Gerät: Titelbild → „Mit Fortsetzungs-Code weiterspielen“ → Name und Code eingeben. Gespeichert sind Forscherbuch, Stoffe, Stoffmon mit Stufen, Arena, Rätselpunkte, der Fortschritt in Salzhafen und Funkenstadt (Reaktionsbuch, Aufträge), die Kompetenz-Ampeln, die Spielzeit, Liga-Fortschritt und Kampfbuch, Aussehen, angelegte Ausrüstung, geöffnete Truhen und Mehrspieler-Erfolge sowie die Statistik für den Ergebnis-Code; nicht gespeichert werden Position in der Welt und eine angefangene Rätselprobe. Eine Prüfsumme erkennt Tippfehler.
 
 Tipp: Fügt man im Formular eine zweite Textfrage hinzu und trägt beim vorausgefüllten Link dort `SPEICHER` ein, landet der Fortsetzungs-Code automatisch mit im Formular – so kann die Lehrkraft vergessene Codes nachschlagen.

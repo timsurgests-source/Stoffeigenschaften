@@ -325,6 +325,33 @@ button.dmon[aria-pressed="true"]{background:var(--sun)}
 .trade{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:8px 0}
 .trade-ar{font-size:32px;font-weight:900}
 @media (max-width:560px){.trade{grid-template-columns:1fr}.trade-ar{text-align:center}.mp-ask{top:calc(170px + env(safe-area-inset-top,0px))}}
+.cs{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;background:linear-gradient(#2a2f4a,#1d2340);border:3px solid var(--ink);border-radius:16px;padding:12px;color:#fff}
+.cs-col{display:grid;gap:8px}
+.cs-slot{width:76px;height:76px;border-radius:12px;border:3px solid var(--rc);background:#30375a;color:#fff;display:grid;place-items:center;align-content:center;gap:2px;cursor:pointer;box-shadow:inset 0 0 12px rgba(0,0,0,.45),0 0 8px color-mix(in srgb,var(--rc) 45%,transparent)}
+.cs-slot.on{outline:3px solid #ffd23f;outline-offset:2px}
+.cs-slot small{font-size:11px;font-weight:800;opacity:.8}
+.cs-ic{font-size:30px;line-height:1;min-height:30px}
+.cs-mon svg{width:40px;height:40px}
+.cs-mid{display:grid;justify-items:center;gap:8px;text-align:center}
+.cs-fig{width:160px;height:160px;image-rendering:pixelated;background:radial-gradient(circle,#4a5380 0,#2a2f4a 70%);border-radius:50%;border:3px solid #ffd23f}
+.cs-title{display:grid}.cs-title b{font-family:var(--f-display);font-size:22px}.cs-title span{color:#ffd23f;font-weight:800}
+.cs-bar{width:100%;max-width:240px;height:12px;border:2px solid #000;border-radius:999px;background:#30375a;overflow:hidden}.cs-bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd23f,#ff9800)}
+.cs-mid .note{color:#c9cfdb}
+.cs-info{display:flex;gap:12px;align-items:flex-start;margin:10px 0;border:3px solid var(--rc,var(--ink));border-radius:14px;padding:10px 12px;background:#fff}
+.cs-info p{margin:4px 0}
+.cs-big{font-size:40px;line-height:1}
+.inv{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px}
+.inv-it{position:relative;aspect-ratio:1;border-radius:10px;border:3px solid var(--rc);background:#30375a;font-size:28px;color:#fff;cursor:pointer;display:grid;place-items:center}
+.inv-it.locked{opacity:.45;filter:grayscale(1);font-size:22px;font-weight:900}
+.inv-it.on{outline:3px solid #ffd23f;outline-offset:2px}
+.inv-it i{position:absolute;right:2px;bottom:0;font-size:13px;font-style:normal;color:#9ad7a8;font-weight:900}
+.lk{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start}
+.lk-prev{display:grid;justify-items:center;gap:8px;background:linear-gradient(#2a2f4a,#1d2340);border-radius:16px;padding:14px;border:3px solid var(--ink)}
+.lk-row{display:grid;grid-template-columns:90px 1fr;align-items:center;gap:8px;margin:6px 0}.lk-row>span{font-weight:800}
+.lk-row>div{display:flex;flex-wrap:wrap;gap:6px}
+.sw{width:34px;height:34px;border-radius:50%;border:3px solid var(--ink);cursor:pointer}
+.sw[aria-pressed=true]{outline:3px solid #ffd23f;outline-offset:2px;transform:scale(1.1)}
+@media (max-width:560px){.cs{grid-template-columns:1fr;justify-items:center}.cs-col{grid-auto-flow:column}.cs-slot{width:60px;height:64px}.cs-ic{font-size:24px;min-height:24px}.lk{grid-template-columns:1fr}.lk-row{grid-template-columns:1fr}}
 .bfield .foe.boss .mon{filter:drop-shadow(0 0 10px #ffd23f) drop-shadow(0 0 4px #e8412c)}
 .evline{margin:0;padding:8px 12px;border:3px solid var(--ink);border-radius:12px;background:#fff3b0;font-weight:900}
 .evline small{display:block;font-weight:700;color:var(--ink-2)}
@@ -827,7 +854,7 @@ function updateSndBtn() { const b = $('#btn-snd'); if (b) { b.innerHTML = sndIco
 function fresh() {
   return { v: 1, started: false, name: '', kurs: '', x: 17, y: 23, dir: 'down', flags: {}, stoffe: ORDER.filter(id => STOFFE[id].start),
     dex: {}, exp: {}, team: [], caught: {}, selR: 0, selW: 0, arena: { tries: 0, won: false, qr: 0, qt: 0 }, items: {}, lab: { stoff: 'wasser', exp: 'kurve' },
-    probe: null, probeNr: 0, rp: 0, rpSolved: 0, rpW: 0, expBase: { first: 0, wrong: 0 }, world: 1, badges: null, st: {}, time: [0, 0, 0], liga: 0, kbuch: 0, buddy: -1, mpw: { t: 0, d: 0, b: 0 },
+    probe: null, probeNr: 0, rp: 0, rpSolved: 0, rpW: 0, expBase: { first: 0, wrong: 0 }, world: 1, badges: null, st: {}, time: [0, 0, 0], liga: 0, kbuch: 0, buddy: -1, mpw: { t: 0, d: 0, b: 0 }, look: [0, 4, 0, 0, 0, 0, 0, 0], equip: {}, chest: 0, gearSeen: {},
     c2: { unlocked: 0, arrived: 0, direct: 0, medal: 0, m: {}, v: {}, kf: 0, vf: 0, pf: 0, steps: 0, pa: {} }, c3: newC3() };
 }
 function load() {
@@ -862,7 +889,7 @@ function saveHash(bits) { const str = bits + '|' + CONFIG.salt + '|save'; let h 
 function makeSave() {
   const w = [];
   const put = (n, v) => { v = clamp(Math.round(v) || 0, 0, Math.pow(2, n) - 1); for (let i = n - 1; i >= 0; i--) w.push(Math.floor(v / Math.pow(2, i)) % 2); };
-  put(4, 5);
+  put(4, 6);
   ORDER.forEach(id => put(1, S.stoffe.indexOf(id) >= 0 ? 1 : 0));
   ORDER.forEach(id => PROPS.forEach(p => put(1, known(id, p) ? 1 : 0)));
   SP_ORDER.forEach(sp => { const m = S.team.find(x => x.sp === sp); put(3, m ? m.lvl : 0); });
@@ -871,7 +898,7 @@ function makeSave() {
   MISS.forEach(m => put(2, c2.m[m.id] || 0));
   put(6, c2.kf); put(7, c2.vf); put(6, c2.pf); put(7, c2.steps);
   VERF_ORDER.forEach(v => put(1, c2.pa[v] ? 1 : 0));
-  c3Pack(put); extraPack(put); put(LIGA_ORDER.length, S.liga); put(KT_CHART.length, S.kbuch);
+  c3Pack(put); extraPack(put); put(LIGA_ORDER.length, S.liga); put(KT_CHART.length, S.kbuch); lookPack(put);
   SAVE_FLAGS.forEach(f => put(1, S.flags[f] ? 1 : 0));
   put(1, S.arena.won ? 1 : 0); put(4, S.arena.tries); put(8, S.arena.qr); put(8, S.arena.qt);
   put(8, S.selR); put(8, S.selW); put(3, S.rp); put(6, S.rpSolved); put(6, S.rpW); put(7, S.probeNr);
@@ -889,8 +916,8 @@ function readSave(code) {
   let pos = 0;
   const get = n => { const v = parseInt(bits.slice(pos, pos + n), 2); pos += n; return v; };
   const ver = get(4);
-  if (ver < 1 || ver > 5) return { err: 'Dieser Code gehört zu einer anderen Spielversion.' };
-  const need = ver === 1 ? 50 : ver === 2 ? 63 : ver === 3 ? 110 : ver === 4 ? 138 : saveLenNow();
+  if (ver < 1 || ver > 6) return { err: 'Dieser Code gehört zu einer anderen Spielversion.' };
+  const need = ver === 1 ? 50 : ver === 2 ? 63 : ver === 3 ? 110 : ver === 4 ? 138 : ver === 5 ? 143 : saveLenNow();
   if (c.length !== need) return { err: 'Der Code muss ' + need + ' Zeichen lang sein (ohne Bindestriche). Du hast ' + c.length + ' eingegeben.' };
   const o = { stoffe: ORDER.filter(() => get(1)), dex: {} };
   ORDER.forEach(id => PROPS.forEach(p => { if (get(1)) (o.dex[id] || (o.dex[id] = {}))[p] = 1; }));
@@ -904,6 +931,7 @@ function readSave(code) {
     if (ver >= 3) o.c3 = c3Unpack(get);
     if (ver >= 4) extraUnpack(get, o);
     if (ver >= 5) { o.liga = get(LIGA_ORDER.length); o.kbuch = get(KT_CHART.length); }
+    if (ver >= 6) lookUnpack(get, o);
   }
   o.flags = {}; SAVE_FLAGS.forEach(f => { if (get(1)) o.flags[f] = 1; });
   o.arena = { won: !!get(1), tries: get(4), qr: get(8), qt: get(8) };
@@ -918,7 +946,7 @@ function applySave(o, name) {
   s.name = name; s.started = true; s.flags = o.flags;
   s.stoffe = ORDER.filter(id => STOFFE[id].start || o.stoffe.indexOf(id) >= 0);
   ITEMS.forEach(it => { if (s.stoffe.indexOf(it.id) >= 0) s.items[it.id] = 1; });
-  s.c2 = o.c2; s.c3 = o.c3; s.world = o.world; s.time = o.time || [0, 0, 0]; s.st = o.st || {}; s.liga = o.liga || 0; s.kbuch = o.kbuch || 0;
+  s.c2 = o.c2; s.c3 = o.c3; s.world = o.world; s.time = o.time || [0, 0, 0]; s.st = o.st || {}; s.liga = o.liga || 0; s.kbuch = o.kbuch || 0; if (o.look) { s.look = o.look; s.equip = o.equip; s.chest = o.chest; s.mpw = o.mpw; }
   if (s.world > 1) { s.x = ARRIVE[s.world].x; s.y = ARRIVE[s.world].y; }
   s.dex = o.dex; s.arena = o.arena; s.selR = o.selR; s.selW = o.selW; s.rp = o.rp; s.rpSolved = o.rpSolved; s.rpW = o.rpW; s.probeNr = o.probeNr; s.expBase = o.expBase;
   S = s;
@@ -1167,34 +1195,64 @@ const PALS = {
   mp7: { hair: '#8a5a2b', coat: '#5b5b66', shirt: '#35c2c9', pants: '#1d2340', skin: '#f1c29a', glasses: true }
 };
 function paintChar(g, P, dir, fr) {
-  const side = dir === 'right';
+  const side = dir === 'right', hs = P.hs === undefined ? -1 : P.hs, eye = P.eye || O;
   R(g, 'rgba(0,0,0,.22)', 4, 14, 8, 2);
-  // Beine
+  if (P.pack && side) { R(g, O, 1, 7, 3, 6); R(g, P.pack, 1, 8, 2, P.packK === 'cape' ? 4 : 3); }
+  // Beine (mit Schuhen)
   R(g, O, 4, 11, 8, 4);
   const la = fr === 1 ? 2 : 3, lb = fr === 3 ? 2 : 3;
-  if (side) { R(g, P.pants, 5, 11, 3, la); R(g, P.pants, 8, 11, 3, lb); }
-  else { R(g, P.pants, 5, 11, 2, la); R(g, P.pants, 9, 11, 2, lb); }
+  if (side) { R(g, P.pants, 5, 11, 3, la); R(g, P.pants, 8, 11, 3, lb); if (P.shoes) { R(g, P.shoes, 5, 10 + la, 3, 1); R(g, P.shoes, 8, 10 + lb, 3, 1); } }
+  else { R(g, P.pants, 5, 11, 2, la); R(g, P.pants, 9, 11, 2, lb); if (P.shoes) { R(g, P.shoes, 5, 10 + la, 2, 1); R(g, P.shoes, 9, 10 + lb, 2, 1); } }
   // Körper
   R(g, O, 3, 7, 10, 6); R(g, P.coat, 4, 8, 8, 4);
   if (dir === 'down') R(g, P.shirt, 7, 8, 2, 4);
-  if (side) { R(g, P.shirt, 9, 8, 2, 4); R(g, P.skin, 7, 11, 2, 1); }
-  else { R(g, P.skin, 3, 11, 1, 1); R(g, P.skin, 12, 11, 1, 1); }
+  const hand = P.gloves || P.skin;
+  if (side) { R(g, P.shirt, 9, 8, 2, 4); R(g, hand, 7, 11, 2, 1); }
+  else { R(g, hand, 3, 11, 1, 1); R(g, hand, 12, 11, 1, 1); }
+  if (P.pack && dir === 'up') { if (P.packK === 'cape') R(g, P.pack, 4, 8, 8, 4); else { R(g, O, 4, 7, 8, 5); R(g, P.pack, 5, 8, 6, 3); } }
+  if (P.pack && dir === 'down') { R(g, P.pack, 4, 8, 1, P.packK === 'cape' ? 4 : 3); R(g, P.pack, 11, 8, 1, P.packK === 'cape' ? 4 : 3); }
   // Kopf
   R(g, O, 3, 1, 10, 8); R(g, O, 4, 0, 8, 1); R(g, P.skin, 4, 2, 8, 6);
+  const band = P.acc && (hs < 0 || hs === 4), gk = P.glasses === true ? 'rahmen' : P.glasses;
   if (dir === 'down') {
     R(g, P.hair, 4, 1, 8, 2); R(g, P.hair, 4, 3, 1, 2); R(g, P.hair, 11, 3, 1, 2);
-    R(g, O, 6, 4, 1, 2); R(g, O, 9, 4, 1, 2); R(g, '#f29a8a', 5, 6, 1, 1); R(g, '#f29a8a', 10, 6, 1, 1);
-    if (P.glasses) { R(g, O, 5, 4, 3, 1); R(g, O, 8, 4, 3, 1); }
-    if (P.acc) { R(g, P.acc, 5, 2, 2, 1); R(g, P.acc, 9, 2, 2, 1); }
+    if (hs === 1) { R(g, P.hair, 4, 5, 1, 3); R(g, P.hair, 11, 5, 1, 3); }
+    if (hs === 2) { R(g, O, 12, 3, 2, 4); R(g, P.hair, 12, 4, 1, 2); }
+    if (hs === 3) { R(g, P.hair, 3, 2, 1, 3); R(g, P.hair, 12, 2, 1, 3); R(g, 'rgba(255,255,255,.3)', 6, 1, 1, 1); R(g, 'rgba(255,255,255,.3)', 9, 2, 1, 1); }
+    R(g, eye, 6, 4, 1, 2); R(g, eye, 9, 4, 1, 2); R(g, '#f29a8a', 5, 6, 1, 1); R(g, '#f29a8a', 10, 6, 1, 1);
+    if (gk === 'rahmen') { R(g, O, 5, 4, 3, 1); R(g, O, 8, 4, 3, 1); }
+    else if (gk === 'schutz') { R(g, '#35c2c9', 4, 3, 8, 1); R(g, '#bfe6ff', 5, 4, 6, 1); }
+    else if (gk === 'sonne') R(g, '#1d2340', 5, 4, 6, 2);
+    else if (gk === 'kompass') { R(g, '#1f9d55', 5, 4, 3, 1); R(g, '#1f9d55', 8, 4, 3, 1); R(g, '#1f9d55', 4, 4, 1, 1); R(g, '#1f9d55', 11, 4, 1, 1); }
+    else if (gk === 'mono') { R(g, '#ffd23f', 8, 4, 1, 2); R(g, '#ffd23f', 10, 4, 1, 2); R(g, '#ffd23f', 9, 3, 1, 1); R(g, '#ffd23f', 9, 6, 1, 1); }
+    if (band) { R(g, P.acc, 5, 2, 2, 1); R(g, P.acc, 9, 2, 2, 1); }
   } else if (dir === 'up') {
     R(g, P.hair, 4, 1, 8, 6);
-    if (P.acc) R(g, P.acc, 4, 3, 8, 1);
+    if (hs === 1) R(g, P.hair, 4, 7, 8, 1);
+    if (hs === 2) R(g, P.hair, 7, 7, 2, 2);
+    if (hs === 3) { R(g, P.hair, 3, 2, 1, 3); R(g, P.hair, 12, 2, 1, 3); }
+    if (gk === 'schutz') R(g, '#35c2c9', 4, 3, 8, 1);
+    if (band) R(g, P.acc, 4, 3, 8, 1);
   } else {
-    R(g, P.hair, 4, 1, 8, 2); R(g, P.hair, 4, 3, 3, 4); R(g, O, 10, 4, 1, 2); R(g, '#f29a8a', 10, 6, 1, 1);
-    if (P.glasses) R(g, O, 9, 4, 3, 1);
-    if (P.acc) R(g, P.acc, 8, 2, 3, 1);
+    R(g, P.hair, 4, 1, 8, 2); R(g, P.hair, 4, 3, 3, 4); R(g, eye, 10, 4, 1, 2); R(g, '#f29a8a', 10, 6, 1, 1);
+    if (hs === 1) R(g, P.hair, 4, 7, 3, 1);
+    if (hs === 2) { R(g, O, 1, 3, 3, 4); R(g, P.hair, 2, 4, 1, 2); }
+    if (hs === 3) R(g, P.hair, 3, 2, 1, 3);
+    if (gk === 'rahmen') R(g, O, 9, 4, 3, 1);
+    else if (gk === 'schutz') { R(g, '#35c2c9', 4, 3, 8, 1); R(g, '#bfe6ff', 9, 4, 3, 1); }
+    else if (gk === 'sonne') R(g, '#1d2340', 9, 4, 3, 2);
+    else if (gk === 'kompass') R(g, '#1f9d55', 9, 4, 3, 1);
+    else if (gk === 'mono') { R(g, '#ffd23f', 9, 4, 1, 2); R(g, '#ffd23f', 11, 4, 1, 2); R(g, '#ffd23f', 10, 3, 1, 1); R(g, '#ffd23f', 10, 6, 1, 1); }
+    if (band) R(g, P.acc, 8, 2, 3, 1);
   }
-  if (P.hat) { R(g, O, 3, 0, 10, 3); R(g, P.hat, 4, 0, 8, 2); if (dir === 'down' || side) R(g, O, side ? 9 : 3, 2, side ? 5 : 10, 1); }
+  if (P.hat) {
+    const k = P.hatK, H = P.hat;
+    if (k === 'helm') { R(g, O, 2, 0, 12, 3); R(g, H, 3, 0, 10, 2); R(g, '#ff9800', 7, 0, 2, 1); }
+    else if (k === 'zyl') { R(g, O, 4, 0, 8, 3); R(g, H, 5, 0, 6, 2); R(g, '#e8412c', 5, 1, 6, 1); R(g, O, 3, 2, 10, 1); }
+    else if (k === 'krone') { R(g, O, 4, 0, 8, 3); R(g, H, 5, 1, 6, 1); R(g, H, 5, 0, 1, 1); R(g, H, 7, 0, 2, 1); R(g, H, 10, 0, 1, 1); R(g, '#e8412c', 7, 1, 2, 1); }
+    else if (k === 'bommel') { R(g, O, 3, 0, 10, 3); R(g, H, 4, 0, 8, 2); R(g, '#ffffff', 7, 0, 2, 1); }
+    else { R(g, O, 3, 0, 10, 3); R(g, H, 4, 0, 8, 2); if (dir === 'down' || side) R(g, O, side ? 9 : 3, 2, side ? 5 : 10, 1); }
+  }
 }
 const cCache = {};
 function charImg(pal, dir, fr) {
@@ -1276,6 +1334,7 @@ function draw(now) {
     ctx.drawImage(itemImg(it.id), px, py, ts, ts);
     if (f) { ctx.fillStyle = '#ffffff'; ctx.fillRect(px + 12 * SC, py + 1 * SC, SC, 3 * SC); ctx.fillRect(px + 11 * SC, py + 2 * SC, 3 * SC, SC); }
   });
+  CHESTS.forEach((c, i) => { if (c.w === WORLD && !(S.chest & (1 << i))) ctx.drawImage(chestImg(), c.x * ts - camX, c.y * ts - camY - (f ? SC : 0), ts, ts); });
   const ents = NPCS.map(n => ({ pal: n.pal, dir: n.dir, fr: 0, x: n.x, y: n.y }));
   const bm = buddyMon(), bimg = bm && !(FOL.tx === PL.x && FOL.ty === PL.y && !PL.moving) && buddyImg(bm);
   mpEnts(ents, now);
@@ -1299,6 +1358,7 @@ function draw(now) {
     ctx.fillStyle = '#ffd23f'; ctx.fillRect(px - 2 * SC, py - 6 * SC, 4 * SC, 4 * SC); ctx.fillRect(px - 2 * SC, py - SC, 4 * SC, SC);
     ctx.fillStyle = O; ctx.fillRect(px - SC / 2, py - 5 * SC, SC, 2 * SC);
   });
+  gearArrows(camX, camY, ts);
 }
 const heldDir = () => held.length ? held[held.length - 1] : null;
 const busy = () => !!(DLG || UI.screen || UI.trans);
@@ -1307,7 +1367,7 @@ function update(dt) {
   npcTimer += dt;
   if (npcTimer > 2200) { npcTimer = 0; const n = rnd(NPCS); if (!n.still) n.dir = rnd(['down', 'left', 'right', 'down']); }
   if (PL.moving) {
-    PL.prog += dt / MOVE_MS;
+    PL.prog += dt / moveMs();
     if (PL.prog >= 1) { PL.moving = false; PL.prog = 0; PL.x = PL.tx; PL.y = PL.ty; PL.step = (PL.step + 2) % 4; afterStep(); }
   }
   if (!PL.moving && !busy()) { const d = heldDir(); if (d) tryStep(d); }
@@ -1332,9 +1392,11 @@ function afterStep() {
   S.x = PL.x; S.y = PL.y; S.dir = PL.dir;
   const it = itemAt(PL.x, PL.y);
   if (it) { pickItem(it); return; }
+  const ci = chestAt(PL.x, PL.y);
+  if (ci >= 0) { openChest(ci); return; }
   const ch = tileAt(PL.x, PL.y);
   encSteps++;
-  if (ENC[ch] && S.flags.starter && encSteps >= 3 && Math.random() < 0.13) { const tbl = encTable(ch); if (tbl.length) { encSteps = 0; startEncounter(ch, tbl); return; } }
+  if (ENC[ch] && S.flags.starter && encSteps >= 3 && Math.random() < (FX.grass ? 0.06 : 0.13)) { const tbl = encTable(ch); if (tbl.length) { encSteps = 0; startEncounter(ch, tbl); return; } }
   const now = performance.now(); if (now - lastSave > 1500) { lastSave = now; save(); }
 }
 function facing() { const v = DIRV[PL.dir]; return [PL.x + v[0], PL.y + v[1]]; }
@@ -1476,7 +1538,7 @@ function pickItem(it) {
 /* ================= UI-Grundgerüst ================= */
 const UI = { screen: null, trans: false, menuTab: 'team', lab: null, enc: null, bat: null, feed: null, code: '', teacher: '' };
 // Spielbezogene Fensterzustände (Labore, Werkstätten, Prüfungen) beim Wechsel des Spielstands zurücksetzen
-function resetUI() { ['lab', 'lab2', 'l3', 'so', 'sp', 'rf', 'sc', 'en', 'an', 'rt', 'ho', 'hoLock', 'q3', 'fi', 'feed', 'enc', 'bat', 'duel', 'mtr', 'mdu', 'mbs', 'mpp'].forEach(k => { UI[k] = null; }); UI.code = ''; UI.menuTab = 'team'; }
+function resetUI() { ['lab', 'lab2', 'l3', 'so', 'sp', 'rf', 'sc', 'en', 'an', 'rt', 'ho', 'hoLock', 'q3', 'fi', 'feed', 'enc', 'bat', 'duel', 'mtr', 'mdu', 'mbs', 'mpp', 'cs', 'lk'].forEach(k => { UI[k] = null; }); UI.code = ''; UI.menuTab = 'team'; }
 function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.tm); toast.tm = setTimeout(() => { el.hidden = true; }, 2600); }
 function winHTML(title, body, opt) {
   opt = opt || {};
@@ -1511,7 +1573,7 @@ function renderScreen() {
 }
 function updateHUD() {
   $('#hud').hidden = !S.started || !!UI.screen;
-  badgeCheck();
+  badgeCheck(); gearCheck();
   if (WORLD === 2) {
     $('#hud-card').innerHTML = `<span class="nm">${esc(S.name || 'Forscher')}</span><span><span class="k">Salzhafen · Aufträge</span> ${c2Done()}/${C2_MAIN.length}</span><span><span class="k">Küsten-Stoffmon</span> ${caughtC2()}/${C2_SP.length}</span>${S.c2.medal ? '<span>Trennmeister ★</span>' : ''}`;
     $('#btn-lab').hidden = !S.c2.arrived; $('#btn-lab').textContent = 'Trennlabor';
@@ -1596,7 +1658,7 @@ function sameProp(a, b, p) {
 const owned = id => S.stoffe.indexOf(id) >= 0;
 const probeGroups = () => Object.keys(GROUPS).filter(g => GROUPS[g].ids.filter(owned).length >= 2);
 const probeActive = () => !!(S.probe && !S.probe.done);
-const portionsLeft = () => PROBE_PORTIONS - Object.keys(S.probe.used).length;
+const portionsLeft = () => probePortions() - Object.keys(S.probe.used).length;
 function probeCands() { const P = S.probe, real = pxS(P.stoff); return GROUPS[P.grp].ids.filter(owned).filter(id => Object.keys(P.res).every(p => sameProp(pxS(id), real, p))); }
 function newProbe() {
   const gs = probeGroups(); if (!gs.length) return;
@@ -1635,7 +1697,7 @@ function shelfProbe() {
   if (!S.flags.firstExp) return '';
   let h = '<h3>Rätselprobe</h3>';
   if (probeActive()) {
-    h += `<div class="stoffs"><button type="button" class="sbtn probe" id="ls-probe" data-act="labStoff" data-arg="probe" aria-pressed="${UI.lab.stoff === 'probe'}">${probeJar()}<span>Rätselprobe ${S.probe.nr}<small>${portionsLeft()} von ${PROBE_PORTIONS} Portionen übrig</small></span></button></div>`;
+    h += `<div class="stoffs"><button type="button" class="sbtn probe" id="ls-probe" data-act="labStoff" data-arg="probe" aria-pressed="${UI.lab.stoff === 'probe'}">${probeJar()}<span>Rätselprobe ${S.probe.nr}<small>${portionsLeft()} von ${probePortions()} Portionen übrig</small></span></button></div>`;
   } else {
     const ok = probeGroups().length > 0;
     h += `<button type="button" class="gbtn sm" id="probe-new" data-act="newProbe"${ok ? '' : ' disabled'}>Rätselprobe holen</button>`;
@@ -1649,7 +1711,7 @@ function probePanel() {
   const possible = g.ids.filter(owned);
   const props = PROPS.filter(p => P.res[p]);
   let h = `<h3>Rätselprobe ${P.nr} · ${g.t}</h3>
-    <p class="note">Mögliche Stoffe: ${possible.map(id => STOFFE[id].n).join(', ')}. Jeder neue Versuch verbraucht eine Portion (noch ${portionsLeft()} von ${PROBE_PORTIONS}). Überlege vorher: Welcher Versuch unterscheidet diese Stoffe?</p>
+    <p class="note">Mögliche Stoffe: ${possible.map(id => STOFFE[id].n).join(', ')}. Jeder neue Versuch verbraucht eine Portion (noch ${portionsLeft()} von ${probePortions()}). Überlege vorher: Welcher Versuch unterscheidet diese Stoffe?</p>
     <div class="data">${props.length ? props.map(p => `<span>${PNAME[p]}: ${propValS(s, p)}</span>`).join('') : '<span>Noch keine Ergebnisse im Protokoll</span>'}</div>`;
   if (L.cmp) {
     const cols = props.length ? props : ['smp', 'sdp', 'rho', 'leit', 'ph'];
@@ -2231,14 +2293,14 @@ function startEncounter(ch, list) {
   let r = Math.random() * tot, sp = tbl[0][0];
   for (const e of tbl) { if (r < e[1]) { sp = e[0]; break; } r -= e[1]; }
   sfx('enc');
-  UI.enc = { sp, hab: HAB_OF[ch], cond: SPECIES[sp].c2 ? sp : pickCond(SPECIES[sp].pool), c2: !!SPECIES[sp].c2, c3: !!SPECIES[sp].c3, hearts: 3, msgs: [], phase: 'offer', showDex: false };
+  UI.enc = { sp, hab: HAB_OF[ch], cond: SPECIES[sp].c2 ? sp : pickCond(SPECIES[sp].pool), c2: !!SPECIES[sp].c2, c3: !!SPECIES[sp].c3, hearts: 3 + (FX.hearts ? 1 : 0), hmax: 3 + (FX.hearts ? 1 : 0), msgs: [], phase: 'offer', showDex: false };
   UI.trans = true; held = [];
   const fl = document.createElement('div'); fl.className = 'flash'; document.body.appendChild(fl);
   setTimeout(() => { fl.remove(); UI.trans = false; openScreen('enc'); }, reduced ? 50 : 620);
 }
 SCREENS.enc = () => {
   const E = UI.enc, sp = SPECIES[E.sp], c = COND[E.cond];
-  let scene = `<div class="scene hab-${E.hab}"><div class="plate"><span>${E.phase === 'caught' ? '' : 'Wildes '}${sp.n} ${typBadge(E.sp)}</span><span class="hearts" aria-label="Geduld: ${E.hearts} von 3">${[0, 1, 2].map(i => heart(i < E.hearts)).join('')}</span></div><div class="ground"></div>`;
+  let scene = `<div class="scene hab-${E.hab}"><div class="plate"><span>${E.phase === 'caught' ? '' : 'Wildes '}${sp.n} ${typBadge(E.sp)}</span><span class="hearts" aria-label="Geduld: ${E.hearts} von ${E.hmax || 3}">${Array.from({ length: E.hmax || 3 }, (x, i) => heart(i < E.hearts)).join('')}</span></div><div class="ground"></div>`;
   if (E.phase === 'catching') scene += `${monSVG(E.sp, false, 'catch')}`;
   else if (E.phase === 'caught') scene += jarSVG('');
   else if (E.phase === 'fled') scene += `<p class="bubble" style="margin-bottom:60px">${sp.n} ist weggelaufen.</p>`;
@@ -2349,15 +2411,15 @@ function dexTable(compact) {
   }).join('');
   return `<div class="tbl-wrap"><table class="dex"><thead><tr><th>Stoff</th><th>bei 20 °C</th>${cols.map(p => `<th>${PSHORT[p]}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
-const MENU_TABS1 = [['team', 'Team'], ['dex', 'Forscherbuch'], ['stoffe', 'Stoffe'], ['ampel', 'Kompetenzen'], ['quest', 'Aufträge'], ['abz', 'Abzeichen'], ['abgabe', 'Abgabe'], ['save', 'Speicher-Code'], ['mp', 'Mehrspieler'], ['hilfe', 'Hilfe']];
-const MENU_TABS2 = [['team', 'Team'], ['trenn', 'Trennbuch'], ['ampel', 'Kompetenzen'], ['quest', 'Aufträge'], ['abz', 'Abzeichen'], ['abgabe', 'Abgabe'], ['save', 'Speicher-Code'], ['mp', 'Mehrspieler'], ['hilfe', 'Hilfe']];
+const MENU_TABS1 = [['team', 'Team'], ['char', 'Charakter'], ['dex', 'Forscherbuch'], ['stoffe', 'Stoffe'], ['ampel', 'Kompetenzen'], ['quest', 'Aufträge'], ['abz', 'Abzeichen'], ['abgabe', 'Abgabe'], ['save', 'Speicher-Code'], ['mp', 'Mehrspieler'], ['hilfe', 'Hilfe']];
+const MENU_TABS2 = [['team', 'Team'], ['char', 'Charakter'], ['trenn', 'Trennbuch'], ['ampel', 'Kompetenzen'], ['quest', 'Aufträge'], ['abz', 'Abzeichen'], ['abgabe', 'Abgabe'], ['save', 'Speicher-Code'], ['mp', 'Mehrspieler'], ['hilfe', 'Hilfe']];
 SCREENS.menu = () => {
   const MENU_TABS = WORLD === 3 ? MENU_TABS3 : WORLD === 2 ? MENU_TABS2 : MENU_TABS1;
   if (!MENU_TABS.some(x => x[0] === UI.menuTab)) UI.menuTab = 'team';
   const t = UI.menuTab;
   let body = `<div class="tabs" role="tablist">${MENU_TABS.map(x => `<button type="button" role="tab" class="tab" id="mt-${x[0]}" data-act="menuTab" data-arg="${x[0]}" aria-selected="${t === x[0]}">${x[1]}</button>`).join('')}</div>`;
   body += ({ team: menuTeam, dex: () => `<p class="lead">Hier steht alles, was du im Labor herausgefunden hast. <span class="q">?</span> = noch nicht untersucht.</p><p class="note">${dexCount()} von ${DEX_TOTAL} Einträgen · ${firstTry()} Versuche im ersten Anlauf richtig ausgewertet</p>` + dexTable(false),
-    stoffe: menuStoffe, trenn: menuTrenn, reak: menuReak, ampel: menuAmpel, abz: menuBadges, mp: menuMP, quest: menuQuest, abgabe: menuAbgabe, save: menuSave, hilfe: menuHilfe })[t]();
+    stoffe: menuStoffe, trenn: menuTrenn, reak: menuReak, ampel: menuAmpel, abz: menuBadges, mp: menuMP, char: menuChar, quest: menuQuest, abgabe: menuAbgabe, save: menuSave, hilfe: menuHilfe })[t]();
   return winHTML('Menü', body);
 };
 function menuTeam() {
@@ -4616,7 +4678,7 @@ function ampelTable(list) {
       <div class="tbl-wrap"><table class="res" style="min-width:${260 + set.g.length * 120}px"><thead><tr><th>Name</th>${head}</tr></thead><tbody>${rows.map(r => `<tr><td class="nm">${esc(r.name)}</td>${ampelCells(r.v, set)}</tr>`).join('')}<tr><td class="nm">Klasse</td>${sum}</tr></tbody></table></div>`;
   }).join('');
 }
-const MENU_TABS3 = [['team', 'Team'], ['reak', 'Reaktionsbuch'], ['ampel', 'Kompetenzen'], ['quest', 'Aufträge'], ['abz', 'Abzeichen'], ['abgabe', 'Abgabe'], ['save', 'Speicher-Code'], ['mp', 'Mehrspieler'], ['hilfe', 'Hilfe']];
+const MENU_TABS3 = [['team', 'Team'], ['char', 'Charakter'], ['reak', 'Reaktionsbuch'], ['ampel', 'Kompetenzen'], ['quest', 'Aufträge'], ['abz', 'Abzeichen'], ['abgabe', 'Abgabe'], ['save', 'Speicher-Code'], ['mp', 'Mehrspieler'], ['hilfe', 'Hilfe']];
 // Kamera-Marker auf der Karte
 let camCache = {};
 function camImg(done) {
@@ -4877,7 +4939,7 @@ const DUEL_ACT = {
 // Ein Gerät öffnet einen Raum mit vier Buchstaben, die anderen treten bei. Das Gerät mit dem Raum ist Schiedsrichter (Host):
 // Es verteilt die Positionen, entscheidet Tausch und Duell und führt den Bosskampf. Alle sind in derselben Welt.
 const MP_PREFIX = 'stoffmon-raum-', MP_MAX = 30;
-const MP = { on: false, host: false, busy: false, code: '', id: '', peer: null, conn: null, conns: new Map(), roster: [], others: {}, msg: '', ask: null, last: '' };
+const MP = { on: false, host: false, busy: false, code: '', id: '', peer: null, conn: null, conns: new Map(), roster: [], others: {}, msg: '', ask: null, last: '', lkSeen: {} };
 let MPH = null;   // nur beim Host: verbindlicher Zustand des Raums
 const BOSS_SP = { feuer: 'flammi', wasser: 'tropfi', kaelte: 'frosti', saeure: 'zitrolli', lauge: 'laugo', metall: 'magnetix' };
 const BOSS_DIFF = { leicht: 650, normal: 1000, schwer: 1400 };   // KP des Bosses je Mitspieler
@@ -4911,7 +4973,7 @@ function mpCreate() {
       peer.on('open', id => {
         Object.assign(MP, { on: true, host: true, busy: false, code, id, msg: '' });
         MPH = { players: new Map(), w: WORLD, dirty: new Set(), asks: {}, ses: {}, inSes: {}, boss: null, bossDirty: false, n: 0 };
-        mpAddPlayer(id, { name: S.name, unl: mpUnl(), team: mpTeam() });
+        mpAddPlayer(id, { name: S.name, unl: mpUnl(), team: mpTeam(), lk: myLk() });
         peer.on('connection', c => { c.on('data', m => mpHostIn(c.peer, m, c)); c.on('close', () => mpLeft(c.peer)); c.on('error', () => mpLeft(c.peer)); });
         peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) { /* egal */ } });
         MP.tick = setInterval(mpHostTick, 150);
@@ -4938,7 +5000,7 @@ function mpJoin() {
     peer.on('disconnected', () => { if (MP.on) { try { peer.reconnect(); } catch (e) { /* egal */ } } });
     peer.on('open', id => {
       const c = peer.connect(MP_PREFIX + code, { reliable: true });
-      c.on('open', () => { clearTimeout(to); MP.conn = c; MP.id = id; MP.code = code; c.send({ t: 'hello', name: S.name, unl: mpUnl(), team: mpTeam() }); });
+      c.on('open', () => { clearTimeout(to); MP.conn = c; MP.id = id; MP.code = code; c.send({ t: 'hello', name: S.name, unl: mpUnl(), team: mpTeam(), lk: myLk() }); });
       c.on('data', mpIn);
       c.on('close', () => mpClosed('Die Verbindung zum Raum ist beendet.'));
     });
@@ -4993,9 +5055,10 @@ function mpScatter() {
 function mpAddPlayer(id, m) {
   const used = new Set([...MPH.players.values()].map(p => p.c));
   let c = 0; while (used.has(c) && c < 8) c++;
-  MPH.players.set(id, { id, name: String(m.name || 'Forscher').slice(0, 16), c: c % 8, unl: Array.isArray(m.unl) ? m.unl : [1], team: Array.isArray(m.team) ? m.team : [], pos: null });
+  MPH.players.set(id, { id, name: String(m.name || 'Forscher').slice(0, 16), c: c % 8, unl: Array.isArray(m.unl) ? m.unl : [1], team: Array.isArray(m.team) ? m.team : [], pos: null, lk: mpCleanLk(m.lk) });
 }
-function mpRoster() { mpAll({ t: 'roster', l: [...MPH.players.values()].map(p => ({ id: p.id, name: p.name, c: p.c, host: p.id === MP.id })) }); }
+function mpRoster() { mpAll({ t: 'roster', l: [...MPH.players.values()].map(p => ({ id: p.id, name: p.name, c: p.c, host: p.id === MP.id, lk: p.lk })) }); }
+function mpLookSend() { if (MP.on) mpToHost({ t: 'look', lk: myLk() }); }
 function mpLeft(id) {
   if (!MPH || !MPH.players.has(id) || id === MP.id) return;
   const p = MPH.players.get(id); MPH.players.delete(id); MP.conns.delete(id);
@@ -5019,7 +5082,7 @@ function mpHostIn(from, m, c) {
     const unl = Array.isArray(m.unl) ? m.unl : [1];
     const why = MPH.players.size >= MP_MAX ? 'Der Raum ist voll.' : unl.indexOf(MPH.w) < 0 ? 'Der Raum ist gerade in ' + WORLD_NAME[MPH.w] + '. Diese Welt hast du noch nicht freigeschaltet.' : '';
     if (why) { c.send({ t: 'denied', why }); setTimeout(() => { try { c.close(); } catch (e) { /* egal */ } }, 600); return; }
-    MP.conns.set(from, c); mpAddPlayer(from, { name: m.name, unl, team: mpCleanTeam(m.team) });
+    MP.conns.set(from, c); mpAddPlayer(from, { name: m.name, unl, team: mpCleanTeam(m.team), lk: m.lk });
     mpSend(from, { t: 'welcome', w: MPH.w });
     mpRoster();
     mpSend(from, { t: 'ps', l: [...MPH.players.values()].filter(p => p.pos).map(p => [p.id].concat(p.pos)) });
@@ -5033,6 +5096,7 @@ function mpHostIn(from, m, c) {
     const b = String(m.b || ''); p.pos = [m.w, +m.x | 0, +m.y | 0, m.d, +m.fx | 0, +m.fy | 0, SPECIES[b.split('|')[0]] ? b.slice(0, 20) : ''];
     MPH.dirty.add(from);
   } else if (m.t === 'team') { p.team = mpCleanTeam(m.team); p.unl = Array.isArray(m.unl) ? m.unl : p.unl; }
+  else if (m.t === 'look') { p.lk = mpCleanLk(m.lk); mpRoster(); }
   else if (m.t === 'ask') mpHostAsk(p, m);
   else if (m.t === 'ans') mpHostAns(p, m);
   else if (m.t.slice(0, 2) === 'tr') mpTrHost(p, m);
@@ -5183,6 +5247,7 @@ function mpIn(m) {
   else if (T === 'closed') { mpClosed('Der Raum wurde geschlossen.'); }
   else if (T === 'roster') {
     MP.roster = Array.isArray(m.l) ? m.l : [];
+    MP.roster.forEach(r => { const k = JSON.stringify(r.lk || null); if (r.lk && MP.lkSeen[r.id] !== k) { MP.lkSeen[r.id] = k; setPal('p_' + r.id, lookPal(r.lk)); } });
     Object.keys(MP.others).forEach(id => { if (!mpWho(id)) delete MP.others[id]; });
     mpRefresh();
   } else if (T === 'ps') { (m.l || []).forEach(e => { if (e[0] !== MP.id) mpSetPos(e); }); }
@@ -5215,7 +5280,7 @@ function mpEnts(ents, now) {
       const [sp, e] = o.b.split('|'), im = SPECIES[sp] && buddyImg({ sp, lvl: e ? 3 : 1 });
       if (im) ents.push({ img: im, x: o.fx + (o.ftx - o.fx) * k, y: o.fy + (o.fty - o.fy) * k, bob: moving ? k > 0.5 : Math.floor(now / 300) % 4 === 1 });
     }
-    ents.push({ pal: 'mp' + (r.c % 8), dir: o.d, fr: moving ? (k > 0.5 ? 1 : 3) : 0, x: o.x + (o.tx - o.x) * k, y: o.y + (o.ty - o.y) * k, tag: r.name });
+    ents.push({ pal: r.lk ? 'p_' + r.id : 'mp' + (r.c % 8), dir: o.d, fr: moving ? (k > 0.5 ? 1 : 3) : 0, x: o.x + (o.tx - o.x) * k, y: o.y + (o.ty - o.y) * k, tag: r.name });
   });
 }
 function mpTag(name, px, py, ts) {
@@ -5504,6 +5569,205 @@ const MP_ACT = {
   },
   mbsNext() { const B = UI.mbs; if (B.phase === 'fb') { B.phase = 'act'; B.msgs = []; } },
   mbsClose() { closeScreen(); mpBanner(); return 'keep'; }
+};
+/* ================= Charakter: Aussehen, Ausrüstung, Truhen, Forscher-Stufe ================= */
+const LOOK_OPT = [
+  ['Hautton', ['#f7c9a1', '#f1c29a', '#e0a878', '#c68b59', '#9c6b45', '#6e4a2f']],
+  ['Frisur', ['Kurz', 'Lang', 'Zopf', 'Locken', 'Stirnband']],
+  ['Haarfarbe', ['#6b3e26', '#2b2b2b', '#f2c14e', '#c8453a', '#eeeeee', '#8e5bd9', '#35c2c9', '#e8601a']],
+  ['Augen', ['#1d2340', '#3b6fd6', '#2e8b57', '#7a4a2a']],
+  ['Kittel', ['#f5f7fb', '#6fa8e8', '#9ad7a8', '#f4a3a3', '#c9b3f0', '#ffd08a', '#f7b6d2', '#b8bcc8']],
+  ['T-Shirt', ['#2d6cdf', '#e8412c', '#1f9d55', '#ffd23f', '#8e5bd9', '#ff9800', '#1d2340', '#ffffff']],
+  ['Hose', ['#2e3a5c', '#5d4037', '#3a4a5c', '#2b2b2b', '#6b8e23', '#8e2f4f', '#1f6f8b', '#7a6a58']],
+  ['Brille', ['ohne', 'mit Brille']]
+];
+const LOOK_DEF = [0, 4, 0, 0, 0, 0, 0, 0];
+const SLOTS = [['kopf', 'Kopf'], ['brille', 'Augen'], ['kittel', 'Kittel'], ['hand', 'Hände'], ['schuhe', 'Schuhe'], ['pack', 'Rücken'], ['tool', 'Werkzeug']];
+const RAR = [['Gewöhnlich', '#8a93a6'], ['Selten', '#2d6cdf'], ['Episch', '#8e5bd9'], ['Legendär', '#e8601a']];
+// Ausrüstung: b = Abzeichen, für das es das Teil gibt; c = Nummer der Truhe. fx = Komfort-Bonus (wirkt nie im Kampf).
+const GEAR = [
+  { id: 'k_kappe', s: 'kopf', n: 'Forscher-Kappe', i: '🧢', r: 0, b: 'fang', look: { hat: '#2d6cdf' } },
+  { id: 'k_bommel', s: 'kopf', n: 'Bommelmütze', i: '🧶', r: 0, c: 8, look: { hat: '#e8412c', hatK: 'bommel' } },
+  { id: 'k_zyl', s: 'kopf', n: 'Zylinder', i: '🎩', r: 1, c: 5, look: { hat: '#1d2340', hatK: 'zyl' } },
+  { id: 'k_hafen', s: 'kopf', n: 'Hafenmeister-Mütze', i: '⚓', r: 2, b: 'trenn', look: { hat: '#ffffff' } },
+  { id: 'k_helm', s: 'kopf', n: 'Bunsenbrenner-Helm', i: '⛑️', r: 2, b: 'k5', look: { hat: '#ffd23f', hatK: 'helm' } },
+  { id: 'k_krone', s: 'kopf', n: 'Champion-Krone', i: '👑', r: 3, b: 'champ', look: { hat: '#ffd23f', hatK: 'krone' } },
+  { id: 'b_schutz', s: 'brille', n: 'Schutzbrille', i: '🥽', r: 0, b: 'erst', look: { glasses: 'schutz' } },
+  { id: 'b_mono', s: 'brille', n: 'Lupen-Monokel', i: '🧐', r: 1, b: 'probe', look: { glasses: 'mono' } },
+  { id: 'b_sonne', s: 'brille', n: 'Sonnenbrille', i: '🕶️', r: 1, c: 6, look: { glasses: 'sonne' } },
+  { id: 'b_kompass', s: 'brille', n: 'Kompass-Brille', i: '🧭', r: 2, c: 1, look: { glasses: 'kompass' }, fx: 'compass', fd: 'Ein gelber Pfeil am Bildschirmrand zeigt zum nächsten Auftrag („!“).' },
+  { id: 'c_blau', s: 'kittel', n: 'Himmelblauer Kittel', i: '🥼', r: 0, b: 'buch30', look: { coat: '#6fa8e8' } },
+  { id: 'c_meer', s: 'kittel', n: 'Meeres-Kittel', i: '🌊', r: 1, b: 'hafen1', look: { coat: '#35c2c9' } },
+  { id: 'c_tarn', s: 'kittel', n: 'Tarn-Kittel', i: '🌿', r: 1, c: 7, look: { coat: '#6b8e23' } },
+  { id: 'c_funken', s: 'kittel', n: 'Funken-Kittel', i: '🔥', r: 2, b: 'k3', look: { coat: '#ff9800' } },
+  { id: 'c_gold', s: 'kittel', n: 'Champion-Kittel', i: '✨', r: 3, b: 'kbuch', look: { coat: '#ffd23f' } },
+  { id: 'h_gummi', s: 'hand', n: 'Gummihandschuhe', i: '🧤', r: 0, b: 'orden', look: { gloves: '#ffd23f' } },
+  { id: 'h_glueck', s: 'hand', n: 'Glücks-Handschuhe', i: '🍀', r: 1, c: 4, look: { gloves: '#1f9d55' }, fx: 'hearts', fd: 'Wilde Stoffmon haben ein Herz mehr Geduld.' },
+  { id: 'h_funken', s: 'hand', n: 'Funken-Handschuhe', i: '⚡', r: 2, b: 'liga3', look: { gloves: '#e8412c' } },
+  { id: 's_watt', s: 'schuhe', n: 'Watt-Stiefel', i: '🥾', r: 0, b: 'verf', look: { shoes: '#ffd23f' } },
+  { id: 's_flitzer', s: 'schuhe', n: 'Flitzer-Turnschuhe', i: '👟', r: 1, b: 'liga1', look: { shoes: '#e8412c' }, fx: 'speed', fd: 'Du läufst schneller.' },
+  { id: 's_gras', s: 'schuhe', n: 'Gras-Stiefel', i: '🌾', r: 1, c: 2, look: { shoes: '#1f9d55' }, fx: 'grass', fd: 'Im hohen Gras begegnen dir seltener wilde Stoffmon.' },
+  { id: 's_rakete', s: 'schuhe', n: 'Raketen-Sneaker', i: '🚀', r: 3, b: 'alle1', look: { shoes: '#8e5bd9' }, fx: 'speed2', fd: 'Du läufst sehr schnell.' },
+  { id: 'r_tasche', s: 'pack', n: 'Probentasche', i: '👜', r: 0, b: 'k1', look: { pack: '#8d5a2b' } },
+  { id: 'r_gross', s: 'pack', n: 'Großer Rucksack', i: '🎒', r: 1, c: 3, look: { pack: '#2d6cdf' }, fx: 'portion', fd: 'Jede Rätselprobe hat eine Portion mehr.' },
+  { id: 'r_umhang', s: 'pack', n: 'Wandelmon-Umhang', i: '🦸', r: 2, b: 'mpboss', look: { pack: '#8e5bd9', packK: 'cape' } },
+  { id: 'w_leucht', s: 'tool', n: 'Leuchtstab', i: '🔦', r: 1, c: 0, fx: 'chest', fd: 'Ein lila Pfeil zeigt zur nächsten ungeöffneten Truhe in dieser Welt.' },
+  { id: 'w_magnet', s: 'tool', n: 'Hufeisenmagnet', i: '🧲', r: 0, b: 'liga2' },
+  { id: 'w_pokal', s: 'tool', n: 'Duell-Pokal', i: '🏆', r: 2, b: 'mpduell' },
+  { id: 'w_kolben', s: 'tool', n: 'Goldener Erlenmeyerkolben', i: '⚗️', r: 3, b: 'buchvoll' }
+];
+const GEAR_BY = {}; GEAR.forEach(g => { GEAR_BY[g.id] = g; });
+// Truhen: je drei pro Welt, man öffnet sie durch Darüberlaufen
+const CHESTS = [
+  { w: 1, x: 2, y: 11 }, { w: 1, x: 45, y: 33 }, { w: 1, x: 45, y: 2 },
+  { w: 2, x: 2, y: 2 }, { w: 2, x: 2, y: 23 }, { w: 2, x: 37, y: 2 },
+  { w: 3, x: 2, y: 2 }, { w: 3, x: 2, y: 29 }, { w: 3, x: 41, y: 29 }
+];
+const TITLES = [[1, 'Laborneuling'], [4, 'Forschungstalent'], [8, 'Labor-Ass'], [13, 'Chemie-Ass'], [19, 'Chemie-Genie'], [26, 'Chemie-Legende']];
+const badgeHas = id => !!((S.badges && S.badges[id]) || (BADGES.find(b => b.id === id) || { ok: () => false }).ok());
+const gearHas = g => g.c !== undefined ? !!(S.chest & (1 << g.c)) : badgeHas(g.b);
+const gearSrc = g => g.c !== undefined ? 'Versteckte Truhe in ' + WORLD_NAME[CHESTS[g.c].w] : 'Abzeichen „' + (BADGES.find(b => b.id === g.b) || { n: '?' }).n + '“: ' + (BADGES.find(b => b.id === g.b) || { d: '' }).d;
+const chestAt = (x, y) => CHESTS.findIndex((c, i) => c.w === WORLD && c.x === x && c.y === y && !(S.chest & (1 << i)));
+let FX = {};
+function fxCalc() { FX = {}; SLOTS.forEach(([s]) => { const g = GEAR_BY[S.equip[s]]; if (g && g.s === s && gearHas(g) && g.fx) FX[g.fx] = 1; }); }
+const moveMs = () => FX.speed2 ? 105 : FX.speed ? 125 : MOVE_MS;
+const probePortions = () => PROBE_PORTIONS + (FX.portion ? 1 : 0);
+function forscherStufe() { const n = 1 + badgesEarned().length; let t = TITLES[0][1]; TITLES.forEach(([k, v]) => { if (n >= k) t = v; }); const nx = TITLES.find(([k]) => k > n); return { n, t, next: nx ? nx[0] : 0 }; }
+const myLk = () => { const e = {}; SLOTS.forEach(([sl]) => { const g = GEAR_BY[S.equip[sl]]; if (g && g.s === sl && gearHas(g)) e[sl] = g.id; }); return { l: S.look.slice(), e }; };
+function mpCleanLk(lk) {
+  if (!lk || !Array.isArray(lk.l)) return null;
+  const e = {}; SLOTS.forEach(([sl]) => { const g = GEAR_BY[lk.e && lk.e[sl]]; if (g && g.s === sl) e[sl] = g.id; });
+  return { l: LOOK_DEF.map((d, i) => { const v = +lk.l[i]; return v >= 0 && v < LOOK_OPT[i][1].length ? v : d; }), e };
+}
+// Speicher-Code ab Version 6: Aussehen, angelegte Teile, Truhen, Mehrspieler-Erfolge
+const LOOK_BITS = [3, 3, 3, 2, 3, 3, 3, 1];
+function lookPack(put) {
+  LOOK_BITS.forEach((n, i) => put(n, S.look[i] || 0));
+  SLOTS.forEach(([sl]) => put(3, GEAR.filter(g => g.s === sl).findIndex(g => g.id === S.equip[sl]) + 1));
+  put(CHESTS.length, S.chest); put(1, S.mpw.t > 0 ? 1 : 0); put(1, S.mpw.d > 0 ? 1 : 0); put(1, S.mpw.b > 0 ? 1 : 0);
+}
+function lookUnpack(get, o) {
+  o.look = LOOK_BITS.map((n, i) => { const v = get(n); return v < LOOK_OPT[i][1].length ? v : LOOK_DEF[i]; });
+  o.equip = {}; SLOTS.forEach(([sl]) => { const g = GEAR.filter(x => x.s === sl)[get(3) - 1]; if (g) o.equip[sl] = g.id; });
+  o.chest = get(CHESTS.length); o.mpw = { t: get(1), d: get(1), b: get(1) };
+}
+function lookPal(lk) {
+  const l = LOOK_DEF.map((d, i) => { const v = lk && lk.l ? +lk.l[i] : d; return v >= 0 && v < LOOK_OPT[i][1].length ? v : d; });
+  const P = { skin: LOOK_OPT[0][1][l[0]], hs: l[1], hair: LOOK_OPT[2][1][l[2]], eye: LOOK_OPT[3][1][l[3]], coat: LOOK_OPT[4][1][l[4]], shirt: LOOK_OPT[5][1][l[5]], pants: LOOK_OPT[6][1][l[6]], glasses: !!l[7], acc: '#35c2c9' };
+  SLOTS.forEach(([s]) => { const g = GEAR_BY[lk && lk.e ? lk.e[s] : null]; if (g && g.s === s && g.look) Object.assign(P, g.look); });
+  return P;
+}
+function setPal(key, P) { PALS[key] = P; Object.keys(cCache).forEach(k => { if (k.indexOf(key) === 0) delete cCache[k]; }); }
+// eigene Figur neu zeichnen (nur angelegte Teile, die man auch besitzt)
+function applyLook() {
+  if (!Array.isArray(S.look) || S.look.length !== LOOK_DEF.length) S.look = LOOK_DEF.slice();
+  if (!S.equip || typeof S.equip !== 'object') S.equip = {};
+  const e = {}; SLOTS.forEach(([s]) => { const g = GEAR_BY[S.equip[s]]; if (g && g.s === s && gearHas(g)) e[s] = g.id; });
+  setPal('player', lookPal({ l: S.look, e })); fxCalc(); mpLookSend();
+}
+// neue Ausrüstung melden
+function gearCheck() {
+  if (!S.started) return;
+  if (!S.gearSeen) S.gearSeen = {};
+  const neu = GEAR.filter(g => gearHas(g) && !S.gearSeen[g.id]);
+  if (!neu.length) return;
+  neu.forEach(g => { S.gearSeen[g.id] = 1; });
+  setTimeout(() => { sfx('item'); toast('Neue Ausrüstung: ' + neu.map(g => g.n).join(', ') + ' – Menü → Charakter'); }, 1500);
+  save();
+}
+function openChest(i) {
+  S.chest |= (1 << i); const g = GEAR.find(x => x.c === i);
+  sfx('fanfare'); save(); updateHUD();
+  say({ who: 'Truhe', t: 'Du öffnest eine versteckte Truhe und findest: ' + (g ? g.n + ' (' + RAR[g.r][0] + ')' : 'nichts') + '! Leg sie im Menü unter „Charakter“ an.' });
+}
+const chestImg = () => {
+  if (cCache.chest) return cCache.chest;
+  const c = mk(TS, TS), g = c.getContext('2d');
+  R(g, 'rgba(0,0,0,.22)', 2, 13, 12, 2); R(g, O, 2, 5, 12, 9); R(g, '#a8713c', 3, 6, 10, 7); R(g, '#8d5a2b', 3, 9, 10, 1); R(g, '#c98b4a', 3, 6, 10, 2);
+  R(g, O, 7, 8, 2, 3); R(g, '#ffd23f', 7, 8, 2, 2); R(g, '#ffd23f', 3, 6, 1, 7); R(g, '#ffd23f', 12, 6, 1, 7);
+  return (cCache.chest = c);
+};
+// Pfeil am Bildschirmrand (Kompass-Brille, Leuchtstab)
+function edgeArrow(tx, ty, col, camX, camY, ts) {
+  const W = cv.width, H = cv.height, px = tx * ts - camX + ts / 2, py = ty * ts - camY + ts / 2;
+  if (px > 0 && px < W && py > 0 && py < H) return;
+  const m = 34 * SC / 2, x = clamp(px, m, W - m), y = clamp(py, m + 40 * SC / 3, H - m), a = Math.atan2(py - y, px - x), s = 6 * SC;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+  ctx.beginPath(); ctx.moveTo(s, 0); ctx.lineTo(-s, -s * 0.8); ctx.lineTo(-s * 0.5, 0); ctx.lineTo(-s, s * 0.8); ctx.closePath();
+  ctx.fillStyle = col; ctx.strokeStyle = O; ctx.lineWidth = Math.max(2, SC); ctx.fill(); ctx.stroke(); ctx.restore();
+}
+function gearArrows(camX, camY, ts) {
+  const near = list => list.reduce((b, q) => { const d = Math.abs(q.x - PL.x) + Math.abs(q.y - PL.y); return !b || d < b.d ? { x: q.x, y: q.y, d } : b; }, null);
+  if (FX.compass) { const q = near(questMarks()); if (q) edgeArrow(q.x, q.y, '#ffd23f', camX, camY, ts); }
+  if (FX.chest) { const q = near(CHESTS.filter((c, i) => c.w === WORLD && !(S.chest & (1 << i)))); if (q) edgeArrow(q.x, q.y, '#c9b3f0', camX, camY, ts); }
+}
+const figImg = (pal, dir) => charImg(pal, dir || 'down', 0).toDataURL();
+// Charakter-Fenster im Stil klassischer Rollenspiele
+function menuChar() {
+  const C = UI.cs || (UI.cs = { dir: 'down', slot: null, sel: null });
+  const st = forscherStufe(), bm = buddyMon();
+  const slotBtn = ([s, n]) => {
+    const g = GEAR_BY[S.equip[s]], on = g && gearHas(g) ? g : null;
+    return `<button type="button" class="cs-slot${C.slot === s ? ' on' : ''}" id="cs-${s}" data-act="gearSlot" data-arg="${s}" style="--rc:${on ? RAR[on.r][1] : '#c9cfdb'}" aria-label="${n}: ${on ? esc(on.n) : 'leer'}"><span class="cs-ic">${on ? on.i : ''}</span><small>${n}</small></button>`;
+  };
+  const left = SLOTS.filter((x, i) => i % 2 === 0), right = SLOTS.filter((x, i) => i % 2 === 1);
+  let h = `<div class="cs"><div class="cs-col">${left.map(slotBtn).join('')}</div>
+    <div class="cs-mid"><img class="cs-fig" src="${figImg('player', C.dir)}" alt="Deine Figur"><div class="row" style="justify-content:center"><button type="button" class="gbtn white sm" id="cs-turn" data-act="csTurn">↻ Drehen</button><button type="button" class="gbtn sm" id="cs-look" data-act="lookOpen">Aussehen ändern</button></div>
+      <div class="cs-title"><b>${esc(S.name)}</b><span>${st.t} · Forscher-Stufe ${st.n}</span></div>
+      <div class="cs-bar" title="Jedes Abzeichen bringt eine Stufe"><i style="width:${st.next ? Math.round(100 * (st.n - 1) / (st.next - 1)) : 100}%"></i></div><small class="note">${st.next ? 'Nächster Titel ab Stufe ' + st.next + '. Jedes Abzeichen bringt eine Stufe.' : 'Höchster Titel erreicht!'}</small></div>
+    <div class="cs-col">${right.map(slotBtn).join('')}<button type="button" class="cs-slot" id="cs-buddy" data-act="menuTab" data-arg="team" style="--rc:#1f9d55" aria-label="Begleiter: ${bm ? monName(bm) : 'keiner'}"><span class="cs-ic cs-mon">${bm ? monSVG(bm.sp, bm.lvl >= 3, '') : ''}</span><small>Begleiter</small></button></div></div>`;
+  // Info zum gewählten Teil oder aktive Boni
+  const g = GEAR_BY[C.sel];
+  if (g) {
+    const has = gearHas(g), worn = S.equip[g.s] === g.id;
+    h += `<div class="cs-info" style="--rc:${RAR[g.r][1]}"><div class="cs-big">${has ? g.i : '?'}</div><div><b style="color:${RAR[g.r][1]}">${has ? esc(g.n) : 'Noch nicht gefunden'}</b><small> · ${RAR[g.r][0]} · ${SLOTS.find(x => x[0] === g.s)[1]}</small>
+      <p>${g.fx ? '<b>Bonus:</b> ' + g.fd : 'Nur zum Aussehen.'}</p><p class="note">${has ? 'Bekommen für: ' : 'So bekommst du es: '}${esc(gearSrc(g))}</p>
+      ${has ? `<button type="button" class="gbtn sm ${worn ? 'white' : 'green'}" id="cs-wear" data-act="gearWear" data-arg="${g.id}">${worn ? 'Ablegen' : 'Anlegen'}</button>` : ''}</div></div>`;
+  } else {
+    const fx = SLOTS.map(([s]) => GEAR_BY[S.equip[s]]).filter(x => x && x.fx && gearHas(x));
+    h += `<div class="cs-info"><div><b>Aktive Boni</b><p>${fx.length ? fx.map(x => x.i + ' ' + x.fd).join('<br>') : 'Noch keine. Manche Teile bringen kleine Vorteile beim Erkunden – nie im Kampf.'}</p><p class="note">Tipp: Tippe auf einen Platz oder ein Teil im Inventar.</p></div></div>`;
+  }
+  const list = GEAR.filter(x => !C.slot || x.s === C.slot), own = GEAR.filter(gearHas).length;
+  h += `<h3>Inventar (${own} von ${GEAR.length} gefunden)${C.slot ? ` · ${SLOTS.find(x => x[0] === C.slot)[1]} <button type="button" class="gbtn white sm" id="cs-all" data-act="gearSlot" data-arg="">alle zeigen</button>` : ''}</h3>
+    <div class="inv">${list.map(x => { const has = gearHas(x), worn = S.equip[x.s] === x.id; return `<button type="button" class="inv-it${has ? '' : ' locked'}${C.sel === x.id ? ' on' : ''}" id="inv-${x.id}" data-act="gearPick" data-arg="${x.id}" style="--rc:${RAR[x.r][1]}" aria-label="${has ? esc(x.n) : 'noch nicht gefunden'}">${has ? x.i : '?'}${worn ? '<i>✓</i>' : ''}</button>`; }).join('')}</div>
+    <p class="note">Rahmenfarbe = Seltenheit: ${RAR.map(r => `<b style="color:${r[1]}">${r[0]}</b>`).join(' · ')}. Ausrüstung gibt es für Abzeichen und in 9 versteckten Truhen (3 pro Welt).</p>`;
+  return h;
+}
+// Aussehen-Editor (beim Spielstart und im Menü)
+SCREENS.look = () => {
+  const L = UI.lk || (UI.lk = { l: S.look.slice(), dir: 'down' });
+  setPal('prev', lookPal({ l: L.l, e: L.from === 'start' ? {} : S.equip }));
+  const row = (i) => {
+    const [n, opts] = LOOK_OPT[i];
+    const btn = (v, k) => i === 1 || i === 7
+      ? `<button type="button" class="gbtn sm ${L.l[i] === k ? '' : 'white'}" id="lk-${i}-${k}" data-act="lookSet" data-arg="${i}:${k}" aria-pressed="${L.l[i] === k}">${v}</button>`
+      : `<button type="button" class="sw" id="lk-${i}-${k}" data-act="lookSet" data-arg="${i}:${k}" aria-pressed="${L.l[i] === k}" aria-label="${n} ${k + 1}" style="background:${v}"></button>`;
+    return `<div class="lk-row"><span>${n}</span><div>${opts.map(btn).join('')}</div></div>`;
+  };
+  return winHTML(L.from === 'start' ? 'Erstelle deine Figur' : 'Aussehen ändern', `<div class="lk"><div class="lk-prev"><img class="cs-fig" src="${figImg('prev', L.dir)}" alt="Vorschau"><button type="button" class="gbtn white sm" id="lk-turn" data-act="lookTurn">↻ Drehen</button></div>
+    <div class="lk-opts">${LOOK_OPT.map((x, i) => row(i)).join('')}${L.from === 'start' ? '' : '<p class="note">Angelegte Ausrüstung (z. B. ein Kittel oder Hut) ist in der Vorschau zu sehen und überdeckt die Grundfarbe.</p>'}</div></div>
+    <div class="row"><button type="button" class="gbtn big green" id="lk-ok" data-act="lookOk">Fertig</button><button type="button" class="gbtn white" id="lk-rnd" data-act="lookRnd">🎲 Zufällig</button>${L.from === 'start' ? '' : '<button type="button" class="gbtn white" id="lk-cancel" data-act="lookCancel">Abbrechen</button>'}</div>`, { close: false });
+};
+function lookStart() { UI.lk = { l: S.look.slice(), dir: 'down', from: 'start' }; openScreen('look'); }
+const CHAR_ACT = {
+  csTurn() { const C = UI.cs, o = ['down', 'left', 'up', 'right']; C.dir = o[(o.indexOf(C.dir) + 1) % 4]; },
+  gearSlot(s) { UI.cs.slot = s || null; UI.cs.sel = s && S.equip[s] ? S.equip[s] : null; },
+  gearPick(id) { UI.cs.sel = UI.cs.sel === id ? null : id; },
+  gearWear(id) {
+    const g = GEAR_BY[id]; if (!g || !gearHas(g)) return;
+    if (S.equip[g.s] === id) delete S.equip[g.s]; else S.equip[g.s] = id;
+    sfx('tick'); applyLook(); save();
+  },
+  lookOpen() { UI.lk = { l: S.look.slice(), dir: 'down', from: 'menu' }; openScreen('look'); return 'keep'; },
+  lookSet(a) { const [i, v] = a.split(':').map(Number); UI.lk.l[i] = v; },
+  lookTurn() { const L = UI.lk, o = ['down', 'left', 'up', 'right']; L.dir = o[(o.indexOf(L.dir) + 1) % 4]; },
+  lookRnd() { UI.lk.l = LOOK_OPT.map((o, i) => i === 7 ? (Math.random() < 0.25 ? 1 : 0) : Math.floor(Math.random() * o[1].length)); },
+  lookOk() {
+    const L = UI.lk; S.look = L.l.slice(); applyLook(); save(); UI.lk = null;
+    if (L.from === 'menu') { UI.menuTab = 'char'; openScreen('menu'); } else closeScreen();
+    return 'keep';
+  },
+  lookCancel() { UI.lk = null; UI.menuTab = 'char'; openScreen('menu'); return 'keep'; }
 };
 /* ---------- Kompetenz-Statistik Kolbenhausen/Salzhafen, Spielzeit ---------- */
 const ST12_GROUPS = ['beob', 'mess', 'klass', 'ident', 'wissen', 'gem', 'verf', 'eig', 'rein'];
@@ -5796,7 +6060,7 @@ document.addEventListener('change', e => { if (e.target.id === 'file-in') { read
 ['dragleave', 'drop'].forEach(t => document.addEventListener(t, e => { if (UI.screen !== 'teacher') return; e.preventDefault(); const d = $('#drop'); if (d) d.classList.remove('over'); if (t === 'drop' && e.dataTransfer) readCodeFiles(e.dataTransfer.files); }));
 
 /* ================= Ereignisse ================= */
-const ACT = Object.assign({}, LAB_ACT, LAB2_ACT, ENC_ACT, MENU_ACT, BAT_ACT, TEACH_ACT, ACT3, DUEL_ACT, MP_ACT, {
+const ACT = Object.assign({}, LAB_ACT, LAB2_ACT, ENC_ACT, MENU_ACT, BAT_ACT, TEACH_ACT, ACT3, DUEL_ACT, MP_ACT, CHAR_ACT, {
   close() { closeScreen(); return 'keep'; },
   openMenu() { UI.feed = null; UI.code = ''; openScreen('menu'); return 'keep'; },
   openLab() { if (WORLD === 3) openLab3(); else if (WORLD === 2) openLab2(); else openLab(); return 'keep'; },
@@ -5820,6 +6084,7 @@ const ACT = Object.assign({}, LAB_ACT, LAB2_ACT, ENC_ACT, MENU_ACT, BAT_ACT, TEA
     UI.dlc = false; resetUI();
     setWorld(S.world); save(); UI.screen = null; renderScreen(); placePlayer(); updateHUD();
     if (is3) c3Arrive(); else c2Arrive();
+    applyLook(); lookStart();
     return 'keep';
   },
   restoreCancel() { UI.restore = false; UI.rerr = ''; },
@@ -5828,7 +6093,7 @@ const ACT = Object.assign({}, LAB_ACT, LAB2_ACT, ENC_ACT, MENU_ACT, BAT_ACT, TEA
     UI.rname = name; UI.rcode = $('#r-code').value;
     if (!name) { UI.rerr = 'Bitte gib deinen Namen ein.'; return; }
     if (o.err) { UI.rerr = o.err; return; }
-    applySave(o, name); UI.restore = false; UI.rerr = ''; UI.rcode = ''; resetUI();
+    applySave(o, name); applyLook(); UI.restore = false; UI.rerr = ''; UI.rcode = ''; resetUI();
     setWorld(S.world); save(); UI.screen = null; renderScreen(); placePlayer(); updateHUD();
     say({ who: 'Erzähler', t: 'Willkommen zurück, ' + name + '! Dein Spielstand ist geladen: ' + (S.world === 3 ? 'Funkenstadt, Kapitel ' + Math.min(c3Ch(), 5) + ', ' + bookChem() + ' Reaktionen im Reaktionsbuch.' : S.world === 2 ? 'Salzhafen, ' + c2Done() + ' von ' + C2_MAIN.length + ' Aufträgen erledigt.' : dexCount() + ' Einträge im Forscherbuch, ' + caughtCount() + ' Stoffmon.') });
     return 'keep';
@@ -5840,6 +6105,7 @@ const ACT = Object.assign({}, LAB_ACT, LAB2_ACT, ENC_ACT, MENU_ACT, BAT_ACT, TEA
     S = fresh(); S.name = n; S.started = true; resetUI(); UI.newGame = false; UI.tname = ''; setWorld(1); save();
     UI.screen = null; renderScreen(); placePlayer(); updateHUD();
     say([{ who: 'Erzähler', t: 'Willkommen in Kolbenhausen, ' + n + '!' }, { who: 'Erzähler', t: 'Prof. Kolbe wartet vor ihrem Labor auf dich – rechts neben dem großen Haus mit dem blauen Dach. Geh zu ihr und sprich sie an.' }]);
+    applyLook(); lookStart();
     return 'keep';
   },
   pickStarter(sp) {
@@ -5943,6 +6209,7 @@ function selfCheck() {
       ITEMS.concat(NPCS).concat(SIGNS).forEach(o => { const t = tileAt(o.x, o.y); if (!WALK.has(t)) console.error('Selbsttest: Objekt auf blockiertem Feld', w, o.id || o.t, t); });
       BUILDINGS.forEach(b => { if (!WALK.has(tileAt(b.door.x, b.door.y + 1))) console.error('Selbsttest: Tür nicht erreichbar', b.id); });
       if (!walkable(ARRIVE[w].x, ARRIVE[w].y)) console.error('Selbsttest: Ankunft blockiert', w);
+      CHESTS.forEach((c, i) => { if (c.w === w && !walkable(c.x, c.y)) console.error('Selbsttest: Truhe blockiert', i); });
       if (w === 3) HOTS.forEach(h => { if (tileAt(h.x, h.y) === 'B' || npcAt(h.x, h.y) || signAt(h.x, h.y)) console.error('Selbsttest: Foto-Punkt blockiert', h.id); });
     });
     setWorld(S.world);
@@ -5952,6 +6219,9 @@ function selfCheck() {
     longCue('Prüfungsfragen', QS3.map(q => [q.o, q.a])); longCue('Stadtrat', RAT3.flatMap(r => r.dec.map(d => [d.r.map(x => x[0]), d.r.findIndex(x => x[1] === 'fakt')])));
     Object.keys(SPECIES).forEach(sp => { if (!KT_OF[sp]) console.error('Selbsttest: kein Kampftyp', sp); });
     LIGA_ORDER.forEach(id => TRAINERS[id].team.forEach(([sp]) => { if (!SPECIES[sp]) console.error('Selbsttest: Trainer-Stoffmon fehlt', id, sp); }));
+    GEAR.forEach(g => { if (g.b && !BADGES.some(b => b.id === g.b)) console.error('Selbsttest: Ausrüstung ohne Abzeichen', g.id); if (g.c !== undefined && !CHESTS[g.c]) console.error('Selbsttest: Ausrüstung ohne Truhe', g.id); });
+    CHESTS.forEach((c, i) => { if (GEAR.filter(g => g.c === i).length !== 1) console.error('Selbsttest: Truhe ohne Inhalt', i); });
+    SLOTS.forEach(([sl]) => { if (GEAR.filter(g => g.s === sl).length > 7) console.error('Selbsttest: zu viele Teile für den Speicher-Code', sl); });
     longCue('Kampfbuch', KT_CHART.filter(e => e[4]).map(e => [[e[3], e[4]], 0]));
     longCue('Vermutungen', EXPS3.map(e => [e.pred, e.predOk])); longCue('Spurensuche', SPUR.filter(c => c.proof >= 0).map(c => [c.obs, c.proof])); longCue('Anstoß', ANST3.map(c => [c.o, c.a])); longCue('Finale', INERT3.map(c => [[c.f, c.m, c.w], 0]));
     const sv = readSave(makeSave()); if (sv.err) console.error('Selbsttest: Speicher-Code', sv.err, makeSave().replace(/-/g, '').length);
@@ -5969,7 +6239,7 @@ function solveCheck(st, m, depth) {
   return false;
 }
 if (S.arena.won) S.c2.unlocked = 1;
-setWorld(S.world || 1); placePlayer();
+setWorld(S.world || 1); applyLook(); placePlayer();
 window.addEventListener('resize', resize);
 resize(); updateHUD(); updateSndBtn(); selfCheck();
 if (location.hash === '#lehrkraft') openScreen('teacher'); else openScreen('title');
