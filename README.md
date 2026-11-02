@@ -67,13 +67,48 @@ Das Brennlabor hat 12 Versuche (Sicherheit → Vermutung → Beobachtung → Deu
 
 **Direktstart:** Erweiterungs-Code `GLUT` (änderbar in `CONFIG.dlcCode4`).
 
+## Erweiterung „Erzberg“: Metalle und Metallgewinnung (Inhaltsfeld 4)
+
+Bergbau- und Hüttenstadt mit Hüttenlabor, Bus ab Glutheim (nach der Glutheim-Medaille) oder per Direktstart. Fünf Kapitel mit 21 Aufträgen:
+
+1. **Glanz aus dem Stein:** Silberoxid zerfällt beim Erhitzen (Glimmspanprobe), Kupferoxid nicht. Im Reaktions-Sortierer bei Probiererin Sina ordnet man Reaktionen als Oxidbildung oder Zerlegung ein (UF3).
+2. **Edel oder unedel?** Vier Metalle in der Flamme (Magnesium, Eisenwolle, Kupfer, Gold), dazu Zinkpulver als Zusatz. Bei Goldschmied Jasper legt man die Metall-Reihe von unedel nach edel und ordnet jedes Metall als edel oder unedel ein (UF2/UF3).
+3. **Wer nimmt den Sauerstoff?** Kupferoxid mit Kohlenstoff und mit Eisen, dazu Kupferoxid mit Silber als Gegenprobe ohne Reaktion. Im Versuchsplaner bei Hugo wählt man für ein Metalloxid den Partner, stellt eine Hypothese auf und schreibt die Wortgleichung (E3/E4). In Adas Modell-Werkstatt erklärt man die Sauerstoffübertragung im Kugelmodell mit Donator und Akzeptor, ohne Formeln (E6).
+4. **Feuer, Erz und Eisen:** Hochofen beschicken und abstechen, Thermitverfahren als Lehrerversuch. Bei Museumsleiterin Hedda ordnet man den Zeitstrahl von der Kupferzeit bis zum Aluminium-Zeitalter und erklärt, warum unedle Metalle erst später genutzt wurden (E7).
+5. **Schrott ist Schatz:**
+   - Versuch „Magnesium in Kohlenstoffdioxid“.
+   - Vier Metallbrand-Einsätze: richtig löschen und mit Fakten begründen (B3).
+   - Recycling-Rat zu Ressourcen und Energie, dazu „Mein Konsum“ mit Handy, Getränkedose und Pausenbrot (B1/B4/K4).
+   - Bergmeister-Prüfung und Finale gegen Alchemist Aurelius.
+
+Statt Stoffkartei gibt es die **Metallkartei** (16 Stoffe: Element/Verbindung, edel/unedel, Metalloxid). Dazu kommen 8 neue Stoffmon:
+- 6 wilde Stoffmon, die Stoffe mit bestimmten Eigenschaften aus der Kartei fressen,
+- das seltene Thermi (alle 6 Versuche geplant),
+- das legendäre Aurix (Finale).
+
+Kupfer zählt im Spiel zu den edlen Metallen (mit dem Hinweis „Halbedelmetall“).
+
+**Kompetenz-Ampel Erzberg (IF 4):**
+- UF3 Zerlegung von Metalloxiden
+- UF2/UF3 edle und unedle Metalle
+- E3/E4 Versuche planen
+- E6 Sauerstoffübertragung
+- E4/E5 Versuche auswerten
+- E7 Metallgewinnung und Geschichte
+- B1/B4/K4 Recycling und Konsum
+- B3 Metallbrände
+
+**Liga:** drei neue Trainer in Erzberg (Steigerin Hanne, Schmied Kalle, Ingenieurin Selma). Der Champion-Kampf verlangt jetzt 15 Siege; wer den Champion schon besiegt hat, behält den Titel.
+
+**Direktstart:** Erweiterungs-Code `ERZ` (änderbar in `CONFIG.dlcCode5`).
+
 ## Gegen Raten und für die Orientierung
 
 - Bei den Lernaufgaben ist die richtige Antwort nicht mehr verlässlich die längste. Der Selbsttest beim Laden meldet in der Browser-Konsole, wenn sich das wieder einschleicht.
 - Rätselfälle: ein Fehlversuch frei. Spurensuche: Belohnung nur ohne Fehlversuch. Foto-Modus: Eine falsche Antwort verwackelt das Foto, ein neuer Versuch geht erst nach einer Minute.
 - Reaktionskarten verraten bei Begegnungen nicht mehr, ob es eine chemische Reaktion ist.
-- Ein „!“ über Personen oder Türen zeigt in allen vier Welten, wo der nächste Auftrag wartet.
-- **Abzeichen-Album** (Menü → „Abzeichen“): 40 Abzeichen aus allen Welten, davon fünf für die Liga und drei für den Mehrspieler-Modus. Neue Abzeichen werden gemeldet; sind alle Stoffmon auf Stufe 5, weisen Belohnungen auf das Album hin.
+- Ein „!“ über Personen oder Türen zeigt in allen fünf Welten, wo der nächste Auftrag wartet.
+- **Abzeichen-Album** (Menü → „Abzeichen“): 47 Abzeichen aus allen Welten, davon fünf für die Liga und drei für den Mehrspieler-Modus. Neue Abzeichen werden gemeldet; sind alle Stoffmon auf Stufe 5, weisen Belohnungen auf das Album hin.
 - **Vorlesen:** auf dem Titelbild oder im Menü unter „Hilfe“ einschalten. Dialoge werden dann vorgelesen; in Fenstern liest der gelbe Lautsprecher-Knopf oben den Inhalt vor (Sprachausgabe des Browsers, Qualität je nach Gerät).
 
 ## Stoffmon-Kämpfe und Trainer-Liga
@@ -82,15 +117,15 @@ Das Brennlabor hat 12 Versuche (Sicherheit → Vermutung → Beobachtung → Deu
 - **Typen-Tabelle mit Begründung:** 14 Paarungen wirken besonders gut, schwach oder gar nicht (z. B. Wasser löscht Feuer, Strom wirkt nicht gegen Gestein, weil Gestein den Strom nicht leitet). Einen Volltreffer gibt es nur, wenn die Spielerin oder der Spieler aus zwei Begründungen die richtige wählt. Sonst gibt es nur einen normalen Treffer.
 - **Kampfbuch** (Kampf-Fenster und Menü → „Team“): sammelt jede entdeckte Paarung mit ihrer Begründung.
 - **Arena-Ereignisse:** Jede dritte Runde ändert ein Ereignis die Lage (Hitze, Frost, Magnet, Regen, Gewitter) und stärkt oder schwächt bestimmte Typen. Wer erkennt, welcher Typ geschwächt wird, bekommt +15 KP.
-- **Trainer-Liga:** In jeder Welt warten drei Trainer (mit „!“ markiert, ansprechen wie andere Personen). Jeder setzt auf bestimmte Typen. Man wählt bis zu drei Stoffmon. Der erste Sieg gegen einen Trainer hebt das schwächste beteiligte Stoffmon um eine Stufe. Nach allen zwölf Siegen fordert Prof. Kolbe in Kolbenhausen zum Champion-Kampf.
+- **Trainer-Liga:** In jeder Welt warten drei Trainer (mit „!“ markiert, ansprechen wie andere Personen). Jeder setzt auf bestimmte Typen. Man wählt bis zu drei Stoffmon. Der erste Sieg gegen einen Trainer hebt das schwächste beteiligte Stoffmon um eine Stufe. Nach allen 15 Siegen fordert Prof. Kolbe in Kolbenhausen zum Champion-Kampf.
 - **Balance** (per Simulation abgestimmt): Wer nur rät, gewinnt die späteren Kämpfe selten. Wer die Typen gezielt einsetzt und richtig begründet, gewinnt fast immer. Verlorene Kämpfe lassen sich sofort wiederholen.
 - Antworten im Kampf zählen **nicht** in die Kompetenz-Ampeln und den Ergebnis-Code. Liga-Fortschritt und Kampfbuch stehen im Fortsetzungs-Code.
 
 ## Charakter und Ausrüstung
 
 - **Figur erstellen:** Nach dem Namen (neues Spiel oder Direktstart) wählt man Hautton, Frisur (Kurz, Lang, Zopf, Locken, Stirnband), Haarfarbe, Augen, Kittel-, T-Shirt- und Hosenfarbe und eine Brille – oder würfelt. Später: Menü → „Charakter“ → „Aussehen ändern“.
-- **Charakter-Fenster** (Menü → „Charakter“) im Stil klassischer Rollenspiele: große Figur zum Drehen, sieben Ausrüstungsplätze (Kopf, Augen, Kittel, Hände, Schuhe, Rücken, Werkzeug) plus Begleiter, Inventar mit 33 Teilen in vier Seltenheiten (Gewöhnlich, Selten, Episch, Legendär). Angetippte Teile zeigen, wofür es sie gibt.
-- **Woher:** Jedes Teil gehört zu einem Abzeichen (z. B. Schutzbrille für den ersten Versuch, Hafenmeister-Mütze für die Hafenschlamm-Prüfung, Champion-Krone für den Liga-Champion) oder liegt in einer der 12 versteckten Truhen (3 pro Welt; drüberlaufen öffnet sie).
+- **Charakter-Fenster** (Menü → „Charakter“) im Stil klassischer Rollenspiele: große Figur zum Drehen, sieben Ausrüstungsplätze (Kopf, Augen, Kittel, Hände, Schuhe, Rücken, Werkzeug) plus Begleiter, Inventar mit 37 Teilen in vier Seltenheiten (Gewöhnlich, Selten, Episch, Legendär). Angetippte Teile zeigen, wofür es sie gibt.
+- **Woher:** Jedes Teil gehört zu einem Abzeichen (z. B. Schutzbrille für den ersten Versuch, Hafenmeister-Mütze für die Hafenschlamm-Prüfung, Champion-Krone für den Liga-Champion) oder liegt in einer der 15 versteckten Truhen (3 pro Welt; drüberlaufen öffnet sie).
 - **Komfort-Boni (nie im Kampf):** Flitzer-Turnschuhe/Raketen-Sneaker (schneller laufen), Gras-Stiefel (seltener wilde Stoffmon im Gras), Glücks-Handschuhe (ein Herz mehr Geduld beim Fangen), Großer Rucksack (eine Portion mehr pro Rätselprobe), Kompass-Brille (Pfeil zum nächsten „!“), Leuchtstab (Pfeil zur nächsten Truhe).
 - **Forscher-Stufe:** 1 + Zahl der Abzeichen, mit Titel von „Laborneuling“ bis „Chemie-Legende“.
 - Im Mehrspieler-Raum sehen alle das Aussehen und die Ausrüstung der anderen.
@@ -118,7 +153,7 @@ Ohne Link zeigt das Spiel nur „Code kopieren“.
 
 Auf dem Titelbild „Für Lehrkräfte“ oder die Adresse mit `#lehrkraft` öffnen. Die Antwort-Datei aus Forms (Excel `.xlsx` oder `.csv`) einfach in das Ablagefeld ziehen oder über „Datei auswählen“ laden – mehrere Dateien gehen auch. Die Datei wird nur im Browser gelesen, nicht hochgeladen. Alternativ Codes einfügen. Danach „Tabelle für Excel kopieren“.
 Die Prüfsumme erkennt Tippfehler und einfaches Verändern, schützt aber nicht vor gezielter Manipulation.
-Die Spalte „Spielzeit“ zeigt die aktiven Minuten je Welt (K/S/F/G; Pausen über 2 Minuten zählen nicht). Ergebnis-Codes beginnen mit `STM6-` (mit Glutheim-Spalte und -Ampel); ältere Codes (`STM2-` bis `STM5-`) werden weiter gelesen, `STM2-` bis `STM4-` haben aber noch keine Spielzeit und keine Ampel für Kolbenhausen und Salzhafen.
+Die Spalte „Spielzeit“ zeigt die aktiven Minuten je Welt (K/S/F/G/E; Pausen über 2 Minuten zählen nicht). Ergebnis-Codes beginnen mit `STM7-` (mit Spalten und Ampeln für Glutheim und Erzberg); ältere Codes (`STM2-` bis `STM6-`) werden weiter gelesen, `STM2-` bis `STM4-` haben aber noch keine Spielzeit und keine Ampel für Kolbenhausen und Salzhafen.
 
 Der Spielstand wird pro Gerät im Browser gespeichert (`localStorage`).
 
@@ -128,6 +163,6 @@ Einfache Soundeffekte (Dialog, Fund, Begegnung, richtig/falsch, Fangen, Arena, R
 
 ## Geteilte iPads: Fortsetzungs-Code
 
-Im Menü unter „Speicher-Code“ steht ein 202-stelliger Code (Fünfergruppen, ohne 0/O und 1/I; ältere 50-, 63-, 110-, 138-, 143- und 153-stellige Codes werden weiter gelesen). Auf einem anderen Gerät: Titelbild → „Mit Fortsetzungs-Code weiterspielen“ → Name und Code eingeben. Gespeichert sind Forscherbuch, Stoffe, Stoffmon mit Stufen, Arena, Rätselpunkte, der Fortschritt in Salzhafen, Funkenstadt und Glutheim (Reaktionsbuch, Stoffkartei, Aufträge), die Kompetenz-Ampeln, die Spielzeit, Liga-Fortschritt und Kampfbuch, Aussehen, angelegte Ausrüstung, geöffnete Truhen und Mehrspieler-Erfolge sowie die Statistik für den Ergebnis-Code; nicht gespeichert werden Position in der Welt und eine angefangene Rätselprobe. Eine Prüfsumme erkennt Tippfehler.
+Im Menü unter „Speicher-Code“ steht ein 245-stelliger Code (Fünfergruppen, ohne 0/O und 1/I; ältere 50-, 63-, 110-, 138-, 143-, 153- und 202-stellige Codes werden weiter gelesen). Auf einem anderen Gerät: Titelbild → „Mit Fortsetzungs-Code weiterspielen“ → Name und Code eingeben. Gespeichert sind Forscherbuch, Stoffe, Stoffmon mit Stufen, Arena, Rätselpunkte, der Fortschritt in Salzhafen, Funkenstadt, Glutheim und Erzberg (Reaktionsbuch, Stoff- und Metallkartei, Aufträge), die Kompetenz-Ampeln, die Spielzeit, Liga-Fortschritt und Kampfbuch, Aussehen, angelegte Ausrüstung, geöffnete Truhen und Mehrspieler-Erfolge sowie die Statistik für den Ergebnis-Code; nicht gespeichert werden Position in der Welt und eine angefangene Rätselprobe. Eine Prüfsumme erkennt Tippfehler. Erst der 245-stellige Code merkt sich, ob man zuletzt in Glutheim oder Erzberg war; mit älteren Codes startet man in diesem Fall in Funkenstadt.
 
 Tipp: Fügt man im Formular eine zweite Textfrage hinzu und trägt beim vorausgefüllten Link dort `SPEICHER` ein, landet der Fortsetzungs-Code automatisch mit im Formular – so kann die Lehrkraft vergessene Codes nachschlagen.
