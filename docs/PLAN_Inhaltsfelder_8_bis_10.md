@@ -137,7 +137,7 @@ Status: **Alle drei Welten sind gebaut: Wolkenfels (IF 8), Sauerbrunn (IF 9) und
 ## 6. Offene Entscheidungen
 
 1. **Reihenfolge:** eine Welt pro Durchgang (IF 8 → 9 → 10) oder anders?
-2. **Großer Abschluss nach IF 10:** Ein letztes Finale über alle Welten (z. B. alle Gegenspieler zusammen) mit Abschluss-Abzeichen – gewünscht?
+2. **Großer Abschluss nach IF 10:** Ein letztes Finale über alle Welten (z. B. alle Gegenspieler zusammen) mit Abschluss-Abzeichen – gewünscht? → Geplant in `PLAN_Abschluss_Finale.md`.
 3. **Champion-Hürde:** 33 Siege sind viel. Alternative: Der Champion verlangt nur die Trainer der Welten, die man schon freigeschaltet hat.
 4. **Namen und Codes** der drei Welten (siehe Tabelle in Abschnitt 1).
 
