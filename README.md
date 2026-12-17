@@ -184,13 +184,48 @@ Statt Stoffkartei gibt es die **Salzkartei** (13 Stoffe und Ionen mit Formel, Ar
 
 **Direktstart:** Erweiterungs-Code `KRISTALL` (änderbar in `CONFIG.dlcCode7`).
 
+## Erweiterung „Voltaburg“: Chemische Reaktionen durch Elektronenübertragung (Inhaltsfeld 7)
+
+Stadt der Batterien und Ladestationen mit Redoxlabor, Bus ab Kristalltal (nach der Kristalltal-Medaille) oder per Direktstart. Graf Kurzschluss hat das Kabel zum Umspannwerk durchgeknipst und behauptet, Oxidation gehe nur mit Sauerstoff und eine Batterie sei ein Tank voller Strom. Fünf Kapitel mit 23 Aufträgen:
+
+1. **Kupfer aus dem Nichts:** Eisennagel in Kupfersulfatlösung, Zinkblech in Kupfersulfatlösung, der Silberbaum; Oxi-Sortierer (Oxidation, Reduktion oder keine Elektronenübertragung); Oxi-Prüfung (UF3).
+2. **Wer gibt, wer nimmt?**
+   - Teilgleichungs-Werkstatt: Elektronen links oder rechts ergänzen, bis die Ladung auf beiden Seiten stimmt, dann Oxidation oder Reduktion bestimmen (UF1/UF3).
+   - Donator-Akzeptor-Werkstatt: Donator, Akzeptor und Gesamtgleichung (E6).
+   - Versuchsplaner: Versuch planen, alle Metalle (Zn, Fe, Cu, Ag) in den Lösungen der anderen Metall-Ionen testen und die Ionen nach ihrer Fähigkeit zur Elektronenaufnahme ordnen (E3/E4).
+3. **Strom aus Stoffen:** Daniell-Element mit Elektronenfluss, Zitronenbatterie, Element-Werkstatt (Minuspol, Pluspol, Elektronenrichtung, Spannung; UF2/UF4), Oxi-Sortierer Stufe 2 mit Vorgängen in Batterien und bei der Elektrolyse.
+4. **Stoffe aus Strom:** Elektrolyse von Zinkiodid, Zinkiodid-Akku laden und entladen, Energie-Werkstatt (freiwillig oder erzwungen, Umkehrbarkeit, Energieerhaltung; UF2/UF4).
+5. **Energie für unterwegs:**
+   - Quellen-Werkstatt: Aufbau und Funktion von Alkali-Mangan-Batterie, Lithium-Ionen-Akku und Brennstoffzelle (UF1), Zusatzversuch Brennstoffzelle.
+   - Energiequellen-Rat und „Meine Energiequelle“: Kriterien für Batterien und Akkus im Alltag (B2/B3/K2).
+   - Redoxmeister-Prüfung und Finale gegen Graf Kurzschluss.
+
+Statt Stoffkartei gibt es die **Redoxkartei** (13 Metalle, Ionen und Stoffe mit Formel und Stellung in der Redoxreihe). Dazu kommen 8 neue Stoffmon:
+- 6 wilde Stoffmon (Spannungsfeld und Schrottplatz),
+- das seltene Elektroni (alle 8 Teilgleichungen aufgestellt),
+- das legendäre Redoxor (Finale).
+
+**Kompetenz-Ampel Voltaburg (IF 7):**
+- UF3 Oxidation und Reduktion einordnen
+- UF1 Metallatome und Metallionen, Teilgleichungen
+- E6 Donator-Akzeptor-Prinzip
+- E3/E4 Experimente planen und durchführen
+- UF2/UF4 Galvanisches Element
+- UF2/UF4 Elektrolyse und Akku laden
+- UF1 Batterie, Akku, Brennstoffzelle
+- B2/B3/K2 Energiequellen im Alltag bewerten
+
+**Liga:** drei neue Trainer in Voltaburg (Batteriesammlerin Jule, Techniker Theo, Zellforscherin Zora). Der Champion-Kampf verlangt jetzt 24 Siege; wer den Champion schon besiegt hat, behält den Titel.
+
+**Direktstart:** Erweiterungs-Code `VOLTA` (änderbar in `CONFIG.dlcCode8`).
+
 ## Gegen Raten und für die Orientierung
 
 - Bei den Lernaufgaben ist die richtige Antwort nicht mehr verlässlich die längste. Der Selbsttest beim Laden meldet in der Browser-Konsole, wenn sich das wieder einschleicht.
 - Rätselfälle: ein Fehlversuch frei. Spurensuche: Belohnung nur ohne Fehlversuch. Foto-Modus: Eine falsche Antwort verwackelt das Foto, ein neuer Versuch geht erst nach einer Minute.
 - Reaktionskarten verraten bei Begegnungen nicht mehr, ob es eine chemische Reaktion ist.
-- Ein „!“ über Personen oder Türen zeigt in allen sieben Welten, wo der nächste Auftrag wartet.
-- **Abzeichen-Album** (Menü → „Abzeichen“): 61 Abzeichen aus allen Welten, davon neun für die Liga und drei für den Mehrspieler-Modus. Neue Abzeichen werden gemeldet; sind alle Stoffmon auf Stufe 5, weisen Belohnungen auf das Album hin.
+- Ein „!“ über Personen oder Türen zeigt in allen acht Welten, wo der nächste Auftrag wartet.
+- **Abzeichen-Album** (Menü → „Abzeichen“): 68 Abzeichen aus allen Welten, davon zehn für die Liga und drei für den Mehrspieler-Modus. Neue Abzeichen werden gemeldet; sind alle Stoffmon auf Stufe 5, weisen Belohnungen auf das Album hin.
 - **Vorlesen:** auf dem Titelbild oder im Menü unter „Hilfe“ einschalten. Dialoge werden dann vorgelesen; in Fenstern liest der gelbe Lautsprecher-Knopf oben den Inhalt vor (Sprachausgabe des Browsers, Qualität je nach Gerät).
 
 ## Stoffmon-Kämpfe und Trainer-Liga
@@ -199,15 +234,15 @@ Statt Stoffkartei gibt es die **Salzkartei** (13 Stoffe und Ionen mit Formel, Ar
 - **Typen-Tabelle mit Begründung:** 14 Paarungen wirken besonders gut, schwach oder gar nicht (z. B. Wasser löscht Feuer, Strom wirkt nicht gegen Gestein, weil Gestein den Strom nicht leitet). Einen Volltreffer gibt es nur, wenn die Spielerin oder der Spieler aus zwei Begründungen die richtige wählt. Sonst gibt es nur einen normalen Treffer.
 - **Kampfbuch** (Kampf-Fenster und Menü → „Team“): sammelt jede entdeckte Paarung mit ihrer Begründung.
 - **Arena-Ereignisse:** Jede dritte Runde ändert ein Ereignis die Lage (Hitze, Frost, Magnet, Regen, Gewitter) und stärkt oder schwächt bestimmte Typen. Wer erkennt, welcher Typ geschwächt wird, bekommt +15 KP.
-- **Trainer-Liga:** In jeder Welt warten drei Trainer (mit „!“ markiert, ansprechen wie andere Personen). Jeder setzt auf bestimmte Typen. Man wählt bis zu drei Stoffmon. Der erste Sieg gegen einen Trainer hebt das schwächste beteiligte Stoffmon um eine Stufe. Nach allen 21 Siegen fordert Prof. Kolbe in Kolbenhausen zum Champion-Kampf.
+- **Trainer-Liga:** In jeder Welt warten drei Trainer (mit „!“ markiert, ansprechen wie andere Personen). Jeder setzt auf bestimmte Typen. Man wählt bis zu drei Stoffmon. Der erste Sieg gegen einen Trainer hebt das schwächste beteiligte Stoffmon um eine Stufe. Nach allen 24 Siegen fordert Prof. Kolbe in Kolbenhausen zum Champion-Kampf.
 - **Balance** (per Simulation abgestimmt): Wer nur rät, gewinnt die späteren Kämpfe selten. Wer die Typen gezielt einsetzt und richtig begründet, gewinnt fast immer. Verlorene Kämpfe lassen sich sofort wiederholen.
 - Antworten im Kampf zählen **nicht** in die Kompetenz-Ampeln und den Ergebnis-Code. Liga-Fortschritt und Kampfbuch stehen im Fortsetzungs-Code.
 
 ## Charakter und Ausrüstung
 
 - **Figur erstellen:** Nach dem Namen (neues Spiel oder Direktstart) wählt man Hautton, Frisur (Kurz, Lang, Zopf, Locken, Stirnband), Haarfarbe, Augen, Kittel-, T-Shirt- und Hosenfarbe und eine Brille – oder würfelt. Später: Menü → „Charakter“ → „Aussehen ändern“.
-- **Charakter-Fenster** (Menü → „Charakter“) im Stil klassischer Rollenspiele: große Figur zum Drehen, sieben Ausrüstungsplätze (Kopf, Augen, Kittel, Hände, Schuhe, Rücken, Werkzeug) plus Begleiter, Inventar mit 45 Teilen in vier Seltenheiten (Gewöhnlich, Selten, Episch, Legendär). Angetippte Teile zeigen, wofür es sie gibt.
-- **Woher:** Jedes Teil gehört zu einem Abzeichen (z. B. Schutzbrille für den ersten Versuch, Hafenmeister-Mütze für die Hafenschlamm-Prüfung, Champion-Krone für den Liga-Champion) oder liegt in einer der 21 versteckten Truhen (3 pro Welt; drüberlaufen öffnet sie).
+- **Charakter-Fenster** (Menü → „Charakter“) im Stil klassischer Rollenspiele: große Figur zum Drehen, sieben Ausrüstungsplätze (Kopf, Augen, Kittel, Hände, Schuhe, Rücken, Werkzeug) plus Begleiter, Inventar mit 49 Teilen in vier Seltenheiten (Gewöhnlich, Selten, Episch, Legendär). Angetippte Teile zeigen, wofür es sie gibt.
+- **Woher:** Jedes Teil gehört zu einem Abzeichen (z. B. Schutzbrille für den ersten Versuch, Hafenmeister-Mütze für die Hafenschlamm-Prüfung, Champion-Krone für den Liga-Champion) oder liegt in einer der 24 versteckten Truhen (3 pro Welt; drüberlaufen öffnet sie).
 - **Komfort-Boni (nie im Kampf):** Flitzer-Turnschuhe/Raketen-Sneaker (schneller laufen), Gras-Stiefel (seltener wilde Stoffmon im Gras), Glücks-Handschuhe (ein Herz mehr Geduld beim Fangen), Großer Rucksack (eine Portion mehr pro Rätselprobe), Kompass-Brille (Pfeil zum nächsten „!“), Leuchtstab (Pfeil zur nächsten Truhe).
 - **Forscher-Stufe:** 1 + Zahl der Abzeichen, mit Titel von „Laborneuling“ bis „Chemie-Legende“.
 - Im Mehrspieler-Raum sehen alle das Aussehen und die Ausrüstung der anderen.
@@ -235,7 +270,7 @@ Ohne Link zeigt das Spiel nur „Code kopieren“.
 
 Auf dem Titelbild „Für Lehrkräfte“ oder die Adresse mit `#lehrkraft` öffnen. Die Antwort-Datei aus Forms (Excel `.xlsx` oder `.csv`) einfach in das Ablagefeld ziehen oder über „Datei auswählen“ laden – mehrere Dateien gehen auch. Die Datei wird nur im Browser gelesen, nicht hochgeladen. Alternativ Codes einfügen. Danach „Tabelle für Excel kopieren“.
 Die Prüfsumme erkennt Tippfehler und einfaches Verändern, schützt aber nicht vor gezielter Manipulation.
-Die Spalte „Spielzeit“ zeigt die aktiven Minuten je Welt (K/S/F/G/E/N/Kr; Pausen über 2 Minuten zählen nicht). Ergebnis-Codes beginnen mit `STM9-` (mit Spalten und Ampeln für Glutheim, Erzberg, Neonstadt und Kristalltal); ältere Codes (`STM2-` bis `STM8-`) werden weiter gelesen, `STM2-` bis `STM4-` haben aber noch keine Spielzeit und keine Ampel für Kolbenhausen und Salzhafen.
+Die Spalte „Spielzeit“ zeigt die aktiven Minuten je Welt (K/S/F/G/E/N/Kr/V; Pausen über 2 Minuten zählen nicht). Ergebnis-Codes beginnen mit `STM10-` (mit Spalten und Ampeln für Glutheim, Erzberg, Neonstadt, Kristalltal und Voltaburg); ältere Codes (`STM2-` bis `STM9-`) werden weiter gelesen, `STM2-` bis `STM4-` haben aber noch keine Spielzeit und keine Ampel für Kolbenhausen und Salzhafen.
 
 Der Spielstand wird pro Gerät im Browser gespeichert (`localStorage`).
 
@@ -245,6 +280,6 @@ Einfache Soundeffekte (Dialog, Fund, Begegnung, richtig/falsch, Fangen, Arena, R
 
 ## Geteilte iPads: Fortsetzungs-Code
 
-Im Menü unter „Speicher-Code“ steht ein 331-stelliger Code (Fünfergruppen, ohne 0/O und 1/I; ältere 50-, 63-, 110-, 138-, 143-, 153-, 202-, 245- und 287-stellige Codes werden weiter gelesen). Auf einem anderen Gerät: Titelbild → „Mit Fortsetzungs-Code weiterspielen“ → Name und Code eingeben. Gespeichert sind Forscherbuch, Stoffe, Stoffmon mit Stufen, Arena, Rätselpunkte, der Fortschritt in Salzhafen, Funkenstadt, Glutheim, Erzberg, Neonstadt und Kristalltal (Reaktionsbuch, Stoff-, Metall-, Element- und Salzkartei, Aufträge), die Kompetenz-Ampeln, die Spielzeit, Liga-Fortschritt und Kampfbuch, Aussehen, angelegte Ausrüstung, geöffnete Truhen und Mehrspieler-Erfolge sowie die Statistik für den Ergebnis-Code; nicht gespeichert werden Position in der Welt und eine angefangene Rätselprobe. Eine Prüfsumme erkennt Tippfehler. Erst ab dem 245-stelligen Code merkt er sich, ob man zuletzt in Glutheim, Erzberg oder Neonstadt war (ab dem 331-stelligen Code auch Kristalltal); mit älteren Codes startet man in diesem Fall in Funkenstadt.
+Im Menü unter „Speicher-Code“ steht ein 374-stelliger Code (Fünfergruppen, ohne 0/O und 1/I; ältere 50-, 63-, 110-, 138-, 143-, 153-, 202-, 245-, 287- und 331-stellige Codes werden weiter gelesen). Auf einem anderen Gerät: Titelbild → „Mit Fortsetzungs-Code weiterspielen“ → Name und Code eingeben. Gespeichert sind Forscherbuch, Stoffe, Stoffmon mit Stufen, Arena, Rätselpunkte, der Fortschritt in Salzhafen, Funkenstadt, Glutheim, Erzberg, Neonstadt, Kristalltal und Voltaburg (Reaktionsbuch, Stoff-, Metall-, Element-, Salz- und Redoxkartei, Aufträge), die Kompetenz-Ampeln, die Spielzeit, Liga-Fortschritt und Kampfbuch, Aussehen, angelegte Ausrüstung, geöffnete Truhen und Mehrspieler-Erfolge sowie die Statistik für den Ergebnis-Code; nicht gespeichert werden Position in der Welt und eine angefangene Rätselprobe. Eine Prüfsumme erkennt Tippfehler. Erst ab dem 245-stelligen Code merkt er sich, ob man zuletzt in Glutheim, Erzberg oder Neonstadt war (ab dem 331-stelligen Code auch Kristalltal, ab dem 374-stelligen auch Voltaburg); mit älteren Codes startet man in diesem Fall in Funkenstadt.
 
 Tipp: Fügt man im Formular eine zweite Textfrage hinzu und trägt beim vorausgefüllten Link dort `SPEICHER` ein, landet der Fortsetzungs-Code automatisch mit im Formular – so kann die Lehrkraft vergessene Codes nachschlagen.
