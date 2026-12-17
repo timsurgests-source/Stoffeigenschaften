@@ -251,6 +251,7 @@ table.res td.nm{font-weight:900}
 .pill.half{background:var(--info-bg);color:var(--accent-2)}
 .pill.none{background:var(--panel-2);color:var(--muted)}
 .savecode{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:clamp(18px,3.4vw,26px);font-weight:700;letter-spacing:.06em;line-height:1.6;padding:12px 16px;border:3px solid var(--ink);border-radius:12px;background:#fff;word-spacing:.2em;overflow-wrap:anywhere}
+.qrbox{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:10px 0}.qrbox .qr{width:min(260px,100%);height:auto;border:3px solid var(--ink);border-radius:10px;flex:none}.qrbox .note{flex:1;min-width:200px;margin:0}
 .quests{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .quests li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:12px;background:var(--panel-2);font-weight:700}
 .quests li::before{content:"";flex:0 0 auto;width:22px;height:22px;border-radius:7px;border:3px solid var(--ink);background:#fff;margin-top:1px}
@@ -405,6 +406,8 @@ button.dmon[aria-pressed="true"]{background:var(--sun)}
 const CONFIG = {
   // Vorausgefüllter Microsoft-Forms-Link mit dem Platzhalter CODE (optional NAME, KURS). Leer = nur „Code kopieren“.
   forms: '',
+  // Adresse des gehosteten Spiels für den QR-Code im Reiter „Speicher-Code“ (leer = aktuelle Seite)
+  home: 'https://timsurgests-source.github.io/Stoffeigenschaften/',
   placeholder: 'CODE',
   prefix: 'STM10',
   // Code, mit dem man auf dem Titelbild direkt die Erweiterung „Salzhafen“ starten kann
@@ -2992,11 +2995,112 @@ function menuTrenn() {
   h += `<h3>Trennverfahren</h3><div class="tbl-wrap"><table class="dex" style="min-width:620px"><thead><tr><th>Verfahren</th><th>So funktioniert es</th><th>nutzt die Eigenschaft</th></tr></thead><tbody>${VERF_ORDER.map(v => `<tr><td class="nm">${vIcon(v, 20)} ${VERF[v].n}</td><td style="white-space:normal">${VERF[v].how}</td><td>${S.c2.pa[v] ? `<span class="v yes">${EIG[VERF[v].prop]}</span>` : '<span class="q" title="noch nicht herausgefunden">?</span>'}</td></tr>`).join('')}</tbody></table></div><p class="note">Die Eigenschaft trägst du ein, sobald du ein Verfahren zum ersten Mal erfolgreich benutzt hast.</p>`;
   return h;
 }
+/* ================= QR-Code (Fehlerkorrektur M, Byte- und Alphanumerik-Modus; nach dem Verfahren von Project Nayuki, MIT) ================= */
+const QR = (() => {
+  const ECC_M = [-1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26, 26, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28];
+  const BLK_M = [-1, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16, 17, 17, 18, 20, 21, 23, 25, 26, 28, 29, 31, 33, 35, 37, 38, 40, 43, 45, 47, 49];
+  const ALNUM = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:';
+  const rawModules = v => { let r = (16 * v + 128) * v + 64; if (v >= 2) { const n = Math.floor(v / 7) + 2; r -= (25 * n - 10) * n - 55; if (v >= 7) r -= 36; } return r; };
+  const dataCw = v => Math.floor(rawModules(v) / 8) - ECC_M[v] * BLK_M[v];
+  const gmul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z; };
+  function rsDivisor(deg) { const r = new Array(deg - 1).fill(0); r.push(1); let root = 1; for (let i = 0; i < deg; i++) { for (let j = 0; j < r.length; j++) { r[j] = gmul(r[j], root); if (j + 1 < r.length) r[j] ^= r[j + 1]; } root = gmul(root, 2); } return r; }
+  function rsRem(data, div) { const r = div.map(() => 0); data.forEach(b => { const f = b ^ r.shift(); r.push(0); div.forEach((c, i) => { r[i] ^= gmul(c, f); }); }); return r; }
+  // segs: [['byte', text] | ['alnum', text]]
+  function encode(segs) {
+    const bytes = t => Array.from(new TextEncoder().encode(t));
+    const cntBits = (mode, v) => mode === 'byte' ? (v < 10 ? 8 : 16) : (v < 10 ? 9 : v < 27 ? 11 : 13);
+    const segBits = (s, v) => 4 + cntBits(s[0], v) + (s[0] === 'byte' ? bytes(s[1]).length * 8 : Math.floor(s[1].length / 2) * 11 + (s[1].length % 2) * 6);
+    let ver = 1;
+    for (; ver <= 40; ver++) if (segs.reduce((a, s) => a + segBits(s, ver), 0) <= dataCw(ver) * 8) break;
+    if (ver > 40) return null;
+    const bb = [], put = (val, n) => { for (let i = n - 1; i >= 0; i--) bb.push((val >>> i) & 1); };
+    segs.forEach(([mode, t]) => {
+      if (mode === 'byte') { const b = bytes(t); put(4, 4); put(b.length, cntBits(mode, ver)); b.forEach(x => put(x, 8)); }
+      else { put(2, 4); put(t.length, cntBits(mode, ver)); for (let i = 0; i < t.length; i += 2) { if (i + 1 < t.length) put(ALNUM.indexOf(t[i]) * 45 + ALNUM.indexOf(t[i + 1]), 11); else put(ALNUM.indexOf(t[i]), 6); } }
+    });
+    const cap = dataCw(ver) * 8;
+    put(0, Math.min(4, cap - bb.length)); put(0, (8 - bb.length % 8) % 8);
+    for (let p = 0xEC; bb.length < cap; p ^= 0xEC ^ 0x11) put(p, 8);
+    const data = []; for (let i = 0; i < bb.length; i += 8) data.push(parseInt(bb.slice(i, i + 8).join(''), 2));
+    // Fehlerkorrektur und Verschränkung
+    const nb = BLK_M[ver], el = ECC_M[ver], raw = Math.floor(rawModules(ver) / 8), nShort = nb - raw % nb, shortLen = Math.floor(raw / nb), div = rsDivisor(el), blocks = [];
+    for (let i = 0, k = 0; i < nb; i++) { const d = data.slice(k, k + shortLen - el + (i < nShort ? 0 : 1)); k += d.length; const e = rsRem(d, div); if (i < nShort) d.push(0); blocks.push(d.concat(e)); }
+    const all = [];
+    for (let i = 0; i < blocks[0].length; i++) blocks.forEach((b, j) => { if (i !== shortLen - el || j >= nShort) all.push(b[i]); });
+    // Matrix mit Funktionsmustern
+    const n = ver * 4 + 17, M = [], F = [];
+    for (let y = 0; y < n; y++) { M.push(new Array(n).fill(false)); F.push(new Array(n).fill(false)); }
+    const setF = (x, y, d) => { M[y][x] = d; F[y][x] = true; };
+    for (let i = 0; i < n; i++) { setF(6, i, i % 2 === 0); setF(i, 6, i % 2 === 0); }
+    [[3, 3], [n - 4, 3], [3, n - 4]].forEach(([cx, cy]) => { for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const x = cx + dx, y = cy + dy, d = Math.max(Math.abs(dx), Math.abs(dy)); if (x >= 0 && y >= 0 && x < n && y < n) setF(x, y, d !== 2 && d !== 4); } });
+    if (ver > 1) {
+      const na = Math.floor(ver / 7) + 2, step = ver === 32 ? 26 : Math.ceil((ver * 4 + 4) / (na * 2 - 2)) * 2, pos = [6];
+      for (let p = n - 7; pos.length < na; p -= step) pos.splice(1, 0, p);
+      pos.forEach((a, i) => pos.forEach((c, j) => { if ((i === 0 && j === 0) || (i === 0 && j === na - 1) || (i === na - 1 && j === 0)) return; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) setF(a + dx, c + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1); }));
+    }
+    const drawFormat = mask => {
+      const d = (0 << 3) | mask; let r = d; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+      const bits = ((d << 10) | r) ^ 0x5412, g = i => ((bits >>> i) & 1) === 1;
+      for (let i = 0; i <= 5; i++) setF(8, i, g(i));
+      setF(8, 7, g(6)); setF(8, 8, g(7)); setF(7, 8, g(8));
+      for (let i = 9; i < 15; i++) setF(14 - i, 8, g(i));
+      for (let i = 0; i < 8; i++) setF(n - 1 - i, 8, g(i));
+      for (let i = 8; i < 15; i++) setF(8, n - 15 + i, g(i));
+      setF(8, n - 8, true);
+    };
+    drawFormat(0);
+    if (ver >= 7) {
+      let r = ver; for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1F25);
+      const bits = (ver << 12) | r;
+      for (let i = 0; i < 18; i++) { const b = ((bits >>> i) & 1) === 1, a = n - 11 + i % 3, c = Math.floor(i / 3); setF(a, c, b); setF(c, a, b); }
+    }
+    // Datenbits im Zickzack
+    let bi = 0;
+    for (let right = n - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (let vert = 0; vert < n; vert++) for (let j = 0; j < 2; j++) {
+        const x = right - j, up = ((right + 1) & 2) === 0, y = up ? n - 1 - vert : vert;
+        if (!F[y][x] && bi < all.length * 8) { M[y][x] = ((all[bi >>> 3] >>> (7 - (bi & 7))) & 1) === 1; bi++; }
+      }
+    }
+    const MASKS = [(x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, x => x % 3 === 0, (x, y) => (x + y) % 3 === 0, (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0,
+      (x, y) => x * y % 2 + x * y % 3 === 0, (x, y) => (x * y % 2 + x * y % 3) % 2 === 0, (x, y) => ((x + y) % 2 + x * y % 3) % 2 === 0];
+    const applyMask = k => { for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (!F[y][x] && MASKS[k](x, y)) M[y][x] = !M[y][x]; };
+    const penalty = () => {
+      let p = 0, dark = 0;
+      const lines = [];
+      for (let y = 0; y < n; y++) lines.push(M[y].map(b => b ? 1 : 0).join(''));
+      for (let x = 0; x < n; x++) lines.push(M.map(r => r[x] ? 1 : 0).join(''));
+      lines.forEach(l => { (l.match(/0{5,}|1{5,}/g) || []).forEach(r => { p += r.length - 2; }); p += 40 * ((l.match(/(?=10111010000|00001011101)/g) || []).length); });
+      for (let y = 0; y < n - 1; y++) for (let x = 0; x < n - 1; x++) { const c = M[y][x]; if (c === M[y][x + 1] && c === M[y + 1][x] && c === M[y + 1][x + 1]) p += 3; }
+      M.forEach(r => r.forEach(b => { if (b) dark++; }));
+      return p + 10 * (Math.ceil(Math.abs(dark * 20 - n * n * 10) / (n * n)) - 1);
+    };
+    let best = 0, bestP = Infinity;
+    for (let k = 0; k < 8; k++) { applyMask(k); drawFormat(k); const p = penalty(); if (p < bestP) { bestP = p; best = k; } applyMask(k); }
+    applyMask(best); drawFormat(best);
+    return M;
+  }
+  // SVG mit Ruhezone von 4 Modulen
+  function svg(M, label) {
+    if (!M) return '';
+    const n = M.length, q = 4; let d = '';
+    M.forEach((r, y) => r.forEach((b, x) => { if (b) d += `M${x + q} ${y + q}h1v1h-1z`; }));
+    return `<svg class="qr" viewBox="0 0 ${n + 2 * q} ${n + 2 * q}" shape-rendering="crispEdges" role="img" aria-label="${esc(label || 'QR-Code')}"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+  }
+  return { encode, svg };
+})();
+// Link für den QR-Code: Spieladresse + #weiter= + Code ohne Bindestriche
+function saveLink(code) {
+  const base = CONFIG.home || (/^https?:$/.test(location.protocol) ? location.origin + location.pathname : '');
+  return base ? { base: base + '#weiter=', code: code.replace(/-/g, '') } : null;
+}
 function menuSave() {
-  const code = makeSave();
+  const code = makeSave(), link = saveLink(code);
   return `<p class="lead">Mit diesem Code spielst du auf einem anderen iPad weiter. <b>Schreib ihn ab oder kopiere ihn</b>, z. B. in deine Notizen – am besten am Ende jeder Stunde.</p>
     <div class="savecode" id="save-code" aria-label="Dein Fortsetzungs-Code">${code}</div>
     <div class="row"><button type="button" class="gbtn white" id="save-copy" data-act="copySave">Code kopieren</button></div>
+    ${link ? `<div class="qrbox">${QR.svg(QR.encode([['byte', link.base], ['alnum', link.code]]), 'QR-Code mit deinem Fortsetzungs-Code')}<p class="note"><b>Noch einfacher:</b> Scanne diesen QR-Code mit der Kamera eines anderen iPads. Stoffmon öffnet sich mit deinem Code – du gibst nur noch deinen Namen ein. Tipp: Mach ein Foto vom QR-Code, dann kannst du ihn in der nächsten Stunde scannen.</p></div>` : ''}
     <textarea class="code-out" id="save-out" readonly hidden aria-label="Fortsetzungs-Code zum Kopieren">${code}</textarea>
     <p class="note">So geht’s: Auf dem neuen Gerät das Spiel öffnen → „Mit Fortsetzungs-Code weiterspielen“ → Namen und Code eingeben. Gespeichert sind Forscherbuch, Stoffe, Stoffmon, Arena, Rätselpunkte und dein Fortschritt in Salzhafen und Funkenstadt. Nicht gespeichert: deine Position in der Welt und eine angefangene Rätselprobe. Der Code ändert sich, sobald du weiterspielst.</p>`;
 }
@@ -12624,6 +12728,7 @@ function selfCheck() {
     longCue('Voltaburg-Schritte', STEP8_KEYS.flatMap(k => STEP8[k].tasks.flatMap(t => t.steps.map(x => [x.o, 0])))); longCue('Voltaburg-Fragen 2', [[RATQ8.o.map(x => x[0]), 0], [PLANQ8.o, 0], [REIHEQ8.o, 0]]);
     longCue('Kampfbuch', KT_CHART.filter(e => e[4]).map(e => [[e[3], e[4]], 0]));
     longCue('Vermutungen', EXPS3.map(e => [e.pred, e.predOk])); longCue('Spurensuche', SPUR.filter(c => c.proof >= 0).map(c => [c.obs, c.proof])); longCue('Anstoß', ANST3.map(c => [c.o, c.a])); longCue('Finale', INERT3.map(c => [[c.f, c.m, c.w], 0]));
+    if (!QR.encode([['byte', 'https://x/#weiter='], ['alnum', makeSave().replace(/-/g, '')]])) console.error('Selbsttest: QR-Code');
     const sv = readSave(makeSave()); if (sv.err) console.error('Selbsttest: Speicher-Code', sv.err, makeSave().replace(/-/g, '').length);
     if (CONFIG.forms && !/^https:\/\//.test(CONFIG.forms)) console.error('Selbsttest: Forms-Link');
   } catch (err) { console.error('Selbsttest-Fehler', err); }
@@ -12642,8 +12747,16 @@ if (S.arena.won) S.c2.unlocked = 1;
 setWorld(S.world || 1); applyLook(); placePlayer();
 window.addEventListener('resize', resize);
 resize(); updateHUD(); updateSndBtn(); selfCheck();
-if (location.hash === '#lehrkraft') openScreen('teacher'); else openScreen('title');
-window.addEventListener('hashchange', () => { if (location.hash === '#lehrkraft') openScreen('teacher'); });
+// Link aus dem QR-Code (#weiter=CODE): Fortsetzungs-Dialog mit eingetragenem Code öffnen
+function hashSave() {
+  const m = /^#weiter=([A-Za-z0-9-]{10,})$/.exec(location.hash); if (!m) return false;
+  UI.restore = true; UI.newGame = false; UI.dlc = false; UI.rerr = ''; UI.rcode = m[1].toUpperCase();
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* Adresse bleibt dann stehen */ }
+  setTimeout(() => { const f = $('#r-name'); if (f) { f.scrollIntoView({ block: 'center' }); f.focus(); } }, 60);
+  return true;
+}
+if (location.hash === '#lehrkraft') openScreen('teacher'); else { hashSave(); openScreen('title'); }
+window.addEventListener('hashchange', () => { if (location.hash === '#lehrkraft') openScreen('teacher'); else if (hashSave()) openScreen('title'); });
 requestAnimationFrame(loop);
 })();
 </script>
