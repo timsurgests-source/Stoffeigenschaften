@@ -286,13 +286,45 @@ Statt Stoffkartei gibt es die **pH-Kartei** (15 Lösungen, Ionen und Feststoffe 
 
 **Direktstart:** Erweiterungs-Code `SAUER` (änderbar in `CONFIG.dlcCode10`).
 
+## Erweiterung „Kettenstadt“: Organische Chemie (Inhaltsfeld 10)
+
+Stadt mit Raffinerie, Biogashof, Recyclinghof und Klimastation, Bus ab Sauerbrunn (nach der Sauerbrunn-Medaille) oder per Direktstart. Konsul Konsum will alles verbrennen und wegwerfen: „Plastik ist Plastik, CO₂ ist harmlos, Bio ist immer gut.“ Fünf Kapitel mit 25 Aufträgen:
+
+1. **Ketten aus Kohlenstoff:** Raffineriegase im Kältebad (Video); Molekül-Baukasten: für 6 Alkane die Zahl der C- und H-Atome einstellen, danach Strukturformel und Zickzack-Kette bzw. Tetraeder (UF2, E6/K1); Siede-Diagramm: Siedetemperaturen von Pentan bis Octan vorhersagen, jeder richtige Wert wird ein Messpunkt (E4/E5/E6); Namens-Werkstatt; Alkan-Prüfung.
+2. **Alkohol ist kein Alkan:** Alkohole und Wasser, „Wasser oder Benzin?“; Siede-Diagramm der Alkanole im Vergleich zu den Alkanen; Alkanol-Werkstatt (Hydroxygruppe, Wasserstoffbrücken, Löslichkeit); Stoffklassen-Sortierer Stufe 1 (Alkan, Alkanol oder keins, UF3); Alkanol-Prüfung.
+3. **Feuer und Klima:** Erdgas verbrennt (Wasser und CO₂ nachweisen), Treibhaus-Modell, Biogas aus Gülle (Video); Datenkarten: Brennstoffe nach CO₂ pro kWh ordnen, daraus entsteht ein Balkendiagramm (gerundete Richtwerte nach Umweltbundesamt, E5/K2); Kohlenstoffkreislauf-Puzzle (UF4); Klima-Werkstatt zu CO₂, CH₄ und N₂O (UF1); Klima-Prüfung.
+4. **Plastikwelt:** Kunststoffe erhitzen und dehnen, Schwimm-Sink-Trennung; Kunststoff-Werkstatt mit Struktur-Modellen (Thermoplast, Duroplast, Elastomer), Polymerisation und Recycling-Codes (UF2/E6); Sortierer Stufe 2 (Kunststofftypen); Kunststoff-Prüfung.
+5. **Die große Abwägung:**
+   - Rollenkarten: Argumente aus dem Bürgerforum als ökologisch, ökonomisch oder ethisch einordnen (B4/K4).
+   - Abwägungs-Waage (Trinkflasche, Einkaufstüte): Kriterien selbst gewichten, ein Produkt wählen und mit einem Fakt zum wichtigsten Kriterium begründen. Geprüft wird nicht die Wahl, sondern ob die Begründung ein Fakt ist und zur eigenen Gewichtung passt (B3/B4).
+   - Kohlenstoff-Prüfung und Finale gegen Konsul Konsum.
+
+Statt Stoffkartei gibt es die **Kohlenstoffkartei** (13 Alkane, Alkanole, Gase, Energieträger und Kunststoffe mit Stoffklasse und Siedetemperatur). Dazu kommen 8 neue Stoffmon:
+- 6 wilde Stoffmon (Ölfeld und Maisfeld),
+- das seltene Fotosynthi (Kreislauf-Puzzle gelöst),
+- das legendäre Karbonix (Finale).
+
+**Kompetenz-Ampel Kettenstadt (IF 10):**
+- UF2/E6/K1 Alkane benennen und räumlich bauen
+- UF3 Stoffklassen zuordnen (Alkan, Alkanol)
+- E4/E5/E6 Siedetemperatur und Löslichkeit ermitteln und erklären
+- UF1 Treibhausgase und ihre Ursprünge
+- UF4 Kohlenstoffkreislauf
+- E5/K2 Daten zu Energieträgern vergleichen
+- UF2/E6 Kunststoffe: Struktur, Eigenschaften, Verwendung
+- B3/B4/K4 Energieträger und Produkte abwägen
+
+**Liga:** drei neue Trainer in Kettenstadt (Tankwart Tobi, Landwirt Hannes, Recyclerin Romy). Der Champion-Kampf verlangt jetzt 33 Siege; wer den Champion schon besiegt hat, behält den Titel. Liga-Fortschritt und Truhen werden ab dieser Version ohne JavaScript-Bitoperatoren gespeichert, damit mehr als 31 Einträge möglich sind.
+
+**Direktstart:** Erweiterungs-Code `KETTE` (änderbar in `CONFIG.dlcCode11`).
+
 ## Gegen Raten und für die Orientierung
 
 - Bei den Lernaufgaben ist die richtige Antwort nicht mehr verlässlich die längste. Der Selbsttest beim Laden meldet in der Browser-Konsole, wenn sich das wieder einschleicht.
 - Rätselfälle: ein Fehlversuch frei. Spurensuche: Belohnung nur ohne Fehlversuch. Foto-Modus: Eine falsche Antwort verwackelt das Foto, ein neuer Versuch geht erst nach einer Minute.
 - Reaktionskarten verraten bei Begegnungen nicht mehr, ob es eine chemische Reaktion ist.
-- Ein „!“ über Personen oder Türen zeigt in allen zehn Welten, wo der nächste Auftrag wartet.
-- **Abzeichen-Album** (Menü → „Abzeichen“): 82 Abzeichen aus allen Welten, davon zwölf für die Liga und drei für den Mehrspieler-Modus. Neue Abzeichen werden gemeldet; sind alle Stoffmon auf Stufe 5, weisen Belohnungen auf das Album hin.
+- Ein „!“ über Personen oder Türen zeigt in allen elf Welten, wo der nächste Auftrag wartet.
+- **Abzeichen-Album** (Menü → „Abzeichen“): 89 Abzeichen aus allen Welten, davon dreizehn für die Liga und drei für den Mehrspieler-Modus. Neue Abzeichen werden gemeldet; sind alle Stoffmon auf Stufe 5, weisen Belohnungen auf das Album hin.
 - **Vorlesen:** auf dem Titelbild oder im Menü unter „Hilfe“ einschalten. Dialoge werden dann vorgelesen; in Fenstern liest der gelbe Lautsprecher-Knopf oben den Inhalt vor (Sprachausgabe des Browsers, Qualität je nach Gerät).
 
 ## Stoffmon-Kämpfe und Trainer-Liga
@@ -301,15 +333,15 @@ Statt Stoffkartei gibt es die **pH-Kartei** (15 Lösungen, Ionen und Feststoffe 
 - **Typen-Tabelle mit Begründung:** 14 Paarungen wirken besonders gut, schwach oder gar nicht (z. B. Wasser löscht Feuer, Strom wirkt nicht gegen Gestein, weil Gestein den Strom nicht leitet). Einen Volltreffer gibt es nur, wenn die Spielerin oder der Spieler aus zwei Begründungen die richtige wählt. Sonst gibt es nur einen normalen Treffer.
 - **Kampfbuch** (Kampf-Fenster und Menü → „Team“): sammelt jede entdeckte Paarung mit ihrer Begründung.
 - **Arena-Ereignisse:** Jede dritte Runde ändert ein Ereignis die Lage (Hitze, Frost, Magnet, Regen, Gewitter) und stärkt oder schwächt bestimmte Typen. Wer erkennt, welcher Typ geschwächt wird, bekommt +15 KP.
-- **Trainer-Liga:** In jeder Welt warten drei Trainer (mit „!“ markiert, ansprechen wie andere Personen). Jeder setzt auf bestimmte Typen. Man wählt bis zu drei Stoffmon. Der erste Sieg gegen einen Trainer hebt das schwächste beteiligte Stoffmon um eine Stufe. Nach allen 30 Siegen fordert Prof. Kolbe in Kolbenhausen zum Champion-Kampf.
+- **Trainer-Liga:** In jeder Welt warten drei Trainer (mit „!“ markiert, ansprechen wie andere Personen). Jeder setzt auf bestimmte Typen. Man wählt bis zu drei Stoffmon. Der erste Sieg gegen einen Trainer hebt das schwächste beteiligte Stoffmon um eine Stufe. Nach allen 33 Siegen fordert Prof. Kolbe in Kolbenhausen zum Champion-Kampf.
 - **Balance** (per Simulation abgestimmt): Wer nur rät, gewinnt die späteren Kämpfe selten. Wer die Typen gezielt einsetzt und richtig begründet, gewinnt fast immer. Verlorene Kämpfe lassen sich sofort wiederholen.
 - Antworten im Kampf zählen **nicht** in die Kompetenz-Ampeln und den Ergebnis-Code. Liga-Fortschritt und Kampfbuch stehen im Fortsetzungs-Code.
 
 ## Charakter und Ausrüstung
 
 - **Figur erstellen:** Nach dem Namen (neues Spiel oder Direktstart) wählt man Hautton, Frisur (Kurz, Lang, Zopf, Locken, Stirnband), Haarfarbe, Augen, Kittel-, T-Shirt- und Hosenfarbe und eine Brille – oder würfelt. Später: Menü → „Charakter“ → „Aussehen ändern“.
-- **Charakter-Fenster** (Menü → „Charakter“) im Stil klassischer Rollenspiele: große Figur zum Drehen, sieben Ausrüstungsplätze (Kopf, Augen, Kittel, Hände, Schuhe, Rücken, Werkzeug) plus Begleiter, Inventar mit 57 Teilen in vier Seltenheiten (Gewöhnlich, Selten, Episch, Legendär). Angetippte Teile zeigen, wofür es sie gibt.
-- **Woher:** Jedes Teil gehört zu einem Abzeichen (z. B. Schutzbrille für den ersten Versuch, Hafenmeister-Mütze für die Hafenschlamm-Prüfung, Champion-Krone für den Liga-Champion) oder liegt in einer der 30 versteckten Truhen (3 pro Welt; drüberlaufen öffnet sie).
+- **Charakter-Fenster** (Menü → „Charakter“) im Stil klassischer Rollenspiele: große Figur zum Drehen, sieben Ausrüstungsplätze (Kopf, Augen, Kittel, Hände, Schuhe, Rücken, Werkzeug) plus Begleiter, Inventar mit 61 Teilen in vier Seltenheiten (Gewöhnlich, Selten, Episch, Legendär). Angetippte Teile zeigen, wofür es sie gibt.
+- **Woher:** Jedes Teil gehört zu einem Abzeichen (z. B. Schutzbrille für den ersten Versuch, Hafenmeister-Mütze für die Hafenschlamm-Prüfung, Champion-Krone für den Liga-Champion) oder liegt in einer der 33 versteckten Truhen (3 pro Welt; drüberlaufen öffnet sie).
 - **Komfort-Boni (nie im Kampf):** Flitzer-Turnschuhe/Raketen-Sneaker (schneller laufen), Gras-Stiefel (seltener wilde Stoffmon im Gras), Glücks-Handschuhe (ein Herz mehr Geduld beim Fangen), Großer Rucksack (eine Portion mehr pro Rätselprobe), Kompass-Brille (Pfeil zum nächsten „!“), Leuchtstab (Pfeil zur nächsten Truhe).
 - **Forscher-Stufe:** 1 + Zahl der Abzeichen, mit Titel von „Laborneuling“ bis „Chemie-Legende“.
 - Im Mehrspieler-Raum sehen alle das Aussehen und die Ausrüstung der anderen.
@@ -339,7 +371,7 @@ Auf dem Titelbild „Für Lehrkräfte“ oder die Adresse mit `#lehrkraft` öffn
 Die Prüfsumme erkennt Tippfehler und einfaches Verändern, schützt aber nicht vor gezielter Manipulation.
 
 **QR-Karten zum Weiterspielen:** Enthält die Forms-Datei auch die Speicher-Codes (zweite Textfrage mit `SPEICHER` im vorausgefüllten Link), erscheint unter der Tabelle „QR-Karten zum Ausdrucken“. Die Karten zeigen Name, Kurs, Datum und einen QR-Code mit dem neuesten Spielstand jeder Person (9 Karten pro A4-Seite). Scannen mit der iPad-Kamera öffnet Stoffmon mit eingetragenem Code; die Person gibt nur noch ihren Namen ein. Die Zuordnung Name ↔ Speicher-Code läuft über die Zeile: Ergebnis-Code und Speicher-Code derselben Abgabe stehen in einer Zeile (Excel-Datei, CSV oder aus Excel kopierte Spalten).
-Die Spalte „Spielzeit“ zeigt die aktiven Minuten je Welt (K/S/F/G/E/N/Kr/V/W/Sb; Pausen über 2 Minuten zählen nicht). Ergebnis-Codes beginnen mit `STM12-` (mit Spalten und Ampeln für Glutheim, Erzberg, Neonstadt, Kristalltal, Voltaburg, Wolkenfels und Sauerbrunn); ältere Codes (`STM2-` bis `STM11-`) werden weiter gelesen, `STM2-` bis `STM4-` haben aber noch keine Spielzeit und keine Ampel für Kolbenhausen und Salzhafen.
+Die Spalte „Spielzeit“ zeigt die aktiven Minuten je Welt (K/S/F/G/E/N/Kr/V/W/Sb/Ks; Pausen über 2 Minuten zählen nicht). Ergebnis-Codes beginnen mit `STM13-` (mit Spalten und Ampeln für Glutheim, Erzberg, Neonstadt, Kristalltal, Voltaburg, Wolkenfels, Sauerbrunn und Kettenstadt); ältere Codes (`STM2-` bis `STM12-`) werden weiter gelesen, `STM2-` bis `STM4-` haben aber noch keine Spielzeit und keine Ampel für Kolbenhausen und Salzhafen.
 
 Der Spielstand wird pro Gerät im Browser gespeichert (`localStorage`).
 
@@ -349,7 +381,7 @@ Einfache Soundeffekte (Dialog, Fund, Begegnung, richtig/falsch, Fangen, Arena, R
 
 ## Geteilte iPads: Fortsetzungs-Code
 
-Im Menü unter „Speicher-Code“ steht ein 464-stelliger Code (Fünfergruppen, ohne 0/O und 1/I; ältere 50-, 63-, 110-, 138-, 143-, 153-, 202-, 245-, 287-, 331-, 374- und 419-stellige Codes werden weiter gelesen). Auf einem anderen Gerät: Titelbild → „Mit Fortsetzungs-Code weiterspielen“ → Name und Code eingeben. Gespeichert sind Forscherbuch, Stoffe, Stoffmon mit Stufen, Arena, Rätselpunkte, der Fortschritt in Salzhafen, Funkenstadt, Glutheim, Erzberg, Neonstadt, Kristalltal, Voltaburg, Wolkenfels und Sauerbrunn (Reaktionsbuch, Stoff-, Metall-, Element-, Salz-, Redox-, Molekül- und pH-Kartei, Aufträge), die Kompetenz-Ampeln, die Spielzeit, Liga-Fortschritt und Kampfbuch, Aussehen, angelegte Ausrüstung, geöffnete Truhen und Mehrspieler-Erfolge sowie die Statistik für den Ergebnis-Code; nicht gespeichert werden Position in der Welt und eine angefangene Rätselprobe. Eine Prüfsumme erkennt Tippfehler. Erst ab dem 245-stelligen Code merkt er sich, ob man zuletzt in Glutheim, Erzberg oder Neonstadt war (ab dem 331-stelligen Code auch Kristalltal, ab dem 374-stelligen auch Voltaburg, ab dem 419-stelligen auch Wolkenfels, ab dem 464-stelligen auch Sauerbrunn); mit älteren Codes startet man in diesem Fall in Funkenstadt.
+Im Menü unter „Speicher-Code“ steht ein 508-stelliger Code (Fünfergruppen, ohne 0/O und 1/I; ältere 50-, 63-, 110-, 138-, 143-, 153-, 202-, 245-, 287-, 331-, 374-, 419- und 464-stellige Codes werden weiter gelesen). Auf einem anderen Gerät: Titelbild → „Mit Fortsetzungs-Code weiterspielen“ → Name und Code eingeben. Gespeichert sind Forscherbuch, Stoffe, Stoffmon mit Stufen, Arena, Rätselpunkte, der Fortschritt in Salzhafen, Funkenstadt, Glutheim, Erzberg, Neonstadt, Kristalltal, Voltaburg, Wolkenfels, Sauerbrunn und Kettenstadt (Reaktionsbuch, Stoff-, Metall-, Element-, Salz-, Redox-, Molekül-, pH- und Kohlenstoffkartei, Aufträge), die Kompetenz-Ampeln, die Spielzeit, Liga-Fortschritt und Kampfbuch, Aussehen, angelegte Ausrüstung, geöffnete Truhen und Mehrspieler-Erfolge sowie die Statistik für den Ergebnis-Code; nicht gespeichert werden Position in der Welt und eine angefangene Rätselprobe. Eine Prüfsumme erkennt Tippfehler. Erst ab dem 245-stelligen Code merkt er sich, ob man zuletzt in Glutheim, Erzberg oder Neonstadt war (ab dem 331-stelligen Code auch Kristalltal, ab dem 374-stelligen auch Voltaburg, ab dem 419-stelligen auch Wolkenfels, ab dem 464-stelligen auch Sauerbrunn, ab dem 508-stelligen auch Kettenstadt); mit älteren Codes startet man in diesem Fall in Funkenstadt.
 
 **QR-Code:** Unter dem Code steht derselbe Spielstand als QR-Code. Er enthält einen Link zum Spiel (`CONFIG.home`, Standard: die GitHub-Pages-Adresse) mit dem Code hinter `#weiter=`. Scannt man ihn mit der Kamera eines anderen iPads, öffnet sich Stoffmon mit eingetragenem Code; man gibt nur noch den Namen ein. Der Code steht nach der Raute und wird deshalb nicht an den Server übertragen. Der QR-Code wird im Browser erzeugt (ohne externe Bibliothek) und funktioniert auch offline.
 
