@@ -247,6 +247,8 @@ table.res td.nm{font-weight:900}
 .pill.none{background:var(--panel-2);color:var(--muted)}
 .savecode{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:clamp(18px,3.4vw,26px);font-weight:700;letter-spacing:.06em;line-height:1.6;padding:12px 16px;border:3px solid var(--ink);border-radius:12px;background:#fff;word-spacing:.2em;overflow-wrap:anywhere}
 .qrbox{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:10px 0}.qrbox .qr{width:min(260px,100%);height:auto;border:3px solid var(--ink);border-radius:10px;flex:none}.qrbox .note{flex:1;min-width:200px;margin:0}
+.qrcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}.qrcard{border:2px dashed #8a99ad;border-radius:10px;padding:10px;text-align:center;background:#fff;color:#1d2340;break-inside:avoid}.qrcard b{display:block;font-size:16px}.qrcard small{display:block;color:#5a6075}.qrcard .qr{width:100%;max-width:200px;height:auto;margin:6px auto;display:block}.qrcard p{font-size:11px;margin:4px 0 0}
+@media print{@page{margin:12mm}html:has(body.qr-druck),body.qr-druck{background:#fff!important}body.qr-druck>*:not(#screen){display:none!important}body.qr-druck #screen{position:static;display:block;background:#fff;padding:0;overflow:visible}body.qr-druck .win{border:0;box-shadow:none;max-height:none;overflow:visible;width:auto;border-radius:0;background:#fff}body.qr-druck .win-head,body.qr-druck .noprint{display:none!important}body.qr-druck .win-body{padding:0}body.qr-druck .qrcards{grid-template-columns:repeat(3,1fr);gap:6mm}body.qr-druck .qrcard .qr{width:45mm;max-width:none}}
 .quests{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .quests li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:12px;background:var(--panel-2);font-weight:700}
 .quests li::before{content:"";flex:0 0 auto;width:22px;height:22px;border-radius:7px;border:3px solid var(--ink);background:#fff;margin-top:1px}
@@ -2021,7 +2023,7 @@ function renderScreen() {
   if (!UI.screen) { el.hidden = true; el.innerHTML = ''; el.className = 'screen'; $('#hud').hidden = !S.started; return; }
   const fid = document.activeElement && document.activeElement.id;
   el.hidden = false; $('#hud').hidden = true;
-  el.className = 'screen' + (UI.screen === 'title' || UI.screen === 'teacher' ? ' solid' : '');
+  el.className = 'screen' + (UI.screen === 'title' || UI.screen === 'teacher' || UI.screen === 'qrcards' ? ' solid' : '');
   el.innerHTML = SCREENS[UI.screen]();
   if (UI.screen === 'lab') afterLabRender();
   if (UI.screen === 'lab2') afterLab2Render();
@@ -12443,9 +12445,31 @@ function c2Cell(v) {
   const st = v[13] === 3 ? ['ok', 'Trennmeister'] : v[13] === 2 ? ['half', 'in Salzhafen'] : ['none', 'freigeschaltet'];
   return `<span class="pill ${st[0]}">${st[1]}</span><small>${v[14]} / ${C2_MAIN.length} Aufträge · ${v[18]} / ${C2_SP.length} Stoffmon${v[19] ? ' · Direktstart' : ''}</small><small>Fehler: Einordnung ${v[15]} · Verfahren ${v[16]} · Eigenschaft ${v[17]}</small>`;
 }
+// Neuester Speicher-Code je Person (Name + Kurs aus dem Ergebnis-Code derselben Zeile)
+function saveCardRows() {
+  const map = {}, rest = [];
+  UI.teacher.split(/\r?\n/).forEach(line => {
+    const sv = savesIn(line); if (!sv.length) return;
+    const d = (line.match(CODE_RE) || []).map(decode).find(x => x && !x.bad), save = sv[sv.length - 1];
+    if (!d) { rest.push({ name: '', kurs: '', t: NaN, save }); return; }
+    const k = d.name.trim().toLowerCase() + '|' + d.kurs.trim().toLowerCase();
+    if (!map[k] || d.t > map[k].t) map[k] = { name: d.name, kurs: d.kurs, t: d.t, save };
+  });
+  return Object.keys(map).map(k => map[k]).sort((a, b) => (a.kurs + ' ' + a.name).localeCompare(b.kurs + ' ' + b.name, 'de', { numeric: true })).concat(rest);
+}
+function cardsSection() {
+  const n = saveCardRows().length;
+  return '<h3>QR-Karten zum Weiterspielen</h3>' + (n ? `<p class="note">${n} Speicher-Code(s) gefunden – von jeder Person der neueste. Auf jeder Karte steht ein QR-Code, mit dem die Person per iPad-Kamera weiterspielt.</p><div class="row"><button type="button" class="gbtn blue" id="qr-cards" data-act="qrCards">QR-Karten zum Ausdrucken</button></div>`
+    : '<p class="note">Keine Speicher-Codes gefunden. Damit sie in der Forms-Datei landen: im Formular eine zweite Textfrage anlegen und beim vorausgefüllten Link dort <b>SPEICHER</b> eintragen. Speicher-Codes kann man auch direkt einfügen – steht der Ergebnis-Code in derselben Zeile, kommt der Name auf die Karte.</p>');
+}
+SCREENS.qrcards = () => {
+  const rows = saveCardRows(), when = t => isNaN(t) ? '' : ' · Stand ' + new Date(t).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' });
+  return winHTML('QR-Karten zum Ausdrucken', `<div class="row noprint"><button type="button" class="gbtn big green" id="qr-print" data-act="qrPrint">Drucken</button><button type="button" class="gbtn white" id="qr-back" data-act="qrBack">Zurück</button><span class="note">${rows.length} Karten · Ausschneiden und austeilen. Scannen öffnet Stoffmon mit dem Spielstand, die Person gibt nur noch ihren Namen ein.</span></div>
+    <div class="qrcards">${rows.map(r => { const l = saveLink(r.save); return `<div class="qrcard"><b>${esc(r.name || 'ohne Namen')}</b><small>${esc(r.kurs || '')}${when(r.t)}</small>${l ? QR.svg(QR.encode([['byte', l.base], ['alnum', l.code]]), 'QR-Code für ' + (r.name || 'ohne Namen')) : '<p>Spieladresse fehlt (CONFIG.home).</p>'}<p>Mit der iPad-Kamera scannen, Namen eingeben, weiterspielen.</p></div>`; }).join('')}</div>`, { close: false });
+};
 function teacherTable() {
   const R0 = teacherRows(); lastRows = R0.list;
-  if (!R0.found) return UI.teacher.trim() ? `<p class="msg bad">Im Text wurde kein Code gefunden. Codes dieses Spiels beginnen mit „${CONFIG.prefix}-“.</p>` : '<p class="note">Noch keine Codes eingefügt. Mit „Beispiel-Codes laden“ siehst du, wie die Übersicht aussieht.</p>';
+  if (!R0.found) return (UI.teacher.trim() ? `<p class="msg bad">Im Text wurde kein Code gefunden. Codes dieses Spiels beginnen mit „${CONFIG.prefix}-“.</p>` : '<p class="note">Noch keine Codes eingefügt. Mit „Beispiel-Codes laden“ siehst du, wie die Übersicht aussieht.</p>') + (savesIn(UI.teacher).length ? cardsSection() : '');
   let h = `<div class="data"><span>${R0.list.length} Abgaben</span><span>Orden: ${R0.list.filter(r => r.v[8] === 2).length}</span><span>Ø Forscherbuch: ${R0.list.length ? Math.round(R0.list.reduce((a, r) => a + r.v[0], 0) / R0.list.length) : 0} / ${DEX_TOTAL}</span></div>`;
   if (R0.dup) h += `<p class="note">${R0.dup} ältere Code(s) derselben Person ausgeblendet.</p>`;
   if (R0.bad) h += `<p class="msg bad">${R0.bad} Code(s) sind unvollständig oder verändert und wurden nicht gewertet.</p>`;
@@ -12455,7 +12479,7 @@ function teacherTable() {
     const ar = v[8] === 2 ? ['ok', 'Orden'] : v[8] === 1 ? ['half', 'versucht'] : ['none', '—'];
     h += `<tr><td class="nm">${esc(r.name)}</td><td>${esc(r.kurs || '–')}</td><td>${when}</td><td>${timeCell(v)}</td><td><b>${v[0]}</b> / ${DEX_TOTAL}</td><td>${v[1]} im 1. Anlauf<small>${v[2]} Fehler</small></td><td>${v[3]} / 12</td><td>${v[4]} / ${SP_TOTAL}<small>Stufen gesamt: ${v[5]}</small></td><td>${v[6]} richtig<small>${v[7]} falsch</small></td><td>${v[11]} gelöst<small>${v[12]} falsch benannt</small></td><td><span class="pill ${ar[0]}">${ar[1]}</span><small>${v[10] ? v[9] + ' / ' + v[10] + ' Fragen' : ''}</small></td><td>${c2Cell(v)}</td><td>${c3Cell(v)}</td><td>${c4Cell(v)}</td><td>${c5Cell(v)}</td><td>${c6Cell(v)}</td><td>${c7Cell(v)}</td><td>${c8Cell(v)}</td></tr>`;
   });
-  return h + '</tbody></table></div>' + ampelTable(R0.list);
+  return h + '</tbody></table></div>' + cardsSection() + ampelTable(R0.list);
 }
 function tsv(list) {
   const head = ['Name', 'Kurs', 'Abgegeben', 'Forscherbuch', 'Versuche 1. Anlauf', 'Fehler', 'Stoffe', 'Stoffmon', 'Stufen', 'Auswahl richtig', 'Auswahl falsch', 'Arena', 'Arena-Fragen richtig', 'Arena-Fragen gesamt', 'Rätselproben gelöst', 'Rätselproben falsch', 'Salzhafen', 'Aufträge', 'Fehler Einordnung', 'Fehler Verfahren', 'Fehler Eigenschaft', 'Küsten-Stoffmon', 'Direktstart', 'Funkenstadt', 'Kapitel', 'Aufträge Funkenstadt', 'Reaktionsbuch', 'Fotos', 'Rätselfälle', 'Stoffmon Funkenstadt', 'Direktstart Funkenstadt', 'Prüfung beste Punktzahl', 'Finale Versuche'].concat(ST_GROUPS.reduce((a, g) => a.concat(['Ampel ' + ST_LABEL[g][0] + ' richtig', 'Ampel ' + ST_LABEL[g][0] + ' gesamt']), []), ['Spielzeit Kolbenhausen (min)', 'Spielzeit Salzhafen (min)', 'Spielzeit Funkenstadt (min)'], ST12_GROUPS.reduce((a, g) => a.concat(['Ampel ' + ST12_LABEL[g][1] + ' richtig', 'Ampel ' + ST12_LABEL[g][1] + ' gesamt']), []), ['Glutheim', 'Kapitel Glutheim', 'Aufträge Glutheim', 'Stoffkartei', 'Proben bestimmt', 'Einsätze', 'Stoffmon Glutheim', 'Direktstart Glutheim', 'Prüfung beste Punktzahl Glutheim', 'Finale Versuche Glutheim'], ST4_GROUPS.reduce((a, g) => a.concat(['Ampel ' + ST4_LABEL[g][1] + ' richtig', 'Ampel ' + ST4_LABEL[g][1] + ' gesamt']), []), ['Spielzeit Glutheim (min)'], ['Erzberg', 'Kapitel Erzberg', 'Aufträge Erzberg', 'Metallkartei', 'Versuche geplant', 'Metallbrand-Einsätze', 'Stoffmon Erzberg', 'Direktstart Erzberg', 'Prüfung beste Punktzahl Erzberg', 'Finale Versuche Erzberg'], ST5_GROUPS.reduce((a, g) => a.concat(['Ampel ' + ST5_LABEL[g][1] + ' richtig', 'Ampel ' + ST5_LABEL[g][1] + ' gesamt']), []), ['Spielzeit Erzberg (min)'], ['Neonstadt', 'Kapitel Neonstadt', 'Aufträge Neonstadt', 'Elementkartei', 'Vorhersagen', 'Schalen-Aufgaben', 'Stoffmon Neonstadt', 'Direktstart Neonstadt', 'Prüfung beste Punktzahl Neonstadt', 'Finale Versuche Neonstadt'], ST6_GROUPS.reduce((a, g) => a.concat(['Ampel ' + ST6_LABEL[g][1] + ' richtig', 'Ampel ' + ST6_LABEL[g][1] + ' gesamt']), []), ['Spielzeit Neonstadt (min)'], ['Kristalltal', 'Kapitel Kristalltal', 'Aufträge Kristalltal', 'Salzkartei', 'Formel-Puzzles', 'Salzgehalte', 'Stoffmon Kristalltal', 'Direktstart Kristalltal', 'Prüfung beste Punktzahl Kristalltal', 'Finale Versuche Kristalltal'], ST7_GROUPS.reduce((a, g) => a.concat(['Ampel ' + ST7_LABEL[g][1] + ' richtig', 'Ampel ' + ST7_LABEL[g][1] + ' gesamt']), []), ['Spielzeit Kristalltal (min)'], ['Voltaburg', 'Kapitel Voltaburg', 'Aufträge Voltaburg', 'Redoxkartei', 'Teilgleichungen', 'Versuchsplaner', 'Stoffmon Voltaburg', 'Direktstart Voltaburg', 'Prüfung beste Punktzahl Voltaburg', 'Finale Versuche Voltaburg'], ST8_GROUPS.reduce((a, g) => a.concat(['Ampel ' + ST8_LABEL[g][1] + ' richtig', 'Ampel ' + ST8_LABEL[g][1] + ' gesamt']), []), ['Spielzeit Voltaburg (min)']);
@@ -12470,6 +12494,9 @@ function exampleCodes() {
 }
 const TEACH_ACT = {
   exLoad() { UI.teacher = exampleCodes().join('\n'); },
+  qrCards() { document.body.classList.add('qr-druck'); openScreen('qrcards'); return 'keep'; },
+  qrBack() { document.body.classList.remove('qr-druck'); openScreen('teacher'); return 'keep'; },
+  qrPrint() { window.print(); return 'keep'; },
   codesClear() { UI.teacher = ''; },
   tsvCopy() { if (!lastRows.length) { toast('Noch keine gültigen Codes'); return 'keep'; } const t = tsv(lastRows), f = $('#tsv-out'); f.value = t; copyText(t, 'Tabelle kopiert – in Excel einfügen', f); return 'keep'; }
 };
@@ -12481,7 +12508,8 @@ async function xlsxText(buf) {
   let eocd = -1;
   for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 66000); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
   if (eocd < 0) throw new Error('keine Excel-Datei');
-  const n = dv.getUint16(eocd + 10, true); let p = dv.getUint32(eocd + 16, true), out = '';
+  const n = dv.getUint16(eocd + 10, true); let p = dv.getUint32(eocd + 16, true), out = '', shared = '';
+  const sheets = [];
   for (let k = 0; k < n; k++) {
     if (dv.getUint32(p, true) !== 0x02014b50) break;
     const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), nlen = dv.getUint16(p + 28, true), elen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
@@ -12495,8 +12523,29 @@ async function xlsxText(buf) {
       if (typeof DecompressionStream === 'undefined') throw new Error('Dieser Browser kann Excel-Dateien nicht entpacken. Speichere die Datei in Excel als CSV und zieh die CSV hierher.');
       bytes = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
     } else continue;
-    out += new TextDecoder().decode(bytes) + '\n';
+    const txt = new TextDecoder().decode(bytes);
+    if (/sharedStrings/i.test(name)) shared = txt; else sheets.push(txt);
   }
+  // Tabelle zeilenweise zusammensetzen (Zellen mit Tab getrennt), damit Codes derselben Abgabe in einer Zeile bleiben
+  const xt = t => t.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(\d+);/g, (_, d) => String.fromCharCode(+d)).replace(/&amp;/g, '&');
+  const ss = (shared.match(/<si>[\s\S]*?<\/si>/g) || []).map(si => xt((si.match(/<t[^>]*>[\s\S]*?<\/t>/g) || []).join('')));
+  sheets.forEach(x => (x.match(/<row[ >][\s\S]*?<\/row>/g) || []).forEach(r => {
+    out += (r.match(/<c [^>]*?(?:\/>|>[\s\S]*?<\/c>)/g) || []).map(c => {
+      const t = /\st="(\w+)"/.exec(c), v = /<v>([\s\S]*?)<\/v>/.exec(c);
+      if (t && t[1] === 's') return v ? ss[+v[1]] || '' : '';
+      if (t && t[1] === 'inlineStr') return xt((c.match(/<t[^>]*>[\s\S]*?<\/t>/g) || []).join(''));
+      return v ? xt(v[1]) : '';
+    }).join('\t') + '\n';
+  }));
+  return out || ss.join('\n');
+}
+// Speicher-Codes (Fortsetzungs-Codes) im Text: Fünfergruppen aus dem Speicher-Alphabet, geprüft mit readSave
+const SAVE_RE = /(?:[2-9A-HJ-NP-Z]{5}-?){9,}[2-9A-HJ-NP-Z]{1,5}/g;
+const savesIn = line => (line.replace(CODE_RE, ' ').match(SAVE_RE) || []).filter(c => !readSave(c).err);
+// Je Zeile: Ergebnis-Codes und gültige Speicher-Codes, mit Tab getrennt
+function codeLines(text) {
+  const out = [];
+  String(text).split(/\r?\n/).forEach(l => { const parts = (l.match(CODE_RE) || []).concat(savesIn(l)); if (parts.length) out.push(parts.join('\t')); });
   return out;
 }
 async function readCodeFiles(files) {
@@ -12507,8 +12556,8 @@ async function readCodeFiles(files) {
       if (/\.xlsx$/i.test(f.name)) text = await xlsxText(await f.arrayBuffer());
       else if (/\.xls$/i.test(f.name)) { notes.push(f.name + ': Das alte .xls-Format wird nicht gelesen – bitte als .xlsx oder .csv speichern.'); continue; }
       else text = await f.text();
-      const codes = text.match(CODE_RE) || [];
-      if (codes.length) { UI.teacher = (UI.teacher.trim() ? UI.teacher.trim() + '\n' : '') + codes.join('\n'); added += codes.length; }
+      const lines = codeLines(text), codes = text.match(CODE_RE) || [], saves = lines.reduce((a, l) => a + savesIn(l).length, 0);
+      if (lines.length) { UI.teacher = (UI.teacher.trim() ? UI.teacher.trim() + '\n' : '') + lines.join('\n'); added += codes.length; if (saves) notes.push(saves + ' Speicher-Codes'); }
       else notes.push(f.name + ': keine Ergebnis-Codes gefunden.');
     } catch (err) { notes.push(f.name + ': ' + ((err && err.message) || 'konnte nicht gelesen werden')); }
   }

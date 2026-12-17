@@ -270,6 +270,8 @@ Ohne Link zeigt das Spiel nur „Code kopieren“.
 
 Auf dem Titelbild „Für Lehrkräfte“ oder die Adresse mit `#lehrkraft` öffnen. Die Antwort-Datei aus Forms (Excel `.xlsx` oder `.csv`) einfach in das Ablagefeld ziehen oder über „Datei auswählen“ laden – mehrere Dateien gehen auch. Die Datei wird nur im Browser gelesen, nicht hochgeladen. Alternativ Codes einfügen. Danach „Tabelle für Excel kopieren“.
 Die Prüfsumme erkennt Tippfehler und einfaches Verändern, schützt aber nicht vor gezielter Manipulation.
+
+**QR-Karten zum Weiterspielen:** Enthält die Forms-Datei auch die Speicher-Codes (zweite Textfrage mit `SPEICHER` im vorausgefüllten Link), erscheint unter der Tabelle „QR-Karten zum Ausdrucken“. Die Karten zeigen Name, Kurs, Datum und einen QR-Code mit dem neuesten Spielstand jeder Person (9 Karten pro A4-Seite). Scannen mit der iPad-Kamera öffnet Stoffmon mit eingetragenem Code; die Person gibt nur noch ihren Namen ein. Die Zuordnung Name ↔ Speicher-Code läuft über die Zeile: Ergebnis-Code und Speicher-Code derselben Abgabe stehen in einer Zeile (Excel-Datei, CSV oder aus Excel kopierte Spalten).
 Die Spalte „Spielzeit“ zeigt die aktiven Minuten je Welt (K/S/F/G/E/N/Kr/V; Pausen über 2 Minuten zählen nicht). Ergebnis-Codes beginnen mit `STM10-` (mit Spalten und Ampeln für Glutheim, Erzberg, Neonstadt, Kristalltal und Voltaburg); ältere Codes (`STM2-` bis `STM9-`) werden weiter gelesen, `STM2-` bis `STM4-` haben aber noch keine Spielzeit und keine Ampel für Kolbenhausen und Salzhafen.
 
 Der Spielstand wird pro Gerät im Browser gespeichert (`localStorage`).
