@@ -1,7 +1,7 @@
 # Plan: Erweiterungen für die Inhaltsfelder 8, 9 und 10
 
 Grundlage: Kernlehrplan Chemie G9 Gymnasium NRW (`g9_ch_klp_3415_2019_06_23.pdf`), Inhaltsfelder 8–10, S. 31–36. Die Kompetenzerwartungen unten sind wörtlich gekürzt aus dem KLP.
-Status: **nur Plan, noch nichts gebaut.** Zeiten und Umfang sind Schätzungen nach den bisherigen Welten (Funkenstadt bis Voltaburg).
+Status: **Wolkenfels (IF 8) und Sauerbrunn (IF 9) sind gebaut, Kettenstadt (IF 10) ist noch Plan.** Zeiten und Umfang sind Schätzungen nach den bisherigen Welten (Funkenstadt bis Voltaburg).
 
 ---
 
@@ -130,6 +130,7 @@ Status: **nur Plan, noch nichts gebaut.** Zeiten und Umfang sind Schätzungen na
 - **Ergebnis-Code:** je Welt 27 Werte mehr (204 → 285). Alte Codes werden weiter gelesen.
 - **Dateigröße:** heute 1,26 MB, nach drei Welten ca. 1,6 MB. Für iPads unkritisch.
 - **Liga:** Mit 3 Trainern pro Welt verlangt der Champion am Ende 33 Siege (siehe Entscheidung 3).
+- **Vor Kettenstadt nötig:** Liga-Fortschritt und geöffnete Truhen liegen als Bitfelder in einer JavaScript-Zahl. Bitoperationen reichen nur bis Bit 30. Nach Sauerbrunn sind Liga (31 Einträge) und Truhen (30) fast voll; Kettenstadt braucht 34 bzw. 33. Diese beiden Felder müssen vorher auf ein Array oder zwei Zahlen umgestellt werden (Speicher-Code bleibt gleich aufgebaut).
 
 ---
 
