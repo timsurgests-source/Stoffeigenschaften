@@ -1,6 +1,6 @@
 # Plan: Großes Abschluss-Finale über alle elf Welten
 
-Status: **Plan, noch nicht gebaut.** Grundlage ist der Spielstand nach Kettenstadt (Speicher-Code v14, Ergebnis-Code STM13, 89 Abzeichen) und der Kernlehrplan Chemie G9 Gymnasium NRW. Zeiten und Umfang sind Schätzungen nach den bisherigen Welten.
+Status: **Gebaut** (Kern mit den Empfehlungen aus Abschnitt 11, Abweichungen in Abschnitt 13). Grundlage ist der Spielstand nach Kettenstadt (Speicher-Code v14, Ergebnis-Code STM13, 89 Abzeichen) und der Kernlehrplan Chemie G9 Gymnasium NRW. Zeiten und Umfang sind Schätzungen nach den bisherigen Welten.
 
 ---
 
@@ -133,3 +133,13 @@ Drei Stationen, je eine pro Basiskonzept. Alle drei laufen über **dieselbe Sort
 - **Stoff-Landkarte:** Zuordnung Metall / Salz / Molekülverbindung auf Sek-I-Niveau. Grenzfälle wie Graphit, Diamant, Legierungen oder Lösungen (Salzsäure) weglassen oder bewusst nur in Stufe 2.
 - **Donator-Akzeptor:** nur eindeutige Beispiele. Unsicher ist die Verbrennung von Methan als Elektronenübertragung: Dafür braucht man Oxidationszahlen, die in Voltaburg nicht vorkommen. Vorschlag: Methan dort weglassen.
 - **Energie:** Das Lösen von Salzen ist je nach Salz exotherm oder endotherm. Nur eindeutige Vorgänge nehmen oder das Salz genau benennen.
+
+## 13. Umsetzung: Was anders ist als geplant
+
+- **Stationen:** je eine Runde statt zwei Stufen (9 Karten aus 13, 9 aus 13, 8 aus 12; nötig 7, 7, 6). Grund: kürzer und einfacher. Neon (einzelne Atome) und Polyethen sind nicht dabei, damit jede Karte eindeutig in eine der drei Gruppen passt.
+- **Ampel:** vier statt drei Bereiche. Der Reigen zählt als eigener Bereich „Fakten von Meinungen und Falschem unterscheiden“ (B1/K4). Stationen und letzter Streit zählen zu den drei Basiskonzepten (UF3/UF4).
+- **Ergebnis-Code STM14:** 16 neue Werte (Status, Reigen, Stationen, Reigen-Versuche, Herzen übrig, Streit-Versuche, Sterne, Direktstart, Ampel), Werte-Feld 301 statt 285. Keine eigene Spielzeit fürs Finale; sie zählt zu Kolbenhausen.
+- **Speicher-Code v15:** 521 statt 508 Zeichen, der QR-Code bleibt bei 81 Modulen. Version 15 ist der letzte Wert, den das 4-Bit-Versionsfeld fassen kann. Eine spätere Erweiterung muss die Version anders kennzeichnen (z. B. über die Code-Länge oder ein Zusatzfeld).
+- **Belohnungen:** gebaut sind Omnion und die zwei Abzeichen. Weltenkrone und Urkunde (Ausbau) sind nicht gebaut.
+- **Direktstart `FINALE`:** Start in Kolbenhausen mit einem Flammi auf Stufe 2.
+- **Nach dem Sieg:** Das Gipfeltreffen ist abgeschlossen. Prof. Kolbe spricht wieder über Liga und Forscherbuch. Vor dem Sieg lassen sich Reigen und Stationen beliebig oft wiederholen.

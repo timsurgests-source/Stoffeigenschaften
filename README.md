@@ -318,13 +318,34 @@ Statt Stoffkartei gibt es die **Kohlenstoffkartei** (13 Alkane, Alkanole, Gase, 
 
 **Direktstart:** Erweiterungs-Code `KETTE` (änderbar in `CONFIG.dlcCode11`).
 
+## Abschluss-Finale „Gipfeltreffen“ (alle Inhaltsfelder)
+
+Nach der Kettenstadt-Medaille kommt Post von Prof. Kolbe: Alle neun Gegenspieler (Prof. Inert bis Konsul Konsum) sind in Kolbenhausen aufgetaucht. Prof. Kolbe öffnet dort das Gipfeltreffen; es gibt keine neue Karte. Ältere Spielstände mit Kettenstadt-Medaille haben es sofort.
+
+1. **Der Reigen der Gegenspieler:** Die neun Gegenspieler kommen nacheinander, jeder mit einer zufälligen Behauptung aus seiner Welt (vorhandene Fakt/Meinung/falsch-Aufgaben). Man hat 3 Herzen. Bei einem Fehler erscheint die Erklärung, und der Gegenspieler kommt später mit einer anderen Behauptung wieder.
+2. **Alles hängt zusammen:** drei Sortier-Stationen zu den Basiskonzepten. Die Stoffe und Vorgänge stammen aus allen Welten, jede Karte zeigt die Herkunft.
+   - *Stoff-Landkarte* (Struktur der Materie): Metall, Salz oder Molekülverbindung, 9 Karten aus 13, nötig 7.
+   - *Wer gibt, wer nimmt?* (Chemische Reaktion, Donator-Akzeptor-Prinzip): Elektronen wandern, Protonen wandern oder keine chemische Reaktion, 9 aus 13, nötig 7.
+   - *Energie-Bilanz* (Energie): gibt Energie ab (exotherm) oder braucht dauernd Energie (endotherm), 8 aus 12, nötig 6.
+3. **Der letzte Streit:** drei Runden, je eine weltübergreifende Behauptung pro Basiskonzept (aus 12 neuen). Ein Fehler, und man tritt neu an.
+
+Belohnung: Titel „Weltenmeister:in“ und das legendäre Omnion. Das Schlussbild zeigt die elf Welten mit je einem Stern für Arena-Orden bzw. Medaille. Zwei neue Abzeichen: „Weltenmeister:in“ und „Elf Sterne“ (alle zehn Medaillen und der Arena-Orden).
+
+**Kompetenz-Ampel Gipfeltreffen:**
+- B1/K4 Fakten von Meinungen und Falschem unterscheiden (Reigen)
+- UF3/UF4 Basiskonzept Struktur der Materie
+- UF3/UF4 Basiskonzept Chemische Reaktion
+- UF3/UF4 Basiskonzept Energie
+
+**Direktstart:** Code `FINALE` (änderbar in `CONFIG.dlcCode12`), etwa für eine Abschlussstunde in Klasse 10. Man startet in Kolbenhausen mit einem Flammi und geht direkt zu Prof. Kolbe.
+
 ## Gegen Raten und für die Orientierung
 
 - Bei den Lernaufgaben ist die richtige Antwort nicht mehr verlässlich die längste. Der Selbsttest beim Laden meldet in der Browser-Konsole, wenn sich das wieder einschleicht.
 - Rätselfälle: ein Fehlversuch frei. Spurensuche: Belohnung nur ohne Fehlversuch. Foto-Modus: Eine falsche Antwort verwackelt das Foto, ein neuer Versuch geht erst nach einer Minute.
 - Reaktionskarten verraten bei Begegnungen nicht mehr, ob es eine chemische Reaktion ist.
 - Ein „!“ über Personen oder Türen zeigt in allen elf Welten, wo der nächste Auftrag wartet.
-- **Abzeichen-Album** (Menü → „Abzeichen“): 89 Abzeichen aus allen Welten, davon dreizehn für die Liga und drei für den Mehrspieler-Modus. Neue Abzeichen werden gemeldet; sind alle Stoffmon auf Stufe 5, weisen Belohnungen auf das Album hin.
+- **Abzeichen-Album** (Menü → „Abzeichen“): 91 Abzeichen aus allen Welten, davon dreizehn für die Liga und drei für den Mehrspieler-Modus. Neue Abzeichen werden gemeldet; sind alle Stoffmon auf Stufe 5, weisen Belohnungen auf das Album hin.
 - **Vorlesen:** auf dem Titelbild oder im Menü unter „Hilfe“ einschalten. Dialoge werden dann vorgelesen; in Fenstern liest der gelbe Lautsprecher-Knopf oben den Inhalt vor (Sprachausgabe des Browsers, Qualität je nach Gerät).
 
 ## Stoffmon-Kämpfe und Trainer-Liga
@@ -371,7 +392,7 @@ Auf dem Titelbild „Für Lehrkräfte“ oder die Adresse mit `#lehrkraft` öffn
 Die Prüfsumme erkennt Tippfehler und einfaches Verändern, schützt aber nicht vor gezielter Manipulation.
 
 **QR-Karten zum Weiterspielen:** Enthält die Forms-Datei auch die Speicher-Codes (zweite Textfrage mit `SPEICHER` im vorausgefüllten Link), erscheint unter der Tabelle „QR-Karten zum Ausdrucken“. Die Karten zeigen Name, Kurs, Datum und einen QR-Code mit dem neuesten Spielstand jeder Person (9 Karten pro A4-Seite). Scannen mit der iPad-Kamera öffnet Stoffmon mit eingetragenem Code; die Person gibt nur noch ihren Namen ein. Die Zuordnung Name ↔ Speicher-Code läuft über die Zeile: Ergebnis-Code und Speicher-Code derselben Abgabe stehen in einer Zeile (Excel-Datei, CSV oder aus Excel kopierte Spalten).
-Die Spalte „Spielzeit“ zeigt die aktiven Minuten je Welt (K/S/F/G/E/N/Kr/V/W/Sb/Ks; Pausen über 2 Minuten zählen nicht). Ergebnis-Codes beginnen mit `STM13-` (mit Spalten und Ampeln für Glutheim, Erzberg, Neonstadt, Kristalltal, Voltaburg, Wolkenfels, Sauerbrunn und Kettenstadt); ältere Codes (`STM2-` bis `STM12-`) werden weiter gelesen, `STM2-` bis `STM4-` haben aber noch keine Spielzeit und keine Ampel für Kolbenhausen und Salzhafen.
+Die Spalte „Spielzeit“ zeigt die aktiven Minuten je Welt (K/S/F/G/E/N/Kr/V/W/Sb/Ks; Pausen über 2 Minuten zählen nicht). Ergebnis-Codes beginnen mit `STM14-` (mit Spalten und Ampeln für Glutheim, Erzberg, Neonstadt, Kristalltal, Voltaburg, Wolkenfels, Sauerbrunn, Kettenstadt und das Gipfeltreffen); ältere Codes (`STM2-` bis `STM13-`) werden weiter gelesen, `STM2-` bis `STM4-` haben aber noch keine Spielzeit und keine Ampel für Kolbenhausen und Salzhafen.
 
 Der Spielstand wird pro Gerät im Browser gespeichert (`localStorage`).
 
@@ -381,7 +402,7 @@ Einfache Soundeffekte (Dialog, Fund, Begegnung, richtig/falsch, Fangen, Arena, R
 
 ## Geteilte iPads: Fortsetzungs-Code
 
-Im Menü unter „Speicher-Code“ steht ein 508-stelliger Code (Fünfergruppen, ohne 0/O und 1/I; ältere 50-, 63-, 110-, 138-, 143-, 153-, 202-, 245-, 287-, 331-, 374-, 419- und 464-stellige Codes werden weiter gelesen). Auf einem anderen Gerät: Titelbild → „Mit Fortsetzungs-Code weiterspielen“ → Name und Code eingeben. Gespeichert sind Forscherbuch, Stoffe, Stoffmon mit Stufen, Arena, Rätselpunkte, der Fortschritt in Salzhafen, Funkenstadt, Glutheim, Erzberg, Neonstadt, Kristalltal, Voltaburg, Wolkenfels, Sauerbrunn und Kettenstadt (Reaktionsbuch, Stoff-, Metall-, Element-, Salz-, Redox-, Molekül-, pH- und Kohlenstoffkartei, Aufträge), die Kompetenz-Ampeln, die Spielzeit, Liga-Fortschritt und Kampfbuch, Aussehen, angelegte Ausrüstung, geöffnete Truhen und Mehrspieler-Erfolge sowie die Statistik für den Ergebnis-Code; nicht gespeichert werden Position in der Welt und eine angefangene Rätselprobe. Eine Prüfsumme erkennt Tippfehler. Erst ab dem 245-stelligen Code merkt er sich, ob man zuletzt in Glutheim, Erzberg oder Neonstadt war (ab dem 331-stelligen Code auch Kristalltal, ab dem 374-stelligen auch Voltaburg, ab dem 419-stelligen auch Wolkenfels, ab dem 464-stelligen auch Sauerbrunn, ab dem 508-stelligen auch Kettenstadt); mit älteren Codes startet man in diesem Fall in Funkenstadt.
+Im Menü unter „Speicher-Code“ steht ein 521-stelliger Code (Fünfergruppen, ohne 0/O und 1/I; ältere 50-, 63-, 110-, 138-, 143-, 153-, 202-, 245-, 287-, 331-, 374-, 419-, 464- und 508-stellige Codes werden weiter gelesen). Auf einem anderen Gerät: Titelbild → „Mit Fortsetzungs-Code weiterspielen“ → Name und Code eingeben. Gespeichert sind Forscherbuch, Stoffe, Stoffmon mit Stufen, Arena, Rätselpunkte, der Fortschritt in Salzhafen, Funkenstadt, Glutheim, Erzberg, Neonstadt, Kristalltal, Voltaburg, Wolkenfels, Sauerbrunn und Kettenstadt sowie im Gipfeltreffen (Reaktionsbuch, Stoff-, Metall-, Element-, Salz-, Redox-, Molekül-, pH- und Kohlenstoffkartei, Aufträge), die Kompetenz-Ampeln, die Spielzeit, Liga-Fortschritt und Kampfbuch, Aussehen, angelegte Ausrüstung, geöffnete Truhen und Mehrspieler-Erfolge sowie die Statistik für den Ergebnis-Code; nicht gespeichert werden Position in der Welt und eine angefangene Rätselprobe. Eine Prüfsumme erkennt Tippfehler. Erst ab dem 245-stelligen Code merkt er sich, ob man zuletzt in Glutheim, Erzberg oder Neonstadt war (ab dem 331-stelligen Code auch Kristalltal, ab dem 374-stelligen auch Voltaburg, ab dem 419-stelligen auch Wolkenfels, ab dem 464-stelligen auch Sauerbrunn, ab dem 508-stelligen auch Kettenstadt); mit älteren Codes startet man in diesem Fall in Funkenstadt.
 
 **QR-Code:** Unter dem Code steht derselbe Spielstand als QR-Code. Er enthält einen Link zum Spiel (`CONFIG.home`, Standard: die GitHub-Pages-Adresse) mit dem Code hinter `#weiter=`. Scannt man ihn mit der Kamera eines anderen iPads, öffnet sich Stoffmon mit eingetragenem Code; man gibt nur noch den Namen ein. Der Code steht nach der Raute und wird deshalb nicht an den Server übertragen. Der QR-Code wird im Browser erzeugt (ohne externe Bibliothek) und funktioniert auch offline.
 

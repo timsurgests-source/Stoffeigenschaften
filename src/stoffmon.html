@@ -280,6 +280,8 @@ table.res td.nm{font-weight:900}
 .hab-bergwerk{background:linear-gradient(#5a5a66 0 55%,#998a78 55% 100%)}
 .hab-spannungsfeld{background:linear-gradient(#2e3a4a 0 55%,#4a5568 55% 100%)}
 .hab-schrottplatz{background:linear-gradient(#cfd6e0 0 55%,#8a7c6b 55% 100%)}
+.gf-ring{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:2px 0 8px}.gf-vil{display:flex;flex-direction:column;align-items:center;width:78px;text-align:center;font-size:11px;line-height:1.2}.gf-vil small{color:var(--muted)}.gf-vil.done img{opacity:.4;filter:grayscale(1)}
+.gf-map{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:6px;width:100%;text-align:left}.gf-map span{border:2px solid #c6d3e6;border-radius:10px;padding:6px 8px;font-size:13px;background:#fff;color:#1d2340}.gf-map span.on{border-color:#e0a800;background:#fff6d0}.gf-map small{display:block;color:#5b6676}
 .hab-oelfeld{background:linear-gradient(#e9e2d6 0 55%,#6e5a48 55% 100%)}
 .hab-maisfeld{background:linear-gradient(#e6f4ff 0 55%,#c0dc62 55% 100%)}
 .hab-kurpark{background:linear-gradient(#e6f4ff 0 55%,#6cbf4a 55% 100%)}
@@ -410,7 +412,7 @@ const CONFIG = {
   // Adresse des gehosteten Spiels für den QR-Code im Reiter „Speicher-Code“ (leer = aktuelle Seite)
   home: 'https://timsurgests-source.github.io/Stoffeigenschaften/',
   placeholder: 'CODE',
-  prefix: 'STM13',
+  prefix: 'STM14',
   // Code, mit dem man auf dem Titelbild direkt die Erweiterung „Salzhafen“ starten kann
   dlcCode: 'SALZHAFEN',
   // Direktstart der Erweiterung „Funkenstadt“
@@ -431,6 +433,8 @@ const CONFIG = {
   dlcCode10: 'SAUER',
   // Direktstart der Erweiterung „Kettenstadt“ (Organische Chemie)
   dlcCode11: 'KETTE',
+  // Direktstart des Abschluss-Finales „Gipfeltreffen“ (alle Inhaltsfelder)
+  dlcCode12: 'FINALE',
   // Mehrspieler: Einstellungen für PeerJS (null = öffentlicher Dienst 0.peerjs.com; eigener Server z. B. { host: 'meinserver.de', port: 443, path: '/' })
   peer: null,
   salt: 'Stoffmon|NRW7|2026',
@@ -680,9 +684,13 @@ Object.assign(SPECIES, {
   fotosynthi: { n: 'Fotosynthi', evo: 'Fotosynthor', typ: 'Fotosynthese', tc: '#1f9d55', pool: ['treib11', 'alkanol11', 'wasser11'], c11: 1, rare: 'selten' },
   karbonix:   { n: 'Karbonix', evo: 'Karbonaut', typ: 'Kohlenstoff', tc: '#1d2340', pool: ['alkan11', 'alkanol11', 'kunst11', 'treib11', 'gas11'], c11: 1, rare: 'legendär' }
 });
+const SP_V14 = Object.keys(SPECIES);
+Object.assign(SPECIES, {
+  omnion:     { n: 'Omnion', evo: 'Omniversum', typ: 'Alle Welten', tc: '#8e5bd9', pool: ['leit', 'loes', 'brenn', 'sauer', 'alk', 'mag'], c12: 1, rare: 'legendär' }
+});
 const SP_ORDER = Object.keys(SPECIES);
 const SP_SAVE1 = ['flammi', 'tropfi', 'magnetix', 'brocki', 'voltaro', 'frosti', 'zitrolli', 'laugo', 'flaumi', 'kristallo', 'atomion'];
-const SP_MAIN = SP_ORDER.filter(sp => !SPECIES[sp].c2 && !SPECIES[sp].c3 && !SPECIES[sp].c4 && !SPECIES[sp].c5 && !SPECIES[sp].c6 && !SPECIES[sp].c7 && !SPECIES[sp].c8 && !SPECIES[sp].c9 && !SPECIES[sp].c10 && !SPECIES[sp].c11);
+const SP_MAIN = SP_ORDER.filter(sp => !SPECIES[sp].c2 && !SPECIES[sp].c3 && !SPECIES[sp].c4 && !SPECIES[sp].c5 && !SPECIES[sp].c6 && !SPECIES[sp].c7 && !SPECIES[sp].c8 && !SPECIES[sp].c9 && !SPECIES[sp].c10 && !SPECIES[sp].c11 && !SPECIES[sp].c12);
 const SP_TOTAL = SP_MAIN.length;
 const monName = m => (m.lvl >= 3 ? SPECIES[m.sp].evo : SPECIES[m.sp].n);
 const typBadge = sp => `<span class="typ" style="background:${SPECIES[sp].tc}">${SPECIES[sp].typ}</span>`;
@@ -1314,6 +1322,16 @@ function monSVG(sp, evo, cls) {
       if (evo) b += `<path d="M44 22 L60 6 L76 22" fill="#ffd23f" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>`;
       b += `<circle cx="48" cy="62" r="7" fill="#fff"/><circle cx="72" cy="62" r="7" fill="#fff"/>` + eyes(48, 72, 62, 4) + `<path d="M40 50 L53 54 M80 50 L67 54" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M50 80 Q60 88 70 80" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`;
       break;
+    case 'omnion': {
+      // Elf Punkte in den Farben der elf Welten umkreisen eine Kugel
+      d = evo ? lg('#fff6d0', '#8e5bd9') : lg('#eef3ff', '#6a8be0');
+      const ring = ['#2d6cdf', '#1fa3b3', '#e8601a', '#c0392b', '#b8860b', '#6a3ae0', '#d4567a', '#e0a800', '#3f8fd6', '#4caf50', '#5b6676'];
+      if (evo) b += `<circle cx="60" cy="62" r="42" fill="#ffd23f" opacity=".25"/>`;
+      b += `<circle cx="60" cy="62" r="46" fill="none" stroke="#8a99ad" stroke-width="2" stroke-dasharray="3 5"/>`;
+      ring.forEach((col, i) => { const a = (i + 0.5) / 11 * 2 * Math.PI - Math.PI / 2; b += `<circle cx="${(60 + 46 * Math.cos(a)).toFixed(1)}" cy="${(62 + 46 * Math.sin(a)).toFixed(1)}" r="${evo ? 6 : 5}" fill="${col}" stroke="${O}" stroke-width="2"/>`; });
+      b += `<circle cx="60" cy="62" r="${evo ? 33 : 30}" fill="${F}" ${SW}/><path d="M${evo ? 30 : 33} 70 Q60 ${evo ? 84 : 81} ${evo ? 90 : 87} 70" fill="none" stroke="#fff" stroke-width="3" opacity=".55"/>`;
+      b += eyes(50, 70, 58, 5) + blush(43, 77, 68) + smile(60, 68, 8);
+      break; }
     case 'kristallo':
       d = evo ? lg('#e0f7ff', '#5b6fe0') : lg('#e6fdff', '#2fa9c4');
       if (evo) b += `<path d="M42 34 L46 12 L53 30 L60 4 L67 30 L74 12 L78 34Z" fill="#ffd23f" ${SW}/><path d="M30 74 L14 50 L36 62Z" fill="#b9a2ff" ${SW}/><path d="M90 74 L106 50 L84 62Z" fill="#b9a2ff" ${SW}/>`;
@@ -1416,7 +1434,7 @@ function fresh() {
   return { v: 1, started: false, name: '', kurs: '', x: 17, y: 23, dir: 'down', flags: {}, stoffe: ORDER.filter(id => STOFFE[id].start),
     dex: {}, exp: {}, team: [], caught: {}, selR: 0, selW: 0, arena: { tries: 0, won: false, qr: 0, qt: 0 }, items: {}, lab: { stoff: 'wasser', exp: 'kurve' },
     probe: null, probeNr: 0, rp: 0, rpSolved: 0, rpW: 0, expBase: { first: 0, wrong: 0 }, world: 1, badges: null, st: {}, time: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], liga: 0, kbuch: 0, buddy: -1, mpw: { t: 0, d: 0, b: 0 }, look: [0, 4, 0, 0, 0, 0, 0, 0], equip: {}, chest: 0, gearSeen: {},
-    c2: { unlocked: 0, arrived: 0, direct: 0, medal: 0, m: {}, v: {}, kf: 0, vf: 0, pf: 0, steps: 0, pa: {} }, c3: newC3(), c4: newC4(), c5: newC5(), c6: newC6(), c7: newC7(), c8: newC8(), c9: newC9(), c10: newC10(), c11: newC11() };
+    c2: { unlocked: 0, arrived: 0, direct: 0, medal: 0, m: {}, v: {}, kf: 0, vf: 0, pf: 0, steps: 0, pa: {} }, c3: newC3(), c4: newC4(), c5: newC5(), c6: newC6(), c7: newC7(), c8: newC8(), c9: newC9(), c10: newC10(), c11: newC11(), c12: newC12() };
 }
 function load() {
   const s = fresh();
@@ -1435,6 +1453,7 @@ function load() {
     s.c9 = c9Merge(o.c9);
     s.c10 = c10Merge(o.c10);
     s.c11 = c11Merge(o.c11);
+    s.c12 = c12Merge(o.c12);
     s.team = s.team.filter(m => SPECIES[m.sp]);
     s.stoffe = s.stoffe.filter(id => STOFFE[id]);
     s.team = s.team.filter(m => m && SPECIES[m.sp]);
@@ -1458,7 +1477,7 @@ function saveHash(bits) { const str = bits + '|' + CONFIG.salt + '|save'; let h 
 function makeSave() {
   const w = [];
   const put = (n, v) => { v = clamp(Math.round(v) || 0, 0, Math.pow(2, n) - 1); for (let i = n - 1; i >= 0; i--) w.push(Math.floor(v / Math.pow(2, i)) % 2); };
-  put(4, 14);
+  put(4, 15);
   ORDER.forEach(id => put(1, S.stoffe.indexOf(id) >= 0 ? 1 : 0));
   ORDER.forEach(id => PROPS.forEach(p => put(1, known(id, p) ? 1 : 0)));
   SP_ORDER.forEach(sp => { const m = S.team.find(x => x.sp === sp); put(3, m ? m.lvl : 0); });
@@ -1467,7 +1486,7 @@ function makeSave() {
   MISS.forEach(m => put(2, c2.m[m.id] || 0));
   put(6, c2.kf); put(7, c2.vf); put(6, c2.pf); put(7, c2.steps);
   VERF_ORDER.forEach(v => put(1, c2.pa[v] ? 1 : 0));
-  c3Pack(put); extraPack(put); put(LIGA_ORDER.length, S.liga); put(KT_CHART.length, S.kbuch); lookPack(put); c4Pack(put); c5Pack(put); c6Pack(put); c7Pack(put); c8Pack(put); c9Pack(put); c10Pack(put); c11Pack(put);
+  c3Pack(put); extraPack(put); put(LIGA_ORDER.length, S.liga); put(KT_CHART.length, S.kbuch); lookPack(put); c4Pack(put); c5Pack(put); c6Pack(put); c7Pack(put); c8Pack(put); c9Pack(put); c10Pack(put); c11Pack(put); c12Pack(put);
   SAVE_FLAGS.forEach(f => put(1, S.flags[f] ? 1 : 0));
   put(1, S.arena.won ? 1 : 0); put(4, S.arena.tries); put(8, S.arena.qr); put(8, S.arena.qt);
   put(8, S.selR); put(8, S.selW); put(3, S.rp); put(6, S.rpSolved); put(6, S.rpW); put(7, S.probeNr);
@@ -1485,12 +1504,12 @@ function readSave(code) {
   let pos = 0;
   const get = n => { const v = parseInt(bits.slice(pos, pos + n), 2); pos += n; return v; };
   const ver = get(4);
-  if (ver < 1 || ver > 14) return { err: 'Dieser Code gehört zu einer anderen Spielversion.' };
-  const need = ver === 1 ? 50 : ver === 2 ? 63 : ver === 3 ? 110 : ver === 4 ? 138 : ver === 5 ? 143 : ver === 6 ? 153 : ver === 7 ? 202 : ver === 8 ? 245 : ver === 9 ? 287 : ver === 10 ? 331 : ver === 11 ? 374 : ver === 12 ? 419 : ver === 13 ? 464 : saveLenNow();
+  if (ver < 1 || ver > 15) return { err: 'Dieser Code gehört zu einer anderen Spielversion.' };
+  const need = ver === 1 ? 50 : ver === 2 ? 63 : ver === 3 ? 110 : ver === 4 ? 138 : ver === 5 ? 143 : ver === 6 ? 153 : ver === 7 ? 202 : ver === 8 ? 245 : ver === 9 ? 287 : ver === 10 ? 331 : ver === 11 ? 374 : ver === 12 ? 419 : ver === 13 ? 464 : ver === 14 ? 508 : saveLenNow();
   if (c.length !== need) return { err: 'Der Code muss ' + need + ' Zeichen lang sein (ohne Bindestriche). Du hast ' + c.length + ' eingegeben.' };
   const o = { stoffe: ORDER.filter(() => get(1)), dex: {} };
   ORDER.forEach(id => PROPS.forEach(p => { if (get(1)) (o.dex[id] || (o.dex[id] = {}))[p] = 1; }));
-  o.lvls = (ver === 1 ? SP_SAVE1 : ver === 2 ? SP_V2 : ver <= 6 ? SP_V6 : ver === 7 ? SP_V7 : ver === 8 ? SP_V8 : ver === 9 ? SP_V9 : ver === 10 ? SP_V10 : ver === 11 ? SP_V11 : ver === 12 ? SP_V12 : ver === 13 ? SP_V13 : SP_ORDER).map(sp => [sp, get(3)]);
+  o.lvls = (ver === 1 ? SP_SAVE1 : ver === 2 ? SP_V2 : ver <= 6 ? SP_V6 : ver === 7 ? SP_V7 : ver === 8 ? SP_V8 : ver === 9 ? SP_V9 : ver === 10 ? SP_V10 : ver === 11 ? SP_V11 : ver === 12 ? SP_V12 : ver === 13 ? SP_V13 : ver === 14 ? SP_V14 : SP_ORDER).map(sp => [sp, get(3)]);
   o.c2 = { unlocked: 0, arrived: 0, direct: 0, medal: 0, m: {}, v: {}, kf: 0, vf: 0, pf: 0, steps: 0, pa: {} }; o.world = 1; o.c3 = newC3();
   if (ver >= 2) {
     o.world = ver >= 14 ? clamp(get(4), 1, 11) : ver >= 13 ? clamp(get(4), 1, 10) : ver >= 12 ? clamp(get(4), 1, 9) : ver >= 11 ? clamp(get(4), 1, 8) : ver >= 10 ? clamp(get(3), 1, 7) : ver >= 9 ? clamp(get(3), 1, 6) : ver >= 8 ? clamp(get(3), 1, 5) : ver >= 3 ? clamp(get(2), 1, 3) : (get(1) ? 2 : 1); o.c2.unlocked = get(1); o.c2.arrived = get(1); o.c2.direct = get(1); o.c2.medal = get(1);
@@ -1509,6 +1528,7 @@ function readSave(code) {
     if (ver >= 12) o.c9 = c9Unpack(get);
     if (ver >= 13) o.c10 = c10Unpack(get);
     if (ver >= 14) o.c11 = c11Unpack(get);
+    if (ver >= 15) o.c12 = c12Unpack(get);
   }
   o.flags = {}; SAVE_FLAGS.forEach(f => { if (get(1)) o.flags[f] = 1; });
   o.arena = { won: !!get(1), tries: get(4), qr: get(8), qt: get(8) };
@@ -1532,6 +1552,7 @@ function applySave(o, name) {
   if (o.c9) { s.c9 = o.c9; s.time[8] = o.c9.t9 || 0; }
   if (o.c10) { s.c10 = o.c10; s.time[9] = o.c10.t10 || 0; }
   if (o.c11) { s.c11 = o.c11; s.time[10] = o.c11.t11 || 0; }
+  if (o.c12) s.c12 = o.c12;
   if (s.world > 1) { s.x = ARRIVE[s.world].x; s.y = ARRIVE[s.world].y; }
   s.dex = o.dex; s.arena = o.arena; s.selR = o.selR; s.selW = o.selW; s.rp = o.rp; s.rpSolved = o.rpSolved; s.rpW = o.rpW; s.probeNr = o.probeNr; s.expBase = o.expBase;
   S = s;
@@ -2146,6 +2167,7 @@ function interactAt(x, y) {
 }
 function nextHint() {
   const d = dexCount(), c = caughtCount();
+  if (gfOpen() && !S.c12.medal) return 'Sprich mich an: Das Gipfeltreffen der Gegenspieler wartet auf dich!';
   if (!S.flags.firstExp) return 'Geh durch die Labortür neben mir und mach deinen ersten Versuch!';
   if (c < 2) return 'Lauf durchs hohe Gras. Wenn ein wildes Stoffmon auftaucht, biete ihm einen passenden Stoff an.';
   if (!S.rpSolved && probeGroups().length) return 'Hol dir im Labor eine Rätselprobe und finde heraus, welcher Stoff es ist. Dafür gibt es Belohnungen – sogar seltene Stoffmon!';
@@ -2182,7 +2204,8 @@ function talk(n) {
         P('Im Labor bestimmst du Schmelz- und Siedetemperatur, Löslichkeit, Dichte, Leitfähigkeit, Magnetismus, Brennbarkeit – und ob ein Stoff sauer, neutral oder alkalisch ist.'),
         P('Alles, was du herausfindest, steht danach in deinem Forscherbuch. Nur mit diesem Wissen kannst du Stoffmon fangen und füttern.'),
         P('Bevor es losgeht: Such dir ein Stoffmon als Begleiter aus!')], () => openScreen('starter'));
-    } else if (ligaNine() === LIGA_N || ligaHas('champ')) {
+    } else if (gfOpen() && !S.c12.medal) gfTalk();
+    else if (ligaNine() === LIGA_N || ligaHas('champ')) {
       say(ligaHas('champ') ? [P('Liga-Champion {name}! Lust auf eine Revanche?')] : [P('Du hast alle ' + LIGA_N + ' Liga-Trainer besiegt, {name}!'), P('Jetzt fehlt nur noch ein Kampf: gegen mich. Mein Team ist bunt gemischt, also wähle deine Typen gut.')], () => startDuel('champ'));
     } else say(P(nextHint()));
     return;
@@ -2252,7 +2275,7 @@ function pickItem(it) {
 /* ================= UI-Grundgerüst ================= */
 const UI = { screen: null, trans: false, menuTab: 'team', lab: null, enc: null, bat: null, feed: null, code: '', teacher: '' };
 // Spielbezogene Fensterzustände (Labore, Werkstätten, Prüfungen) beim Wechsel des Spielstands zurücksetzen
-function resetUI() { ['lab', 'lab2', 'l3', 'so', 'sp', 'rf', 'sc', 'en', 'an', 'rt', 'ho', 'hoLock', 'q3', 'fi', 'feed', 'enc', 'bat', 'duel', 'mtr', 'mdu', 'mbs', 'mpp', 'cs', 'lk', 'l4', 'q4', 'lu', 'so4', 'ox4', 'nw', 'at', 'ei', 'er', 'ph', 'svc4', 'l5', 'q5', 'so5', 'rh', 'pl', 'ku', 'of', 'zt', 'rc', 'en5', 'au', 'svc5', 'l6', 'q6', 'so6', 'nz', 'ps', 'pg', 'md', 'ba', 'sw', 'rr', 'ko', 'wi', 'svc6', 'l7', 'q7', 'so7', 'io', 'fo', 'gl', 'sp7', 'ra', 'k7', 'sv', 'svc7', 'l8', 'q8', 'so8', 'tg', 'pl', 'sp8', 'rq', 'k8', 'gr', 'svc8', 'l9', 'q9', 'so9', 'lw', 'rf9', 'sp9', 'rw', 'k9', 'nb', 'svc9', 'l10', 'q10', 'so10', 'ph10', 'vd10', 'pt10', 'ti10', 'fm10', 'sp10', 'wb', 'k10', 'bs', 'svc10', 'l11', 'q11', 'so11', 'bu11', 'sd11', 'kr11', 'dt11', 'wg11', 'sp11', 'ro', 'ks', 'svc11'].forEach(k => { UI[k] = null; }); UI.code = ''; UI.menuTab = 'team'; }
+function resetUI() { ['lab', 'lab2', 'l3', 'so', 'sp', 'rf', 'sc', 'en', 'an', 'rt', 'ho', 'hoLock', 'q3', 'fi', 'feed', 'enc', 'bat', 'duel', 'mtr', 'mdu', 'mbs', 'mpp', 'cs', 'lk', 'l4', 'q4', 'lu', 'so4', 'ox4', 'nw', 'at', 'ei', 'er', 'ph', 'svc4', 'l5', 'q5', 'so5', 'rh', 'pl', 'ku', 'of', 'zt', 'rc', 'en5', 'au', 'svc5', 'l6', 'q6', 'so6', 'nz', 'ps', 'pg', 'md', 'ba', 'sw', 'rr', 'ko', 'wi', 'svc6', 'l7', 'q7', 'so7', 'io', 'fo', 'gl', 'sp7', 'ra', 'k7', 'sv', 'svc7', 'l8', 'q8', 'so8', 'tg', 'pl', 'sp8', 'rq', 'k8', 'gr', 'svc8', 'l9', 'q9', 'so9', 'lw', 'rf9', 'sp9', 'rw', 'k9', 'nb', 'svc9', 'l10', 'q10', 'so10', 'ph10', 'vd10', 'pt10', 'ti10', 'fm10', 'sp10', 'wb', 'k10', 'bs', 'svc10', 'l11', 'q11', 'so11', 'bu11', 'sd11', 'kr11', 'dt11', 'wg11', 'sp11', 'ro', 'ks', 'svc11', 'gfr', 'gfs', 'gfk'].forEach(k => { UI[k] = null; }); UI.code = ''; UI.menuTab = 'team'; }
 function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.tm); toast.tm = setTimeout(() => { el.hidden = true; }, 2600); }
 function winHTML(title, body, opt) {
   opt = opt || {};
@@ -2335,7 +2358,7 @@ SCREENS.title = () => {
         ${has ? '<p class="msg bad">Achtung: Der Spielstand auf diesem Gerät wird dabei ersetzt.</p>' : ''}${UI.rerr ? `<p class="msg bad">${esc(UI.rerr)}</p>` : ''}
         <div class="row"><button type="button" class="gbtn green" id="r-load" data-act="restore">Spielstand laden</button><button type="button" class="gbtn white sm" id="r-cancel" data-act="restoreCancel">Abbrechen</button></div></div>`
       : `<button type="button" class="gbtn white" id="t-restoreq" data-act="restoreShow">Mit Fortsetzungs-Code weiterspielen</button>`}
-      ${UI.dlc ? `<div class="feedbox"><h3>Erweiterung direkt starten</h3><p class="note">„Salzhafen“ (Gemische und Trennverfahren), „Funkenstadt“ (Chemische Reaktionen), „Glutheim“ (Verbrennung), „Erzberg“ (Metalle), „Neonstadt“ (Elemente und Periodensystem), „Kristalltal“ (Salze und Ionen), „Voltaburg“ (Elektronenübertragung), „Wolkenfels“ (Molekülverbindungen), „Sauerbrunn“ (Säuren und Basen) oder „Kettenstadt“ (Organische Chemie) – ohne das Hauptspiel. Den Erweiterungs-Code bekommst du von deiner Lehrkraft.</p>
+      ${UI.dlc ? `<div class="feedbox"><h3>Erweiterung direkt starten</h3><p class="note">„Salzhafen“ (Gemische und Trennverfahren), „Funkenstadt“ (Chemische Reaktionen), „Glutheim“ (Verbrennung), „Erzberg“ (Metalle), „Neonstadt“ (Elemente und Periodensystem), „Kristalltal“ (Salze und Ionen), „Voltaburg“ (Elektronenübertragung), „Wolkenfels“ (Molekülverbindungen), „Sauerbrunn“ (Säuren und Basen), „Kettenstadt“ (Organische Chemie) oder das Abschluss-Finale „Gipfeltreffen“ (alle Inhaltsfelder) – ohne das Hauptspiel. Den Erweiterungs-Code bekommst du von deiner Lehrkraft.</p>
         <label class="field" for="x-name">Dein Name<input id="x-name" maxlength="30" autocomplete="name" value="${esc(UI.xname || '')}"></label>
         <label class="field" for="x-code">Erweiterungs-Code<input id="x-code" autocomplete="off" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase"></label>
         ${has ? '<p class="msg bad">Achtung: Der Spielstand auf diesem Gerät wird dabei ersetzt.</p>' : ''}${UI.xerr ? `<p class="msg bad">${esc(UI.xerr)}</p>` : ''}
@@ -3255,7 +3278,7 @@ function questsBase() {
     ];
   }
   const d = dexCount(), c = caughtCount();
-  return [
+  return gfQuests().concat([
     [!!S.flags.starter, 'Hol dir bei Prof. Kolbe dein erstes Stoffmon.'],
     [!!S.flags.firstExp, 'Werte im Labor deinen ersten Versuch aus.'],
     [c >= 2, 'Fang ein wildes Stoffmon im hohen Gras.'],
@@ -3269,7 +3292,7 @@ function questsBase() {
     [!!S.caught.kristallo, 'Sammle ' + RARE_AT + ' Rätselpunkte für das seltene Kristallo (' + Math.min(S.rp || 0, RARE_AT) + '/' + RARE_AT + ').'],
     [!!S.caught.atomion, '★ Sammle ' + LEGEND_AT + ' Rätselpunkte für das legendäre Atomion (' + Math.min(S.rp || 0, LEGEND_AT) + '/' + LEGEND_AT + ').'],
     [c >= SP_TOTAL, '★ Sammle alle ' + SP_TOTAL + ' Stoffmon (' + c + '/' + SP_TOTAL + ').']
-  ];
+  ]);
 }
 function menuQuest() { return `<ul class="quests">${quests().map(q => `<li class="${q[0] ? 'on' : ''}">${q[1]}</li>`).join('')}</ul>${WORLD !== 1 ? '' : `<p class="note">Tipp von Prof. Kolbe: ${esc(nextHint())}</p>`}`; }
 function menuTrenn() {
@@ -14493,6 +14516,7 @@ Object.assign(ACT11, {
       V.phase = 'win'; S.c11.medal = 1;
       const m = [['ok', '<b>Konsul Konsum wird nachdenklich.</b> „Kreisläufe, Kunststoffsorten, Treibhausgase … Vielleicht sollte ich nicht alles verbrennen.“'], ['ok', 'Du hast mit Versuchen, Daten und Fakten argumentiert – und abgewogen statt geurteilt. Du bist jetzt <b>Kohlenstoff-Expert:in von Kettenstadt</b>!']];
       if (!S.caught.karbonix) { addMon('karbonix'); m.push(['ok', '<b>Legendär!</b> Aus dem Kohlenstoffkreislauf steigt Karbonix auf und schließt sich dir an.']); }
+      m.push(['info', '<b>Post von Prof. Kolbe:</b> „Alle Gegenspieler sind in Kolbenhausen aufgetaucht! Nimm den Bus zu mir – das große Gipfeltreffen wartet.“']);
       V.msgs = m; confetti(); sfx('win'); c11Check(); save(); updateHUD();
     } else { V.opts = ksOpts(); V.msgs = [['ok', 'Treffer! Konsum stellt seinen Müllsack ab.']]; }
   },
@@ -14874,6 +14898,356 @@ function c11Arrive() {
   S.c11.arrived = 1; S.c11.chSeen = Math.max(S.c11.chSeen, 1); save(); updateHUD();
   say([{ who: 'Erzähler', t: 'Der Bus hält in Kettenstadt. Hinter der Raffinerie qualmt ein Schornstein – davor steht Konsul Konsum mit einem Sack voller Kunststoffmüll.' }, { who: 'Erzähler', t: 'Vor dem Rathaus winkt dir Bürgermeisterin Edda zu. Sprich sie an.' }]);
 }
+/* ================= Gipfeltreffen: großes Abschluss-Finale über alle Welten ================= */
+// Nach der Kettenstadt-Medaille (oder mit dem Direktstart-Code) treffen sich alle neun Gegenspieler bei Prof. Kolbe in Kolbenhausen.
+// Akt 1: Reigen mit den vorhandenen Behauptungen der Gegenspieler (3 Herzen).
+// Akt 2: drei Sortier-Stationen zu den Basiskonzepten des Kernlehrplans (Struktur der Materie, Chemische Reaktion, Energie).
+// Akt 3: drei weltübergreifende Behauptungen, je eine pro Basiskonzept. Belohnung: Titel „Weltenmeister:in“ und das legendäre Omnion.
+const GF_VIL = [
+  { id: 'inert', n: 'Prof. Inert', w: 3, L: INERT3 },
+  { id: 'phlogo', n: 'Dr. Phlogo', w: 4, L: PHLOGO4 },
+  { id: 'aurelius', n: 'Alchemist Aurelius', w: 5, L: AUREL5 },
+  { id: 'wirrwarr', n: 'Baron Wirrwarr', w: 6, L: WIRR6 },
+  { id: 'salvatore', n: 'Marktschreier Salvatore', w: 7, L: SALV7 },
+  { id: 'kurzschluss', n: 'Graf Kurzschluss', w: 8, L: GRAF8 },
+  { id: 'nimbus', n: 'Nebelfürst Nimbus', w: 9, L: NIMB9 },
+  { id: 'basilius', n: 'Wunderheiler Basilius', w: 10, L: BAS10 },
+  { id: 'konsul', n: 'Konsul Konsum', w: 11, L: KONS11 }
+];
+const GF_VIL_BY = {}; GF_VIL.forEach(v => { GF_VIL_BY[v.id] = v; });
+const GF_GROUPS = ['bew', 'mat', 'rea', 'ene'];
+const GF_LABEL = {
+  bew: ['B1/K4', 'Fakten von Meinungen und Falschem unterscheiden'], mat: ['UF3/UF4', 'Basiskonzept Struktur der Materie'],
+  rea: ['UF3/UF4', 'Basiskonzept Chemische Reaktion'], ene: ['UF3/UF4', 'Basiskonzept Energie']
+};
+const GF_BK = ['mat', 'rea', 'ene'];
+const GF_BK_N = { mat: 'Struktur der Materie', rea: 'Chemische Reaktion', ene: 'Energie' };
+const GF_IF = { 1: 'Stoffeigenschaften', 2: 'Gemische und Trennung', 3: 'Chemische Reaktion', 4: 'Verbrennung', 5: 'Metalle', 6: 'Elemente', 7: 'Salze und Ionen', 8: 'Elektronen\u00adübertragung', 9: 'Molekül\u00adverbindungen', 10: 'Säuren und Basen', 11: 'Organische Chemie' };
+
+// Akt 2: Stationen. k = richtige Gruppe, w = Welt, in der der Stoff oder Vorgang vorkommt, why = Erklärung
+const GF_ST = [
+  { g: 'mat', n: 'Stoff-Landkarte', need: 7, per: { M: 3, S: 3, V: 3 },
+    kinds: { M: 'Metall', S: 'Salz', V: 'Molekülverbindung' },
+    lead: 'Woraus besteht der Stoff? <b>Metall</b>: Metall-Atome im Metallgitter. <b>Salz</b>: Ionen im Ionengitter. <b>Molekülverbindung</b>: einzelne Moleküle.',
+    cards: [
+      { t: 'Kupfer Cu', k: 'M', w: 5, why: 'Kupfer ist ein Metall: Kupfer-Atome bilden ein Metallgitter mit frei beweglichen Elektronen. Darum leitet es den Strom.' },
+      { t: 'Eisen Fe', k: 'M', w: 5, why: 'Eisen ist ein Metall: Eisen-Atome im Metallgitter. Es leitet Strom und Wärme und lässt sich verformen.' },
+      { t: 'Magnesium Mg', k: 'M', w: 4, why: 'Magnesium ist ein Leichtmetall: Magnesium-Atome im Metallgitter mit frei beweglichen Elektronen.' },
+      { t: 'Zink Zn', k: 'M', w: 8, why: 'Zink ist ein Metall: Zink-Atome im Metallgitter. In der Batterie geben sie Elektronen ab.' },
+      { t: 'Kochsalz NaCl', k: 'S', w: 7, why: 'Kochsalz ist ein Salz: Natrium-Ionen Na⁺ und Chlorid-Ionen Cl⁻ bilden ein Ionengitter.' },
+      { t: 'Magnesiumoxid MgO', k: 'S', w: 7, why: 'Magnesiumoxid ist ein Salz: Magnesium-Ionen Mg²⁺ und Oxid-Ionen O²⁻ bilden ein Ionengitter.' },
+      { t: 'Calciumchlorid CaCl₂', k: 'S', w: 7, why: 'Calciumchlorid ist ein Salz: Calcium-Ionen Ca²⁺ und Chlorid-Ionen Cl⁻ bilden ein Ionengitter.' },
+      { t: 'Kaliumchlorid KCl', k: 'S', w: 7, why: 'Kaliumchlorid ist ein Salz: Kalium-Ionen K⁺ und Chlorid-Ionen Cl⁻ bilden ein Ionengitter.' },
+      { t: 'Wasser H₂O', k: 'V', w: 9, why: 'Wasser ist eine Molekülverbindung: Ein Sauerstoff-Atom ist über Elektronenpaarbindungen mit zwei Wasserstoff-Atomen verbunden.' },
+      { t: 'Ammoniak NH₃', k: 'V', w: 9, why: 'Ammoniak ist eine Molekülverbindung: Ein Stickstoff-Atom ist mit drei Wasserstoff-Atomen zu einem Molekül verbunden.' },
+      { t: 'Methan CH₄', k: 'V', w: 11, why: 'Methan ist eine Molekülverbindung: Ein Kohlenstoff-Atom ist mit vier Wasserstoff-Atomen verbunden.' },
+      { t: 'Ethanol C₂H₅OH', k: 'V', w: 11, why: 'Ethanol ist eine Molekülverbindung: Seine Moleküle haben eine kurze Kohlenstoffkette mit einer OH-Gruppe.' },
+      { t: 'Kohlenstoffdioxid CO₂', k: 'V', w: 4, why: 'Kohlenstoffdioxid ist eine Molekülverbindung: Ein Kohlenstoff-Atom ist mit zwei Sauerstoff-Atomen verbunden.' }
+    ] },
+  { g: 'rea', n: 'Wer gibt, wer nimmt?', need: 7, per: { E: 3, P: 3, N: 3 },
+    kinds: { E: 'Elektronen wandern (Redoxreaktion)', P: 'Protonen wandern (Säure-Base-Reaktion)', N: 'keine chemische Reaktion' },
+    lead: 'Viele Reaktionen folgen dem Donator-Akzeptor-Prinzip: Ein Teilchen gibt etwas ab, ein anderes nimmt es auf. Wandern <b>Elektronen</b> oder <b>Protonen</b>? Oder ist es <b>gar keine chemische Reaktion</b>?',
+    cards: [
+      { t: 'Magnesium verbrennt zu Magnesiumoxid', k: 'E', w: 4, why: 'Magnesium-Atome geben Elektronen an Sauerstoff-Atome ab. Es entstehen Mg²⁺- und O²⁻-Ionen: eine Redoxreaktion.' },
+      { t: 'Natrium reagiert mit Chlor zu Kochsalz', k: 'E', w: 7, why: 'Natrium-Atome geben je ein Elektron an Chlor-Atome ab. So entstehen Na⁺- und Cl⁻-Ionen: eine Redoxreaktion.' },
+      { t: 'Eine Zink-Kupfer-Batterie liefert Strom', k: 'E', w: 8, why: 'Zink-Atome geben Elektronen ab, Kupfer-Ionen nehmen sie auf. Die Elektronen fließen durch den Draht: eine Redoxreaktion.' },
+      { t: 'Ein Eisennagel überzieht sich in Kupfersulfat-Lösung mit Kupfer', k: 'E', w: 8, why: 'Eisen-Atome geben Elektronen an Kupfer-Ionen ab, auf dem Nagel entsteht Kupfer: eine Redoxreaktion.' },
+      { t: 'Aluminium reagiert mit Eisenoxid (Thermit)', k: 'E', w: 5, why: 'Aluminium-Atome geben Elektronen an die Eisen-Ionen ab. Es entsteht flüssiges Eisen: eine Redoxreaktion.' },
+      { t: 'Salzsäure und Natronlauge werden gemischt', k: 'P', w: 10, why: 'Oxonium-Ionen H₃O⁺ geben Protonen an Hydroxid-Ionen OH⁻ ab. Es entsteht Wasser: eine Säure-Base-Reaktion.' },
+      { t: 'Chlorwasserstoff löst sich in Wasser', k: 'P', w: 10, why: 'HCl-Moleküle geben Protonen an Wasser-Moleküle ab. Es entstehen Oxonium-Ionen: eine Säure-Base-Reaktion.' },
+      { t: 'Ammoniak löst sich in Wasser', k: 'P', w: 10, why: 'Ammoniak-Moleküle nehmen Protonen von Wasser-Molekülen auf. Es entstehen Hydroxid-Ionen: eine Säure-Base-Reaktion.' },
+      { t: 'Essig wird mit Rohrreiniger (Natronlauge) neutralisiert', k: 'P', w: 10, why: 'Essigsäure-Moleküle geben Protonen an Hydroxid-Ionen ab. Es entsteht Wasser: eine Säure-Base-Reaktion.' },
+      { t: 'Eis schmilzt in der Sonne', k: 'N', w: 1, why: 'Beim Schmelzen entsteht kein neuer Stoff, die Teilchen werden nur beweglicher. Es wandern weder Elektronen noch Protonen.' },
+      { t: 'Wasser verdampft im Kochtopf', k: 'N', w: 1, why: 'Beim Verdampfen entsteht kein neuer Stoff: Aus flüssigem Wasser wird Wasserdampf, die Moleküle bleiben gleich.' },
+      { t: 'Zucker löst sich in Tee', k: 'N', w: 3, why: 'Die Zucker-Moleküle verteilen sich nur zwischen den Wasser-Molekülen. Es entsteht kein neuer Stoff.' },
+      { t: 'Salzwasser wird destilliert', k: 'N', w: 2, why: 'Destillieren ist ein Trennverfahren: Wasser verdampft und kondensiert wieder. Es entsteht kein neuer Stoff.' }
+    ] },
+  { g: 'ene', n: 'Energie-Bilanz', need: 6, per: { X: 4, D: 4 },
+    kinds: { X: 'gibt Energie ab (exotherm)', D: 'braucht dauernd Energie (endotherm)' },
+    lead: 'Jede chemische Reaktion ist mit Energie verbunden. Wird Energie an die Umgebung <b>abgegeben</b>, oder läuft die Reaktion nur, solange Energie <b>zugeführt</b> wird?',
+    cards: [
+      { t: 'Holz brennt im Ofen', k: 'X', w: 4, why: 'Beim Verbrennen wird die im Holz gespeicherte chemische Energie als Wärme und Licht abgegeben: exotherm.' },
+      { t: 'Ein Eisen-Handwärmer wird warm', k: 'X', w: 3, why: 'Das Eisenpulver reagiert mit Sauerstoff aus der Luft und gibt dabei Wärme ab: exotherm.' },
+      { t: 'Erdgas (Methan) brennt am Herd', k: 'X', w: 11, why: 'Methan reagiert mit Sauerstoff zu Kohlenstoffdioxid und Wasser. Dabei wird viel Wärme frei: exotherm.' },
+      { t: 'Thermit-Reaktion beim Schienenschweißen', k: 'X', w: 5, why: 'Aluminium reagiert mit Eisenoxid. Es wird so viel Wärme frei, dass das entstehende Eisen flüssig ist: exotherm.' },
+      { t: 'Magnesium verbrennt mit grellem Licht', k: 'X', w: 4, why: 'Nach dem Anzünden brennt Magnesium von selbst weiter und gibt Wärme und helles Licht ab: exotherm.' },
+      { t: 'Natrium reagiert mit Chlor', k: 'X', w: 7, why: 'Die Reaktion läuft nach dem Start heftig ab, mit Flamme und Wärme: exotherm.' },
+      { t: 'Zinkiodid-Lösung wird durch Elektrolyse zerlegt', k: 'D', w: 8, why: 'Die Elektrolyse läuft nur, solange elektrische Energie zugeführt wird. Schaltet man den Strom ab, hört sie auf: endotherm.' },
+      { t: 'Ein Akku wird geladen', k: 'D', w: 8, why: 'Beim Laden wird elektrische Energie zugeführt und als chemische Energie im Akku gespeichert: endotherm.' },
+      { t: 'Pflanzen betreiben Fotosynthese', k: 'D', w: 11, why: 'Pflanzen bauen aus Kohlenstoffdioxid und Wasser Zucker auf. Dafür brauchen sie dauernd Energie aus dem Sonnenlicht: endotherm.' },
+      { t: 'Zucker wird zu Karamell und Kohle erhitzt', k: 'D', w: 3, why: 'Der Zucker zersetzt sich nur, solange der Brenner Wärme zuführt. Ohne Brenner hört die Reaktion auf: endotherm.' },
+      { t: 'Backpulver lässt den Kuchen im Ofen aufgehen', k: 'D', w: 3, why: 'Das Backpulver zersetzt sich nur im heißen Ofen. Der Ofen muss dauernd Energie zuführen: endotherm.' },
+      { t: 'Eine Brausetablette sprudelt in Wasser', k: 'D', w: 3, why: 'Die Lösung wird dabei kälter: Die Reaktion nimmt Wärme aus der Umgebung auf: endotherm.' }
+    ] }
+];
+
+// Akt 3: weltübergreifende Behauptungen. b = Basiskonzept, who = Gegenspieler, der spricht
+const GF_STREIT = [
+  { b: 'mat', who: 'salvatore', c: 'Alle Stoffe bestehen aus Molekülen – Kochsalz und Kupfer genauso wie Wasser!',
+    f: 'Kochsalz ist aus Ionen aufgebaut und Kupfer aus Metall-Atomen im Metallgitter. Moleküle gibt es zum Beispiel bei Wasser und Methan.',
+    m: 'Ich finde Moleküle einfach am schönsten, deshalb sollte man im Unterricht am liebsten alle Stoffe als kleine Moleküle zeichnen.',
+    w: 'Das stimmt, auch Kochsalz besteht aus einzelnen NaCl-Molekülen, und im Kupfer hängen immer zwei Atome als Cu₂-Molekül zusammen.' },
+  { b: 'mat', who: 'wirrwarr', c: 'Atom, Ion, Molekül – das ist doch alles dasselbe, nur mit anderen Namen.',
+    f: 'Ionen sind geladene Teilchen, die aus Atomen durch Abgabe oder Aufnahme von Elektronen entstehen. Moleküle sind verbundene Atome.',
+    m: 'Mir sind die vielen Fachwörter viel zu anstrengend, deshalb würde ich für alle kleinen Teilchen am liebsten nur ein Wort benutzen.',
+    w: 'Genau, ein Ion ist nur ein besonders großes Atom, und ein Molekül ist einfach ein Atom, das sich gerade schnell durch den Raum bewegt.' },
+  { b: 'mat', who: 'nimbus', c: 'Ob ein Stoff Strom leitet, hat nichts mit seinen Teilchen zu tun.',
+    f: 'Metalle leiten durch frei bewegliche Elektronen, Salzlösungen durch bewegliche Ionen. Zuckerwasser leitet nicht: Zucker-Moleküle sind ungeladen.',
+    m: 'Ich finde Strom ziemlich unheimlich und möchte deshalb lieber gar nicht so genau wissen, welche Stoffe ihn leiten und welche nicht.',
+    w: 'Stimmt, ob ein Stoff leitet, hängt nur von seiner Farbe ab: Dunkle Stoffe leiten immer gut, helle Stoffe wie Salz oder Zucker leiten nie.' },
+  { b: 'mat', who: 'konsul', c: 'Kunststoffe haben mit den Molekülen aus Wolkenfels nichts zu tun.',
+    f: 'Kunststoffe bestehen aus Makromolekülen: sehr langen Ketten aus vielen Bausteinen, die durch Elektronenpaarbindungen verbunden sind.',
+    m: 'Ich finde Kunststoffe viel moderner als kleine Moleküle und möchte sie deshalb auf keinen Fall mit Wasser oder Methan vergleichen.',
+    w: 'Richtig, Kunststoffe bestehen aus Ionen wie Kochsalz, deshalb leiten Plastiktüten den elektrischen Strom genauso gut wie Salzwasser.' },
+  { b: 'rea', who: 'kurzschluss', c: 'Rosten, Verbrennen und eine Batterie haben chemisch nichts miteinander zu tun.',
+    f: 'Bei allen dreien geben Teilchen Elektronen ab und andere nehmen sie auf. Es sind Redoxreaktionen nach dem Donator-Akzeptor-Prinzip.',
+    m: 'Ich mag Batterien viel lieber als rostige Nägel, deshalb möchte ich die beiden Dinge auf keinen Fall in einen Topf werfen.',
+    w: 'Stimmt, beim Rosten verschwindet das Eisen einfach spurlos, und in der Batterie entsteht der Strom ganz von allein aus dem Nichts.' },
+  { b: 'rea', who: 'basilius', c: 'Säure-Base-Reaktionen und Redoxreaktionen haben überhaupt keine Gemeinsamkeit.',
+    f: 'Beide folgen dem Donator-Akzeptor-Prinzip: Bei Redoxreaktionen wandern Elektronen, bei Säure-Base-Reaktionen wandern Protonen.',
+    m: 'Ich finde Säuren viel spannender als Metalle, deshalb sollte man sie im Unterricht immer zuerst und am längsten behandeln.',
+    w: 'Stimmt, bei Säure-Base-Reaktionen wandern immer ganze Atomkerne, und bei Redoxreaktionen wandern immer ganze Moleküle.' },
+  { b: 'rea', who: 'inert', c: 'Bei einer Reaktion verschwinden Stoffe einfach. Danach ist weniger da als vorher.',
+    f: 'Die Atome bleiben erhalten und ordnen sich nur neu an. Darum ist die Masse der Produkte gleich der Masse der Ausgangsstoffe.',
+    m: 'Ich finde es schöner, wenn nach einer Reaktion weniger übrig bleibt, weil man dann hinterher weniger aufräumen muss.',
+    w: 'Stimmt, bei jeder Reaktion gehen Atome verloren. Deshalb wird Eisenwolle beim Verbrennen immer leichter als vorher.' },
+  { b: 'rea', who: 'phlogo', c: 'Verbrennen und Rosten sind zwei völlig verschiedene Vorgänge.',
+    f: 'Bei beiden reagiert ein Stoff mit Sauerstoff. Verbrennen läuft schnell mit Flamme ab, Rosten langsam ohne Flamme.',
+    m: 'Ich finde ein Lagerfeuer viel gemütlicher als einen rostigen Zaun, deshalb gehören die beiden für mich nicht zusammen.',
+    w: 'Beim Rosten nimmt das Eisen nur Wasser auf und wird so zu einem anderen Metall, ganz ohne Sauerstoff aus der Luft.' },
+  { b: 'ene', who: 'kurzschluss', c: 'Eine Batterie erzeugt Energie aus dem Nichts.',
+    f: 'Eine Batterie erzeugt keine Energie. Sie wandelt die in ihren Stoffen gespeicherte chemische Energie in elektrische Energie um.',
+    m: 'Ich finde Batterien sehr praktisch und nehme lieber immer eine mehr mit, damit mein Handy unterwegs nie leer wird.',
+    w: 'Stimmt, in der Batterie wird Energie aus dem Nichts erschaffen, und deshalb wird eine gute Batterie auch niemals leer.' },
+  { b: 'ene', who: 'konsul', c: 'In Erdgas, Holz und Benzin steckt keine Energie. Die Wärme kommt nur vom Feuer selbst.',
+    f: 'In den Brennstoffen ist chemische Energie gespeichert. Beim Verbrennen wird sie in Wärme und Licht umgewandelt.',
+    m: 'Ich mag den Geruch von Holzfeuer am liebsten und finde Erdgas langweilig, ganz egal, wie warm es macht.',
+    w: 'Genau, die Wärme entsteht nur durch das Reiben der Flammen an der Luft. Die Stoffe selbst haben damit nichts zu tun.' },
+  { b: 'ene', who: 'phlogo', c: 'Wenn eine Reaktion Energie abgibt, braucht sie auch keinen Anstoß zum Starten.',
+    f: 'Auch viele exotherme Reaktionen brauchen zuerst Aktivierungsenergie, etwa ein Streichholz für Holz. Danach laufen sie von selbst weiter.',
+    m: 'Ich finde, ein Feuer sollte man nur mit Streichhölzern anzünden, weil ein Feuerzeug einfach nicht so schön knistert und funkelt.',
+    w: 'Stimmt, Holz und Erdgas entzünden sich bei Zimmertemperatur jederzeit ganz von selbst, deshalb brennen Wälder auch ständig.' },
+  { b: 'ene', who: 'nimbus', c: 'Pflanzen machen ihren Zucker ganz ohne Energie, einfach aus Luft und Wasser.',
+    f: 'Für die Fotosynthese brauchen Pflanzen Energie aus dem Sonnenlicht. Sie speichern sie als chemische Energie im Zucker.',
+    m: 'Ich finde Pflanzen sehr hübsch und denke, dass sie es verdient haben, ihren Zucker ganz ohne Mühe zu bekommen.',
+    w: 'Stimmt, Pflanzen bauen ihren Zucker nur nachts im Dunkeln auf, weil Licht die Fotosynthese sofort stoppen würde.' }
+];
+
+/* ---------- Zustand ---------- */
+function newC12() { return { direct: 0, inv: 0, medal: 0, reigen: 0, stat: 0, reTry: 0, reHearts: 0, finTry: 0, st: {} }; }
+function c12Merge(o) {
+  const n = newC12(); o = o || {};
+  Object.keys(n).forEach(k => { if (o[k] !== undefined && o[k] !== null && typeof o[k] === typeof n[k]) n[k] = o[k]; });
+  return n;
+}
+const gfOpen = () => !!(S.c11.medal || S.c12.direct);
+const gfMedal = w => !!(w === 1 ? S.arena.won : w === 2 ? S.c2.medal : S['c' + w].medal);
+const gfStars = () => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].filter(gfMedal).length;
+function c12Rec(g, ok) {
+  const s = S.c12.st[g] || (S.c12.st[g] = [0, 0]);
+  s[1]++; if (ok) s[0]++;
+  if (s[1] > 120) { s[0] = Math.round(s[0] / 2); s[1] = Math.round(s[1] / 2); }
+}
+function c12Pack(put) {
+  const c = S.c12;
+  put(1, c.direct); put(1, c.inv); put(1, c.medal); put(1, c.reigen); put(3, c.stat); put(4, c.reTry); put(2, c.reHearts); put(4, c.finTry);
+  GF_GROUPS.forEach(g => { const s = c.st[g] || [0, 0], k = s[1] > 63 ? 63 / s[1] : 1; put(6, s[0] * k); put(6, s[1] * k); });
+}
+function c12Unpack(get) {
+  const c = newC12();
+  c.direct = get(1); c.inv = get(1); c.medal = get(1); c.reigen = get(1); c.stat = get(3); c.reTry = get(4); c.reHearts = get(2); c.finTry = get(4);
+  GF_GROUPS.forEach(g => { const a = get(6), b = get(6); if (b) c.st[g] = [a, b]; });
+  return c;
+}
+// Ergebnis-Code: Status (0 zu, 1 frei, 2 begonnen, 3 Weltenmeister:in), Reigen, Stationen, Reigen-Versuche, Herzen übrig, Streit-Versuche, Sterne, Direktstart, Ampel
+function c12Stats() {
+  const c = S.c12, v = [c.medal ? 3 : (c.inv || c.reigen || c.stat) ? 2 : gfOpen() ? 1 : 0, c.reigen ? 1 : 0, bits1(c.stat), c.reTry, c.reHearts, c.finTry, gfStars(), c.direct ? 1 : 0];
+  GF_GROUPS.forEach(g => { const s = c.st[g] || [0, 0]; v.push(s[0], s[1]); });
+  return v;
+}
+function c12Cell(v) {
+  if (!v[285]) return '<span class="pill none">—</span>';
+  const st = v[285] === 3 ? ['ok', 'Weltenmeister:in'] : v[285] === 2 ? ['half', 'begonnen'] : ['none', 'freigeschaltet'];
+  return `<span class="pill ${st[0]}">${st[1]}</span><small>Reigen ${v[286] ? '✓' : '–'} · Stationen ${v[287]} / 3 · Sterne ${v[291]} / 11</small><small>Reigen-Versuche ${v[288]}${v[286] ? ' · Herzen übrig ' + v[289] : ''} · Streit-Versuche ${v[290]}${v[292] ? ' · Direktstart' : ''}</small>`;
+}
+function gfQuests() {
+  if (!gfOpen()) return [];
+  const c = S.c12, n = bits1(c.stat), st = gfStars();
+  return [
+    [!!c.reigen, 'Gipfeltreffen, Akt 1: Widerlege im Reigen alle neun Gegenspieler. Prof. Kolbe wartet vor ihrem Labor.'],
+    [n === 3, 'Akt 2: Schaffe die drei Stationen „Alles hängt zusammen“ (' + n + '/3).'],
+    [!!c.medal, 'Akt 3: Gewinne den letzten Streit und werde Weltenmeister:in.'],
+    [st === 11, '★ Hol dir alle elf Sterne: Arena-Orden und alle zehn Medaillen (' + st + '/11).']
+  ];
+}
+
+/* ---------- Ankunft und Prof. Kolbe ---------- */
+function gfArrive() {
+  say([{ who: 'Erzähler', t: 'Der Bus hält in Kolbenhausen. Vor dem Labor von Prof. Kolbe ist etwas los: Neun seltsame Gestalten reden laut durcheinander.' },
+    { who: 'Erzähler', t: 'Geh die Hauptstraße nach links zu Prof. Kolbe. Sie steht rechts neben dem großen Haus mit dem blauen Dach.' }]);
+}
+function gfTalk() {
+  const c = S.c12;
+  if (!c.inv) {
+    c.inv = 1; save();
+    say([P('{name}, gut, dass du da bist! Etwas Unglaubliches ist passiert.'),
+      P('Alle neun Gegenspieler aus den Chemie-Welten sind nach Kolbenhausen gekommen – von Prof. Inert bis Konsul Konsum.'),
+      P('Sie haben sich zusammengetan und verbreiten ihre Behauptungen jetzt gemeinsam. Ein richtiges Gipfeltreffen der Gegenspieler!'),
+      P('Widerlege sie mit Fakten aus dem Chemie-Unterricht – und zeig ihnen, dass alle Welten der Chemie zusammenhängen.')], () => openScreen('gipfel'));
+  } else say(P('Die Gegenspieler warten schon. Bereit für das Gipfeltreffen?'), () => openScreen('gipfel'));
+}
+
+/* ---------- Übersicht ---------- */
+const GF_IMG = {};
+const gfFace = (id, sz) => `<img src="${GF_IMG[id] || (GF_IMG[id] = figImg(id))}" alt="" width="${sz}" height="${sz}" style="image-rendering:pixelated;flex:none">`;
+SCREENS.gipfel = () => {
+  const c = S.c12, n = bits1(c.stat), all = !!c.reigen && n === 3;
+  const btn = (id, label, act, arg, done, lock) => `<button type="button" class="gbtn big ${done ? 'white' : 'green'}" id="${id}" data-act="${act}"${arg !== '' ? ` data-arg="${arg}"` : ''}${lock ? ' disabled' : ''}>${label}${done ? ' ✓' : ''}</button>`;
+  return winHTML('Gipfeltreffen der Gegenspieler', `<div class="gf-ring">${GF_VIL.map(v => `<span class="gf-vil${c.reigen ? ' done' : ''}">${gfFace(v.id, 44)}<small>${esc(v.n)}<br>${WORLD_NAME[v.w]}</small></span>`).join('')}</div>
+    <p class="lead">Alle neun Gegenspieler aus den Chemie-Welten stehen vor dem Labor. Widerlege sie mit Fakten und zeig, dass alle Welten zusammenhängen.</p>
+    <h3>Akt 1: Der Reigen der Gegenspieler</h3><p class="note">Jeder Gegenspieler bringt eine Behauptung aus seiner Welt. Wähle die Antwort, die ihn mit Fakten widerlegt. Du hast 3 Herzen.</p>
+    <div class="row">${btn('gf-reigen', 'Reigen starten', 'gfReGo', '', !!c.reigen, false)}</div>
+    <h3>Akt 2: Alles hängt zusammen</h3><p class="note">Drei Stationen zu den Basiskonzepten der Chemie. Stoffe und Vorgänge kommen aus allen Welten.${c.reigen ? '' : ' Erst nach Akt 1.'}</p>
+    <div class="row">${GF_ST.map((s, i) => btn('gf-st' + i, 'Station ' + (i + 1) + ': ' + s.n, 'gfStGo', i, !!(c.stat & (1 << i)), !c.reigen)).join('')}</div>
+    <h3>Akt 3: Der letzte Streit</h3><p class="note">Alle Gegenspieler zusammen, drei Runden: Materie, Reaktion, Energie. Ein Fehler, und du musst neu antreten.${all ? '' : ' Erst nach Akt 1 und allen drei Stationen.'}</p>
+    <div class="row">${btn('gf-fin', 'Letzten Streit beginnen', 'gfFinGo', '', !!c.medal, !all)}${c.medal ? '<button type="button" class="gbtn big blue" id="gf-end" data-act="gfShowEnd">Zum Schlussbild</button>' : ''}</div>`);
+};
+
+/* ---------- Akt 1: Reigen ---------- */
+function gfReStart() {
+  S.c12.reTry = Math.min(15, S.c12.reTry + 1); save();
+  UI.gfr = { queue: GF_VIL.map((_, i) => i), used: {}, hearts: 3, right: 0, phase: 'run', msgs: [], pick: null, cur: null };
+  gfReNextClaim(); openScreen('gfreigen');
+}
+function gfReNextClaim() {
+  const R = UI.gfr, vi = R.queue[0], L = GF_VIL[vi].L, used = R.used[vi] || (R.used[vi] = []);
+  const free = L.map((_, i) => i).filter(i => used.indexOf(i) < 0), ci = shuffle(free.length ? free : L.map((_, i) => i))[0];
+  used.push(ci); R.pick = null;
+  R.cur = { vi, ci, opts: shuffle([[L[ci].f, 'f'], [L[ci].m, 'm'], [L[ci].w, 'w']]) };
+}
+SCREENS.gfreigen = () => {
+  const R = UI.gfr;
+  if (R.phase === 'win') return winHTML('Der Reigen ist geschafft', msgsHTML(R.msgs) + '<div class="row"><button type="button" class="gbtn big green" id="gfr-hub" data-act="gfHub">Zurück zum Gipfeltreffen</button></div>');
+  if (R.phase === 'lose') return winHTML('Der Reigen der Gegenspieler', msgsHTML(R.msgs) + '<div class="row"><button type="button" class="gbtn big blue" id="gfr-again" data-act="gfReGo">Noch einmal antreten</button><button type="button" class="gbtn white" id="gfr-later" data-act="gfHub">Später</button></div>');
+  const v = GF_VIL[R.cur.vi], cl = v.L[R.cur.ci], fb = R.phase === 'fb';
+  return winHTML('Reigen: ' + esc(v.n), `<div class="data"><span>widerlegt: ${R.right} von ${GF_VIL.length}</span><span>Herzen: <b style="color:#c0392b">${'♥'.repeat(R.hearts)}</b>${'♡'.repeat(3 - R.hearts)}</span></div>
+    <div style="display:flex;gap:10px;align-items:flex-start;margin:6px 0">${gfFace(v.id, 64)}<p class="bubble" style="background:#fdf1dc;flex:1"><b>${esc(v.n)}:</b> „${esc(cl.c)}“<small style="display:block;font-size:13px">aus ${WORLD_NAME[v.w]}</small></p></div>
+    <p class="qq">Welche Antwort widerlegt ${esc(v.n)} mit Fakten?</p>
+    <div class="opts">${R.cur.opts.map((o, i) => pick3('gfr-o' + i, esc(o[0]), 'gfReAns', o[1], false, fb ? (o[1] === 'f' ? 'right' : o[1] === R.pick ? 'wrong' : '') : '')).join('')}</div>
+    ${fb ? msgsHTML(R.msgs) + '<div class="row"><button type="button" class="gbtn big" id="gfr-next" data-act="gfReNext">Weiter</button></div>' : ''}`);
+};
+
+/* ---------- Akt 2: Stationen ---------- */
+function gfStStart(i) {
+  const st = GF_ST[i]; let cards = [];
+  Object.keys(st.per).forEach(k => { cards = cards.concat(shuffle(st.cards.filter(c => c.k === k)).slice(0, st.per[k])); });
+  UI.gfs = { i, cards: shuffle(cards), n: 0, right: 0, phase: 'run', pick: null, msgs: [] };
+  openScreen('gfsort');
+}
+SCREENS.gfsort = () => {
+  const G = UI.gfs, st = GF_ST[G.i];
+  if (G.phase === 'end') {
+    const pass = G.right >= st.need;
+    return winHTML('Station ' + (G.i + 1) + ': ' + st.n, msgsHTML(G.msgs) + `<div class="row">${pass ? '' : `<button type="button" class="gbtn big blue" id="gfs-again" data-act="gfStGo" data-arg="${G.i}">Noch einmal</button>`}<button type="button" class="gbtn big ${pass ? 'green' : 'white'}" id="gfs-hub" data-act="gfHub">Zurück zum Gipfeltreffen</button></div>`);
+  }
+  const c = G.cards[G.n], fb = G.phase === 'fb';
+  return winHTML('Station ' + (G.i + 1) + ': ' + st.n, `<p class="note"><b>Basiskonzept ${GF_BK_N[st.g]}.</b> ${st.lead}</p>
+    <div class="data"><span>Karte ${G.n + 1} von ${G.cards.length}</span><span>richtig: ${G.right}</span><span>nötig: ${st.need}</span></div>
+    <p class="bubble" style="font-size:20px;text-align:center">${esc(c.t)}<small style="display:block;font-size:13px;font-weight:700;color:var(--muted)">bekannt aus ${WORLD_NAME[c.w]}</small></p>
+    <div class="opts">${Object.keys(st.kinds).map(k => pick3('gfs-' + k, esc(st.kinds[k]), 'gfStAns', k, false, fb ? (k === c.k ? 'right' : k === G.pick ? 'wrong' : '') : '')).join('')}</div>
+    ${fb ? msgsHTML(G.msgs) + '<div class="row"><button type="button" class="gbtn big" id="gfs-next" data-act="gfStNext">Weiter</button></div>' : ''}`);
+};
+
+/* ---------- Akt 3: Der letzte Streit ---------- */
+function gfFinStart() {
+  S.c12.finTry = Math.min(15, S.c12.finTry + 1); save();
+  UI.gfk = { claims: GF_BK.map(b => shuffle(GF_STREIT.filter(x => x.b === b))[0]), i: 0, phase: 'run', msgs: [], opts: null };
+  UI.gfk.opts = gfFinOpts(); openScreen('gfstreit');
+}
+function gfFinOpts() { const c = UI.gfk.claims[UI.gfk.i]; return shuffle([[c.f, 'f'], [c.m, 'm'], [c.w, 'w']]); }
+SCREENS.gfstreit = () => {
+  const K = UI.gfk;
+  if (K.phase === 'win') return winHTML('Die Gegenspieler sind widerlegt', msgsHTML(K.msgs) + '<div class="row"><button type="button" class="gbtn big green" id="gfk-end" data-act="gfShowEnd">Zum Schlussbild</button></div>');
+  if (K.phase === 'lose') return winHTML('Der letzte Streit', msgsHTML(K.msgs) + '<div class="row"><button type="button" class="gbtn big blue" id="gfk-again" data-act="gfFinGo">Noch einmal antreten</button><button type="button" class="gbtn white" id="gfk-later" data-act="gfHub">Später</button></div>');
+  const cl = K.claims[K.i], v = GF_VIL_BY[cl.who];
+  return winHTML('Der letzte Streit', `<div class="data"><span>Runde ${K.i + 1} von 3</span><span>Basiskonzept: ${GF_BK_N[cl.b]}</span></div>
+    <div style="display:flex;gap:10px;align-items:flex-start;margin:6px 0">${gfFace(v.id, 64)}<p class="bubble" style="background:#fdf1dc;flex:1"><b>${esc(v.n)}:</b> „${esc(cl.c)}“<small style="display:block;font-size:13px">Die anderen Gegenspieler nicken eifrig.</small></p></div>
+    <p class="qq">Welche Antwort widerlegt die Gegenspieler mit Fakten?</p>
+    <div class="opts">${K.opts.map((o, i) => pick3('gfk-o' + i, esc(o[0]), 'gfFinAns', o[1], false)).join('')}</div>${msgsHTML(K.msgs)}`);
+};
+
+/* ---------- Schlussbild ---------- */
+SCREENS.gfend = () => {
+  const st = gfStars(), mins = Math.round(S.time.reduce((a, b) => a + (b || 0), 0) / 60);
+  return winHTML('Weltenmeister:in!', `<div style="display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center">
+    <div style="width:130px">${monSVG('omnion', false, '')}</div>
+    <p class="lead"><b>Alle neun Gegenspieler sind widerlegt – mit Fakten statt Meinungen!</b></p>
+    <p class="lead">Du hast gezeigt, dass die Chemie-Welten zusammenhängen: Stoffe bestehen aus Atomen, Ionen oder Molekülen. Bei vielen Reaktionen wandern Elektronen oder Protonen von einem Teilchen zum anderen. Und jede Reaktion gibt Energie ab oder braucht Energie.</p>
+    <div class="gf-map">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(w => `<span class="${gfMedal(w) ? 'on' : ''}"><b>${gfMedal(w) ? '★' : '☆'} ${WORLD_NAME[w]}</b><small>${GF_IF[w]}</small></span>`).join('')}</div>
+    <p class="note">${st} von 11 Sternen${st < 11 ? ' – fehlende Sterne bekommst du für den Arena-Orden in Kolbenhausen und die Medaillen der Erweiterungen' : ''}${mins ? ' · Spielzeit insgesamt etwa ' + mins + ' Minuten' : ''}</p>
+    <div class="row" style="justify-content:center"><button type="button" class="gbtn big green" id="gfend-code" data-act="bCode">Ergebnis-Code erzeugen</button><button type="button" class="gbtn white" id="gfend-on" data-act="close">Weiter erkunden</button></div></div>`);
+};
+
+const ACT12 = {
+  gfHub() { openScreen('gipfel'); return 'keep'; },
+  gfShowEnd() { openScreen('gfend'); return 'keep'; },
+  gfReGo() { gfReStart(); return 'keep'; },
+  gfReAns(k) {
+    const R = UI.gfr; if (!R || R.phase !== 'run') return;
+    const v = GF_VIL[R.cur.vi], cl = v.L[R.cur.ci], ok = k === 'f'; R.pick = k; c12Rec('bew', ok);
+    if (ok) { sfx('ok'); R.right++; R.queue.shift(); R.msgs = [['ok', 'Treffer! ' + esc(v.n) + ' ist widerlegt und tritt zur Seite.']]; }
+    else {
+      sfx('bad'); R.hearts--; R.queue.push(R.queue.shift());
+      R.msgs = [['bad', (k === 'm' ? 'Das ist nur eine Meinung, kein Beleg.' : 'Diese Aussage ist fachlich falsch.') + ' ' + esc(v.n) + ' stellt sich hinten wieder an.'], ['info', 'Mit Fakten: ' + esc(cl.f)]];
+    }
+    R.phase = 'fb';
+  },
+  gfReNext() {
+    const R = UI.gfr; if (!R || R.phase !== 'fb') return;
+    if (R.hearts <= 0) { R.phase = 'lose'; R.msgs = [['bad', 'Keine Herzen mehr. Die Gegenspieler jubeln – aber nur kurz.'], ['info', 'Lies die Erklärungen noch einmal und tritt erneut an. Die Gegenspieler bringen dann andere Behauptungen.']]; return; }
+    if (!R.queue.length) {
+      const c = S.c12, first = !c.reigen; c.reigen = 1; c.reHearts = Math.max(c.reHearts, R.hearts); R.phase = 'win';
+      R.msgs = [['ok', '<b>Alle neun Gegenspieler sind widerlegt!</b> Du hast ' + R.hearts + ' von 3 Herzen behalten.'], ['info', 'Prof. Kolbe: „Stark! Aber die Gegenspieler geben nicht auf. Jetzt zeigen wir ihnen in drei Stationen, dass alle Welten zusammenhängen.“']];
+      if (first) R.msgs.push(...c3Reward());
+      confetti(); sfx('win'); save(); updateHUD(); return;
+    }
+    gfReNextClaim(); R.phase = 'run'; R.msgs = [];
+  },
+  gfStGo(i) { gfStStart(+i); return 'keep'; },
+  gfStAns(k) {
+    const G = UI.gfs; if (!G || G.phase !== 'run') return;
+    const st = GF_ST[G.i], c = G.cards[G.n], ok = k === c.k; G.pick = k; c12Rec(st.g, ok);
+    if (ok) { G.right++; sfx('ok'); } else sfx('bad');
+    G.msgs = [[ok ? 'ok' : 'bad', (ok ? 'Richtig! ' : 'Nicht ganz – richtig ist: ' + esc(st.kinds[c.k]) + '. ') + esc(c.why)]]; G.phase = 'fb';
+  },
+  gfStNext() {
+    const G = UI.gfs; if (!G || G.phase !== 'fb') return;
+    const st = GF_ST[G.i]; G.n++;
+    if (G.n < G.cards.length) { G.phase = 'run'; G.msgs = []; G.pick = null; return; }
+    G.phase = 'end'; const pass = G.right >= st.need, c = S.c12, m = [[pass ? 'ok' : 'bad', (pass ? '<b>Station geschafft!</b> ' : 'Noch nicht geschafft. ') + G.right + ' von ' + G.cards.length + ' richtig, nötig: ' + st.need + '.']];
+    if (pass && !(c.stat & (1 << G.i))) { c.stat |= (1 << G.i); m.push(...c3Reward()); sfx('win'); }
+    if (pass && bits1(c.stat) === 3) m.push(['info', 'Alle drei Stationen sind geschafft. Jetzt wartet der letzte Streit!']);
+    G.msgs = m; save(); updateHUD();
+  },
+  gfFinGo() { gfFinStart(); return 'keep'; },
+  gfFinAns(k) {
+    const K = UI.gfk; if (!K || K.phase !== 'run') return;
+    const cl = K.claims[K.i], v = GF_VIL_BY[cl.who], ok = k === 'f'; c12Rec(cl.b, ok);
+    if (!ok) {
+      sfx('bad'); K.phase = 'lose';
+      K.msgs = [['bad', (k === 'm' ? 'Das ist nur eine Meinung. ' : 'Diese Aussage ist fachlich falsch. ') + esc(v.n) + ' lacht, und die anderen Gegenspieler stimmen ein.'], ['info', 'Mit Fakten: ' + esc(cl.f)]];
+      return;
+    }
+    sfx('ok'); K.i++;
+    if (K.i >= 3) {
+      K.phase = 'win'; S.c12.medal = 1;
+      const m = [['ok', '<b>Die Gegenspieler sind sprachlos.</b> Prof. Inert murmelt: „Materie, Reaktion, Energie … es hängt ja wirklich alles zusammen.“'], ['ok', 'Du bist jetzt <b>Weltenmeister:in</b>!']];
+      if (!S.caught.omnion) { addMon('omnion'); m.push(['ok', '<b>Legendär!</b> Aus allen elf Welten zusammen entsteht Omnion und schließt sich dir an.']); }
+      K.msgs = m; confetti(); sfx('win'); save(); updateHUD();
+    } else { K.opts = gfFinOpts(); K.msgs = [['ok', 'Treffer! ' + esc(v.n) + ' verstummt. Doch schon tritt der Nächste vor …']]; }
+  }
+};
+
 /* ================= Stoffmon-Kämpfe: Kampftypen, Arena-Ereignisse, Trainer-Liga ================= */
 // Acht Kampftypen. Was gegen was wirkt, folgt echter Chemie und wird im Kampfbuch gesammelt.
 const KT = {
@@ -14892,7 +15266,7 @@ const KT_OF = { flammi: 'feuer', zuendel: 'feuer', funki: 'feuer', fenix: 'feuer
   donati: 'metall', akzepti: 'wasser', silbi: 'metall', galvi: 'strom', lysi: 'wasser', batti: 'lauge', elektroni: 'strom', redoxor: 'strom',
   lewi: 'gestein', dipoli: 'strom', bruecki: 'wasser', tetri: 'gestein', ammo: 'lauge', methi: 'feuer', kalotti: 'wasser', aquarion: 'wasser',
   protoni: 'saeure', indiko: 'wasser', neutrali: 'wasser', hydroni: 'saeure', hydroxi: 'lauge', titri: 'lauge', rotkohli: 'saeure', neutralon: 'lauge',
-  methani: 'feuer', butani: 'feuer', plasti: 'metall', ethanolo: 'wasser', kettli: 'gestein', klimi: 'kaelte', fotosynthi: 'wasser', karbonix: 'gestein' };
+  methani: 'feuer', butani: 'feuer', plasti: 'metall', ethanolo: 'wasser', kettli: 'gestein', klimi: 'kaelte', fotosynthi: 'wasser', karbonix: 'gestein', omnion: 'strom' };
 const ktOf = sp => KT_OF[sp] || 'gestein';
 // [Angreifer, Ziel, Wirkung (2 sehr wirksam, 0.5 wenig, 0 keine), Begründung, falsche Begründung für die Volltreffer-Frage]
 const KT_CHART = [
@@ -16038,10 +16412,11 @@ const AMP_SETS = [
   { w: 8, t: 'Voltaburg (Inhaltsfeld 7: Elektronenübertragung)', g: ST8_GROUPS, lab: ST8_LABEL, off: 187 },
   { w: 9, t: 'Wolkenfels (Inhaltsfeld 8: Molekülverbindungen)', g: ST9_GROUPS, lab: ST9_LABEL, off: 214 },
   { w: 10, t: 'Sauerbrunn (Inhaltsfeld 9: Saure und alkalische Lösungen)', g: ST10_GROUPS, lab: ST10_LABEL, off: 241 },
-  { w: 11, t: 'Kettenstadt (Inhaltsfeld 10: Organische Chemie)', g: ST11_GROUPS, lab: ST11_LABEL, off: 268 }
+  { w: 11, t: 'Kettenstadt (Inhaltsfeld 10: Organische Chemie)', g: ST11_GROUPS, lab: ST11_LABEL, off: 268 },
+  { w: 12, t: 'Gipfeltreffen (Basiskonzepte über alle Inhaltsfelder)', g: GF_GROUPS, lab: GF_LABEL, off: 293 }
 ];
-const STATS_LEN = 285;   // Länge des Werte-Felds im Ergebnis-Code STM13 (STM12: 258, STM11: 231, STM10: 204, STM9: 177, STM8: 150, STM7: 123, STM6: 96, STM5: 65)
-const stStore = w => (w === 11 ? S.c11.st : w === 10 ? S.c10.st : w === 9 ? S.c9.st : w === 8 ? S.c8.st : w === 7 ? S.c7.st : w === 6 ? S.c6.st : w === 5 ? S.c5.st : w === 4 ? S.c4.st : w === 3 ? S.c3.st : S.st);
+const STATS_LEN = 301;   // Länge des Werte-Felds im Ergebnis-Code STM14 (STM13: 285, STM12: 258, STM11: 231, STM10: 204, STM9: 177, STM8: 150, STM7: 123, STM6: 96, STM5: 65)
+const stStore = w => (w === 12 ? S.c12.st : w === 11 ? S.c11.st : w === 10 ? S.c10.st : w === 9 ? S.c9.st : w === 8 ? S.c8.st : w === 7 ? S.c7.st : w === 6 ? S.c6.st : w === 5 ? S.c5.st : w === 4 ? S.c4.st : w === 3 ? S.c3.st : S.st);
 function stRec(g, ok) {
   const s = S.st[g] || (S.st[g] = [0, 0]);
   s[1]++; if (ok) s[0]++;
@@ -16165,7 +16540,9 @@ const BADGES = [
   { id: 'ks_kart', w: 11, n: 'Kohlenstoffkartei komplett', d: 'Untersuche alle Stoffe der Kohlenstoffkartei.', ok: () => kart11Count() >= KART11.length },
   { id: 'ks_wild', w: 11, n: 'Ölfeld-Fänger', d: 'Fang alle 6 wilden Stoffmon von Kettenstadt.', ok: () => SP11_WILD.every(sp => S.caught[sp]) },
   { id: 'liga11', w: 11, n: 'Liga Kettenstadt', d: 'Besiege die drei Liga-Trainer in Kettenstadt.', ok: () => ligaWorld(11) >= 3 },
-  { id: 'welten', w: 0, n: 'Weltenbummler', d: 'Fahr mit dem Bus nach Salzhafen und nach Funkenstadt.', ok: () => !!(S.c2.arrived && S.c3.arrived) }
+  { id: 'welten', w: 0, n: 'Weltenbummler', d: 'Fahr mit dem Bus nach Salzhafen und nach Funkenstadt.', ok: () => !!(S.c2.arrived && S.c3.arrived) },
+  { id: 'gipfel', w: 0, n: 'Weltenmeister:in', d: 'Gewinne das Gipfeltreffen gegen alle neun Gegenspieler.', ok: () => !!S.c12.medal },
+  { id: 'sterne', w: 0, n: 'Elf Sterne', d: 'Hol dir in allen elf Welten den Abschluss: den Arena-Orden in Kolbenhausen und die Medaillen aller Erweiterungen.', ok: () => gfStars() === 11 }
 ];
 const BADGE_COL = { 0: '#8e5bd9', 1: '#2d6cdf', 2: '#1fa3b3', 3: '#e8601a', 4: '#c0392b', 5: '#b8860b', 6: '#6a3ae0', 7: '#d4567a', 8: '#e0a800', 9: '#3f8fd6', 10: '#4caf50', 11: '#5b6676' };
 const BADGE_WORLD = { 1: 'Kolbenhausen', 2: 'Salzhafen', 3: 'Funkenstadt', 4: 'Glutheim', 5: 'Erzberg', 6: 'Neonstadt', 7: 'Kristalltal', 8: 'Voltaburg', 9: 'Wolkenfels', 10: 'Sauerbrunn', 11: 'Kettenstadt', 0: 'Überall' };
@@ -16309,7 +16686,7 @@ function toB64(str) { const b = new TextEncoder().encode(str); let s = ''; for (
 function fromB64(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const bin = atob(s), b = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i); return new TextDecoder().decode(b); }
 // Inhalt: [1, Name, Kurs, Zeit, Forscherbuch, 1.-Versuch-richtig, Fehlversuche, Stoffe, Stoffmon, Stufensumme, Auswahl richtig, Auswahl falsch, Arena(0/1/2), Arena-Fragen richtig, Arena-Fragen gesamt, Rätselproben gelöst, Rätselproben falsch benannt]
 function statsArr() { return [dexCount(), firstTry(), expWrong(), S.stoffe.length, caughtCount(), lvlSum(), S.selR, S.selW, S.arena.won ? 2 : S.arena.tries ? 1 : 0, S.arena.qr, S.arena.qt, S.rpSolved || 0, S.rpW || 0,
-  S.c2.medal ? 3 : S.c2.arrived ? 2 : S.c2.unlocked ? 1 : 0, c2Done(), S.c2.kf, S.c2.vf, S.c2.pf, caughtC2(), S.c2.direct ? 1 : 0].concat(c3Stats(), extraStats(), c4Stats(), c5Stats(), c6Stats(), c7Stats(), c8Stats(), c9Stats(), c10Stats(), c11Stats()); }
+  S.c2.medal ? 3 : S.c2.arrived ? 2 : S.c2.unlocked ? 1 : 0, c2Done(), S.c2.kf, S.c2.vf, S.c2.pf, caughtC2(), S.c2.direct ? 1 : 0].concat(c3Stats(), extraStats(), c4Stats(), c5Stats(), c6Stats(), c7Stats(), c8Stats(), c9Stats(), c10Stats(), c11Stats(), c12Stats()); }
 function encodeArr(name, kurs, arr) {
   arr = arr.concat(new Array(Math.max(0, STATS_LEN - arr.length)).fill(0));
   const p = toB64(JSON.stringify([1, String(name).trim().slice(0, 40), String(kurs).trim().slice(0, 16), Math.floor(Date.now() / 60000).toString(36)].concat(arr)));
@@ -16322,7 +16699,7 @@ function decode(code) {
   if (checksum(m[2]) !== m[3]) return { bad: true };
   try {
     const a = JSON.parse(fromB64(m[2]));
-    if (!Array.isArray(a) || a[0] !== 1 || a.length !== { 2: 17, 3: 24, 4: 48, 5: 69, 6: 100, 7: 127, 8: 154, 9: 181, 10: 208, 11: 235, 12: 262, 13: STATS_LEN + 4 }[m[1]]) return { bad: true };
+    if (!Array.isArray(a) || a[0] !== 1 || a.length !== { 2: 17, 3: 24, 4: 48, 5: 69, 6: 100, 7: 127, 8: 154, 9: 181, 10: 208, 11: 235, 12: 262, 13: 289, 14: STATS_LEN + 4 }[m[1]]) return { bad: true };
     const v = a.slice(4); while (v.length < STATS_LEN) v.push(0);
     return { name: String(a[1] || '–'), kurs: String(a[2] || ''), t: parseInt(a[3], 36) * 60000, v: v };
   } catch (e) { return { bad: true }; }
@@ -16364,6 +16741,7 @@ SCREENS.teacher = () => winHTML('Für Lehrkräfte: Ergebnis-Codes auswerten', `
   <textarea class="codes-in" id="tsv-out" readonly hidden aria-label="Tabelle zum Kopieren"></textarea>
   <p class="note">Forscherbuch: eingetragene Eigenschaften (max. ${DEX_TOTAL}). 1. Anlauf: Versuche, die ohne Fehler ausgewertet wurden; Fehler: falsche Auswertungen insgesamt. Auswahl: angebotene/verfütterte Stoffe richtig/falsch. Rätselproben: richtig bestimmte und falsch benannte unbekannte Proben. Salzhafen (Erweiterung): erledigte Aufträge, Fehler beim Einordnen der Gemische, bei der Wahl des Trennverfahrens und bei der genutzten Eigenschaft. Arena: Orden, versucht oder nicht betreten, dazu richtige von allen Arena-Fragen. Spielzeit: aktive Minuten je Welt (ohne Pausen über 2 Minuten).</p>
   <p class="msg">Erweiterungs-Code für den Direktstart von „Salzhafen“ (Gemische und Trennverfahren): <b>${esc(CONFIG.dlcCode)}</b>. Damit starten Lernende auf dem Titelbild direkt in der Erweiterung, ohne das Hauptspiel.</p>
+  <p class="msg">Code für den Direktstart des Abschluss-Finales „Gipfeltreffen“ (alle Inhaltsfelder, Basiskonzepte): <b>${esc(CONFIG.dlcCode12)}</b>. Sonst öffnet es sich nach dem Finale in Kettenstadt bei Prof. Kolbe in Kolbenhausen.</p>
   <p class="msg">Erweiterungs-Code für den Direktstart von „Kettenstadt“ (Organische Chemie, Inhaltsfeld 10): <b>${esc(CONFIG.dlcCode11)}</b>. Kettenstadt ist sonst nach dem Finale in Sauerbrunn per Bus erreichbar.</p>
   <p class="msg">Erweiterungs-Code für den Direktstart von „Sauerbrunn“ (Saure und alkalische Lösungen, Inhaltsfeld 9): <b>${esc(CONFIG.dlcCode10)}</b>. Sauerbrunn ist sonst nach dem Finale in Wolkenfels per Bus erreichbar.</p>
   <p class="msg">Erweiterungs-Code für den Direktstart von „Wolkenfels“ (Molekülverbindungen, Inhaltsfeld 8): <b>${esc(CONFIG.dlcCode9)}</b>. Wolkenfels ist sonst nach dem Finale in Voltaburg per Bus erreichbar.</p>
@@ -16415,17 +16793,17 @@ function teacherTable() {
   let h = `<div class="data"><span>${R0.list.length} Abgaben</span><span>Orden: ${R0.list.filter(r => r.v[8] === 2).length}</span><span>Ø Forscherbuch: ${R0.list.length ? Math.round(R0.list.reduce((a, r) => a + r.v[0], 0) / R0.list.length) : 0} / ${DEX_TOTAL}</span></div>`;
   if (R0.dup) h += `<p class="note">${R0.dup} ältere Code(s) derselben Person ausgeblendet.</p>`;
   if (R0.bad) h += `<p class="msg bad">${R0.bad} Code(s) sind unvollständig oder verändert und wurden nicht gewertet.</p>`;
-  h += `<div class="tbl-wrap"><table class="res"><thead><tr><th>Name</th><th>Kurs</th><th>Abgegeben</th><th>Spielzeit</th><th>Forscherbuch</th><th>Versuche</th><th>Stoffe</th><th>Stoffmon</th><th>Auswahl</th><th>Rätselproben</th><th>Arena</th><th>Salzhafen</th><th>Funkenstadt</th><th>Glutheim</th><th>Erzberg</th><th>Neonstadt</th><th>Kristalltal</th><th>Voltaburg</th><th>Wolkenfels</th><th>Sauerbrunn</th><th>Kettenstadt</th></tr></thead><tbody>`;
+  h += `<div class="tbl-wrap"><table class="res"><thead><tr><th>Name</th><th>Kurs</th><th>Abgegeben</th><th>Spielzeit</th><th>Forscherbuch</th><th>Versuche</th><th>Stoffe</th><th>Stoffmon</th><th>Auswahl</th><th>Rätselproben</th><th>Arena</th><th>Salzhafen</th><th>Funkenstadt</th><th>Glutheim</th><th>Erzberg</th><th>Neonstadt</th><th>Kristalltal</th><th>Voltaburg</th><th>Wolkenfels</th><th>Sauerbrunn</th><th>Kettenstadt</th><th>Gipfeltreffen</th></tr></thead><tbody>`;
   R0.list.forEach(r => {
     const v = r.v, when = isNaN(r.t) ? '–' : new Date(r.t).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
     const ar = v[8] === 2 ? ['ok', 'Orden'] : v[8] === 1 ? ['half', 'versucht'] : ['none', '—'];
-    h += `<tr><td class="nm">${esc(r.name)}</td><td>${esc(r.kurs || '–')}</td><td>${when}</td><td>${timeCell(v)}</td><td><b>${v[0]}</b> / ${DEX_TOTAL}</td><td>${v[1]} im 1. Anlauf<small>${v[2]} Fehler</small></td><td>${v[3]} / 12</td><td>${v[4]} / ${SP_TOTAL}<small>Stufen gesamt: ${v[5]}</small></td><td>${v[6]} richtig<small>${v[7]} falsch</small></td><td>${v[11]} gelöst<small>${v[12]} falsch benannt</small></td><td><span class="pill ${ar[0]}">${ar[1]}</span><small>${v[10] ? v[9] + ' / ' + v[10] + ' Fragen' : ''}</small></td><td>${c2Cell(v)}</td><td>${c3Cell(v)}</td><td>${c4Cell(v)}</td><td>${c5Cell(v)}</td><td>${c6Cell(v)}</td><td>${c7Cell(v)}</td><td>${c8Cell(v)}</td><td>${c9Cell(v)}</td><td>${c10Cell(v)}</td><td>${c11Cell(v)}</td></tr>`;
+    h += `<tr><td class="nm">${esc(r.name)}</td><td>${esc(r.kurs || '–')}</td><td>${when}</td><td>${timeCell(v)}</td><td><b>${v[0]}</b> / ${DEX_TOTAL}</td><td>${v[1]} im 1. Anlauf<small>${v[2]} Fehler</small></td><td>${v[3]} / 12</td><td>${v[4]} / ${SP_TOTAL}<small>Stufen gesamt: ${v[5]}</small></td><td>${v[6]} richtig<small>${v[7]} falsch</small></td><td>${v[11]} gelöst<small>${v[12]} falsch benannt</small></td><td><span class="pill ${ar[0]}">${ar[1]}</span><small>${v[10] ? v[9] + ' / ' + v[10] + ' Fragen' : ''}</small></td><td>${c2Cell(v)}</td><td>${c3Cell(v)}</td><td>${c4Cell(v)}</td><td>${c5Cell(v)}</td><td>${c6Cell(v)}</td><td>${c7Cell(v)}</td><td>${c8Cell(v)}</td><td>${c9Cell(v)}</td><td>${c10Cell(v)}</td><td>${c11Cell(v)}</td><td>${c12Cell(v)}</td></tr>`;
   });
   return h + '</tbody></table></div>' + cardsSection() + ampelTable(R0.list);
 }
 function tsv(list) {
-  const head = ['Name', 'Kurs', 'Abgegeben', 'Forscherbuch', 'Versuche 1. Anlauf', 'Fehler', 'Stoffe', 'Stoffmon', 'Stufen', 'Auswahl richtig', 'Auswahl falsch', 'Arena', 'Arena-Fragen richtig', 'Arena-Fragen gesamt', 'Rätselproben gelöst', 'Rätselproben falsch', 'Salzhafen', 'Aufträge', 'Fehler Einordnung', 'Fehler Verfahren', 'Fehler Eigenschaft', 'Küsten-Stoffmon', 'Direktstart', 'Funkenstadt', 'Kapitel', 'Aufträge Funkenstadt', 'Reaktionsbuch', 'Fotos', 'Rätselfälle', 'Stoffmon Funkenstadt', 'Direktstart Funkenstadt', 'Prüfung beste Punktzahl', 'Finale Versuche'].concat(ST_GROUPS.reduce((a, g) => a.concat(['Ampel ' + ST_LABEL[g][0] + ' richtig', 'Ampel ' + ST_LABEL[g][0] + ' gesamt']), []), ['Spielzeit Kolbenhausen (min)', 'Spielzeit Salzhafen (min)', 'Spielzeit Funkenstadt (min)'], ST12_GROUPS.reduce((a, g) => a.concat(['Ampel ' + ST12_LABEL[g][1] + ' richtig', 'Ampel ' + ST12_LABEL[g][1] + ' gesamt']), []), ['Glutheim', 'Kapitel Glutheim', 'Aufträge Glutheim', 'Stoffkartei', 'Proben bestimmt', 'Einsätze', 'Stoffmon Glutheim', 'Direktstart Glutheim', 'Prüfung beste Punktzahl Glutheim', 'Finale Versuche Glutheim'], ST4_GROUPS.reduce((a, g) => a.concat(['Ampel ' + ST4_LABEL[g][1] + ' richtig', 'Ampel ' + ST4_LABEL[g][1] + ' gesamt']), []), ['Spielzeit Glutheim (min)'], ['Erzberg', 'Kapitel Erzberg', 'Aufträge Erzberg', 'Metallkartei', 'Versuche geplant', 'Metallbrand-Einsätze', 'Stoffmon Erzberg', 'Direktstart Erzberg', 'Prüfung beste Punktzahl Erzberg', 'Finale Versuche Erzberg'], ST5_GROUPS.reduce((a, g) => a.concat(['Ampel ' + ST5_LABEL[g][1] + ' richtig', 'Ampel ' + ST5_LABEL[g][1] + ' gesamt']), []), ['Spielzeit Erzberg (min)'], ['Neonstadt', 'Kapitel Neonstadt', 'Aufträge Neonstadt', 'Elementkartei', 'Vorhersagen', 'Schalen-Aufgaben', 'Stoffmon Neonstadt', 'Direktstart Neonstadt', 'Prüfung beste Punktzahl Neonstadt', 'Finale Versuche Neonstadt'], ST6_GROUPS.reduce((a, g) => a.concat(['Ampel ' + ST6_LABEL[g][1] + ' richtig', 'Ampel ' + ST6_LABEL[g][1] + ' gesamt']), []), ['Spielzeit Neonstadt (min)'], ['Kristalltal', 'Kapitel Kristalltal', 'Aufträge Kristalltal', 'Salzkartei', 'Formel-Puzzles', 'Salzgehalte', 'Stoffmon Kristalltal', 'Direktstart Kristalltal', 'Prüfung beste Punktzahl Kristalltal', 'Finale Versuche Kristalltal'], ST7_GROUPS.reduce((a, g) => a.concat(['Ampel ' + ST7_LABEL[g][1] + ' richtig', 'Ampel ' + ST7_LABEL[g][1] + ' gesamt']), []), ['Spielzeit Kristalltal (min)'], ['Voltaburg', 'Kapitel Voltaburg', 'Aufträge Voltaburg', 'Redoxkartei', 'Teilgleichungen', 'Versuchsplaner', 'Stoffmon Voltaburg', 'Direktstart Voltaburg', 'Prüfung beste Punktzahl Voltaburg', 'Finale Versuche Voltaburg'], ST8_GROUPS.reduce((a, g) => a.concat(['Ampel ' + ST8_LABEL[g][1] + ' richtig', 'Ampel ' + ST8_LABEL[g][1] + ' gesamt']), []), ['Spielzeit Voltaburg (min)'], ['Wolkenfels', 'Kapitel Wolkenfels', 'Aufträge Wolkenfels', 'Molekülkartei', 'Lewis-Formeln', 'Raumformen', 'Stoffmon Wolkenfels', 'Direktstart Wolkenfels', 'Prüfung beste Punktzahl Wolkenfels', 'Finale Versuche Wolkenfels'], ST9_GROUPS.reduce((a, g) => a.concat(['Ampel ' + ST9_LABEL[g][1] + ' richtig', 'Ampel ' + ST9_LABEL[g][1] + ' gesamt']), []), ['Spielzeit Wolkenfels (min)'], ['Sauerbrunn', 'Kapitel Sauerbrunn', 'Aufträge Sauerbrunn', 'pH-Kartei', 'pH-Messungen', 'Protonen-Reaktionen', 'Stoffmon Sauerbrunn', 'Direktstart Sauerbrunn', 'Prüfung beste Punktzahl Sauerbrunn', 'Finale Versuche Sauerbrunn'], ST10_GROUPS.reduce((a, g) => a.concat(['Ampel ' + ST10_LABEL[g][1] + ' richtig', 'Ampel ' + ST10_LABEL[g][1] + ' gesamt']), []), ['Spielzeit Sauerbrunn (min)'], ['Kettenstadt', 'Kapitel Kettenstadt', 'Aufträge Kettenstadt', 'Kohlenstoffkartei', 'Molekül-Baukasten', 'Abwägungs-Waage', 'Stoffmon Kettenstadt', 'Direktstart Kettenstadt', 'Prüfung beste Punktzahl Kettenstadt', 'Finale Versuche Kettenstadt'], ST11_GROUPS.reduce((a, g) => a.concat(['Ampel ' + ST11_LABEL[g][1] + ' richtig', 'Ampel ' + ST11_LABEL[g][1] + ' gesamt']), []), ['Spielzeit Kettenstadt (min)']);
-  return [head.join('\t')].concat(list.map(r => [r.name, r.kurs, isNaN(r.t) ? '' : new Date(r.t).toLocaleString('de-DE')].concat(r.v.map((x, i) => i === 8 ? (x === 2 ? 'Orden' : x ? 'versucht' : 'nein') : i === 13 ? ['nein', 'freigeschaltet', 'in Salzhafen', 'Trennmeister'][x] || '' : i === 19 || i === 27 ? (x ? 'ja' : 'nein') : i === 20 ? ['nein', 'freigeschaltet', 'in Funkenstadt', 'Reaktionsmeister'][x] || '' : i === 65 ? ['nein', 'freigeschaltet', 'in Glutheim', 'Brandmeister'][x] || '' : i === 72 || i === 103 || i === 130 || i === 157 || i === 184 || i === 211 || i === 238 || i === 265 ? (x ? 'ja' : 'nein') : i === 258 ? ['nein', 'freigeschaltet', 'in Kettenstadt', 'Kohlenstoff-Expert:in'][x] || '' : i === 231 ? ['nein', 'freigeschaltet', 'in Sauerbrunn', 'Säure-Base-Profi'][x] || '' : i === 204 ? ['nein', 'freigeschaltet', 'in Wolkenfels', 'Molekülmeister'][x] || '' : i === 177 ? ['nein', 'freigeschaltet', 'in Voltaburg', 'Redoxmeister'][x] || '' : i === 150 ? ['nein', 'freigeschaltet', 'in Kristalltal', 'Salzmeister'][x] || '' : i === 123 ? ['nein', 'freigeschaltet', 'in Neonstadt', 'Elementmeister'][x] || '' : i === 96 ? ['nein', 'freigeschaltet', 'in Erzberg', 'Bergmeister'][x] || '' : x)).map(x => String(x).replace(/[\t\n]/g, ' ')).join('\t'))).join('\n');
+  const head = ['Name', 'Kurs', 'Abgegeben', 'Forscherbuch', 'Versuche 1. Anlauf', 'Fehler', 'Stoffe', 'Stoffmon', 'Stufen', 'Auswahl richtig', 'Auswahl falsch', 'Arena', 'Arena-Fragen richtig', 'Arena-Fragen gesamt', 'Rätselproben gelöst', 'Rätselproben falsch', 'Salzhafen', 'Aufträge', 'Fehler Einordnung', 'Fehler Verfahren', 'Fehler Eigenschaft', 'Küsten-Stoffmon', 'Direktstart', 'Funkenstadt', 'Kapitel', 'Aufträge Funkenstadt', 'Reaktionsbuch', 'Fotos', 'Rätselfälle', 'Stoffmon Funkenstadt', 'Direktstart Funkenstadt', 'Prüfung beste Punktzahl', 'Finale Versuche'].concat(ST_GROUPS.reduce((a, g) => a.concat(['Ampel ' + ST_LABEL[g][0] + ' richtig', 'Ampel ' + ST_LABEL[g][0] + ' gesamt']), []), ['Spielzeit Kolbenhausen (min)', 'Spielzeit Salzhafen (min)', 'Spielzeit Funkenstadt (min)'], ST12_GROUPS.reduce((a, g) => a.concat(['Ampel ' + ST12_LABEL[g][1] + ' richtig', 'Ampel ' + ST12_LABEL[g][1] + ' gesamt']), []), ['Glutheim', 'Kapitel Glutheim', 'Aufträge Glutheim', 'Stoffkartei', 'Proben bestimmt', 'Einsätze', 'Stoffmon Glutheim', 'Direktstart Glutheim', 'Prüfung beste Punktzahl Glutheim', 'Finale Versuche Glutheim'], ST4_GROUPS.reduce((a, g) => a.concat(['Ampel ' + ST4_LABEL[g][1] + ' richtig', 'Ampel ' + ST4_LABEL[g][1] + ' gesamt']), []), ['Spielzeit Glutheim (min)'], ['Erzberg', 'Kapitel Erzberg', 'Aufträge Erzberg', 'Metallkartei', 'Versuche geplant', 'Metallbrand-Einsätze', 'Stoffmon Erzberg', 'Direktstart Erzberg', 'Prüfung beste Punktzahl Erzberg', 'Finale Versuche Erzberg'], ST5_GROUPS.reduce((a, g) => a.concat(['Ampel ' + ST5_LABEL[g][1] + ' richtig', 'Ampel ' + ST5_LABEL[g][1] + ' gesamt']), []), ['Spielzeit Erzberg (min)'], ['Neonstadt', 'Kapitel Neonstadt', 'Aufträge Neonstadt', 'Elementkartei', 'Vorhersagen', 'Schalen-Aufgaben', 'Stoffmon Neonstadt', 'Direktstart Neonstadt', 'Prüfung beste Punktzahl Neonstadt', 'Finale Versuche Neonstadt'], ST6_GROUPS.reduce((a, g) => a.concat(['Ampel ' + ST6_LABEL[g][1] + ' richtig', 'Ampel ' + ST6_LABEL[g][1] + ' gesamt']), []), ['Spielzeit Neonstadt (min)'], ['Kristalltal', 'Kapitel Kristalltal', 'Aufträge Kristalltal', 'Salzkartei', 'Formel-Puzzles', 'Salzgehalte', 'Stoffmon Kristalltal', 'Direktstart Kristalltal', 'Prüfung beste Punktzahl Kristalltal', 'Finale Versuche Kristalltal'], ST7_GROUPS.reduce((a, g) => a.concat(['Ampel ' + ST7_LABEL[g][1] + ' richtig', 'Ampel ' + ST7_LABEL[g][1] + ' gesamt']), []), ['Spielzeit Kristalltal (min)'], ['Voltaburg', 'Kapitel Voltaburg', 'Aufträge Voltaburg', 'Redoxkartei', 'Teilgleichungen', 'Versuchsplaner', 'Stoffmon Voltaburg', 'Direktstart Voltaburg', 'Prüfung beste Punktzahl Voltaburg', 'Finale Versuche Voltaburg'], ST8_GROUPS.reduce((a, g) => a.concat(['Ampel ' + ST8_LABEL[g][1] + ' richtig', 'Ampel ' + ST8_LABEL[g][1] + ' gesamt']), []), ['Spielzeit Voltaburg (min)'], ['Wolkenfels', 'Kapitel Wolkenfels', 'Aufträge Wolkenfels', 'Molekülkartei', 'Lewis-Formeln', 'Raumformen', 'Stoffmon Wolkenfels', 'Direktstart Wolkenfels', 'Prüfung beste Punktzahl Wolkenfels', 'Finale Versuche Wolkenfels'], ST9_GROUPS.reduce((a, g) => a.concat(['Ampel ' + ST9_LABEL[g][1] + ' richtig', 'Ampel ' + ST9_LABEL[g][1] + ' gesamt']), []), ['Spielzeit Wolkenfels (min)'], ['Sauerbrunn', 'Kapitel Sauerbrunn', 'Aufträge Sauerbrunn', 'pH-Kartei', 'pH-Messungen', 'Protonen-Reaktionen', 'Stoffmon Sauerbrunn', 'Direktstart Sauerbrunn', 'Prüfung beste Punktzahl Sauerbrunn', 'Finale Versuche Sauerbrunn'], ST10_GROUPS.reduce((a, g) => a.concat(['Ampel ' + ST10_LABEL[g][1] + ' richtig', 'Ampel ' + ST10_LABEL[g][1] + ' gesamt']), []), ['Spielzeit Sauerbrunn (min)'], ['Kettenstadt', 'Kapitel Kettenstadt', 'Aufträge Kettenstadt', 'Kohlenstoffkartei', 'Molekül-Baukasten', 'Abwägungs-Waage', 'Stoffmon Kettenstadt', 'Direktstart Kettenstadt', 'Prüfung beste Punktzahl Kettenstadt', 'Finale Versuche Kettenstadt'], ST11_GROUPS.reduce((a, g) => a.concat(['Ampel ' + ST11_LABEL[g][1] + ' richtig', 'Ampel ' + ST11_LABEL[g][1] + ' gesamt']), []), ['Spielzeit Kettenstadt (min)'], ['Gipfeltreffen', 'Gipfeltreffen Reigen', 'Gipfeltreffen Stationen', 'Gipfeltreffen Reigen-Versuche', 'Gipfeltreffen Herzen übrig', 'Gipfeltreffen Streit-Versuche', 'Sterne (Welten mit Abschluss)', 'Direktstart Gipfeltreffen'], GF_GROUPS.reduce((a, g) => a.concat(['Ampel ' + GF_LABEL[g][1] + ' richtig', 'Ampel ' + GF_LABEL[g][1] + ' gesamt']), []));
+  return [head.join('\t')].concat(list.map(r => [r.name, r.kurs, isNaN(r.t) ? '' : new Date(r.t).toLocaleString('de-DE')].concat(r.v.map((x, i) => i === 8 ? (x === 2 ? 'Orden' : x ? 'versucht' : 'nein') : i === 13 ? ['nein', 'freigeschaltet', 'in Salzhafen', 'Trennmeister'][x] || '' : i === 19 || i === 27 ? (x ? 'ja' : 'nein') : i === 20 ? ['nein', 'freigeschaltet', 'in Funkenstadt', 'Reaktionsmeister'][x] || '' : i === 65 ? ['nein', 'freigeschaltet', 'in Glutheim', 'Brandmeister'][x] || '' : i === 72 || i === 103 || i === 130 || i === 157 || i === 184 || i === 211 || i === 238 || i === 265 || i === 286 || i === 292 ? (x ? 'ja' : 'nein') : i === 285 ? ['nein', 'freigeschaltet', 'begonnen', 'Weltenmeister:in'][x] || '' : i === 258 ? ['nein', 'freigeschaltet', 'in Kettenstadt', 'Kohlenstoff-Expert:in'][x] || '' : i === 231 ? ['nein', 'freigeschaltet', 'in Sauerbrunn', 'Säure-Base-Profi'][x] || '' : i === 204 ? ['nein', 'freigeschaltet', 'in Wolkenfels', 'Molekülmeister'][x] || '' : i === 177 ? ['nein', 'freigeschaltet', 'in Voltaburg', 'Redoxmeister'][x] || '' : i === 150 ? ['nein', 'freigeschaltet', 'in Kristalltal', 'Salzmeister'][x] || '' : i === 123 ? ['nein', 'freigeschaltet', 'in Neonstadt', 'Elementmeister'][x] || '' : i === 96 ? ['nein', 'freigeschaltet', 'in Erzberg', 'Bergmeister'][x] || '' : x)).map(x => String(x).replace(/[\t\n]/g, ' ')).join('\t'))).join('\n');
 }
 function exampleCodes() {
   const z = n => new Array(n).fill(0);   // Felder: 20 Kolbenhausen/Salzhafen, 24 Funkenstadt, 21 Spielzeit und Ampel Kolbenhausen/Salzhafen
@@ -16511,7 +16889,7 @@ document.addEventListener('change', e => { if (e.target.id === 'file-in') { read
 ['dragleave', 'drop'].forEach(t => document.addEventListener(t, e => { if (UI.screen !== 'teacher') return; e.preventDefault(); const d = $('#drop'); if (d) d.classList.remove('over'); if (t === 'drop' && e.dataTransfer) readCodeFiles(e.dataTransfer.files); }));
 
 /* ================= Ereignisse ================= */
-const ACT = Object.assign({}, LAB_ACT, LAB2_ACT, ENC_ACT, MENU_ACT, BAT_ACT, TEACH_ACT, ACT3, ACT4, ACT5, ACT6, ACT7, ACT8, ACT9, ACT10, ACT11, DUEL_ACT, MP_ACT, CHAR_ACT, {
+const ACT = Object.assign({}, LAB_ACT, LAB2_ACT, ENC_ACT, MENU_ACT, BAT_ACT, TEACH_ACT, ACT3, ACT4, ACT5, ACT6, ACT7, ACT8, ACT9, ACT10, ACT11, ACT12, DUEL_ACT, MP_ACT, CHAR_ACT, {
   close() { closeScreen(); return 'keep'; },
   openMenu() { UI.feed = null; UI.code = ''; openScreen('menu'); return 'keep'; },
   openLab() { if (WORLD === 11) openLab11(); else if (WORLD === 10) openLab10(); else if (WORLD === 9) openLab9(); else if (WORLD === 8) openLab8(); else if (WORLD === 7) openLab7(); else if (WORLD === 6) openLab6(); else if (WORLD === 5) openLab5(); else if (WORLD === 4) openLab4(); else if (WORLD === 3) openLab3(); else if (WORLD === 2) openLab2(); else openLab(); return 'keep'; },
@@ -16525,16 +16903,16 @@ const ACT = Object.assign({}, LAB_ACT, LAB2_ACT, ENC_ACT, MENU_ACT, BAT_ACT, TEA
     const name = ($('#x-name').value || '').trim(), norm = t => String(t || '').toUpperCase().replace(/[^A-Z0-9ÄÖÜ]/g, '');
     UI.xname = name;
     if (!name) { UI.xerr = 'Bitte gib deinen Namen ein.'; return; }
-    const xc = norm($('#x-code').value), is3 = xc === norm(CONFIG.dlcCode3), is4 = xc === norm(CONFIG.dlcCode4), is5 = xc === norm(CONFIG.dlcCode5), is6 = xc === norm(CONFIG.dlcCode6), is7 = xc === norm(CONFIG.dlcCode7), is8 = xc === norm(CONFIG.dlcCode8), is9 = xc === norm(CONFIG.dlcCode9), is10 = xc === norm(CONFIG.dlcCode10), is11 = xc === norm(CONFIG.dlcCode11);
-    if (xc !== norm(CONFIG.dlcCode) && !is3 && !is4 && !is5 && !is6 && !is7 && !is8 && !is9 && !is10 && !is11) { UI.xerr = 'Dieser Erweiterungs-Code stimmt nicht. Frag deine Lehrkraft.'; return; }
+    const xc = norm($('#x-code').value), is3 = xc === norm(CONFIG.dlcCode3), is4 = xc === norm(CONFIG.dlcCode4), is5 = xc === norm(CONFIG.dlcCode5), is6 = xc === norm(CONFIG.dlcCode6), is7 = xc === norm(CONFIG.dlcCode7), is8 = xc === norm(CONFIG.dlcCode8), is9 = xc === norm(CONFIG.dlcCode9), is10 = xc === norm(CONFIG.dlcCode10), is11 = xc === norm(CONFIG.dlcCode11), is12 = xc === norm(CONFIG.dlcCode12);
+    if (xc !== norm(CONFIG.dlcCode) && !is3 && !is4 && !is5 && !is6 && !is7 && !is8 && !is9 && !is10 && !is11 && !is12) { UI.xerr = 'Dieser Erweiterungs-Code stimmt nicht. Frag deine Lehrkraft.'; return; }
     S = fresh(); S.name = name; S.started = true;
     S.flags = { starter: 1, firstExp: 1, caughtHint: 1 };
-    if (is11) { S.c11.direct = 1; S.world = 11; } else if (is10) { S.c10.direct = 1; S.world = 10; } else if (is9) { S.c9.direct = 1; S.world = 9; } else if (is8) { S.c8.direct = 1; S.world = 8; } else if (is7) { S.c7.direct = 1; S.world = 7; } else if (is6) { S.c6.direct = 1; S.world = 6; } else if (is5) { S.c5.direct = 1; S.world = 5; } else if (is4) { S.c4.direct = 1; S.world = 4; } else if (is3) { S.c3.direct = 1; S.world = 3; } else { S.c2.unlocked = 1; S.c2.direct = 1; S.world = 2; }
+    if (is12) { S.c12.direct = 1; S.world = 1; } else if (is11) { S.c11.direct = 1; S.world = 11; } else if (is10) { S.c10.direct = 1; S.world = 10; } else if (is9) { S.c9.direct = 1; S.world = 9; } else if (is8) { S.c8.direct = 1; S.world = 8; } else if (is7) { S.c7.direct = 1; S.world = 7; } else if (is6) { S.c6.direct = 1; S.world = 6; } else if (is5) { S.c5.direct = 1; S.world = 5; } else if (is4) { S.c4.direct = 1; S.world = 4; } else if (is3) { S.c3.direct = 1; S.world = 3; } else { S.c2.unlocked = 1; S.c2.direct = 1; S.world = 2; }
     S.x = ARRIVE[S.world].x; S.y = ARRIVE[S.world].y; S.dir = 'left';
-    const m = addMon(is11 ? 'methani' : is10 ? 'protoni' : is9 ? 'lewi' : is8 ? 'donati' : is7 ? 'wuerfli' : is6 ? 'natri' : is5 ? 'kupfi' : is4 ? 'glimmi' : is3 ? 'funki' : 'tropfi'); m.lvl = 2;
+    const m = addMon(is12 ? 'flammi' : is11 ? 'methani' : is10 ? 'protoni' : is9 ? 'lewi' : is8 ? 'donati' : is7 ? 'wuerfli' : is6 ? 'natri' : is5 ? 'kupfi' : is4 ? 'glimmi' : is3 ? 'funki' : 'tropfi'); m.lvl = 2;
     UI.dlc = false; resetUI();
     setWorld(S.world); save(); UI.screen = null; renderScreen(); placePlayer(); updateHUD();
-    if (is11) c11Arrive(); else if (is10) c10Arrive(); else if (is9) c9Arrive(); else if (is8) c8Arrive(); else if (is7) c7Arrive(); else if (is6) c6Arrive(); else if (is5) c5Arrive(); else if (is4) c4Arrive(); else if (is3) c3Arrive(); else c2Arrive();
+    if (is12) gfArrive(); else if (is11) c11Arrive(); else if (is10) c10Arrive(); else if (is9) c9Arrive(); else if (is8) c8Arrive(); else if (is7) c7Arrive(); else if (is6) c6Arrive(); else if (is5) c5Arrive(); else if (is4) c4Arrive(); else if (is3) c3Arrive(); else c2Arrive();
     applyLook(); lookStart();
     return 'keep';
   },
@@ -16732,6 +17110,12 @@ function selfCheck() {
     SIEDE11.forEach(r => r.pred.forEach(g => { if (g[3].indexOf(g[2]) >= 0) console.error('Selbsttest: Siede-Diagramm', g[1]); }));
     WAAGE11.forEach(x => x.prod.forEach(p => x.crit.forEach(([c]) => { if (!p.f[c] || p.s[c] === undefined) console.error('Selbsttest: Abwägungs-Waage', x.id, p.id, c); })));
     if (LIGA_ORDER.length > 52 || CHESTS.length > 52) console.error('Selbsttest: Liga oder Truhen zu lang');
+    Object.keys(ACT12).forEach(k => { if ([LAB_ACT, LAB2_ACT, ENC_ACT, MENU_ACT, BAT_ACT, TEACH_ACT, ACT3, ACT4, ACT5, ACT6, ACT7, ACT8, ACT9, ACT10, ACT11, DUEL_ACT, MP_ACT, CHAR_ACT].some(o => o[k])) console.error('Selbsttest: Aktion doppelt', k); });
+    GF_ST.forEach(st => Object.keys(st.per).forEach(k => { if (!st.kinds[k] || st.cards.filter(c => c.k === k).length < st.per[k]) console.error('Selbsttest: Gipfeltreffen-Station zu klein', st.g, k); }));
+    GF_BK.forEach(b => { if (!GF_STREIT.some(c => c.b === b)) console.error('Selbsttest: Gipfeltreffen ohne Behauptung', b); });
+    GF_STREIT.forEach(c => { if (!GF_VIL_BY[c.who]) console.error('Selbsttest: Gipfeltreffen-Sprecher fehlt', c.who); });
+    GF_VIL.forEach(v => { if (!PALS[v.id] || !v.L.every(c => c.c && c.f && c.m && c.w)) console.error('Selbsttest: Gegenspieler unvollständig', v.id); });
+    longCue('Gipfeltreffen', GF_STREIT.map(c => [[c.f, c.m, c.w], 0]));
     Object.keys(ACT11).forEach(k => { if ([LAB_ACT, LAB2_ACT, ENC_ACT, MENU_ACT, BAT_ACT, TEACH_ACT, ACT3, ACT4, ACT5, ACT6, ACT7, ACT8, ACT9, ACT10, DUEL_ACT, MP_ACT, CHAR_ACT].some(o => o[k])) console.error('Selbsttest: Aktion doppelt', k); });
     longCue('Kettenstadt-Fragen', QS11.map(q => [q.o, 0])); longCue('Kettenlabor-Deutung', EXPS11.flatMap(e => e.deut.map(d => [d[1], 0]))); longCue('Kettenlabor-Vermutung', EXPS11.map(e => [e.pred, e.predOk]));
     longCue('Konsul Konsum', KONS11.map(c => [[c.f, c.m, c.w], 0])); longCue('Kettenstadt-Schritte', STEP11_KEYS.flatMap(k => STEP11[k].tasks.flatMap(t => t.steps.map(x => [x.o, 0]))));
