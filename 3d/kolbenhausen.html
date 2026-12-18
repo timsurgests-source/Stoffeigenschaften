@@ -45,12 +45,16 @@ header small{color:#ffd480;letter-spacing:3px}header,nav button{border-radius:16
 #caption small{font-size:12px}
 @media(max-width:520px){#controls button,#studio #leave{font-size:14px}#caption small{font-size:11px}}
 @media(max-width:350px){#controls svg{display:none}}
+#studio #swap{font-size:14px;padding:8px 12px;margin:6px 0 0 auto}
+@media(max-width:600px){#studio #swap{font-size:12px;padding:7px 10px}#caption{top:9px}}
+@media(max-height:460px){#studio #swap{font-size:12px}}
 </style>
 <div id="veil"><small>STOFFMON</small><b>Kolbenhausen</b><i></i><em>Die Welt wird geladen …</em></div><div id="tags"></div>
 <header><svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="#187372"/><path d="M17 9h10m-8 1v9l-8 13q0 2 3 2h16q4 0 3-3l-8-12v-9" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"/><path fill="#ffda54" d="M18 24h8l5 8H13z"/></svg><div><small>STOFFMON</small><b>Kolbenhausen</b></div></header>
 <section id="studio" hidden aria-label="Forscher ansehen">
   <button id="leave" type="button">Zum Spiel</button>
-  <div id="caption"><small>KOLBENHAUSEN</small>Forscher</div>
+  <div id="caption"><small>KOLBENHAUSEN</small><span id="who">Forscher</span>
+  <button id="swap" type="button">Prof. Kolbe ansehen</button></div>
   <div id="controls">
     <button id="flip" type="button"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="5"/><path d="M12 3v18"/></svg>Drehen</button>
     <button id="jog" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="15" cy="4" r="2"/><path d="m5 11 3-4 5 1 4 4h4m-8-4-3 6 6 2 1 6M3 19h4l3-5"/></svg><span>Laufen</span></button>
@@ -890,7 +894,16 @@ async function openExpedition(){
   if(!response.ok)throw Error('Modell konnte nicht geladen werden');
   modelBytes=await response.arrayBuffer();
  }
- const startWithModel=location.hash==="#forscher";
+ const embeddedKolbe=/* embedded kolbe */ "";
+ const kolbeBytes=embeddedKolbe?Uint8Array.from(atob(embeddedKolbe),c=>c.charCodeAt(0)).buffer:
+   await fetch('./models/kolbe.glb').then(r=>{if(!r.ok)throw Error('Kolbe fehlt');return r.arrayBuffer()});
+ const embeddedTropfi=/* embedded tropfi */ "";
+ const tropfiBytes=embeddedTropfi?Uint8Array.from(atob(embeddedTropfi),c=>c.charCodeAt(0)).buffer:
+   await fetch('./models/tropfi.glb').then(r=>{if(!r.ok)throw Error('Tropfi fehlt');return r.arrayBuffer()});
+ const embeddedFlammi=/* embedded flammi */ "";
+ const flammiBytes=embeddedFlammi?Uint8Array.from(atob(embeddedFlammi),c=>c.charCodeAt(0)).buffer:
+   await fetch('./models/flammi.glb').then(r=>{if(!r.ok)throw Error('Flammi fehlt');return r.arrayBuffer()});
+ const startWithModel=['#flammi','#tropfi','#forscher','#kolbe'].includes(location.hash);
 // A software renderer keeps the 3D camera and a depth buffer on WebGL-less clients.
 function software(){
  const domElement=document.createElement('canvas'),ctx=domElement.getContext('2d',{alpha:false});
@@ -960,7 +973,10 @@ function software(){
  let idx=j*w+k,Z=z+zd*m+ze*n;
  if(Z>=depth[idx])continue;
  depth[idx]=Z;
- if(shade){let rgb=pixels[idx];pixels[idx]=0xff000000|((rgb&0xfefefe)>>>1)+((rgb&0xfcfcfc)>>>2)}
+ if(o.userData.liquid){
+   const old=pixels[idx];
+   pixels[idx]=0xff000000|(.78*(R+rd*m+re*n)+.22*(old&255))|((.78*(G+gd*m+ge*n)+.22*(old>>8&255))<<8)|((.78*(B+bd*m+be*n)+.22*(old>>16&255))<<16);
+ }else if(shade){let rgb=pixels[idx];pixels[idx]=0xff000000|((rgb&0xfefefe)>>>1)+((rgb&0xfcfcfc)>>>2)}
  else pixels[idx]=0xff000000|Math.min(255,R+rd*m+re*n)|(Math.min(255,G+gd*m+ge*n)<<8)|(Math.min(255,B+bd*m+be*n)<<16)
  }
  }
@@ -969,7 +985,9 @@ function software(){
    for(let o of scene.children)if(o.userData.fixed)draw(o);
    cachedImage.set(pixels);cachedDepth.set(depth);
  }
- scene.traverseVisible(o=>{if(!o.userData.fixed)draw(o)});
+ const translucent=[];
+ scene.traverseVisible(o=>{if(o.userData.liquid)translucent.push(o);else if(!o.userData.fixed)draw(o)});
+ translucent.forEach(draw);
  // Short-range contact occlusion and warm highlight diffusion.
  if(!moving){scratch.set(pixels);
  for(let j=7;j<h-7;j++)for(let k=7;k<w-7;k++){
@@ -1647,7 +1665,7 @@ function face(g,y,z,s){for(let i of [-1,1]){orb(g,ink,i*.21*s,y,z,.077*s,.115*s,
 // This small reader is specific to the packed, untextured glTF exported by build_forscher.py.
 const hero=group(S,.75,0,12.5);
 hero.rotation.y=Math.PI;
-function makeResearcher(buffer){
+function makeResearcher(buffer,parent=hero){
  const header=new DataView(buffer);
  if(header.getUint32(0,true)!==0x46546c67||header.getUint32(4,true)!==2)throw Error('Ungültiges Modell');
  const size=header.getUint32(12,true),offset=size+28;
@@ -1719,7 +1737,7 @@ function makeResearcher(buffer){
  });
  function toDisplay(x){return x<.0031308?12.92*x:1.055*Math.pow(x,1/2.4)-.055}
  gltf.nodes.forEach((nd,i)=>nd.children?.forEach(j=>nodes[i].add(nodes[j])));
- const root=nodes[0];hero.add(root);
+ const root=nodes[0];parent.add(root);
  root.scale.setScalar(1.216);
  const mixer=new T.AnimationMixer(root);
  const actions=gltf.animations.map(clip=>{
@@ -1731,10 +1749,21 @@ function makeResearcher(buffer){
   return mixer.clipAction(new T.AnimationClip(clip.name,-1,tracks)).play();
  });
  const eyes=nodes.filter(o=>o.name.startsWith('Eye'));
- let speed=0;
+ let speed=0,mode=0,explain=0;
  return function animateCharacter(dt,walking,time){
+   if(actions.length===3){
+     const gesture=Number(walking);
+     if(gesture!==mode&&gesture)actions[gesture].reset().play();
+     mode=gesture;
+     const k=1-Math.exp(-dt*9);
+     speed+=((mode===1?1:0)-speed)*k;
+     explain+=((mode===2?1:0)-explain)*k;
+     actions[0].setEffectiveWeight(Math.max(0,1-speed-explain));
+     actions[1].setEffectiveWeight(speed);actions[2].setEffectiveWeight(explain);
+   }else{
    speed+=((walking?1:0)-speed)*(1-Math.exp(-dt*17));
    actions[0].setEffectiveWeight(1-speed); actions[1].setEffectiveWeight(speed);
+   }
    mixer.update(dt);
    const t=time%5.77;
    const opening=1-.945*Math.max(0,1-Math.min(Math.abs(t-1.42),Math.abs(t-4.91))/.101);
@@ -1742,8 +1771,127 @@ function makeResearcher(buffer){
  };
 }
 const animateResearcher=makeResearcher(modelBytes);
+const professor=new T.Group(),animateKolbe=makeResearcher(kolbeBytes,professor);
+let greeting=0,nearKolbe=false;
+// Tropfi shares the character loader. Transparent surfaces are shaded in
+// local space so the light pattern follows the drop through a jump.
+const dropPivot=new T.Group(),dropModel=new T.Group();
+dropPivot.add(dropModel);
+const playDrop=makeResearcher(tropfiBytes,dropModel);
+const dropBody=dropModel.getObjectByName('Water'),dropCore=dropModel.getObjectByName('Float');
+const waterParts=[],clockDrop={value:0};
+const dropWaterMat=new T.ShaderMaterial({
+ transparent:true,depthWrite:true,uniforms:{time:clockDrop},
+ vertexShader:`
+ varying vec3 posD,nD,vD;
+ void main(){
+   vec4 p=modelViewMatrix*vec4(position,1.);
+   posD=position;nD=normalMatrix*normal;vD=-p.xyz;
+   gl_Position=projectionMatrix*p;
+ }`,
+ fragmentShader:`
+ uniform float time;
+ varying vec3 posD,nD,vD;
+ void main(){
+   vec3 n=normalize(nD),v=normalize(vD);
+   float rim=1.-clamp(dot(n,v),0.,1.);
+   float glow=pow(rim,2.);
+   float sun=pow(max(0.,dot(n,normalize(vec3(-.57,.66,.48)))),24.);
+   float gleam=pow(max(0.,dot(n,normalize(vec3(.86,-.38,.29)))),14.);
+   vec3 p=posD*18.+.8*sin(posD.zxy*13.+time);
+   float w=sin(p.x+sin(p.y+time))+sin(p.y+p.z+.53*time)+.67*cos(p.z+p.x-.6*time);
+   float caustic=pow(1.-smoothstep(.0,.32,abs(w)),2.)*smoothstep(.12,.85,abs(n.y)+rim*.5);
+   vec3 c=mix(vec3(.18,.86,1.),vec3(.008,.33,.93),smoothstep(-.49,.62,n.y+.4*posD.y));
+   c=mix(c,vec3(.005,.28,.8),.64*smoothstep(.18,.76,rim));
+   c+=vec3(.12,.53,.58)*smoothstep(.49,.85,rim)+vec3(.95,.83,.5)*pow(rim,9.);
+   c+=vec3(.77,.96,1.)*(caustic*.63+gleam)+vec3(1.,.98,.74)*sun*1.35;
+   gl_FragColor=vec4(c,.76+.24*min(1.,glow*1.8+sun+caustic));
+ }`});
+dropWaterMat.color=new T.Color(0x099dfa);
+dropCore.traverse(o=>{
+ if(!o.isMesh||o.geometry.attributes.finish.getX(0)!==5)return;
+ waterParts.push(o);o.material=dropWaterMat;o.userData.liquid=true;
+ if(!R.isWebGLRenderer)o.geometry.setAttribute('dye',new T.BufferAttribute(new Float32Array(o.geometry.attributes.position.count*3),3));
+});
+const crestRest=dropBody.geometry.attributes.position.array.slice();
+dropBody.geometry.attributes.position.setUsage(T.DynamicDrawUsage);
+const dropAir=Array.from({length:21},(_,i)=>{
+ const bubble=group(dropCore,0,0,0);
+ const outline=ring(bubble,0x68eaff,0,0,0,.91,.08);
+ outline.material.emissive.setHex(0x0b6ead);
+ const spark=orb(bubble,0xdafbff,-.37,.46,.12,.25);
+ spark.material.emissive.setHex(0x8feaff);
+ return bubble;
+});
+const tmpN=new V(),dropNormal=new T.Matrix3(),toView=new T.Matrix4();
+// Equivalent vertex lighting for the built-in software rasterizer.
+function shadeLiquid(o,cam,t){
+ const {normal,position,dye}=o.geometry.attributes;
+ dropNormal.getNormalMatrix(toView.multiplyMatrices(cam.matrixWorldInverse,o.matrixWorld));
+ for(let i=0;i<normal.count;i++){
+  const n=tmpN.fromBufferAttribute(normal,i).applyMatrix3(dropNormal).normalize();
+  const x=position.getX(i),y=position.getY(i),z=position.getZ(i),r=1-sat(n.z);
+  const a=18*x+.8*sin(13*z+t),b=18*y+.8*sin(13*x+t),c=18*z+.8*sin(13*y+t);
+  const w=Math.abs(sin(a+sin(b+t))+sin(b+c+.53*t)+.67*cos(c+a-.6*t));
+  const beam=Math.pow(sat(-.57*n.x+.66*n.y+.48*n.z),22);
+  const rays=smooth((.51-w)/.51)*smooth((Math.abs(n.y)+r*.5-.12)/.73);
+  const f=smooth((n.y+.4*y+.49)/1.11),m=.64*smooth((r-.18)/.58);
+  const glow=smooth((r-.49)/.36),spec=beam*1.3+rays*.6+Math.pow(r,9)+Math.pow(sat(.86*n.x-.38*n.y+.29*n.z),14);
+  dye.setXYZ(i,sat((.18-.17*f)*(1-m)+.12*glow+spec),sat(mix(.86-.53*f,.28,m)+.53*glow+spec),sat(1-.07*f-.11*m+.58*glow+spec));
+ }
+}
+function moveDrop(dt,t,state,cam){
+ playDrop(dt,state,t);clockDrop.value=t;
+ const pulse=.036*sin(3.1*t)+.055*state*sin(5*t);
+ dropCore.scale.set(1-pulse*.5,1+pulse,1-pulse*.5);
+ const pos=dropBody.geometry.attributes.position;
+ for(let k=0;k<pos.count;k++){
+  const y=crestRest[k*3+1],b=smooth((y-.24)/.59);
+  pos.setX(k,crestRest[k*3]+b*.052*sin(t*3.1-3*y));
+ }
+ pos.needsUpdate=true;
+ dropAir.forEach((o,i)=>{
+   const u=(i*.618+t*(.15+.03*(i%4)))%1,y=-.355+.97*u;
+   const a=i*2.4+.22*sin(t+i),r=.95*Math.sqrt(Math.max(.01,.17-y*y*.80))*(.64+.3*sin(i*3.82)**2);
+   o.position.set(r*sin(a)-.02,y,r*cos(a));o.scale.setScalar((.006+.012*(i%5)/4)*sin(Math.PI*u));
+   o.rotation.y=-dropPivot.rotation.y;
+ });
+ if(!R.isWebGLRenderer){dropModel.updateWorldMatrix(true,true);for(const o of waterParts)shadeLiquid(o,cam,t)}
+}
+
 // ---------- Bewohner, Stoffmon und Fundstücke ----------
 const STOFFE={kupfer:['Kupfer','rotbraun, metallisch glänzend',0xc8703f],schwefel:['Schwefel','gelbes Pulver',0xf2d43a],alu:['Aluminium','silbrig, metallisch glänzend',0xc9d0d8],ethanol:['Ethanol','farblos, klar, riecht stechend',0xd9ecff],essig:['Essig','farblos, riecht sauer',0xefe8c0],kalkwasser:['Kalkwasser','farblos, klar',0xe3f1ff],zucker:['Zucker','weiße Kristalle, schmeckt süß',0xfffaf0],oel:['Speiseöl','gelblich, klar, fettig',0xf2c94c]};
+const firePivot=new T.Group(),fireModel=new T.Group();
+firePivot.add(fireModel);
+const playFire=makeResearcher(flammiBytes,fireModel);
+const blaze=fireModel.getObjectByName('Blaze').geometry.attributes.position;
+const emberRest=blaze.array.slice();
+blaze.setUsage(T.DynamicDrawUsage);
+const embers=Array.from({length:15},(_,i)=>{
+ const tint=[0xff5217,0xffac20,0xffe569][i%3];
+ const mote=mesh(firePivot,new T.OctahedronGeometry(1),tint,0,0,0);
+ mote.material.emissive.setHex(tint);
+ return mote;
+});
+function moveFire(dt,t,state){
+ playFire(dt,state,t);
+ const heat=state===1?1.65:1;
+ for(let k=0;k<blaze.count;k++){
+  const y=emberRest[3*k+1];
+  if(y<.21)continue;
+  const x=emberRest[k*3],z=emberRest[k*3+2],a=smooth((y-.21)/.57)*heat;
+  const phase=6*t-7*y+5*x;
+  blaze.setXYZ(k,x+a*(.042*sin(phase)+.03*cos(11*t+4*y)),y+a*(.036*sin(phase+2)+.066*(heat-1)),z+a*.052*cos(phase));
+ }
+ blaze.needsUpdate=true;
+ embers.forEach((o,i)=>{
+   const u=(i*.618+t*(.41+.042*(i%4)))%1;
+   const s=(i%2?1:-1),r=(.015+.01*(i%3))*sin(Math.PI*u)*heat;
+   o.position.set(s*(.55+.18*sin(u*4+i)+.09*u),.05+u*(.87+.28*(i%3)/2),.26*cos(i*4));
+   o.scale.set(r*.68,r*1.52,r*.7);o.rotation.z=.42*sin(i+t*4);
+ });
+}
+
 const MONS={flammi:['Flammi','Feuer','am Vulkan','brennbar ist'],tropfi:['Tropfi','Wasser','am See','sich in Wasser löst'],magnetix:['Magnetix','Magnet','in der Mine','magnetisch ist'],brocki:['Brocki','Gestein','in der Mine','eine Dichte zwischen 1,5 und 3 g/cm³ hat'],voltaro:['Voltaro','Strom','auf der Wiese','elektrischen Strom leitet'],frosti:['Frosti','Eis','im Schneefeld','schon unter 0 °C schmilzt'],zitrolli:['Zitrolli','Säure','im Zitronenhain','sauer ist'],laugo:['Laugo','Lauge','am See','alkalisch ist'],flaumi:['Flaumi','Schwebe','auf der Wiese','eine kleinere Dichte als Wasser hat']};
 let target=null,near=null,keys={},joy=[0,0],drag,elapsed=0,metProf=false;
 const seen=new Set(),proben=new Set(),leute=new Set(),actors=[];
@@ -1762,14 +1910,7 @@ function actor(kind,id,name,x,z,o={}){
 function limbs(g,c,foot,arms=true){
  for(let a of [-1,1]){if(arms)orb(g,c,a*.535,-.101,0,.176,.097,.132).rotation.z=a*.58;orb(g,foot,a*.216,-.407,.09,.138,.086,.165)}}
 const shapes={
- tropfi(g){
-  const c=0x099dfa,path=[[.001,-.445],[.29,-.408],[.473,-.281],[.549,-.103],[.545,.112],[.458,.279],[.291,.419],[.151,.558],[.095,.7],[.001,.8]];
-  let geo=new T.LatheGeometry(new T.SplineCurve(path.map(([x,y])=>new T.Vector2(x,y))).getPoints(31),40),P=geo.attributes.position;
-  for(let j=0;j<P.count;j++)P.setX(j,P.getX(j)+.23*smooth((P.getY(j)-.38)/.43));
-  geo.computeVertexNormals();
-  let o=mesh(g,geo,c,0,0,0,1,1,.95);o.material.roughness=.14;o.material.emissive.setHex(0x0052ba);
-  orb(g,0x79eeff,0,-.263,.08,.431,.184,.372);orb(g,white,-.286,.249,.292,.091,.044,.061).rotation.z=.48;
-  face(g,.009,.49,.918);limbs(g,c,blue)},
+ tropfi(g){g.add(dropPivot)},
  magnetix(g){
   const c=0xc3cad6;orb(g,c,0,0,0,.52,.48,.49);
   let m=mesh(g,new T.TorusGeometry(.27,.1,8,18,Math.PI),0xe23b3b,0,.5,-.04,1,1,1);
@@ -1783,11 +1924,7 @@ const shapes={
   colors[0x8fe8ff].emissive.setHex(0x1a7a99);
   for(let a of [-1,1])beam(g,ink,[a*.3,.19,.46],[a*.12,.13,.49],.022);
   face(g,.0,.475,.918);limbs(g,c,0x5d4030)},
- flammi(g){
-  const c=0xff7a1c;orb(g,c,0,-.02,0,.5,.45,.47);orb(g,0xffe7a0,0,-.16,.2,.34,.27,.3);
-  for(let [x,y,r,l] of [[.04,.62,.3,.7],[-.24,.42,.2,.44],[.26,.44,.2,.48]]){cyl(g,0xff9a1f,x,y,-.03,r,l,.03,9).rotation.z=-x*.7;cyl(g,0xffd23f,x*.9,y-.08,.07,r*.55,l*.66,.03,9).rotation.z=-x*.7}
-  colors[0xff9a1f].emissive.setHex(0xb33a00);colors[0xffd23f].emissive.setHex(0xa86a00);
-  face(g,.03,.465,.918);limbs(g,c,0xc2410c)},
+ flammi(g){g.add(firePivot)},
  voltaro(g){
   const c=0xf7c81e;orb(g,c,0,0,0,.52,.48,.49);
   cyl(g,ink,0,.62,0,.02,.3,1,5);orb(g,0xfff27a,0,.82,0,.1);colors[0xfff27a].emissive.setHex(0xb39a1a);
@@ -1822,8 +1959,7 @@ function person(g,o){
  orb(g,skin,0,1.5,0,.27,.27,.26);orb(g,hair,0,1.6,-.05,.285,.22,.275);
  face(g,1.47,.235,.62)}
 const looks={
- prof(g){person(g,{top:0xf4f6fa,legs:0x4a5a78,hair:0x9aa0ad});cyl(g,0xf4f6fa,0,.62,0,.31,.5,.9,12);orb(g,0x9aa0ad,0,1.76,-.14,.13);
-  for(let a of [-1,1])ring(g,ink,a*.115,1.48,.25,.075,.012);orb(g,0x48f5f0,.4,.72,.12,.09);cyl(g,0xdff6ff,.4,.84,.12,.03,.12,1,6)},
+ prof(g){g.add(professor);professor.scale.setScalar(1.075)},
  guard(g){person(g,{top:0x3f5f8a,legs:0x2c3a4c,hair:0x3a2a22});orb(g,0x8f9bb0,0,1.64,0,.3,.21,.3);cyl(g,0xd64545,0,1.9,-.02,.05,.24,.4,6);
   beam(g,oak,[.46,.02,.1],[.46,2.1,.1],.03,1,6);cyl(g,0xd9dde6,.46,2.22,.1,.07,.26,.02,6);orb(g,gold,-.42,.86,.12,.2,.24,.05)},
  oma(g){person(g,{top:0x9b6bb0,legs:0x6b4a7a,hair:0xe1e4ea});cyl(g,0x6b4a7a,0,.42,0,.36,.72,.62,12);orb(g,0xe1e4ea,0,1.78,-.12,.14);
@@ -1848,13 +1984,15 @@ const placeMon=(id,x,z,s=.82,lift=0)=>{
  let a=actor('mon',id,MONS[id][0],x,z,{g,s,top:.95,lift,see:15});if(lift<=0)obstacles.push([x,z,.4]);
  if(id!=='tropfi')drop(blob(1.19*s,.94*s),x,z);return a};
 for(let id in spots)placeMon(id,...spots[id],id==='tropfi'?.87:.82,id==='tropfi'?-.02:id==='flaumi'?.75:0);
+const volcanoFire=actors.find(a=>a.id==='flammi');volcanoFire.top=1.99;
+const lakeDrop=actors.find(a=>a.id==='tropfi');lakeDrop.top=1.98;
 const tropfiRipples=[0,1,2].map(()=>{let o=ring(S,0x9bfeff,-15.2,-.127,7.4,.63,.009);o.material.emissive.setHex(0x85eaff);o.rotation.x=Math.PI/2;return o});
 const DIR={down:0,left:-Math.PI/2,right:Math.PI/2,up:Math.PI};
 const placeNpc=(id,name,label,x,z,dir,talk)=>{
  let g=group(S,x,ground(x,z),z);looks[id](g);g.rotation.y=DIR[dir];obstacles.push([x,z,.42]);drop(blob(.95,.7),x,z);
- return actor('npc',id,name,x,z,{g,dir:DIR[dir],top:id==='koch'?2.8:id==='lina'?1.9:2.45,label,talk})};
-placeNpc('prof','Prof. Kolbe','Kolbe',12.9,6.5,'down',a=>{
- if(!metProf){metProf=true;say('Prof. Kolbe',['Hallo! Ich bin Prof. Kolbe, die Chemikerin von Kolbenhausen.','In unserer Gegend leben Stoffmon. Sie fressen Stoffe – aber jedes Stoffmon mag nur Stoffe mit ganz bestimmten Eigenschaften.','Ein Flammi zum Beispiel frisst nur Stoffe, die brennbar sind. Aber welche Stoffe brennen? Das findest du im Labor heraus!','Im Labor bestimmst du Schmelz- und Siedetemperatur, Löslichkeit, Dichte, Leitfähigkeit, Magnetismus, Brennbarkeit – und ob ein Stoff sauer, neutral oder alkalisch ist.','In der Umgebung liegen Stoffproben herum – schau am See, in der Mine, am Vulkan, im Schneefeld und im Zitronenhain.'])}
+ return actor('npc',id,name,x,z,{g,dir:DIR[dir],top:id==='prof'?2.63:id==='koch'?2.8:id==='lina'?1.9:2.45,label,talk})};
+const kolbeActor=placeNpc('prof','Prof. Kolbe','Kolbe',12.9,6.5,'down',a=>{
+ if(!metProf){metProf=true;say('Prof. Kolbe',['Hallo! Ich bin Prof. Kolbe, der Chemiker von Kolbenhausen.','In unserer Gegend leben Stoffmon. Sie fressen Stoffe – aber jedes Stoffmon mag nur Stoffe mit ganz bestimmten Eigenschaften.','Ein Flammi zum Beispiel frisst nur Stoffe, die brennbar sind. Aber welche Stoffe brennen? Das findest du im Labor heraus!','Im Labor bestimmst du Schmelz- und Siedetemperatur, Löslichkeit, Dichte, Leitfähigkeit, Magnetismus, Brennbarkeit – und ob ein Stoff sauer, neutral oder alkalisch ist.','In der Umgebung liegen Stoffproben herum – schau am See, in der Mine, am Vulkan, im Schneefeld und im Zitronenhain.'])}
  else say('Prof. Kolbe',[!Labor.first()?'Geh durch die Labortür neben mir und mach deinen ersten Versuch!':proben.size<8?'In der Umgebung liegen noch Stoffproben herum – schau am See, in der Mine, am Vulkan, im Schneefeld und im Zitronenhain.':'Du hast alle Stoffproben der Umgebung gefunden!'])});
 placeNpc('bus','Busfahrer Bodo','Bodo',29.6,10.9,'left',()=>say('Busfahrer Bodo',['Ich fahre nach Salzhafen an der Küste.','Mitfahren dürfen aber nur Forscher mit dem Arena-Orden. Komm wieder, wenn du Marie besiegt hast!']));
 placeNpc('guard','Arenawächter','Wächter',2.7,-5.3,'down',()=>say('Arenawächter',['Halt! In die Arena darf nur, wer mindestens 4 verschiedene Stoffmon gefangen hat. Du hast 0.']));
@@ -1869,7 +2007,7 @@ for(let [id,a,b] of [['kupfer',27,3],['schwefel',38,4],['alu',35,30],['ethanol',
  actor('item',id,'Stoffprobe',x,z,{g,top:1.05,label:'Probe',shadow:(m=>(drop(m,x,z),m))(blob(.6,.5))})}
 const signTexts=['Kolbenhausen · ↑ Arena und Mine · ← See · → Zitronenhain · ↖ Schneefeld · ↗ Vulkan','Alte Mine. Vorsicht: Im Geröll wohnen Stoffmon!','Zitronenhain. Hier wachsen saure Früchte.','Schneefeld. Hier ist es so kalt, dass Wasser gefriert.','Zum Vulkan. Heiß, heißer, am heißesten!'];
 [[25,23],[19,9],[34,23],[7,13],[37,16]].forEach(([a,b],i)=>actor('sign','s'+i,'Schild',WX(a),WZ(b)+.75,{top:1.75,see:9,reach:1.9,who:'Schild',text:()=>signTexts[i]}));
-actor('door','d_lab','Labor',LAB[0]+.63,LAB[1]+6.5,{top:3.2,see:14,label:'Labor',who:'Tür',text:()=>'Die Labortür ist noch zu. Sprich zuerst mit Prof. Kolbe – sie steht direkt rechts daneben.'});
+actor('door','d_lab','Labor',LAB[0]+.63,LAB[1]+6.5,{top:3.2,see:14,label:'Labor',who:'Tür',text:()=>'Die Labortür ist noch zu. Sprich zuerst mit Prof. Kolbe – er steht direkt rechts daneben.'});
 actor('door','d_arena','Arena',ARENA[0],ARENA[1]+5.6,{top:3.4,see:14,label:'Tür',who:'Tür',text:()=>'Die Arena ist verschlossen. Der Wächter steht davor.'});
 actor('door','d_home','Zuhause',HOME[0],HOME[1]+3.1,{top:2.6,see:11,label:'Tür',who:'Zuhause',text:()=>'Hier wohnst du.'});
 actor('door','d_oma','Omas Haus',OMA[0],OMA[1]+3.1,{top:2.6,see:11,label:'Tür',who:'Tür',text:()=>'Niemand da. Oma Hilde ist draußen im Garten.'});
@@ -2052,40 +2190,62 @@ function prepareStudio(){
  if(studioScene.userData.backdrop){const old=studioScene.userData.backdrop;studioScene.remove(old);old.geometry.dispose()}
  studioScene.userData.backdrop=bg;studioScene.add(bg);
 }
+let showKolbe=location.hash==='#kolbe',showDrop=location.hash==='#tropfi',showFire=location.hash==='#flammi',gesture=0;
+function resetCreatures(){
+ volcanoFire.g.add(firePivot);firePivot.position.set(0,0,0);firePivot.scale.setScalar(1);firePivot.rotation.y=0;
+ lakeDrop.g.add(dropPivot);dropPivot.position.set(0,0,0);dropPivot.scale.setScalar(1);dropPivot.rotation.y=0;
+}
+function switchModel(){
+ resetCreatures();
+ const other=showKolbe||showDrop||showFire?hero:professor;
+ if(other===hero){S.add(hero);hero.position.copy(snapshot.pos);hero.rotation.y=snapshot.rot}
+ else{kolbeActor.g.add(professor);professor.rotation.y=0;professor.scale.setScalar(1.075)}
+ if(showDrop||showFire){kolbeActor.g.add(professor);professor.scale.setScalar(1.075);professor.rotation.y=0}
+ const selected=showFire?firePivot:showDrop?dropPivot:showKolbe?professor:hero;
+ studioScene.add(selected);selected.position.set(0,0,0);selected.scale.setScalar(1);
+ $('who').textContent=showFire?'Flammi':showDrop?'Tropfi':showKolbe?'Prof. Kolbe':'Forscher';
+ $('swap').textContent=showFire?'Forscher ansehen':showDrop?'Flammi ansehen':showKolbe?'Tropfi ansehen':'Prof. Kolbe ansehen';
+ gesture=0;studRun=false;turnTo=studAngle=showDrop||showFire?.13:showKolbe?-.23:-.49;studZoom=zoomTo=0;updateButtons();
+}
+$('swap').onclick=()=>{[showKolbe,showDrop,showFire]=[!showDrop&&!showKolbe&&!showFire,showKolbe,showDrop];switchModel()};
 function setInspect(flag){
  if(flag===inspecting)return;
  stop();fingers.clear();inspecting=flag;
  document.body.classList.toggle('inStudio',flag);$('studio').hidden=!flag;
  if(flag){
    snapshot={pos:pos.clone(),rot:hero.rotation.y};
-   studioScene.add(hero);hero.position.set(0,0,0);
-   turnTo=studAngle=-.49;studZoom=zoomTo=0;studRun=false;
+   switchModel();
    studioCam.aspect=innerWidth/innerHeight;prepareStudio();
  }else{
    S.add(hero);hero.position.copy(snapshot.pos);hero.rotation.y=snapshot.rot;
-   last=performance.now();
+   kolbeActor.g.add(professor);professor.scale.setScalar(1.075);professor.rotation.y=0;
+   resetCreatures();last=performance.now();
  }
  updateButtons();
 }
 function updateButtons(){
- $('jog').setAttribute('aria-pressed',String(studRun));
+ $('jog').setAttribute('aria-pressed',String(showKolbe||showDrop||showFire?gesture!==0:studRun));
+ $('jog').querySelector('span').textContent=showFire?['Aufflammen','Springen','Ruhe'][gesture]:showDrop?['Schwimmen','Freude','Ruhe'][gesture]:showKolbe?['Winken','Erklären','Ruhe'][gesture]:'Laufen';
+ $('jog').querySelector('svg').style.display=showKolbe||showDrop||showFire?'none':'';
  $('detail').setAttribute('aria-pressed',String(zoomTo>.5));
 }
 $('inspect').onclick=()=>setInspect(true);
 $('leave').onclick=()=>setInspect(false);
-$('jog').onclick=()=>{studRun=!studRun;updateButtons()};
+$('jog').onclick=()=>{if(showKolbe||showDrop||showFire)gesture=(gesture+1)%3;else studRun=!studRun;updateButtons()};
 $('flip').onclick=()=>{turnTo+=Math.PI};
 $('detail').onclick=()=>{zoomTo=zoomTo>.5?0:1;updateButtons()};
 function viewModel(dt){
  const ease=1-Math.exp(-dt*8.6);
  studAngle+=ease*(turnTo-studAngle);studZoom+=ease*(zoomTo-studZoom);
- hero.rotation.y=studAngle;
- animateResearcher(dt,studRun,elapsed);
+ if(showFire){firePivot.rotation.y=studAngle;firePivot.position.y=.79;firePivot.scale.setScalar(1.02)}
+ else if(showDrop){dropPivot.rotation.y=studAngle;dropPivot.position.y=.79;dropPivot.scale.setScalar(1.04)}
+ else if(showKolbe){professor.rotation.y=studAngle;animateKolbe(dt,gesture,elapsed)}
+ else{hero.rotation.y=studAngle;animateResearcher(dt,studRun,elapsed)}
  const ratio=studioCam.aspect,z=studZoom;
  const compact=innerHeight<560;
- const height=compact?3.15:2.86;
- const span=mix(height,Math.max(1.37,Math.min(2.3,.96/ratio)),z);
- const center=mix(compact?.891:1.006,1.66,z),d=span/(2*Math.tan(33*Math.PI/360));
+ const height=compact?3.18:showKolbe?3.06:2.86;
+ const span=showDrop||showFire?mix(Math.max(compact?2.95:2.55,1.78/ratio),1.46,z):mix(height,Math.max(showKolbe?1.54:1.37,Math.min(2.65,(showKolbe?1.21:.96)/ratio)),z);
+ const center=showDrop||showFire?mix(compact?.89:1.02,.92,z):mix(compact?.891:showKolbe?1.09:1.006,showKolbe?1.57:1.66,z),d=span/(2*Math.tan(33*Math.PI/360));
  studioCam.position.set(0,center,d);
  studioCam.updateProjectionMatrix();studioCam.updateMatrixWorld();
  const bg=studioScene.userData.backdrop;
@@ -2101,6 +2261,8 @@ function viewModel(dt){
   }
  }
  dye.needsUpdate=true;
+ if(showFire)moveFire(dt,elapsed,gesture);
+ if(showDrop)moveDrop(dt,elapsed,gesture,studioCam);
  R.render(studioScene,studioCam);
 }
 
@@ -2169,6 +2331,11 @@ if(len){let a=Math.atan2(dx,dz)-hero.rotation.y;hero.rotation.y+=Math.atan2(sin(
   moved=true;break}
  if(!moved)target=null;walk+=dt*12}
 pos.y=ground(pos.x,pos.z);drop(heroShadow,pos.x,pos.z);animateResearcher(dt,!!len,elapsed);
+const within=dist(kolbeActor)<5.4;
+if(within&&!nearKolbe)greeting=2.3;
+nearKolbe=within;
+animateKolbe(dt,greeting>0?1:within&&metProf?2:0,elapsed);
+greeting=Math.max(0,greeting-dt);
 animateWorld(elapsed);
 let radius=(zoom+2.86*smooth(1-camera.aspect))*cos(pitch);
 for(let [x,z,r] of obstacles){
@@ -2185,11 +2352,16 @@ actors.forEach((a,i)=>{
  if(!a.done&&d<a.reach&&d<best){best=d;near=a}
  if(g&&d<60){
   if(a.kind==='mon'){g.position.y=Math.max(a.y,-.2)+.5*a.s+a.lift+(a.lift>0?.09:.03)*sin(3*elapsed+i);g.rotation.y=Math.atan2(camera.position.x-a.x,camera.position.z-a.z)+.13*sin(elapsed+i)}
-  else if(a.kind==='npc'){let w=(d<6?Math.atan2(pos.x-a.x,pos.z-a.z):a.dir)-g.rotation.y;g.rotation.y+=Math.atan2(sin(w),cos(w))*Math.min(1,dt*5);g.scale.y=g.scale.x*(1+.012*sin(2.2*elapsed+i))}
+  else if(a.kind==='npc'){let w=(d<6?Math.atan2(pos.x-a.x,pos.z-a.z):a.dir)-g.rotation.y;g.rotation.y+=Math.atan2(sin(w),cos(w))*Math.min(1,dt*5);if(a.id!=='prof')g.scale.y=g.scale.x*(1+.012*sin(2.2*elapsed+i))}
   else{g.position.y=a.y+.32+.07*sin(2*elapsed+i);g.rotation.y=elapsed+i}}
  let v=tagPoint.set(a.x,a.y+a.top+(a.lift||0),a.z).project(camera),hide=d>a.see||v.z>1||v.z<0||Math.abs(v.x)>.93||Math.abs(v.y)>.9||behindWall(a);
  if(a.tag.hidden!==hide)a.tag.hidden=hide;
  if(!hide){a.tag.style.left=(1+v.x)*50+'%';a.tag.style.top=(1-v.y)*50+'%'}});
+const fireDistance=dist(volcanoFire);
+if(fireDistance<60)volcanoFire.g.position.y+=.19;
+if(fireDistance<38)moveFire(dt,elapsed,fireDistance<3?2:fireDistance<7?1:0);
+if(dist(lakeDrop)<60)lakeDrop.g.position.y+=.21;
+if(dist(lakeDrop)<38)moveDrop(dt,elapsed,dist(lakeDrop)<3?2:dist(lakeDrop)<7?1:0,camera);
 tropfiRipples.forEach((o,j)=>{let r=.81+((elapsed*.54+j/3)%1)*.84;o.scale.set(r,r*.68,1)});
 let label=near?near.label:'Suchen';if($('use').textContent!==label)$('use').textContent=label;
 paint(now);unveil();requestAnimationFrame(frame)}
