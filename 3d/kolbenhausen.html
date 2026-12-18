@@ -54,7 +54,7 @@ header small{color:#ffd480;letter-spacing:3px}header,nav button{border-radius:16
 <header><svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="#187372"/><path d="M17 9h10m-8 1v9l-8 13q0 2 3 2h16q4 0 3-3l-8-12v-9" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"/><path fill="#ffda54" d="M18 24h8l5 8H13z"/></svg><div><small>STOFFMON</small><b>Kolbenhausen</b></div></header>
 <section id="studio" hidden aria-label="Modelle ansehen">
   <button id="leave" type="button">Zum Spiel</button>
-  <div id="caption"><small>KOLBENHAUSEN</small><select id="who" aria-label="Modell auswählen"><option>Forscher</option><option>Prof. Kolbe</option><option>Tropfi</option><option>Flammi</option><option>Magnetix</option><option>Brocki</option><option>Frosti</option><option>Voltaro</option><option>Zitrolli</option><option>Laugo</option><option>Flaumi</option><option>Labor</option></select>
+  <div id="caption"><small>KOLBENHAUSEN</small><select id="who" aria-label="Modell auswählen"><option>Forscher</option><option>Prof. Kolbe</option><option>Tropfi</option><option>Flammi</option><option>Magnetix</option><option>Brocki</option><option>Frosti</option><option>Voltaro</option><option>Zitrolli</option><option>Laugo</option><option>Flaumi</option><option>Labor</option><option>Zuhause</option><option>Omas Haus</option></select>
   <button id="swap" type="button">Prof. Kolbe ansehen</button></div>
   <div id="controls">
     <button id="flip" type="button"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="5"/><path d="M12 3v18"/></svg>Drehen</button>
@@ -917,7 +917,7 @@ async function openExpedition(){
    if(!response.ok)throw Error(id+' fehlt');
    return [id,await response.arrayBuffer()];
  })));
- const startWithModel=['#labor','#flaumi','#frosti','#voltaro','#zitrolli','#laugo','#brocki','#magnetix','#flammi','#tropfi','#forscher','#kolbe'].includes(location.hash);
+ const startWithModel=['#home','#oma','#labor','#flaumi','#frosti','#voltaro','#zitrolli','#laugo','#brocki','#magnetix','#flammi','#tropfi','#forscher','#kolbe'].includes(location.hash);
 // A software renderer keeps the 3D camera and a depth buffer on WebGL-less clients.
 function software(){
  const domElement=document.createElement('canvas'),ctx=domElement.getContext('2d',{alpha:false});
@@ -1096,6 +1096,7 @@ function gather(){
  let id=o.userData.kind||'normal',tile='sky';
  if(id!=='sky'){if(!geo.boundingSphere)geo.computeBoundingSphere();const mid=geo.boundingSphere.center.clone().applyMatrix4(mat);tile=Math.floor(mid.x/12)+':'+Math.floor(mid.z/12)}
  if(o.userData.laboratory)tile='laboratory';
+ if(o.userData.cottage)tile=o.userData.cottage;
  let seg=record.get(tile);
  if(!seg){seg={p:[],col:[],n:[],idx:[],spans:[]};record.set(tile,seg)}
  const rgb=o.material.color.getHex(),v=new V(),nm=new T.Matrix3().getNormalMatrix(mat);
@@ -1165,6 +1166,7 @@ function bake(){
  for(let i=0;i<col.length;i++)col[i]/=255;
  geo.setAttribute('position',new T.BufferAttribute(p,3));geo.setAttribute('dye',new T.BufferAttribute(col,3));geo.setIndex(new T.BufferAttribute(g.idx,1));
  let o=new T.Mesh(geo,key==='sky'?inkSky:painted);o.userData.fixed=true;o.userData.skyPaint=key==='sky';S.add(o);if(key==='laboratory')labShell=o;
+ if(key==='home'||key==='oma')cottageShells[key]=o;
  }record.clear();sunlight=null
 }
 
@@ -1624,8 +1626,216 @@ let rotor;
  let dish=group(rotor,0,.83,0);dish.rotation.z=.867;orb(dish,0x354c6d,0,0,0,1.1,.299,1.1);cyl(dish,0xd1e8fa,0,.139,0,1.19,.098);
  for(let j of [-1,1])beam(dish,cream,[.96*j,.16,0],[0,.94,0],.026);
  cyl(dish,teal,0,.55,0,.054,.966);orb(dish,orange,0,1,0,.105)}
-house(...HOME,homeY,0xc8453a);
-house(...OMA,omaY,0x3f7fbf,0xfff0d0);
+// The two village houses keep their original entrances and collision footprint.
+const cottageShells={};
+function cottage(x,z,y,id){
+ const granny=id==='oma',g=group(S,x,y,z);
+ const timber=granny?0x644032:0x65312b,trim=0xffe6bc,wall=granny?0xffdc9e:0xffedc4;
+ const paint=granny?0x497ba6:0x16877c,roof=granny?0x346799:0xc84126;
+ const petals=granny?[0xf93465,0xff88a7,0xffefcf]:[0xffaf12,0xfff6cf,0xff5427];
+ obstacles.push([x-1.248,z,2.352],[x+1.248,z,2.352]);
+ // Preserve the landscape seed formerly consumed by the two flower boxes.
+ for(let k=0;k<8;k++)rand();
+ function peb(p,c,x,y,z,w,h,d,shape=rock){return orb(p,c,x,y,z,w,h,d,shape)}
+ function stick(p,c,a,b,r){return beam(p,c,a,b,r,1,7)}
+ function spray(p,x,y,z,i,r=.083){
+  const c=petals[i%3];
+  for(let k=0;k<5;k++){
+   let a=k*TAU/5+i;
+   peb(p,c,x+r*.61*cos(a),y+r*.61*sin(a),z,r*.57,r*.57,r*.45,ridge);
+  }
+  peb(p,0xffc333,x,y,z+r*.39,r*.42,r*.42,r*.34,ridge);
+ }
+ function planter(p,w){
+  box(p,timber,0,-.583,.165,w,.224,.34);
+  for(let dy of [-.65,-.505])box(p,0xb96835,0,dy,.35,w+.044,.071,.052);
+  for(let j=0;j<9;j++){
+   let x=(j-4)*w*.103,y=-.428+.07*sin(8*j);
+   peb(p,j%2?0x599534:0x8dbd37,x,y,.245,.132,.095,.134,ridge).rotation.z=j;
+   if(j%2===0)spray(p,x,y+.066,.345,j);
+  }
+ }
+ function pane(p,w,h){
+  box(p,timber,0,0,0,w+.18,h+.16,.118);
+  surface(p,8,7,(u,v)=>{
+   let c=tint(0x144665,0xace7ff,.2+.65*v);
+   if(u+.56*v>.57&&u+.56*v<.79)c=tint(c,white,.37);
+   return [(u-.5)*w,(v-.5)*h,.065,c]
+  },'glass',true);
+  for(let s of [-1,0,1]){
+   box(p,trim,s*w*.5,0,.087,.044,h+.072,.055);
+   box(p,trim,0,s*h*.5,.087,w+.06,.044,.055);
+  }
+ }
+ function windowAt(p,x,y,shutters=true){
+  const f=group(p,x,y,.036);pane(f,.89,1.055);
+  box(f,timber,0,.651,0,1.27,.086,.32);
+  if(shutters)for(let s of [-1,1]){
+   let leaf=group(f,s*.722,0,.046);leaf.rotation.y=-s*.12;
+   box(leaf,paint,0,0,0,.31,1.1,.08);
+   for(let i=0;i<7;i++)box(leaf,tone(paint,1.27),0,.135*(i-3),.05,.26,.055,.05).rotation.x=.31;
+   for(let h of [-.48,.48])box(leaf,timber,0,h,.055,.35,.069,.083);
+  }
+  planter(f,1.14);
+ }
+ // Shingle courses drape over the curved slope. Each course laps the one below.
+ function pitched(p,a,b,peak,fall,n,m,small=false){
+  const profile=t=>peak-fall*(1.37*t-.37*t*t),bend=v=>.048*(v*v-.4)*fall;
+  for(let s of [-1,1]){
+   surface(p,14,10,(u,v)=>[s*u*a,profile(u)+bend(2*v-1)-.034,(2*v-1)*b,timber],'normal',s>0);
+   surface(p,14,10,(u,v)=>[s*u*a,profile(u)+bend(2*v-1),(2*v-1)*b,tone(roof,.65)],'normal',s<0);
+   for(let i=0;i<n;i++){
+    surface(p,5,m*6,(u,v)=>{
+     const phase=(v*m+i*.5)%1,roll=sin(Math.PI*phase);
+     const t=(i+u*(1+.047*roll))/n,h=profile(t)+bend(v*2-1);
+     let shade=.82+.23*hash(Math.floor(v*m+i*.5)+14*s,i+2)+.13*roll+.11*u;
+     if(phase<.04)shade*=.74;
+     return [s*a*t,h+(.045+.034*roll+.049*u)*(small?.58:1),b*(v*2-1),tone(roof,shade)]
+    },'normal',s<0);
+   }
+   for(let end of [-1,1]){
+    let z=end*(b+.012);
+    for(let i=0;i<14;i++){
+     let pt=t=>[s*t*a,profile(t)+bend(1)-.047,z];
+     const l=pt(i/14),r=pt((i+1)/14);
+     stick(p,timber,l,r,small?.059:.106);
+     stick(p,trim,[l[0],l[1],z+.08*end],[r[0],r[1],z+.08*end],small?.021:.033);
+    }
+   }
+   for(let i=0;i<m;i++){
+    let pt=v=>[s*a,profile(1)+bend(v)-.053,v*b];
+    stick(p,timber,pt(i*2/m-1),pt((i+1)*2/m-1),small?.05:.091)
+   }
+  }
+  for(let i=0;i<m;i++){
+   let pt=v=>[0,peak+bend(v)+.065,v*b];
+   stick(p,tone(roof,i%2?1.14:1.04),pt(i*2/m-1),pt((i+1)*2/m-1),small?.087:.147);
+  }
+  // Fill each gable all the way to the rafters.
+  for(let s of [-1,1]){
+   const z=s*(b-(small?.12:.42));
+   surface(p,28,2,(u,v)=>{
+    let t=Math.abs(u*2-1)*(small?.88:(a-.48)/a);
+    return [(u*2-1)*(a-(small?.12:.48)),mix(peak-fall-.08,profile(t)+bend(z/b),v),z,wall]
+   },'normal',s>0)
+  }
+ }
+ box(g,0x847379,0,.125,0,5.38,.54,4.35);
+ box(g,wall,0,1.53,0,5.2,2.36,4.2);
+ const rafters=group(g,0,0,0);
+ if(granny)rafters.rotation.y=Math.PI/2;
+ const peak=granny?4.63:5.18;
+ pitched(rafters,granny?2.58:3.08,granny?3.02:2.52,peak,peak-2.41,granny?9:11,granny?17:14);
+ for(let k=0;k<4;k++){
+  const side=k%2,half=side?2.1:2.6;
+  const f=group(g,0,0,0);f.rotation.y=k*Math.PI/2;
+  const face=group(f,0,0,side?2.6:2.1);
+  for(let h of [.43,2.61])box(face,timber,0,h,0,half*2+.16,.146,.17);
+  for(let j=0;j<10;j++)box(face,j%2?0xa38b7c:0xcab4a1,(j-4.5)*half/5,.187,.071,half/5-.019,.29,.12);
+  for(let s of [-1,1]){
+   for(let x of [half,side?.22:.715])box(face,timber,s*x,1.51,.02,.132,2.29,.138);
+   stick(face,timber,[s*half,2.04,.04],[s*(half-.53),2.6,.04],.078);
+   windowAt(face,s*(side?1.13:1.604),1.56,!side);
+  }
+  if(Boolean(side)===granny){
+   for(let s of [-1,1]){
+    stick(face,timber,[s*(half-.37),2.65,.06],[s*.68,peak-1.11,.06],.07);
+    box(face,timber,s*.68,(peak+1.54)/2,.05,.106,peak-3.66,.104);
+   }
+   const clock=group(face,0,granny?3.29:3.55,.14);
+   if(granny)clock.scale.setScalar(.81);
+   orb(clock,granny||k===2?0x498ab0:0xffedbd,0,0,0,.485,.485,.064);
+   ring(clock,timber,0,0,.045,.503,.072);
+   ring(clock,brass,0,0,.087,.451,.023);
+   if(!granny&&k===0){
+    for(let j=0;j<12;j++){let a=j*TAU/12;box(clock,timber,.364*sin(a),.364*cos(a),.077,.036,.091,.022).rotation.z=-a}
+    for(let v of [[-.17,.13,.11],[.21,.23,.11]])stick(clock,timber,[0,0,.11],v,.029);
+    orb(clock,brass,0,0,.13,.056);
+   }else for(let j=0;j<2;j++)box(clock,trim,0,0,.086,.877,.052,.04).rotation.z=j*Math.PI/2;
+  }
+ }
+ if(!granny){
+  const hood=group(g,0,2.685,2.12);
+  for(let i=0;i<8;i++){
+   box(hood,tone(roof,1+.12*(i%2)),(i-3.5)*.24,-.058,.26,.234,.088,.64).rotation.x=.32;
+  }
+  box(hood,timber,0,-.196,.536,1.966,.104,.074);
+  for(let s of [-1,1])stick(hood,timber,[s*.759,-.6,.02],[s*.759,-.222,.49],.059);
+ }
+ if(granny)for(let s of [-1,1]){
+  const dorm=group(g,1.38*s,0,1.48);
+  box(dorm,wall,0,3.22,0,1.12,1.04,1.29);
+  pitched(dorm,.68,.77,4.27,.665,4,5,true);
+  pane(group(dorm,0,3.296,.651),.715,.65);
+  box(dorm,timber,0,2.865,.68,1.24,.099,.32);
+ }
+ const chimney=group(g,granny?1.86:-1.45,0,-.84);
+ for(let j=0;j<10;j++){
+  box(chimney,j%3?0xb85c41:0x94452f,0,3.54+j*.185,0,.581,.178,.57);
+  box(chimney,0xfbc9a2,(j%2-.5)*.24,3.54+j*.185,.29,.026,.172,.016);
+ }
+ for(let y of [5.14,5.36])box(chimney,timber,0,y,0,.739,.116,.71);
+ for(let s of [-1,1])cyl(chimney,0xae5736,s*.158,5.53,0,.136,.3,.81,12);
+ const door=group(g,0,0,2.17);
+ for(let s of [-1,1])box(door,timber,.583*s,1.017,0,.128,1.63,.19);
+ mesh(door,new T.TorusGeometry(.584,.079,8,32,Math.PI),timber,0,1.82,0,1,1,1);
+ orb(door,paint,0,1.82,0,.547,.547,.064);
+ for(let j=0;j<7;j++)box(door,tone(paint,j%2?1.09:1),(j-3)*.153,1.01,0,.15,1.66,.102);
+ orb(door,0xffde81,0,1.82,.081,.235,.235,.039);
+ ring(door,brass,0,1.82,.103,.247,.038);
+ for(let j of [-1,1])box(door,timber,0,1.82,.12,.454,.037,.045).rotation.z=j*.785;
+ orb(door,brass,.352,1.04,.127,.073);
+ for(let i=0;i<2;i++)box(door,0xdac19c,0,.196-.108*i,.178+.31*i,1.55+i*.19,.137,.35);
+ // Low garden beds leave the existing walking paths and door triggers clear.
+ for(let s of [-1,1]){
+  const bed=group(g,1.88*s,0,2.669);
+  box(bed,0x674331,0,.07,0,1.71,.26,.81);
+  for(let j=0;j<10;j++){
+   let x=(j-4.5)*.177;
+   box(bed,granny?trim:0x9c5e33,x,.139,.42,.144,granny?.36:.248,.066);
+   if(granny)mesh(bed,prism,trim,x,.318,.42,.066,.094,.145).rotation.y=Math.PI/2;
+   let h=granny?.38+.31*sq(sin(4*j)):.295+.12*cos(j);
+   peb(bed,j%2?0x539446:0x8cb832,x,h*.62,0,.224,h*.68,.296,rock);
+   if(granny||j%3===0)spray(bed,x,h+.065,.162,j,.105);
+   if(!granny)for(let k of [-1,1])peb(bed,0x6dad47,x,h+.04,.19*k,.087,.19,.075,ridge).rotation.z=k*.6;
+  }
+ }
+ if(granny){
+  const trellis=group(g,0,0,2.52);
+  for(let s of [-1,1]){
+   box(trellis,trim,s*.867,1.147,0,.114,2.28,.116);
+   for(let j=0;j<10;j++){
+    const a=1.5*j,x=s*(.87+.081*sin(a)),h=.4+j*.197;
+    peb(trellis,0x32854e,x,h,0,.135,.17,.13,ridge);
+    if(j%2)spray(trellis,x,h,.118,j,.118)
+   }
+  }
+  mesh(trellis,new T.TorusGeometry(.87,.077,6,24,Math.PI),trim,0,2.25,0,1,.62,1);
+  for(let j=0;j<17;j++){
+   const a=j*Math.PI/16,x=.874*cos(a),h=2.25+.54*sin(a);
+   peb(trellis,j%2?0x438641:0x84b83b,x,h,0,.175,.146,.159,ridge);
+   if(j%2===0)spray(trellis,x,h,.141,j,.125);
+  }
+ }else{
+  const post=group(g,-2.36,0,3.15);
+  box(post,timber,0,.46,0,.117,1.07,.116);
+  box(post,paint,0,1,0,.42,.36,.48);
+  box(post,roof,0,1.201,0,.484,.085,.536);
+  box(post,0x243958,0,1.049,.244,.268,.044,.024);
+  box(post,brass,.225,1.203,0,.036,.386,.033);
+  box(post,roof,.234,1.35,.082,.041,.108,.188);
+  for(let i=0;i<3;i++){
+   let b=group(g,1.34+.48*i,0,2.84);
+   stick(b,0x49842e,[0,.2,0],[0,.884+.113*i,0],.024);
+   spray(b,0,.884+.113*i,.047,0,.134);
+   peb(b,0x87401f,0,.884+.113*i,.109,.081,.081,.043);
+  }
+ }
+ g.traverse(o=>{if(o.isMesh)o.userData.cottage=id});
+}
+
+cottage(...HOME,homeY,'home');
+cottage(...OMA,omaY,'oma');
 house(...HUT,hutY,0x7b5a45,0x9a6a45,3.8,3.2,true);
 buildArena(...ARENA,arenaY);
 buildBus(...BUS,busY);
@@ -2358,6 +2568,8 @@ function steer(e){let r=$('pad').getBoundingClientRect(),x=e.clientX-r.left-r.wi
 function mClamp(r){return r.width*.24}
 $('pad').onpointerdown=e=>{drag=e.pointerId;$('pad').setPointerCapture(drag);steer(e)};$('pad').onpointermove=e=>{if(drag===e.pointerId)steer(e)};$('pad').onlostpointercapture=stop;
 const pos=hero.position,dist=a=>hypot(pos.x-a.x,pos.z-a.z);
+// Protect the planters without blocking the paths to either doorstep.
+for(const [x,z] of [HOME,OMA])for(const s of [-1,1])for(const d of [1.32,1.9,2.48])obstacles.push([x+s*d,z+2.65,.58]);
 function valid(x,z){return Math.abs(x)<BX&&Math.abs(z)<BZ&&lakeD(x,z)>.95&&lavaD(x,z)>1.12&&!obstacles.some(([a,b,r])=>hypot(x-a,z-b)<r)}
 let yaw=0,pitch=.102,zoom=3.03,aim=false;
 const canvas=R.domElement,fingers=new Map(),clamp=(x,l,h)=>Math.max(l,Math.min(x,h));
@@ -2384,14 +2596,20 @@ function prepareStudio(){
  if(studioScene.userData.backdrop){const old=studioScene.userData.backdrop;studioScene.remove(old);old.geometry.dispose()}
  studioScene.userData.backdrop=bg;studioScene.add(bg);
 }
-const lineup=['forscher','kolbe','tropfi','flammi','magnetix','brocki',...Object.keys(newcomers),'labor'];
+const lineup=['forscher','kolbe','tropfi','flammi','magnetix','brocki',...Object.keys(newcomers),'labor','home','oma'];
 // Reuse the baked architecture in the studio, including its world lighting.
 const labView=new T.Group(),labModel=group(labView,-LAB[0]-.9,-labY-3.52,-LAB[1]-.85);
 const shell=labShell.clone();shell.userData.fixed=false;labModel.add(shell);
 const labLights=new T.HemisphereLight(0xfffaff,0x94b9d1,1.52);
 labView.add(labLights);
 const labKey=new T.DirectionalLight(0xffedcd,2.4);labKey.position.set(3,6,4);labView.add(labKey);
-let showLab=false;
+const cottageViews={};
+for(const [id,site,y] of [['home',HOME,homeY],['oma',OMA,omaY]]){
+ const view=new T.Group(),model=cottageShells[id].clone();
+ model.userData.fixed=false;model.position.set(-site[0],-y-2.6,-site[1]-.31);
+ view.add(model);cottageViews[id]=view;
+}
+let showLab=false,houseView;
 const movers=[labAtom,rotor].map(o=>({o,parent:o.parent,pos:o.position.clone(),world:o.getWorldPosition(new V())}));
 
 let index=Math.max(0,lineup.indexOf(location.hash.slice(1))),gesture=0;
@@ -2399,6 +2617,7 @@ let showKolbe,showDrop,showFire,showMagnet,showRock,extra;
 const originals=[hero,professor,dropPivot,firePivot,magnetPivot,rockPivot];
 function resetCreatures(){
  labView.removeFromParent();
+ houseView?.removeFromParent();
  for(const m of movers){m.parent.add(m.o);m.o.position.copy(m.pos)}
 
  for(const [actor,pivot] of [[mineRock,rockPivot],[mineMagnet,magnetPivot],[volcanoFire,firePivot],[lakeDrop,dropPivot],...Object.values(newcomers).map(m=>[m.actor,m.pivot])]){
@@ -2411,14 +2630,14 @@ function switchModel(){
  kolbeActor.g.add(professor);professor.scale.setScalar(1.075);professor.rotation.y=0;
  showKolbe=index===1;showDrop=index===2;showFire=index===3;showMagnet=index===4;showRock=index===5;
  extra=newcomers[lineup[index]];
- showLab=lineup[index]==='labor';
+ showLab=lineup[index]==='labor';houseView=cottageViews[lineup[index]];
  if(showLab)for(const m of movers){labModel.add(m.o);m.o.position.copy(m.world)}
- const selected=showLab?labView:extra?.pivot||originals[index];
+ const selected=houseView||(showLab?labView:extra?.pivot||originals[index]);
  studioScene.add(selected);selected.position.set(0,0,0);selected.scale.setScalar(1);
  $('who').selectedIndex=index;
  const next=lineup[(index+1)%lineup.length];
- $('swap').textContent=(next==='labor'?'Labor':next==='forscher'?'Forscher':next==='kolbe'?'Prof. Kolbe':MONS[next][0])+' ansehen';
- gesture=0;studRun=false;turnTo=studAngle=showLab?.34:extra?.angle??(index>1?.13:showKolbe?-.23:-.49);studZoom=zoomTo=0;updateButtons();
+ $('swap').textContent=(next==='home'?'Zuhause':next==='oma'?'Omas Haus':next==='labor'?'Labor':next==='forscher'?'Forscher':next==='kolbe'?'Prof. Kolbe':MONS[next][0])+' ansehen';
+ gesture=0;studRun=false;turnTo=studAngle=houseView?(lineup[index]==='home'?-.421:.385):showLab?.34:extra?.angle??(index>1?.13:showKolbe?-.23:-.49);studZoom=zoomTo=0;updateButtons();
 }
 $('who').onchange=()=>{index=$('who').selectedIndex;switchModel()};
 $('swap').onclick=()=>{index=(index+1)%lineup.length;switchModel()};
@@ -2439,19 +2658,23 @@ function setInspect(flag){
 }
 function updateButtons(){
  $('jog').setAttribute('aria-pressed',String(index>0?gesture!==0:studRun));
- $('jog').querySelector('span').textContent=showLab?(gesture?'Stopp':'Drehen'):extra?(extra.actions[gesture]||'Ruhe'):showRock?['Schützen','Springen','Ruhe'][gesture]:showMagnet?['Anziehen','Pulsieren','Ruhe'][gesture]:showFire?['Aufflammen','Springen','Ruhe'][gesture]:showDrop?['Schwimmen','Freude','Ruhe'][gesture]:showKolbe?['Winken','Erklären','Ruhe'][gesture]:'Laufen';
+ $('jog').querySelector('span').textContent=showLab||houseView?(gesture?'Stopp':'Drehen'):extra?(extra.actions[gesture]||'Ruhe'):showRock?['Schützen','Springen','Ruhe'][gesture]:showMagnet?['Anziehen','Pulsieren','Ruhe'][gesture]:showFire?['Aufflammen','Springen','Ruhe'][gesture]:showDrop?['Schwimmen','Freude','Ruhe'][gesture]:showKolbe?['Winken','Erklären','Ruhe'][gesture]:'Laufen';
  $('jog').querySelector('svg').style.display=index>0?'none':'';
  $('detail').setAttribute('aria-pressed',String(zoomTo>.5));
 }
 $('inspect').onclick=()=>setInspect(true);
 $('leave').onclick=()=>setInspect(false);
-$('jog').onclick=()=>{if(showLab)gesture=1-gesture;else if(index>0)gesture=(gesture+1)%3;else studRun=!studRun;updateButtons()};
+$('jog').onclick=()=>{if(showLab||houseView)gesture=1-gesture;else if(index>0)gesture=(gesture+1)%3;else studRun=!studRun;updateButtons()};
 $('flip').onclick=()=>{turnTo+=Math.PI};
 $('detail').onclick=()=>{zoomTo=zoomTo>.5?0:1;updateButtons()};
 function viewModel(dt){
  const ease=1-Math.exp(-dt*8.6);
  studAngle+=ease*(turnTo-studAngle);studZoom+=ease*(zoomTo-studZoom);
- if(showLab){
+ if(houseView){
+  if(gesture)turnTo+=dt*.32;
+  houseView.scale.setScalar(.25);houseView.position.y=.942;
+  houseView.rotation.set(.148,studAngle,0,'XYZ');
+ }else if(showLab){
   if(gesture)turnTo+=dt*.32;
   labView.scale.setScalar(.155);labView.position.y=1.023;
   labView.rotation.set(.16,studAngle,0,'XYZ');
@@ -2467,8 +2690,8 @@ function viewModel(dt){
  const ratio=studioCam.aspect,z=studZoom;
  const compact=innerHeight<560;
  const height=compact?3.18:showKolbe?3.06:2.86;
- const span=showLab?mix(Math.max(compact?2.96:2.46,2.36/ratio),Math.max(1.13,1.34/ratio),z):index>1?mix(Math.max(compact?2.95:2.55,(extra?extra.width:showRock?2.16:showMagnet?1.99:1.78)/ratio),1.46,z):mix(height,Math.max(showKolbe?1.54:1.37,Math.min(2.65,(showKolbe?1.21:.96)/ratio)),z);
- const center=showLab?mix(.966,.78,z):index>1?mix(compact?.89:1.02,.92,z):mix(compact?.891:showKolbe?1.09:1.006,showKolbe?1.57:1.66,z),d=span/(2*Math.tan(33*Math.PI/360));
+ const span=houseView?mix(Math.max(compact?2.77:2.26,2.41/ratio),Math.max(1.35,1.42/ratio),z):showLab?mix(Math.max(compact?2.96:2.46,2.36/ratio),Math.max(1.13,1.34/ratio),z):index>1?mix(Math.max(compact?2.95:2.55,(extra?extra.width:showRock?2.16:showMagnet?1.99:1.78)/ratio),1.46,z):mix(height,Math.max(showKolbe?1.54:1.37,Math.min(2.65,(showKolbe?1.21:.96)/ratio)),z);
+ const center=houseView?mix(.967,.82,z):showLab?mix(.966,.78,z):index>1?mix(compact?.89:1.02,.92,z):mix(compact?.891:showKolbe?1.09:1.006,showKolbe?1.57:1.66,z),d=span/(2*Math.tan(33*Math.PI/360));
  studioCam.position.set(0,center,d);
  studioCam.updateProjectionMatrix();studioCam.updateMatrixWorld();
  const bg=studioScene.userData.backdrop;
@@ -2476,10 +2699,10 @@ function viewModel(dt){
  const dye=bg.geometry.attributes.dye,store=bg.userData.base??=dye.array.slice();
  for(let j=0;j<=88;j++){
   const y=(j/88-.5)*span+center;
-  if(!showLab&&y>.23&&y<span*.8) {if(j/88>.35)break}
+  if(!showLab&&!houseView&&y>.23&&y<span*.8) {if(j/88>.35)break}
   for(let i=0;i<=72;i++){
    const x=(i/72-.5)*span*ratio;
-   const dark=showLab?1-.48*Math.exp(-2.2*x*x-44*(y-.231)**2):1-(studRun?.24:.42)*Math.exp(-5.4*x*x-148*y*y);
+   const dark=showLab||houseView?1-.48*Math.exp(-2.2*x*x-44*(y-.231)**2):1-(studRun?.24:.42)*Math.exp(-5.4*x*x-148*y*y);
    let k=3*(j*73+i);dye.array[k]=store[k]*dark;dye.array[k+1]=store[k+1]*dark;dye.array[k+2]=store[k+2]*dark;
   }
  }

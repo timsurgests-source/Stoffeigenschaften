@@ -1,4 +1,4 @@
-"""Bundle Kolbenhausen for file URLs. Use --labor, --flaumi, --frosti, --voltaro, --zitrolli, --laugo, --brocki, --magnetix, --flammi, --tropfi or --kolbe for the model viewer."""
+"""Bundle Kolbenhausen for file URLs. Use --home, --oma, --labor, --flaumi, --frosti, --voltaro, --zitrolli, --laugo, --brocki, --magnetix, --flammi, --tropfi or --kolbe for the model viewer."""
 from pathlib import Path
 from base64 import b64encode
 import sys
@@ -9,8 +9,8 @@ for key,name in [('model','forscher'),('kolbe','kolbe'),('tropfi','tropfi'),('fl
     marker=f'/* embedded {key} */ ""'
     assert page.count(marker)==1
     page=page.replace(marker,'"'+data+'"')
-focus=next((m for m in ['labor','flaumi','frosti','voltaro','zitrolli','laugo','brocki','magnetix','flammi','tropfi','kolbe'] if '--'+m in sys.argv),None)
+focus=next((m for m in ['home','oma','labor','flaumi','frosti','voltaro','zitrolli','laugo','brocki','magnetix','flammi','tropfi','kolbe'] if '--'+m in sys.argv),None)
 if focus:
     page=page.replace('async function openExpedition(){',"async function openExpedition(){ if(!location.hash)location.hash='"+focus+"';")
-title=focus.capitalize() if focus and focus!='kolbe' else 'Prof-Kolbe'
+title='Zuhause' if focus=='home' else 'Oma' if focus=='oma' else focus.capitalize() if focus and focus!='kolbe' else 'Prof-Kolbe'
 Path(f'Kolbenhausen-{title}.html').write_text(page,encoding='utf8')
