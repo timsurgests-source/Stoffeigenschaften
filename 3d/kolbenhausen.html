@@ -141,6 +141,10 @@ header small{color:#ffd480;letter-spacing:3px}header,nav button{border-radius:16
 #lab .feedbox h3{margin:0}
 #lab .stoffs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 #lab .sbtn{display:flex;align-items:center;gap:8px;min-height:52px;padding:6px 10px 6px 6px;border-radius:12px;border:3px solid var(--ink);background:#fff;text-align:left;font-weight:800;font-size:15px;line-height:1.15}
+#lab .probe-panel{border-color:var(--accent);background:var(--info-bg)}
+#lab .sbtn.probe{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+#lab .rp{display:flex;flex-direction:column;gap:4px;padding:8px 10px;border-radius:12px;background:var(--panel-2);font-size:14px}
+#lab .rp small{color:var(--muted);font-weight:700}
 #lab .sbtn small{display:block;font-weight:600;color:var(--muted);font-size:12.5px}
 #lab .sbtn[aria-pressed="true"]{background:var(--sun)}
 #lab .sbtn:disabled{opacity:.45;cursor:not-allowed}
@@ -380,7 +384,86 @@ const SFX = (() => {
     duck(d) { if (mg) mg.gain.setTargetAtTime(d ? 0.12 : 0.5, ctx.currentTime, 0.15); }
   };
 })();
-const sfx=n=>SFX.play(n),save=()=>Labor.host.save(),stRec=()=>{},updateHUD=()=>{},shelfProbe=()=>'';
+const sfx=n=>SFX.play(n),save=()=>Labor.host.save(),stRec=()=>{},updateHUD=()=>{};
+/* ---------- Rätselproben: unbekannte Probe bestimmen (aus dem 2D-Spiel; ohne die seltenen Stoffmon, für die es keine 3D-Modelle gibt) ---------- */
+// Gruppen ähnlich aussehender Stoffe: Das Aussehen verrät die Probe nicht, nur Versuche helfen.
+const GROUPS = {
+  weiss: { t: 'weißer Feststoff (als Pulver)', ids: ['kochsalz', 'zucker', 'wachs'], col: '#ffffff', kind: 'powder' },
+  fluessig: { t: 'farblose, klare Flüssigkeit', ids: ['wasser', 'ethanol', 'essig', 'kalkwasser'], col: '#e3f1ff', kind: 'liquid' },
+  metall: { t: 'silbrig glänzendes Metall', ids: ['eisen', 'alu'], col: '#b8c0ca', kind: 'metal' }
+};
+const PROBE_PORTIONS = 4, probePortions = () => PROBE_PORTIONS;
+const pxS = id => { const r = STOFFE[id]; return Object.assign({}, r, { loes: r.loes == null ? true : r.loes }); };
+function probeStoff() {
+  const P = S.probe, g = GROUPS[P.grp];
+  return Object.assign(pxS(P.stoff), { n: 'Rätselprobe ' + P.nr, look: g.t, col: g.col, kind: g.kind, notes: {}, approx: {}, probe: true });
+}
+function sameProp(a, b, p) {
+  if (p === 'smp') return Math.abs(a.smp - b.smp) <= 5;
+  if (p === 'sdp') return (a.sdp == null) === (b.sdp == null) && (a.sdp == null || Math.abs(a.sdp - b.sdp) <= 5);
+  if (p === 'rho') return Math.abs(a.rho - b.rho) < 0.1;
+  return a[p] === b[p];
+}
+const probeGroups = () => Object.keys(GROUPS).filter(g => GROUPS[g].ids.filter(owned).length >= 2);
+const probeActive = () => !!(S.probe && !S.probe.done);
+const portionsLeft = () => probePortions() - Object.keys(S.probe.used).length;
+function probeCands() { const P = S.probe, real = pxS(P.stoff); return GROUPS[P.grp].ids.filter(owned).filter(id => Object.keys(P.res).every(p => sameProp(pxS(id), real, p))); }
+function newProbe() {
+  const gs = probeGroups(); if (!gs.length) return;
+  const grp = rnd(gs), ids = GROUPS[grp].ids.filter(owned);
+  let id = rnd(ids);
+  if (S.probe && ids.length > 1) while (id === S.probe.stoff) id = rnd(ids);
+  S.probeNr = (S.probeNr || 0) + 1;
+  S.probe = { nr: S.probeNr, stoff: id, grp: grp, used: {}, res: {}, done: null };
+}
+function probeReward() {
+  sfx('fanfare');
+  S.rp = (S.rp || 0) + 1;
+  const out = [];
+  const m = S.team.filter(x => x.lvl < 5).sort((a, b) => a.lvl - b.lvl)[0];
+  if (m) { const old = monName(m); m.lvl++; out.push(['info', 'Belohnung: ' + old + ' steigt auf Stufe ' + m.lvl + '.' + (m.lvl === 3 ? ' Es entwickelt sich zu ' + SPECIES[m.sp].evo + '!' : '')]); }
+  else if (S.team.length) out.push(['info', 'Alle deine Stoffmon sind schon auf Stufe 5.']);
+  else out.push(['info', 'Fang ein Stoffmon – dann steigt es für jede richtig bestimmte Probe eine Stufe auf.']);
+  out.push(['info', 'Rätselpunkte: ' + S.rp + '.']);
+  return out;
+}
+function rpHTML() { return `<div class="rp"><b>Rätselpunkte: ${S.rp || 0}</b><small>Jede richtig bestimmte Probe lässt ein Stoffmon eine Stufe aufsteigen.</small></div>`; }
+function probeJar(s) { return `<svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><rect x="9" y="3" width="14" height="5" rx="1.5" fill="${O}"/><rect x="6" y="7" width="20" height="23" rx="6" fill="#ffd23f" stroke="${O}" stroke-width="2.2"/><text x="16" y="25" text-anchor="middle" font-size="15" font-weight="900" fill="${O}" font-family="Nunito,sans-serif">?</text></svg>`; }
+function probePanel() {
+  const P = S.probe, g = GROUPS[P.grp], L = UI.lab, s = labS();
+  const possible = g.ids.filter(owned);
+  const props = PROPS.filter(p => P.res[p]);
+  let h = `<h3>Rätselprobe ${P.nr} · ${g.t}</h3>
+    <p class="note">Mögliche Stoffe: ${possible.map(id => STOFFE[id].n).join(', ')}. Jeder neue Versuch verbraucht eine Portion (noch ${portionsLeft()} von ${probePortions()}). Überlege vorher: Welcher Versuch unterscheidet diese Stoffe?</p>
+    <div class="data">${props.length ? props.map(p => `<span>${PNAME[p]}: ${propValS(s, p)}</span>`).join('') : '<span>Noch keine Ergebnisse im Protokoll</span>'}</div>`;
+  if (L.cmp) {
+    const cols = props.length ? props : ['smp', 'sdp', 'rho', 'leit', 'ph'];
+    h += `<div class="tbl-wrap"><table class="dex" style="min-width:0"><thead><tr><th>Vergleich</th>${cols.map(p => `<th>${PSHORT[p]}</th>`).join('')}</tr></thead><tbody>
+      <tr><td class="nm">Rätselprobe ${P.nr}</td>${cols.map(p => `<td>${P.res[p] ? `<span class="v">${propValS(s, p)}</span>` : '<span class="q">·</span>'}</td>`).join('')}</tr>
+      ${possible.map(id => `<tr><td class="nm">${esc(STOFFE[id].n)}</td>${cols.map(p => `<td>${known(id, p) || (p === 'loes' && id === 'wasser') ? `<span class="v">${propValS(pxS(id), p)}</span>` : '<span class="q" title="noch nicht untersucht">?</span>'}</td>`).join('')}</tr>`).join('')}
+      </tbody></table></div><p class="note">Werte aus deinem Forscherbuch. Fehlt ein Wert (?), untersuche den Stoff vorher selbst.</p>`;
+  }
+  const cands = probeCands();
+  if (cands.length > 1) h += `<p class="msg">Deine Ergebnisse passen noch zu mehreren Stoffen. ${portionsLeft() ? 'Mach einen weiteren Versuch.' : 'Leider sind keine Portionen mehr übrig – gib die Probe zurück und hol dir eine neue.'}</p>`;
+  else h += `<p class="lead"><b>Welcher Stoff ist es?</b> Vergleiche dein Protokoll mit dem Forscherbuch. Achtung: Wer falsch benennt, verliert einen Rätselpunkt – raten lohnt sich nicht.</p><div class="opts">${possible.map(id => `<button type="button" class="opt" id="pn-${id}" data-act="nameProbe" data-arg="${id}">${esc(STOFFE[id].n)}</button>`).join('')}</div>`;
+  h += `<div class="row"><button type="button" class="gbtn white sm" id="probe-cmp" data-act="toggleCmp">${L.cmp ? 'Vergleich ausblenden' : 'Mit Forscherbuch vergleichen'}</button><button type="button" class="gbtn white sm" id="probe-drop" data-act="dropProbe">Probe zurückgeben</button></div>`;
+  return h;
+}
+
+function shelfProbe() {
+  if (!S.flags.firstExp) return '';
+  let h = '<h3>Rätselprobe</h3>';
+  if (probeActive()) {
+    h += `<div class="stoffs"><button type="button" class="sbtn probe" id="ls-probe" data-act="labStoff" data-arg="probe" aria-pressed="${UI.lab.stoff === 'probe'}">${probeJar()}<span>Rätselprobe ${S.probe.nr}<small>${portionsLeft()} von ${probePortions()} Portionen übrig</small></span></button></div>`;
+  } else {
+    const ok = probeGroups().length > 0;
+    h += `<button type="button" class="gbtn sm" id="probe-new" data-act="newProbe"${ok ? '' : ' disabled'}>Rätselprobe holen</button>`;
+    if (!ok) h += '<p class="note">Dafür brauchst du mindestens zwei ähnlich aussehende Stoffe im Stoffschrank.</p>';
+  }
+  h += msgsHTML(UI.lab.pmsgs) + rpHTML();
+  return h;
+}
+
 function renderScreen(){
  const el=$('#screen');
  if(!UI.screen){el.hidden=true;el.innerHTML='';return}
@@ -1267,9 +1350,9 @@ window.Labor={
  open(){Labor.host.stop();openLab()},
  isOpen:()=>!!UI.screen,
  // Spielstand des Labors (Wissen, Team, Orden) für das Speichern in der 3D-Welt
- state:()=>({dex:S.dex,exp:S.exp,flags:S.flags,team:S.team,caught:S.caught,buddy:S.buddy||null,lab:S.lab,probe:S.probe}),
+ state:()=>({dex:S.dex,exp:S.exp,flags:S.flags,team:S.team,caught:S.caught,buddy:S.buddy||null,lab:S.lab,probe:S.probe,probeNr:S.probeNr||0,rp:S.rp||0}),
  load(o){
-  for(const k of ['dex','exp','flags','team','caught','lab','probe','buddy'])if(o[k]!=null)S[k]=o[k];
+  for(const k of ['dex','exp','flags','team','caught','lab','probe','buddy','probeNr','rp'])if(o[k]!=null)S[k]=o[k];
   S.team=S.team.filter(m=>SPECIES[m.sp]&&COND[m.wish]);
   if(S.flags.pocket)document.getElementById('labbtn').hidden=false;
   if(S.team.length)document.getElementById('teambtn').hidden=false;
