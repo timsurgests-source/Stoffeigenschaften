@@ -45,12 +45,16 @@ header small{color:#ffd480;letter-spacing:3px}header,nav button{border-radius:16
 #caption small{font-size:12px}
 @media(max-width:520px){#controls button,#studio #leave{font-size:14px}#caption small{font-size:11px}}
 @media(max-width:350px){#controls svg{display:none}}
+#studio #swap{font-size:14px;padding:8px 12px;margin:6px 0 0 auto}
+@media(max-width:600px){#studio #swap{font-size:12px;padding:7px 10px}#caption{top:9px}}
+@media(max-height:460px){#studio #swap{font-size:12px}}
 </style>
 <div id="veil"><small>STOFFMON</small><b>Kolbenhausen</b><i></i><em>Die Welt wird geladen …</em></div><div id="tags"></div>
 <header><svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="#187372"/><path d="M17 9h10m-8 1v9l-8 13q0 2 3 2h16q4 0 3-3l-8-12v-9" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"/><path fill="#ffda54" d="M18 24h8l5 8H13z"/></svg><div><small>STOFFMON</small><b>Kolbenhausen</b></div></header>
 <section id="studio" hidden aria-label="Forscher ansehen">
   <button id="leave" type="button">Zum Spiel</button>
-  <div id="caption"><small>KOLBENHAUSEN</small>Forscher</div>
+  <div id="caption"><small>KOLBENHAUSEN</small><span id="who">Forscher</span>
+  <button id="swap" type="button">Prof. Kolbe ansehen</button></div>
   <div id="controls">
     <button id="flip" type="button"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="5"/><path d="M12 3v18"/></svg>Drehen</button>
     <button id="jog" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="15" cy="4" r="2"/><path d="m5 11 3-4 5 1 4 4h4m-8-4-3 6 6 2 1 6M3 19h4l3-5"/></svg><span>Laufen</span></button>
@@ -890,7 +894,10 @@ async function openExpedition(){
   if(!response.ok)throw Error('Modell konnte nicht geladen werden');
   modelBytes=await response.arrayBuffer();
  }
- const startWithModel=location.hash==="#forscher";
+ const embeddedKolbe=/* embedded kolbe */ "";
+ const kolbeBytes=embeddedKolbe?Uint8Array.from(atob(embeddedKolbe),c=>c.charCodeAt(0)).buffer:
+   await fetch('./models/kolbe.glb').then(r=>{if(!r.ok)throw Error('Kolbe fehlt');return r.arrayBuffer()});
+ const startWithModel=['#forscher','#kolbe'].includes(location.hash);
 // A software renderer keeps the 3D camera and a depth buffer on WebGL-less clients.
 function software(){
  const domElement=document.createElement('canvas'),ctx=domElement.getContext('2d',{alpha:false});
@@ -1647,7 +1654,7 @@ function face(g,y,z,s){for(let i of [-1,1]){orb(g,ink,i*.21*s,y,z,.077*s,.115*s,
 // This small reader is specific to the packed, untextured glTF exported by build_forscher.py.
 const hero=group(S,.75,0,12.5);
 hero.rotation.y=Math.PI;
-function makeResearcher(buffer){
+function makeResearcher(buffer,parent=hero){
  const header=new DataView(buffer);
  if(header.getUint32(0,true)!==0x46546c67||header.getUint32(4,true)!==2)throw Error('Ungültiges Modell');
  const size=header.getUint32(12,true),offset=size+28;
@@ -1719,7 +1726,7 @@ function makeResearcher(buffer){
  });
  function toDisplay(x){return x<.0031308?12.92*x:1.055*Math.pow(x,1/2.4)-.055}
  gltf.nodes.forEach((nd,i)=>nd.children?.forEach(j=>nodes[i].add(nodes[j])));
- const root=nodes[0];hero.add(root);
+ const root=nodes[0];parent.add(root);
  root.scale.setScalar(1.216);
  const mixer=new T.AnimationMixer(root);
  const actions=gltf.animations.map(clip=>{
@@ -1731,10 +1738,21 @@ function makeResearcher(buffer){
   return mixer.clipAction(new T.AnimationClip(clip.name,-1,tracks)).play();
  });
  const eyes=nodes.filter(o=>o.name.startsWith('Eye'));
- let speed=0;
+ let speed=0,mode=0,explain=0;
  return function animateCharacter(dt,walking,time){
+   if(actions.length===3){
+     const gesture=Number(walking);
+     if(gesture!==mode&&gesture)actions[gesture].reset().play();
+     mode=gesture;
+     const k=1-Math.exp(-dt*9);
+     speed+=((mode===1?1:0)-speed)*k;
+     explain+=((mode===2?1:0)-explain)*k;
+     actions[0].setEffectiveWeight(Math.max(0,1-speed-explain));
+     actions[1].setEffectiveWeight(speed);actions[2].setEffectiveWeight(explain);
+   }else{
    speed+=((walking?1:0)-speed)*(1-Math.exp(-dt*17));
    actions[0].setEffectiveWeight(1-speed); actions[1].setEffectiveWeight(speed);
+   }
    mixer.update(dt);
    const t=time%5.77;
    const opening=1-.945*Math.max(0,1-Math.min(Math.abs(t-1.42),Math.abs(t-4.91))/.101);
@@ -1742,6 +1760,8 @@ function makeResearcher(buffer){
  };
 }
 const animateResearcher=makeResearcher(modelBytes);
+const professor=new T.Group(),animateKolbe=makeResearcher(kolbeBytes,professor);
+let greeting=0,nearKolbe=false;
 // ---------- Bewohner, Stoffmon und Fundstücke ----------
 const STOFFE={kupfer:['Kupfer','rotbraun, metallisch glänzend',0xc8703f],schwefel:['Schwefel','gelbes Pulver',0xf2d43a],alu:['Aluminium','silbrig, metallisch glänzend',0xc9d0d8],ethanol:['Ethanol','farblos, klar, riecht stechend',0xd9ecff],essig:['Essig','farblos, riecht sauer',0xefe8c0],kalkwasser:['Kalkwasser','farblos, klar',0xe3f1ff],zucker:['Zucker','weiße Kristalle, schmeckt süß',0xfffaf0],oel:['Speiseöl','gelblich, klar, fettig',0xf2c94c]};
 const MONS={flammi:['Flammi','Feuer','am Vulkan','brennbar ist'],tropfi:['Tropfi','Wasser','am See','sich in Wasser löst'],magnetix:['Magnetix','Magnet','in der Mine','magnetisch ist'],brocki:['Brocki','Gestein','in der Mine','eine Dichte zwischen 1,5 und 3 g/cm³ hat'],voltaro:['Voltaro','Strom','auf der Wiese','elektrischen Strom leitet'],frosti:['Frosti','Eis','im Schneefeld','schon unter 0 °C schmilzt'],zitrolli:['Zitrolli','Säure','im Zitronenhain','sauer ist'],laugo:['Laugo','Lauge','am See','alkalisch ist'],flaumi:['Flaumi','Schwebe','auf der Wiese','eine kleinere Dichte als Wasser hat']};
@@ -1822,8 +1842,7 @@ function person(g,o){
  orb(g,skin,0,1.5,0,.27,.27,.26);orb(g,hair,0,1.6,-.05,.285,.22,.275);
  face(g,1.47,.235,.62)}
 const looks={
- prof(g){person(g,{top:0xf4f6fa,legs:0x4a5a78,hair:0x9aa0ad});cyl(g,0xf4f6fa,0,.62,0,.31,.5,.9,12);orb(g,0x9aa0ad,0,1.76,-.14,.13);
-  for(let a of [-1,1])ring(g,ink,a*.115,1.48,.25,.075,.012);orb(g,0x48f5f0,.4,.72,.12,.09);cyl(g,0xdff6ff,.4,.84,.12,.03,.12,1,6)},
+ prof(g){g.add(professor);professor.scale.setScalar(1.075)},
  guard(g){person(g,{top:0x3f5f8a,legs:0x2c3a4c,hair:0x3a2a22});orb(g,0x8f9bb0,0,1.64,0,.3,.21,.3);cyl(g,0xd64545,0,1.9,-.02,.05,.24,.4,6);
   beam(g,oak,[.46,.02,.1],[.46,2.1,.1],.03,1,6);cyl(g,0xd9dde6,.46,2.22,.1,.07,.26,.02,6);orb(g,gold,-.42,.86,.12,.2,.24,.05)},
  oma(g){person(g,{top:0x9b6bb0,legs:0x6b4a7a,hair:0xe1e4ea});cyl(g,0x6b4a7a,0,.42,0,.36,.72,.62,12);orb(g,0xe1e4ea,0,1.78,-.12,.14);
@@ -1852,9 +1871,9 @@ const tropfiRipples=[0,1,2].map(()=>{let o=ring(S,0x9bfeff,-15.2,-.127,7.4,.63,.
 const DIR={down:0,left:-Math.PI/2,right:Math.PI/2,up:Math.PI};
 const placeNpc=(id,name,label,x,z,dir,talk)=>{
  let g=group(S,x,ground(x,z),z);looks[id](g);g.rotation.y=DIR[dir];obstacles.push([x,z,.42]);drop(blob(.95,.7),x,z);
- return actor('npc',id,name,x,z,{g,dir:DIR[dir],top:id==='koch'?2.8:id==='lina'?1.9:2.45,label,talk})};
-placeNpc('prof','Prof. Kolbe','Kolbe',12.9,6.5,'down',a=>{
- if(!metProf){metProf=true;say('Prof. Kolbe',['Hallo! Ich bin Prof. Kolbe, die Chemikerin von Kolbenhausen.','In unserer Gegend leben Stoffmon. Sie fressen Stoffe – aber jedes Stoffmon mag nur Stoffe mit ganz bestimmten Eigenschaften.','Ein Flammi zum Beispiel frisst nur Stoffe, die brennbar sind. Aber welche Stoffe brennen? Das findest du im Labor heraus!','Im Labor bestimmst du Schmelz- und Siedetemperatur, Löslichkeit, Dichte, Leitfähigkeit, Magnetismus, Brennbarkeit – und ob ein Stoff sauer, neutral oder alkalisch ist.','In der Umgebung liegen Stoffproben herum – schau am See, in der Mine, am Vulkan, im Schneefeld und im Zitronenhain.'])}
+ return actor('npc',id,name,x,z,{g,dir:DIR[dir],top:id==='prof'?2.63:id==='koch'?2.8:id==='lina'?1.9:2.45,label,talk})};
+const kolbeActor=placeNpc('prof','Prof. Kolbe','Kolbe',12.9,6.5,'down',a=>{
+ if(!metProf){metProf=true;say('Prof. Kolbe',['Hallo! Ich bin Prof. Kolbe, der Chemiker von Kolbenhausen.','In unserer Gegend leben Stoffmon. Sie fressen Stoffe – aber jedes Stoffmon mag nur Stoffe mit ganz bestimmten Eigenschaften.','Ein Flammi zum Beispiel frisst nur Stoffe, die brennbar sind. Aber welche Stoffe brennen? Das findest du im Labor heraus!','Im Labor bestimmst du Schmelz- und Siedetemperatur, Löslichkeit, Dichte, Leitfähigkeit, Magnetismus, Brennbarkeit – und ob ein Stoff sauer, neutral oder alkalisch ist.','In der Umgebung liegen Stoffproben herum – schau am See, in der Mine, am Vulkan, im Schneefeld und im Zitronenhain.'])}
  else say('Prof. Kolbe',[!Labor.first()?'Geh durch die Labortür neben mir und mach deinen ersten Versuch!':proben.size<8?'In der Umgebung liegen noch Stoffproben herum – schau am See, in der Mine, am Vulkan, im Schneefeld und im Zitronenhain.':'Du hast alle Stoffproben der Umgebung gefunden!'])});
 placeNpc('bus','Busfahrer Bodo','Bodo',29.6,10.9,'left',()=>say('Busfahrer Bodo',['Ich fahre nach Salzhafen an der Küste.','Mitfahren dürfen aber nur Forscher mit dem Arena-Orden. Komm wieder, wenn du Marie besiegt hast!']));
 placeNpc('guard','Arenawächter','Wächter',2.7,-5.3,'down',()=>say('Arenawächter',['Halt! In die Arena darf nur, wer mindestens 4 verschiedene Stoffmon gefangen hat. Du hast 0.']));
@@ -1869,7 +1888,7 @@ for(let [id,a,b] of [['kupfer',27,3],['schwefel',38,4],['alu',35,30],['ethanol',
  actor('item',id,'Stoffprobe',x,z,{g,top:1.05,label:'Probe',shadow:(m=>(drop(m,x,z),m))(blob(.6,.5))})}
 const signTexts=['Kolbenhausen · ↑ Arena und Mine · ← See · → Zitronenhain · ↖ Schneefeld · ↗ Vulkan','Alte Mine. Vorsicht: Im Geröll wohnen Stoffmon!','Zitronenhain. Hier wachsen saure Früchte.','Schneefeld. Hier ist es so kalt, dass Wasser gefriert.','Zum Vulkan. Heiß, heißer, am heißesten!'];
 [[25,23],[19,9],[34,23],[7,13],[37,16]].forEach(([a,b],i)=>actor('sign','s'+i,'Schild',WX(a),WZ(b)+.75,{top:1.75,see:9,reach:1.9,who:'Schild',text:()=>signTexts[i]}));
-actor('door','d_lab','Labor',LAB[0]+.63,LAB[1]+6.5,{top:3.2,see:14,label:'Labor',who:'Tür',text:()=>'Die Labortür ist noch zu. Sprich zuerst mit Prof. Kolbe – sie steht direkt rechts daneben.'});
+actor('door','d_lab','Labor',LAB[0]+.63,LAB[1]+6.5,{top:3.2,see:14,label:'Labor',who:'Tür',text:()=>'Die Labortür ist noch zu. Sprich zuerst mit Prof. Kolbe – er steht direkt rechts daneben.'});
 actor('door','d_arena','Arena',ARENA[0],ARENA[1]+5.6,{top:3.4,see:14,label:'Tür',who:'Tür',text:()=>'Die Arena ist verschlossen. Der Wächter steht davor.'});
 actor('door','d_home','Zuhause',HOME[0],HOME[1]+3.1,{top:2.6,see:11,label:'Tür',who:'Zuhause',text:()=>'Hier wohnst du.'});
 actor('door','d_oma','Omas Haus',OMA[0],OMA[1]+3.1,{top:2.6,see:11,label:'Tür',who:'Tür',text:()=>'Niemand da. Oma Hilde ist draußen im Garten.'});
@@ -2052,40 +2071,54 @@ function prepareStudio(){
  if(studioScene.userData.backdrop){const old=studioScene.userData.backdrop;studioScene.remove(old);old.geometry.dispose()}
  studioScene.userData.backdrop=bg;studioScene.add(bg);
 }
+let showKolbe=location.hash==='#kolbe',gesture=0;
+function switchModel(){
+ const other=showKolbe?hero:professor;
+ if(other===hero){S.add(hero);hero.position.copy(snapshot.pos);hero.rotation.y=snapshot.rot}
+ else{kolbeActor.g.add(professor);professor.rotation.y=0;professor.scale.setScalar(1.075)}
+ const selected=showKolbe?professor:hero;
+ studioScene.add(selected);selected.position.set(0,0,0);selected.scale.setScalar(1);
+ $('who').textContent=showKolbe?'Prof. Kolbe':'Forscher';
+ $('swap').textContent=showKolbe?'Forscher ansehen':'Prof. Kolbe ansehen';
+ gesture=0;studRun=false;turnTo=studAngle=showKolbe?-.23:-.49;studZoom=zoomTo=0;updateButtons();
+}
+$('swap').onclick=()=>{showKolbe=!showKolbe;switchModel()};
 function setInspect(flag){
  if(flag===inspecting)return;
  stop();fingers.clear();inspecting=flag;
  document.body.classList.toggle('inStudio',flag);$('studio').hidden=!flag;
  if(flag){
    snapshot={pos:pos.clone(),rot:hero.rotation.y};
-   studioScene.add(hero);hero.position.set(0,0,0);
-   turnTo=studAngle=-.49;studZoom=zoomTo=0;studRun=false;
+   switchModel();
    studioCam.aspect=innerWidth/innerHeight;prepareStudio();
  }else{
    S.add(hero);hero.position.copy(snapshot.pos);hero.rotation.y=snapshot.rot;
+   kolbeActor.g.add(professor);professor.scale.setScalar(1.075);professor.rotation.y=0;
    last=performance.now();
  }
  updateButtons();
 }
 function updateButtons(){
- $('jog').setAttribute('aria-pressed',String(studRun));
+ $('jog').setAttribute('aria-pressed',String(showKolbe?gesture!==0:studRun));
+ $('jog').querySelector('span').textContent=showKolbe?['Winken','Erklären','Ruhe'][gesture]:'Laufen';
+ $('jog').querySelector('svg').style.display=showKolbe?'none':'';
  $('detail').setAttribute('aria-pressed',String(zoomTo>.5));
 }
 $('inspect').onclick=()=>setInspect(true);
 $('leave').onclick=()=>setInspect(false);
-$('jog').onclick=()=>{studRun=!studRun;updateButtons()};
+$('jog').onclick=()=>{if(showKolbe)gesture=(gesture+1)%3;else studRun=!studRun;updateButtons()};
 $('flip').onclick=()=>{turnTo+=Math.PI};
 $('detail').onclick=()=>{zoomTo=zoomTo>.5?0:1;updateButtons()};
 function viewModel(dt){
  const ease=1-Math.exp(-dt*8.6);
  studAngle+=ease*(turnTo-studAngle);studZoom+=ease*(zoomTo-studZoom);
- hero.rotation.y=studAngle;
- animateResearcher(dt,studRun,elapsed);
+ if(showKolbe){professor.rotation.y=studAngle;animateKolbe(dt,gesture,elapsed)}
+ else{hero.rotation.y=studAngle;animateResearcher(dt,studRun,elapsed)}
  const ratio=studioCam.aspect,z=studZoom;
  const compact=innerHeight<560;
- const height=compact?3.15:2.86;
- const span=mix(height,Math.max(1.37,Math.min(2.3,.96/ratio)),z);
- const center=mix(compact?.891:1.006,1.66,z),d=span/(2*Math.tan(33*Math.PI/360));
+ const height=compact?3.18:showKolbe?3.06:2.86;
+ const span=mix(height,Math.max(showKolbe?1.54:1.37,Math.min(2.65,(showKolbe?1.21:.96)/ratio)),z);
+ const center=mix(compact?.891:showKolbe?1.09:1.006,showKolbe?1.57:1.66,z),d=span/(2*Math.tan(33*Math.PI/360));
  studioCam.position.set(0,center,d);
  studioCam.updateProjectionMatrix();studioCam.updateMatrixWorld();
  const bg=studioScene.userData.backdrop;
@@ -2161,6 +2194,11 @@ if(len){let a=Math.atan2(dx,dz)-hero.rotation.y;hero.rotation.y+=Math.atan2(sin(
  let f=dt*4.15/Math.max(1,len),X=pos.x+dx*f,Z=pos.z+dz*f;
  if(valid(X,Z))pos.set(X,0,Z);else if(valid(X,pos.z)&&dx)pos.x=X;else if(valid(pos.x,Z)&&dz)pos.z=Z;else target=null;walk+=dt*12}
 pos.y=ground(pos.x,pos.z);drop(heroShadow,pos.x,pos.z);animateResearcher(dt,!!len,elapsed);
+const within=dist(kolbeActor)<5.4;
+if(within&&!nearKolbe)greeting=2.3;
+nearKolbe=within;
+animateKolbe(dt,greeting>0?1:within&&metProf?2:0,elapsed);
+greeting=Math.max(0,greeting-dt);
 animateWorld(elapsed);
 let radius=(zoom+2.86*smooth(1-camera.aspect))*cos(pitch);
 for(let [x,z,r] of obstacles){
@@ -2177,7 +2215,7 @@ actors.forEach((a,i)=>{
  if(!a.done&&d<a.reach&&d<best){best=d;near=a}
  if(g&&d<60){
   if(a.kind==='mon'){g.position.y=Math.max(a.y,-.2)+.5*a.s+a.lift+(a.lift>0?.09:.03)*sin(3*elapsed+i);g.rotation.y=Math.atan2(camera.position.x-a.x,camera.position.z-a.z)+.13*sin(elapsed+i)}
-  else if(a.kind==='npc'){let w=(d<6?Math.atan2(pos.x-a.x,pos.z-a.z):a.dir)-g.rotation.y;g.rotation.y+=Math.atan2(sin(w),cos(w))*Math.min(1,dt*5);g.scale.y=g.scale.x*(1+.012*sin(2.2*elapsed+i))}
+  else if(a.kind==='npc'){let w=(d<6?Math.atan2(pos.x-a.x,pos.z-a.z):a.dir)-g.rotation.y;g.rotation.y+=Math.atan2(sin(w),cos(w))*Math.min(1,dt*5);if(a.id!=='prof')g.scale.y=g.scale.x*(1+.012*sin(2.2*elapsed+i))}
   else{g.position.y=a.y+.32+.07*sin(2*elapsed+i);g.rotation.y=elapsed+i}}
  let v=tagPoint.set(a.x,a.y+a.top+(a.lift||0),a.z).project(camera),hide=d>a.see||v.z>1||v.z<0||Math.abs(v.x)>.93||Math.abs(v.y)>.9||behindWall(a);
  if(a.tag.hidden!==hide)a.tag.hidden=hide;
