@@ -170,6 +170,12 @@ header small{color:#ffd480;letter-spacing:3px}header,nav button{border-radius:16
 #lab .opt.right{background:var(--ok-bg);border-color:var(--ok)}
 #lab .opt.wrong{background:var(--bad-bg);border-color:var(--bad)}
 #lab .opt:disabled{cursor:default}
+#lab .calc{align-self:flex-start;display:flex;flex-direction:column;gap:8px;padding:10px;border:3px solid var(--ink);border-radius:14px;background:var(--panel-2)}
+#lab .calc output{display:block;min-height:44px;padding:6px 12px;border:3px solid var(--ink);border-radius:10px;background:#fff;font-size:22px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+#lab .calc-keys{display:grid;grid-template-columns:repeat(4,56px);gap:6px}
+#lab .calc-keys button{min-height:48px;border:3px solid var(--ink);border-radius:10px;background:#fff;font-size:20px;font-weight:800;color:var(--ink)}
+#lab .calc-keys button.op{background:var(--sun)}
+#lab .calc-keys button.wide{grid-column:1/-1;font-size:16px}
 #lab .numrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 #lab .numrow label{font-weight:800;min-width:150px}
 #lab .num-in{width:120px;min-height:48px;padding:6px 10px;border-radius:10px;border:3px solid var(--ink);background:#fff;font-size:19px;font-weight:800;text-align:center}
@@ -484,7 +490,7 @@ function labAsk() {
     h += `<div class="data"><span>Masse m = ${num(m, 2)} g</span>${vol}</div>
       <p class="lead"><b>Berechne die Dichte:</b> ρ = m : V. (1 mL = 1 cm³, runde auf zwei Nachkommastellen)</p>
       <div class="numrow"><label for="in-rho">Dichte ρ</label><input class="num-in" id="in-rho" data-inp="rho" inputmode="decimal" autocomplete="off" value="${esc(L.inp.rho || '')}"><span>g/cm³</span></div>
-      <div class="row"><button type="button" class="gbtn blue" id="chk-rho" data-act="checkRho">Prüfen</button>${replay}</div>`;
+      <div class="row"><button type="button" class="gbtn blue" id="chk-rho" data-act="checkRho">Prüfen</button><button type="button" class="gbtn white" id="calc-toggle" data-act="calcToggle" aria-expanded="${!!L.calc}">Taschenrechner</button>${replay}</div>${calcHTML(L.calc)}`;
   } else if (L.step !== 'deut') {
     h += `<p class="lead"><b>Schritt 1 von 2 – Beobachtung:</b> Was hast du gesehen?</p><div class="opts">${obsOpts(e, s).map(o => `<button type="button" class="opt" id="obs-${o[0]}" data-act="labObs" data-arg="${o[0]}"${dis}>${o[1]}</button>`).join('')}</div>${lockNote}<div class="row">${replay}</div>`;
   } else {
@@ -526,7 +532,24 @@ function record(ok, learned) {
   save(); updateHUD();
 }
 const newMsg = s => (isProbe() ? 'Ins Probenprotokoll eingetragen' : 'Neu im Forscherbuch: ' + s.n);
+/* Taschenrechner für die Dichterechnung (nur 3D) */
+const CALC_KEYS = ['7', '8', '9', ':', '4', '5', '6', '·', '1', '2', '3', '−', '0', ',', '=', '+'];
+const calcHTML = c => !c ? '' : `<div class="calc" id="calc"><output id="calc-out" aria-live="polite">${esc(c.t || '0')}</output><div class="calc-keys">${CALC_KEYS.map(k => `<button type="button" class="${/\d|,/.test(k) ? '' : 'op'}" data-act="calcKey" data-arg="${k}"${k === ':' ? ' aria-label="geteilt durch"' : k === '·' ? ' aria-label="mal"' : k === '−' ? ' aria-label="minus"' : ''}>${k}</button>`).join('')}<button type="button" class="op wide" data-act="calcKey" data-arg="C">C (löschen)</button></div></div>`;
+function calcKey(c, k) {
+  if (k === 'C') { c.t = ''; c.done = false; return; }
+  if (k === '=') {
+    const x = c.t.replace(/,/g, '.').replace(/·/g, '*').replace(/:/g, '/').replace(/−/g, '-');
+    let v = NaN; if (/^[0-9.+\-*/]+$/.test(x)) { try { v = Function('"use strict";return (' + x + ')')(); } catch (e) {} }
+    c.t = Number.isFinite(v) ? String(parseFloat(v.toFixed(4))).replace('.', ',').replace('-', '−') : 'Fehler'; c.done = true; return;
+  }
+  const op = !/\d|,/.test(k);
+  if (c.t === 'Fehler' || (c.done && !op)) c.t = '';   // nach „=“ beginnt eine Ziffer eine neue Rechnung, ein Rechenzeichen rechnet mit dem Ergebnis weiter
+  c.done = false;
+  if (c.t.length < 24) c.t += k;
+}
 const LAB_ACT = {
+  calcToggle() { const L = UI.lab; L.calc = L.calc ? null : { t: '', done: false }; },
+  calcKey(k) { const L = UI.lab; if (L.calc) calcKey(L.calc, k); },
   labStoff(id) { UI.lab.stoff = id; if (id === 'wasser' && UI.lab.exp === 'loes') UI.lab.exp = 'kurve'; UI.lab.cmp = false; cancelAnim(); prepLab(); },
   labExp(e) { UI.lab.exp = e; cancelAnim(); prepLab(); },
   labRun() {
