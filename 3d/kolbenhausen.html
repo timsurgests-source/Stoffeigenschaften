@@ -380,7 +380,7 @@ const SFX = (() => {
     duck(d) { if (mg) mg.gain.setTargetAtTime(d ? 0.12 : 0.5, ctx.currentTime, 0.15); }
   };
 })();
-const sfx=n=>SFX.play(n),save=()=>{},stRec=()=>{},updateHUD=()=>{},shelfProbe=()=>'';
+const sfx=n=>SFX.play(n),save=()=>Labor.host.save(),stRec=()=>{},updateHUD=()=>{},shelfProbe=()=>'';
 function renderScreen(){
  const el=$('#screen');
  if(!UI.screen){el.hidden=true;el.innerHTML='';return}
@@ -1251,7 +1251,8 @@ const root=document.getElementById('lab');
 root.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
  const f=ACT[b.dataset.act];if(!f)return;
- if(f(b.dataset.arg)!=='keep'&&UI.screen)renderScreen()});
+ if(f(b.dataset.arg)!=='keep'&&UI.screen)renderScreen();
+ Labor.host.save()});
 root.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.inp;if(k&&UI.lab)UI.lab.inp[k]=e.target.value});
 document.addEventListener('keydown',e=>{
  if(!UI.screen)return;
@@ -1265,6 +1266,14 @@ window.Labor={
  host:null, // wird von der 3D-Welt gesetzt: has(id), say, stop, refresh
  open(){Labor.host.stop();openLab()},
  isOpen:()=>!!UI.screen,
+ // Spielstand des Labors (Wissen, Team, Orden) für das Speichern in der 3D-Welt
+ state:()=>({dex:S.dex,exp:S.exp,flags:S.flags,team:S.team,caught:S.caught,buddy:S.buddy||null,lab:S.lab,probe:S.probe}),
+ load(o){
+  for(const k of ['dex','exp','flags','team','caught','lab','probe','buddy'])if(o[k]!=null)S[k]=o[k];
+  S.team=S.team.filter(m=>SPECIES[m.sp]&&COND[m.wish]);
+  if(S.flags.pocket)document.getElementById('labbtn').hidden=false;
+  if(S.team.length)document.getElementById('teambtn').hidden=false;
+  if(S.buddy&&S.caught[S.buddy])Labor.host.buddy(S.buddy);else S.buddy=null},
  first:()=>!!S.flags.firstExp,
  encounter(sp){Labor.host.stop();startEncounter(sp)},
  caught:sp=>!!S.caught[sp],
@@ -2609,7 +2618,7 @@ const placeNpc=(id,name,label,x,z,dir,talk)=>{
 const kolbeActor=placeNpc('prof','Prof. Kolbe','Kolbe',12.9,6.5,'down',a=>{
  if(!metProf){metProf=true;say('Prof. Kolbe',['Hallo! Ich bin Prof. Kolbe, der Chemiker von Kolbenhausen.','In unserer Gegend leben Stoffmon. Sie fressen Stoffe – aber jedes Stoffmon mag nur Stoffe mit ganz bestimmten Eigenschaften.','Ein Flammi zum Beispiel frisst nur Stoffe, die brennbar sind. Aber welche Stoffe brennen? Das findest du im Labor heraus!','Im Labor bestimmst du Schmelz- und Siedetemperatur, Löslichkeit, Dichte, Leitfähigkeit, Magnetismus, Brennbarkeit – und ob ein Stoff sauer, neutral oder alkalisch ist.','In der Umgebung liegen Stoffproben herum – schau am See, in der Mine, am Vulkan, im Schneefeld und im Zitronenhain.'])}
  else say('Prof. Kolbe',[!Labor.first()?'Geh durch die Labortür neben mir und mach deinen ersten Versuch!':proben.size<8?'In der Umgebung liegen noch Stoffproben herum – schau am See, in der Mine, am Vulkan, im Schneefeld und im Zitronenhain.':'Du hast alle Stoffproben der Umgebung gefunden!'])});
-placeNpc('bus','Busfahrer Bodo','Bodo',29.6,10.9,'left',()=>say('Busfahrer Bodo',Labor.arenaWon()?['Glückwunsch zum Arena-Orden! Die Fahrt nach Salzhafen wird noch vorbereitet.']:['Ich fahre nach Salzhafen an der Küste.','Mitfahren dürfen aber nur Forscher mit dem Arena-Orden. Komm wieder, wenn du Marie besiegt hast!']));
+placeNpc('bus','Busfahrer Bodo','Bodo',29.6,10.9,'left',()=>Labor.arenaWon()?(show('Busfahrer Bodo','<p>Du hast den Arena-Orden! Soll ich dich nach Salzhafen an die Küste fahren?</p>',[['Nach Salzhafen fahren',()=>{Labor.sfx('travel');location.href='./salzhafen.html'}],['Hierbleiben',closePanel]]),speak('Du hast den Arena-Orden! Soll ich dich nach Salzhafen an die Küste fahren?')):say('Busfahrer Bodo',['Ich fahre nach Salzhafen an der Küste.','Mitfahren dürfen aber nur Forscher mit dem Arena-Orden. Komm wieder, wenn du Marie besiegt hast!']));
 placeNpc('guard','Arenawächter','Wächter',2.7,-5.3,'down',()=>{let c=Labor.caughtCount();say('Arenawächter',[c<4?'Halt! In die Arena darf nur, wer mindestens 4 verschiedene Stoffmon gefangen hat. Du hast '+c+'.':'Du hast '+c+' verschiedene Stoffmon gefangen – stark! Die Arena ist offen. Viel Glück bei Arenaleiterin Marie!'])});
 const gift=(who,id,first,later)=>a=>{if(proben.has(id))say(who,[later]);else{Labor.sfx('item');proben.add(id);say(who,[...first,'Neu im Forscherbuch: '+STOFFE[id][0]+'.'])}};
 placeNpc('oma','Oma Hilde','Hilde',-6.2,20.9,'down',gift('Oma Hilde','zucker',['Ach, du forschst? Wie schön! Nimm dieses Päckchen Zucker mit.','Ob Zucker wohl brennt? Und schmilzt er in der Pfanne? Probier es aus!'],'Weißt du schon, bei welcher Temperatur Zucker schmilzt? Beim Karamell kochen ist das wichtig!'));
@@ -2633,10 +2642,11 @@ const heroShadow=blob(.93,.64);
 function refresh(){
  let n=Labor.caughtCount()+proben.size+leute.size;$('score').textContent=n+'/25';
  for(let a of actors)a.tag.innerHTML='<i>'+((a.kind==='mon'?Labor.caught(a.id):a.done)?'✓':a.kind==='sign'||a.kind==='door'?'▪':'◆')+'</i> '+a.name;
- $('hint').textContent=n===25?'Kolbenhausen ist erkundet!':'Stoffmon gefangen '+Labor.caughtCount()+'/9 · Proben '+proben.size+'/8 · Leute '+leute.size+'/8'+(Labor.arenaWon()?' · Arena-Orden ✓':'')}
+ $('hint').textContent=n===25?'Kolbenhausen ist erkundet!':'Stoffmon gefangen '+Labor.caughtCount()+'/9 · Proben '+proben.size+'/8 · Leute '+leute.size+'/8'+(Labor.arenaWon()?' · Arena-Orden ✓':'');
+ saveGame()}
 function stop(){keys={};target=null;joy=[0,0];drag=null;$('stick').style.transform=''}
 function show(title,body,actions=[]){stop();hush();let p=$('panel');p.innerHTML='<h2>'+title+'</h2>'+body;for(let [label,fn] of actions){let b=document.createElement('button');b.textContent=label;b.onclick=fn;p.append(b)}if(!$('modal').open)$('modal').showModal();refresh()}
-const VO={"Willkommen in der Arena! Ich bin Marie, die Arenaleiterin.":"marie_1","Hier kämpft man mit Wissen über Stoffe: Beantwortest du eine Frage richtig, greift dein Stoffmon an. Liegst du falsch, greift meins an. Los geht’s!":"marie_2","Schön, dich wiederzusehen! Lust auf eine Revanche?":"marie_3","Glückwunsch zum Arena-Orden! Die Fahrt nach Salzhafen wird noch vorbereitet.":"bus_3","Hallo! Ich bin Prof. Kolbe, der Chemiker von Kolbenhausen.":"prof_1","In unserer Gegend leben Stoffmon. Sie fressen Stoffe – aber jedes Stoffmon mag nur Stoffe mit ganz bestimmten Eigenschaften.":"prof_2","Ein Flammi zum Beispiel frisst nur Stoffe, die brennbar sind. Aber welche Stoffe brennen? Das findest du im Labor heraus!":"prof_3","Im Labor bestimmst du Schmelz- und Siedetemperatur, Löslichkeit, Dichte, Leitfähigkeit, Magnetismus, Brennbarkeit – und ob ein Stoff sauer, neutral oder alkalisch ist.":"prof_4","In der Umgebung liegen Stoffproben herum – schau am See, in der Mine, am Vulkan, im Schneefeld und im Zitronenhain.":"prof_5","Geh durch die Labortür neben mir und mach deinen ersten Versuch!":"prof_6","In der Umgebung liegen noch Stoffproben herum – schau am See, in der Mine, am Vulkan, im Schneefeld und im Zitronenhain.":"prof_7","Du hast alle Stoffproben der Umgebung gefunden!":"prof_8","Stark, dein erster Versuch! Hier, nimm dieses Taschenlabor mit.":"prof_9","Damit kannst du überall forschen: Tippe einfach oben auf „Labor“.":"prof_10","Untersuche alle Stoffe, die du findest. Was du über sie herausfindest, steht in deinem Forscherbuch.":"prof_11","Ich fahre nach Salzhafen an der Küste.":"bus_1","Mitfahren dürfen aber nur Forscher mit dem Arena-Orden. Komm wieder, wenn du Marie besiegt hast!":"bus_2","Ach, du forschst? Wie schön! Nimm dieses Päckchen Zucker mit.":"oma_1","Ob Zucker wohl brennt? Und schmilzt er in der Pfanne? Probier es aus!":"oma_2","Weißt du schon, bei welcher Temperatur Zucker schmilzt? Beim Karamell kochen ist das wichtig!":"oma_3","Hallo! Für deine Forschung schenke ich dir eine Flasche Speiseöl.":"koch_1","Schwimmt Öl eigentlich auf Wasser? Das wollte ich schon immer wissen!":"koch_2","In der Küche sind viele Stoffe: Salz, Zucker, Öl, Essig … Jeder hat andere Eigenschaften.":"koch_3","Am See leben Tropfi. Die mögen Stoffe, die sich in Wasser lösen. Manchmal taucht hier auch ein Laugo auf – das mag nur alkalische Stoffe!":"lina_1","In der Mine leben Magnetix und Brocki. Und irgendwo hier liegt ein Stück Kupfer herum!":"bea_1","Flammi lieben Stoffe, die brennen. Hier am Vulkan gibt es gelben Schwefel. Vorsicht: Beim Verbrennen riecht er stechend!":"vito_1"};
+const VO={"Willkommen in der Arena! Ich bin Marie, die Arenaleiterin.":"marie_1","Hier kämpft man mit Wissen über Stoffe: Beantwortest du eine Frage richtig, greift dein Stoffmon an. Liegst du falsch, greift meins an. Los geht’s!":"marie_2","Schön, dich wiederzusehen! Lust auf eine Revanche?":"marie_3","Du hast den Arena-Orden! Soll ich dich nach Salzhafen an die Küste fahren?":"bus_3","Hallo! Ich bin Prof. Kolbe, der Chemiker von Kolbenhausen.":"prof_1","In unserer Gegend leben Stoffmon. Sie fressen Stoffe – aber jedes Stoffmon mag nur Stoffe mit ganz bestimmten Eigenschaften.":"prof_2","Ein Flammi zum Beispiel frisst nur Stoffe, die brennbar sind. Aber welche Stoffe brennen? Das findest du im Labor heraus!":"prof_3","Im Labor bestimmst du Schmelz- und Siedetemperatur, Löslichkeit, Dichte, Leitfähigkeit, Magnetismus, Brennbarkeit – und ob ein Stoff sauer, neutral oder alkalisch ist.":"prof_4","In der Umgebung liegen Stoffproben herum – schau am See, in der Mine, am Vulkan, im Schneefeld und im Zitronenhain.":"prof_5","Geh durch die Labortür neben mir und mach deinen ersten Versuch!":"prof_6","In der Umgebung liegen noch Stoffproben herum – schau am See, in der Mine, am Vulkan, im Schneefeld und im Zitronenhain.":"prof_7","Du hast alle Stoffproben der Umgebung gefunden!":"prof_8","Stark, dein erster Versuch! Hier, nimm dieses Taschenlabor mit.":"prof_9","Damit kannst du überall forschen: Tippe einfach oben auf „Labor“.":"prof_10","Untersuche alle Stoffe, die du findest. Was du über sie herausfindest, steht in deinem Forscherbuch.":"prof_11","Ich fahre nach Salzhafen an der Küste.":"bus_1","Mitfahren dürfen aber nur Forscher mit dem Arena-Orden. Komm wieder, wenn du Marie besiegt hast!":"bus_2","Ach, du forschst? Wie schön! Nimm dieses Päckchen Zucker mit.":"oma_1","Ob Zucker wohl brennt? Und schmilzt er in der Pfanne? Probier es aus!":"oma_2","Weißt du schon, bei welcher Temperatur Zucker schmilzt? Beim Karamell kochen ist das wichtig!":"oma_3","Hallo! Für deine Forschung schenke ich dir eine Flasche Speiseöl.":"koch_1","Schwimmt Öl eigentlich auf Wasser? Das wollte ich schon immer wissen!":"koch_2","In der Küche sind viele Stoffe: Salz, Zucker, Öl, Essig … Jeder hat andere Eigenschaften.":"koch_3","Am See leben Tropfi. Die mögen Stoffe, die sich in Wasser lösen. Manchmal taucht hier auch ein Laugo auf – das mag nur alkalische Stoffe!":"lina_1","In der Mine leben Magnetix und Brocki. Und irgendwo hier liegt ein Stück Kupfer herum!":"bea_1","Flammi lieben Stoffe, die brennen. Hier am Vulkan gibt es gelben Schwefel. Vorsicht: Beim Verbrennen riecht er stechend!":"vito_1"};
 for(let c=0;c<10;c++)VO[c<4?'Halt! In die Arena darf nur, wer mindestens 4 verschiedene Stoffmon gefangen hat. Du hast '+c+'.':'Du hast '+c+' verschiedene Stoffmon gefangen – stark! Die Arena ist offen. Viel Glück bei Arenaleiterin Marie!']=c<4?['guard_1','guard_'+(c+2)]:['guard_'+(c+2),'guard_12'];
 // Ein einziges Audio-Element: iPads erlauben das Weiterspielen nur auf einem schon freigeschalteten Element.
 const voice=new Audio();let voiceQ=[];
@@ -2648,7 +2658,7 @@ function speak(t){
  voiceQ=[].concat(VO[t]);Labor.sound.duck(true);voiceNext()}
 const closePanel=()=>$('modal').close();$('close').onclick=closePanel;$('modal').addEventListener('close',hush);
 function say(who,lines,i=0,done){show(who,'<p>'+lines[i]+'</p>',[['Weiter',()=>{if(i+1<lines.length)say(who,lines,i+1,done);else{closePanel();if(done)done()}}]]);speak(lines[i])}
-$('help').onclick=()=>show('Kolbenhausen erkunden','<p>Laufe mit dem Steuerkreis, WASD oder den Pfeiltasten. Ziehe über die Landschaft, um dich umzusehen. Mit zwei Fingern oder dem Mausrad zoomst du. ◎ richtet die Kamera aus, das Rahmensymbol blendet die Anzeigen aus.</p><p>Tippe auf einen Namen, um hinzulaufen. Mit E oder der Taste unten rechts sprichst du Leute und Stoffmon an und hebst Stoffproben auf. Steht dort „Suchen“, läufst du zum nächsten unbesuchten Ziel. Wen du schon kennst, sprichst du über das Namensschild erneut an.</p><p>Finde alle 8 Stoffproben und 8 Leute und fang alle 9 Stoffmon. Im Labor neben Prof. Kolbe untersuchst du deine Stoffe. Ein Stoffmon fängst du, indem du ihm einen Stoff mit der passenden Eigenschaft anbietest. Mit ♪ schaltest du Musik, Geräusche und Stimmen aus oder ein. Beim Neuladen beginnt die Erkundung von vorn.</p>',[['Los geht’s',closePanel]]);
+$('help').onclick=()=>show('Kolbenhausen erkunden','<p>Laufe mit dem Steuerkreis, WASD oder den Pfeiltasten. Ziehe über die Landschaft, um dich umzusehen. Mit zwei Fingern oder dem Mausrad zoomst du. ◎ richtet die Kamera aus, das Rahmensymbol blendet die Anzeigen aus.</p><p>Tippe auf einen Namen, um hinzulaufen. Mit E oder der Taste unten rechts sprichst du Leute und Stoffmon an und hebst Stoffproben auf. Steht dort „Suchen“, läufst du zum nächsten unbesuchten Ziel. Wen du schon kennst, sprichst du über das Namensschild erneut an.</p><p>Finde alle 8 Stoffproben und 8 Leute und fang alle 9 Stoffmon. Im Labor neben Prof. Kolbe untersuchst du deine Stoffe. Ein Stoffmon fängst du, indem du ihm einen Stoff mit der passenden Eigenschaft anbietest. Mit ♪ schaltest du Musik, Geräusche und Stimmen aus oder ein. Beim Neuladen beginnt die Erkundung von vorn.</p><p>Dein Spielstand wird automatisch auf diesem Gerät gespeichert.</p>',[['Los geht’s',closePanel],['Neu anfangen',resetGame]]);
 $('book').onclick=()=>show('Forscherbuch',
  '<article><b>Stoffmon gefangen '+Labor.caughtCount()+'/9</b><br>'+Object.keys(MONS).map(id=>seen.has(id)?MONS[id][0]+' · '+MONS[id][1]+(Labor.caught(id)?' · gefangen':' · gesehen'):'???').join('<br>')+'</article>'+
  '<article><b>Stoffproben '+proben.size+'/8</b><br>'+(Object.keys(STOFFE).filter(id=>proben.has(id)).map(id=>STOFFE[id][0]+' · '+STOFFE[id][1]).join('<br>')||'Noch keine gefunden')+'</article>'+(metProf?Labor.book():'')+
@@ -2682,7 +2692,23 @@ function setBuddy(id){
 function followBuddy(dt){
  let [tx,tz]=side(),d=hypot(tx-buddy.x,tz-buddy.z);
  if(d>12)moveMon(buddy,tx,tz);else if(d>.15){let k=Math.min(1,dt*3.2);moveMon(buddy,buddy.x+(tx-buddy.x)*k,buddy.z+(tz-buddy.z)*k)}}
-Labor.host={has:id=>proben.has(id),say,stop,refresh,buddy:setBuddy};
+// Speichern: automatisch im Browser dieses Geräts (wie im 2D-Spiel). Der Standort des Forschers wird nicht gespeichert.
+const SAVE='stoffmon3d-kolbenhausen';let saving=false;
+function saveGame(){
+ if(!saving)return;
+ try{localStorage.setItem(SAVE,JSON.stringify({v:1,lab:Labor.state(),proben:[...proben],leute:[...leute],seen:[...seen],metProf,done:actors.filter(a=>a.done).map(a=>a.id)}))}catch(e){}}
+function loadGame(){
+ try{
+  let o=JSON.parse(localStorage.getItem(SAVE));
+  if(o&&o.v===1){
+   for(let id of o.proben)proben.add(id);for(let id of o.leute)leute.add(id);for(let id of o.seen)seen.add(id);metProf=!!o.metProf;
+   for(let a of actors){
+    if(o.done.includes(a.id))a.done=true;
+    if(a.kind==='item'&&proben.has(a.id)){a.done=a.gone=true;a.g.visible=a.shadow.visible=false;a.tag.hidden=true}}
+   Labor.load(o.lab)}}catch(e){}
+ saving=true}
+function resetGame(){if(!confirm('Wirklich neu anfangen? Dein ganzer Spielstand in Kolbenhausen wird gelöscht.'))return;saving=false;try{localStorage.removeItem(SAVE)}catch(e){}location.reload()}
+Labor.host={has:id=>proben.has(id),say,stop,refresh,buddy:setBuddy,save:saveGame};
 function showSound(){let on=Labor.sound.on;$('snd').setAttribute('aria-pressed',on);$('snd').style.opacity=on?1:.5;$('snd').textContent=on?'♪':'♪̸'}
 $('snd').onclick=()=>{Labor.sound.toggle();hush();showSound()};showSound();
 addEventListener('pointerdown',()=>Labor.sound.music(),{once:true});addEventListener('keydown',()=>Labor.sound.music(),{once:true});
@@ -2955,7 +2981,7 @@ canvas.onpointermove=e=>{let p=fingers.get(e.pointerId);if(!p)return;
 canvas.onwheel=e=>{if(inspecting){zoomTo=clamp(zoomTo-e.deltaY*.0025,0,1);updateButtons();return}zoom=clamp(zoom+e.deltaY*.004,2.7,8.5)};
 $('center').onclick=()=>{yaw=hero.rotation.y-Math.PI;pitch=.102;zoom=3.03;aim=false};
 function resize(){camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<innerHeight?68:54;camera.updateProjectionMatrix();R.setSize(innerWidth,innerHeight);fitEffects();if(inspecting){studioCam.aspect=camera.aspect;prepareStudio()}}
-window.onresize=resize;resize();refresh();
+window.onresize=resize;resize();loadGame();refresh();
 let last=performance.now(),walk=0;
 if(startWithModel)setInspect(true);
 const tagPoint=new V(),walls=obstacles.filter(o=>o[2]>1.6);let free=null;
