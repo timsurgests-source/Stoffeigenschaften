@@ -903,7 +903,10 @@ async function openExpedition(){
  const embeddedFlammi=/* embedded flammi */ "";
  const flammiBytes=embeddedFlammi?Uint8Array.from(atob(embeddedFlammi),c=>c.charCodeAt(0)).buffer:
    await fetch('./models/flammi.glb').then(r=>{if(!r.ok)throw Error('Flammi fehlt');return r.arrayBuffer()});
- const startWithModel=['#flammi','#tropfi','#forscher','#kolbe'].includes(location.hash);
+ const embeddedMagnetix=/* embedded magnetix */ "";
+ const magnetixBytes=embeddedMagnetix?Uint8Array.from(atob(embeddedMagnetix),c=>c.charCodeAt(0)).buffer:
+   await fetch('./models/magnetix.glb').then(r=>{if(!r.ok)throw Error('Magnetix fehlt');return r.arrayBuffer()});
+ const startWithModel=['#magnetix','#flammi','#tropfi','#forscher','#kolbe'].includes(location.hash);
 // A software renderer keeps the 3D camera and a depth buffer on WebGL-less clients.
 function software(){
  const domElement=document.createElement('canvas'),ctx=domElement.getContext('2d',{alpha:false});
@@ -1892,6 +1895,34 @@ function moveFire(dt,t,state){
  });
 }
 
+const magnetPivot=new T.Group();
+const playMagnet=makeResearcher(magnetixBytes,magnetPivot);
+const magnetCore=magnetPivot.getObjectByName('Float');
+const nuts=Array.from({length:6},(_,i)=>magnetCore.getObjectByName('Nut'+i));
+const fieldArcs=[0,1,2].map(i=>{
+ const path=new T.CatmullRomCurve3(Array.from({length:25},(_,j)=>{
+   const a=j*Math.PI/24;
+   return new V(-.324*Math.cos(a),.54+(.125+.062*i)*sin(a),-.067+.115*(i-1)*sin(a))
+ }));
+ const line=mesh(magnetCore,new T.TubeGeometry(path,42,.0065,6,false),0x399ae4,0,0,0,1,1,1);
+ line.material.emissive.setHex(0x1675bc);
+ return line;
+});
+let pull=0;
+function moveMagnet(dt,t,state){
+ playMagnet(dt,state,t);
+ const beat=.5-.5*cos(t*5.45);
+ pull+=((state===2?beat:state===1?1:0)-pull)*(1-Math.exp(-7*dt));
+ nuts.forEach((o,i)=>{
+   const s=i%2?1:-1,j=i>>1,a=t*1.9+j*2.08+.31*s;
+   const x=[.548,.566,.49][j]+.043*sin(a);
+   const y=[-.075,.269,.662][j]+.075*cos(a);
+   o.position.set(s*mix(x,.324+.106*(j-1),pull),mix(y,.655+.016*sin(a),pull),mix(.08+.17*sin(a),-.067+.089*cos(a),pull));
+   o.scale.setScalar([1.13,.77,.94][j]);
+ });
+ fieldArcs.forEach((o,i)=>o.visible=pull>.13+i*.25);
+}
+
 const MONS={flammi:['Flammi','Feuer','am Vulkan','brennbar ist'],tropfi:['Tropfi','Wasser','am See','sich in Wasser löst'],magnetix:['Magnetix','Magnet','in der Mine','magnetisch ist'],brocki:['Brocki','Gestein','in der Mine','eine Dichte zwischen 1,5 und 3 g/cm³ hat'],voltaro:['Voltaro','Strom','auf der Wiese','elektrischen Strom leitet'],frosti:['Frosti','Eis','im Schneefeld','schon unter 0 °C schmilzt'],zitrolli:['Zitrolli','Säure','im Zitronenhain','sauer ist'],laugo:['Laugo','Lauge','am See','alkalisch ist'],flaumi:['Flaumi','Schwebe','auf der Wiese','eine kleinere Dichte als Wasser hat']};
 let target=null,near=null,keys={},joy=[0,0],drag,elapsed=0,metProf=false;
 const seen=new Set(),proben=new Set(),leute=new Set(),actors=[];
@@ -1911,12 +1942,7 @@ function limbs(g,c,foot,arms=true){
  for(let a of [-1,1]){if(arms)orb(g,c,a*.535,-.101,0,.176,.097,.132).rotation.z=a*.58;orb(g,foot,a*.216,-.407,.09,.138,.086,.165)}}
 const shapes={
  tropfi(g){g.add(dropPivot)},
- magnetix(g){
-  const c=0xc3cad6;orb(g,c,0,0,0,.52,.48,.49);
-  let m=mesh(g,new T.TorusGeometry(.27,.1,8,18,Math.PI),0xe23b3b,0,.5,-.04,1,1,1);
-  for(let a of [-1,1]){cyl(g,0xe23b3b,a*.27,.38,-.04,.1,.26,1,10);cyl(g,0xf3f5f8,a*.27,.2,-.04,.104,.12,1,10);
-   let bolt=cyl(g,0x9aa3b2,a*.5,.02,.05,.09,.08,1,8);bolt.rotation.z=Math.PI/2}
-  face(g,.03,.475,.918);limbs(g,c,0x6f7a8a,false)},
+ magnetix(g){g.add(magnetPivot)},
  brocki(g){
   const c=0xa87850;orb(g,c,0,0,0,.56,.47,.5,bush);
   for(let j=0;j<9;j++){let a=j*.698;stone(g,[0x8a5c3b,0xb98558,0x7b5236][j%3],.43*cos(a),.34*sin(a),-.07,.2,.2,.26,rock)}
@@ -1984,6 +2010,7 @@ const placeMon=(id,x,z,s=.82,lift=0)=>{
  let a=actor('mon',id,MONS[id][0],x,z,{g,s,top:.95,lift,see:15});if(lift<=0)obstacles.push([x,z,.4]);
  if(id!=='tropfi')drop(blob(1.19*s,.94*s),x,z);return a};
 for(let id in spots)placeMon(id,...spots[id],id==='tropfi'?.87:.82,id==='tropfi'?-.02:id==='flaumi'?.75:0);
+const mineMagnet=actors.find(a=>a.id==='magnetix');mineMagnet.top=1.84;
 const volcanoFire=actors.find(a=>a.id==='flammi');volcanoFire.top=1.99;
 const lakeDrop=actors.find(a=>a.id==='tropfi');lakeDrop.top=1.98;
 const tropfiRipples=[0,1,2].map(()=>{let o=ring(S,0x9bfeff,-15.2,-.127,7.4,.63,.009);o.material.emissive.setHex(0x85eaff);o.rotation.x=Math.PI/2;return o});
@@ -2190,24 +2217,25 @@ function prepareStudio(){
  if(studioScene.userData.backdrop){const old=studioScene.userData.backdrop;studioScene.remove(old);old.geometry.dispose()}
  studioScene.userData.backdrop=bg;studioScene.add(bg);
 }
-let showKolbe=location.hash==='#kolbe',showDrop=location.hash==='#tropfi',showFire=location.hash==='#flammi',gesture=0;
+let showKolbe=location.hash==='#kolbe',showDrop=location.hash==='#tropfi',showFire=location.hash==='#flammi',showMagnet=location.hash==='#magnetix',gesture=0;
 function resetCreatures(){
+ mineMagnet.g.add(magnetPivot);magnetPivot.position.set(0,0,0);magnetPivot.scale.setScalar(1);magnetPivot.rotation.y=0;
  volcanoFire.g.add(firePivot);firePivot.position.set(0,0,0);firePivot.scale.setScalar(1);firePivot.rotation.y=0;
  lakeDrop.g.add(dropPivot);dropPivot.position.set(0,0,0);dropPivot.scale.setScalar(1);dropPivot.rotation.y=0;
 }
 function switchModel(){
  resetCreatures();
- const other=showKolbe||showDrop||showFire?hero:professor;
+ const other=showKolbe||showDrop||showFire||showMagnet?hero:professor;
  if(other===hero){S.add(hero);hero.position.copy(snapshot.pos);hero.rotation.y=snapshot.rot}
  else{kolbeActor.g.add(professor);professor.rotation.y=0;professor.scale.setScalar(1.075)}
- if(showDrop||showFire){kolbeActor.g.add(professor);professor.scale.setScalar(1.075);professor.rotation.y=0}
- const selected=showFire?firePivot:showDrop?dropPivot:showKolbe?professor:hero;
+ if(showDrop||showFire||showMagnet){kolbeActor.g.add(professor);professor.scale.setScalar(1.075);professor.rotation.y=0}
+ const selected=showMagnet?magnetPivot:showFire?firePivot:showDrop?dropPivot:showKolbe?professor:hero;
  studioScene.add(selected);selected.position.set(0,0,0);selected.scale.setScalar(1);
- $('who').textContent=showFire?'Flammi':showDrop?'Tropfi':showKolbe?'Prof. Kolbe':'Forscher';
- $('swap').textContent=showFire?'Forscher ansehen':showDrop?'Flammi ansehen':showKolbe?'Tropfi ansehen':'Prof. Kolbe ansehen';
- gesture=0;studRun=false;turnTo=studAngle=showDrop||showFire?.13:showKolbe?-.23:-.49;studZoom=zoomTo=0;updateButtons();
+ $('who').textContent=showMagnet?'Magnetix':showFire?'Flammi':showDrop?'Tropfi':showKolbe?'Prof. Kolbe':'Forscher';
+ $('swap').textContent=showMagnet?'Forscher ansehen':showFire?'Magnetix ansehen':showDrop?'Flammi ansehen':showKolbe?'Tropfi ansehen':'Prof. Kolbe ansehen';
+ gesture=0;studRun=false;turnTo=studAngle=showDrop||showFire||showMagnet?.13:showKolbe?-.23:-.49;studZoom=zoomTo=0;updateButtons();
 }
-$('swap').onclick=()=>{[showKolbe,showDrop,showFire]=[!showDrop&&!showKolbe&&!showFire,showKolbe,showDrop];switchModel()};
+$('swap').onclick=()=>{[showKolbe,showDrop,showFire,showMagnet]=[!showDrop&&!showKolbe&&!showFire&&!showMagnet,showKolbe,showDrop,showFire];switchModel()};
 function setInspect(flag){
  if(flag===inspecting)return;
  stop();fingers.clear();inspecting=flag;
@@ -2224,28 +2252,29 @@ function setInspect(flag){
  updateButtons();
 }
 function updateButtons(){
- $('jog').setAttribute('aria-pressed',String(showKolbe||showDrop||showFire?gesture!==0:studRun));
- $('jog').querySelector('span').textContent=showFire?['Aufflammen','Springen','Ruhe'][gesture]:showDrop?['Schwimmen','Freude','Ruhe'][gesture]:showKolbe?['Winken','Erklären','Ruhe'][gesture]:'Laufen';
- $('jog').querySelector('svg').style.display=showKolbe||showDrop||showFire?'none':'';
+ $('jog').setAttribute('aria-pressed',String(showKolbe||showDrop||showFire||showMagnet?gesture!==0:studRun));
+ $('jog').querySelector('span').textContent=showMagnet?['Anziehen','Pulsieren','Ruhe'][gesture]:showFire?['Aufflammen','Springen','Ruhe'][gesture]:showDrop?['Schwimmen','Freude','Ruhe'][gesture]:showKolbe?['Winken','Erklären','Ruhe'][gesture]:'Laufen';
+ $('jog').querySelector('svg').style.display=showKolbe||showDrop||showFire||showMagnet?'none':'';
  $('detail').setAttribute('aria-pressed',String(zoomTo>.5));
 }
 $('inspect').onclick=()=>setInspect(true);
 $('leave').onclick=()=>setInspect(false);
-$('jog').onclick=()=>{if(showKolbe||showDrop||showFire)gesture=(gesture+1)%3;else studRun=!studRun;updateButtons()};
+$('jog').onclick=()=>{if(showKolbe||showDrop||showFire||showMagnet)gesture=(gesture+1)%3;else studRun=!studRun;updateButtons()};
 $('flip').onclick=()=>{turnTo+=Math.PI};
 $('detail').onclick=()=>{zoomTo=zoomTo>.5?0:1;updateButtons()};
 function viewModel(dt){
  const ease=1-Math.exp(-dt*8.6);
  studAngle+=ease*(turnTo-studAngle);studZoom+=ease*(zoomTo-studZoom);
- if(showFire){firePivot.rotation.y=studAngle;firePivot.position.y=.79;firePivot.scale.setScalar(1.02)}
+ if(showMagnet){magnetPivot.rotation.y=studAngle;magnetPivot.position.y=.79;magnetPivot.scale.setScalar(1.09)}
+ else if(showFire){firePivot.rotation.y=studAngle;firePivot.position.y=.79;firePivot.scale.setScalar(1.02)}
  else if(showDrop){dropPivot.rotation.y=studAngle;dropPivot.position.y=.79;dropPivot.scale.setScalar(1.04)}
  else if(showKolbe){professor.rotation.y=studAngle;animateKolbe(dt,gesture,elapsed)}
  else{hero.rotation.y=studAngle;animateResearcher(dt,studRun,elapsed)}
  const ratio=studioCam.aspect,z=studZoom;
  const compact=innerHeight<560;
  const height=compact?3.18:showKolbe?3.06:2.86;
- const span=showDrop||showFire?mix(Math.max(compact?2.95:2.55,1.78/ratio),1.46,z):mix(height,Math.max(showKolbe?1.54:1.37,Math.min(2.65,(showKolbe?1.21:.96)/ratio)),z);
- const center=showDrop||showFire?mix(compact?.89:1.02,.92,z):mix(compact?.891:showKolbe?1.09:1.006,showKolbe?1.57:1.66,z),d=span/(2*Math.tan(33*Math.PI/360));
+ const span=showDrop||showFire||showMagnet?mix(Math.max(compact?2.95:2.55,(showMagnet?1.99:1.78)/ratio),1.46,z):mix(height,Math.max(showKolbe?1.54:1.37,Math.min(2.65,(showKolbe?1.21:.96)/ratio)),z);
+ const center=showDrop||showFire||showMagnet?mix(compact?.89:1.02,.92,z):mix(compact?.891:showKolbe?1.09:1.006,showKolbe?1.57:1.66,z),d=span/(2*Math.tan(33*Math.PI/360));
  studioCam.position.set(0,center,d);
  studioCam.updateProjectionMatrix();studioCam.updateMatrixWorld();
  const bg=studioScene.userData.backdrop;
@@ -2261,6 +2290,7 @@ function viewModel(dt){
   }
  }
  dye.needsUpdate=true;
+ if(showMagnet)moveMagnet(dt,elapsed,gesture);
  if(showFire)moveFire(dt,elapsed,gesture);
  if(showDrop)moveDrop(dt,elapsed,gesture,studioCam);
  R.render(studioScene,studioCam);
@@ -2349,6 +2379,9 @@ actors.forEach((a,i)=>{
  let v=tagPoint.set(a.x,a.y+a.top+(a.lift||0),a.z).project(camera),hide=d>a.see||v.z>1||v.z<0||Math.abs(v.x)>.93||Math.abs(v.y)>.9||behindWall(a);
  if(a.tag.hidden!==hide)a.tag.hidden=hide;
  if(!hide){a.tag.style.left=(1+v.x)*50+'%';a.tag.style.top=(1-v.y)*50+'%'}});
+const magnetDistance=dist(mineMagnet);
+if(magnetDistance<60)mineMagnet.g.position.y+=.21;
+if(magnetDistance<38)moveMagnet(dt,elapsed,magnetDistance<3?2:magnetDistance<7?1:0);
 const fireDistance=dist(volcanoFire);
 if(fireDistance<60)volcanoFire.g.position.y+=.19;
 if(fireDistance<38)moveFire(dt,elapsed,fireDistance<3?2:fireDistance<7?1:0);
