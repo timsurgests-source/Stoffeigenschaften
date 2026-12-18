@@ -2141,6 +2141,9 @@ function route(a){
    if((u||v)&&cells[m]&&field[m]<0&&cells[k+u]&&cells[k+v*GW]){field[m]=d;q.push(m)}}}}
 function steer2(a){
  let k=Math.round((pos.z+BZ)/GS)*GW+Math.round((pos.x+BX)/GS),start=k;
+ // Steht der Forscher knapp neben dem begehbaren Raster, geht es zuerst zur besten Nachbarzelle.
+ if(field[k]<0){let b=-1;for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++){let m=k+u+v*GW;if(field[m]>=0&&(b<0||field[m]<field[b]))b=m}
+  if(b>=0){let dx=b%GW*GS-BX-pos.x,dz=Math.floor(b/GW)*GS-BZ-pos.z;if(valid(pos.x+dx*.3,pos.z+dz*.3))return [dx,dz]}}
  if(field[k]>0)for(let n=0;n<3;n++){
   let b=k;
   for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++){let m=k+u+v*GW;if(field[m]>=0&&field[m]<field[b]&&field[k+u]>=0&&field[k+v*GW]>=0)b=m}
@@ -2158,8 +2161,13 @@ if(x||z)target=null;
 if(target){if(dist(target)<1.76)meet(target);else{[dx,dz]=steer2(target);if(aim){let a=Math.atan2(-dx,-dz)-yaw;yaw+=Math.atan2(sin(a),cos(a))*Math.min(1,dt*4.4)}}}
 let len=hypot(dx,dz);
 if(len){let a=Math.atan2(dx,dz)-hero.rotation.y;hero.rotation.y+=Math.atan2(sin(a),cos(a))*Math.min(1,dt*13);
- let f=dt*4.15/Math.max(1,len),X=pos.x+dx*f,Z=pos.z+dz*f;
- if(valid(X,Z))pos.set(X,0,Z);else if(valid(X,pos.z)&&dx)pos.x=X;else if(valid(pos.x,Z)&&dz)pos.z=Z;else target=null;walk+=dt*12}
+ // Bei ruckelndem Bild wären ganze Schritte zu groß; dann wird ein kürzerer versucht.
+ let f=dt*4.15/Math.max(1,len),moved=false;
+ for(let s of [1,.5,.25,.1]){
+  let X=pos.x+dx*f*s,Z=pos.z+dz*f*s;
+  if(valid(X,Z))pos.set(X,0,Z);else if(valid(X,pos.z)&&dx)pos.x=X;else if(valid(pos.x,Z)&&dz)pos.z=Z;else continue;
+  moved=true;break}
+ if(!moved)target=null;walk+=dt*12}
 pos.y=ground(pos.x,pos.z);drop(heroShadow,pos.x,pos.z);animateResearcher(dt,!!len,elapsed);
 animateWorld(elapsed);
 let radius=(zoom+2.86*smooth(1-camera.aspect))*cos(pitch);
