@@ -3720,7 +3720,9 @@ const root=document.getElementById('lab');
 root.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
  const f=ACT[b.dataset.act];if(!f)return;
+ const act=b.dataset.act,w0=root.querySelector('.win'),y0=w0?w0.scrollTop:0;
  if(f(b.dataset.arg)!=='keep'&&UI.screen)renderScreen();
+ if(act==='feed'||act==='feedServe'){const w=root.querySelector('.win');if(w)w.scrollTop=y0} // Scroll-Stelle beim Füttern behalten
  Labor.host.save()});
 root.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.inp;if(k&&UI.lab)UI.lab.inp[k]=e.target.value});
 document.addEventListener('keydown',e=>{
