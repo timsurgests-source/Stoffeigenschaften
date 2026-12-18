@@ -73,6 +73,8 @@ Fenster des 2D-Spiels erscheinen dann über der 3D-Ansicht.
   2D-Spiel aufgesetzt (Abschnitt „Extras“ in `build_welt.py`); fehlt dort eine
   erwartete Stelle, läuft die Welt ohne das Extra weiter. Die Raten-Regel gibt es
   hier nicht, weil nur fertig untersuchte Karten angeboten werden.
+- Stimmen: Die Begrüßungen der wichtigen Leute sind aufgenommen (`audio/w<Welt>_…mp3`,
+  Besetzung in `audio/WELT_STIMMEN.md`). Sie laufen, wenn der Ton im Spiel an ist.
 - Truhen öffnen sich, wenn man sie antippt oder daneben die Taste unten rechts drückt.
 
 ### Figuren in Kolbenhausen

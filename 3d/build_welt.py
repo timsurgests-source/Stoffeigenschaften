@@ -186,6 +186,28 @@ BRIDGE += r"""
 })();
 """
 
+import json
+_st = os.path.join(R, '3d', 'audio', 'welt_stimmen.json')
+BRIDGE += r"""
+/* ===== Stimmen der 3D-Welten: Begrüßungen der wichtigen Leute (Aufnahmen in 3d/audio) ===== */
+(function () {
+  try {
+    const HAVE = __STIMMEN__;   // Aufnahme-Name → Zeichenzahl je Satz (passt ein Satz nicht mehr zum Spieltext, bleibt er stumm)
+    const INTRO = { 3: INTRO3, 4: INTRO4, 5: INTRO5, 6: INTRO6, 7: INTRO7, 8: INTRO8, 9: INTRO9, 10: INTRO10, 11: INTRO11 };
+    const fill = t => t.replace(/\{name\}/g, S.name || 'Forscher');
+    // Ein einziges Audio-Element: iPads erlauben das Weiterspielen nur auf einem schon freigeschalteten Element.
+    const voice = new Audio(); let map = null, mapW = 0;
+    function file(t) {
+      if (mapW !== WORLD) { map = {}; mapW = WORLD; const I = INTRO[WORLD] || {}; Object.keys(I).forEach(id => { const h = HAVE['w' + WORLD + '_' + id]; if (h) I[id].forEach((l, i) => { if (h[i] === l.length) map[fill(l)] = 'w' + WORLD + '_' + id + '_' + (i + 1); }); }); }
+      return map[t];
+    }
+    const speak0 = TTS.speak, stop0 = TTS.stop;
+    TTS.stop = () => { voice.pause(); stop0(); };
+    TTS.speak = t => { voice.pause(); const f = SFX.on && file(t); if (!f) return speak0(t); stop0(); voice.src = './audio/' + f + '.mp3'; voice.play().catch(() => {}); };
+  } catch (e) { console.warn('3D-Stimmen nicht geladen', e); }
+})();
+""".replace('__STIMMEN__', json.dumps(json.load(open(_st, encoding='utf8')) if os.path.exists(_st) else {}, ensure_ascii=False, separators=(',', ':')))
+
 # ---------- Kopf und Bedienelemente ----------
 rep('<b>Salzhafen</b>', '<b class="wname">Welt</b>', 3)
 rep('<small>SALZHAFEN</small>', '<small class="wname">WELT</small>')
