@@ -57,9 +57,745 @@ header small{color:#ffd480;letter-spacing:3px}header,nav button{border-radius:16
     <button id="detail" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m16 16 6 6M7 10h6m-3-3v6"/></svg><span>Details</span></button>
   </div>
 </section>
-<nav><button id="inspect" title="Forscher ansehen" aria-label="Forscher ansehen"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4.3"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2Z"/></svg></button><button id="view" aria-label="Freie Sicht" title="Anzeigen ausblenden (F)" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><circle cx="12" cy="12" r="3"/></svg></button><button id="center" aria-label="Kamera ausrichten">◎</button><button id="book" aria-label="Forscherbuch"><svg width="21" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4q6-2 10 1 4-3 10-1v16q-6-2-10 1-4-3-10-1zM12 5v16"/></svg> <span>Forscherbuch </span><strong id="score">0/13</strong></button><button id="help" aria-label="Hilfe">?</button></nav>
+<nav><button id="inspect" title="Forscher ansehen" aria-label="Forscher ansehen"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4.3"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2Z"/></svg></button><button id="view" aria-label="Freie Sicht" title="Anzeigen ausblenden (F)" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><circle cx="12" cy="12" r="3"/></svg></button><button id="center" aria-label="Kamera ausrichten">◎</button><button id="book" aria-label="Forscherbuch"><svg width="21" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4q6-2 10 1 4-3 10-1v16q-6-2-10 1-4-3-10-1zM12 5v16"/></svg> <span>Forscherbuch </span><strong id="score">0/4</strong></button><button id="labbtn" hidden>Trennlabor</button><button id="snd" aria-label="Ton" title="Ton an/aus" aria-pressed="true">♪</button><button id="help" aria-label="Hilfe">?</button></nav>
 <div id="pad"><div id="stick"></div></div><div id="hint"></div><button id="use">Aktion</button>
 <dialog id="modal"><button id="close" aria-label="Schließen">×</button><small>STOFFMON • SALZHAFEN</small><section id="panel"></section></dialog>
+<style>
+#lab{font:400 17px/1.45 var(--f-body);color:var(--ink)}
+#lab *{touch-action:auto;user-select:auto}
+#lab :is(button,small,b){all:revert;box-sizing:border-box}
+#lab button,#lab input{font:inherit;color:inherit}
+#lab .typ{display:inline-block;padding:1px 10px;border-radius:999px;border:2px solid var(--ink);font-size:13px;font-weight:900;color:#fff}
+#lab .encp{display:flex;flex-direction:column;gap:12px;min-width:0}
+#lab .plate{align-self:flex-start;background:var(--panel);border:3px solid var(--ink);border-radius:12px;padding:4px 12px;font-weight:900;display:flex;flex-direction:column;gap:2px}
+#lab .hearts{display:flex;gap:4px}
+#lab .hearts svg{width:20px;height:20px}
+#lab .bubble{margin:0;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:12px 14px;font-size:18px;font-weight:700}
+#lab .bubble b{background:var(--sun-2);padding:0 4px;border-radius:4px}
+#lab .tbl-wrap{overflow-x:auto;border:3px solid var(--ink);border-radius:14px;background:#fff}
+#lab table.dex{border-collapse:collapse;width:100%;min-width:900px;font-size:14.5px}
+#lab table.dex th,#lab table.dex td{padding:7px 9px;border-bottom:2px solid var(--panel-2);text-align:left;vertical-align:middle;white-space:nowrap}
+#lab table.dex th{background:var(--panel-2);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+#lab table.dex td.nm{font-weight:900}
+#lab .q{display:inline-grid;place-items:center;min-width:26px;height:24px;border-radius:7px;background:var(--panel-2);color:var(--muted);font-weight:900}
+#lab .v{font-weight:800}
+#lab .v.yes{color:var(--ok)}
+#lab button{cursor:pointer;touch-action:manipulation}
+#lab{
+  --night:#141a33; --ink:#1d2340; --ink-2:#3a4368; --muted:#5a6488;
+  --panel:#f8fbff; --panel-2:#e9f1fb; --line:#c6d3e6;
+  --accent:#2d6cdf; --accent-2:#1f55b8; --sun:#ffd23f; --sun-2:#ffe98a;
+  --ok:#1f9d55; --ok-bg:#e1f5e9; --bad:#d23f3f; --bad-bg:#fde8e8; --info-bg:#e7f0fc;
+  --f-display:"Pixelify Sans","Nunito",system-ui,sans-serif;
+  --f-body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+#lab *{box-sizing:border-box}
+#lab [hidden]{display:none!important}
+#lab button,#lab input,#lab textarea{font:inherit;color:inherit}
+#lab button{cursor:pointer;touch-action:manipulation}
+#lab :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#lab .gbtn{min-height:46px;padding:6px 16px;border-radius:12px;border:3px solid var(--ink);background:var(--sun);font-weight:900;box-shadow:0 4px 0 var(--ink);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center;line-height:1.15;transition:transform .06s,box-shadow .06s}
+#lab .gbtn:hover:not(:disabled){filter:brightness(1.05)}
+#lab .gbtn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+#lab .gbtn.blue{background:var(--accent);color:#fff}
+#lab .gbtn.white{background:#fff}
+#lab .gbtn.green{background:var(--ok);color:#fff}
+#lab .gbtn.big{min-height:56px;font-size:19px;padding-inline:24px}
+#lab .gbtn.sm{min-height:40px;padding:4px 12px;font-size:15px}
+#lab .gbtn:disabled{opacity:.45;cursor:not-allowed}
+#lab .gbtn svg{flex:0 0 auto}
+#lab .screen{position:fixed;inset:0;z-index:20;background:rgba(14,19,40,.6);display:grid;place-items:center;padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(12px + env(safe-area-inset-bottom,0px))}
+#lab .win{background:var(--panel);border:4px solid var(--ink);border-radius:18px;width:min(1080px,100%);max-height:100%;overflow:auto;box-shadow:0 8px 0 var(--ink);display:flex;flex-direction:column;overscroll-behavior:contain}
+#lab .win.narrow{width:min(720px,100%)}
+#lab .win-head{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 18px;background:var(--accent);color:#fff;border-bottom:4px solid var(--ink);position:sticky;top:0;z-index:3}
+#lab .win-head h2{font-family:var(--f-display);font-size:24px;font-weight:700;margin:0;flex:1;line-height:1.1;letter-spacing:.01em}
+#lab .win-head .x{width:44px;height:44px;border-radius:10px;border:3px solid var(--ink);background:#fff;color:var(--ink);font-size:20px;font-weight:900}
+#lab .win-body{padding:16px 18px 20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+#lab h3{margin:0;font-size:18px;font-weight:900}
+#lab .lead{margin:0;max-width:66ch}
+#lab .note{margin:0;font-size:14.5px;color:var(--muted)}
+#lab .row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+#lab .msgs{display:flex;flex-direction:column;gap:8px}
+#lab .msgs:empty{display:none}
+#lab .msg{margin:0;padding:10px 12px 10px 42px;border-radius:12px;background:var(--info-bg);position:relative;font-size:16px;border:2px solid transparent}
+#lab .msg::before{content:"i";position:absolute;left:11px;top:10px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:13px;background:var(--accent);color:#fff}
+#lab .msg.ok{background:var(--ok-bg);border-color:rgba(31,157,85,.35)}
+#lab .msg.ok::before{content:"✓";background:var(--ok)}
+#lab .msg.bad{background:var(--bad-bg);border-color:rgba(210,63,63,.3)}
+#lab .msg.bad::before{content:"!";background:var(--bad)}
+#lab .rar{display:inline-block;padding:1px 9px;border-radius:999px;border:2px solid var(--ink);font-size:12px;font-weight:900;color:#fff;background:var(--rc);white-space:nowrap}
+.r-gewoehnlich{--rc:#7b8794}.r-ungewoehnlich{--rc:#2e9e4f}.r-selten{--rc:#2d6cdf}.r-episch{--rc:#8e44d9}.r-legendaer{--rc:#e08a00}
+#tags span[class^=r-],#panel span[class^=r-]{color:var(--rc);filter:brightness(1.5)}
+#lab .rar.r-legendaer{background:linear-gradient(110deg,#e08a00,#ffd23f,#e08a00);background-size:200% 100%;color:#3a2500;animation:rarShine 2.4s linear infinite}
+#lab .tcard[class*=r-]{border-color:var(--rc);box-shadow:0 0 0 2px var(--ink)}
+#lab .tcard.r-selten{background:linear-gradient(#fff,#eaf2ff)}
+#lab .tcard.r-episch{background:linear-gradient(#fff,#f1e6ff);box-shadow:0 0 0 2px var(--ink),0 0 14px #8e44d9aa}
+#lab .tcard.r-legendaer{background:linear-gradient(120deg,#fff8dc,#fff,#ffe9a8,#fff8dc);background-size:220% 100%;box-shadow:0 0 0 2px var(--ink),0 0 18px #ffb300cc;animation:rarShine 3.2s linear infinite}
+@keyframes rarShine{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){#lab .rar.r-legendaer,#lab .tcard.r-legendaer{animation:none}}
+#lab .rpbar{display:flex;gap:3px}
+#lab .rpbar i{flex:1;height:12px;border:2px solid var(--ink);border-radius:4px;background:#fff}
+#lab .rpbar i.on{background:var(--sun)}
+#lab .rpbar i.goal{box-shadow:0 0 0 2px var(--accent)}
+#lab .team{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+#lab .tcard{border:3px solid var(--ink);border-radius:16px;background:#fff;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+#lab .tcard h3{margin:0;font-size:19px}
+#lab .tcard .wish{font-size:15px;background:var(--panel-2);border-radius:10px;padding:8px 10px}
+#lab .lvl{display:flex;gap:3px;align-items:center}
+#lab .lvl i{width:14px;height:14px;border-radius:4px;border:2px solid var(--ink);background:#fff}
+#lab .lvl i.on{background:var(--sun)}
+#lab .lvl span{margin-left:6px;font-weight:800;font-size:14px}
+#lab .feedbox{border:3px dashed var(--accent);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--info-bg)}
+#lab .feedbox h3{margin:0}
+#lab .stoffs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+#lab .sbtn{display:flex;align-items:center;gap:8px;min-height:52px;padding:6px 10px 6px 6px;border-radius:12px;border:3px solid var(--ink);background:#fff;text-align:left;font-weight:800;font-size:15px;line-height:1.15}
+#lab .probe-panel{border-color:var(--accent);background:var(--info-bg)}
+#lab .sbtn.probe{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+#lab .rp{display:flex;flex-direction:column;gap:4px;padding:8px 10px;border-radius:12px;background:var(--panel-2);font-size:14px}
+#lab .rp small{color:var(--muted);font-weight:700}
+#lab .sbtn small{display:block;font-weight:600;color:var(--muted);font-size:12.5px}
+#lab .sbtn[aria-pressed="true"]{background:var(--sun)}
+#lab .sbtn:disabled{opacity:.45;cursor:not-allowed}
+#lab .sbtn.locked{border-style:dashed;color:var(--muted);background:var(--panel-2)}
+#lab .sbtn svg{flex:0 0 auto}
+#lab .sbtn>span,#lab .st-btn>span{min-width:0;-webkit-hyphens:auto;hyphens:auto}
+@media (max-width:520px){#lab .sbtn{font-size:14px;padding-right:6px;gap:6px}
+#lab .sbtn svg{width:28px;height:28px}
+#lab .st-btn{font-size:13.5px;padding-inline:8px;gap:6px}
+#lab .stations,#lab .shelf .stoffs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#lab .lab{display:grid;grid-template-columns:minmax(200px,240px) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:820px){#lab .lab{grid-template-columns:minmax(0,1fr)}}
+#lab .shelf{display:flex;flex-direction:column;gap:8px;min-width:0}
+#lab .shelf .stoffs{grid-template-columns:minmax(0,1fr)}
+@media (max-width:820px){#lab .shelf .stoffs{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+#lab .bench{display:flex;flex-direction:column;gap:12px;min-width:0}
+#lab .stations{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+#lab .st-btn{display:flex;align-items:center;gap:8px;min-height:50px;padding:6px 10px;border-radius:12px;border:3px solid var(--ink);background:#fff;font-weight:800;font-size:14.5px;text-align:left;line-height:1.1;position:relative}
+#lab .st-btn[aria-pressed="true"]{background:var(--sun)}
+#lab .st-btn .ck{position:absolute;top:-8px;right:-8px;width:22px;height:22px;border-radius:50%;background:var(--ok);color:#fff;border:2px solid var(--ink);display:grid;place-items:center;font-size:12px;font-weight:900}
+#lab .st-btn:disabled{opacity:.4;cursor:not-allowed}
+#lab .stage{border:3px solid var(--ink);border-radius:16px;overflow:hidden;background:#eef4fb}
+#lab .stage svg{display:block;width:100%;height:auto;max-height:52vh;touch-action:pan-y}
+#lab .ask{display:flex;flex-direction:column;gap:12px;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:14px 16px}
+#lab .battle{margin:-16px -18px -20px}
+#lab .bfield{display:flex;flex-wrap:wrap;gap:10px;padding:14px 18px;background:linear-gradient(#e7ddff,#b9a6e8);border-bottom:4px solid var(--ink)}
+#lab .hpcard{flex:1;min-width:200px;background:var(--panel);border:3px solid var(--ink);border-radius:12px;padding:4px 10px 6px;font-weight:900;font-size:15px}
+#lab .hpbar{height:12px;border:2px solid var(--ink);border-radius:8px;background:#fff;overflow:hidden;margin:3px 0}
+#lab .hpbar i{display:block;height:100%;background:var(--ok);transition:width .4s}
+#lab .hpbar i.low{background:#f0a020}
+#lab .hpbar i.crit{background:var(--bad)}
+#lab .bq{padding:14px 18px 18px;display:flex;flex-direction:column;gap:12px}
+#lab .bq .qq{margin:0;font-size:19px;font-weight:900}
+#lab .opts{display:flex;flex-wrap:wrap;gap:8px}
+#lab .opt{min-height:48px;padding:8px 16px;border-radius:12px;border:3px solid var(--ink);background:#fff;font-weight:800;box-shadow:0 3px 0 var(--ink);text-align:left}
+#lab .opt:hover:not(:disabled){background:var(--sun-2)}
+#lab .opt.right{background:var(--ok-bg);border-color:var(--ok)}
+#lab .opt.wrong{background:var(--bad-bg);border-color:var(--bad)}
+#lab .opt:disabled{cursor:default}
+#lab .calc{align-self:flex-start;display:flex;flex-direction:column;gap:8px;padding:10px;border:3px solid var(--ink);border-radius:14px;background:var(--panel-2)}
+#lab .calc output{display:block;min-height:44px;padding:6px 12px;border:3px solid var(--ink);border-radius:10px;background:#fff;font-size:22px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+#lab .calc-keys{display:grid;grid-template-columns:repeat(4,56px);gap:6px}
+#lab .calc-keys button{min-height:48px;border:3px solid var(--ink);border-radius:10px;background:#fff;font-size:20px;font-weight:800;color:var(--ink)}
+#lab .calc-keys button.op{background:var(--sun)}
+#lab .calc-keys button.wide{grid-column:1/-1;font-size:16px}
+#lab .numrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+#lab .numrow label{font-weight:800;min-width:150px}
+#lab .num-in{width:120px;min-height:48px;padding:6px 10px;border-radius:10px;border:3px solid var(--ink);background:#fff;font-size:19px;font-weight:800;text-align:center}
+#lab .toggle{min-height:44px;padding:6px 12px;border-radius:10px;border:3px solid var(--ink);background:#fff;font-weight:800}
+#lab .toggle[aria-pressed="true"]{background:var(--sun)}
+#lab .data{display:flex;flex-wrap:wrap;gap:8px}
+#lab .data span{padding:6px 12px;border-radius:999px;background:var(--panel-2);font-weight:800;font-variant-numeric:tabular-nums}
+#lab .readout{font-weight:800;font-variant-numeric:tabular-nums;color:var(--accent-2)}
+#lab .toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top,0px));transform:translateX(-50%);padding:10px 18px;border-radius:14px;background:var(--ink);color:#fff;font-weight:800;z-index:40;box-shadow:0 6px 18px rgba(0,0,0,.3);max-width:calc(100vw - 32px);text-align:center}
+</style>
+<div id="lab" lang="de"><div class="screen" id="screen" hidden></div><div class="toast" id="toast" role="status" hidden></div></div>
+<script>(()=>{
+// Trennlabor von Salzhafen: Code aus dem 2D-Spiel (src/stoffmon.html), in eigenem Namensraum
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const reduced = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const O = '#1d2340';
+function mix(a, b, t) {
+  const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const A = p(a), B = p(b);
+  return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * clamp(t, 0, 1)).toString(16).padStart(2, '0')).join('');
+}
+
+function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.tm); toast.tm = setTimeout(() => { el.hidden = true; }, 2600); }
+function winHTML(title, body, opt) {
+  opt = opt || {};
+  return `<div class="win ${opt.cls || ''}" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="win-head"><h2>${title}</h2>${opt.close === false ? '' : '<button type="button" class="x" id="win-close" data-act="close" aria-label="Schließen">✕</button>'}</div><div class="win-body">${body}</div></div>`;
+}
+const msgsHTML = list => `<div class="msgs">${(list || []).map(m => `<p class="msg ${m[0] === 'info' ? '' : m[0]}">${m[1]}</p>`).join('')}</div>`;
+const SFX = (() => {
+  let ctx = null, master = null, on = true;
+  try { on = localStorage.getItem('stoffmon-ton') !== '0'; } catch (e) { /* Standard: an */ }
+  function ac() {
+    if (!ctx) {
+      const A = window.AudioContext || window.webkitAudioContext; if (!A) return null;
+      try { ctx = new A(); master = ctx.createGain(); master.gain.value = 0.35; master.connect(ctx.destination); } catch (e) { ctx = null; return null; }
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  function tone(f, t, d, type, v, f2) {
+    const c = ctx, now = c.currentTime + t, o = c.createOscillator(), g = c.createGain();
+    o.type = type || 'square'; o.frequency.setValueAtTime(f, now);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, now + d);
+    g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(v || 0.15, now + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, now + d);
+    o.connect(g); g.connect(master); o.start(now); o.stop(now + d + 0.03);
+  }
+  const seq = (notes, step, type, v, len) => notes.forEach((f, i) => tone(f, i * step, len || step * 0.9, type, v));
+  const P = {
+    click: () => tone(1200, 0, 0.035, 'square', 0.04),
+    blip: () => tone(880, 0, 0.03, 'square', 0.035),
+    tick: () => seq([660, 990], 0.06, 'square', 0.09),
+    ok: () => seq([523, 659, 784, 1047], 0.07, 'square', 0.1),
+    bad: () => tone(200, 0, 0.25, 'sawtooth', 0.12, 110),
+    item: () => seq([784, 988, 1175, 1568], 0.08, 'triangle', 0.22),
+    enc: () => { tone(300, 0, 0.45, 'square', 0.1, 900); tone(900, 0.45, 0.25, 'square', 0.08, 400); },
+    catch: () => seq([523, 659, 784, 659, 784, 1047], 0.09, 'square', 0.1),
+    fanfare: () => { seq([523, 523, 523, 698], 0.12, 'square', 0.1); tone(880, 0.5, 0.45, 'square', 0.1); },
+    hit: () => tone(700, 0, 0.16, 'square', 0.13, 140),
+    hurt: () => tone(170, 0, 0.3, 'sawtooth', 0.14, 70),
+    win: () => { seq([392, 523, 659, 784, 659, 784], 0.11, 'square', 0.1); tone(1047, 0.66, 0.7, 'triangle', 0.2); },
+    lose: () => seq([392, 330, 262, 196], 0.18, 'triangle', 0.2),
+    spark: () => seq([1320, 1760, 1480, 2093], 0.045, 'square', 0.06),
+    travel: () => tone(200, 0, 0.6, 'triangle', 0.2, 800)
+  };
+
+  /* Hintergrundmelodie (im Browser erzeugt) und Stimmen-Absenkung – nur 3D */
+  let mg = null, timer = null, nextT = 0, bar = 0;
+  const hz = n => 440 * Math.pow(2, (n - 69) / 12), STEP = 0.3;
+  const BARS = [[48, [64, 67, 72, 67, 76, 72, 67, 72]], [45, [64, 69, 72, 69, 76, 72, 69, 72]], [41, [65, 69, 72, 69, 77, 72, 69, 72]], [43, [62, 67, 71, 67, 74, 71, 67, 74]],
+    [48, [72, 76, 79, 76, 72, 67, 64, 67]], [45, [72, 76, 81, 76, 72, 69, 64, 69]], [41, [69, 72, 77, 72, 69, 65, 60, 65]], [43, [67, 71, 74, 71, 79, 74, 71, 67]]];
+  function note(f, when, d, type, v) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, when); g.gain.exponentialRampToValueAtTime(v, when + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, when + d);
+    o.connect(g); g.connect(mg); o.start(when); o.stop(when + d + 0.03);
+  }
+  function fill() {
+    if (!ctx || ctx.state !== 'running') return;
+    if (nextT < ctx.currentTime) nextT = ctx.currentTime + 0.1;
+    while (nextT < ctx.currentTime + 1.5) {
+      const b = BARS[bar++ % BARS.length];
+      note(hz(b[0]), nextT, STEP * 3.6, 'triangle', 0.16); note(hz(b[0] + 7), nextT + STEP * 4, STEP * 3.6, 'triangle', 0.1);
+      b[1].forEach((n, i) => note(hz(n), nextT + i * STEP, STEP * 1.7, 'sine', i % 4 ? 0.06 : 0.09));
+      nextT += STEP * 8;
+    }
+  }
+  function musicOn() {
+    if (!on || timer || !ac()) return;
+    if (!mg) { mg = ctx.createGain(); mg.gain.value = 0.5; mg.connect(master); }
+    fill(); timer = setInterval(fill, 400);
+  }
+  function musicOff() { clearInterval(timer); timer = null; }
+  document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) ctx.suspend(); else if (on) ctx.resume(); });
+  return {
+    play(n) { if (!on || !P[n] || !ac()) return; try { P[n](); } catch (e) { /* ohne Ton weiter */ } },
+    unlock() { if (on) ac(); },
+    get on() { return on; },
+    toggle() { on = !on; try { localStorage.setItem('stoffmon-ton', on ? '1' : '0'); } catch (e) { /* egal */ } if (on && ac()) P.ok(); if (on) musicOn(); else musicOff(); return on; },
+    music: musicOn,
+    duck(d) { if (mg) mg.gain.setTargetAtTime(d ? 0.12 : 0.5, ctx.currentTime, 0.15); }
+  };
+})();
+
+const BG = `<rect width="640" height="360" fill="#eef4fb"/><g stroke="#dde7f3" stroke-width="2">${[70, 140, 210].map(y => `<line x1="0" x2="640" y1="${y}" y2="${y}"/>`).join('')}${[100, 260, 420, 580].map(x => `<line y1="0" y2="300" x1="${x}" x2="${x}"/>`).join('')}</g><rect y="300" width="640" height="60" fill="#c9d4e2"/><rect y="300" width="640" height="6" fill="#aebccf"/>`;
+const TXT = 'font-family="Nunito,system-ui,sans-serif" font-weight="800"';
+const seg = (p, a, b) => clamp((p - a) / (b - a), 0, 1);
+function burner(x, y, h, t) {
+  const fl = h + Math.sin(t * 40) * 3;
+  return `<rect x="${x - 26}" y="${y + 70}" width="52" height="14" rx="4" fill="#6b7a8f" stroke="${O}" stroke-width="2.5"/><rect x="${x - 9}" y="${y}" width="18" height="72" fill="#8a99ad" stroke="${O}" stroke-width="2.5"/>` +
+    (h > 0 ? `<path d="M${x - 10} ${y} Q${x - 12} ${y - fl * 0.5} ${x} ${y - fl} Q${x + 12} ${y - fl * 0.5} ${x + 10} ${y} Z" fill="#6a8cff" opacity=".85"/><path d="M${x - 5} ${y} Q${x - 6} ${y - fl * 0.3} ${x} ${y - fl * 0.55} Q${x + 6} ${y - fl * 0.3} ${x + 5} ${y} Z" fill="#b8e3ff"/>` : '');
+}
+
+const S = { c2: { m: {}, v: {}, pa: {}, steps: 0, kf: 0, vf: 0, pf: 0, medal: 0 }, caught: {} };
+const UI = { screen: null }, SCREENS = {};
+const sfx = n => SFX.play(n), save = () => Trenn.host.save(), stRec = () => {}, updateHUD = () => Trenn.host.refresh();
+const npcName = id => Trenn.host.name(id);
+let animId = null, animFin = null;
+function cancelAnim() { if (animId) cancelAnimationFrame(animId); animId = null; animFin = null; }
+function finishAnim() { const d = animFin; cancelAnim(); if (d) d(); }
+function renderScreen() {
+  const el = $('#screen');
+  if (!UI.screen) { el.hidden = true; el.innerHTML = ''; return; }
+  const fid = document.activeElement && document.activeElement.id;
+  el.hidden = false; el.innerHTML = SCREENS[UI.screen](); if (UI.screen === 'lab2') afterLab2Render();
+  const f = fid && document.getElementById(fid); if (f && !f.disabled) f.focus({ preventScroll: true });
+}
+function openScreen(name) { UI.screen = name; renderScreen(); }
+function closeScreen() { UI.screen = null; UI.enc = null; finishAnim(); renderScreen(); Trenn.host.refresh(); }
+// Belohnung für einen Auftrag: Das schwächste Stoffmon aus Kolbenhausen steigt eine Stufe auf (gemeinsamer Spielstand im Browser).
+const TEAM_NAMES = { flammi: ['Flammi', 'Flammdor'], tropfi: ['Tropfi', 'Tropfaron'], magnetix: ['Magnetix', 'Magnetron'], brocki: ['Brocki', 'Brockaton'], voltaro: ['Voltaro', 'Voltarion'], frosti: ['Frosti', 'Frostaria'], zitrolli: ['Zitrolli', 'Zitronix'], laugo: ['Laugo', 'Laugolia'], flaumi: ['Flaumi', 'Flaumara'], kristallo: ['Kristallo', 'Kristallon'], atomion: ['Atomion', 'Atomaxis'] };
+function teamReward() {
+  try {
+    const o = JSON.parse(localStorage.getItem('stoffmon3d-kolbenhausen')), team = o && o.lab && o.lab.team;
+    if (!team || !team.length) return '';
+    const mon = team.filter(x => x.lvl < 5 && TEAM_NAMES[x.sp]).sort((a, b) => a.lvl - b.lvl)[0];
+    if (!mon) return 'Alle deine Stoffmon aus Kolbenhausen sind schon auf Stufe 5.';
+    const N = TEAM_NAMES[mon.sp], old = N[mon.lvl >= 3 ? 1 : 0]; mon.lvl++;
+    localStorage.setItem('stoffmon3d-kolbenhausen', JSON.stringify(o));
+    return 'Belohnung: ' + old + ' aus deinem Team steigt auf Stufe ' + mon.lvl + '.' + (mon.lvl === 3 ? ' Es entwickelt sich zu ' + N[1] + '!' : '');
+  } catch (e) { return ''; }
+}
+// Reinstoffe der Küste (eigene, einfache Eigenschaftsliste für das Trennen)
+const K2 = {
+  eisen:    { n: 'Eisenspäne', col: '#4a4f57', korn: 'fein', mag: 1 },
+  schwefel: { n: 'Schwefel', col: '#f2d43a', korn: 'fein' },
+  kies:     { n: 'Kies', col: '#9c8f80', korn: 'grob' },
+  sand:     { n: 'Sand', col: '#e0c48a', korn: 'fein' },
+  salz:     { n: 'Kochsalz', col: '#ffffff', korn: 'fein', loes: 1 },
+  wasser:   { n: 'reines Wasser', col: '#8fd3ff', liq: 1, misch: 1 },
+  oel:      { n: 'Speiseöl', col: '#f2c94c', liq: 1, misch: 0 }
+};
+const GTYP = {
+  gemenge: { n: 'Gemenge', h: 'heterogen', d: 'Feste Stoffe sind miteinander vermischt. Man kann die Bestandteile oft mit bloßem Auge oder der Lupe erkennen.' },
+  suspension: { n: 'Suspension', h: 'heterogen', d: 'Ein ungelöster Feststoff schwimmt in einer Flüssigkeit. Das Gemisch ist trüb, mit der Zeit setzt sich der Feststoff ab.' },
+  emulsion: { n: 'Emulsion', h: 'heterogen', d: 'Zwei Flüssigkeiten, die sich nicht mischen, sind fein ineinander verteilt (Tröpfchen). Mit der Zeit bilden sich Schichten.' },
+  loesung: { n: 'Lösung', h: 'homogen', d: 'Ein Stoff ist in einer Flüssigkeit gelöst. Die Lösung ist klar – man sieht den gelösten Stoff nicht mehr.' }
+};
+const GT_ORDER = ['gemenge', 'suspension', 'emulsion', 'loesung'];
+const VERF = {
+  sieben:      { n: 'Sieben', prop: 'korn', how: 'Grobe Teilchen bleiben im Sieb, feine fallen durch.' },
+  magnet:      { n: 'Magnettrennung', prop: 'mag', how: 'Der Magnet zieht magnetische Stoffe heraus.' },
+  loesen:      { n: 'In Wasser lösen', prop: 'loes', how: 'Lösliche Stoffe lösen sich, unlösliche bleiben fest.' },
+  dekantieren: { n: 'Absetzen & Dekantieren', prop: 'dichte', how: 'Der schwerere Feststoff setzt sich ab, die Flüssigkeit wird vorsichtig abgegossen.' },
+  filtrieren:  { n: 'Filtrieren', prop: 'korn', how: 'Feste Teilchen bleiben im Filter (Rückstand), Flüssigkeit und Gelöstes laufen durch (Filtrat).' },
+  eindampfen:  { n: 'Eindampfen', prop: 'sdp', how: 'Die Flüssigkeit verdampft, der gelöste Feststoff bleibt zurück.' },
+  destillieren:{ n: 'Destillieren', prop: 'sdp', how: 'Die Flüssigkeit verdampft, wird im Kühler wieder flüssig und aufgefangen (Destillat).' },
+  scheiden:    { n: 'Scheidetrichter', prop: 'dichte', how: 'Zwei Flüssigkeiten, die sich nicht mischen, bilden Schichten. Die untere wird abgelassen.' }
+};
+const VERF_ORDER = ['sieben', 'magnet', 'loesen', 'dekantieren', 'filtrieren', 'eindampfen', 'destillieren', 'scheiden'];
+const EIG = { korn: 'Korngröße (Teilchengröße)', mag: 'Magnetismus', loes: 'Löslichkeit', dichte: 'Dichte', sdp: 'Siedetemperatur' };
+const EIG_ORDER = ['korn', 'mag', 'loes', 'dichte', 'sdp'];
+const V_ICON = {
+  sieben: `<path d="M3 9 h18 l-3 7 h-12z" fill="#c9a869" stroke="${O}" stroke-width="2"/><path d="M7 11 v4 M11 11 v4 M15 11 v4" stroke="${O}" stroke-width="1"/>`,
+  magnet: `<path d="M7 4 V12 a5 5 0 0 0 10 0 V4" fill="none" stroke="${O}" stroke-width="6"/><path d="M7 5 V12 a5 5 0 0 0 10 0 V5" fill="none" stroke="#e23b3b" stroke-width="2.6"/>`,
+  loesen: `<path d="M5 5 v14 h14 v-14" fill="#e8f6ff" stroke="${O}" stroke-width="2"/><path d="M6 12 h12 v6 h-12z" fill="#8fd3ff"/><path d="M15 3 l-4 13" stroke="${O}" stroke-width="2"/>`,
+  dekantieren: `<path d="M3 8 l8 -3 l3 9 l-8 3z" fill="#e8f6ff" stroke="${O}" stroke-width="2"/><path d="M14 12 q4 2 4 8" fill="none" stroke="#8fd3ff" stroke-width="2.5"/>`,
+  filtrieren: `<path d="M4 4 h16 l-6 9 v6 h-4 v-6z" fill="#fff" stroke="${O}" stroke-width="2"/><path d="M8 7 h8 l-4 5z" fill="#e0c48a"/>`,
+  eindampfen: `<path d="M4 13 q8 7 16 0z" fill="#fff" stroke="${O}" stroke-width="2"/><path d="M8 9 q-2 -3 0 -6 M12 9 q-2 -3 0 -6 M16 9 q-2 -3 0 -6" fill="none" stroke="#8a99ad" stroke-width="1.6"/>`,
+  destillieren: `<circle cx="7" cy="15" r="5" fill="#e8f6ff" stroke="${O}" stroke-width="2"/><path d="M10 11 l10 4 v5" fill="none" stroke="${O}" stroke-width="2"/><circle cx="20" cy="21" r="1.8" fill="#8fd3ff"/>`,
+  scheiden: `<path d="M6 3 h12 q0 10 -5 13 v5 h-2 v-5 q-5 -3 -5 -13z" fill="#8fd3ff" stroke="${O}" stroke-width="2"/><path d="M6.5 4 h11 q0 3 -0.6 5 h-9.8 q-0.6 -2 -0.6 -5z" fill="#f2c94c"/>`
+};
+const vIcon = (id, s) => `<svg width="${s || 24}" height="${s || 24}" viewBox="0 0 24 24" aria-hidden="true">${V_ICON[id]}</svg>`;
+const C = (k, ph) => ({ k: k, ph: ph || (K2[k].liq ? 'flüssig' : 'fest') });
+// Aufträge der Leute im Hafen
+const MISS = [
+  { id: 'm1', npc: 'finn', g: 'Eisen-Schwefel-Gemenge', typ: 'gemenge', comps: () => [C('eisen'), C('schwefel')], targets: ['schwefel'], gives: ['schwefel', 'eisen'],
+    ask: ['Ahoi! Beim Sturm ist ein Sack Eisenspäne in meinen Schwefel gekippt.', 'Ich brauche den Schwefel wieder sauber. Kannst du das im Trennlabor trennen?'], thanks: 'Danke! Mit sauberem Schwefel kann ich weiterarbeiten.' },
+  { id: 'm2', npc: 'kira', g: 'Kies-Sand-Gemenge', typ: 'gemenge', comps: () => [C('kies'), C('sand')], targets: ['sand'], gives: ['sand', 'kies'],
+    ask: ['Ich baue eine Sandburg für das Hafenfest – aber im Sand sind lauter Kieselsteine!', 'Ich brauche feinen Sand ohne Kies.'], thanks: 'Perfekter Sand! Das wird die schönste Sandburg im Hafen.' },
+  { id: 'm3', npc: 'lotte', g: 'Meerwasser', typ: 'loesung', comps: () => [C('wasser'), C('salz', 'gelöst')], targets: ['salz'], gives: ['salz'],
+    ask: ['Ich koche Fischsuppe, aber das Salz ist ausgegangen.', 'Im Meerwasser ist doch Salz! Kannst du mir daraus Salz gewinnen?'], thanks: 'Hmm, lecker – mit echtem Meersalz!' },
+  { id: 'm4', npc: 'jorge', g: 'Meerwasser', typ: 'loesung', comps: () => [C('wasser'), C('salz', 'gelöst')], targets: ['wasser'], gives: ['wasser'],
+    ask: ['Mein Trinkwasser ist alle, und ich muss bald auslaufen.', 'Meerwasser kann man nicht trinken – viel zu salzig. Ich brauche reines Wasser daraus!'], thanks: 'Reines Wasser! Jetzt kann ich in See stechen.' },
+  { id: 'm5', npc: 'ole', g: 'Öl-Wasser-Gemisch', typ: 'emulsion', comps: () => [C('wasser'), C('oel')], targets: ['oel'], gives: ['oel', 'wasser'],
+    ask: ['Aus einem Boot ist Öl ins Hafenbecken gelaufen. Die Wellen haben alles durchgeschüttelt.', 'Hier ist ein Eimer davon. Hol das Öl aus dem Wasser, bevor es den Stoffmon schadet!'], thanks: 'Super, das Öl ist raus! Die Stoffmon im Hafen sind dir dankbar.' },
+  { id: 'm6', npc: 'mia', g: 'Schlammwasser', typ: 'suspension', comps: () => [C('wasser'), C('sand')], targets: ['wasser'], gives: ['wasser', 'sand'],
+    ask: ['Der Sturm hat Sand in unseren Brunnen gespült. Das Wasser ist ganz trüb!', 'Wie bekomme ich das Wasser wieder klar?'], thanks: 'Klares Wasser! Vielen Dank.' },
+  { id: 'm7', npc: 'sami', g: 'Streusalz mit Sand', typ: 'gemenge', comps: () => [C('sand'), C('salz')], targets: ['salz'], gives: ['salz', 'sand'],
+    ask: ['Ich bin Salzsieder. In mein Salzlager ist Sand geweht.', 'Salz und Sand sehen ähnlich aus und sind beide fein – Sieben klappt nicht. Kannst du das Salz trotzdem zurückgewinnen? Tipp: Das geht in mehreren Schritten.'], thanks: 'Mein Salz ist wieder rein. Du bist ein echter Trennprofi!' },
+  { id: 'fin', npc: 'hanne', g: 'Hafenschlamm', typ: 'suspension', comps: () => [C('wasser'), C('sand'), C('eisen'), C('salz', 'gelöst')], targets: ['eisen', 'sand', 'salz'], gives: ['eisen', 'sand', 'salz'],
+    ask: ['Jetzt kommt meine große Prüfung: der Hafenschlamm!', 'Darin stecken Eisenspäne, Sand und gelöstes Salz in Wasser. Gewinne Eisen, Sand und Salz zurück – jeden Stoff rein!'], thanks: 'Hervorragend! Du bist offiziell Trennmeister von Salzhafen!' }
+];
+const MISS_BY = {}; MISS.forEach(m => { MISS_BY[m.id] = m; MISS_BY['npc:' + m.npc] = m; });
+const C2_MAIN = MISS.filter(m => m.id !== 'fin');
+const FINAL_AT = 5;
+const C2_SP = ['salzling', 'sandkrab', 'ferrox', 'destillo'];
+const COND2 = {
+  salzling: { t: 'einen Reinstoff, der sich in Wasser löst', f: it => !it.g && K2[it.k].loes },
+  sandkrab: { t: 'einen festen Reinstoff, der sich nicht in Wasser löst und nicht magnetisch ist', f: it => !it.g && !K2[it.k].liq && !K2[it.k].loes && !K2[it.k].mag },
+  ferrox: { t: 'einen magnetischen Reinstoff', f: it => !it.g && K2[it.k].mag },
+  destillo: { t: 'eine reine Flüssigkeit – also einen flüssigen Reinstoff', f: it => !it.g && K2[it.k].liq }
+};
+const c2Done = () => C2_MAIN.filter(m => S.c2.m[m.id] === 2).length;
+const caughtC2 = () => C2_SP.filter(sp => S.caught[sp]).length;
+function c2Items() {
+  const out = [], seen = {};
+  MISS.forEach(m => { if (S.c2.m[m.id] === 2) m.gives.forEach(k => { if (!seen[k]) { seen[k] = 1; out.push({ id: 'r:' + k, k: k, n: K2[k].n, g: false }); } }); });
+  MISS.forEach(m => { if (S.c2.m[m.id] >= 1 && !seen['g' + m.g]) { seen['g' + m.g] = 1; out.push({ id: 'g:' + m.id, n: m.g, g: true, m: m }); } });
+  return out;
+}
+const compText = list => list.map(c => K2[c.k].n.replace('reines ', '') + (c.ph === 'gelöst' ? ' (gelöst)' : '')).join(', ');
+function k2Trait(k) { const s = K2[k]; return s.n + ': ' + (s.liq ? 'flüssig' : 'fest') + (s.liq ? '' : s.loes ? ', löst sich in Wasser' : ', löst sich nicht in Wasser') + (s.mag ? ', magnetisch' : '') + '.'; }
+function itemIcon(it, s) {
+  s = s || 34;
+  if (it.g) { const cs = it.m.comps(); return `<svg width="${s}" height="${s}" viewBox="0 0 32 32" aria-hidden="true"><rect x="9" y="3" width="14" height="5" rx="1.5" fill="${O}"/><rect x="6" y="7" width="20" height="23" rx="6" fill="#fff" stroke="${O}" stroke-width="2.2"/>${cs.map((c, i) => `<circle cx="${11 + i * 4}" cy="${21 + (i % 2) * 3}" r="3.2" fill="${K2[c.k].col}" stroke="${O}" stroke-width=".8"/>`).join('')}</svg>`; }
+  return `<svg width="${s}" height="${s}" viewBox="0 0 32 32" aria-hidden="true"><rect x="9" y="3" width="14" height="5" rx="1.5" fill="${O}"/><rect x="6" y="7" width="20" height="23" rx="6" fill="#fff" stroke="${O}" stroke-width="2.2"/><path d="M9 15 H23 V25 a3 3 0 0 1 -3 3 H12 a3 3 0 0 1 -3 -3Z" fill="${K2[it.k].col}" stroke="${O}" stroke-width="1"/></svg>`;
+}
+
+/* ---------- Trenn-Regeln ---------- */
+// v = Liste von Bestandteilen {k, ph: 'fest' | 'gelöst' | 'flüssig'}
+function applyVerf(verf, v, mis) {
+  const liq = v.filter(c => c.ph === 'flüssig'), fest = v.filter(c => c.ph === 'fest'), gel = v.filter(c => c.ph === 'gelöst');
+  const F = (msg, view) => ({ ok: false, msg: msg, view: view || { stay: v, move: [] } });
+  const asFest = l => l.map(c => ({ k: c.k, ph: 'fest' }));
+  if (v.length === 1) return F('Das ist schon ein Reinstoff – da gibt es nichts mehr zu trennen.');
+  switch (verf) {
+    case 'sieben': {
+      if (liq.length) return F('Die Flüssigkeit läuft mitsamt allem Feinen durchs Sieb. Sieben trennt nur trockene, feste Stoffe mit unterschiedlicher Korngröße.', { stay: [], move: v });
+      const grob = fest.filter(c => K2[c.k].korn === 'grob'), fein = fest.filter(c => K2[c.k].korn !== 'grob');
+      if (!grob.length) return F('Alle Körner sind fein und fallen gemeinsam durchs Sieb. Sieben klappt nur, wenn die Körner unterschiedlich groß sind.', { stay: [], move: v });
+      if (!fein.length) return F('Alle Körner sind grob und bleiben im Sieb.', { stay: v, move: [] });
+      return { ok: true, fr: [grob, fein], view: { stay: grob, move: fein }, msg: 'Die groben Teilchen (' + compText(grob) + ') bleiben im Sieb, die feinen (' + compText(fein) + ') fallen durch.' };
+    }
+    case 'magnet': {
+      const mag = fest.filter(c => K2[c.k].mag), rest = v.filter(c => mag.indexOf(c) < 0);
+      if (!mag.length) return F('Der Magnet zieht nichts an – keiner der Bestandteile ist magnetisch.');
+      return { ok: true, fr: [mag, rest], view: { stay: rest, move: mag }, msg: 'Der Magnet zieht ' + compText(mag) + ' heraus. Zurück bleibt: ' + compText(rest) + '.' };
+    }
+    case 'loesen': {
+      if (liq.length) return F('Hier ist schon Flüssigkeit drin. „In Wasser lösen“ hilft bei trockenen Gemengen.');
+      const sol = fest.filter(c => K2[c.k].loes);
+      if (!sol.length) return F('Nichts davon löst sich in Wasser. Du hast jetzt nur nasse Feststoffe – das trennt nichts.');
+      const nv = fest.map(c => K2[c.k].loes ? { k: c.k, ph: 'gelöst' } : c).concat([{ k: 'wasser', ph: 'flüssig' }]);
+      return { ok: true, fr: [nv], view: { stay: nv, move: [] }, msg: compText(sol) + ' löst sich im Wasser, ' + (fest.length > sol.length ? compText(fest.filter(c => !K2[c.k].loes)) + ' bleibt ungelöst. Jetzt ist es eine Suspension.' : 'es entsteht eine Lösung.') };
+    }
+    case 'filtrieren': case 'dekantieren': {
+      const word = verf === 'filtrieren' ? 'filtrieren' : 'abgießen';
+      if (!liq.length) return F('Ohne Flüssigkeit kann man nichts ' + word + '.');
+      if (!fest.length) return F(verf === 'filtrieren' ? 'Alles läuft durch den Filter! Gelöste Stoffe und Flüssigkeiten sind so klein, dass sie durch die Poren des Filterpapiers passen.' : 'Es setzt sich nichts ab – Gelöstes und Flüssigkeiten bleiben verteilt. Beim Abgießen kommt alles mit.', { stay: [], move: v });
+      if (liq.length > 1) return F('Die zwei Flüssigkeiten laufen beide durch – sie werden so nicht getrennt.', { stay: fest, move: liq.concat(gel) });
+      const filtrat = liq.concat(gel);
+      return { ok: true, fr: [fest, filtrat], view: { stay: fest, move: filtrat }, msg: (verf === 'filtrieren' ? 'Im Filter bleibt der Rückstand: ' : 'Am Boden bleibt der Bodensatz: ') + compText(fest) + '. ' + (verf === 'filtrieren' ? 'Durch läuft das Filtrat: ' : 'Abgegossen wird: ') + compText(filtrat) + '.' };
+    }
+    case 'eindampfen': {
+      if (!liq.length) return F('Da ist keine Flüssigkeit, die verdampfen könnte.');
+      if (mis.targets.some(t => liq.some(c => c.k === t))) return F('Halt! Beim Eindampfen verdampft ' + compText(liq) + ' in die Luft – genau das brauchst du doch!', { stay: [], move: liq });
+      if (liq.length > 1) return F('Bei zwei Flüssigkeiten verdampft zuerst die eine – das Öl wird dabei gefährlich heiß. Dafür gibt es ein besseres Verfahren.', { stay: [], move: liq });
+      if (fest.length) return F('Der ungelöste Feststoff bleibt mit im Rückstand – dann ist wieder alles vermischt. Trenne ihn vorher ab.', { stay: fest.concat(asFest(gel)), move: liq });
+      if (!gel.length) return F('Das Wasser verdampft einfach – zurück bleibt nichts.', { stay: [], move: liq });
+      return { ok: true, fr: [asFest(gel)], view: { stay: asFest(gel), move: liq }, msg: 'Das Wasser verdampft, zurück bleiben Kristalle: ' + compText(asFest(gel)) + '.' };
+    }
+    case 'destillieren': {
+      if (!liq.length) return F('Destillieren geht nur mit Flüssigkeiten.');
+      if (fest.length) return F('Mit ungelöstem Feststoff spritzt und brennt es im Kolben an. Trenne den Feststoff vorher ab – das geht viel einfacher.');
+      if (liq.length > 1) return F('Öl und Wasser mischen sich gar nicht. Sie zu destillieren ist umständlich und gefährlich – nimm ein einfacheres Verfahren.');
+      return { ok: true, fr: [liq, asFest(gel)], view: { stay: asFest(gel), move: liq }, msg: 'Das Wasser verdampft, wird im Kühler wieder flüssig und tropft als Destillat in die Vorlage. Im Kolben bleibt: ' + compText(asFest(gel)) + '.' };
+    }
+    case 'scheiden': {
+      if (liq.length < 2) return F('Den Scheidetrichter nimmt man für zwei Flüssigkeiten, die sich nicht mischen. Die gibt es hier nicht.', { stay: [], move: v });
+      if (fest.length) return F('Erst die Feststoffe abtrennen, sonst verstopft der Hahn.');
+      const unten = v.filter(c => c.k !== 'oel'), oben = v.filter(c => c.k === 'oel');
+      return { ok: true, fr: [oben, unten], view: { stay: oben, move: unten }, msg: 'Nach kurzer Zeit bilden sich zwei Schichten: Öl oben, Wasser unten. Das Wasser wird unten abgelassen, das Öl bleibt im Trichter.' };
+    }
+  }
+  return F('Das klappt nicht.');
+}
+function c2Solved(st, mis) { return mis.targets.every(t => st.ves.some(v => v.length === 1 && v[0].k === t && v[0].ph !== 'gelöst')); }
+
+/* ---------- Zeichnen der Gemische ---------- */
+function rng(seed) { let x = seed; return () => { x = (x * 9301 + 49297) % 233280; return x / 233280; }; }
+const KSEED = { eisen: 3, schwefel: 7, kies: 11, sand: 13, salz: 17, wasser: 19, oel: 23 };
+function stuff(comps, x, y, w, h, op, mode) {
+  if (!comps.length || op <= 0.02) return '';
+  const liq = comps.filter(c => c.ph === 'flüssig'), fest = comps.filter(c => c.ph === 'fest'), gel = comps.filter(c => c.ph === 'gelöst');
+  let s = `<g opacity="${op.toFixed(2)}">`, bottom = y + h;
+  const dots = (c, x0, y0, w0, h0, n) => {
+    const r = rng(KSEED[c.k]), K = K2[c.k], big = K.korn === 'grob';
+    let o = '';
+    for (let i = 0; i < (big ? Math.max(3, n / 4) : n); i++) {
+      const cx = x0 + 4 + r() * (w0 - 8), cy = y0 + 3 + r() * Math.max(1, h0 - 6);
+      o += big ? `<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="6" ry="4.5" fill="${K.col}" stroke="${O}" stroke-width="1.2"/>`
+        : c.k === 'salz' ? `<rect x="${(cx - 2).toFixed(1)}" y="${(cy - 2).toFixed(1)}" width="4" height="4" fill="#fff" stroke="#8a99ad" stroke-width=".8"/>`
+        : `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${c.k === 'eisen' ? 1.8 : 2.2}" fill="${K.col}"${c.k === 'sand' || c.k === 'schwefel' ? ` stroke="${mix(K.col, O, 0.4)}" stroke-width=".6"` : ''}/>`;
+    }
+    return o;
+  };
+  if (liq.length) {
+    const water = liq.filter(c => c.k !== 'oel'), oil = liq.filter(c => c.k === 'oel');
+    const lh = h * 0.72, top = bottom - lh;
+    if (mode === 'emul' && water.length && oil.length) {
+      s += `<rect x="${x}" y="${top}" width="${w}" height="${lh}" fill="${K2.wasser.col}" opacity=".85"/>`;
+      const r = rng(5); for (let i = 0; i < 14; i++) s += `<circle cx="${(x + 6 + r() * (w - 12)).toFixed(1)}" cy="${(top + 6 + r() * (lh - 12)).toFixed(1)}" r="${(3 + r() * 3).toFixed(1)}" fill="${K2.oel.col}" stroke="${O}" stroke-width=".6"/>`;
+    } else {
+      const wh = water.length ? (oil.length ? lh * 0.6 : lh) : 0;
+      if (wh) s += `<rect x="${x}" y="${bottom - wh}" width="${w}" height="${wh}" fill="${K2.wasser.col}" opacity=".85"/>`;
+      if (oil.length) s += `<rect x="${x}" y="${top}" width="${w}" height="${lh - wh}" fill="${K2.oel.col}" opacity=".95"/>`;
+    }
+    if (gel.length) { const r = rng(9); for (let i = 0; i < 10; i++) s += `<path d="M${(x + 5 + r() * (w - 10)).toFixed(1)} ${(top + 5 + r() * (lh - 10)).toFixed(1)} l2 -2 l2 2 l-2 2z" fill="#ffffff" opacity=".9"/>`; }
+    if (fest.length) {
+      const sh = Math.min(22, h * 0.25);
+      if (mode === 'trueb') { fest.forEach(c => { s += dots(c, x, top + 4, w, lh - 8, 26); }); s += `<rect x="${x}" y="${top}" width="${w}" height="${lh}" fill="#c9a869" opacity=".18"/>`; }
+      else fest.forEach((c, i) => { s += dots(c, x, bottom - sh, w, sh, 30); });
+    }
+  } else if (fest.length) {
+    const hh = Math.min(h * 0.55, 46), top = bottom - hh;
+    s += `<path d="M${x} ${bottom} Q${x + w * 0.2} ${top} ${x + w / 2} ${top} Q${x + w * 0.8} ${top} ${x + w} ${bottom} Z" fill="${mix(K2[fest[0].k].col, fest.length > 1 ? K2[fest[1].k].col : K2[fest[0].k].col, 0.5)}" stroke="${O}" stroke-width="1.5"/>`;
+    fest.forEach(c => { s += dots(c, x + w * 0.15, top + hh * 0.25, w * 0.7, hh * 0.7, 22); });
+  } else if (gel.length) s += dots({ k: gel[0].k }, x, bottom - 12, w, 12, 16);
+  return s + '</g>';
+}
+const lbl = (x, y, t, anchor) => `<text x="${x}" y="${y}" text-anchor="${anchor || 'middle'}" font-size="14" fill="${O}" ${TXT}>${esc(t)}</text>`;
+const beaker = (x, y, w, h, id) => `<clipPath id="${id}"><rect x="${x + 3}" y="${y}" width="${w - 6}" height="${h - 3}" rx="6"/></clipPath>`;
+const beakerLine = (x, y, w, h) => `<path d="M${x} ${y} V${y + h - 8} Q${x} ${y + h} ${x + 8} ${y + h} H${x + w - 8} Q${x + w} ${y + h} ${x + w} ${y + h - 8} V${y}" fill="rgba(255,255,255,.35)" stroke="${O}" stroke-width="3"/>`;
+function mixMode(v, typ) { return typ === 'emulsion' ? 'emul' : (v.some(c => c.ph === 'flüssig') && v.some(c => c.ph === 'fest') ? 'trueb' : ''); }
+// Zeigt ein Gefäß mit Gemisch (für die Einordnung)
+function sceneShow(v, typ) {
+  return BG + `<defs>${beaker(250, 110, 140, 180, 'cs')}</defs><g clip-path="url(#cs)">${stuff(v, 253, 110, 134, 177, 1, mixMode(v, typ))}</g>${beakerLine(250, 110, 140, 180)}`;
+}
+function sceneVerf(verf, v, res, p, typ) {
+  const t = seg(p, 0.2, 0.85), stay = res.view.stay, move = res.view.move, md = mixMode(v, typ);
+  const end = p >= 0.99, fin = (l, x, y) => end && l.length ? lbl(x, y, compText(l)) : '';
+  let h = BG, defs = '';
+  const src = (x, y, w, hh, id) => { defs += beaker(x, y, w, hh, id); return `<g clip-path="url(#${id})">${t < 1 ? stuff(v.filter(c => stay.indexOf(c) < 0 && move.indexOf(c) < 0), x + 3, y, w - 6, hh - 3, 1, md) : ''}${stuff(stay, x + 3, y, w - 6, hh - 3, 1, t > 0.5 ? '' : md)}${stuff(move, x + 3, y, w - 6, hh - 3, 1 - t, md)}</g>`; };
+  const dst = (x, y, w, hh, id) => { defs += beaker(x, y, w, hh, id); return `<g clip-path="url(#${id})">${stuff(move, x + 3, y, w - 6, hh - 3, t, '')}</g>${beakerLine(x, y, w, hh)}`; };
+  const stream = (x1, y1, x2, y2) => t > 0 && t < 1 && move.length ? [0, 1, 2, 3].map(i => { const q = ((p * 6 + i / 4) % 1); return `<circle cx="${x1 + (x2 - x1) * q}" cy="${y1 + (y2 - y1) * q}" r="4" fill="${K2[move[0].k].col}" stroke="${O}" stroke-width="1"/>`; }).join('') : '';
+  switch (verf) {
+    case 'sieben':
+      h += src(210, 90, 220, 70, 'c1') + `<path d="M210 90 L230 160 H410 L430 90" fill="none" stroke="${O}" stroke-width="3"/>` + [0, 1, 2, 3, 4, 5, 6, 7].map(i => `<line x1="${238 + i * 22}" y1="160" x2="${238 + i * 22}" y2="166" stroke="${O}" stroke-width="2"/>`).join('');
+      h += `<line x1="230" y1="163" x2="410" y2="163" stroke="${O}" stroke-width="2" stroke-dasharray="3 3"/>` + stream(320, 170, 320, 240) + dst(250, 220, 140, 80, 'c2') + fin(stay, 320, 80) + fin(move, 320, 325);
+      break;
+    case 'magnet': {
+      const my = 40 + 70 * seg(p, 0, 0.25);
+      h += src(230, 220, 180, 75, 'c1') + `<ellipse cx="320" cy="296" rx="100" ry="10" fill="#c6d3e6" stroke="${O}" stroke-width="2.5"/>`;
+      h += `<g transform="translate(320 ${my})"><path d="M-30 60 V22 A30 30 0 0 1 30 22 V60" fill="none" stroke="${O}" stroke-width="26"/><path d="M-30 60 V22 A30 30 0 0 1 30 22 V60" fill="none" stroke="#e23b3b" stroke-width="18"/><rect x="-42" y="56" width="24" height="14" fill="#dfe4ea" stroke="${O}" stroke-width="2.5"/><rect x="18" y="56" width="24" height="14" fill="#dfe4ea" stroke="${O}" stroke-width="2.5"/></g>`;
+      h += stuff(move, 270, my + 70, 100, 30, t, '') + stream(320, 220, 320, my + 85) + fin(stay, 320, 330) + fin(move, 450, my + 80);
+      break; }
+    case 'loesen': {
+      const nv = res.ok ? res.fr[0] : v;
+      defs += beaker(250, 120, 140, 175, 'c1');
+      h += `<g clip-path="url(#c1)">${stuff(v, 253, 120, 134, 172, 1 - t, '')}${stuff(nv, 253, 120, 134, 172, t, res.ok ? 'trueb' : '')}</g>${beakerLine(250, 120, 140, 175)}`;
+      if (p < 0.5) h += `<path d="M120 60 l60 -10 l10 50 l-60 10z" fill="#e8f6ff" stroke="${O}" stroke-width="3"/><path d="M188 70 Q230 70 280 ${150}" fill="none" stroke="${K2.wasser.col}" stroke-width="7"/>`;
+      if (p > 0.4 && p < 0.95) h += `<line x1="${330 + Math.sin(p * 40) * 25}" y1="90" x2="${320 - Math.sin(p * 40) * 20}" y2="270" stroke="#8a99ad" stroke-width="6" stroke-linecap="round"/>`;
+      if (end) h += lbl(320, 325, res.ok ? compText(nv) : 'keine Trennung');
+      break; }
+    case 'filtrieren':
+      defs += `<clipPath id="c1"><path d="M240 70 H400 L330 170 H310 Z"/></clipPath>`;
+      h += `<g clip-path="url(#c1)">${stuff(v.filter(c => stay.indexOf(c) < 0 && move.indexOf(c) < 0), 240, 70, 160, 100, 1, md)}${stuff(stay, 270, 110, 100, 60, 1, '')}${stuff(move, 240, 70, 160, 100, 1 - t, md)}</g>`;
+      h += `<path d="M240 70 H400 L330 170 V215 H310 V170 Z" fill="rgba(255,255,255,.3)" stroke="${O}" stroke-width="3"/><path d="M252 76 H388 L322 160Z" fill="none" stroke="#c9b48a" stroke-width="2" stroke-dasharray="5 3"/>`;
+      h += stream(320, 215, 320, 250) + dst(260, 230, 120, 75, 'c2') + fin(stay, 470, 120) + fin(move, 320, 330);
+      break;
+    case 'dekantieren': {
+      const ang = -55 * seg(p, 0.15, 0.6);
+      defs += beaker(140, 170, 120, 120, 'c1');
+      h += `<g transform="rotate(${ang} 255 170)"><g clip-path="url(#c1)">${stuff(stay, 143, 170, 114, 117, 1, '')}${stuff(move, 143, 170, 114, 117, 1 - t, md)}</g>${beakerLine(140, 170, 120, 120)}</g>`;
+      h += stream(270, 150, 400, 240) + dst(370, 210, 130, 90, 'c2') + fin(stay, 200, 330) + fin(move, 435, 330);
+      break; }
+    case 'eindampfen':
+      defs += `<clipPath id="c1"><path d="M240 230 Q320 290 400 230 Z"/></clipPath>`;
+      h += `<path d="M240 230 Q320 290 400 230 Z" fill="#f4f7fb"/><g clip-path="url(#c1)">${stuff(move, 240, 200, 160, 70, 1 - t, '')}${stuff(stay, 255, 226, 130, 34, t, '')}</g><path d="M232 230 Q320 296 408 230" fill="none" stroke="${O}" stroke-width="3"/>`;
+      h += `<path d="M250 268 L230 300 M390 268 L410 300 M245 262 H395" stroke="${O}" stroke-width="4"/>` + burner(320, 280, p > 0 && p < 1 ? 16 : 0, p * 9);
+      if (t > 0 && t < 1 && move.length) for (let i = 0; i < 4; i++) { const q = (p * 3 + i / 4) % 1; h += `<circle cx="${280 + i * 25}" cy="${220 - q * 120}" r="${10 + q * 8}" fill="#fff" opacity="${(0.8 - q * 0.7).toFixed(2)}"/>`; }
+      h += fin(stay, 320, 195) + (end && move.length ? lbl(320, 70, compText(move) + ' ist verdampft') : '');
+      break;
+    case 'destillieren':
+      defs += `<clipPath id="c1"><circle cx="190" cy="215" r="52"/></clipPath>`;
+      h += `<g clip-path="url(#c1)">${stuff(v.filter(c => stay.indexOf(c) < 0 && move.indexOf(c) < 0), 138, 163, 104, 104, 1, md)}${stuff(stay, 138, 240, 104, 27, Math.max(t, 0.3), '')}${stuff(move, 138, 163, 104, 104, 1 - t, '')}</g>`;
+      h += `<circle cx="190" cy="215" r="52" fill="rgba(255,255,255,.3)" stroke="${O}" stroke-width="3"/><rect x="180" y="120" width="20" height="48" fill="rgba(255,255,255,.4)" stroke="${O}" stroke-width="3"/>`;
+      h += `<path d="M200 135 L460 205" stroke="${O}" stroke-width="10" stroke-linecap="round"/><path d="M200 135 L460 205" stroke="#e8f6ff" stroke-width="5" stroke-linecap="round"/><path d="M280 140 L420 178 L410 205 L270 167Z" fill="#bfe6ff" opacity=".7" stroke="${O}" stroke-width="2.5"/>`;
+      h += lbl(350, 128, 'Kühler') + burner(190, 270, p > 0 && p < 1 ? 18 : 0, p * 9) + stream(460, 210, 470, 250) + dst(420, 230, 100, 70, 'c2') + fin(stay, 190, 335) + fin(move, 470, 335);
+      break;
+    case 'scheiden': {
+      defs += `<clipPath id="c1"><path d="M250 50 H390 Q390 170 330 205 H310 Q250 170 250 50Z"/></clipPath>`;
+      const settle = seg(p, 0, 0.3);
+      h += `<g clip-path="url(#c1)">${stuff(v.filter(c => stay.indexOf(c) < 0 && move.indexOf(c) < 0), 250, 50, 140, 155, 1, md)}${stuff(stay, 250, 50, 140, 155, 1, settle < 1 ? md : '')}${stuff(move, 250, 50, 140, 155, 1 - t, settle < 1 ? md : '')}</g>`;
+      h += `<path d="M250 50 H390 Q390 170 330 205 H310 Q250 170 250 50Z" fill="rgba(255,255,255,.25)" stroke="${O}" stroke-width="3"/><rect x="314" y="205" width="12" height="35" fill="#e8f6ff" stroke="${O}" stroke-width="2.5"/><rect x="304" y="215" width="32" height="8" rx="3" fill="#e23b3b" stroke="${O}" stroke-width="2"/>`;
+      h += stream(320, 240, 320, 262) + dst(265, 250, 110, 55, 'c2') + fin(stay, 470, 100) + fin(move, 470, 290);
+      break; }
+  }
+  if (end) h += `<rect x="16" y="14" width="${res.ok ? 150 : 210}" height="30" rx="8" fill="${res.ok ? '#1f9d55' : '#d23f3f'}"/>` + `<text x="28" y="35" font-size="16" fill="#fff" ${TXT}>${res.ok ? '✓ getrennt' : '✗ keine Trennung'}</text>`;
+  return `<defs>${defs}</defs>` + h;
+}
+
+/* ---------- Trennlabor ---------- */
+function c2State(mid) {
+  const m = MISS_BY[mid];
+  if (!S.c2.v[mid]) S.c2.v[mid] = { kl: 0, ves: [m.comps()] };
+  return S.c2.v[mid];
+}
+function openLab2() {
+  if (!UI.lab2) UI.lab2 = { mid: null, ves: 0, verf: null, phase: 'pick', res: null, msgs: [], p: 0 };
+  const L = UI.lab2;
+  if (!L.mid || S.c2.m[L.mid] === undefined) { const open = MISS.find(m => S.c2.m[m.id] === 1); L.mid = open ? open.id : (MISS.find(m => S.c2.m[m.id]) || {}).id || null; }
+  openScreen('lab2');
+}
+SCREENS.lab2 = () => {
+  const L = UI.lab2;
+  const list = MISS.filter(m => S.c2.m[m.id]);
+  let left = '<h3>Aufträge</h3>';
+  left += list.length ? `<div class="stoffs">${list.map(m => `<button type="button" class="sbtn" id="l2m-${m.id}" data-act="l2mis" data-arg="${m.id}" aria-pressed="${L.mid === m.id}">${itemIcon({ g: true, m: m })}<span>${esc(m.g)}<small>${S.c2.m[m.id] === 2 ? '✓ erledigt' : 'für ' + esc(npcName(m.npc))}</small></span></button>`).join('')}</div>`
+    : '<p class="note">Noch keine Aufträge. Sprich mit den Leuten im Hafen – sie brauchen deine Hilfe!</p>';
+  const items = c2Items().filter(i => !i.g);
+  left += `<h3>Reinstoffe</h3>${items.length ? `<div class="stoffs">${items.map(it => `<div class="sbtn">${itemIcon(it)}<span>${esc(it.n)}</span></div>`).join('')}</div>` : '<p class="note">Noch keine. Jeder erledigte Auftrag bringt dir Reinstoffe.</p>'}`;
+  let bench = '';
+  if (!L.mid) bench = `<div class="ask"><p class="lead">Hier trennst du Gemische in ihre Bestandteile. Hol dir zuerst einen Auftrag von den Leuten im Hafen.</p></div>`;
+  else {
+    const m = MISS_BY[L.mid], st = c2State(L.mid), done = S.c2.m[m.id] === 2;
+    bench += `<div class="row"><h3 style="flex:1">${esc(m.g)} <span class="note">· Auftrag von ${esc(npcName(m.npc))}: Gewinne ${m.targets.map(k => K2[k].n).join(', ')}</span></h3></div>`;
+    if (done) bench += `<div class="ask">${msgsHTML(L.msgs.length ? L.msgs : [['ok', 'Auftrag erledigt! ' + esc(m.thanks)]])}</div>`;
+    else if (!st.kl) {
+      bench += `<div class="stage"><svg id="lab2-svg" viewBox="0 0 640 360" role="img" aria-label="Gemisch im Becherglas">${sceneShow(st.ves[0], m.typ)}</svg></div>`;
+      bench += `<div class="ask"><p class="lead"><b>Schritt 1 – Einordnen:</b> Was für ein Gemisch ist „${esc(m.g)}“? <span class="note">(Bestandteile: ${compText(st.ves[0])})</span></p><div class="opts">${GT_ORDER.map(g => `<button type="button" class="opt" id="gt-${g}" data-act="l2klass" data-arg="${g}">${GTYP[g].n} <small>(${GTYP[g].h})</small></button>`).join('')}</div>${msgsHTML(L.msgs)}</div>`;
+    } else {
+      const sel = clamp(L.ves, 0, st.ves.length - 1);
+      bench += `<div class="ask"><p class="lead"><b>Deine Gefäße</b> – wähle eins aus und dann ein Trennverfahren. Ziel: ${m.targets.map(k => K2[k].n).join(', ')} jeweils als Reinstoff.</p>
+        <div class="opts">${st.ves.map((v, i) => `<button type="button" class="opt${i === sel ? ' right' : ''}" id="ves-${i}" data-act="l2ves" data-arg="${i}">Gefäß ${i + 1}: ${compText(v)} ${v.length === 1 ? '<small>(Reinstoff)</small>' : '<small>(Gemisch)</small>'}</button>`).join('')}</div></div>`;
+      bench += `<div class="stations" role="group" aria-label="Trennverfahren">${VERF_ORDER.map(vf => `<button type="button" class="st-btn" id="vf-${vf}" data-act="l2verf" data-arg="${vf}" aria-pressed="${L.verf === vf}"${L.phase === 'run' || L.phase === 'prop' ? ' disabled' : ''}>${vIcon(vf)}<span>${VERF[vf].n}</span></button>`).join('')}</div>`;
+      bench += `<div class="stage"><svg id="lab2-svg" viewBox="0 0 640 360" role="img" aria-label="Trennversuch"></svg></div>`;
+      bench += `<div class="ask">${lab2Ask(m, st, sel)}</div>`;
+    }
+  }
+  return winHTML('Trennlabor', `<div class="lab"><aside class="shelf">${left}</aside><section class="bench">${bench}</section></div>`);
+};
+function lab2Ask(m, st, sel) {
+  const L = UI.lab2;
+  if (L.phase === 'run') return '<p class="lead">Das Verfahren läuft … beobachte genau!</p>';
+  if (L.phase === 'prop') return `${msgsHTML(L.msgs)}<p class="lead"><b>Welche Eigenschaft der Stoffe nutzt „${VERF[L.verf].n}“ aus?</b></p><div class="opts">${EIG_ORDER.map(e => `<button type="button" class="opt" id="eig-${e}" data-act="l2prop" data-arg="${e}">${EIG[e]}</button>`).join('')}</div>`;
+  if (!L.verf) return `<p class="lead">Wähle oben ein Trennverfahren.</p>${msgsHTML(L.msgs)}<div class="row"><button type="button" class="gbtn white sm" id="l2-reset" data-act="l2reset">Auftrag neu beginnen</button></div>`;
+  return `<p class="lead"><b>${VERF[L.verf].n}</b> mit Gefäß ${sel + 1} (${compText(st.ves[sel])})</p><div class="row"><button type="button" class="gbtn big blue" id="l2-run" data-act="l2run">Trennen!</button><button type="button" class="gbtn white sm" id="l2-reset" data-act="l2reset">Auftrag neu beginnen</button></div>${msgsHTML(L.msgs)}`;
+}
+function drawStage2(p) {
+  const L = UI.lab2, el = $('#lab2-svg'); if (!el || !L.res || !L.mid) return;
+  const m = MISS_BY[L.mid];
+  el.innerHTML = sceneVerf(L.verf, L.resVes, L.res, p, L.typ || m.typ);
+}
+function afterLab2Render() { const L = UI.lab2; if (L && L.res && (L.phase === 'run' || L.phase === 'res' || L.phase === 'prop')) drawStage2(L.phase === 'run' ? L.p || 0 : 1); }
+function c2Commit() {
+  const L = UI.lab2, m = MISS_BY[L.mid], st = c2State(L.mid);
+  st.ves.splice(L.resIdx, 1, ...L.res.fr.filter(f => f.length));
+  S.c2.steps++;
+  L.ves = clamp(st.ves.findIndex(v => v.length > 1), 0, st.ves.length - 1);
+  if (c2Solved(st, m)) {
+    S.c2.m[m.id] = 2; delete S.c2.v[m.id];
+    const msgs = [['ok', '<b>Auftrag erfüllt!</b> ' + esc(m.thanks)], ['info', 'Neue Reinstoffe im Rucksack: ' + m.gives.map(k => K2[k].n).join(', ') + '. Damit kannst du Küsten-Stoffmon fangen!']];
+    const rw = teamReward(); if (rw) msgs.push(['info', rw]);
+    sfx(m.id === 'fin' ? 'win' : 'fanfare');
+    if (m.id === 'fin') { S.c2.medal = 1; }
+    else if (c2Done() === FINAL_AT && !S.c2.m.fin) msgs.push(['info', 'Du hast ' + FINAL_AT + ' Aufträge erledigt! Hafenmeisterin Hanne hat jetzt eine große Prüfung für dich.']);
+    L.msgs = msgs; L.verf = null; L.res = null; L.phase = 'pick';
+    save(); updateHUD();
+    if (m.id === 'fin') setTimeout(() => openScreen('c2end'), reduced ? 50 : 1200);
+    return;
+  }
+  L.msgs = [['ok', L.res.msg]]; L.phase = 'res'; sfx('ok');
+  save();
+}
+const LAB2_ACT = {
+  l2mis(id) { const L = UI.lab2; L.t1 = 0; L.mid = id; L.ves = 0; L.verf = null; L.res = null; L.phase = 'pick'; L.msgs = []; cancelAnim(); },
+  l2klass(g) {
+    const L = UI.lab2, m = MISS_BY[L.mid], st = c2State(L.mid);
+    if (!L.t1) { L.t1 = 1; stRec('gem', g === m.typ); }
+    if (g === m.typ) { st.kl = 1; sfx('ok'); L.msgs = [['ok', 'Richtig: ' + GTYP[g].n + ' (' + GTYP[g].h + '). ' + GTYP[g].d]]; save(); return; }
+    S.c2.kf++; save(); sfx('bad');
+    L.msgs = [['bad', 'Nicht ganz. Eine ' + GTYP[g].n + ' ist so: ' + GTYP[g].d + ' Passt das zu „' + esc(m.g) + '“? Schau dir die Bestandteile und das Bild genau an.']];
+  },
+  l2ves(i) { const L = UI.lab2; if (L.phase === 'run') return; L.ves = +i; L.res = null; L.phase = 'pick'; L.msgs = []; },
+  l2verf(v) { const L = UI.lab2; if (L.phase === 'run') return; L.verf = v; L.res = null; L.phase = 'pick'; L.msgs = []; },
+  l2reset() { const L = UI.lab2; L.t1 = 0; delete S.c2.v[L.mid]; L.ves = 0; L.verf = null; L.res = null; L.phase = 'pick'; L.msgs = [['info', 'Der Auftrag beginnt von vorn – das Gemisch ist wieder vollständig.']]; save(); },
+  l2run() {
+    const L = UI.lab2, m = MISS_BY[L.mid], st = c2State(L.mid), sel = clamp(L.ves, 0, st.ves.length - 1);
+    L.resIdx = sel; L.resVes = st.ves[sel]; L.typ = st.ves.length === 1 && sel === 0 && st.ves[0].length === m.comps().length ? m.typ : '';
+    L.res = applyVerf(L.verf, L.resVes, m); L.phase = 'run'; L.p = 0; L.msgs = [];
+    renderScreen();
+    const done = () => {
+      stRec('verf', !!L.res.ok);
+      if (!L.res.ok) { S.c2.vf++; sfx('bad'); L.msgs = [['bad', L.res.msg], ['info', 'Tipp: ' + VERF[L.verf].how]]; L.phase = 'res'; save(); }
+      else if (!S.c2.pa[L.verf]) { sfx('tick'); L.phase = 'prop'; L.t2 = 0; L.msgs = [['ok', L.res.msg]]; }
+      else c2Commit();
+      renderScreen();
+    };
+    cancelAnim();
+    if (reduced) { done(); return 'keep'; }
+    const t0 = performance.now();
+    const f = now => { L.p = Math.min(1, (now - t0) / 3800); drawStage2(L.p); if (L.p < 1) animId = requestAnimationFrame(f); else { animId = null; animFin = null; done(); } };
+    animId = requestAnimationFrame(f); animFin = done;
+    return 'keep';
+  },
+  l2prop(e) {
+    const L = UI.lab2;
+    if (!L.t2) { L.t2 = 1; stRec('eig', e === VERF[L.verf].prop); }
+    if (e === VERF[L.verf].prop) { S.c2.pa[L.verf] = 1; c2Commit(); if (L.phase === 'res') L.msgs.push(['info', VERF[L.verf].n + ' nutzt die ' + EIG[e] + ': ' + VERF[L.verf].how]); return; }
+    S.c2.pf++; save(); sfx('bad');
+    L.msgs = [['bad', 'Nicht ganz. Überlege: ' + VERF[L.verf].how + ' Worin unterscheiden sich die Stoffe dabei?']];
+  }
+};
+SCREENS.c2end = () => winHTML('Trennmeister!', `<div style="display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center">
+  <svg width="130" height="130" viewBox="0 0 120 120" aria-hidden="true"><path d="M40 6 L60 40 L80 6" fill="none" stroke="#2d6cdf" stroke-width="12"/><circle cx="60" cy="72" r="40" fill="#ffd23f" stroke="${O}" stroke-width="5"/><circle cx="60" cy="72" r="30" fill="#ffe98a" stroke="${O}" stroke-width="2"/><path d="M52 52 h16 M55 52 v14 l-12 20 h34 l-12 -20 v-14" fill="#8fd3ff" stroke="${O}" stroke-width="3" stroke-linejoin="round"/></svg>
+  <p class="lead"><b>Du hast den Hafenschlamm getrennt und bist jetzt Trennmeister von Salzhafen!</b></p>
+  <p class="lead">Du kennst jetzt Gemenge, Suspensionen, Emulsionen und Lösungen – und weißt, welches Trennverfahren welche Eigenschaft der Stoffe ausnutzt.</p>
+  <div class="row" style="justify-content:center"><button type="button" class="gbtn big green" id="c2end-on" data-act="close">Weiter erkunden</button></div></div>`, { cls: 'narrow' });
+
+/* ---------- Gespräche: Aufträge annehmen (aus talk2 im 2D-Spiel) ---------- */
+function talk(id, who) {
+  const m = MISS_BY['npc:' + id], say = l => Trenn.host.say(who, l);
+  const st = S.c2.m[m.id] || 0;
+  if (m.id === 'fin') {
+    if (st === 2) return say(['Du bist unser Trennmeister! Erkunde gern weiter und fang alle Küsten-Stoffmon.']);
+    if (c2Done() < FINAL_AT) return say(['Hilf zuerst den Leuten im Hafen. Du hast ' + c2Done() + ' von ' + FINAL_AT + ' Aufträgen erledigt.', 'Tipp: Wer etwas braucht, steht draußen – sprich alle an!']);
+  }
+  if (!st) {
+    S.c2.m[m.id] = 1; UI.lab2 = null; sfx('item'); save();
+    say(m.ask.concat(['Auftrag: „' + m.g + '“ ist jetzt in deinem Trennlabor. Ziel: ' + m.targets.map(k => K2[k].n).join(', ') + ' als Reinstoff. Tippe oben auf „Trennlabor“ oder geh ins Haus mit dem orangen Dach.']));
+  } else if (st === 1) say(['Hast du mein Gemisch schon getrennt? Es wartet im Trennlabor auf dich.']);
+  else say([m.thanks]);
+}
+
+/* ---------- Küsten-Stoffmon fangen (aus offer2 im 2D-Spiel) ---------- */
+const heartsHTML = E => `<span class="hearts" aria-label="Geduld: ${E.hearts} von 3">${'♥'.repeat(E.hearts)}${'♡'.repeat(3 - E.hearts)}</span>`;
+SCREENS.enc = () => {
+  const E = UI.enc, n = E.n;
+  let h = `<div class="row"><h3 style="flex:1">${E.phase === 'caught' ? '' : 'Wildes '}${esc(n)}</h3>${heartsHTML(E)}</div>`;
+  if (E.phase === 'offer') {
+    const items = c2Items();
+    h += `<p class="bubble">${esc(n)} schnuppert neugierig. Es frisst nur <b>${COND2[E.sp].t}</b>.</p>` + msgsHTML(E.msgs);
+    h += items.length ? `<h3>Was bietest du an?</h3><div class="stoffs">${items.map(it => `<button type="button" class="sbtn" id="off-${it.id.replace(':', '-')}" data-act="offer" data-arg="${it.id}">${itemIcon(it)}<span>${esc(it.n)}<small>${it.g ? 'Gemisch' : 'Reinstoff'}</small></span></button>`).join('')}</div>`
+      : '<p class="msg">Du hast noch nichts dabei. Hol dir Aufträge im Hafen und trenne Gemische im Trennlabor – so bekommst du Reinstoffe.</p>';
+    h += `<div class="row"><button type="button" class="gbtn white sm" id="enc-flee" data-act="flee">Weglaufen</button></div>`;
+  } else {
+    h += (E.phase === 'fled' ? `<p class="bubble">${esc(n)} ist weggelaufen.</p>` : '') + msgsHTML(E.msgs);
+    if (E.phase === 'fled') h += `<p class="msg">Kein Problem – ${esc(n)} kommt bald zurück. Trenne vorher im Trennlabor ein Gemisch, dann hast du passende Reinstoffe.</p>`;
+    h += `<div class="row"><button type="button" class="gbtn big green" id="enc-end" data-act="encEnd">Weiter</button></div>`;
+  }
+  return winHTML(E.phase === 'caught' ? 'Gefangen!' : 'Ein wildes Stoffmon!', h, { cls: 'narrow', close: false });
+};
+const ENC_ACT = {
+  offer(id) {
+    const E = UI.enc, it = c2Items().find(x => x.id === id); if (!it || E.phase !== 'offer') return;
+    if (COND2[E.sp].f(it)) {
+      const had = S.caught[E.sp]; S.caught[E.sp] = 1; E.phase = 'caught'; sfx('catch');
+      E.msgs = [['ok', 'Richtig! ' + k2Trait(it.k)], ['info', had ? E.n + ' freut sich über das Futter.' : E.n + ' ist gefangen und steht jetzt im Forscherbuch.']];
+      save(); return;
+    }
+    E.hearts--; sfx('bad');
+    E.msgs = [['bad', it.g ? '„' + esc(it.n) + '“ ist ein Gemisch (' + compText(it.m.comps()) + '), kein Reinstoff! Trenne es zuerst im Trennlabor.' : 'Das mag ' + E.n + ' nicht. ' + k2Trait(it.k)]];
+    if (E.hearts <= 0) { E.phase = 'fled'; E.msgs.push(['info', E.n + ' hat keine Geduld mehr.']); sfx('lose'); }
+  },
+  flee() { const E = UI.enc; E.phase = 'fled'; E.msgs = [['info', 'Du ziehst dich leise zurück.']]; },
+  encEnd() { closeScreen(); return 'keep'; }
+};
+const ACT = Object.assign({}, LAB2_ACT, ENC_ACT, { close() { closeScreen(); return 'keep'; } });
+const root = document.getElementById('lab');
+root.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+  const f = ACT[b.dataset.act]; if (!f) return;
+  if (f(b.dataset.arg) !== 'keep' && UI.screen) renderScreen();
+  Trenn.host.save(); Trenn.host.refresh();
+});
+document.addEventListener('keydown', e => { if (UI.screen && e.key === 'Escape' && UI.screen !== 'enc') closeScreen(); });
+if (location.search.includes('dbg')) { window.TrS = S; window.TrUI = UI; } // nur zum Testen
+window.Trenn = {
+  host: null, // wird von der 3D-Welt gesetzt: say, stop, refresh, save, name(id)
+  open() { Trenn.host.stop(); openLab2(); },
+  isOpen: () => !!UI.screen,
+  talk,
+  encounter(sp, n) { Trenn.host.stop(); sfx('enc'); UI.enc = { sp, n, hearts: 3, phase: 'offer', msgs: [] }; openScreen('enc'); },
+  caught: sp => !!S.caught[sp],
+  status: id => S.c2.m[MISS_BY['npc:' + id].id] || 0,
+  taken: () => C2_MAIN.filter(m => S.c2.m[m.id]).length,
+  done: c2Done,
+  medal: () => !!S.c2.medal,
+  items: () => c2Items().filter(i => !i.g).map(i => i.n),
+  state: () => ({ c2: S.c2, caught: S.caught }),
+  load(o) { if (o.c2) Object.assign(S.c2, o.c2); if (o.caught) S.caught = o.caught; },
+  sfx, sound: SFX
+};
+})();</script>
 <script>/*The MIT License
 
 Copyright © 2010-2023 three.js authors
@@ -908,7 +1644,7 @@ const MISS={
  mia:['Schlammwasser','reines Wasser',['Der Sturm hat Sand in unseren Brunnen gespült. Das Wasser ist ganz trüb!','Wie bekomme ich das Wasser wieder klar?']],
  sami:['Streusalz mit Sand','Kochsalz',['Ich bin Salzsieder. In mein Salzlager ist Sand geweht.','Salz und Sand sehen ähnlich aus und sind beide fein – Sieben klappt nicht. Kannst du das Salz trotzdem zurückgewinnen? Tipp: Das geht in mehreren Schritten.']]};
 let target=null,near=null,keys={},joy=[0,0],drag,elapsed=0,metHanne=false;
-const seen=new Set(),leute=new Set(),jobs=new Set(),actors=[];
+const seen=new Set(),leute=new Set(),actors=[];
 const shadowMat=new T.MeshBasicMaterial({color:0x423629,transparent:true,opacity:.32,depthWrite:false});
 function blob(w,d){
  let geo=new T.PlaneGeometry(w,d,8,6);geo.rotateX(-Math.PI/2);
@@ -988,17 +1724,14 @@ const placeNpc=(id,name,label,x,z,dir,talk,top=2.45)=>{
  return actor('npc',id,name,x,z,{g,dir:DIR[dir],top,label,talk})};
 placeNpc('hanne','Hafenmeisterin Hanne','Hanne',WX(28),WZ(16)+.2,'down',()=>{
  if(!metHanne){metHanne=true;say('Hafenmeisterin Hanne',['Willkommen in Salzhafen! Ich bin Hanne, die Hafenmeisterin.','Der Sturm hat alles durcheinandergewirbelt: Sand im Salz, Öl im Wasser, Eisen im Schwefel … lauter Gemische!','Unsere Küsten-Stoffmon fressen nur Reinstoffe. Ein Gemisch rühren sie nicht an.','Sprich mit den Leuten im Hafen. Ihre Gemische kannst du im Trennlabor trennen – oben im Haus mit dem orangen Dach.','Wenn du 5 Leuten geholfen hast, wartet meine große Prüfung auf dich.'])}
- else say('Hafenmeisterin Hanne',['Hilf zuerst den Leuten im Hafen. Du hast 0 von 5 Aufträgen erledigt.','Tipp: Wer etwas braucht, steht draußen – sprich alle an!'])});
+ else Trenn.talk('hanne','Hafenmeisterin Hanne')});
 placeNpc('bus','Busfahrer Bodo','Bodo',26.5,3.95,'left',()=>show('Busfahrer Bodo','<p>Moin! Linie 7 fährt zurück nach Kolbenhausen. Funkenstadt ist noch nicht angeschlossen.</p>',[['Nach Kolbenhausen fahren',()=>{location.href='./kolbenhausen.html'}],['Hierbleiben',closePanel]]));
-const job=(id,name)=>()=>{
- let [g,ziel,ask]=MISS[id];
- if(jobs.has(id))say(name,[ask[1]]);
- else{jobs.add(id);say(name,[...ask,'Auftrag notiert: „'+g+'“. Ziel: '+ziel+' als Reinstoff.'])}};
+const job=(id,name)=>()=>Trenn.talk(id,name);
 for(let [id,name,label,a,b,dir,top] of [['finn','Fischer Finn','Finn',34,19,'left',2.6],['kira','Bauarbeiterin Kira','Kira',29,10,'down'],['lotte','Köchin Lotte','Lotte',14,19,'up',2.8],['jorge','Kapitän Jorge','Jorge',25,26,'left'],['ole','Hafenarbeiter Ole','Ole',21,22,'down'],['mia','Mia vom Brunnen','Mia',12,11,'down',1.9],['sami','Salzsieder Sami','Sami',10,17,'down']])
  placeNpc(id,name,label,WX(a),WZ(b),dir,job(id,name),top);
 const signTexts=['Salzhafen · ↑ Trennlabor · ← Salzwiese · ↗ Dünen · ↓ Strand und Hafen','Bushaltestelle · Linie 7 nach Kolbenhausen und Funkenstadt'];
 [[20,17],[36,19]].forEach(([a,b],i)=>actor('sign','s'+i,'Schild',WX(a),WZ(b)+.75,{top:1.75,see:9,reach:1.9,who:'Schild',text:()=>signTexts[i]}));
-actor('door','d_lab','Trennlabor',LAB[0],LAB[1]+3.7,{top:2.9,see:14,label:'Tür',who:'Tür',text:()=>'Das Trennlabor ist nach dem Sturm noch geschlossen.'});
+actor('door','d_lab','Trennlabor',LAB[0],LAB[1]+3.7,{top:2.9,see:14,label:'Tür',who:'Tür',text:()=>''});
 actor('door','d_amt','Hafenamt',AMT[0],AMT[1]+3.2,{top:2.6,see:11,label:'Tür',who:'Tür',text:()=>'Das Hafenamt. Hafenmeisterin Hanne steht draußen davor.'});
 actor('door','d_fisch','Fischerhaus',FISCH[0],FISCH[1]+3.1,{top:2.6,see:11,label:'Tür',who:'Tür',text:()=>'Das Fischerhaus. Fischer Finn ist draußen.'});
 actor('door','d_sied','Salzsiederei',SIED[0],SIED[1]+3.1,{top:2.6,see:11,label:'Tür',who:'Tür',text:()=>'Die Salzsiederei. Hier wird aus Meerwasser Salz gewonnen.'});
@@ -1006,23 +1739,40 @@ const heroShadow=blob(.93,.64);
 
 // ---------- Spielablauf ----------
 function refresh(){
- let n=seen.size+leute.size;$('score').textContent=n+'/13';
- for(let a of actors)a.tag.innerHTML='<i>'+(a.done?'✓':a.kind==='sign'||a.kind==='door'?'▪':'◆')+'</i> '+a.name;
- $('hint').textContent=n===13?'Salzhafen ist erkundet!':'Stoffmon '+seen.size+'/4 · Leute '+leute.size+'/9 · Aufträge '+jobs.size+'/7'}
+ let c=Object.keys(MONS).filter(Trenn.caught).length;$('score').textContent=c+'/4';$('labbtn').hidden=!Trenn.taken()&&!Trenn.status('hanne');
+ for(let a of actors)a.tag.innerHTML='<i>'+((a.kind==='mon'?Trenn.caught(a.id):a.kind==='npc'&&MISS[a.id]?Trenn.status(a.id)===2:a.done)?'✓':a.kind==='sign'||a.kind==='door'?'▪':'◆')+'</i> '+a.name;
+ $('hint').textContent=(Trenn.medal()?'Trennmeister ✓ · ':'')+'Stoffmon gefangen '+c+'/4 · Aufträge erledigt '+Trenn.done()+'/7';saveGame()}
 function stop(){keys={};target=null;joy=[0,0];drag=null;$('stick').style.transform=''}
 function show(title,body,actions=[]){stop();let p=$('panel');p.innerHTML='<h2>'+title+'</h2>'+body;for(let [label,fn] of actions){let b=document.createElement('button');b.textContent=label;b.onclick=fn;p.append(b)}if(!$('modal').open)$('modal').showModal();refresh()}
 const closePanel=()=>$('modal').close();$('close').onclick=closePanel;
 function say(who,lines,i=0){show(who,'<p>'+lines[i]+'</p>',[['Weiter',()=>i+1<lines.length?say(who,lines,i+1):closePanel()]])}
-$('help').onclick=()=>show('Salzhafen erkunden','<p>Laufe mit dem Steuerkreis, WASD oder den Pfeiltasten. Ziehe über die Landschaft, um dich umzusehen. Mit zwei Fingern oder dem Mausrad zoomst du. ◎ richtet die Kamera aus, das Rahmensymbol blendet die Anzeigen aus.</p><p>Tippe auf einen Namen, um hinzulaufen. Mit E oder der Taste unten rechts sprichst du Leute und Stoffmon an. Steht dort „Suchen“, läufst du zum nächsten unbesuchten Ziel. Wen du schon kennst, sprichst du über das Namensschild erneut an.</p><p>Finde alle 4 Küsten-Stoffmon und sprich mit den 9 Leuten im Hafen. Ihre Aufträge stehen im Forscherbuch. Beim Neuladen beginnt die Erkundung von vorn.</p>',[['Los geht’s',closePanel]]);
+// ---------- Spielstand (im Browser gespeichert) ----------
+const SAVE='stoffmon3d-salzhafen';let saving=false;
+function saveGame(){
+ if(!saving)return;
+ try{localStorage.setItem(SAVE,JSON.stringify({v:1,lab:Trenn.state(),leute:[...leute],seen:[...seen],metHanne,done:actors.filter(a=>a.done).map(a=>a.id)}))}catch(e){}}
+function loadGame(){
+ try{
+  let o=JSON.parse(localStorage.getItem(SAVE));
+  if(o&&o.v===1){for(let id of o.leute)leute.add(id);for(let id of o.seen)seen.add(id);metHanne=!!o.metHanne;for(let a of actors)if(o.done.includes(a.id))a.done=true;Trenn.load(o.lab)}}catch(e){}
+ saving=true}
+function resetGame(){if(!confirm('Wirklich neu anfangen? Dein Spielstand in Salzhafen wird gelöscht.'))return;saving=false;try{localStorage.removeItem(SAVE)}catch(e){}location.reload()}
+Trenn.host={say,stop,refresh,save:saveGame,name:id=>actors.find(a=>a.id===id).name};
+$('labbtn').onclick=()=>Trenn.open();
+function showSound(){let on=Trenn.sound.on;$('snd').setAttribute('aria-pressed',on);$('snd').style.opacity=on?1:.5;$('snd').textContent=on?'♪':'♪̸'}
+$('snd').onclick=()=>{Trenn.sound.toggle();showSound()};showSound();
+addEventListener('pointerdown',()=>Trenn.sound.music(),{once:true});addEventListener('keydown',()=>Trenn.sound.music(),{once:true});
+$('help').onclick=()=>show('Salzhafen','<p>Laufe mit dem Steuerkreis, WASD oder den Pfeiltasten. Ziehe über die Landschaft, um dich umzusehen. Mit zwei Fingern oder dem Mausrad zoomst du. ◎ richtet die Kamera aus, das Rahmensymbol blendet die Anzeigen aus.</p><p>Tippe auf einen Namen, um hinzulaufen. Mit E oder der Taste unten rechts sprichst du Leute und Stoffmon an.</p><p>Die Leute im Hafen geben dir Gemische. Trenne sie im Trennlabor – so bekommst du Reinstoffe. Küsten-Stoffmon fressen nur Reinstoffe: Biete das Passende an, dann fängst du sie. Dein Spielstand wird in diesem Browser gespeichert.</p>',[['Los geht’s',closePanel],['Neu anfangen',resetGame]]);
 $('book').onclick=()=>show('Forscherbuch',
- '<article><b>Stoffmon '+seen.size+'/4</b><br>'+Object.keys(MONS).map(id=>seen.has(id)?MONS[id][0]+' · '+MONS[id][1]:'???').join('<br>')+'</article>'+
- '<article><b>Aufträge '+jobs.size+'/7</b><br>'+(Object.keys(MISS).filter(id=>jobs.has(id)).map(id=>actors.find(a=>a.id===id).name+': „'+MISS[id][0]+'“ → '+MISS[id][1]).join('<br>')||'Noch keinen Auftrag angenommen')+'</article>'+
+ '<article><b>Stoffmon gefangen '+Object.keys(MONS).filter(Trenn.caught).length+'/4</b><br>'+Object.keys(MONS).map(id=>seen.has(id)?MONS[id][0]+' · frisst nur '+MONS[id][3]+(Trenn.caught(id)?' · gefangen ✓':''):'???').join('<br>')+'</article>'+
+ '<article><b>Aufträge erledigt '+Trenn.done()+'/7</b><br>'+(Object.keys(MISS).filter(Trenn.status).map(id=>actors.find(a=>a.id===id).name+': „'+MISS[id][0]+'“ → '+MISS[id][1]+(Trenn.status(id)===2?' ✓':'')).join('<br>')||'Noch keinen Auftrag angenommen')+'</article>'+
+ '<article><b>Reinstoffe</b><br>'+(Trenn.items().join(', ')||'Noch keine – jeder erledigte Auftrag bringt dir Reinstoffe.')+'</article>'+
  '<article><b>Leute '+leute.size+'/9</b><br>'+(actors.filter(a=>a.kind==='npc'&&a.done).map(a=>a.name).join(', ')||'Noch niemanden getroffen')+'</article>',[['Weiter',closePanel]]);
 function meet(a){
- if(a.kind==='mon'){
-  let [n,typ,ort,mag]=MONS[a.id],had=seen.has(a.id);seen.add(a.id);a.done=true;
-  show(n,'<article>'+(had?'Bereits im Forscherbuch':'Neu im Forscherbuch')+' · Typ '+typ+'</article><p>'+n+' lebt '+ort+'. Es frisst nur '+mag+'.</p>',[['Weiter',closePanel]])}
+ a.back=false;
+ if(a.kind==='mon'){seen.add(a.id);a.done=true;Trenn.encounter(a.id,MONS[a.id][0])}
  else if(a.kind==='npc'){leute.add(a.id);a.done=true;a.talk(a)}
+ else if(a.id==='d_lab'){a.done=true;Trenn.open()}
  else{a.done=true;say(a.who,[a.text()])}}
 function go(a){target=a;aim=true;route(a)}
 function action(){
@@ -1030,7 +1780,7 @@ function action(){
  let open=actors.filter(a=>!a.done&&a.kind!=='sign'&&a.kind!=='door').sort((a,b)=>dist(a)-dist(b));
  if(open[0])go(open[0])}
 
-$('use').onclick=action;window.onkeydown=e=>{if($('modal').open)return;let k=e.key.toLowerCase();if(inspecting){if(k==='escape')setInspect(false);else if(k==='arrowleft')turnTo-=.4;else if(k==='arrowright')turnTo+=.4;else if(k===' '&&!e.repeat&&e.target.tagName!=='BUTTON')$('jog').click();return}if(k==='f'&&!e.repeat)$('view').click();else if(k==='e'&&!e.repeat)action();else keys[k]=1};window.onkeyup=e=>delete keys[e.key.toLowerCase()];window.onblur=stop;
+$('use').onclick=action;window.onkeydown=e=>{if($('modal').open||Trenn.isOpen())return;let k=e.key.toLowerCase();if(inspecting){if(k==='escape')setInspect(false);else if(k==='arrowleft')turnTo-=.4;else if(k==='arrowright')turnTo+=.4;else if(k===' '&&!e.repeat&&e.target.tagName!=='BUTTON')$('jog').click();return}if(k==='f'&&!e.repeat)$('view').click();else if(k==='e'&&!e.repeat)action();else keys[k]=1};window.onkeyup=e=>delete keys[e.key.toLowerCase()];window.onblur=stop;
 if(R.isWebGLRenderer){
 // Fine pigment variation follows world coordinates, so it remains fixed when the camera moves.
 painted.vertexShader=painted.vertexShader.replace("varying vec3 col;","varying vec3 col;varying vec3 xyz;").replace("vec4 eye=", "xyz=position;vec4 eye=");
@@ -1242,7 +1992,7 @@ canvas.onpointermove=e=>{let p=fingers.get(e.pointerId);if(!p)return;
 canvas.onwheel=e=>{if(inspecting){zoomTo=clamp(zoomTo-e.deltaY*.0025,0,1);updateButtons();return}zoom=clamp(zoom+e.deltaY*.004,2.7,8.5)};
 $('center').onclick=()=>{yaw=hero.rotation.y-Math.PI;pitch=.102;zoom=3.03;aim=false};
 function resize(){camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<innerHeight?68:54;camera.updateProjectionMatrix();R.setSize(innerWidth,innerHeight);fitEffects();if(inspecting){studioCam.aspect=camera.aspect;prepareStudio()}}
-window.onresize=resize;resize();refresh();
+window.onresize=resize;resize();loadGame();refresh();
 let last=performance.now(),walk=0;
 if(startWithModel)setInspect(true);
 const tagPoint=new V(),walls=obstacles.filter(o=>o[2]>1.6);let free=null;
@@ -1275,7 +2025,7 @@ function steer2(a){
 if(location.search.includes('dbg'))window.K={steer2,field,cells,GW,pos,valid,actors,H,obstacles,biome,wayD,onPier,ground,landColor,go,meet,look(a){free=a},clear(){painted.vertexShader=painted.vertexShader.replace('aerial(-eye.z)','0.');painted.needsUpdate=true;S.fog.far=900;S.fog.near=800},view(y,p,z){yaw=y;pitch=p;zoom=z}};
 function frame(now){
 let dt=Math.min(.14,(now-last)/1000);last=now;elapsed+=dt;
-if($('modal').open){requestAnimationFrame(frame);return}
+if($('modal').open||Trenn.isOpen()){requestAnimationFrame(frame);return}
 if(inspecting){viewModel(dt);unveil();requestAnimationFrame(frame);return}
 let x=joy[0]+(keys.d||keys.arrowright||0)-(keys.a||keys.arrowleft||0),z=joy[1]+(keys.s||keys.arrowdown||0)-(keys.w||keys.arrowup||0);
 yaw+=((keys.q||0)-(keys.r||0))*dt*2;
@@ -1301,11 +2051,12 @@ let cx=pos.x+sin(yaw)*radius,cz=pos.z+cos(yaw)*radius,focus=pos.y+1.342;
 let shift=Math.min(1.58,radius*.46)*Math.min(1,(.29+camera.aspect*.51));cx+=shift*cos(yaw);cz-=shift*sin(yaw);camera.position.set(cx,Math.max(focus+radius*Math.tan(pitch),H(cx,cz)+.55),cz);camera.lookAt(pos.x+shift*cos(yaw),focus,pos.z-shift*sin(yaw));
 if(free){camera.position.set(free[0],free[1],free[2]);camera.lookAt(free[3],free[4],free[5])}
 camera.updateMatrixWorld();
-near=null;let best=9;
+near=null;let best=99;
 actors.forEach((a,i)=>{
  if(a.gone)return;
  let d=dist(a),g=a.g;
- if(!a.done&&d<a.reach&&d<best){best=d;near=a}
+ if(d>=a.reach)a.back=true;
+ let rank=d+(a.done?50:0);if((!a.done||a.kind==='door'||a.back)&&d<a.reach&&rank<best){best=rank;near=a}
  if(g&&d<60){
   if(a.kind==='mon'){g.position.y=Math.max(a.y,-.2)+.5*a.s+a.lift+(a.lift>0?.09:.03)*sin(3*elapsed+i);g.rotation.y=Math.atan2(camera.position.x-a.x,camera.position.z-a.z)+.13*sin(elapsed+i)}
   else if(a.kind==='npc'){let w=(d<6?Math.atan2(pos.x-a.x,pos.z-a.z):a.dir)-g.rotation.y;g.rotation.y+=Math.atan2(sin(w),cos(w))*Math.min(1,dt*5);g.scale.y=g.scale.x*(1+.012*sin(2.2*elapsed+i))}
