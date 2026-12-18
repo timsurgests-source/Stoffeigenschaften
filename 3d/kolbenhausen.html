@@ -54,7 +54,7 @@ header small{color:#ffd480;letter-spacing:3px}header,nav button{border-radius:16
 <header><svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="#187372"/><path d="M17 9h10m-8 1v9l-8 13q0 2 3 2h16q4 0 3-3l-8-12v-9" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"/><path fill="#ffda54" d="M18 24h8l5 8H13z"/></svg><div><small>STOFFMON</small><b>Kolbenhausen</b></div></header>
 <section id="studio" hidden aria-label="Modelle ansehen">
   <button id="leave" type="button">Zum Spiel</button>
-  <div id="caption"><small>KOLBENHAUSEN</small><select id="who" aria-label="Modell auswählen"><option>Forscher</option><option>Prof. Kolbe</option><option>Tropfi</option><option>Flammi</option><option>Magnetix</option><option>Brocki</option><option>Frosti</option><option>Voltaro</option><option>Zitrolli</option><option>Laugo</option></select>
+  <div id="caption"><small>KOLBENHAUSEN</small><select id="who" aria-label="Modell auswählen"><option>Forscher</option><option>Prof. Kolbe</option><option>Tropfi</option><option>Flammi</option><option>Magnetix</option><option>Brocki</option><option>Frosti</option><option>Voltaro</option><option>Zitrolli</option><option>Laugo</option><option>Flaumi</option></select>
   <button id="swap" type="button">Prof. Kolbe ansehen</button></div>
   <div id="controls">
     <button id="flip" type="button"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="5"/><path d="M12 3v18"/></svg>Drehen</button>
@@ -910,14 +910,14 @@ async function openExpedition(){
  const embeddedBrocki=/* embedded brocki */ "";
  const brockiBytes=embeddedBrocki?Uint8Array.from(atob(embeddedBrocki),c=>c.charCodeAt(0)).buffer:
    await fetch('./models/brocki.glb').then(r=>{if(!r.ok)throw Error('Brocki fehlt');return r.arrayBuffer()});
- const extraData={frosti:/* embedded frosti */ "",voltaro:/* embedded voltaro */ "",zitrolli:/* embedded zitrolli */ "",laugo:/* embedded laugo */ ""};
+ const extraData={flaumi:/* embedded flaumi */ "",frosti:/* embedded frosti */ "",voltaro:/* embedded voltaro */ "",zitrolli:/* embedded zitrolli */ "",laugo:/* embedded laugo */ ""};
  const newBytes=Object.fromEntries(await Promise.all(Object.entries(extraData).map(async ([id,data])=>{
    if(data)return [id,Uint8Array.from(atob(data),c=>c.charCodeAt(0)).buffer];
    const response=await fetch('./models/'+id+'.glb');
    if(!response.ok)throw Error(id+' fehlt');
    return [id,await response.arrayBuffer()];
  })));
- const startWithModel=['#frosti','#voltaro','#zitrolli','#laugo','#brocki','#magnetix','#flammi','#tropfi','#forscher','#kolbe'].includes(location.hash);
+ const startWithModel=['#flaumi','#frosti','#voltaro','#zitrolli','#laugo','#brocki','#magnetix','#flammi','#tropfi','#forscher','#kolbe'].includes(location.hash);
 // A software renderer keeps the 3D camera and a depth buffer on WebGL-less clients.
 function software(){
  const domElement=document.createElement('canvas'),ctx=domElement.getContext('2d',{alpha:false});
@@ -1940,7 +1940,8 @@ const newcomers={
  frosti:{actions:['Schnuppern','Springen'],angle:.39,y:.73,width:2.08,offset:.10},
  voltaro:{actions:['Fliegen','Aufladen'],angle:.16,y:.94,width:2.25,offset:.47},
  zitrolli:{actions:['Winken','Hüpfen'],angle:-.22,y:.69,width:1.82,offset:.06},
- laugo:{actions:['Schwimmen','Blubbern'],angle:.14,y:.83,width:1.86,offset:.22}
+ laugo:{actions:['Schwimmen','Blubbern'],angle:.14,y:.83,width:1.86,offset:.22},
+ flaumi:{actions:['Flattern','Wirbeln'],angle:-.22,y:.88,width:2.26,offset:0}
 };
 for(const [id,m] of Object.entries(newcomers)){
  m.pivot=new T.Group();
@@ -1952,6 +1953,13 @@ for(const [id,m] of Object.entries(newcomers)){
     const a=group(o,0,0,0);a.rotation.z=j*Math.PI/3;
     box(a,0xc3feff,0,0,0,.14,1.8,.14);colors[0xc3feff].emissive.setHex(0x43a2ff);
     for(const s of [-1,1])orb(a,0xeaffff,0,.78*s,0,.17,.17,.17,ridge);
+   }
+  }else if(id==='flaumi'){
+   // Drifting four-point glints.
+   for(let j=0;j<2;j++){
+    const ray=orb(o,0xffedac,0,0,0,.19,j?.7:1,.16,ridge);
+    ray.rotation.z=j*Math.PI/2;
+    ray.material.emissive.setHex(0xffc257);
    }
   }else if(id==='laugo'){
    const bubble=ring(o,0x95f6ff,0,0,0,.94,.06);
@@ -1979,6 +1987,7 @@ for(const [id,m] of Object.entries(newcomers)){
     if(id==='frosti'){y=.95-u*1.39;r=.051;x*=1.24}
     if(id==='voltaro'){x=s*(.56+.31*u);y=.49-.36*(i>>1)+.14*u;r=state===2?.143:.064}
     if(id==='zitrolli'){r=state===2?.059:0;x*=1.21}
+    if(id==='flaumi'){x=s*(.76+.18*sin(5*u+i));r=.056;y=.86-u*1.29}
     if(id==='laugo')r=(i%3+1)*.029;
     o.position.set(x,y,-.04+.26*cos(i+t));o.quaternion.copy(faceCam);
     o.rotateZ(id==='voltaro'?-s*.63:t*.65+i);o.scale.setScalar(r*power*sin(Math.PI*u));
@@ -2013,11 +2022,7 @@ const shapes={
  voltaro(g){g.add(newcomers.voltaro.pivot)},
  zitrolli(g){g.add(newcomers.zitrolli.pivot)},
  laugo(g){g.add(newcomers.laugo.pivot)},
- flaumi(g){
-  const c=0xffd3e6;
-  for(let [x,y,r] of [[-.3,-.08,.34],[0,.14,.4],[.3,-.08,.34],[0,-.2,.3]])orb(g,c,x,y,0,r,r,r*.95);
-  for(let a of [-1,1]){orb(g,white,a*.66,.1,-.12,.24,.14,.07).rotation.z=a*.5;orb(g,white,a*.6,-.02,-.12,.16,.1,.06).rotation.z=a*.2}
-  face(g,.05,.4,.84)}};
+ flaumi(g){g.add(newcomers.flaumi.pivot)}};
 function person(g,o){
  const {skin=0xf2c29b,top,legs=0x34495e,hair=0x5a3a22,shoe=0x3a2a22,s=1.2}=o;g.scale.setScalar(s);
  for(let a of [-1,1]){
