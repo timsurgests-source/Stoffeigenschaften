@@ -41,3 +41,28 @@ einen eigenen Blender-Prozess vorgesehen. Kopiere die neu erzeugte GLB nach
 Prüfung nach `models/forscher.glb`. Der kleine Loader in `index.html`
 erwartet die vom Skript erzeugte Datenstruktur und die beiden Animationen.
 Für beliebige andere Modelle ist ein allgemeiner glTF-Loader nötig.
+
+## Die Welten im Überblick
+
+| Welt | Datei | Stand |
+|---|---|---|
+| 1 Kolbenhausen | `kolbenhausen.html` | eigene 3D-Landschaft, Labor, Fangen, Team, Arena, Stimmen |
+| 2 Salzhafen | `salzhafen.html` | eigene 3D-Landschaft, Trennlabor, Aufträge, Fangen |
+| 3 Funkenstadt bis 11 Kettenstadt | `welt.html?w=3` … `welt.html?w=11` | allgemeine 3D-Landschaft, Inhalte vollständig aus dem 2D-Spiel |
+
+### Wie `welt.html` funktioniert
+
+`welt.html` lädt das unveränderte 2D-Spiel (`../index.html`) unsichtbar in einen
+Rahmen. Von dort kommen Karte, Leute, Gespräche, Labore, Aufgaben, Team, Menü,
+Abgabe und der Spielstand. Die 3D-Seite baut aus der Karte eine Landschaft
+(Häuser, Bäume, Wege, hohes Gras), stellt die Leute als Figuren hin und meldet
+dem 2D-Spiel, wohin der Forscher läuft und wen er anspricht. Gespräche und
+Fenster des 2D-Spiels erscheinen dann über der 3D-Ansicht.
+
+- Verbesserungen am 2D-Spiel kommen dadurch automatisch auch in diesen Welten an.
+- Der Spielstand liegt getrennt vom echten 2D-Spiel unter `stoffmon3d-kern`.
+- Team und Wissen aus Kolbenhausen und Salzhafen (3D) werden beim Start übernommen;
+  höhere Stufen werden zurückgeschrieben.
+- `welt.html` wird aus der Vorlage erzeugt: `python3 3d/build_welt.py`.
+  Änderungen deshalb in `build_welt.py` vornehmen, nicht in `welt.html`.
+- Zum Testen lässt sich jede Welt direkt öffnen, z. B. `welt.html?w=5`.

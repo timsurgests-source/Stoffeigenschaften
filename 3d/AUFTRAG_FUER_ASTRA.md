@@ -88,3 +88,24 @@ Fenix und Energeon. Hier bitte erst anfangen, wenn Welt 2 fertig ist.
 2. Kristallo und Atomion
 3. Die vier Stoffmon für Salzhafen
 4. Weiterentwicklungen
+
+## Neu: Die Welten 3 bis 11 sind begehbar (allgemeine Landschaft)
+
+Funkenstadt, Glutheim, Erzberg, Neonstadt, Kristalltal, Voltaburg, Wolkenfels,
+Sauerbrunn und Kettenstadt laufen jetzt über `3d/welt.html?w=3` bis `?w=11`.
+Die Landschaft wird dort automatisch aus der Karte des 2D-Spiels gebaut, die
+Leute sind einfache Figuren in den Farben des 2D-Spiels. Wilde Stoffmon
+erscheinen im Fenster des 2D-Spiels, nicht als 3D-Figur.
+
+Was hier am meisten hilft (Reihenfolge nach Nutzen):
+
+1. Ein eigenes Gebäude-Modell je Welt für das Labor (Reaktionslabor, Brennlabor,
+   Hüttenlabor, Elementlabor, Salzlabor, Redoxlabor, Molekül-Labor, Säure-Labor,
+   Kettenlabor) als `.glb` in `3d/models/`.
+2. Figuren für die wichtigsten Leute je Welt (Bürgermeisterin Fanny, Laborleiterin
+   Lena, Prof. Inert …). Die Namen stehen im 2D-Spiel in den Listen `N3` bis `N11`.
+3. Stoffmon der Welten als `.glb` (Funkenstadt: funki, gluehli, kuehli, blaeschi,
+   rostel, zuendel, akkuli, karamello, fenix, energeon).
+
+Bitte weiterhin nur Dateien unter `3d/models/` ergänzen. `welt.html` wird aus
+`build_welt.py` erzeugt und sollte nicht von Hand geändert werden.
