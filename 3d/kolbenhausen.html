@@ -2296,7 +2296,87 @@ function face(g,y,z,s){for(let i of [-1,1]){orb(g,ink,i*.21*s,y,z,.077*s,.115*s,
 // This small reader is specific to the packed, untextured glTF exported by build_forscher.py.
 const hero=group(S,.75,0,12.5);
 hero.rotation.y=Math.PI;
-function makeResearcher(buffer,parent=hero){
+// Add small gestures on top of the authored clips. Restore the mixer pose
+// before every update, including joints not keyed in a particular clip.
+function expressions(id,nodes,parent,actions){
+ const joints=new Map(nodes.map(n=>[n.name,n]));
+ const saved=new Map(),eyes=nodes.filter(n=>n.name.startsWith('Eye'));
+ const phase=Object.keys(monClips).length*.737;
+ const durations=actions.map(a=>a.getClip().duration);
+ monClips[id]=durations;
+ const spin=(name,axis,angle)=>{
+  const joint=joints.get(name);
+  if(!saved.has(joint))saved.set(joint,joint.quaternion.clone());
+  joint.rotation[axis]+=angle
+ };
+ const pieces=id==='brocki'||id==='tropfi'?Array.from({length:10},(_,i)=>{
+  const drop=id==='tropfi';
+  const o=orb(parent,drop?(i%2?0x5ad9ff:0xaffbff):[0x956445,0xe29d62,0x936d60][i%3],0,0,0,1,1,1,drop?bush:rock);
+  o.visible=false;return o
+ }):[];
+ return {
+  restore(){for(const [joint,q] of saved)joint.quaternion.copy(q);saved.clear()},
+  pose(t,state){
+   const u=actions[state].time/durations[state],wave=sin(Math.PI*u)**2;
+   const interest=state===1?wave:0,joy=state===2?wave:0;
+   const idle=state===0?.036*sin(t*1.78+phase):0;
+   const cycle=3.14+.59*cos(phase),clock=(t+phase)%cycle;
+   const blink=1-smooth(Math.abs(clock-.22)/.126);
+   const second=cos(phase)>.26?1-smooth(Math.abs(clock-.48)/.091):0;
+   for(const eye of eyes)eye.scale.y=1-.947*Math.max(blink,second);
+   switch(id){
+    case 'tropfi':
+     spin('Float','z',idle+.17*interest-.09*joy);
+     for(const s of [-1,1])spin('Flipper'+s,'z',s*.34*joy*sin(u*TAU*3));
+     break;
+    case 'flammi':
+     spin('Float','x',.23*interest*sin(u*TAU)-.19*joy);
+     for(const s of [-1,1])spin('Arm'+s,'z',s*(.22*interest+.4*joy));
+     break;
+    case 'magnetix':
+     spin('Float','z',idle+.14*interest*sin(u*TAU)+.11*joy*sin(4*TAU*u));
+     for(const s of [-1,1])spin('Hub'+s,'x',s*(.41*interest+joy*1.32));
+     break;
+    case 'brocki':
+     spin('Float','x',.18*interest+.13*joy*sin(u*TAU));
+     for(const s of [-1,1])spin('Fist'+s,'x',-.54*joy-.27*interest*(1+s*sin(TAU*u)));
+     break;
+    case 'frosti':
+     spin('Head','z',idle-.27*interest);
+     for(const s of [-1,1])spin('Ear'+s,'x',.36*interest*sin(3*TAU*u+s)+.32*joy);
+     spin('Tail','y',.52*(interest+joy)*sin(4*TAU*u));
+     break;
+    case 'voltaro':
+     spin('Head','z',idle+.18*interest);
+     for(const s of [-1,1])spin('Wing'+s,'z',s*.32*joy*sin(7*TAU*u));
+     break;
+    case 'zitrolli':
+     spin('Float','z',idle-.17*interest+.12*joy*sin(TAU*u));
+     for(const s of [-1,1])spin('Leaf'+s,'x',.42*(interest+joy)*sin(3*TAU*u+s));
+     break;
+    case 'laugo':
+     spin('Float','z',idle+.2*interest*sin(TAU*u)+.18*joy);
+     for(let j=0;j<8;j++)spin('Curl'+j,'z',.39*(interest+joy)*sin(TAU*u*2+j*.81));
+     break;
+    case 'flaumi':
+     spin('Head','z',idle+.22*interest);
+     spin('Tail','x',.51*joy*sin(2*TAU*u));
+     for(const s of [-1,1])spin('Ear'+s,'z',s*.27*interest);
+   }
+   pieces.forEach((o,i)=>{
+    const wet=id==='tropfi',v=(u-(wet?.16:.53)-.022*(i%4))/(wet?.72:.39);
+    o.visible=state===2&&v>0&&v<1;
+    if(!o.visible)return;
+    const a=2.4*i,r=.34+.55*v,b=sin(Math.PI*v),scale=b*(.039+.014*(i%3));
+    o.position.set(r*cos(a),-.4+b*(wet?.75+.29*(i%3):.23+.085*(i%3)),r*sin(a)*.69);
+    o.rotation.set(2*v,a,wet?-.52*cos(a):v*6);
+    o.scale.set(scale,scale*(wet?1.58:.76),scale)
+   })
+  }
+ }
+}
+const monClips={};
+function makeResearcher(buffer,parent=hero,id=null){
  const header=new DataView(buffer);
  if(header.getUint32(0,true)!==0x46546c67||header.getUint32(4,true)!==2)throw Error('Ungültiges Modell');
  const size=header.getUint32(12,true),offset=size+28;
@@ -2380,6 +2460,7 @@ function makeResearcher(buffer,parent=hero){
   return mixer.clipAction(new T.AnimationClip(clip.name,-1,tracks)).play();
  });
  const eyes=nodes.filter(o=>o.name.startsWith('Eye'));
+ const expression=id?expressions(id,nodes,parent,actions):null;
  let speed=0,mode=0,explain=0;
  return function animateCharacter(dt,walking,time){
    if(actions.length===3){
@@ -2395,7 +2476,9 @@ function makeResearcher(buffer,parent=hero){
    speed+=((walking?1:0)-speed)*(1-Math.exp(-dt*17));
    actions[0].setEffectiveWeight(1-speed); actions[1].setEffectiveWeight(speed);
    }
+   expression?.restore();
    mixer.update(dt);
+   if(expression){expression.pose(time,mode);return}
    const t=time%5.77;
    const opening=1-.945*Math.max(0,1-Math.min(Math.abs(t-1.42),Math.abs(t-4.91))/.101);
    for(let eye of eyes)eye.scale.y=opening;
@@ -2408,7 +2491,7 @@ let greeting=0,nearKolbe=false;
 // local space so the light pattern follows the drop through a jump.
 const dropPivot=new T.Group(),dropModel=new T.Group();
 dropPivot.add(dropModel);
-const playDrop=makeResearcher(tropfiBytes,dropModel);
+const playDrop=makeResearcher(tropfiBytes,dropModel,'tropfi');
 const dropBody=dropModel.getObjectByName('Water'),dropCore=dropModel.getObjectByName('Float');
 const waterParts=[],clockDrop={value:0};
 const dropWaterMat=new T.ShaderMaterial({
@@ -2494,7 +2577,7 @@ function moveDrop(dt,t,state,cam){
 const STOFFE={kupfer:['Kupfer','rotbraun, metallisch glänzend',0xc8703f],schwefel:['Schwefel','gelbes Pulver',0xf2d43a],alu:['Aluminium','silbrig, metallisch glänzend',0xc9d0d8],ethanol:['Ethanol','farblos, klar, riecht stechend',0xd9ecff],essig:['Essig','farblos, riecht sauer',0xefe8c0],kalkwasser:['Kalkwasser','farblos, klar',0xe3f1ff],zucker:['Zucker','weiße Kristalle, schmeckt süß',0xfffaf0],oel:['Speiseöl','gelblich, klar, fettig',0xf2c94c]};
 const firePivot=new T.Group(),fireModel=new T.Group();
 firePivot.add(fireModel);
-const playFire=makeResearcher(flammiBytes,fireModel);
+const playFire=makeResearcher(flammiBytes,fireModel,'flammi');
 const blaze=fireModel.getObjectByName('Blaze').geometry.attributes.position;
 const emberRest=blaze.array.slice();
 blaze.setUsage(T.DynamicDrawUsage);
@@ -2506,7 +2589,7 @@ const embers=Array.from({length:15},(_,i)=>{
 });
 function moveFire(dt,t,state){
  playFire(dt,state,t);
- const heat=state===1?1.65:1;
+ const heat=state===1?1.65:state===2?1.42:1;
  for(let k=0;k<blaze.count;k++){
   const y=emberRest[3*k+1];
   if(y<.21)continue;
@@ -2524,7 +2607,7 @@ function moveFire(dt,t,state){
 }
 
 const magnetPivot=new T.Group();
-const playMagnet=makeResearcher(magnetixBytes,magnetPivot);
+const playMagnet=makeResearcher(magnetixBytes,magnetPivot,'magnetix');
 const magnetCore=magnetPivot.getObjectByName('Float');
 const nuts=Array.from({length:6},(_,i)=>magnetCore.getObjectByName('Nut'+i));
 const fieldArcs=[0,1,2].map(i=>{
@@ -2552,7 +2635,7 @@ function moveMagnet(dt,t,state){
 }
 
 const rockPivot=new T.Group();
-const moveRock=makeResearcher(brockiBytes,rockPivot);
+const moveRock=makeResearcher(brockiBytes,rockPivot,'brocki');
 const newcomers={
  frosti:{actions:['Schnuppern','Springen'],angle:.39,y:.73,width:2.08,offset:.10},
  voltaro:{actions:['Fliegen','Aufladen'],angle:.16,y:.94,width:2.25,offset:.47},
@@ -2562,7 +2645,7 @@ const newcomers={
 };
 for(const [id,m] of Object.entries(newcomers)){
  m.pivot=new T.Group();
- m.play=makeResearcher(newBytes[id],m.pivot);
+ m.play=makeResearcher(newBytes[id],m.pivot,id);
  m.fx=Array.from({length: id==='frosti'?10:6},(_,i)=>{
   const o=group(m.pivot,0,0,0);
   if(id==='frosti'){
@@ -2599,13 +2682,13 @@ for(const [id,m] of Object.entries(newcomers)){
    const faceCam=m.pivot.getWorldQuaternion(new T.Quaternion()).invert().multiply(cam.quaternion);
    m.fx.forEach((o,i)=>{
     const u=(i*.618+t*(id==='voltaro'?1.5:.26))%1,s=i%2?1:-1;
-    const power=state===2?1.48:1;
+    const power=state===2?1.48:state===1?1.15:1;
     let x=s*(.57+.18*sin(i*3.6+u*5)),y=u*1.35-.42,r=.062;
     if(id==='frosti'){y=.95-u*1.39;r=.051;x*=1.24}
     if(id==='voltaro'){x=s*(.56+.31*u);y=.49-.36*(i>>1)+.14*u;r=state===2?.143:.064}
-    if(id==='zitrolli'){r=state===2?.059:0;x*=1.21}
+    if(id==='zitrolli'){r=state===2?.059:state===1?.037:0;x*=1.21}
     if(id==='flaumi'){x=s*(.76+.18*sin(5*u+i));r=.056;y=.86-u*1.29}
-    if(id==='laugo')r=(i%3+1)*.029;
+    if(id==='laugo'){r=(i%3+1)*.029;if(state===2){x*=.83+.24*sin(u*TAU);y+=.27*u}}
     o.position.set(x,y,-.04+.26*cos(i+t));o.quaternion.copy(faceCam);
     o.rotateZ(id==='voltaro'?-s*.63:t*.65+i);o.scale.setScalar(r*power*sin(Math.PI*u));
     o.visible=r>0;
@@ -3081,6 +3164,26 @@ function steer2(a){
  return field[k]<=0?[a.x-pos.x,a.z-pos.z]:[k%GW*GS-BX-pos.x,Math.floor(k/GW)*GS-BZ-pos.z]
 }
 if(location.search.includes('dbg'))window.K={steer2,field,cells,GW,pos,valid,actors,H,obstacles,biome,lakeD,lavaD,wayD,landColor,go,meet,look(a){free=a},clear(){painted.vertexShader=painted.vertexShader.replace('aerial(-eye.z)','0.');painted.needsUpdate=true;S.fog.far=900;S.fog.near=800},view(y,p,z){yaw=y;pitch=p;zoom=z}};
+// A short greeting on arrival, then rest. Leaving the wider radius rearms it.
+function notice(a,d,dt,t,i){
+ const e=a.encounter??={near:false,close:false,state:0,left:0,yaw:null};
+ e.left=Math.max(0,e.left-dt);
+ if(!e.left)e.state=0;
+ if(d>8.1){e.near=false;e.close=false;e.left=e.state=0}
+ if(d>4.65)e.close=false;
+ if(d<3.45&&!e.close){
+  e.near=e.close=true;e.state=2;e.left=monClips[a.id][2]
+ }else if(d<6.9&&!e.near){
+  e.near=true;e.state=1;e.left=monClips[a.id][1]
+ }
+ const focus=e.near?pos:camera.position;
+ const desired=Math.atan2(focus.x-a.x,focus.z-a.z)+(e.near?.036:.13)*sin(t+i);
+ if(e.yaw===null)e.yaw=desired;
+ const delta=desired-e.yaw;
+ e.yaw+=Math.atan2(sin(delta),cos(delta))*(1-Math.exp(-dt*6.8));
+ a.g.rotation.y=e.yaw;
+ return e.state
+}
 function frame(now){
 let dt=Math.min(.14,(now-last)/1000);last=now;elapsed+=dt;
 if($('modal').open||Labor.isOpen()){requestAnimationFrame(frame);return}
@@ -3115,7 +3218,7 @@ actors.forEach((a,i)=>{
  let d=dist(a),g=a.g;
  if(!a.done&&d<a.reach&&d<best){best=d;near=a}
  if(g&&d<60){
-  if(a.kind==='mon'){g.position.y=Math.max(a.y,-.2)+.5*a.s+a.lift+(a.lift>0?.09:.03)*sin(3*elapsed+i);g.rotation.y=Math.atan2(camera.position.x-a.x,camera.position.z-a.z)+.13*sin(elapsed+i)}
+  if(a.kind==='mon'){g.position.y=Math.max(a.y,-.2)+.5*a.s+a.lift+(a.lift>0?.09:.03)*sin(3*elapsed+i);a.gesture=notice(a,d,dt,elapsed,i)}
   else if(a.kind==='npc'){let w=(d<6?Math.atan2(pos.x-a.x,pos.z-a.z):a.dir)-g.rotation.y;g.rotation.y+=Math.atan2(sin(w),cos(w))*Math.min(1,dt*5);if(a.id!=='prof')g.scale.y=g.scale.x*(1+.012*sin(2.2*elapsed+i))}
   else{g.position.y=a.y+.32+.07*sin(2*elapsed+i);g.rotation.y=elapsed+i}}
  let v=tagPoint.set(a.x,a.y+a.top+(a.lift||0),a.z).project(camera),hide=d>a.see||v.z>1||v.z<0||Math.abs(v.x)>.93||Math.abs(v.y)>.9||behindWall(a);
@@ -3124,19 +3227,19 @@ actors.forEach((a,i)=>{
 for(const m of Object.values(newcomers)){
  const d=dist(m.actor);
  if(d<60)m.actor.g.position.y+=m.offset;
- if(d<38)m.tick(dt,elapsed,d<3?2:d<7?1:0,camera);
+ if(d<38)m.tick(dt,elapsed,m.actor.gesture,camera);
 }
 const rockDistance=dist(mineRock);
 if(rockDistance<60)mineRock.g.position.y+=.115;
-if(rockDistance<38)moveRock(dt,rockDistance<3?2:rockDistance<7?1:0,elapsed);
+if(rockDistance<38)moveRock(dt,mineRock.gesture,elapsed);
 const magnetDistance=dist(mineMagnet);
 if(magnetDistance<60)mineMagnet.g.position.y+=.21;
-if(magnetDistance<38)moveMagnet(dt,elapsed,magnetDistance<3?2:magnetDistance<7?1:0);
+if(magnetDistance<38)moveMagnet(dt,elapsed,mineMagnet.gesture);
 const fireDistance=dist(volcanoFire);
 if(fireDistance<60)volcanoFire.g.position.y+=.19;
-if(fireDistance<38)moveFire(dt,elapsed,fireDistance<3?2:fireDistance<7?1:0);
+if(fireDistance<38)moveFire(dt,elapsed,volcanoFire.gesture);
 if(dist(lakeDrop)<60)lakeDrop.g.position.y+=.35;
-if(dist(lakeDrop)<38)moveDrop(dt,elapsed,dist(lakeDrop)<3?2:dist(lakeDrop)<7?1:0,camera);
+if(dist(lakeDrop)<38)moveDrop(dt,elapsed,lakeDrop.gesture,camera);
 tropfiRipples.forEach((o,j)=>{let r=.81+((elapsed*.54+j/3)%1)*.84;o.scale.set(r,r*.68,1)});
 let label=near?near.label:'Suchen';if($('use').textContent!==label)$('use').textContent=label;
 paint(now);unveil();requestAnimationFrame(frame)}
