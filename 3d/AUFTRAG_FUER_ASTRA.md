@@ -15,6 +15,9 @@ den Einbau ins Spiel macht Claude, sonst gibt es Konflikte.
 - Seltenheits-Figuren (Punkt 1), Kristallo und Atomion (Punkt 2) und alle elf
   Weiterentwicklungen (Punkt 3) sind in Kolbenhausen eingebaut. Danke!
 - Die neun Laborgebäude für die Welten 3 bis 11 stehen in `welt.html`.
+- Salzhafen (Punkt 4): die vier Küsten-Stoffmon, neun Hafenleute, Trennlabor,
+  Hafenamt, Fischerhaus, Salzsiederei und Jorges Kutter sind in
+  `salzhafen.html` eingebaut. Danke!
 - Noch offen: Figuren für die wichtigen Leute der Welten 3 bis 11 und die
   Stoffmon dieser Welten (siehe letzter Abschnitt, Punkte 2 und 3).
 

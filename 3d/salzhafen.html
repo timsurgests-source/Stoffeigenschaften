@@ -3138,6 +3138,10 @@ async function openExpedition(){
   if(!response.ok)throw Error('Modell konnte nicht geladen werden');
   modelBytes=await response.arrayBuffer();
  }
+ // Astras Modelle für Salzhafen (Leute, Stoffmon, Gebäude, Kutter). Fehlt eine Datei, bleibt die einfache Figur.
+ const astra={};
+ await Promise.all(['hanne','finn','kira','lotte','jorge','ole','mia','sami','bodo_hafen','salzling','destillo','sandkrab','ferrox','trennlabor','hafenamt','fischerhaus','salzsiederei','fischerboot']
+  .map(n=>fetch('./models/'+n+'.glb').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b)astra[n]=b}).catch(()=>{})));
  const startWithModel=location.hash==="#forscher";
 // A software renderer keeps the 3D camera and a depth buffer on WebGL-less clients.
 function software(){
@@ -3589,6 +3593,10 @@ const prism=(()=>{
  g.setAttribute('position',new T.Float32BufferAttribute([a,b,c,d,f,e,a,c,f,a,f,d,b,e,f,b,f,c,a,d,e,a,e,b].flat(),3));g.computeVertexNormals();return g})();
 
 // ---------- Gebäude ----------
+const builds=[]; // Gebäude-Modelle von Astra, werden gesetzt, sobald der Modell-Leser bereit ist
+function built(id,x,z,y,W,D){
+ if(!astra[id])return false;
+ obstacles.push([x-W*.24,z,D*.56],[x+W*.24,z,D*.56]);builds.push([id,x,y,z]);return true}
 function house(x,z,y,roof,wall=cream,W=5.2,D=4.2,snow=false){
  const g=group(S,x,y,z),h=2.5,a=.72,hd=D/2+.5,top=.25+h,rise=Math.tan(a);
  obstacles.push([x-W*.24,z,D*.56],[x+W*.24,z,D*.56]);
@@ -3652,26 +3660,26 @@ function pan(x,z,w,d){
  for(let i=0;i<7;i++)type(stone(S,0xffffff,x+(rand()-.5)*w*.8,y+.11,z+(rand()-.5)*d*.8,.12+rand()*.2,.03,.12+rand()*.16,rock),'foam')}
 
 // ---------- Hafenort ----------
-{const g=house(...LAB,labY,0xd9822b,0xf4ead2,8,5.4);
+{if(!built('trennlabor',...LAB,labY,8,5.4)){const g=house(...LAB,labY,0xd9822b,0xf4ead2,8,5.4);
  box(g,oak,0,2.72,2.78,2.3,.5,.08);box(g,0xf1e2bd,0,2.72,2.83,2.1,.36,.04);
- for(let i=0;i<3;i++)type(orb(g,[0x48c9f5,0xffd23f,0xd64545][i],-.6+i*.6,2.72,2.87,.1),'radiant');
+ for(let i=0;i<3;i++)type(orb(g,[0x48c9f5,0xffd23f,0xd64545][i],-.6+i*.6,2.72,2.87,.1),'radiant');}
  // Destille neben dem Haus
  const x=LAB[0]+5.4,z=LAB[1]+1.4,y=labY;obstacles.push([x,z,1.1]);
  cyl(S,0x7d7d8a,x,y+.25,z,.8,.5,1,12);cyl(S,0xc8703f,x,y+1.1,z,.62,1.2,1,14);orb(S,0xc8703f,x,y+1.7,z,.62,.5,.62);cyl(S,0xc8703f,x,y+2.3,z,.12,.5,.6,8);
  beam(S,0xc8703f,[x,y+2.55,z],[x+1.1,y+2.2,z+.5],.07,1,6);beam(S,0xc8703f,[x+1.1,y+2.2,z+.5],[x+1.1,y+.75,z+.5],.07,1,6);
  cyl(S,0xdff6ff,x+1.1,y+.4,z+.5,.26,.6,1,10);type(cyl(S,0x8fd3ff,x+1.1,y+.36,z+.5,.22,.4,1,10),'glass')}
-{const g=house(...AMT,amtY,0x3f7fbf,0xf4f6fa,6.4,4.4);
- ring(g,gold,0,2.75,2.3,.2,.04);box(g,gold,0,2.47,2.3,.06,.5,.05);box(g,gold,0,2.3,2.3,.4,.06,.05);
+{if(!built('hafenamt',...AMT,amtY,6.4,4.4)){const g=house(...AMT,amtY,0x3f7fbf,0xf4f6fa,6.4,4.4);
+ ring(g,gold,0,2.75,2.3,.2,.04);box(g,gold,0,2.47,2.3,.06,.5,.05);box(g,gold,0,2.3,2.3,.4,.06,.05);}
  const x=AMT[0]+4.3,z=AMT[1]+1.9,y=H(x,z);obstacles.push([x,z,.2]);
  cyl(S,0xe9edf2,x,y+2.4,z,.06,4.8,.8,6);orb(S,gold,x,y+4.85,z,.1);box(S,0x2d6cdf,x+.55,y+4.3,z,1,.62,.04);box(S,0xffffff,x+.55,y+4.3,z,1.02,.2,.05)}
-{house(...FISCH,fischY,0xc8453a,cream,5.2,4.2);
+{if(!built('fischerhaus',...FISCH,fischY,5.2,4.2))house(...FISCH,fischY,0xc8453a,cream,5.2,4.2);
  // Netzgestell und Bojen
  const x=FISCH[0]+3.9,z=FISCH[1]+2.4,y=H(x,z);obstacles.push([x,z,.9]);
  for(let s of [-1,1])cyl(S,oak,x+s*.9,y+.9,z,.06,1.8,1,6);beam(S,oak,[x-.9,y+1.75,z],[x+.9,y+1.75,z],.05,1,6);
  for(let i=0;i<7;i++)beam(S,0x4f8f6f,[x-.8+i*.27,y+1.72,z],[x-.8+i*.27+.1,y+.5+.1*sin(i*2),z+.12],.012,1,4);
  for(let i=0;i<4;i++)beam(S,0x4f8f6f,[x-.85,y+1.45-i*.28,z+.05],[x+.85,y+1.4-i*.28,z+.08],.012,1,4);
  for(let i=0;i<3;i++)orb(S,i%2?0xfff6e6:0xe8412c,x-.5+i*.5,y+.2,z+.5,.2)}
-{house(...SIED,siedY,0x8d6e63,0xe9dcc6,5.2,4.2);
+{if(!built('salzsiederei',...SIED,siedY,5.2,4.2))house(...SIED,siedY,0x8d6e63,0xe9dcc6,5.2,4.2);
  // Siedepfanne vor der Siederei
  const x=SIED[0]+4.5,z=SIED[1]+2.2,y=H(x,z);obstacles.push([x,z,.95]);
  for(let a of [-1,1])for(let b of [-1,1])cyl(S,0x6c6870,x+a*.6,y+.2,z+b*.4,.14,.4,1,6);
@@ -3815,11 +3823,12 @@ for(let i=0;i<90;i++){let x=(rand()*2-1)*34,z=14.5+rand()*22;sparkle(x,-.1,z,0xd
 for(let i=0;i<40;i++){let x=rand()*50-25,z=rand()*24-17;sparkle(x,ground(x,z)+.45+rand()*2.2,z,0xffed92,.006+rand()*.015)}
 // Kapitän Jorges Kutter liegt am Steg und schaukelt.
 const ship=group(S,PIER[0]+2.75,0,14.6);ship.rotation.y=Math.PI/2;
-{boat(ship,0x1d4f8a,5.4,1.9);box(ship,0xe8412c,0,.3,0,5.42,.1,1.5);
+const oldShip=()=>{boat(ship,0x1d4f8a,5.4,1.9);box(ship,0xe8412c,0,.3,0,5.42,.1,1.5);
  box(ship,0xf4f6fa,-.9,.95,0,1.7,.95,1.25);box(ship,0x1d2340,-.9,1.46,0,1.9,.1,1.45);
  for(let s of [-1,1])box(ship,0x8fd6ff,-.9,1.02,s*.63,1.2,.4,.03);box(ship,0x8fd6ff,-.04,1.02,0,.03,.4,.9);
  cyl(ship,0x7a4a2d,.9,1.9,0,.06,2.9,.7,6);box(ship,0xffd23f,1.22,3.05,0,.6,.36,.03);beam(ship,0x7a4a2d,[.9,1.2,0],[2.3,1.5,0],.04,1,5);
- cyl(ship,0xe9edf2,-1.9,.62,.5,.2,.2,1,10);orb(ship,0xe8412c,2.35,.62,0,.14)}
+ cyl(ship,0xe9edf2,-1.9,.62,.5,.2,.2,1,10);orb(ship,0xe8412c,2.35,.62,0,.14)};
+if(!astra.fischerboot)oldShip();
 const gulls=[0,1,2,3].map(i=>{
  let g=group(S,0,8,0);orb(g,0xffffff,0,0,0,.09,.07,.24);orb(g,0xf2a03a,0,0,.26,.03,.03,.05);
  let w=[-1,1].map(s=>{let a=group(g,s*.06,.02,0);box(a,0xf4f6fa,s*.28,0,0,.56,.02,.17);box(a,0x3a3f4a,s*.6,0,0,.12,.02,.12);return a});
@@ -3839,7 +3848,7 @@ function face(g,y,z,s){for(let i of [-1,1]){orb(g,ink,i*.21*s,y,z,.077*s,.115*s,
 // This small reader is specific to the packed, untextured glTF exported by build_forscher.py.
 const hero=group(S,17.6,0,5.25);
 hero.rotation.y=-Math.PI/2;
-function makeResearcher(buffer){
+function makeResearcher(buffer,parent=hero,scale=1.216){
  const header=new DataView(buffer);
  if(header.getUint32(0,true)!==0x46546c67||header.getUint32(4,true)!==2)throw Error('Ungültiges Modell');
  const size=header.getUint32(12,true),offset=size+28;
@@ -3911,10 +3920,10 @@ function makeResearcher(buffer){
  });
  function toDisplay(x){return x<.0031308?12.92*x:1.055*Math.pow(x,1/2.4)-.055}
  gltf.nodes.forEach((nd,i)=>nd.children?.forEach(j=>nodes[i].add(nodes[j])));
- const root=nodes[0];hero.add(root);
- root.scale.setScalar(1.216);
+ const root=nodes[0];parent.add(root);
+ root.scale.setScalar(scale);
  const mixer=new T.AnimationMixer(root);
- const actions=gltf.animations.map(clip=>{
+ const actions=(gltf.animations||[]).map(clip=>{
   const tracks=clip.channels.map(({sampler,target})=>{
    const channel=clip.samplers[sampler],rot=target.path==='rotation';
    const Track=rot?T.QuaternionKeyframeTrack:T.VectorKeyframeTrack;
@@ -3923,10 +3932,21 @@ function makeResearcher(buffer){
   return mixer.clipAction(new T.AnimationClip(clip.name,-1,tracks)).play();
  });
  const eyes=nodes.filter(o=>o.name.startsWith('Eye'));
- let speed=0;
+ let speed=0,mode=0,explain=0;
  return function animateCharacter(dt,walking,time){
+   if(actions.length===3){ // Ruhe + zwei Gesten (Leute und Stoffmon): walking ist 0, 1 oder 2
+     const gesture=Number(walking);
+     if(gesture!==mode&&gesture)actions[gesture].reset().play();
+     mode=gesture;
+     const k=1-Math.exp(-dt*9);
+     speed+=((mode===1?1:0)-speed)*k;
+     explain+=((mode===2?1:0)-explain)*k;
+     actions[0].setEffectiveWeight(Math.max(0,1-speed-explain));
+     actions[1].setEffectiveWeight(speed);actions[2].setEffectiveWeight(explain);
+   }else if(actions.length){
    speed+=((walking?1:0)-speed)*(1-Math.exp(-dt*17));
    actions[0].setEffectiveWeight(1-speed); actions[1].setEffectiveWeight(speed);
+   }
    mixer.update(dt);
    const t=time%5.77;
    const opening=1-.945*Math.max(0,1-Math.min(Math.abs(t-1.42),Math.abs(t-4.91))/.101);
@@ -3934,6 +3954,9 @@ function makeResearcher(buffer){
  };
 }
 const animateResearcher=makeResearcher(modelBytes);
+for(const [id,x,y,z] of builds)makeResearcher(astra[id],group(S,x,y,z),1);
+if(astra.fischerboot)makeResearcher(astra.fischerboot,ship,1);
+const figs=[]; // bewegte Figuren von Astra: {a:Akteur, play, npc, greet, near}
 // ---------- Bewohner und Stoffmon ----------
 const MONS={salzling:['Salzling','Salz','auf der Salzwiese','einen Reinstoff, der sich in Wasser löst'],destillo:['Destillo','Wasser','auf der Salzwiese','eine reine Flüssigkeit – also einen flüssigen Reinstoff'],sandkrab:['Sandkrab','Sand','in den Dünen','einen festen Reinstoff, der sich nicht in Wasser löst und nicht magnetisch ist'],ferrox:['Ferrox','Eisen','in den Dünen','einen magnetischen Reinstoff']};
 // Aufträge der Leute im Hafen (Texte aus dem 2D-Spiel)
@@ -4016,14 +4039,16 @@ const looks={
  sami(g){person(g,{top:0x9b6bb0,legs:0x6b4a7a,hair:0xe1e4ea});box(g,0xfffaf0,0,.78,.24,.36,.62,.04);orb(g,0xe1e4ea,0,1.36,.14,.16,.1,.1);
   beam(g,oak,[.44,.05,.1],[.44,1.9,.1],.025,1,6);box(g,oak,.44,.07,.16,.5,.05,.06)}};
 const placeMon=(id,x,z,s=.82,lift=0)=>{
- let g=group(S,x,0,z);g.scale.setScalar(s);shapes[id](g);
- let a=actor('mon',id,MONS[id][0],x,z,{g,s,top:id==='destillo'?1.15:.95,lift,see:15});obstacles.push([x,z,.4]);
+ let g=group(S,x,0,z),play;g.scale.setScalar(s);if(astra[id])play=makeResearcher(astra[id],g);else shapes[id](g);
+ let a=actor('mon',id,MONS[id][0],x,z,{g,s,top:id==='destillo'?1.15:.95,lift,see:15});if(play)figs.push({a,play});obstacles.push([x,z,.4]);
  drop(blob(1.19*s,.94*s),x,z);return a};
 for(let id in spots)placeMon(id,...spots[id],.82,id==='sandkrab'?.08:id==='salzling'?.03:0);
 const DIR={down:0,left:-Math.PI/2,right:Math.PI/2,up:Math.PI};
 const placeNpc=(id,name,label,x,z,dir,talk,top=2.45)=>{
- let g=group(S,x,ground(x,z),z);looks[id](g);g.rotation.y=DIR[dir];obstacles.push([x,z,.42]);drop(blob(.95,.7),x,z);
- return actor('npc',id,name,x,z,{g,dir:DIR[dir],top,label,talk})};
+ let g=group(S,x,ground(x,z),z),bytes=astra[id==='bus'?'bodo_hafen':id],play;
+ if(bytes){const m=new T.Group();m.scale.setScalar(1.075);g.add(m);play=makeResearcher(bytes,m)}else looks[id](g);
+ g.rotation.y=DIR[dir];obstacles.push([x,z,.42]);drop(blob(.95,.7),x,z);
+ const a=actor('npc',id,name,x,z,{g,dir:DIR[dir],top,label,talk});if(play)figs.push({a,play,npc:true,greet:0});return a};
 placeNpc('hanne','Hafenmeisterin Hanne','Hanne',WX(28),WZ(16)+.2,'down',()=>{
  if(!metHanne){metHanne=true;say('Hafenmeisterin Hanne',['Willkommen in Salzhafen! Ich bin Hanne, die Hafenmeisterin.','Der Sturm hat alles durcheinandergewirbelt: Sand im Salz, Öl im Wasser, Eisen im Schwefel … lauter Gemische!','Unsere Küsten-Stoffmon fressen nur Reinstoffe. Ein Gemisch rühren sie nicht an.','Sprich mit den Leuten im Hafen. Ihre Gemische kannst du im Trennlabor trennen – oben im Haus mit dem orangen Dach.','Wenn du 5 Leuten geholfen hast, wartet meine große Prüfung auf dich.'])}
  else Trenn.talk('hanne','Hafenmeisterin Hanne')});
@@ -4367,6 +4392,10 @@ let shift=Math.min(1.58,radius*.46)*Math.min(1,(.29+camera.aspect*.51));cx+=shif
 if(free){camera.position.set(free[0],free[1],free[2]);camera.lookAt(free[3],free[4],free[5])}
 camera.updateMatrixWorld();
 near=null;let best=99;
+for(const f of figs){ // Leute grüßen und erklären, Stoffmon zeigen ihre zwei Bewegungen
+ if(f.a.gone)continue;const d=dist(f.a);if(d>=38)continue;
+ if(f.npc){const within=d<5.4;if(within&&!f.near)f.greet=2.3;f.near=within;f.play(dt,f.greet>0?1:within?2:0,elapsed);f.greet=Math.max(0,f.greet-dt)}
+ else f.play(dt,d<3?2:d<7?1:0,elapsed)}
 actors.forEach((a,i)=>{
  if(a.gone)return;
  let d=dist(a),g=a.g;
