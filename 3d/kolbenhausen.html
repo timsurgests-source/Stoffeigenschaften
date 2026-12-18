@@ -155,6 +155,15 @@ header small{color:#ffd480;letter-spacing:3px}header,nav button{border-radius:16
 #lab .stage{border:3px solid var(--ink);border-radius:16px;overflow:hidden;background:#eef4fb}
 #lab .stage svg{display:block;width:100%;height:auto;max-height:52vh;touch-action:pan-y}
 #lab .ask{display:flex;flex-direction:column;gap:12px;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:14px 16px}
+#lab .battle{margin:-16px -18px -20px}
+#lab .bfield{display:flex;flex-wrap:wrap;gap:10px;padding:14px 18px;background:linear-gradient(#e7ddff,#b9a6e8);border-bottom:4px solid var(--ink)}
+#lab .hpcard{flex:1;min-width:200px;background:var(--panel);border:3px solid var(--ink);border-radius:12px;padding:4px 10px 6px;font-weight:900;font-size:15px}
+#lab .hpbar{height:12px;border:2px solid var(--ink);border-radius:8px;background:#fff;overflow:hidden;margin:3px 0}
+#lab .hpbar i{display:block;height:100%;background:var(--ok);transition:width .4s}
+#lab .hpbar i.low{background:#f0a020}
+#lab .hpbar i.crit{background:var(--bad)}
+#lab .bq{padding:14px 18px 18px;display:flex;flex-direction:column;gap:12px}
+#lab .bq .qq{margin:0;font-size:19px;font-weight:900}
 #lab .opts{display:flex;flex-wrap:wrap;gap:8px}
 #lab .opt{min-height:48px;padding:8px 16px;border-radius:12px;border:3px solid var(--ink);background:#fff;font-weight:800;box-shadow:0 3px 0 var(--ink);text-align:left}
 #lab .opt:hover:not(:disabled){background:var(--sun-2)}
@@ -1034,7 +1043,125 @@ const ENC_ACT = {
     return 'keep';
   }
 };
-const ACT=Object.assign({},LAB_ACT,ENC_ACT,{close(){closeScreen();return 'keep'}});
+/* ================= Arena (aus dem 2D-Spiel; in 3D gibt es noch keine Stufen: jedes gefangene Stoffmon kämpft auf Stufe 1) ================= */
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const monName = m => (m.lvl >= 3 ? SPECIES[m.sp].evo : SPECIES[m.sp].n);
+const FOES = [{ sp: 'voltaro', lvl: 3, hp: 80 }, { sp: 'flammi', lvl: 4, hp: 100 }, { sp: 'magnetix', lvl: 5, hp: 120 }];
+function startBattle() {
+  UI.bat = { foes: FOES.map(f => Object.assign({}, f, { max: f.hp })), fi: 0, mine: Object.keys(S.caught).map(sp => ({ sp, lvl: 1, hp: 85, max: 85 })), mi: 0, used: {}, phase: 'ask', msgs: [] };
+  UI.bat.q = genQ(UI.bat.used);
+  openScreen('battle');
+}
+const TEST_NAME = { mag: 'Magnet-Test', leit: 'Leitfähigkeits-Test', brenn: 'Brennprobe', loes: 'Löslichkeits-Test in Wasser', ph: 'Indikator-Test' };
+const QGEN = [
+  [3, () => {
+    const id = rnd(ORDER.filter(x => x !== 'kalkwasser' && x !== 'essig')), s = STOFFE[id];
+    const temps = [-150, -50, -10, 10, 20, 40, 70, 90, 120, 150, 250, 400, 700, 1000, 1300, 2000, 2700, 3000].filter(T => Math.abs(T - s.smp) > 8 && (s.sdp == null ? T < s.zers - 10 : Math.abs(T - s.sdp) > 8));
+    const T = rnd(temps), stt = T < s.smp ? 'fest' : (s.sdp != null && T > s.sdp) ? 'gasförmig' : 'flüssig';
+    const o = ['fest', 'flüssig', 'gasförmig'];
+    return { q: 'Welchen Aggregatzustand hat ' + s.n + ' bei ' + fmtT(T) + '?', o, a: o.indexOf(stt),
+      exp: s.n + ' schmilzt bei ' + propVal(id, 'smp') + (s.sdp == null ? ' und zersetzt sich ab etwa ' + fmtT(s.zers) : ' und siedet bei ' + propVal(id, 'sdp')) + '. Bei ' + fmtT(T) + ' ist es also ' + stt + '.' };
+  }],
+  [2, () => {
+    const p = rnd(['smp', 'rho']);
+    let a, b; do { a = rnd(ORDER); b = rnd(ORDER); } while (a === b || (p === 'smp' ? Math.abs(STOFFE[a].smp - STOFFE[b].smp) < 30 : Math.abs(STOFFE[a].rho - STOFFE[b].rho) < 0.3));
+    const hi = STOFFE[a][p] > STOFFE[b][p] ? 0 : 1;
+    return { q: p === 'smp' ? 'Welcher Stoff hat die höhere Schmelztemperatur?' : 'Welcher Stoff hat die größere Dichte?', o: [STOFFE[a].n, STOFFE[b].n], a: hi,
+      exp: STOFFE[a].n + ': ' + propVal(a, p) + ' · ' + STOFFE[b].n + ': ' + propVal(b, p) + '.' };
+  }],
+  [1, () => {
+    const f = rnd(['wachs', 'oel']), sinks = shuffle(['eisen', 'kupfer', 'alu', 'schwefel']).slice(0, 2);
+    const ids = shuffle([f].concat(sinks));
+    return { q: 'Keiner dieser Stoffe löst sich in Wasser. Welcher schwimmt auf Wasser?', o: ids.map(i => STOFFE[i].n), a: ids.indexOf(f),
+      exp: 'Ein Stoff schwimmt, wenn seine Dichte kleiner ist als die von Wasser (1 g/cm³). ' + STOFFE[f].n + ': ' + propVal(f, 'rho') + '.' };
+  }],
+  [2, () => {
+    const pr = rnd([['eisen', 'alu'], ['kochsalz', 'zucker'], ['wasser', 'ethanol'], ['wasser', 'essig'], ['essig', 'kalkwasser'], ['wachs', 'kochsalz'], ['kupfer', 'eisen'], ['oel', 'ethanol']]);
+    const tests = Object.keys(TEST_NAME).filter(t => !(t === 'loes' && pr.indexOf('wasser') >= 0));
+    const val = (id, t) => t === 'ph' ? STOFFE[id].ph : propYes(id, t);
+    const diff = tests.filter(t => val(pr[0], t) !== val(pr[1], t)), same = tests.filter(t => val(pr[0], t) === val(pr[1], t));
+    const right = rnd(diff), o = shuffle([right].concat(shuffle(same).slice(0, 2)));
+    return { q: 'Beide Stoffe sehen ähnlich aus. Mit welchem Versuch kannst du ' + STOFFE[pr[0]].n + ' und ' + STOFFE[pr[1]].n + ' sicher unterscheiden?', o: o.map(t => TEST_NAME[t]), a: o.indexOf(right),
+      exp: TEST_NAME[right] + ': ' + STOFFE[pr[0]].n + ' – ' + propVal(pr[0], right === 'ph' ? 'ph' : right) + ', ' + STOFFE[pr[1]].n + ' – ' + propVal(pr[1], right === 'ph' ? 'ph' : right) + '.' };
+  }],
+  [1, () => {
+    const pool = ['eisen', 'kupfer', 'alu', 'schwefel', 'kochsalz', 'zucker', 'wachs'];
+    const id = rnd(pool), V = rnd([5, 10, 20]), m = Math.round(STOFFE[id].rho * V * 10) / 10;
+    const others = shuffle(pool.filter(x => Math.abs(STOFFE[x].rho - STOFFE[id].rho) > 0.3)).slice(0, 2);
+    const ids = shuffle([id].concat(others));
+    return { q: 'Eine Probe hat die Masse ' + num(m, 1) + ' g und das Volumen ' + V + ' cm³. Um welchen Stoff handelt es sich?', o: ids.map(i => STOFFE[i].n), a: ids.indexOf(id),
+      exp: 'ρ = m : V = ' + num(m, 1) + ' g : ' + V + ' cm³ ≈ ' + num(m / V, 2) + ' g/cm³ – das ist ' + STOFFE[id].n + '.' };
+  }],
+  [1, () => {
+    const c = rnd([['rot', 'sauer'], ['grün', 'neutral'], ['violett', 'alkalisch']]), o = ['sauer', 'neutral', 'alkalisch'];
+    return { q: 'Du gibst Universalindikator in eine Lösung. Er färbt sich ' + c[0] + '. Die Lösung ist …', o, a: o.indexOf(c[1]), exp: 'Rot bis orange = sauer, grün = neutral, blau bis violett = alkalisch.' };
+  }],
+  [2, () => rnd([
+    { q: 'Was passiert mit der Temperatur, während ein Stoff schmilzt?', o: ['Sie steigt weiter.', 'Sie bleibt gleich.', 'Sie sinkt.'], a: 1, exp: 'Während des Schmelzens bleibt die Temperatur gleich – die Energie wird für die Änderung des Aggregatzustands gebraucht.' },
+    { q: 'Welche Eigenschaft haben alle Metalle gemeinsam?', o: ['Sie leiten elektrischen Strom.', 'Sie werden alle vom Magneten angezogen.', 'Sie schwimmen auf Wasser.'], a: 0, exp: 'Alle Metalle leiten Strom. Magnetisch sind nur Eisen, Nickel und Cobalt.' },
+    { q: 'In welcher Einheit gibt man die Dichte an?', o: ['g/cm³', '°C', 'g'], a: 0, exp: 'Dichte = Masse : Volumen, also Gramm pro Kubikzentimeter (g/cm³).' },
+    { q: 'Welcher Stoff ist ein Metall, aber nicht magnetisch?', o: ['Kupfer', 'Eisen', 'Schwefel'], a: 0, exp: 'Kupfer ist ein Metall, wird aber nicht vom Magneten angezogen. Schwefel ist kein Metall.' },
+    { q: 'Kerzenwachs schmilzt bei ca. 55 °C. Was passiert, wenn du es in 80 °C heißes Wasser legst?', o: ['Es schmilzt.', 'Es siedet.', 'Es passiert nichts.'], a: 0, exp: '80 °C liegt über der Schmelztemperatur, aber weit unter der Siedetemperatur von Wachs.' },
+    { q: 'Woran erkennst du im Temperatur-Zeit-Diagramm die Siedetemperatur?', o: ['Am zweiten waagerechten Stück', 'Am ersten waagerechten Stück', 'Am steilsten Stück der Kurve'], a: 0, exp: 'Erst schmilzt der Stoff (erstes waagerechtes Stück), dann siedet er (zweites waagerechtes Stück).' },
+    { q: 'Ein Stoff glüht in der Brennerflamme, hört aber sofort auf, wenn du ihn herausnimmst. Er ist …', o: ['nicht brennbar', 'brennbar', 'magnetisch'], a: 0, exp: 'Brennbar ist ein Stoff nur, wenn er auch außerhalb der Flamme weiterbrennt.' }
+  ])]
+];
+function genQ(used) {
+  const tot = QGEN.reduce((a, g) => a + g[0], 0);
+  for (let k = 0; k < 20; k++) {
+    let r = Math.random() * tot, g = QGEN[0][1];
+    for (const x of QGEN) { if (r < x[0]) { g = x[1]; break; } r -= x[0]; }
+    const q = g(); if (!used[q.q]) { used[q.q] = 1; return q; }
+  }
+  return QGEN[0][1]();
+}
+const hpbar = u => { const r = u.hp / u.max; return `<div class="hpbar"><i class="${r < 0.25 ? 'crit' : r < 0.5 ? 'low' : ''}" style="width:${Math.max(0, r * 100)}%"></i></div>`; };
+SCREENS.battle = () => {
+  const B = UI.bat, foe = B.foes[Math.min(B.fi, B.foes.length - 1)], me = B.mine[Math.min(B.mi, B.mine.length - 1)];
+  let h = `<div class="battle"><div class="bfield">
+    <div class="hpcard">${monName(me)} · St. ${me.lvl} ${typBadge(me.sp)}${hpbar(me)}<span class="note">${Math.max(0, Math.round(me.hp))} / ${me.max} KP · ${B.mine.filter(m => m.hp > 0).length} von ${B.mine.length} übrig</span></div>
+    <div class="hpcard">Marie: ${monName(foe)} · St. ${foe.lvl} ${typBadge(foe.sp)}${hpbar(foe)}<span class="note">${B.foes.filter(f => f.hp > 0).length} von 3 übrig</span></div>
+  </div><div class="bq">`;
+  if (B.phase === 'ask') {
+    h += `<p class="qq">${esc(B.q.q)}</p><div class="opts">${B.q.o.map((o, i) => `<button type="button" class="opt" id="bo-${i}" data-act="bAnswer" data-arg="${i}">${esc(o)}</button>`).join('')}</div>`;
+  } else if (B.phase === 'fb') {
+    h += `<p class="qq">${esc(B.q.q)}</p><div class="opts">${B.q.o.map((o, i) => `<button type="button" class="opt ${i === B.q.a ? 'right' : i === B.pick ? 'wrong' : ''}" disabled>${esc(o)}</button>`).join('')}</div>${msgsHTML(B.msgs)}<div class="row"><button type="button" class="gbtn big" id="b-next" data-act="bNext">Weiter</button></div>`;
+  } else if (B.phase === 'won') {
+    h += msgsHTML([['ok', 'Du hast Marie besiegt! Du bekommst den Arena-Orden „Goldener Kolben“.'], ['info', 'Du hast ' + B.right + ' von ' + B.total + ' Fragen richtig beantwortet.']]) + `<div class="row"><button type="button" class="gbtn big green" id="b-leave" data-act="bLeave">Zurück in die Welt</button></div>`;
+  } else {
+    h += msgsHTML([['bad', 'Alle deine Stoffmon sind erschöpft.'], ['info', 'Kein Problem: Fang weitere Stoffmon und versuch es noch einmal. Tipp: Die Fragen drehen sich um das, was du im Labor herausgefunden hast.']]) + `<div class="row"><button type="button" class="gbtn big" id="b-retry" data-act="bRetry">Nochmal kämpfen</button><button type="button" class="gbtn white" id="b-leave" data-act="bLeave">Zurück in die Welt</button></div>`;
+  }
+  return winHTML('Arena · Marie', h + '</div></div>', { close: false });
+};
+const BAT_ACT = {
+  bAnswer(i) {
+    const B = UI.bat; if (!B || B.phase !== 'ask') return;
+    i = +i; B.pick = i; B.total = (B.total || 0) + 1;
+    const foe = B.foes[B.fi], me = B.mine[B.mi];
+    if (i === B.q.a) {
+      B.right = (B.right || 0) + 1; sfx('hit');
+      const dmg = 20 + 6 * me.lvl; foe.hp -= dmg;
+      B.msgs = [['ok', 'Richtig! ' + B.q.exp], ['info', monName(me) + ' greift an: −' + dmg + ' KP.' + (foe.hp <= 0 ? ' ' + monName(foe) + ' ist erschöpft!' : '')]];
+    } else {
+      const dmg = 26; me.hp -= dmg; sfx('hurt');
+      B.msgs = [['bad', 'Leider falsch. ' + B.q.exp], ['info', monName(foe) + ' greift an: −' + dmg + ' KP.' + (me.hp <= 0 ? ' ' + monName(me) + ' ist erschöpft!' : '')]];
+    }
+    B.phase = 'fb';
+  },
+  bNext() {
+    const B = UI.bat;
+    if (!B || B.phase !== 'fb') return;
+    if (B.foes[B.fi].hp <= 0) {
+      if (B.fi + 1 >= B.foes.length) { B.phase = 'won'; B.right = B.right || 0; sfx('win'); S.flags.arenaWon = 1; return; }
+      B.fi++;
+    }
+    if (B.mine[B.mi].hp <= 0) { B.mi = B.mine.findIndex(m => m.hp > 0); if (B.mi < 0) { B.mi = 0; B.phase = 'lost'; sfx('lose'); return; } }
+    B.q = genQ(B.used); B.phase = 'ask';
+  },
+  bRetry() { startBattle(); return 'keep'; },
+  bLeave() { UI.bat = null; UI.screen = null; renderScreen(); Labor.host.refresh(); return 'keep'; }
+};
+const ACT=Object.assign({},LAB_ACT,ENC_ACT,BAT_ACT,{close(){closeScreen();return 'keep'}});
 const root=document.getElementById('lab');
 root.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
@@ -1045,8 +1172,9 @@ document.addEventListener('keydown',e=>{
  if(!UI.screen)return;
  const k=e.target.dataset&&e.target.dataset.inp;
  if(e.key==='Enter'&&k){if(k==='rho')ACT.checkRho();else ACT.checkKurve();renderScreen();e.preventDefault()}
- else if(e.key==='Escape'&&UI.screen!=='enc')closeScreen()});
+ else if(e.key==='Escape'&&UI.screen!=='enc'&&UI.screen!=='battle')closeScreen()});
 document.getElementById('labbtn').onclick=()=>Labor.open();
+if(location.search.includes('dbg')){window.LabS=S;window.LabUI=UI} // nur zum Testen
 window.Labor={
  host:null, // wird von der 3D-Welt gesetzt: has(id), say, stop, refresh
  open(){Labor.host.stop();openLab()},
@@ -1056,6 +1184,8 @@ window.Labor={
  caught:sp=>!!S.caught[sp],
  sfx,sound:SFX,
  caughtCount,
+ arena(){Labor.host.stop();startBattle()},
+ arenaWon:()=>!!S.flags.arenaWon,
  book:()=>'<article><b>Stoffschrank '+S.stoffe.length+'/12</b><br>'+S.stoffe.map(id=>{
   const k=PROPS.filter(p=>known(id,p));
   return '<b>'+STOFFE[id].n+'</b> '+(k.length?k.map(p=>PSHORT[p]+' '+propVal(id,p)).join(' · '):'noch nicht untersucht')}).join('<br>')+'</article>'};
@@ -2393,8 +2523,8 @@ const placeNpc=(id,name,label,x,z,dir,talk)=>{
 const kolbeActor=placeNpc('prof','Prof. Kolbe','Kolbe',12.9,6.5,'down',a=>{
  if(!metProf){metProf=true;say('Prof. Kolbe',['Hallo! Ich bin Prof. Kolbe, der Chemiker von Kolbenhausen.','In unserer Gegend leben Stoffmon. Sie fressen Stoffe – aber jedes Stoffmon mag nur Stoffe mit ganz bestimmten Eigenschaften.','Ein Flammi zum Beispiel frisst nur Stoffe, die brennbar sind. Aber welche Stoffe brennen? Das findest du im Labor heraus!','Im Labor bestimmst du Schmelz- und Siedetemperatur, Löslichkeit, Dichte, Leitfähigkeit, Magnetismus, Brennbarkeit – und ob ein Stoff sauer, neutral oder alkalisch ist.','In der Umgebung liegen Stoffproben herum – schau am See, in der Mine, am Vulkan, im Schneefeld und im Zitronenhain.'])}
  else say('Prof. Kolbe',[!Labor.first()?'Geh durch die Labortür neben mir und mach deinen ersten Versuch!':proben.size<8?'In der Umgebung liegen noch Stoffproben herum – schau am See, in der Mine, am Vulkan, im Schneefeld und im Zitronenhain.':'Du hast alle Stoffproben der Umgebung gefunden!'])});
-placeNpc('bus','Busfahrer Bodo','Bodo',29.6,10.9,'left',()=>say('Busfahrer Bodo',['Ich fahre nach Salzhafen an der Küste.','Mitfahren dürfen aber nur Forscher mit dem Arena-Orden. Komm wieder, wenn du Marie besiegt hast!']));
-placeNpc('guard','Arenawächter','Wächter',2.7,-5.3,'down',()=>{let c=Labor.caughtCount();say('Arenawächter',[c<4?'Halt! In die Arena darf nur, wer mindestens 4 verschiedene Stoffmon gefangen hat. Du hast '+c+'.':'Du hast '+c+' verschiedene Stoffmon gefangen – stark! Die Arena wird aber noch vorbereitet.'])});
+placeNpc('bus','Busfahrer Bodo','Bodo',29.6,10.9,'left',()=>say('Busfahrer Bodo',Labor.arenaWon()?['Glückwunsch zum Arena-Orden! Die Fahrt nach Salzhafen wird noch vorbereitet.']:['Ich fahre nach Salzhafen an der Küste.','Mitfahren dürfen aber nur Forscher mit dem Arena-Orden. Komm wieder, wenn du Marie besiegt hast!']));
+placeNpc('guard','Arenawächter','Wächter',2.7,-5.3,'down',()=>{let c=Labor.caughtCount();say('Arenawächter',[c<4?'Halt! In die Arena darf nur, wer mindestens 4 verschiedene Stoffmon gefangen hat. Du hast '+c+'.':'Du hast '+c+' verschiedene Stoffmon gefangen – stark! Die Arena ist offen. Viel Glück bei Arenaleiterin Marie!'])});
 const gift=(who,id,first,later)=>a=>{if(proben.has(id))say(who,[later]);else{Labor.sfx('item');proben.add(id);say(who,[...first,'Neu im Forscherbuch: '+STOFFE[id][0]+'.'])}};
 placeNpc('oma','Oma Hilde','Hilde',-6.2,20.9,'down',gift('Oma Hilde','zucker',['Ach, du forschst? Wie schön! Nimm dieses Päckchen Zucker mit.','Ob Zucker wohl brennt? Und schmilzt er in der Pfanne? Probier es aus!'],'Weißt du schon, bei welcher Temperatur Zucker schmilzt? Beim Karamell kochen ist das wichtig!'));
 placeNpc('koch','Koch Karl','Karl',-2.1,14.3,'left',gift('Koch Karl','oel',['Hallo! Für deine Forschung schenke ich dir eine Flasche Speiseöl.','Schwimmt Öl eigentlich auf Wasser? Das wollte ich schon immer wissen!'],'In der Küche sind viele Stoffe: Salz, Zucker, Öl, Essig … Jeder hat andere Eigenschaften.'));
@@ -2417,11 +2547,11 @@ const heroShadow=blob(.93,.64);
 function refresh(){
  let n=Labor.caughtCount()+proben.size+leute.size;$('score').textContent=n+'/25';
  for(let a of actors)a.tag.innerHTML='<i>'+((a.kind==='mon'?Labor.caught(a.id):a.done)?'✓':a.kind==='sign'||a.kind==='door'?'▪':'◆')+'</i> '+a.name;
- $('hint').textContent=n===25?'Kolbenhausen ist erkundet!':'Stoffmon gefangen '+Labor.caughtCount()+'/9 · Proben '+proben.size+'/8 · Leute '+leute.size+'/8'}
+ $('hint').textContent=n===25?'Kolbenhausen ist erkundet!':'Stoffmon gefangen '+Labor.caughtCount()+'/9 · Proben '+proben.size+'/8 · Leute '+leute.size+'/8'+(Labor.arenaWon()?' · Arena-Orden ✓':'')}
 function stop(){keys={};target=null;joy=[0,0];drag=null;$('stick').style.transform=''}
 function show(title,body,actions=[]){stop();hush();let p=$('panel');p.innerHTML='<h2>'+title+'</h2>'+body;for(let [label,fn] of actions){let b=document.createElement('button');b.textContent=label;b.onclick=fn;p.append(b)}if(!$('modal').open)$('modal').showModal();refresh()}
-const VO={"Hallo! Ich bin Prof. Kolbe, der Chemiker von Kolbenhausen.":"prof_1","In unserer Gegend leben Stoffmon. Sie fressen Stoffe – aber jedes Stoffmon mag nur Stoffe mit ganz bestimmten Eigenschaften.":"prof_2","Ein Flammi zum Beispiel frisst nur Stoffe, die brennbar sind. Aber welche Stoffe brennen? Das findest du im Labor heraus!":"prof_3","Im Labor bestimmst du Schmelz- und Siedetemperatur, Löslichkeit, Dichte, Leitfähigkeit, Magnetismus, Brennbarkeit – und ob ein Stoff sauer, neutral oder alkalisch ist.":"prof_4","In der Umgebung liegen Stoffproben herum – schau am See, in der Mine, am Vulkan, im Schneefeld und im Zitronenhain.":"prof_5","Geh durch die Labortür neben mir und mach deinen ersten Versuch!":"prof_6","In der Umgebung liegen noch Stoffproben herum – schau am See, in der Mine, am Vulkan, im Schneefeld und im Zitronenhain.":"prof_7","Du hast alle Stoffproben der Umgebung gefunden!":"prof_8","Stark, dein erster Versuch! Hier, nimm dieses Taschenlabor mit.":"prof_9","Damit kannst du überall forschen: Tippe einfach oben auf „Labor“.":"prof_10","Untersuche alle Stoffe, die du findest. Was du über sie herausfindest, steht in deinem Forscherbuch.":"prof_11","Ich fahre nach Salzhafen an der Küste.":"bus_1","Mitfahren dürfen aber nur Forscher mit dem Arena-Orden. Komm wieder, wenn du Marie besiegt hast!":"bus_2","Ach, du forschst? Wie schön! Nimm dieses Päckchen Zucker mit.":"oma_1","Ob Zucker wohl brennt? Und schmilzt er in der Pfanne? Probier es aus!":"oma_2","Weißt du schon, bei welcher Temperatur Zucker schmilzt? Beim Karamell kochen ist das wichtig!":"oma_3","Hallo! Für deine Forschung schenke ich dir eine Flasche Speiseöl.":"koch_1","Schwimmt Öl eigentlich auf Wasser? Das wollte ich schon immer wissen!":"koch_2","In der Küche sind viele Stoffe: Salz, Zucker, Öl, Essig … Jeder hat andere Eigenschaften.":"koch_3","Am See leben Tropfi. Die mögen Stoffe, die sich in Wasser lösen. Manchmal taucht hier auch ein Laugo auf – das mag nur alkalische Stoffe!":"lina_1","In der Mine leben Magnetix und Brocki. Und irgendwo hier liegt ein Stück Kupfer herum!":"bea_1","Flammi lieben Stoffe, die brennen. Hier am Vulkan gibt es gelben Schwefel. Vorsicht: Beim Verbrennen riecht er stechend!":"vito_1"};
-for(let c=0;c<10;c++)VO[c<4?'Halt! In die Arena darf nur, wer mindestens 4 verschiedene Stoffmon gefangen hat. Du hast '+c+'.':'Du hast '+c+' verschiedene Stoffmon gefangen – stark! Die Arena wird aber noch vorbereitet.']=c<4?['guard_1','guard_'+(c+2)]:['guard_'+(c+2),'guard_12'];
+const VO={"Willkommen in der Arena! Ich bin Marie, die Arenaleiterin.":"marie_1","Hier kämpft man mit Wissen über Stoffe: Beantwortest du eine Frage richtig, greift dein Stoffmon an. Liegst du falsch, greift meins an. Los geht’s!":"marie_2","Schön, dich wiederzusehen! Lust auf eine Revanche?":"marie_3","Glückwunsch zum Arena-Orden! Die Fahrt nach Salzhafen wird noch vorbereitet.":"bus_3","Hallo! Ich bin Prof. Kolbe, der Chemiker von Kolbenhausen.":"prof_1","In unserer Gegend leben Stoffmon. Sie fressen Stoffe – aber jedes Stoffmon mag nur Stoffe mit ganz bestimmten Eigenschaften.":"prof_2","Ein Flammi zum Beispiel frisst nur Stoffe, die brennbar sind. Aber welche Stoffe brennen? Das findest du im Labor heraus!":"prof_3","Im Labor bestimmst du Schmelz- und Siedetemperatur, Löslichkeit, Dichte, Leitfähigkeit, Magnetismus, Brennbarkeit – und ob ein Stoff sauer, neutral oder alkalisch ist.":"prof_4","In der Umgebung liegen Stoffproben herum – schau am See, in der Mine, am Vulkan, im Schneefeld und im Zitronenhain.":"prof_5","Geh durch die Labortür neben mir und mach deinen ersten Versuch!":"prof_6","In der Umgebung liegen noch Stoffproben herum – schau am See, in der Mine, am Vulkan, im Schneefeld und im Zitronenhain.":"prof_7","Du hast alle Stoffproben der Umgebung gefunden!":"prof_8","Stark, dein erster Versuch! Hier, nimm dieses Taschenlabor mit.":"prof_9","Damit kannst du überall forschen: Tippe einfach oben auf „Labor“.":"prof_10","Untersuche alle Stoffe, die du findest. Was du über sie herausfindest, steht in deinem Forscherbuch.":"prof_11","Ich fahre nach Salzhafen an der Küste.":"bus_1","Mitfahren dürfen aber nur Forscher mit dem Arena-Orden. Komm wieder, wenn du Marie besiegt hast!":"bus_2","Ach, du forschst? Wie schön! Nimm dieses Päckchen Zucker mit.":"oma_1","Ob Zucker wohl brennt? Und schmilzt er in der Pfanne? Probier es aus!":"oma_2","Weißt du schon, bei welcher Temperatur Zucker schmilzt? Beim Karamell kochen ist das wichtig!":"oma_3","Hallo! Für deine Forschung schenke ich dir eine Flasche Speiseöl.":"koch_1","Schwimmt Öl eigentlich auf Wasser? Das wollte ich schon immer wissen!":"koch_2","In der Küche sind viele Stoffe: Salz, Zucker, Öl, Essig … Jeder hat andere Eigenschaften.":"koch_3","Am See leben Tropfi. Die mögen Stoffe, die sich in Wasser lösen. Manchmal taucht hier auch ein Laugo auf – das mag nur alkalische Stoffe!":"lina_1","In der Mine leben Magnetix und Brocki. Und irgendwo hier liegt ein Stück Kupfer herum!":"bea_1","Flammi lieben Stoffe, die brennen. Hier am Vulkan gibt es gelben Schwefel. Vorsicht: Beim Verbrennen riecht er stechend!":"vito_1"};
+for(let c=0;c<10;c++)VO[c<4?'Halt! In die Arena darf nur, wer mindestens 4 verschiedene Stoffmon gefangen hat. Du hast '+c+'.':'Du hast '+c+' verschiedene Stoffmon gefangen – stark! Die Arena ist offen. Viel Glück bei Arenaleiterin Marie!']=c<4?['guard_1','guard_'+(c+2)]:['guard_'+(c+2),'guard_12'];
 // Ein einziges Audio-Element: iPads erlauben das Weiterspielen nur auf einem schon freigeschalteten Element.
 const voice=new Audio();let voiceQ=[];
 function voiceNext(){let f=voiceQ.shift();if(!f)return Labor.sound.duck(false);voice.src='./audio/'+f+'.mp3';voice.play().catch(()=>{})}
@@ -2431,7 +2561,7 @@ function speak(t){
  hush();if(!VO[t]||!Labor.sound.on)return;
  voiceQ=[].concat(VO[t]);Labor.sound.duck(true);voiceNext()}
 const closePanel=()=>$('modal').close();$('close').onclick=closePanel;$('modal').addEventListener('close',hush);
-function say(who,lines,i=0){show(who,'<p>'+lines[i]+'</p>',[['Weiter',()=>i+1<lines.length?say(who,lines,i+1):closePanel()]]);speak(lines[i])}
+function say(who,lines,i=0,done){show(who,'<p>'+lines[i]+'</p>',[['Weiter',()=>{if(i+1<lines.length)say(who,lines,i+1,done);else{closePanel();if(done)done()}}]]);speak(lines[i])}
 $('help').onclick=()=>show('Kolbenhausen erkunden','<p>Laufe mit dem Steuerkreis, WASD oder den Pfeiltasten. Ziehe über die Landschaft, um dich umzusehen. Mit zwei Fingern oder dem Mausrad zoomst du. ◎ richtet die Kamera aus, das Rahmensymbol blendet die Anzeigen aus.</p><p>Tippe auf einen Namen, um hinzulaufen. Mit E oder der Taste unten rechts sprichst du Leute und Stoffmon an und hebst Stoffproben auf. Steht dort „Suchen“, läufst du zum nächsten unbesuchten Ziel. Wen du schon kennst, sprichst du über das Namensschild erneut an.</p><p>Finde alle 8 Stoffproben und 8 Leute und fang alle 9 Stoffmon. Im Labor neben Prof. Kolbe untersuchst du deine Stoffe. Ein Stoffmon fängst du, indem du ihm einen Stoff mit der passenden Eigenschaft anbietest. Mit ♪ schaltest du Musik, Geräusche und Stimmen aus oder ein. Beim Neuladen beginnt die Erkundung von vorn.</p>',[['Los geht’s',closePanel]]);
 $('book').onclick=()=>show('Forscherbuch',
  '<article><b>Stoffmon gefangen '+Labor.caughtCount()+'/9</b><br>'+Object.keys(MONS).map(id=>seen.has(id)?MONS[id][0]+' · '+MONS[id][1]+(Labor.caught(id)?' · gefangen':' · gesehen'):'???').join('<br>')+'</article>'+
@@ -2447,6 +2577,7 @@ function meet(a){
   say('Fund',['Du hast eine Probe gefunden: '+n+' ('+look+').','Sie steht jetzt in deinem Stoffschrank. Untersuche sie im Labor!'])}
  else if(a.kind==='npc'){leute.add(a.id);a.done=true;a.talk(a)}
  else if(a.id==='d_lab'&&metProf){a.done=true;Labor.open()}
+ else if(a.id==='d_arena'&&Labor.caughtCount()>=4){a.done=true;say('Arenaleiterin Marie',[Labor.arenaWon()?'Schön, dich wiederzusehen! Lust auf eine Revanche?':'Willkommen in der Arena! Ich bin Marie, die Arenaleiterin.','Hier kämpft man mit Wissen über Stoffe: Beantwortest du eine Frage richtig, greift dein Stoffmon an. Liegst du falsch, greift meins an. Los geht’s!'],0,Labor.arena)}
  else{a.done=true;say(a.who,[a.text()])}}
 function go(a){target=a;aim=true;route(a)}
 function action(){
