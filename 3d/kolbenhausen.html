@@ -1051,9 +1051,10 @@ function missingMsg(id, miss) {
 /* ================= Team und Füttern (aus dem 2D-Spiel) ================= */
 function addMon(sp) {
   const m = { sp: sp, lvl: 1, wish: null };
-  S.team.push(m); S.caught[sp] = 1; m.wish = pickCond(SPECIES[sp].pool);
+  S.team.push(m); S.caught[sp] = 1; m.wish = pickCond(feedPool(sp));
   return m;
 }
+function feedPool(sp) { return SPECIES[sp].feed || SPECIES[sp].pool; }
 function pickCond(pool, prev) {
   let p = pool.filter(c => c !== prev); if (!p.length) p = pool;
   const ok = p.filter(c => S.stoffe.some(id => COND[c].f(STOFFE[id])));
@@ -1065,7 +1066,7 @@ SCREENS.team = () => {
   S.team.forEach((m, i) => {
     h += `<div class="tcard"><h3>${monName(m)}</h3><div>${typBadge(m.sp)}</div><div class="lvl" aria-label="Stufe ${m.lvl} von 5">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= m.lvl ? 'on' : ''}"></i>`).join('')}<span>Stufe ${m.lvl}</span></div>
       <div class="wish">${m.lvl >= 5 ? 'Höchste Stufe erreicht!' : `Wunsch: ein Stoff, der <b>${COND[m.wish].t}</b>.`}</div>
-      ${m.lvl < 5 ? `<div class="row"><button type="button" class="gbtn sm" id="feed-${i}" data-act="feedOpen" data-arg="${i}">Füttern</button></div>` : ''}</div>`;
+      <div class="row">${m.lvl < 5 ? `<button type="button" class="gbtn sm" id="feed-${i}" data-act="feedOpen" data-arg="${i}">Füttern</button>` : ''}<button type="button" class="gbtn white sm" id="buddy-${i}" data-act="buddy" data-arg="${i}" aria-pressed="${S.buddy === m.sp}" aria-label="${monName(m)} als Begleiter mitnehmen">${S.buddy === m.sp ? 'Begleiter ✓' : 'Mitnehmen'}</button></div></div>`;
   });
   h += '</div>';
   const F = UI.feed;
@@ -1077,6 +1078,11 @@ SCREENS.team = () => {
   return winHTML('Team', h);
 };
 const TEAM_ACT = {
+  buddy(i) {
+    const m = S.team[+i]; if (!m) return;
+    S.buddy = S.buddy === m.sp ? null : m.sp; Labor.host.buddy(S.buddy);
+    toast(monName(m) + (S.buddy === m.sp ? ' läuft jetzt hinter dir her.' : ' ruht sich aus.'));
+  },
   feedOpen(i) { UI.feed = { i: +i, msgs: [] }; setTimeout(() => { const b = $('#feedbox'); if (b) b.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' }); }, 30); },
   feed(id) {
     const F = UI.feed, m = S.team[F.i], s = STOFFE[id];
@@ -1085,7 +1091,7 @@ const TEAM_ACT = {
     if (COND[m.wish].f(s)) {
       sfx('fanfare'); const old = monName(m); m.lvl = Math.min(5, m.lvl + 1);
       F.msgs = [['ok', 'Mjam! ' + whyText(id, m.wish) + ' ' + old + ' steigt auf Stufe ' + m.lvl + '.' + (m.lvl === 3 ? ' Es entwickelt sich zu ' + SPECIES[m.sp].evo + '!' : '')]];
-      m.wish = pickCond(SPECIES[m.sp].pool, m.wish);
+      m.wish = pickCond(feedPool(m.sp), m.wish);
       toast(monName(m) + ': Stufe ' + m.lvl);
     } else {
       sfx('bad');
@@ -2585,8 +2591,8 @@ function jar(g,c){
  let halo=ring(g,0xfff3a1,0,-.12,0,.36,.025);halo.rotation.x=Math.PI/2;halo.material.emissive.setHex(0xffd84a)}
 const placeMon=(id,x,z,s=.82,lift=0)=>{
  let g=group(S,x,0,z);g.scale.setScalar(s);shapes[id](g);
- let a=actor('mon',id,MONS[id][0],x,z,{g,s,top:.95,lift,see:15});if(lift<=0)obstacles.push([x,z,.4]);
- if(id!=='tropfi')drop(blob(1.19*s,.94*s),x,z);return a};
+ let a=actor('mon',id,MONS[id][0],x,z,{g,s,top:.95,lift,see:15});a.home=[x,z];if(lift<=0)obstacles.push(a.block=[x,z,.4]);
+ if(id!=='tropfi')drop(a.blob=blob(1.19*s,.94*s),x,z);return a};
 for(let id in spots)placeMon(id,...spots[id],id==='tropfi'?.87:.82,id==='tropfi'?-.02:id==='flaumi'?.75:0);
 for(const [id,m] of Object.entries(newcomers)){
  m.actor=actors.find(a=>a.id===id);m.actor.top=1.94;
@@ -2665,7 +2671,18 @@ function action(){
  if(near)return meet(near);
  let open=actors.filter(a=>!a.done&&a.kind!=='sign'&&a.kind!=='door').sort((a,b)=>dist(a)-dist(b));
  if(open[0])go(open[0])}
-Labor.host={has:id=>proben.has(id),say,stop,refresh};
+// Begleiter: Das Stoffmon selbst verlässt seinen Platz und folgt dem Forscher; beim Ausruhen kehrt es dorthin zurück.
+let buddy=null;
+function moveMon(a,x,z){a.x=x;a.z=z;a.y=ground(x,z);a.g.position.x=x;a.g.position.z=z;if(a.blob)drop(a.blob,x,z)}
+const side=()=>{let r=hero.rotation.y;return[pos.x-cos(r)*1.25-sin(r)*.35,pos.z+sin(r)*1.25-cos(r)*.35]};
+function setBuddy(id){
+ if(buddy){moveMon(buddy,...buddy.home);if(buddy.block)buddy.block[0]=buddy.home[0]}
+ buddy=id?actors.find(a=>a.id===id):null;
+ if(buddy){if(buddy.block)buddy.block[0]=1e6;moveMon(buddy,...side())}}
+function followBuddy(dt){
+ let [tx,tz]=side(),d=hypot(tx-buddy.x,tz-buddy.z);
+ if(d>12)moveMon(buddy,tx,tz);else if(d>.15){let k=Math.min(1,dt*3.2);moveMon(buddy,buddy.x+(tx-buddy.x)*k,buddy.z+(tz-buddy.z)*k)}}
+Labor.host={has:id=>proben.has(id),say,stop,refresh,buddy:setBuddy};
 function showSound(){let on=Labor.sound.on;$('snd').setAttribute('aria-pressed',on);$('snd').style.opacity=on?1:.5;$('snd').textContent=on?'♪':'♪̸'}
 $('snd').onclick=()=>{Labor.sound.toggle();hush();showSound()};showSound();
 addEventListener('pointerdown',()=>Labor.sound.music(),{once:true});addEventListener('keydown',()=>Labor.sound.music(),{once:true});
@@ -3020,11 +3037,12 @@ let shift=Math.min(1.58,radius*.46)*Math.min(1,(.29+camera.aspect*.51));cx+=shif
 if(free){camera.position.set(free[0],free[1],free[2]);camera.lookAt(free[3],free[4],free[5])}
 camera.updateMatrixWorld();
 near=null;let best=99;
+if(buddy)followBuddy(dt);
 actors.forEach((a,i)=>{
  if(a.gone)return;
  let d=dist(a),g=a.g;
  if(d>=a.reach)a.back=true;
- let rank=d+(a.done?50:0);if((!a.done||a.kind==='door'||a.back)&&d<a.reach&&rank<best){best=rank;near=a}
+ let rank=d+(a.done?50:0);if(a!==buddy&&(!a.done||a.kind==='door'||a.back)&&d<a.reach&&rank<best){best=rank;near=a}
  if(g&&d<60){
   if(a.kind==='mon'){g.position.y=Math.max(a.y,-.2)+.5*a.s+a.lift+(a.lift>0?.09:.03)*sin(3*elapsed+i);g.rotation.y=Math.atan2(camera.position.x-a.x,camera.position.z-a.z)+.13*sin(elapsed+i)}
   else if(a.kind==='npc'){let w=(d<6?Math.atan2(pos.x-a.x,pos.z-a.z):a.dir)-g.rotation.y;g.rotation.y+=Math.atan2(sin(w),cos(w))*Math.min(1,dt*5);if(a.id!=='prof')g.scale.y=g.scale.x*(1+.012*sin(2.2*elapsed+i))}
