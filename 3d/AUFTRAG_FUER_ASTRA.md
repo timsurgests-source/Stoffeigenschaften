@@ -1,0 +1,90 @@
+# Auftrag für Astra (ChatGPT): 3D-Modelle und Design
+
+Stand des Spiels: Kolbenhausen (`3d/kolbenhausen.html`) hat Labor, Fangen, Team,
+Füttern mit Stufen, Begleiter, Arena, Rätselproben, Speichern und Seltenheitsstufen.
+Salzhafen (`3d/salzhafen.html`) ist begehbar und über den Bus erreichbar.
+Die Spiellogik baut Claude. Dieser Auftrag betrifft nur Figuren und Aussehen.
+
+Bitte vom aktuellen Hauptzweig `claude/tender-allen-kuhb1y` starten und nur neue
+Dateien unter `3d/models/` hinzufügen (Modell `.glb` und Bauskript `build_*.py`).
+`3d/kolbenhausen.html` und `3d/salzhafen.html` bitte nicht gleichzeitig ändern –
+den Einbau ins Spiel macht Claude, sonst gibt es Konflikte.
+
+Alle Modelle: gleicher Aufbau wie die vorhandenen Stoffmon (gleiche Datenstruktur,
+gleicher Bodenpunkt, ähnliche Größe). Die Modelle sind zusammen schon rund 14 MB
+groß – neue Dateien bitte so klein wie möglich halten (iPads im Unterricht).
+
+## 1. Seltenheitsstufen sichtbar machen (wichtigster Punkt)
+
+Im Spiel gibt es fünf Stufen. Bisher sieht man sie nur als farbiges Abzeichen
+und Kartenrahmen. Die Figuren selbst sollen die Stufe deutlich zeigen:
+
+| Stufe | Farbe im Spiel | Stoffmon | Wunsch fürs Aussehen |
+|---|---|---|---|
+| Gewöhnlich ★ | Grau `#7b8794` | Flammi, Tropfi, Brocki | schlicht, wie bisher |
+| Ungewöhnlich ★★ | Grün `#2e9e4f` | Magnetix, Voltaro, Frosti | kleine Extras (Muster, Accessoire) |
+| Selten ★★★ | Blau `#2d6cdf` | Zitrolli, Laugo, Flaumi | leuchtende Details, feinere Oberfläche |
+| Episch ★★★★ | Violett `#8e44d9` | Kristallo | Leuchten, schwebende Teile, Partikel |
+| Legendär ★★★★★ | Gold `#e08a00` | Atomion | Aura, Krone/Ringe, deutlich größer und prächtiger |
+
+Die Zuordnung steht im Spiel in der Liste `SPECIES` (Feld `r`).
+
+## 2. Zwei neue Stoffmon (Belohnung für Rätselproben)
+
+| Name | Typ | Stufe | Farbe | Dateiname |
+|---|---|---|---|---|
+| Kristallo | Kristall | Episch | `#2a9fb5` | `models/kristallo.glb` |
+| Atomion | Element | Legendär | `#6b4fd6` | `models/atomion.glb` |
+
+Beide sind schon im Team spielbar, haben aber noch keine Figur. Vorlage für das
+Aussehen: `src/stoffmon.html`, Funktion `monSVG`.
+
+## 3. Weiterentwicklungen (ab Stufe 3)
+
+Ab Stufe 3 ändert sich bisher nur der Name. Gebraucht wird je ein Modell:
+
+| Grundform | Entwicklung | Dateiname |
+|---|---|---|
+| Flammi | Flammdor | `models/flammdor.glb` |
+| Tropfi | Tropfaron | `models/tropfaron.glb` |
+| Magnetix | Magnetron | `models/magnetron.glb` |
+| Brocki | Brockaton | `models/brockaton.glb` |
+| Voltaro | Voltarion | `models/voltarion.glb` |
+| Frosti | Frostaria | `models/frostaria.glb` |
+| Zitrolli | Zitronix | `models/zitronix.glb` |
+| Laugo | Laugolia | `models/laugolia.glb` |
+| Flaumi | Flaumara | `models/flaumara.glb` |
+| Kristallo | Kristallon | `models/kristallon.glb` |
+| Atomion | Atomaxis | `models/atomaxis.glb` |
+
+Die Entwicklung soll als größere, „erwachsene“ Fassung der Grundform erkennbar
+sein (gleiche Farben, gleicher Typ) und dieselbe Seltenheits-Optik tragen.
+
+## 4. Welt 2 – Salzhafen (Gemische und Trennverfahren)
+
+Als Nächstes baut Claude in Salzhafen das Trennlabor und das Fangen. Dafür
+fehlen die Figuren der vier Stoffmon dieser Welt:
+
+| Name | Dateiname | Frisst … |
+|---|---|---|
+| Salzling | `models/salzling.glb` | einen Reinstoff, der sich in Wasser löst |
+| Sandkrab | `models/sandkrab.glb` | einen festen, unlöslichen, nicht magnetischen Reinstoff |
+| Ferrox | `models/ferrox.glb` | einen magnetischen Reinstoff |
+| Destillo | `models/destillo.glb` | eine reine Flüssigkeit |
+
+Namen, Typen und Farben stehen in `src/stoffmon.html` in der Liste `SPECIES`,
+das Aussehen in `monSVG`. Außerdem wären für Salzhafen schön: die neuen Figuren
+für die Leute dort (wie Prof. Kolbe in Welt 1) und ein Gebäude „Trennlabor“.
+
+## 5. Ausblick Welt 3 – Funkenstadt (chemische Reaktionen)
+
+Noch nicht gebaut, nur zur Planung. Stoffmon dieser Welt im 2D-Spiel:
+Funki, Glühli, Kühli, Bläschi, Rostel, Zündel, Akkuli, dazu die seltenen
+Fenix und Energeon. Hier bitte erst anfangen, wenn Welt 2 fertig ist.
+
+## Reihenfolge
+
+1. Seltenheits-Optik für die vorhandenen neun Figuren
+2. Kristallo und Atomion
+3. Die vier Stoffmon für Salzhafen
+4. Weiterentwicklungen

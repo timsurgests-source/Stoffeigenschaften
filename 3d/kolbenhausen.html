@@ -129,6 +129,20 @@ header small{color:#ffd480;letter-spacing:3px}header,nav button{border-radius:16
 #lab .msg.ok::before{content:"✓";background:var(--ok)}
 #lab .msg.bad{background:var(--bad-bg);border-color:rgba(210,63,63,.3)}
 #lab .msg.bad::before{content:"!";background:var(--bad)}
+#lab .rar{display:inline-block;padding:1px 9px;border-radius:999px;border:2px solid var(--ink);font-size:12px;font-weight:900;color:#fff;background:var(--rc);white-space:nowrap}
+.r-gewoehnlich{--rc:#7b8794}.r-ungewoehnlich{--rc:#2e9e4f}.r-selten{--rc:#2d6cdf}.r-episch{--rc:#8e44d9}.r-legendaer{--rc:#e08a00}
+#tags span[class^=r-],#panel span[class^=r-]{color:var(--rc);filter:brightness(1.5)}
+#lab .rar.r-legendaer{background:linear-gradient(110deg,#e08a00,#ffd23f,#e08a00);background-size:200% 100%;color:#3a2500;animation:rarShine 2.4s linear infinite}
+#lab .tcard[class*=r-]{border-color:var(--rc);box-shadow:0 0 0 2px var(--ink)}
+#lab .tcard.r-selten{background:linear-gradient(#fff,#eaf2ff)}
+#lab .tcard.r-episch{background:linear-gradient(#fff,#f1e6ff);box-shadow:0 0 0 2px var(--ink),0 0 14px #8e44d9aa}
+#lab .tcard.r-legendaer{background:linear-gradient(120deg,#fff8dc,#fff,#ffe9a8,#fff8dc);background-size:220% 100%;box-shadow:0 0 0 2px var(--ink),0 0 18px #ffb300cc;animation:rarShine 3.2s linear infinite}
+@keyframes rarShine{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){#lab .rar.r-legendaer,#lab .tcard.r-legendaer{animation:none}}
+#lab .rpbar{display:flex;gap:3px}
+#lab .rpbar i{flex:1;height:12px;border:2px solid var(--ink);border-radius:4px;background:#fff}
+#lab .rpbar i.on{background:var(--sun)}
+#lab .rpbar i.goal{box-shadow:0 0 0 2px var(--accent)}
 #lab .team{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 #lab .tcard{border:3px solid var(--ink);border-radius:16px;background:#fff;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
 #lab .tcard h3{margin:0;font-size:19px}
@@ -392,7 +406,7 @@ const GROUPS = {
   fluessig: { t: 'farblose, klare Flüssigkeit', ids: ['wasser', 'ethanol', 'essig', 'kalkwasser'], col: '#e3f1ff', kind: 'liquid' },
   metall: { t: 'silbrig glänzendes Metall', ids: ['eisen', 'alu'], col: '#b8c0ca', kind: 'metal' }
 };
-const PROBE_PORTIONS = 4, probePortions = () => PROBE_PORTIONS;
+const RARE_AT = 3, LEGEND_AT = 5, PROBE_PORTIONS = 4, probePortions = () => PROBE_PORTIONS;
 const pxS = id => { const r = STOFFE[id]; return Object.assign({}, r, { loes: r.loes == null ? true : r.loes }); };
 function probeStoff() {
   const P = S.probe, g = GROUPS[P.grp];
@@ -423,11 +437,16 @@ function probeReward() {
   const m = S.team.filter(x => x.lvl < 5).sort((a, b) => a.lvl - b.lvl)[0];
   if (m) { const old = monName(m); m.lvl++; out.push(['info', 'Belohnung: ' + old + ' steigt auf Stufe ' + m.lvl + '.' + (m.lvl === 3 ? ' Es entwickelt sich zu ' + SPECIES[m.sp].evo + '!' : '')]); }
   else if (S.team.length) out.push(['info', 'Alle deine Stoffmon sind schon auf Stufe 5.']);
-  else out.push(['info', 'Fang ein Stoffmon – dann steigt es für jede richtig bestimmte Probe eine Stufe auf.']);
-  out.push(['info', 'Rätselpunkte: ' + S.rp + '.']);
+    if (S.rp >= RARE_AT && !S.caught.kristallo) { addMon('kristallo'); document.getElementById('teambtn').hidden = false; out.push(['ok', '<b>Epischer Fund!</b> In der Probe hat sich ein Kristallo versteckt. Es schließt sich deinem Team an!']); }
+  if (S.rp >= LEGEND_AT && !S.caught.atomion) { addMon('atomion'); document.getElementById('teambtn').hidden = false; out.push(['ok', '<b>Legendär!</b> Atomion erscheint und schließt sich dir an. Das schaffen nur echte Profis!']); }
+  const next = !S.caught.kristallo ? ['das epische Kristallo', RARE_AT] : !S.caught.atomion ? ['das legendäre Atomion', LEGEND_AT] : null;
+  out.push(['info', 'Rätselpunkte: ' + S.rp + '.' + (next ? ' Bei ' + next[1] + ' Punkten wartet ' + next[0] + '.' : '')]);
   return out;
 }
-function rpHTML() { return `<div class="rp"><b>Rätselpunkte: ${S.rp || 0}</b><small>Jede richtig bestimmte Probe lässt ein Stoffmon eine Stufe aufsteigen.</small></div>`; }
+function rpHTML() {
+  const rp = S.rp || 0;
+  return `<div class="rp"><b>Rätselpunkte: ${rp}</b><div class="rpbar" aria-hidden="true">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= rp ? 'on' : ''}${i === RARE_AT || i === LEGEND_AT ? ' goal' : ''}"></i>`).join('')}</div><small>Jede richtig bestimmte Probe lässt ein Stoffmon aufsteigen. 3 Punkte: episches Kristallo${S.caught.kristallo ? ' ✓' : ''} · 5 Punkte: legendäres Atomion${S.caught.atomion ? ' ✓' : ''}</small></div>`;
+}
 function probeJar(s) { return `<svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><rect x="9" y="3" width="14" height="5" rx="1.5" fill="${O}"/><rect x="6" y="7" width="20" height="23" rx="6" fill="#ffd23f" stroke="${O}" stroke-width="2.2"/><text x="16" y="25" text-anchor="middle" font-size="15" font-weight="900" fill="${O}" font-family="Nunito,sans-serif">?</text></svg>`; }
 function probePanel() {
   const P = S.probe, g = GROUPS[P.grp], L = UI.lab, s = labS();
@@ -1073,18 +1092,23 @@ const COND = {
   gas200:     { t: 'bei 200 °C gasförmig ist', p: ['sdp'], f: s => s.sdp != null && s.sdp < 200 }
 };
 const SPECIES = {
-  flammi:   { n: 'Flammi', evo: 'Flammdor', typ: 'Feuer', tc: '#f06a1a', pool: ['brenn', 'fl150', 'smp100'], hab: 'Vulkan' },
-  tropfi:   { n: 'Tropfi', evo: 'Tropfaron', typ: 'Wasser', tc: '#2d8fe0', pool: ['loes', 'gas200', 'neutral'], hab: 'See' },
-  magnetix: { n: 'Magnetix', evo: 'Magnetron', typ: 'Magnet', tc: '#d64545', pool: ['mag', 'schwer', 'smp1000'], hab: 'Mine' },
-  brocki:   { n: 'Brocki', evo: 'Brockaton', typ: 'Gestein', tc: '#9c6b45', pool: ['mittel', 'unloes', 'smp500', 'nichtbrenn'], hab: 'Mine' },
-  voltaro:  { n: 'Voltaro', evo: 'Voltarion', typ: 'Strom', tc: '#d9a300', pool: ['leit', 'smp500', 'schwer'], hab: 'Wiese' },
-  frosti:   { n: 'Frosti', evo: 'Frostaria', typ: 'Eis', tc: '#3fa7c9', pool: ['smp0', 'gas200', 'sdp100'], hab: 'Schneefeld' },
-  zitrolli: { n: 'Zitrolli', evo: 'Zitronix', typ: 'Säure', tc: '#b5a300', pool: ['sauer'], feed: ['sauer', 'loes', 'leit'], hab: 'Zitronenhain' },
-  laugo:    { n: 'Laugo', evo: 'Laugolia', typ: 'Lauge', tc: '#8e5bd9', pool: ['alk'], feed: ['alk', 'leit', 'loes'], hab: 'See' },
-  flaumi:   { n: 'Flaumi', evo: 'Flaumara', typ: 'Schwebe', tc: '#e0508f', pool: ['leicht', 'nichtleit', 'brenn'], hab: 'Wiese' }
+  flammi:   {r: 'gewoehnlich',  n: 'Flammi', evo: 'Flammdor', typ: 'Feuer', tc: '#f06a1a', pool: ['brenn', 'fl150', 'smp100'], hab: 'Vulkan' },
+  tropfi:   {r: 'gewoehnlich',  n: 'Tropfi', evo: 'Tropfaron', typ: 'Wasser', tc: '#2d8fe0', pool: ['loes', 'gas200', 'neutral'], hab: 'See' },
+  magnetix: {r: 'ungewoehnlich',  n: 'Magnetix', evo: 'Magnetron', typ: 'Magnet', tc: '#d64545', pool: ['mag', 'schwer', 'smp1000'], hab: 'Mine' },
+  brocki:   {r: 'gewoehnlich',  n: 'Brocki', evo: 'Brockaton', typ: 'Gestein', tc: '#9c6b45', pool: ['mittel', 'unloes', 'smp500', 'nichtbrenn'], hab: 'Mine' },
+  voltaro:  {r: 'ungewoehnlich',  n: 'Voltaro', evo: 'Voltarion', typ: 'Strom', tc: '#d9a300', pool: ['leit', 'smp500', 'schwer'], hab: 'Wiese' },
+  frosti:   {r: 'ungewoehnlich',  n: 'Frosti', evo: 'Frostaria', typ: 'Eis', tc: '#3fa7c9', pool: ['smp0', 'gas200', 'sdp100'], hab: 'Schneefeld' },
+  zitrolli: {r: 'selten',  n: 'Zitrolli', evo: 'Zitronix', typ: 'Säure', tc: '#b5a300', pool: ['sauer'], feed: ['sauer', 'loes', 'leit'], hab: 'Zitronenhain' },
+  laugo:    {r: 'selten',  n: 'Laugo', evo: 'Laugolia', typ: 'Lauge', tc: '#8e5bd9', pool: ['alk'], feed: ['alk', 'leit', 'loes'], hab: 'See' },
+  flaumi:   {r: 'selten',  n: 'Flaumi', evo: 'Flaumara', typ: 'Schwebe', tc: '#e0508f', pool: ['leicht', 'nichtleit', 'brenn'], hab: 'Wiese' },
+  kristallo: { r: 'episch', n: 'Kristallo', evo: 'Kristallon', typ: 'Kristall', tc: '#2a9fb5', pool: ['mittel', 'loes', 'smp500', 'nichtleit'] },
+  atomion:  { r: 'legendaer', n: 'Atomion', evo: 'Atomaxis', typ: 'Element', tc: '#6b4fd6', pool: ['mag', 'sauer', 'alk', 'smp0', 'leicht', 'sdp100', 'schwer'] }
 };
+/* Seltenheitsstufen (nur 3D): rein optisch, ohne Einfluss auf Kampf oder Fangen */
+const RARITY = { gewoehnlich: { n: 'Gewöhnlich', s: 1 }, ungewoehnlich: { n: 'Ungewöhnlich', s: 2 }, selten: { n: 'Selten', s: 3 }, episch: { n: 'Episch', s: 4 }, legendaer: { n: 'Legendär', s: 5 } };
+const rarBadge = sp => { const k = SPECIES[sp].r, R = RARITY[k]; return `<span class="rar r-${k}">${'★'.repeat(R.s)} ${R.n}</span>`; };
 const heart = on => `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17 C 3 12, 1 9, 1 6 a4.5 4.5 0 0 1 9 -1 a4.5 4.5 0 0 1 9 1 c0 3 -2 6 -9 11Z" fill="${on ? '#e8412c' : '#fff'}" stroke="${O}" stroke-width="2"/></svg>`;
-const typBadge = sp => `<span class="typ" style="background:${SPECIES[sp].tc}">${SPECIES[sp].typ}</span>`;
+const typBadge = sp => `<span class="typ" style="background:${SPECIES[sp].tc}">${SPECIES[sp].typ}</span> ${rarBadge(sp)}`;
 function dexTable(compact) {
   const cols = PROPS;
   const rows = ORDER.map(id => {
@@ -1147,9 +1171,9 @@ const monName = m => (m.lvl >= 3 ? SPECIES[m.sp].evo : SPECIES[m.sp].n);
 SCREENS.team = () => {
   let h = '<p class="lead">Füttere deine Stoffmon mit Stoffen, die zu ihrem Wunsch passen. Mit jeder Stufe werden sie in der Arena stärker. Bei Stufe 3 entwickeln sie sich, Stufe 5 ist das Maximum.</p><div class="team">';
   S.team.forEach((m, i) => {
-    h += `<div class="tcard"><h3>${monName(m)}</h3><div>${typBadge(m.sp)}</div><div class="lvl" aria-label="Stufe ${m.lvl} von 5">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= m.lvl ? 'on' : ''}"></i>`).join('')}<span>Stufe ${m.lvl}</span></div>
+    h += `<div class="tcard r-${SPECIES[m.sp].r}"><h3>${monName(m)}</h3><div>${typBadge(m.sp)}</div><div class="lvl" aria-label="Stufe ${m.lvl} von 5">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= m.lvl ? 'on' : ''}"></i>`).join('')}<span>Stufe ${m.lvl}</span></div>
       <div class="wish">${m.lvl >= 5 ? 'Höchste Stufe erreicht!' : `Wunsch: ein Stoff, der <b>${COND[m.wish].t}</b>.`}</div>
-      <div class="row">${m.lvl < 5 ? `<button type="button" class="gbtn sm" id="feed-${i}" data-act="feedOpen" data-arg="${i}">Füttern</button>` : ''}<button type="button" class="gbtn white sm" id="buddy-${i}" data-act="buddy" data-arg="${i}" aria-pressed="${S.buddy === m.sp}" aria-label="${monName(m)} als Begleiter mitnehmen">${S.buddy === m.sp ? 'Begleiter ✓' : 'Mitnehmen'}</button></div></div>`;
+      <div class="row">${m.lvl < 5 ? `<button type="button" class="gbtn sm" id="feed-${i}" data-act="feedOpen" data-arg="${i}">Füttern</button>` : ''}${Labor.host.figure(m.sp) ? `<button type="button" class="gbtn white sm" id="buddy-${i}" data-act="buddy" data-arg="${i}" aria-pressed="${S.buddy === m.sp}" aria-label="${monName(m)} als Begleiter mitnehmen">${S.buddy === m.sp ? 'Begleiter ✓' : 'Mitnehmen'}</button>` : ''}</div></div>`;
   });
   h += '</div>';
   const F = UI.feed;
@@ -1362,6 +1386,7 @@ window.Labor={
  caught:sp=>!!S.caught[sp],
  sfx,sound:SFX,
  caughtCount,
+ rarity:sp=>SPECIES[sp].r,rarityName:sp=>RARITY[SPECIES[sp].r].n,
  arena(){Labor.host.stop();startBattle()},
  arenaWon:()=>!!S.flags.arenaWon,
  book:()=>'<article><b>Stoffschrank '+S.stoffe.length+'/12</b><br>'+S.stoffe.map(id=>{
@@ -2723,9 +2748,9 @@ const heroShadow=blob(.93,.64);
 
 // ---------- Spielablauf ----------
 function refresh(){
- let n=Labor.caughtCount()+proben.size+leute.size;$('score').textContent=n+'/25';
- for(let a of actors)a.tag.innerHTML='<i>'+((a.kind==='mon'?Labor.caught(a.id):a.done)?'✓':a.kind==='sign'||a.kind==='door'?'▪':'◆')+'</i> '+a.name;
- $('hint').textContent=n===25?'Kolbenhausen ist erkundet!':'Stoffmon gefangen '+Labor.caughtCount()+'/9 · Proben '+proben.size+'/8 · Leute '+leute.size+'/8'+(Labor.arenaWon()?' · Arena-Orden ✓':'');
+ let wild=Object.keys(MONS).filter(Labor.caught).length,n=wild+proben.size+leute.size;$('score').textContent=n+'/25';
+ for(let a of actors)a.tag.innerHTML='<i>'+((a.kind==='mon'?Labor.caught(a.id):a.done)?'✓':a.kind==='sign'||a.kind==='door'?'▪':'◆')+'</i> '+a.name+(a.kind==='mon'?' <span class="r-'+Labor.rarity(a.id)+'">★</span>':'');
+ $('hint').textContent=n===25?'Kolbenhausen ist erkundet!':'Stoffmon gefangen '+wild+'/9 · Proben '+proben.size+'/8 · Leute '+leute.size+'/8'+(Labor.arenaWon()?' · Arena-Orden ✓':'');
  saveGame()}
 function stop(){keys={};target=null;joy=[0,0];drag=null;$('stick').style.transform=''}
 function show(title,body,actions=[]){stop();hush();let p=$('panel');p.innerHTML='<h2>'+title+'</h2>'+body;for(let [label,fn] of actions){let b=document.createElement('button');b.textContent=label;b.onclick=fn;p.append(b)}if(!$('modal').open)$('modal').showModal();refresh()}
@@ -2743,7 +2768,7 @@ const closePanel=()=>$('modal').close();$('close').onclick=closePanel;$('modal')
 function say(who,lines,i=0,done){show(who,'<p>'+lines[i]+'</p>',[['Weiter',()=>{if(i+1<lines.length)say(who,lines,i+1,done);else{closePanel();if(done)done()}}]]);speak(lines[i])}
 $('help').onclick=()=>show('Kolbenhausen erkunden','<p>Laufe mit dem Steuerkreis, WASD oder den Pfeiltasten. Ziehe über die Landschaft, um dich umzusehen. Mit zwei Fingern oder dem Mausrad zoomst du. ◎ richtet die Kamera aus, das Rahmensymbol blendet die Anzeigen aus.</p><p>Tippe auf einen Namen, um hinzulaufen. Mit E oder der Taste unten rechts sprichst du Leute und Stoffmon an und hebst Stoffproben auf. Steht dort „Suchen“, läufst du zum nächsten unbesuchten Ziel. Wen du schon kennst, sprichst du über das Namensschild erneut an.</p><p>Finde alle 8 Stoffproben und 8 Leute und fang alle 9 Stoffmon. Im Labor neben Prof. Kolbe untersuchst du deine Stoffe. Ein Stoffmon fängst du, indem du ihm einen Stoff mit der passenden Eigenschaft anbietest. Mit ♪ schaltest du Musik, Geräusche und Stimmen aus oder ein. Beim Neuladen beginnt die Erkundung von vorn.</p><p>Dein Spielstand wird automatisch auf diesem Gerät gespeichert.</p>',[['Los geht’s',closePanel],['Neu anfangen',resetGame]]);
 $('book').onclick=()=>show('Forscherbuch',
- '<article><b>Stoffmon gefangen '+Labor.caughtCount()+'/9</b><br>'+Object.keys(MONS).map(id=>seen.has(id)?MONS[id][0]+' · '+MONS[id][1]+(Labor.caught(id)?' · gefangen':' · gesehen'):'???').join('<br>')+'</article>'+
+ '<article><b>Stoffmon gefangen '+Object.keys(MONS).filter(Labor.caught).length+'/9</b><br>'+Object.keys(MONS).map(id=>seen.has(id)?MONS[id][0]+' · '+MONS[id][1]+' · <span class="r-'+Labor.rarity(id)+'">★ '+Labor.rarityName(id)+'</span>'+(Labor.caught(id)?' · gefangen':' · gesehen'):'???').join('<br>')+'</article>'+
  '<article><b>Stoffproben '+proben.size+'/8</b><br>'+(Object.keys(STOFFE).filter(id=>proben.has(id)).map(id=>STOFFE[id][0]+' · '+STOFFE[id][1]).join('<br>')||'Noch keine gefunden')+'</article>'+(metProf?Labor.book():'')+
  '<article><b>Leute '+leute.size+'/8</b><br>'+(actors.filter(a=>a.kind==='npc'&&a.done).map(a=>a.name).join(', ')||'Noch niemanden getroffen')+'</article>',[['Weiter',closePanel]]);
 function meet(a){
@@ -2791,7 +2816,7 @@ function loadGame(){
    Labor.load(o.lab)}}catch(e){}
  saving=true}
 function resetGame(){if(!confirm('Wirklich neu anfangen? Dein ganzer Spielstand in Kolbenhausen wird gelöscht.'))return;saving=false;try{localStorage.removeItem(SAVE)}catch(e){}location.reload()}
-Labor.host={has:id=>proben.has(id),say,stop,refresh,buddy:setBuddy,save:saveGame};
+Labor.host={has:id=>proben.has(id),say,stop,refresh,buddy:setBuddy,save:saveGame,figure:id=>actors.some(a=>a.id===id&&a.kind==='mon')};
 function showSound(){let on=Labor.sound.on;$('snd').setAttribute('aria-pressed',on);$('snd').style.opacity=on?1:.5;$('snd').textContent=on?'♪':'♪̸'}
 $('snd').onclick=()=>{Labor.sound.toggle();hush();showSound()};showSound();
 addEventListener('pointerdown',()=>Labor.sound.music(),{once:true});addEventListener('keydown',()=>Labor.sound.music(),{once:true});
