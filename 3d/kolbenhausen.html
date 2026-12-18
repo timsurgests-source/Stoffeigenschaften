@@ -1095,6 +1095,7 @@ function gather(){
  const mat=o.matrixWorld,geo=o.geometry,pos=geo.attributes.position,n=geo.attributes.normal,co=geo.attributes.pigment,ix=geo.index?.array;
  let id=o.userData.kind||'normal',tile='sky';
  if(id!=='sky'){if(!geo.boundingSphere)geo.computeBoundingSphere();const mid=geo.boundingSphere.center.clone().applyMatrix4(mat);tile=Math.floor(mid.x/12)+':'+Math.floor(mid.z/12)}
+ if(id==='grass')tile='grass:'+tile;
  if(o.userData.laboratory)tile='laboratory';
  if(o.userData.cottage)tile=o.userData.cottage;
  let seg=record.get(tile);
@@ -1135,6 +1136,32 @@ function depthAtlas(ax,az,w,width){
  return ((data[k]<d)*2+(data[k-1]<d)+(data[k+1]<d)+(data[k+w]<d)+(data[k-w]<d))/6}
 }
 let sunlight;
+const meadowTiles=[];
+function registerGrass(o){
+ o.userData.fixed=false;
+ const g=o.geometry,base=g.attributes.position.array.slice();
+ g.attributes.position.setUsage(T.DynamicDrawUsage);
+ g.computeBoundingSphere();g.boundingSphere.radius+=.42;
+ meadowTiles.push({g,base,center:g.boundingSphere.center,last:-1})
+}
+function breeze(t){
+ for(const tile of meadowTiles){
+  const {g,base,center}=tile,dist=center.distanceTo(camera.position);
+  if(dist>29||t-tile.last<(dist<13?.028:.096))continue;
+  tile.last=t;
+  const pos=g.attributes.position,p=pos.array;
+  for(let j=0;j<p.length;j+=15){
+   const x=base[j],z=base[j+2],h=base[j+13]-base[j+1];
+   const gust=.076+.147*sin(1.63*t-.73*x-.47*z)+.064*sin(3.21*t-1.42*x+.71*z);
+   const dx=h*gust,dz=h*.1*cos(2*t-.38*x-.97*z);
+   p[j+6]=base[j+6]+dx*.28;p[j+8]=base[j+8]+dz*.28;
+   p[j+9]=base[j+9]+dx*.28;p[j+11]=base[j+11]+dz*.28;
+   p[j+12]=base[j+12]+dx;p[j+14]=base[j+14]+dz;
+   p[j+13]=base[j+13]-.5*h*gust*gust;
+  }
+  pos.needsUpdate=true
+ }
+}
 function bake(){
  gather();sunlight=depthAtlas(.78,-.53,3072,100);
  let ambient=[depthAtlas(-.86,-.38,1280,100),depthAtlas(-.3,1.06,1280,100),depthAtlas(.73,.65,1280,100)];
@@ -1142,7 +1169,7 @@ function bake(){
  const {p,col,n}=g;
  for(let [kind,a,b] of g.spans){
  if(kind==='sky'||kind==='radiant')continue;
- let green=kind==='leaf',gem=kind==='glass',snow=kind==='foam',rocky=kind==='stone',soil=kind==='earth'||kind==='land';
+ let green=kind==='leaf'||kind==='grass',gem=kind==='glass',snow=kind==='foam',rocky=kind==='stone',soil=kind==='earth'||kind==='land';
  for(let i=3*a;i<3*b;i+=3){
  let X=p[i],Y=p[i+1],Z=p[i+2],nx=n[i],ny=n[i+1],nz=n[i+2];
  let nd=nx*sunDir.x+ny*sunDir.y+nz*sunDir.z;
@@ -1154,7 +1181,7 @@ function bake(){
  if(rocky||soil){detail=.74+.43*fb(X*4+Z*2.7,Y*4-Z*3)+.091*hash(Math.round(X*75),Math.round((Z+Y)*99));}
  if(kind==='land')detail=mix(detail,1,.85*snowAt(X,Z));
  let skylight=(.58+.165*ny)*grade;
- if(green)skylight+=.092;
+ if(green)skylight+=kind==='leaf'?.194:.092;
  if(rocky&&ny>.3)skylight+=.098; if(snow){skylight=.79;keylight*=.35}
  if(gem){skylight=.93;keylight*=.21}
  let lum=keylight*grade*detail;
@@ -1167,6 +1194,7 @@ function bake(){
  geo.setAttribute('position',new T.BufferAttribute(p,3));geo.setAttribute('dye',new T.BufferAttribute(col,3));geo.setIndex(new T.BufferAttribute(g.idx,1));
  let o=new T.Mesh(geo,key==='sky'?inkSky:painted);o.userData.fixed=true;o.userData.skyPaint=key==='sky';S.add(o);if(key==='laboratory')labShell=o;
  if(key==='home'||key==='oma')cottageShells[key]=o;
+ if(key.startsWith('grass:'))registerGrass(o);
  }record.clear();sunlight=null
 }
 
@@ -1287,45 +1315,30 @@ function grove(x,y,z,r,shade=0){
  let a=k*2.4,X=x+cos(a)*r*.65,Y=y+r*(.29+rand()*.58),Z=z+sin(a)*r*.65;
  type(stone(S,[0x206747,0x3c8a32,0x8bc336,0x679e32][(k+shade)%4],X,Y,Z,r*.79,r*.76,r*.78,rock),'leaf')
  }}
-// Each group of narrow leaves follows a single curved stem.
+// Five vertices per blade. Roots stay fixed, tips bend with the local gust.
 function blades(x,y,z,r,amount,up,colors){
- let g=new T.BufferGeometry(),p=[],c=[],idx=[];
+ const g=new T.BufferGeometry(),p=[],c=[],idx=[],normals=[];
+ const clearance=smooth((wayD(x,z)+.1)/.61);
+ const nearMon=Object.values(spots).some(([a,b])=>hypot(a-x,b-z)<1.55);
+ const height=up*(colors===reed?1:nearMon?.47:.54+.39*clearance);
  for(let i=0;i<amount;i++){
- let a=rand()*TAU,d=r*rand(),X=x+cos(a)*d,Z=z+sin(a)*d,Y=y+rand()*.04;
- let l=(.49+rand()*.63)*up,b=rand()*TAU,leaf=colors[i%colors.length],width=l*(.038+rand()*.076);
- let dx=cos(b)*l*.48,dz=sin(b)*l*.48,j=p.length/3,wx=sin(b)*width,wz=-cos(b)*width;
- p.push(X,Y,Z,X+dx*.44+wx,Y+l*.53,Z+dz*.44+wz,X+dx*.44-wx,Y+l*.53,Z+dz*.44-wz,X+dx*1.41,Y+l*.82,Z+dz*1.41);
- for(let m of [.55,.88,1.04,1.23])c.push(m*(leaf>>16)/255,m*(leaf>>8&255)/255,m*(leaf&255)/255);
- idx.push(j,j+1,j+2,j+2,j+1,j+3,j+2,j+1,j,j+3,j+1,j+2)}
- g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('pigment',new T.Float32BufferAttribute(c,3));g.setIndex(idx);g.computeVertexNormals();
- let o=new T.Mesh(g,solid);S.add(o);type(o,'leaf')}
-const fresh=[0x476c24,0x88aa25,0xbbd735,0x3e9234],spring=[0xb73366,0xe04480,0xff85ad,0xffb5cc],foliage=[0x14602e,0x659827,0x87b02f,0xc0d534];
-function crown(x,y,z,r,palette){
- // Loose sprays around a shaded branching centre.
- for(let k=0;k<8;k++){
- let a=k*2.4,X=x+cos(a)*r*.58,Y=y+r*(rand()*.73-.2),Z=z+sin(a)*r*.58;
- type(stone(S,palette[1],X,Y,Z,r*.66,r*.39,r*.54,rock),'leaf');
- for(let i=0;i<16;i++){
- let b=i*2.41,u=X+cos(b)*r*.56,v=Y+(rand()-.5)*r*.69,w=Z+sin(b)*r*.56;
- let c=palette[i%4],o=type(stone(S,c,u,v,w,r*(.098+rand()*.124),r*.087,r*.232,ridge),'leaf');
- o.rotation.z=.87*(rand()-.5);o.rotation.x=b*.23}
- }}
-function tree(x,z,h,pink=false){
- let y=H(x,z)-.1;
- obstacles.push([x,z,.31*h]);let sign=x>0?-1:1;
- let at=(t,a=0,w=0)=>[x+sign*h*(.21*t*t+.06*t+.065*sin(t*5))+a*h,y+t*h,z+w*h];
- surface(S,14,14,(u,v)=>{
- let a=TAU*u,t=v*2.08,[X,Y,Z]=at(t),r=h*(.064+.117*(1-v)+.087*Math.exp(-10*v)+.019*cos(a*7));
- return [X+sin(a)*r,Y,Z-cos(a)*r,tint(0x482537,0xa9642e,.22+.38*noise(u*21,v*3)+.21*cos(a*7))]
- },'stone');
- for(let i=0;i<7;i++){let b=i*2.4;beam(S,oak,at(.39),at(0,.51*cos(b),.58*sin(b)),.132*h,.09,7)}
- for(let i=0;i<9;i++){
- let b=i*2.4,t=1.69+rand()*.69,x1=cos(b)*.98,z1=sin(b)*1.13;
- let a=at(1.03+i*.094),m=at(t-.32,x1*.57,z1*.63),tip=at(t,x1,z1);
- beam(S,oak,a,m,.086*h,.58,7);beam(S,0x855239,m,tip,.05*h,.14,6);
- for(let j of [-1,1]){let off=at(t-.09,x1+j*.29,z1+j*.12);beam(S,oak,m,off,.035*h,.11,5)}
- crown(...tip,.56*h,pink?spring:foliage)
- }}
+  const a=rand()*TAU,d=r*rand(),X=x+cos(a)*d,Z=z+sin(a)*d,Y=y+rand()*.035;
+  const l=(.55+rand()*.63)*height,b=rand()*TAU,leaf=colors[i%colors.length],w=l*(.034+rand()*.044);
+  const dx=cos(b)*l*.43,dz=sin(b)*l*.43,j=p.length/3,wx=sin(b)*w,wz=-cos(b)*w;
+  for(let t=0;t<5;t++){
+   const k=t<2?0:t<4?.57:1,side=t===4?0:(t%2?1:-1)*(1-.52*k);
+   p.push(X+dx*k*k+wx*side,Y+l*k,Z+dz*k*k+wz*side);
+   const color=tint(tone(leaf,.68+.46*k),0xf5ea78,k*k*.17);
+   c.push((color>>16)/255,(color>>8&255)/255,(color&255)/255);
+   normals.push(-.5*cos(b),.866,-.5*sin(b))
+  }
+  for(const [a,b,d] of [[0,1,2],[1,3,2],[2,3,4]])idx.push(j+a,j+b,j+d,j+d,j+b,j+a);
+ }
+ g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(normals,3));
+ g.setAttribute('pigment',new T.Float32BufferAttribute(c,3));g.setIndex(idx);
+ const o=new T.Mesh(g,solid);S.add(o);type(o,'grass')
+}
+const fresh=[0x387333,0x72aa39,0xa7cf44,0x40934a],spring=[0xa8245a,0xe54d88,0xff95b8,0xffdad4],foliage=[0x125840,0x328545,0x89bf39,0xd3e953];
 function crystal(x,y,z,c,h){
  let g=group(S,x,y,z);obstacles.push([x,z,.29*h]);g.scale.setScalar(h);
  for(let i=-2;i<=2;i++){let a=group(g,i*.177,0,rand()*.38);a.rotation.z=-i*.34;a.rotation.y=rand()*1.7;let h=i?.42+rand()*.51:1.04;
@@ -1340,38 +1353,116 @@ function crystal(x,y,z,c,h){
 // ---------- Bausteine der Landschaft ----------
 const occupied=(x,z,r=0)=>obstacles.some(([a,b,q])=>hypot(x-a,z-b)<q+r);
 const inside=(x,z,r=0)=>Math.abs(x)<BX-r&&Math.abs(z)<BZ-r;
-const bloom=[0xffbd20,0xff6957,0xfffaf0,0x9371ff,0xfb73c1],citrus=[0x6f8f24,0xa9c62d,0xd9e24a,0x5c9a2c],frost=[0x9fd0f5,0xcfe6ff,0xffffff,0xb7dcf7],ember=[0x4a231c,0xb23a1a,0xff8a2a,0xffd04a],reed=[0x2f6b2f,0x4f8f33,0x7aa63a,0x3f7a3a];
-// Sparsamer Baum: wenige Äste, jeder mit einem Blattbüschel.
+const bloom=[0xffbd20,0xff6957,0xfffaf0,0x9371ff,0xfb73c1],citrus=[0x1f6038,0x518f31,0xb0cb31,0xe3ea60],frost=[0x9fd0f5,0xcfe6ff,0xffffff,0xb7dcf7],ember=[0x4a231c,0xb23a1a,0xff8a2a,0xffd04a],reed=[0x2f6b2f,0x4f8f33,0x7aa63a,0x3f7a3a];
+// Tapered, smoothly bent branches. Outward winding matches the landscape mesh.
+function bough(start,mid,end,base,tip,steps=6){
+ const curve=new T.QuadraticBezierCurve3(new V(...start),new V(...mid),new V(...end));
+ const geo=new T.TubeGeometry(curve,steps,1,7,false);
+ const p=geo.attributes.position,n=geo.attributes.normal,co=[];
+ for(let j=0;j<=steps;j++){
+  const t=j/steps,q=curve.getPointAt(t),r=mix(base,tip,t);
+  for(let i=0;i<8;i++){
+   let k=j*8+i,w=r*(1+.07*sin(i*TAU*3/7));
+   p.setXYZ(k,q.x+w*n.getX(k),q.y+w*n.getY(k),q.z+w*n.getZ(k));
+   const c=tint(0x532837,0xbc7544,.27+.33*t+.15*cos(i*TAU*3/7));
+   co.push((c>>16)/255,(c>>8&255)/255,(c&255)/255)
+  }
+ }
+ geo.setAttribute('pigment',new T.Float32BufferAttribute(co,3));
+ S.add(new T.Mesh(geo,solid));
+}
+const sprig=sharedPoints(new T.OctahedronGeometry(1,0));
+function bud(x,y,z,c,w,h,d,a,b=0){
+ const o=type(orb(S,c,x,y,z,w,h,d,sprig),'leaf');
+ o.rotation.set(b,a,.36*sin(3*a));return o
+}
 function crown2(x,y,z,r,palette,clumps,leaves){
+ const blossom=palette===spring,close=clumps>=3&&leaves>=7;
  for(let k=0;k<clumps;k++){
-  let a=k*2.4,X=x+cos(a)*r*.5,Y=y+r*(rand()*.6-.15),Z=z+sin(a)*r*.5;
-  type(stone(S,palette[1],X,Y,Z,r*.72,r*.46,r*.6,rock),'leaf');
+  const a=k*2.4+sin(x+z),lift=rand(),phase=TAU*rand();
+  const X=x+cos(a)*r*.46,Y=y+r*(lift*.46+(k===0?.37:-.09)),Z=z+sin(a)*r*.46;
+  const size=r*(k===0?.86:.70),height=size*(.72+.1*sin(a));
+  surface(S,close?14:9,close?8:5,(u,v)=>{
+   const b=TAU*u,t=(v-.5)*3.125,f=cos(t),l=sin(t);
+   const p=sin(b*5+phase+2*l)*.088+cos(b*3-3*l)*.08+.047*sin(b*8+phase);
+   const d=f*(1+p*f);
+   const toneY=sat(.34+.56*l+.3*lift+p*.69+.13*cos(4*b-4*t)+.079*sin(10*b+phase+8*t));
+   const shade=toneY<.5?tint(palette[0],palette[1],toneY*2):tint(palette[1],palette[2],toneY*2-1);
+   return [X+size*sin(b)*d,Y+height*(l+.68*p*f),Z-size*cos(b)*d,tint(shade,palette[3],sat((toneY-.73)*3.6))]
+  },'leaf');
   for(let i=0;i<leaves;i++){
-   let b=i*2.41,o=type(stone(S,palette[i%4],X+cos(b)*r*.6,Y+(rand()-.3)*r*.6,Z+sin(b)*r*.6,r*(.13+rand()*.14),r*.1,r*.26,ridge),'leaf');
-   o.rotation.z=.87*(rand()-.5);o.rotation.x=b*.23}}}
+   let b=i*2.4+phase,t=rand()*1.18-.54,w=size*(.18+.14*rand()),turn=rand(),pitch=rand();
+   let xx=X+size*1.065*cos(b)*cos(t),yy=Y+height*sin(t),zz=Z+size*1.065*sin(b)*cos(t);
+   if(!close&&i>2)continue;
+   const c=palette[t>.45?3:i%3===0?1:2];
+   if(blossom&&i%3!==1){
+    for(let j=0;j<5;j++){
+     let h=j*TAU/5+turn;
+     bud(xx+w*.38*cos(h),yy+w*.36*sin(h),zz+w*.2*sin(h),i%4?0xffdfdf:0xff9ec1,w*.32,w*.31,w*.31,h)
+    }
+    bud(xx,yy,zz,0xffcb70,w*.22,w*.22,w*.22,b)
+   }else{
+    bud(xx,yy,zz,c,w*.48,w*.32,w,b+turn,pitch-.22);
+    if(close)bud(xx+.1*w,yy+w*.24,zz,tint(c,palette[3],.3),w*.42,w*.24,w*.81,b-turn,.85-pitch)
+   }
+  }
+ }
+}
 function tree2(x,z,h,palette=foliage,arms=5,clumps=4,leaves=8){
- let y=H(x,z)-.1,sign=rand()<.5?-1:1;obstacles.push([x,z,.26*h]);
- let at=(t,a=0,w=0)=>[x+sign*h*(.21*t*t+.06*t+.065*sin(t*5))+a*h,y+t*h,z+w*h];
- surface(S,9,8,(u,v)=>{
-  let a=TAU*u,t=v*1.9,[X,Y,Z]=at(t),r=h*(.064+.117*(1-v)+.087*Math.exp(-10*v)+.019*cos(a*7));
-  return [X+sin(a)*r,Y,Z-cos(a)*r,tint(0x482537,0xa9642e,.22+.38*noise(u*21,v*3)+.21*cos(a*7))]},'stone');
- for(let i=0;i<4;i++){let b=i*1.6+rand();beam(S,oak,at(.39),at(0,.51*cos(b),.58*sin(b)),.132*h,.09,6)}
- let tips=[];
- for(let i=0;i<arms;i++){
-  let b=i*2.4+rand(),t=1.6+rand()*.6,tip=at(t,cos(b)*.9,sin(b));
-  beam(S,oak,at(1+i*.12),tip,.075*h,.25,6);crown2(...tip,.62*h,palette,clumps,leaves);tips.push(tip)}
- return tips}
-function pine(x,z,h,snowy=true){
- let y=H(x,z)-.05;obstacles.push([x,z,.3*h]);
- cyl(S,0x5b3a2a,x,y+.35*h,z,.11*h,.7*h,.7,7);
+ const y=H(x,z)-.1,sign=rand()<.5?-1:1;obstacles.push([x,z,.26*h]);
+ const at=(t,a=0,w=0)=>[x+sign*h*(.13*t*t+.06*t+.066*sin(t*5))+a*h,y+t*h,z+w*h+.09*h*sin(3*t)];
+ surface(S,14,13,(u,v)=>{
+  const a=TAU*u,t=v*1.94,[X,Y,Z]=at(t);
+  const r=h*(.035+.14*(1-v)+.123*Math.exp(-10*v)+.013*cos(a*6+t));
+  return [X+sin(a)*r,Y,Z-cos(a)*r,tint(0x502836,0xb77844,.27+.32*noise(u*21,v*3)+.19*cos(a*6+t))]
+ },'stone');
  for(let i=0;i<4;i++){
-  let r=h*(.62-.13*i),yy=y+h*(.55+.42*i);
-  type(cyl(S,[0x1f5a3c,0x2a6e44,0x3a8250,0x2a6e44][i],x,yy,z,r,h*.62,.04,8),'leaf').rotation.y=rand()*3;
-  if(snowy)type(cyl(S,0xf3f8ff,x,yy+h*.2,z,r*.62,h*.3,.04,8),'foam')}}
+  const b=i*1.6+rand(),u=cos(b),v=sin(b);
+  bough(at(.33),at(.04,.21*u,.21*v),at(-.03,.49*u,.51*v),.119*h,.012*h,4)
+ }
+ const tips=[];
+ for(let i=0;i<arms;i++){
+  const b=i*2.4+rand(),t=1.77+rand()*.54,reach=i===0?.24:.88;
+  const dx=reach*cos(b),dz=reach*sin(b),tip=at(t+(i===0?.28:0),dx,dz);
+  const base=at(.79+i*.109),mid=at(1.34+.055*i,.88*dx,.88*dz);
+  bough(base,mid,tip,.092*h,.017*h);
+  const fork=base.map((v,k)=>(v+2*mid[k]+tip[k])*.25);
+  bough(fork,at(t-.4,dx-.24*dz,dz+.24*dx),at(t,dx-.32*dz,dz+.32*dx),.041*h,.008*h,4);
+  crown2(...tip,.65*h,palette,clumps,leaves);tips.push(tip)
+ }
+ return tips
+}
+function pine(x,z,h,snowy=true){
+ const y=H(x,z)-.05;obstacles.push([x,z,.3*h]);
+ cyl(S,0x603c34,x,y+.57*h,z,.112*h,1.22*h,.5,9);
+ for(let i=0;i<4;i++){
+  const phase=rand()*TAU,r=h*(.565-.113*i),bottom=.28+.399*i;
+  for(let cap=0;cap<=(snowy?1:0);cap++){
+   surface(S,28,6,(u,v)=>{
+    const a=TAU*u,lobe=sin(7*a+phase)*.5+.5,wave=.043*cos(3*a+phase)+.043*lobe;
+    const t=cap?.215+.785*v:v,skirt=(1-v)**3;
+    const radius=r*((1-t)**1.39+.017+wave*(1-t))*(cap?1.19:1);
+    const yy=bottom+t*.769-.105*skirt*lobe+.046*sin(a*3+phase)*(1-t)+(cap?.022:0);
+    const shade=cap?tint(0xb2d9ff,0xffffff,.4+v*.78+.23*lobe):tint(0x104c49,0x429563,.14+.3*lobe+.54*t);
+    return [x+sin(a)*radius+.088*h*yy*.32,y+h*yy,z-cos(a)*radius,shade]
+   },cap?'foam':'leaf');
+  }
+ }
+}
 function flower(x,z,c,l){
- let y=H(x,z);beam(S,0x69932c,[x,y-.04,z],[x,y+l,z],.009,1,4);
- for(let k=0;k<5;k++)type(stone(S,c,x+.039*sin(k*1.257),y+l+.011,z+.039*cos(k*1.257),.046,.022,.053,ridge),'leaf').rotation.x=.64;
- type(stone(S,gold,x,y+l+.019,z,.026,.031,.029,ridge),'radiant')}
+ const y=H(x,z),a=rand()*TAU,lean=.19*l,dx=lean*cos(a),dz=lean*sin(a);
+ const kind=rand(),n=kind<.34?5:kind<.71?8:6,size=.066+.05*rand(),tilt=.39+.66*rand(),h=l*(.94+.28*rand()),leaf=rand();
+ const top=[x+dx,y+h,z+dz];
+ beam(S,0x468434,[x,y-.025,z],top,.009,1,4);
+ for(let s of [-1,1])bud(x+dx*.53+s*.044,y+h*.51,z+dz*.53,leaf>.5?0x76ae35:0x549732,.039,.022,.092,1.57,-s*.54).rotation.z=s*.68;
+ const head=group(S,...top);head.rotation.set(tilt,a,0,'YXZ');
+ for(let k=0;k<n;k++){
+  let b=k*TAU/n,w=size*(n===8?.244:.375),r=size*.54;
+  const petal=type(orb(head,c,r*sin(b),size*.15,r*cos(b),w,size*.169,size*.59,ridge),'leaf');
+  petal.rotation.set(n===5?-.61:-.23,b,0,'YXZ')
+ }
+ type(orb(head,c===bloom[0]?0xac5319:0xffb521,0,size*.24,0,size*.39,size*.28,size*.39,ridge),'radiant')
+}
 function tuft(x0,x1,z0,z1,n,up,colors,flowers=0,amount=11){
  for(let i=0;i<n;i++){
   let x=mix(x0,x1,rand()),z=mix(z0,z1,rand()),y=H(x,z);
@@ -1911,8 +2002,8 @@ for(let i=0;i<36;i++){let a=rand()*TAU,x=LAKE[0]+cos(a)*LAKE[2]*1.08,z=LAKE[1]+s
 // Zitronenhain
 for(let a of [35,38,41,44])for(let b of [17,20,23]){
  let x=WX(a),z=WZ(b),tips=tree2(x,z,.95+rand()*.2,citrus,4,3,7);
- for(let [X,Y,Z] of tips)for(let k=0;k<3;k++)stone(S,0xffe23a,X+rand()*.9-.45,Y-.35-rand()*.3,Z+rand()*.9-.45,.11,.09,.09,ridge);
- for(let k=0;k<2;k++){let X=x+rand()*1.6-.8,Z=z+rand()*1.6-.8;stone(S,0xffe23a,X,H(X,Z)+.07,Z,.11,.09,.09,ridge)}}
+ for(let [X,Y,Z] of tips)for(let k=0;k<3;k++)type(stone(S,0xffd11b,X+rand()*.9-.45,Y-.28-rand()*.23,Z+rand()*.9-.45,.106,.144,.103,bush),'glass');
+ for(let k=0;k<2;k++){let X=x+rand()*1.6-.8,Z=z+rand()*1.6-.8;stone(S,0xffdc21,X,H(X,Z)+.07,Z,.143,.098,.099,bush)}}
 tuft(16.5,31.5,-1.5,12,330,.36,citrus,.05,9);
 // Bäume im Dorf und auf den Wiesen
 for(let [a,b,pink] of [[16,12],[14,16,1],[10,31],[5,32],[11,26],[26,31],[34,33],[36,13],[42,14],[44,15],[31,33],[22,33,1],[13,33],[28,13],[16,16],[22,19,1],[27,26]]){
@@ -1993,6 +2084,7 @@ for(let i=0;i<22;i++){let a=rand()*TAU,r=rand();sparkle(LAVA[0]+cos(a)*r*LAVA[2]
 const smoke=Array.from({length:8},(_,i)=>orb(S,0x8d8791,0,0,0,1));
 const craterY=H(VOL[0],VOL[1]);
 function animateWorld(t){
+ breeze(t);
  wave(t);
  let f=.045*t;air.position.set(4+26*sin(f),13.5+.3*sin(.54*t),-3+13*cos(f));air.rotation.y=Math.atan2(13*sin(f),26*cos(f));
  labSpin(t);rotor.rotation.y=.21*sin(.44*t)-.43;
