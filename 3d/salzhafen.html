@@ -989,7 +989,7 @@ const placeNpc=(id,name,label,x,z,dir,talk,top=2.45)=>{
 placeNpc('hanne','Hafenmeisterin Hanne','Hanne',WX(28),WZ(16)+.2,'down',()=>{
  if(!metHanne){metHanne=true;say('Hafenmeisterin Hanne',['Willkommen in Salzhafen! Ich bin Hanne, die Hafenmeisterin.','Der Sturm hat alles durcheinandergewirbelt: Sand im Salz, Öl im Wasser, Eisen im Schwefel … lauter Gemische!','Unsere Küsten-Stoffmon fressen nur Reinstoffe. Ein Gemisch rühren sie nicht an.','Sprich mit den Leuten im Hafen. Ihre Gemische kannst du im Trennlabor trennen – oben im Haus mit dem orangen Dach.','Wenn du 5 Leuten geholfen hast, wartet meine große Prüfung auf dich.'])}
  else say('Hafenmeisterin Hanne',['Hilf zuerst den Leuten im Hafen. Du hast 0 von 5 Aufträgen erledigt.','Tipp: Wer etwas braucht, steht draußen – sprich alle an!'])});
-placeNpc('bus','Busfahrer Bodo','Bodo',26.5,3.95,'left',()=>say('Busfahrer Bodo',['Moin! Linie 7 fährt nach Kolbenhausen und Funkenstadt.','Heute bleibt der Bus aber noch in Salzhafen.']));
+placeNpc('bus','Busfahrer Bodo','Bodo',26.5,3.95,'left',()=>show('Busfahrer Bodo','<p>Moin! Linie 7 fährt zurück nach Kolbenhausen. Funkenstadt ist noch nicht angeschlossen.</p>',[['Nach Kolbenhausen fahren',()=>{location.href='./kolbenhausen.html'}],['Hierbleiben',closePanel]]));
 const job=(id,name)=>()=>{
  let [g,ziel,ask]=MISS[id];
  if(jobs.has(id))say(name,[ask[1]]);
