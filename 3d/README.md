@@ -68,6 +68,11 @@ Fenster des 2D-Spiels erscheinen dann über der 3D-Ansicht.
 - Zum Testen lässt sich jede Welt direkt öffnen, z. B. `welt.html?w=5`.
 - Das Laborgebäude jeder Welt ist ein eigenes Modell (`models/<gebäude-id>.glb`,
   z. B. `models/reaktionslabor.glb`). Fehlt die Datei, steht dort ein einfaches Haus.
+- Seltenheitsstufen und das Füttern als vier Aufgaben (Leckerbissen, Doppelwunsch,
+  Buffet, Meisterrätsel) gelten auch hier. Sie werden beim Laden von außen auf das
+  2D-Spiel aufgesetzt (Abschnitt „Extras“ in `build_welt.py`); fehlt dort eine
+  erwartete Stelle, läuft die Welt ohne das Extra weiter. Die Raten-Regel gibt es
+  hier nicht, weil nur fertig untersuchte Karten angeboten werden.
 - Truhen öffnen sich, wenn man sie antippt oder daneben die Taste unten rechts drückt.
 
 ### Figuren in Kolbenhausen
