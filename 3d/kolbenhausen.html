@@ -62,7 +62,7 @@ header small{color:#ffd480;letter-spacing:3px}header,nav button{border-radius:16
     <button id="detail" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m16 16 6 6M7 10h6m-3-3v6"/></svg><span>Details</span></button>
   </div>
 </section>
-<nav><button id="inspect" title="Forscher ansehen" aria-label="Forscher ansehen"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4.3"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2Z"/></svg></button><button id="view" aria-label="Freie Sicht" title="Anzeigen ausblenden (F)" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><circle cx="12" cy="12" r="3"/></svg></button><button id="center" aria-label="Kamera ausrichten">◎</button><button id="labbtn" aria-label="Labor" hidden><svg width="20" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg> <span>Labor</span></button><button id="book" aria-label="Forscherbuch"><svg width="21" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4q6-2 10 1 4-3 10-1v16q-6-2-10 1-4-3-10-1zM12 5v16"/></svg> <span>Forscherbuch </span><strong id="score">0/25</strong></button><button id="snd" aria-label="Ton" title="Ton an/aus" aria-pressed="true">♪</button><button id="help" aria-label="Hilfe">?</button></nav>
+<nav><button id="inspect" title="Forscher ansehen" aria-label="Forscher ansehen"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4.3"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2Z"/></svg></button><button id="view" aria-label="Freie Sicht" title="Anzeigen ausblenden (F)" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><circle cx="12" cy="12" r="3"/></svg></button><button id="center" aria-label="Kamera ausrichten">◎</button><button id="labbtn" aria-label="Labor" hidden><svg width="20" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg> <span>Labor</span></button><button id="teambtn" aria-label="Team" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.5-9-9a5 5 0 0 1 9-4 5 5 0 0 1 9 4c-2 4.500-9 9-9 9Z"/></svg> <span>Team</span></button><button id="book" aria-label="Forscherbuch"><svg width="21" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4q6-2 10 1 4-3 10-1v16q-6-2-10 1-4-3-10-1zM12 5v16"/></svg> <span>Forscherbuch </span><strong id="score">0/25</strong></button><button id="snd" aria-label="Ton" title="Ton an/aus" aria-pressed="true">♪</button><button id="help" aria-label="Hilfe">?</button></nav>
 <div id="pad"><div id="stick"></div></div><div id="hint"></div><button id="use">Aktion</button>
 <dialog id="modal"><button id="close" aria-label="Schließen">×</button><small>STOFFMON • KOLBENHAUSEN</small><section id="panel"></section></dialog>
 <style>
@@ -129,6 +129,16 @@ header small{color:#ffd480;letter-spacing:3px}header,nav button{border-radius:16
 #lab .msg.ok::before{content:"✓";background:var(--ok)}
 #lab .msg.bad{background:var(--bad-bg);border-color:rgba(210,63,63,.3)}
 #lab .msg.bad::before{content:"!";background:var(--bad)}
+#lab .team{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+#lab .tcard{border:3px solid var(--ink);border-radius:16px;background:#fff;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+#lab .tcard h3{margin:0;font-size:19px}
+#lab .tcard .wish{font-size:15px;background:var(--panel-2);border-radius:10px;padding:8px 10px}
+#lab .lvl{display:flex;gap:3px;align-items:center}
+#lab .lvl i{width:14px;height:14px;border-radius:4px;border:2px solid var(--ink);background:#fff}
+#lab .lvl i.on{background:var(--sun)}
+#lab .lvl span{margin-left:6px;font-weight:800;font-size:14px}
+#lab .feedbox{border:3px dashed var(--accent);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--info-bg)}
+#lab .feedbox h3{margin:0}
 #lab .stoffs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 #lab .sbtn{display:flex;align-items:center;gap:8px;min-height:52px;padding:6px 10px 6px 6px;border-radius:12px;border:3px solid var(--ink);background:#fff;text-align:left;font-weight:800;font-size:15px;line-height:1.15}
 #lab .sbtn small{display:block;font-weight:600;color:var(--muted);font-size:12.5px}
@@ -170,6 +180,12 @@ header small{color:#ffd480;letter-spacing:3px}header,nav button{border-radius:16
 #lab .opt.right{background:var(--ok-bg);border-color:var(--ok)}
 #lab .opt.wrong{background:var(--bad-bg);border-color:var(--bad)}
 #lab .opt:disabled{cursor:default}
+#lab .calc{align-self:flex-start;display:flex;flex-direction:column;gap:8px;padding:10px;border:3px solid var(--ink);border-radius:14px;background:var(--panel-2)}
+#lab .calc output{display:block;min-height:44px;padding:6px 12px;border:3px solid var(--ink);border-radius:10px;background:#fff;font-size:22px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+#lab .calc-keys{display:grid;grid-template-columns:repeat(4,56px);gap:6px}
+#lab .calc-keys button{min-height:48px;border:3px solid var(--ink);border-radius:10px;background:#fff;font-size:20px;font-weight:800;color:var(--ink)}
+#lab .calc-keys button.op{background:var(--sun)}
+#lab .calc-keys button.wide{grid-column:1/-1;font-size:16px}
 #lab .numrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 #lab .numrow label{font-weight:800;min-width:150px}
 #lab .num-in{width:120px;min-height:48px;padding:6px 10px;border-radius:10px;border:3px solid var(--ink);background:#fff;font-size:19px;font-weight:800;text-align:center}
@@ -286,7 +302,7 @@ function winHTML(title, body, opt) {
 }
 const msgsHTML = list => `<div class="msgs">${(list || []).map(m => `<p class="msg ${m[0] === 'info' ? '' : m[0]}">${m[1]}</p>`).join('')}</div>`;
 // ---- Anbindung an die 3D-Welt (vor dem Laborcode) ----
-const S={get stoffe(){return ORDER.filter(id=>STOFFE[id].start||Labor.host.has(id))},dex:{},exp:{},flags:{},lab:{},probe:null,started:true};
+const S={get stoffe(){return ORDER.filter(id=>STOFFE[id].start||Labor.host.has(id))},dex:{},exp:{},flags:{},team:[],lab:{},probe:null,started:true};
 const UI={screen:null},SCREENS={},TTS={on:false};
 const owned=id=>S.stoffe.indexOf(id)>=0;
 /* ================= Töne (im Browser erzeugt, keine Audiodateien) ================= */
@@ -484,7 +500,7 @@ function labAsk() {
     h += `<div class="data"><span>Masse m = ${num(m, 2)} g</span>${vol}</div>
       <p class="lead"><b>Berechne die Dichte:</b> ρ = m : V. (1 mL = 1 cm³, runde auf zwei Nachkommastellen)</p>
       <div class="numrow"><label for="in-rho">Dichte ρ</label><input class="num-in" id="in-rho" data-inp="rho" inputmode="decimal" autocomplete="off" value="${esc(L.inp.rho || '')}"><span>g/cm³</span></div>
-      <div class="row"><button type="button" class="gbtn blue" id="chk-rho" data-act="checkRho">Prüfen</button>${replay}</div>`;
+      <div class="row"><button type="button" class="gbtn blue" id="chk-rho" data-act="checkRho">Prüfen</button><button type="button" class="gbtn white" id="calc-toggle" data-act="calcToggle" aria-expanded="${!!L.calc}">Taschenrechner</button>${replay}</div>${calcHTML(L.calc)}`;
   } else if (L.step !== 'deut') {
     h += `<p class="lead"><b>Schritt 1 von 2 – Beobachtung:</b> Was hast du gesehen?</p><div class="opts">${obsOpts(e, s).map(o => `<button type="button" class="opt" id="obs-${o[0]}" data-act="labObs" data-arg="${o[0]}"${dis}>${o[1]}</button>`).join('')}</div>${lockNote}<div class="row">${replay}</div>`;
   } else {
@@ -526,7 +542,24 @@ function record(ok, learned) {
   save(); updateHUD();
 }
 const newMsg = s => (isProbe() ? 'Ins Probenprotokoll eingetragen' : 'Neu im Forscherbuch: ' + s.n);
+/* Taschenrechner für die Dichterechnung (nur 3D) */
+const CALC_KEYS = ['7', '8', '9', ':', '4', '5', '6', '·', '1', '2', '3', '−', '0', ',', '=', '+'];
+const calcHTML = c => !c ? '' : `<div class="calc" id="calc"><output id="calc-out" aria-live="polite">${esc(c.t || '0')}</output><div class="calc-keys">${CALC_KEYS.map(k => `<button type="button" class="${/\d|,/.test(k) ? '' : 'op'}" data-act="calcKey" data-arg="${k}"${k === ':' ? ' aria-label="geteilt durch"' : k === '·' ? ' aria-label="mal"' : k === '−' ? ' aria-label="minus"' : ''}>${k}</button>`).join('')}<button type="button" class="op wide" data-act="calcKey" data-arg="C">C (löschen)</button></div></div>`;
+function calcKey(c, k) {
+  if (k === 'C') { c.t = ''; c.done = false; return; }
+  if (k === '=') {
+    const x = c.t.replace(/,/g, '.').replace(/·/g, '*').replace(/:/g, '/').replace(/−/g, '-');
+    let v = NaN; if (/^[0-9.+\-*/]+$/.test(x)) { try { v = Function('"use strict";return (' + x + ')')(); } catch (e) {} }
+    c.t = Number.isFinite(v) ? String(parseFloat(v.toFixed(4))).replace('.', ',').replace('-', '−') : 'Fehler'; c.done = true; return;
+  }
+  const op = !/\d|,/.test(k);
+  if (c.t === 'Fehler' || (c.done && !op)) c.t = '';   // nach „=“ beginnt eine Ziffer eine neue Rechnung, ein Rechenzeichen rechnet mit dem Ergebnis weiter
+  c.done = false;
+  if (c.t.length < 24) c.t += k;
+}
 const LAB_ACT = {
+  calcToggle() { const L = UI.lab; L.calc = L.calc ? null : { t: '', done: false }; },
+  calcKey(k) { const L = UI.lab; if (L.calc) calcKey(L.calc, k); },
   labStoff(id) { UI.lab.stoff = id; if (id === 'wasser' && UI.lab.exp === 'loes') UI.lab.exp = 'kurve'; UI.lab.cmp = false; cancelAnim(); prepLab(); },
   labExp(e) { UI.lab.exp = e; cancelAnim(); prepLab(); },
   labRun() {
@@ -1015,6 +1048,59 @@ function missingMsg(id, miss) {
   const exps = Array.from(new Set(miss.map(p => EXPS[PROP_EXP[p]].n)));
   return 'Du weißt noch nicht, wie es bei ' + STOFFE[id].n + ' mit „' + miss.map(p => PNAME[p]).join('“ und „') + '“ aussieht. Untersuche es zuerst im Labor (Versuch: ' + exps.join(', ') + ').';
 }
+/* ================= Team und Füttern (aus dem 2D-Spiel) ================= */
+function addMon(sp) {
+  const m = { sp: sp, lvl: 1, wish: null };
+  S.team.push(m); S.caught[sp] = 1; m.wish = pickCond(feedPool(sp));
+  return m;
+}
+function feedPool(sp) { return SPECIES[sp].feed || SPECIES[sp].pool; }
+function pickCond(pool, prev) {
+  let p = pool.filter(c => c !== prev); if (!p.length) p = pool;
+  const ok = p.filter(c => S.stoffe.some(id => COND[c].f(STOFFE[id])));
+  return rnd(ok.length ? ok : p);
+}
+const monName = m => (m.lvl >= 3 ? SPECIES[m.sp].evo : SPECIES[m.sp].n);
+SCREENS.team = () => {
+  let h = '<p class="lead">Füttere deine Stoffmon mit Stoffen, die zu ihrem Wunsch passen. Mit jeder Stufe werden sie in der Arena stärker. Bei Stufe 3 entwickeln sie sich, Stufe 5 ist das Maximum.</p><div class="team">';
+  S.team.forEach((m, i) => {
+    h += `<div class="tcard"><h3>${monName(m)}</h3><div>${typBadge(m.sp)}</div><div class="lvl" aria-label="Stufe ${m.lvl} von 5">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= m.lvl ? 'on' : ''}"></i>`).join('')}<span>Stufe ${m.lvl}</span></div>
+      <div class="wish">${m.lvl >= 5 ? 'Höchste Stufe erreicht!' : `Wunsch: ein Stoff, der <b>${COND[m.wish].t}</b>.`}</div>
+      <div class="row">${m.lvl < 5 ? `<button type="button" class="gbtn sm" id="feed-${i}" data-act="feedOpen" data-arg="${i}">Füttern</button>` : ''}<button type="button" class="gbtn white sm" id="buddy-${i}" data-act="buddy" data-arg="${i}" aria-pressed="${S.buddy === m.sp}" aria-label="${monName(m)} als Begleiter mitnehmen">${S.buddy === m.sp ? 'Begleiter ✓' : 'Mitnehmen'}</button></div></div>`;
+  });
+  h += '</div>';
+  const F = UI.feed;
+  if (F && S.team[F.i]) {
+    const m = S.team[F.i];
+    h += `<div class="feedbox" id="feedbox"><h3>Was gibst du ${monName(m)}?</h3><p class="note">Es wünscht sich einen Stoff, der ${COND[m.wish].t}.</p>${msgsHTML(F.msgs)}
+      <div class="stoffs">${S.stoffe.map(id => `<button type="button" class="sbtn" id="fd-${id}" data-act="feed" data-arg="${id}"${m.lvl >= 5 ? ' disabled' : ''}>${jarIcon(id)}<span>${esc(STOFFE[id].n)}</span></button>`).join('')}</div></div>`;
+  }
+  return winHTML('Team', h);
+};
+const TEAM_ACT = {
+  buddy(i) {
+    const m = S.team[+i]; if (!m) return;
+    S.buddy = S.buddy === m.sp ? null : m.sp; Labor.host.buddy(S.buddy);
+    toast(monName(m) + (S.buddy === m.sp ? ' läuft jetzt hinter dir her.' : ' ruht sich aus.'));
+  },
+  feedOpen(i) { UI.feed = { i: +i, msgs: [] }; setTimeout(() => { const b = $('#feedbox'); if (b) b.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' }); }, 30); },
+  feed(id) {
+    const F = UI.feed, m = S.team[F.i], s = STOFFE[id];
+    const miss = missingKnow(id, m.wish);
+    if (miss.length) { F.msgs = [['info', missingMsg(id, miss)]]; return; }
+    if (COND[m.wish].f(s)) {
+      sfx('fanfare'); const old = monName(m); m.lvl = Math.min(5, m.lvl + 1);
+      F.msgs = [['ok', 'Mjam! ' + whyText(id, m.wish) + ' ' + old + ' steigt auf Stufe ' + m.lvl + '.' + (m.lvl === 3 ? ' Es entwickelt sich zu ' + SPECIES[m.sp].evo + '!' : '')]];
+      m.wish = pickCond(feedPool(m.sp), m.wish);
+      toast(monName(m) + ': Stufe ' + m.lvl);
+    } else {
+      sfx('bad');
+      let why = whyText(id, m.wish);
+      if (id === 'wasser' && m.wish.indexOf('loes') >= 0) why = 'Wasser kann sich nicht in Wasser lösen – es ist ja selbst Wasser.';
+      F.msgs = [['bad', 'Bäh! Das mag ' + monName(m) + ' nicht. ' + why]];
+    }
+  }
+};
 const ENC_ACT = {
   offer(id) {
     const E = UI.enc, c = COND[E.cond], s = STOFFE[id];
@@ -1023,8 +1109,8 @@ const ENC_ACT = {
     if (c.f(s)) {
       sfx('catch'); E.phase = 'catching';
       const sp = SPECIES[E.sp];
-      S.caught[E.sp] = 1;
-      E.msgs = [['ok', 'Richtig! ' + whyText(id, E.cond)], ['info', sp.n + ' ist jetzt in deinem Team.']];
+      addMon(E.sp); document.getElementById('teambtn').hidden = false;
+      E.msgs = [['ok', 'Richtig! ' + whyText(id, E.cond)], ['info', sp.n + ' ist jetzt in deinem Team. Oben unter „Team“ kannst du es füttern, damit es stärker wird.']];
       setTimeout(() => { if (UI.enc === E) { E.phase = 'caught'; renderScreen(); } }, reduced ? 100 : 1500);
       return;
     }
@@ -1043,12 +1129,11 @@ const ENC_ACT = {
     return 'keep';
   }
 };
-/* ================= Arena (aus dem 2D-Spiel; in 3D gibt es noch keine Stufen: jedes gefangene Stoffmon kämpft auf Stufe 1) ================= */
+/* ================= Arena (aus dem 2D-Spiel) ================= */
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const monName = m => (m.lvl >= 3 ? SPECIES[m.sp].evo : SPECIES[m.sp].n);
 const FOES = [{ sp: 'voltaro', lvl: 3, hp: 80 }, { sp: 'flammi', lvl: 4, hp: 100 }, { sp: 'magnetix', lvl: 5, hp: 120 }];
 function startBattle() {
-  UI.bat = { foes: FOES.map(f => Object.assign({}, f, { max: f.hp })), fi: 0, mine: Object.keys(S.caught).map(sp => ({ sp, lvl: 1, hp: 85, max: 85 })), mi: 0, used: {}, phase: 'ask', msgs: [] };
+  UI.bat = { foes: FOES.map(f => Object.assign({}, f, { max: f.hp })), fi: 0, mine: S.team.map(m => ({ sp: m.sp, lvl: m.lvl, hp: 70 + 15 * m.lvl, max: 70 + 15 * m.lvl })), mi: 0, used: {}, phase: 'ask', msgs: [] };
   UI.bat.q = genQ(UI.bat.used);
   openScreen('battle');
 }
@@ -1129,7 +1214,7 @@ SCREENS.battle = () => {
   } else if (B.phase === 'won') {
     h += msgsHTML([['ok', 'Du hast Marie besiegt! Du bekommst den Arena-Orden „Goldener Kolben“.'], ['info', 'Du hast ' + B.right + ' von ' + B.total + ' Fragen richtig beantwortet.']]) + `<div class="row"><button type="button" class="gbtn big green" id="b-leave" data-act="bLeave">Zurück in die Welt</button></div>`;
   } else {
-    h += msgsHTML([['bad', 'Alle deine Stoffmon sind erschöpft.'], ['info', 'Kein Problem: Fang weitere Stoffmon und versuch es noch einmal. Tipp: Die Fragen drehen sich um das, was du im Labor herausgefunden hast.']]) + `<div class="row"><button type="button" class="gbtn big" id="b-retry" data-act="bRetry">Nochmal kämpfen</button><button type="button" class="gbtn white" id="b-leave" data-act="bLeave">Zurück in die Welt</button></div>`;
+    h += msgsHTML([['bad', 'Alle deine Stoffmon sind erschöpft.'], ['info', 'Kein Problem: Füttere deine Stoffmon, damit sie stärker werden, fang weitere, und versuch es noch einmal. Tipp: Die Fragen drehen sich um das, was du im Labor herausgefunden hast.']]) + `<div class="row"><button type="button" class="gbtn big" id="b-retry" data-act="bRetry">Nochmal kämpfen</button><button type="button" class="gbtn white" id="b-leave" data-act="bLeave">Zurück in die Welt</button></div>`;
   }
   return winHTML('Arena · Marie', h + '</div></div>', { close: false });
 };
@@ -1161,7 +1246,7 @@ const BAT_ACT = {
   bRetry() { startBattle(); return 'keep'; },
   bLeave() { UI.bat = null; UI.screen = null; renderScreen(); Labor.host.refresh(); return 'keep'; }
 };
-const ACT=Object.assign({},LAB_ACT,ENC_ACT,BAT_ACT,{close(){closeScreen();return 'keep'}});
+const ACT=Object.assign({},LAB_ACT,TEAM_ACT,ENC_ACT,BAT_ACT,{close(){closeScreen();return 'keep'}});
 const root=document.getElementById('lab');
 root.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
@@ -1174,6 +1259,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&k){if(k==='rho')ACT.checkRho();else ACT.checkKurve();renderScreen();e.preventDefault()}
  else if(e.key==='Escape'&&UI.screen!=='enc'&&UI.screen!=='battle')closeScreen()});
 document.getElementById('labbtn').onclick=()=>Labor.open();
+document.getElementById('teambtn').onclick=()=>{Labor.host.stop();UI.feed=null;openScreen('team')};
 if(location.search.includes('dbg')){window.LabS=S;window.LabUI=UI} // nur zum Testen
 window.Labor={
  host:null, // wird von der 3D-Welt gesetzt: has(id), say, stop, refresh
@@ -2505,8 +2591,8 @@ function jar(g,c){
  let halo=ring(g,0xfff3a1,0,-.12,0,.36,.025);halo.rotation.x=Math.PI/2;halo.material.emissive.setHex(0xffd84a)}
 const placeMon=(id,x,z,s=.82,lift=0)=>{
  let g=group(S,x,0,z);g.scale.setScalar(s);shapes[id](g);
- let a=actor('mon',id,MONS[id][0],x,z,{g,s,top:.95,lift,see:15});if(lift<=0)obstacles.push([x,z,.4]);
- if(id!=='tropfi')drop(blob(1.19*s,.94*s),x,z);return a};
+ let a=actor('mon',id,MONS[id][0],x,z,{g,s,top:.95,lift,see:15});a.home=[x,z];if(lift<=0)obstacles.push(a.block=[x,z,.4]);
+ if(id!=='tropfi')drop(a.blob=blob(1.19*s,.94*s),x,z);return a};
 for(let id in spots)placeMon(id,...spots[id],id==='tropfi'?.87:.82,id==='tropfi'?-.02:id==='flaumi'?.75:0);
 for(const [id,m] of Object.entries(newcomers)){
  m.actor=actors.find(a=>a.id===id);m.actor.top=1.94;
@@ -2585,7 +2671,18 @@ function action(){
  if(near)return meet(near);
  let open=actors.filter(a=>!a.done&&a.kind!=='sign'&&a.kind!=='door').sort((a,b)=>dist(a)-dist(b));
  if(open[0])go(open[0])}
-Labor.host={has:id=>proben.has(id),say,stop,refresh};
+// Begleiter: Das Stoffmon selbst verlässt seinen Platz und folgt dem Forscher; beim Ausruhen kehrt es dorthin zurück.
+let buddy=null;
+function moveMon(a,x,z){a.x=x;a.z=z;a.y=ground(x,z);a.g.position.x=x;a.g.position.z=z;if(a.blob)drop(a.blob,x,z)}
+const side=()=>{let r=hero.rotation.y;return[pos.x-cos(r)*1.25-sin(r)*.35,pos.z+sin(r)*1.25-cos(r)*.35]};
+function setBuddy(id){
+ if(buddy){moveMon(buddy,...buddy.home);if(buddy.block)buddy.block[0]=buddy.home[0]}
+ buddy=id?actors.find(a=>a.id===id):null;
+ if(buddy){if(buddy.block)buddy.block[0]=1e6;moveMon(buddy,...side())}}
+function followBuddy(dt){
+ let [tx,tz]=side(),d=hypot(tx-buddy.x,tz-buddy.z);
+ if(d>12)moveMon(buddy,tx,tz);else if(d>.15){let k=Math.min(1,dt*3.2);moveMon(buddy,buddy.x+(tx-buddy.x)*k,buddy.z+(tz-buddy.z)*k)}}
+Labor.host={has:id=>proben.has(id),say,stop,refresh,buddy:setBuddy};
 function showSound(){let on=Labor.sound.on;$('snd').setAttribute('aria-pressed',on);$('snd').style.opacity=on?1:.5;$('snd').textContent=on?'♪':'♪̸'}
 $('snd').onclick=()=>{Labor.sound.toggle();hush();showSound()};showSound();
 addEventListener('pointerdown',()=>Labor.sound.music(),{once:true});addEventListener('keydown',()=>Labor.sound.music(),{once:true});
@@ -2940,11 +3037,12 @@ let shift=Math.min(1.58,radius*.46)*Math.min(1,(.29+camera.aspect*.51));cx+=shif
 if(free){camera.position.set(free[0],free[1],free[2]);camera.lookAt(free[3],free[4],free[5])}
 camera.updateMatrixWorld();
 near=null;let best=99;
+if(buddy)followBuddy(dt);
 actors.forEach((a,i)=>{
  if(a.gone)return;
  let d=dist(a),g=a.g;
  if(d>=a.reach)a.back=true;
- let rank=d+(a.done?50:0);if((!a.done||a.kind==='door'||a.back)&&d<a.reach&&rank<best){best=rank;near=a}
+ let rank=d+(a.done?50:0);if(a!==buddy&&(!a.done||a.kind==='door'||a.back)&&d<a.reach&&rank<best){best=rank;near=a}
  if(g&&d<60){
   if(a.kind==='mon'){g.position.y=Math.max(a.y,-.2)+.5*a.s+a.lift+(a.lift>0?.09:.03)*sin(3*elapsed+i);g.rotation.y=Math.atan2(camera.position.x-a.x,camera.position.z-a.z)+.13*sin(elapsed+i)}
   else if(a.kind==='npc'){let w=(d<6?Math.atan2(pos.x-a.x,pos.z-a.z):a.dir)-g.rotation.y;g.rotation.y+=Math.atan2(sin(w),cos(w))*Math.min(1,dt*5);if(a.id!=='prof')g.scale.y=g.scale.x*(1+.012*sin(2.2*elapsed+i))}
