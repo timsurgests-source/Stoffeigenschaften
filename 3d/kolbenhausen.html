@@ -947,9 +947,9 @@ function software(){
  pts[j]=(1+iw*(t[0]*x+t[4]*y+t[8]*z+t[12]))*.5*w;
  pts[j+1]=(1-iw*(t[1]*x+t[5]*y+t[9]*z+t[13]))*.5*h;
  pts[j+2]=-iw;
- let f=sky?0:Math.min(.97,Math.max(0,(W-8)/44)),f2=f*(.64+.48*f),a=1-f2;
+ let f=sky?0:Math.min(1,Math.max(0,(W-6)/60)),f2=f*(.68+.26*f),a=1-f2;
  if(D){
- pts[j+3]=D[k]*255*a+160*f2;pts[j+4]=D[k+1]*255*a+202*f2;pts[j+5]=D[k+2]*255*a+253*f2;
+ pts[j+3]=D[k]*255*a+176*f2;pts[j+4]=D[k+1]*255*a+206*f2;pts[j+5]=D[k+2]*255*a+241*f2;
  }else{
  v.fromBufferAttribute(N,i).applyMatrix3(normal).normalize();
  let sun=Math.max(0,v.dot(light)),d=.57+.13*v.y;
@@ -1012,7 +1012,7 @@ function software(){
  let dz=(z-depth[v])/(z*z);
  if(dz>.015&&dz<.72)sum+=Math.min(1,dz*11)*(1-dz*1.37);
  let other=scratch[v];glow+=Math.max(0,(other&255)+(other>>8&255)+(other>>16&255)-584)}
- let light=1.021-.057*sum+.048*(hash(j,k)-.5),add=glow*.022;
+ let light=1.006-.039*sum+.026*(hash(j,k)-.5),add=glow*.007;
  pixels[i]=0xff000000|Math.min(255,(c&255)*light+add)|Math.min(255,(c>>8&255)*light+add*.93)<<8|Math.min(255,(c>>16&255)*light+add*.85)<<16}
  }ctx.putImageData(img,0,0)}
  return {domElement,render,shadowMap:{},setPixelRatio(){},setSize(x,y){let scale=Math.min(1.7,1190/Math.max(x,y));w=domElement.width=Math.round(x*scale);h=domElement.height=Math.round(y*scale);domElement.style.width=x+'px';domElement.style.height=y+'px';img=ctx.createImageData(w,h);pixels=new Uint32Array(img.data.buffer);scratch=new Uint32Array(w*h);cachedImage=new Uint32Array(w*h);cachedDepth=new Float32Array(w*h);steps=0;depth=new Float32Array(w*h)}}
@@ -1023,7 +1023,7 @@ const $=id=>document.getElementById(id),T=THREE,S=new T.Scene(),camera=new T.Per
 document.body.prepend(R.domElement);
 R.setPixelRatio(Math.min(devicePixelRatio,1.6,1760/Math.max(innerWidth,innerHeight)));R.shadowMap.enabled=false;R.shadowMap.type=T.PCFSoftShadowMap;
 S.background=new T.Color(0xa2e1ff);S.add(new T.HemisphereLight(0xf3eeff,0xdbe4ff,1.55));
-const sun=new T.DirectionalLight(0xffedc4,2.8);sun.position.set(11,13,-8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-17,right:17,top:17,bottom:-17});sun.shadow.bias=-.0004;sun.shadow.normalBias=.025;S.add(sun);
+const sun=new T.DirectionalLight(0xffdfac,2.68);sun.position.set(11,13,-8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-17,right:17,top:17,bottom:-17});sun.shadow.bias=-.0004;sun.shadow.normalBias=.025;S.add(sun);
 function place(parent,o,x,y,z){parent.add(o);o.position.set(x,y,z);return o}
 function group(p,x,y,z){return place(p,new T.Group(),x,y,z)}
 const colors={},cube=new T.BoxGeometry(),ball=new T.SphereGeometry(1,22,15),rock=sharedPoints(new T.DodecahedronGeometry(1)),cyls={};
@@ -1073,8 +1073,8 @@ function surface(p,n,m,f,kind='normal',flip=false){
 const solid=new T.MeshBasicMaterial({color:0xffffff});
 const sunDir=new V(.78,1,-.53).normalize();
 const fogCode=`
-float aerial(float d){return 1.-exp(-pow(max(d-8.,0.)*.028,1.55));}
-vec3 fogColor=vec3(.62,.79,1.);
+float aerial(float d){float t=clamp((d-6.)/60.,0.,1.);return t*(.68+.26*t);}
+vec3 fogColor=vec3(.69,.806,.946);
 `;
 const painted=new T.ShaderMaterial({vertexShader:fogCode+`
 attribute vec3 dye;
@@ -1130,10 +1130,17 @@ function depthAtlas(ax,az,w,width){
  let m=((k-x)*by-(j-y)*bx)/det,n=((j-y)*ax1-(k-x)*ay1)/det;if(m<0||n<0||m+n>1)continue;
  let f=j*w+k,Z=z+dz*m+ez*n;if(data[f]<Z)data[f]=Z}
  }}
- return (x,y,z,bias=.049)=>{
+ return (x,y,z,bias=.049,soft=false)=>{
  let i=Math.round(w/2+s*(x-ax*y)),j=Math.round(w/2+s*(z-az*y));if(i<1||j<1||i>=w-1||j>=w-1)return 1;
  let k=i+j*w,d=y+bias;
- return ((data[k]<d)*2+(data[k-1]<d)+(data[k+1]<d)+(data[k+w]<d)+(data[k-w]<d))/6}
+ // A wider filter for landscape shadows. Keep contact detail close to the caster.
+ let value=((data[k]<d)*2+(data[k-1]<d)+(data[k+1]<d)+(data[k+w]<d)+(data[k-w]<d))/6;
+ if(!soft||i<5||j<5||i>=w-5||j>=w-5)return value;
+ let q=d+.082;
+ const ring=(data[k-4]<q)+(data[k+4]<q)+(data[k-4*w]<q)+(data[k+4*w]<q)
+  +(data[k-3*w-3]<q)+(data[k+3*w-3]<q)+(data[k-3*w+3]<q)+(data[k+3*w+3]<q);
+ return value*.43+ring*(.57/8)
+ }
 }
 let sunlight;
 const meadowTiles=[];
@@ -1162,6 +1169,8 @@ function breeze(t){
   pos.needsUpdate=true
  }
 }
+// Compress very bright highlights without flattening the snow and pale paths.
+function highlight(c){return c<194?c:194+61*(1-Math.exp((194-c)/61))}
 function bake(){
  gather();sunlight=depthAtlas(.78,-.53,3072,100);
  let ambient=[depthAtlas(-.86,-.38,1280,100),depthAtlas(-.3,1.06,1280,100),depthAtlas(.73,.65,1280,100)];
@@ -1174,20 +1183,24 @@ function bake(){
  let X=p[i],Y=p[i+1],Z=p[i+2],nx=n[i],ny=n[i+1],nz=n[i+2];
  let nd=nx*sunDir.x+ny*sunDir.y+nz*sunDir.z;
  let ao=0;for(let test of ambient)ao+=test(X+nx*.053,Y+ny*.053,Z+nz*.053,.114)/3;
- let lit=sunlight(X+nx*.02,Y+ny*.02,Z+nz*.02,.055);
+ let lit=sunlight(X+nx*.02,Y+ny*.02,Z+nz*.02,.055,true);
  let keylight=lit*(green?.37+.57*Math.abs(nd):.16+.91*Math.max(nd,0));
- let grade=.76+.24*ao;
+ let grade=.78+.22*ao;
  let detail=1;
  if(rocky||soil){detail=.74+.43*fb(X*4+Z*2.7,Y*4-Z*3)+.091*hash(Math.round(X*75),Math.round((Z+Y)*99));}
  if(kind==='land')detail=mix(detail,1,.85*snowAt(X,Z));
- let skylight=(.58+.165*ny)*grade;
+ let skylight=(.624+.138*ny)*grade;
  if(green)skylight+=kind==='leaf'?.194:.092;
- if(rocky&&ny>.3)skylight+=.098; if(snow){skylight=.79;keylight*=.35}
+ if(rocky&&ny>.3)skylight+=.098; if(snow){skylight=.75;keylight*=.31}
  if(gem){skylight=.93;keylight*=.21}
  let lum=keylight*grade*detail;
- col[i]=Math.min(255,col[i]*(.919*skylight+.911*lum)*detail+lum*29);
- col[i+1]=Math.min(255,col[i+1]*(.99*skylight+.771*lum)*detail+lum*12);
- col[i+2]=Math.min(255,col[i+2]*(1.21*skylight+.51*lum)+11*grade+lum*2)
+ if(kind==='land'){
+  const frost=smooth((col[i+2]-162)/59)*smooth((col[i]-149)/64);
+  lum*=1-.56*frost;col[i]*=1-.12*frost;col[i+1]*=1-.025*frost;
+ }
+ col[i]=highlight(col[i]*(.94*skylight+.943*lum)*detail+lum*35+4*grade);
+ col[i+1]=highlight(col[i+1]*(.992*skylight+.764*lum)*detail+lum*13+2*grade);
+ col[i+2]=highlight(col[i+2]*(1.18*skylight+.45*lum)+14*grade+lum*2)
  }}
  let geo=new T.BufferGeometry();
  for(let i=0;i<col.length;i++)col[i]/=255;
@@ -1199,12 +1212,44 @@ function bake(){
 }
 
 // The atmospheric sphere is drawn beyond the mountain silhouettes.
-surface(S,480,155,(u,v)=>{
- let a=TAU*(u-.5),e=v*2.08-.64,x=cos(e)*sin(a),z=-cos(e)*cos(a),y=sin(e);
- let toneSky=tint(0xffefd4,0x67c7ff,smooth((y+.05)/.29));
- toneSky=tint(toneSky,0x2340bd,smooth((y-.08)/.51));
- let m=fb(a*5+5,9+y*11),d=smooth((m-.508)*11)*smooth((y-.015)*8);
- let co=tint(toneSky,tint(0xa6c8ff,0xfffffa,smooth((m+y*.1-.54)*12)),d);
+// Wrap each bank across the sky seam. The upper lobes catch warm sunlight.
+const cloudBanks=Array.from({length:16},(_,i)=>{
+ const center=(i+hash(i,8)*.46)*TAU/16-Math.PI;
+ const base=.096+.38*hash(i,86),size=.11+.146*hash(i,45);
+ return {center,base,size,puffs:Array.from({length:7},(_,k)=>{
+  const u=k/3-1,r=size*(.24+.32*(1-u*u))*(.8+.41*hash(i,k));
+  return [size*u*.78,r*(.27+.54*hash(k,i)),r]
+ })}
+});
+surface(S,540,160,(u,v)=>{
+ const a=TAU*(u-.5),e=v*2.08-.64,x=cos(e)*sin(a),z=-cos(e)*cos(a),y=sin(e);
+ const light=sat(.825*x-.565*z),sunward=light**4;
+ let sky=tint(0xffe6c6,0x71c8f4,smooth((y+.065)/.32));
+ sky=tint(sky,0x2858b8,smooth((y-.094)/.61));
+ sky=tint(sky,0xffe1ad,sunward*(.17+.28*smooth((.59-y)*2)));
+ const veil=fb(x*7+z*4,y*41-z*3);
+ sky=tint(sky,0xfffcf5,.25*smooth((veil-.51)*5)*smooth((y-.06)*6));
+ let co=sky;
+ if(y>.035&&y<.85){
+  const n=fb(x*19+z*13,y*33-z*9)-.5;
+  let density=0;
+  for(const bank of cloudBanks){
+   let d=Math.abs(a-bank.center);d=Math.min(d,TAU-d);
+   if(d>bank.size*1.6||y<bank.base-.09||y>bank.base+bank.size*1.7)continue;
+   const side=sin(a-bank.center),h=y-bank.base;
+   let billow=0;
+   for(const [offset,lift,r] of bank.puffs){
+    const dx=(side-offset)/r,dy=(h-lift)/(r*.82);
+    billow=Math.max(billow,1-dx*dx-dy*dy+1.07*n)
+   }
+   const amount=smooth(billow*2.35)*smooth((h+.025+n*.057)*31);
+   if(amount<=density)continue;
+   density=amount;
+   const bright=smooth(.19+h/bank.size*1.26+.85*n+.2*(1-billow));
+   const shade=tint(0x98b5df,0xfff8e9,bright);
+   co=tint(sky,tint(shade,0xffedcc,.24*sunward),amount*.96)
+  }
+ }
  return [x*95,y*95,z*95,co]},'sky',true);
 // The distant moon uses a separate mesh so the limb stays circular.
 surface(S,88,36,(u,v)=>{
@@ -2783,7 +2828,7 @@ if(R.isWebGLRenderer){
 let compositor=null;
 if(R.isWebGLRenderer){
  // Add a fine glancing highlight to clothing and hair.
- const back=new T.DirectionalLight(0xffe6bc,1.52);back.position.set(1,1,-4);S.add(back);
+ const back=new T.DirectionalLight(0xffdca1,1.49);back.position.set(1,1,-4);S.add(back);
  const fill=new T.DirectionalLight(0xc8e8ff,.63);fill.position.set(-5,3,4);S.add(fill);
  // Contact shadows, glints and a slight gradient at the corners of the lens.
  if(R.capabilities.isWebGL2){
@@ -2802,9 +2847,9 @@ if(R.isWebGLRenderer){
  vec2 s=texel*p;float delta=z-depthAt(coord+s*r*.98);
  n+=smoothstep(.013,.066,delta)*(1.-smoothstep(.2,.87,delta));
  vec3 o=texture2D(picture,coord+s*r*1.61).rgb;glow+=o*smoothstep(.72,1.,dot(o,vec3(.26,.55,.19)));}
- c*=1.025-n*.035;
- c+=glow*.02;
- vec2 px=coord-.5;c*=1.035-.29*dot(px,px);
+ c*=1.009-n*.027;
+ c+=glow*vec3(.011,.009,.007);
+ vec2 px=coord-.5;c*=1.012-.21*dot(px,px);
  gl_FragColor=vec4(c,1.);
  }`});
  let quad=new T.Mesh(new T.PlaneGeometry(2,2),effect);quad.frustumCulled=false;post.add(quad);
