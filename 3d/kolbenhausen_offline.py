@@ -4,7 +4,7 @@ from base64 import b64encode
 import sys
 folder=Path(__file__).parent
 page=(folder/'kolbenhausen.html').read_text(encoding='utf8')
-for key,name in [('model','forscher'),('kolbe','kolbe'),('tropfi','tropfi'),('flammi','flammi'),('magnetix','magnetix'),('brocki','brocki'),('frosti','frosti'),('voltaro','voltaro'),('zitrolli','zitrolli'),('laugo','laugo'),('flaumi','flaumi')]:
+for key,name in [('model','forscher'),('kolbe','kolbe'),('tropfi','tropfi'),('flammi','flammi'),('magnetix','magnetix_ungewoehnlich'),('brocki','brocki'),('frosti','frosti_ungewoehnlich'),('voltaro','voltaro_ungewoehnlich'),('zitrolli','zitrolli_selten'),('laugo','laugo_selten'),('flaumi','flaumi_selten')]:
     data=b64encode((folder/f'models/{name}.glb').read_bytes()).decode('ascii')
     marker=f'/* embedded {key} */ ""'
     assert page.count(marker)==1

@@ -33,6 +33,7 @@ BRIDGE = r"""
     map: () => ({ M, MW, MH, B: BUILDINGS, N: NPCS, SG: SIGNS, walk: Array.from(WALK), enc: Object.keys(ENC), hots: WORLD === 3 ? HOTSP : [],
       chests: CHESTS.map((c, i) => ({ x: c.x, y: c.y, w: c.w, i })).filter(c => c.w === WORLD) }),
     chestOpen: i => hasBit(S.chest, i),
+    chest(i) { if (!hasBit(S.chest, i)) openChest(i); },
     tileColor(ch) {
       try {
         const c = tileImg(ch, 0, 0, 0), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
@@ -75,6 +76,138 @@ BRIDGE = r"""
 })();
 """
 
+BRIDGE += r"""
+/* ===== Extras der 3D-Welten (wie in Kolbenhausen und Salzhafen): Seltenheitsstufen und Füttern als vier Aufgaben ===== */
+(function () {
+  try {
+    // ---------- Seltenheitsstufen: rein optisch, ohne Einfluss auf Kampf oder Fangen ----------
+    const RAR = { gewoehnlich: ['Gewöhnlich', 1], ungewoehnlich: ['Ungewöhnlich', 2], selten: ['Selten', 3], episch: ['Episch', 4], legendaer: ['Legendär', 5] };
+    const R1 = { magnetix: 'ungewoehnlich', voltaro: 'ungewoehnlich', frosti: 'ungewoehnlich', zitrolli: 'selten', laugo: 'selten', flaumi: 'selten', kristallo: 'episch', atomion: 'legendaer', salzling: 'ungewoehnlich', ferrox: 'selten', destillo: 'ungewoehnlich' };
+    // In den Welten 3 bis 11: Sonder-Stoffmon sind selten oder legendär; je Lebensraum ist das am schwersten zu findende ungewöhnlich.
+    const UNC = {};
+    [ENC3, ENC4, ENC5, ENC6, ENC7, ENC8, ENC9, ENC10, ENC11].forEach(E => Object.keys(E).forEach(ch => { const l = E[ch], min = Math.min.apply(null, l.map(e => e[1])); UNC[l.filter(e => e[1] === min).pop()[0]] = 1; }));
+    const rarOf = sp => { const d = SPECIES[sp] || {}; return d.rare === 'legendär' ? 'legendaer' : d.rare ? 'selten' : R1[sp] || (UNC[sp] ? 'ungewoehnlich' : 'gewoehnlich'); };
+    window.rar3d = sp => { const k = rarOf(sp); return ' <span class="rar r-' + k + '">' + '★'.repeat(RAR[k][1]) + ' ' + RAR[k][0] + '</span>'; };
+
+    // ---------- Füttern: 1 Leckerbissen, 2 Doppelwunsch, 3 Buffet, 4 Meisterrätsel ----------
+    const TASK_N = { 1: 'Leckerbissen', 2: 'Doppelwunsch', 3: 'Buffet', 4: 'Meisterrätsel' };
+    const kart = (K, BY, c, C, attr, buch) => ({ by: id => BY[id], known: () => K.filter(k => S[c].kart[k.id]), C, ok: (cd, k) => !!cd.f(k), why: k => k.n + ': ' + attr(k) + '.', der: 'ein Stoff, der', einen: 'einen Stoff, der', alle: 'alle Stoffe', buch });
+    const FW = {
+      c3: { by: id => REAK_BY[id], known: () => REAK.filter(r => S.c3.book[r.id]), C: COND3, ok: (cd, r) => !!(r.chem && cd.f(r)), why: r => r.chem ? '„' + r.n + '“: ' + attrText(r) + '.' : '„' + r.n + '“ ist gar keine chemische Reaktion.', der: 'eine Reaktion, die', einen: 'eine Reaktion, die', alle: 'alle Reaktionen', buch: 'Reaktionsbuch' },
+      c4: kart(KART4, KART4_BY, 'c4', COND4, kartAttr, 'in der Stoffkartei'), c5: kart(KART5, KART5_BY, 'c5', COND5, kart5Attr, 'in der Metallkartei'),
+      c6: kart(KART6, KART6_BY, 'c6', COND6, kart6Attr, 'in der Elementkartei'), c7: kart(KART7, KART7_BY, 'c7', COND7, kart7Attr, 'in der Salzkartei'),
+      c8: kart(KART8, KART8_BY, 'c8', COND8, kart8Attr, 'in der Redoxkartei'), c9: kart(KART9, KART9_BY, 'c9', COND9, kart9Attr, 'in der Molekülkartei'),
+      c10: kart(KART10, KART10_BY, 'c10', COND10, kart10Attr, 'in der pH-Kartei'), c11: kart(KART11, KART11_BY, 'c11', COND11, kart11Attr, 'in der Kohlenstoffkartei')
+    };
+    FW.c3.buch = 'im Reaktionsbuch';
+    const fw = sp => { for (const k in FW) if (SPECIES[sp][k]) return FW[k]; return null; };
+    function setup(F) {
+      const m = S.team[F.i], W = fw(m.sp); F.kind = 0; F.c2 = null; F.sel = []; F.show = null; F.clue = null;
+      if (!W || m.lvl >= 5 || !W.C[m.wish]) return;
+      const own = W.known(), c = W.C[m.wish], ok = it => W.ok(c, it);
+      F.kind = 1;
+      if (m.lvl === 2) {
+        // zweiter Wunsch: Es muss etwas geben, das beides erfüllt – und etwas, das nur den ersten Wunsch erfüllt
+        const fits = k => k !== m.wish && own.some(it => ok(it) && W.ok(W.C[k], it)) && own.some(it => ok(it) && !W.ok(W.C[k], it));
+        const both = k => k !== m.wish && own.some(it => ok(it) && W.ok(W.C[k], it));
+        const a = [feedPool(m.sp).filter(k => W.C[k] && fits(k)), Object.keys(W.C).filter(fits), Object.keys(W.C).filter(both)].find(l => l.length);
+        if (a) { F.kind = 2; F.c2 = rnd(a); }
+      } else if (m.lvl === 3) {
+        const yes = shuffle(own.filter(ok)).slice(0, 3), no = shuffle(own.filter(it => !ok(it)));
+        if (yes.length && no.length) { F.kind = 3; F.show = shuffle(yes.concat(no.slice(0, 6 - yes.length))).map(it => it.id); }
+      } else if (m.lvl === 4 && own.length >= 3) {
+        // gesucht wird etwas, auf das mindestens ein Wunsch zutrifft; Hinweise, die zutreffen, kommen zuerst
+        const hit = it => Object.keys(W.C).some(k => W.ok(W.C[k], it)), cand = own.filter(hit);
+        const target = rnd(cand.length ? cand : own), clue = []; let rest = own.filter(it => it !== target);
+        for (const k of shuffle(Object.keys(W.C)).sort((a, b) => W.ok(W.C[b], target) - W.ok(W.C[a], target))) {
+          if (clue.length >= 4 || !rest.length) break;
+          const v = W.ok(W.C[k], target); if (!rest.some(it => W.ok(W.C[k], it) !== v)) continue;
+          clue.push([k, v]); rest = rest.filter(it => W.ok(W.C[k], it) === v);
+        }
+        if (clue.length >= 2) { F.kind = 4; F.clue = clue; }
+      }
+    }
+    function done(F, m, text) {
+      S.selR++; sfx('fanfare'); const old = monName(m); m.lvl = Math.min(5, m.lvl + 1);
+      F.msgs = [['ok', 'Mjam! ' + text + ' ' + old + ' steigt auf Stufe ' + m.lvl + '.' + (m.lvl === 3 ? ' Es entwickelt sich zu ' + SPECIES[m.sp].evo + '!' : '')]];
+      m.wish = pickCond(feedPool(m.sp), m.wish); toast(monName(m) + ': Stufe ' + m.lvl); setup(F); save(); updateHUD();
+    }
+    const feedOpen0 = ACT.feedOpen, feed0 = ACT.feed;
+    ACT.feedOpen = i => { const r = feedOpen0(i); setup(UI.feed); return r; };
+    ACT.feed = id => {
+      const F = UI.feed, m = S.team[F.i], W = fw(m.sp);
+      if (!W || !F.kind || F.kind === 1) { const l = m.lvl, r = feed0(id); if (m.lvl !== l) setup(F); return r; }
+      const it = W.by(id); if (!it || !W.known().includes(it)) return;
+      if (F.kind === 3) { const k = F.sel.indexOf(id); if (k >= 0) F.sel.splice(k, 1); else F.sel.push(id); return; }
+      const ok = F.kind === 4 ? F.clue.every(q => W.ok(W.C[q[0]], it) === q[1]) : W.ok(W.C[m.wish], it) && W.ok(W.C[F.c2], it);
+      if (ok) done(F, m, (F.kind === 4 ? 'Genau das meinte es! ' : '') + esc(W.why(it)));
+      else { S.selW++; sfx('bad'); F.msgs = [['bad', (F.kind === 4 ? 'Nein, das ist nicht das Gesuchte. ' : 'Bäh! Das mag ' + monName(m) + ' nicht. ') + esc(W.why(it)) + (F.kind === 2 ? ' Beide Wünsche müssen passen.' : '')]]; save(); }
+    };
+    ACT.feedServe = () => {
+      const F = UI.feed, m = S.team[F.i], W = fw(m.sp); if (!W || F.kind !== 3) return;
+      if (!F.sel.length) { F.msgs = [['info', 'Tippe zuerst alles an, was passt.']]; return; }
+      const c = W.C[m.wish], wrong = F.show.filter(id => W.ok(c, W.by(id)) !== (F.sel.indexOf(id) >= 0));
+      if (!wrong.length) done(F, m, 'Genau richtig ausgesucht: ' + F.show.filter(id => W.ok(c, W.by(id))).map(id => esc(W.by(id).n)).join(', ') + '.');
+      else { S.selW++; sfx('bad'); F.msgs = [['bad', 'Nicht ganz: Bei ' + (wrong.length === 1 ? 'einer Karte' : wrong.length + ' Karten') + ' liegst du falsch. Vergleiche ' + W.buch + '.']]; save(); }
+    };
+    // Das Team-Fenster des 2D-Spiels wird nachträglich ergänzt (Seltenheit am Kartenrahmen, Aufgabe statt Wunsch).
+    const team0 = menuTeam;
+    menuTeam = function () {
+      const html = team0();
+      try {
+        const t = document.createElement('template'); t.innerHTML = html;
+        const lead = t.content.querySelector('.lead'); if (lead && t.content.querySelector('.tcard')) lead.append(' Jede Stufe ist eine andere Aufgabe: erst ein Leckerbissen, dann ein Doppelwunsch, dann ein Buffet und zum Schluss das Meisterrätsel.');
+        t.content.querySelectorAll('.tcard').forEach((card, i) => {
+          const m = S.team[i]; if (!m) return;
+          card.classList.add('r-' + rarOf(m.sp));
+          card.querySelectorAll('.pill.ok').forEach(e => { if (e.textContent === SPECIES[m.sp].rare) e.remove(); });
+          const w = card.querySelector('.wish'); if (w && fw(m.sp) && m.lvl < 5) w.innerHTML = 'Nächste Aufgabe: <b>' + TASK_N[m.lvl] + '</b>';
+        });
+        const F = UI.feed, box = t.content.querySelector('#feedbox'), m = F && S.team[F.i], W = m && fw(m.sp);
+        if (box && W && F.kind) {
+          const c = '<b>' + W.C[m.wish].t + '</b>', items = box.querySelector('.stoffs');
+          let task;
+          if (F.kind === 3) task = '<b>Buffet:</b> Tippe <b>alles</b> an, was zu diesem Wunsch passt: ' + W.der + ' ' + c + '. Dann auf „Servieren“.';
+          else if (F.kind === 4) task = '<b>Meisterrätsel:</b> ' + monName(m) + ' wünscht sich etwas ganz Bestimmtes. Sein Steckbrief:</p><ul class="clue">' + F.clue.map(q => '<li>' + (q[1] ? 'Trifft zu: ' : 'Trifft <u>nicht</u> zu: ') + W.der + ' ' + W.C[q[0]].t + '</li>').join('') + '</ul><p class="note">Was ist gemeint? Vergleiche ' + W.buch + '.';
+          else if (F.kind === 2) task = '<b>Doppelwunsch:</b> Gib ' + W.einen + ' ' + c + ' <b>und</b> gleichzeitig <b>' + W.C[F.c2].t + '</b>.';
+          else task = '<b>Leckerbissen:</b> Gib ' + W.einen + ' ' + c + '.';
+          box.querySelector('h3').textContent = TASK_N[F.kind] + ' für ' + monName(m);
+          box.querySelector('.note').outerHTML = '<p class="note">' + task + '</p>';
+          if (F.kind === 3 && items) {
+            items.querySelectorAll('button').forEach(b => { const id = b.dataset.arg; if (F.show.indexOf(id) < 0) b.remove(); else b.setAttribute('aria-pressed', F.sel.indexOf(id) >= 0); });
+            items.classList.remove('scrollbox');
+            items.insertAdjacentHTML('afterend', '<div class="row"><button type="button" class="gbtn" id="fd-serve" data-act="feedServe">Servieren</button></div>');
+          }
+        }
+        return t.innerHTML;
+      } catch (e) { return html; }
+    };
+  } catch (e) { console.warn('3D-Extras nicht geladen', e); }
+})();
+"""
+
+import json
+_st = os.path.join(R, '3d', 'audio', 'welt_stimmen.json')
+BRIDGE += r"""
+/* ===== Stimmen der 3D-Welten: Begrüßungen der wichtigen Leute (Aufnahmen in 3d/audio) ===== */
+(function () {
+  try {
+    const HAVE = __STIMMEN__;   // Aufnahme-Name → Zeichenzahl je Satz (passt ein Satz nicht mehr zum Spieltext, bleibt er stumm)
+    const INTRO = { 3: INTRO3, 4: INTRO4, 5: INTRO5, 6: INTRO6, 7: INTRO7, 8: INTRO8, 9: INTRO9, 10: INTRO10, 11: INTRO11 };
+    const fill = t => t.replace(/\{name\}/g, S.name || 'Forscher');
+    // Ein einziges Audio-Element: iPads erlauben das Weiterspielen nur auf einem schon freigeschalteten Element.
+    const voice = new Audio(); let map = null, mapW = 0;
+    function file(t) {
+      if (mapW !== WORLD) { map = {}; mapW = WORLD; const I = INTRO[WORLD] || {}; Object.keys(I).forEach(id => { const h = HAVE['w' + WORLD + '_' + id]; if (h) I[id].forEach((l, i) => { if (h[i] === l.length) map[fill(l)] = 'w' + WORLD + '_' + id + '_' + (i + 1); }); }); }
+      return map[t];
+    }
+    const speak0 = TTS.speak, stop0 = TTS.stop;
+    TTS.stop = () => { voice.pause(); stop0(); };
+    TTS.speak = t => { voice.pause(); const f = SFX.on && file(t); if (!f) return speak0(t); stop0(); voice.src = './audio/' + f + '.mp3'; voice.play().catch(() => {}); };
+  } catch (e) { console.warn('3D-Stimmen nicht geladen', e); }
+})();
+""".replace('__STIMMEN__', json.dumps(json.load(open(_st, encoding='utf8')) if os.path.exists(_st) else {}, ensure_ascii=False, separators=(',', ':')))
+
 # ---------- Kopf und Bedienelemente ----------
 rep('<b>Salzhafen</b>', '<b class="wname">Welt</b>', 3)
 rep('<small>SALZHAFEN</small>', '<small class="wname">WELT</small>')
@@ -86,6 +219,7 @@ rep('</style>', '#core{position:fixed;inset:0;width:100%;height:100%;border:0;z-
 # ---------- Start: 2D-Spiel laden ----------
 rep("async function openExpedition(){\n", r"""const WORLD_NAMES={3:'Funkenstadt',4:'Glutheim',5:'Erzberg',6:'Neonstadt',7:'Kristalltal',8:'Voltaburg',9:'Wolkenfels',10:'Sauerbrunn',11:'Kettenstadt'};
 const BRIDGE=""" + repr(BRIDGE) + r""";
+const RAR_CSS='.rar{display:inline-block;padding:1px 9px;border-radius:999px;border:2px solid var(--ink);font-size:12px;font-weight:900;color:#fff;background:var(--rc);white-space:nowrap}.r-gewoehnlich{--rc:#7b8794}.r-ungewoehnlich{--rc:#2e9e4f}.r-selten{--rc:#2d6cdf}.r-episch{--rc:#8e44d9}.r-legendaer{--rc:#e08a00}.rar.r-legendaer{background:linear-gradient(110deg,#e08a00,#ffd23f,#e08a00);background-size:200% 100%;color:#3a2500;animation:rarShine 2.4s linear infinite}.tcard[class*=r-]{border-color:var(--rc);box-shadow:0 0 0 2px var(--ink)}.tcard.r-selten{background:linear-gradient(#fff,#eaf2ff)}.tcard.r-legendaer{background:linear-gradient(120deg,#fff8dc,#fff,#ffe9a8,#fff8dc);background-size:220% 100%;box-shadow:0 0 0 2px var(--ink),0 0 18px #ffb300cc;animation:rarShine 3.2s linear infinite}@keyframes rarShine{to{background-position:-200% 0}}@media (prefers-reduced-motion:reduce){.rar.r-legendaer,.tcard.r-legendaer{animation:none}}.clue{margin:0;padding-left:22px;font-weight:800;line-height:1.7}';
 // Lädt das 2D-Spiel unsichtbar in einen Rahmen. Es liefert Karte, Gespräche, Labore, Aufgaben und den Spielstand.
 async function loadCore(W){
  let html=await (await fetch('../index.html',{cache:'no-cache'})).text();
@@ -96,7 +230,8 @@ async function loadCore(W){
  // nur mit ?dbg (für automatische Tests): Zugriff auf das Innere des 2D-Spiels
  const DBG=/[?&]dbg/.test(location.search)?"window.B3D.ev=function(s){return eval(s)};\n":"";
  patch("requestAnimationFrame(loop);\n})();",BRIDGE+DBG+"requestAnimationFrame(loop);\n})();");
- patch('<canvas id="world"','<style>html,body{background:transparent!important}#world,#pad,#abtn,#hud{display:none!important}</style><canvas id="world"');
+ patch('<canvas id="world"','<style>html,body{background:transparent!important}#world,#pad,#abtn,#hud{display:none!important}'+RAR_CSS+'</style><canvas id="world"');
+ html=html.replace("${SPECIES[sp].typ}</span>`;","${SPECIES[sp].typ}</span>${window.rar3d?window.rar3d(sp):''}`;"); // Seltenheits-Abzeichen neben dem Typ
  const f=document.createElement('iframe');f.id='core';f.title='Spielfenster';
  const ready=new Promise(r=>f.onload=r);f.srcdoc=html;document.body.append(f);await ready;
  const B=f.contentWindow.B3D;if(!B)throw Error('Das 2D-Spiel konnte nicht gestartet werden');
@@ -114,7 +249,14 @@ async function openExpedition(){
  if(!WORLD_NAMES[W])throw Error('Diese Welt gibt es nicht');
  document.title='Stoffmon 3D – '+WORLD_NAMES[W];for(let e of document.querySelectorAll('.wname'))e.textContent=e.tagName==='SMALL'?WORLD_NAMES[W].toUpperCase():WORLD_NAMES[W];
  const {B,core}=await loadCore(W);
+ // Laborgebäude dieser Welt (Modell von Astra). Fehlt die Datei, steht dort ein gewöhnliches Haus.
+ const LAB_ID={3:'reaktionslabor',4:'brennlabor',5:'huettenlabor',6:'elementlabor',7:'salzlabor',8:'redoxlabor',9:'molekuellabor',10:'saeurelabor',11:'kettenlabor'}[W];
+ const labBytes=await fetch('./models/'+LAB_ID+'.glb').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
 """)
+# Der Modell-Lader kann auch unbewegte Gebäude an eine beliebige Stelle setzen
+rep("function makeResearcher(buffer){", "function makeResearcher(buffer,parent,scale=1.216){")
+rep("const root=nodes[0];hero.add(root);\n root.scale.setScalar(1.216);", "const root=nodes[0];(parent||hero).add(root);\n root.scale.setScalar(scale);")
+rep("const actions=gltf.animations.map(", "const actions=(gltf.animations||[]).map(")
 
 # ---------- Gelände aus der 2D-Karte ----------
 cut("// ================= Salzhafen =================", "// Der Boden besteht aus Kacheln", r"""// ================= Allgemeine Welt aus der Karte des 2D-Spiels =================
@@ -160,10 +302,12 @@ rep("if(y<.02||wayD(x,z)<-.1||occupied(x,z)||Object.values(spots).some(([a,b])=>
 
 # ---------- Häuser, Bäume, Felsen, hohes Gras ----------
 cut("// ---------- Hafenort ----------", "bake();", r"""// ---------- Landschaft aus der Karte ----------
-const ROOFS=[0xc8453a,0x3f7fbf,0xf05528,0x4f9a5b,0x8e5bd9,0xd9a300];
+const ROOFS=[0xc8453a,0x3f7fbf,0xf05528,0x4f9a5b,0x8e5bd9,0xd9a300],labs=[];
 MAP.B.forEach((b,k)=>{
  let x=WX(b.x+(b.w-1)/2),z=WZ(b.y+(b.h-1)/2)-.15;
- house(x,z,H(x,z)+.05,b.roof?hexInt(b.roof):ROOFS[(k+W)%6],cream,b.w*TS-.6,Math.max(2.4,b.h*TS-1.5),!!TH[4])});
+ let w=b.w*TS-.6,d=Math.max(2.4,b.h*TS-1.5);
+ if(b.id===LAB_ID&&labBytes){labs.push([x,H(x,z)+.05,z]);obstacles.push([x-w*.24,z,d*.56],[x+w*.24,z,d*.56]);return}
+ house(x,z,H(x,z)+.05,b.roof?hexInt(b.roof):ROOFS[(k+W)%6],cream,w,d,!!TH[4])});
 for(let s of MAP.SG)signpost(WX(s.x),WZ(s.y));
 for(let j=0;j<MH;j++)for(let i=0;i<MW;i++){
  let ch=tile(i,j),x=WX(i),z=WZ(j);
@@ -187,6 +331,7 @@ function animateWorld(t){
   o.visible=q>.001;o.scale.setScalar(q);o.position.y+=.001*sin(t+b)}}
 """)
 rep("const hero=group(S,17.6,0,5.25);", "const hero=group(S,WX(B.S().x),0,WZ(B.S().y));")
+rep("const animateResearcher=makeResearcher(modelBytes);", "const animateResearcher=makeResearcher(modelBytes);\nfor(let [x,y,z] of labs)makeResearcher(labBytes,group(S,x,y,z),1);")
 
 # ---------- Leute, Schilder, Türen, Foto-Orte, Truhen ----------
 cut("const MONS={salzling:", "let target=null,near=null", "")
@@ -207,7 +352,7 @@ for(let q of MAP.hots){
 for(let c of MAP.chests){
  if(B.chestOpen(c.i))continue;
  let x=WX(c.x),z=WZ(c.y),g=group(S,x,0,z);box(g,0x8a5a2b,0,0,0,.46,.34,.34);box(g,0xffd23f,0,.02,.18,.1,.12,.03);box(g,0x6b4630,0,.18,0,.5,.06,.38);
- actor('chest','c'+c.i,'Truhe',x,z,{g,top:1.1,see:10,reach:0,ci:c.i})}
+ actor('chest','c'+c.i,'Truhe',x,z,{g,top:1.1,see:10,reach:1.9,ci:c.i})}
 """)
 
 # ---------- Spielablauf ----------
@@ -221,7 +366,7 @@ function show(title,body,actions=[]){stop();let p=$('panel');p.innerHTML='<h2>'+
 const closePanel=()=>$('modal').close();$('close').onclick=closePanel;
 $('help').onclick=()=>show(WORLD_NAMES[W],'<p>Laufe mit dem Steuerkreis, WASD oder den Pfeiltasten. Ziehe über die Landschaft, um dich umzusehen. Mit zwei Fingern oder dem Mausrad zoomst du. ◎ richtet die Kamera aus.</p><p>Tippe auf einen Namen, um hinzulaufen. Mit E oder der Taste unten rechts sprichst du Leute an, liest Schilder und gehst durch Türen. Im hohen Gras tauchen wilde Stoffmon auf.</p><p>Unter „Menü“ findest du Team, Aufträge, Abzeichen und die Abgabe. Dein Spielstand wird in diesem Browser gespeichert.</p>',[['Los geht’s',closePanel]]);
 $('menubtn').onclick=()=>{stop();B.menu()};$('labbtn').onclick=()=>{stop();B.lab()};
-function meet(a){stop();B.interact(a.tx,a.ty)}
+function meet(a){stop();if(a.kind==='chest')B.chest(a.ci);else B.interact(a.tx,a.ty)} // Truhen öffnen sich schon aus der Nähe, nicht erst genau auf dem Feld
 function go(a){target=a;aim=true;route(a)}
 function action(){if(near)meet(near)}
 // Stufen der Stoffmon zurück in den Kolbenhausen-Spielstand schreiben (nur Arten, die es dort gibt)

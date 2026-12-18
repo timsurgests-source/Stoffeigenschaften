@@ -66,3 +66,21 @@ Fenster des 2D-Spiels erscheinen dann über der 3D-Ansicht.
 - `welt.html` wird aus der Vorlage erzeugt: `python3 3d/build_welt.py`.
   Änderungen deshalb in `build_welt.py` vornehmen, nicht in `welt.html`.
 - Zum Testen lässt sich jede Welt direkt öffnen, z. B. `welt.html?w=5`.
+- Das Laborgebäude jeder Welt ist ein eigenes Modell (`models/<gebäude-id>.glb`,
+  z. B. `models/reaktionslabor.glb`). Fehlt die Datei, steht dort ein einfaches Haus.
+- Seltenheitsstufen und das Füttern als vier Aufgaben (Leckerbissen, Doppelwunsch,
+  Buffet, Meisterrätsel) gelten auch hier. Sie werden beim Laden von außen auf das
+  2D-Spiel aufgesetzt (Abschnitt „Extras“ in `build_welt.py`); fehlt dort eine
+  erwartete Stelle, läuft die Welt ohne das Extra weiter. Die Raten-Regel gibt es
+  hier nicht, weil nur fertig untersuchte Karten angeboten werden.
+- Stimmen: Die Begrüßungen der wichtigen Leute sind aufgenommen (`audio/w<Welt>_…mp3`,
+  Besetzung in `audio/WELT_STIMMEN.md`). Sie laufen, wenn der Ton im Spiel an ist.
+- Truhen öffnen sich, wenn man sie antippt oder daneben die Taste unten rechts drückt.
+
+### Figuren in Kolbenhausen
+
+- Magnetix, Voltaro, Frosti, Zitrolli, Laugo und Flaumi nutzen die Modelle mit
+  Seltenheits-Optik (`models/<name>_ungewoehnlich.glb` bzw. `_selten.glb`).
+- Ab Stufe 3 wird die Figur gegen die Weiterentwicklung getauscht
+  (`models/flammdor.glb` usw.). Das Modell wird erst dann geladen.
+- Kristallo und Atomion stehen beim Labor, sobald sie im Team sind.

@@ -10,6 +10,17 @@ Dateien unter `3d/models/` hinzufügen (Modell `.glb` und Bauskript `build_*.py`
 `3d/kolbenhausen.html` und `3d/salzhafen.html` bitte nicht gleichzeitig ändern –
 den Einbau ins Spiel macht Claude, sonst gibt es Konflikte.
 
+## Stand 18.12.2026: geliefert und eingebaut
+
+- Seltenheits-Figuren (Punkt 1), Kristallo und Atomion (Punkt 2) und alle elf
+  Weiterentwicklungen (Punkt 3) sind in Kolbenhausen eingebaut. Danke!
+- Die neun Laborgebäude für die Welten 3 bis 11 stehen in `welt.html`.
+- Noch offen: Figuren für die wichtigen Leute der Welten 3 bis 11 und die
+  Stoffmon dieser Welten (siehe letzter Abschnitt, Punkte 2 und 3).
+
+Wichtig für neue Fassungen: Knotennamen und Animationen einer Figur müssen
+gleich bleiben (das Spiel tauscht Grundform und Weiterentwicklung im Betrieb).
+
 Alle Modelle: gleicher Aufbau wie die vorhandenen Stoffmon (gleiche Datenstruktur,
 gleicher Bodenpunkt, ähnliche Größe). Die Modelle sind zusammen schon rund 14 MB
 groß – neue Dateien bitte so klein wie möglich halten (iPads im Unterricht).

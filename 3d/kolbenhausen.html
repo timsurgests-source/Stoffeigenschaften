@@ -3747,6 +3747,8 @@ window.Labor={
  first:()=>!!S.flags.firstExp,
  encounter(sp){Labor.host.stop();startEncounter(sp)},
  caught:sp=>!!S.caught[sp],
+ // Name der Weiterentwicklung, sobald das Stoffmon Stufe 3 erreicht hat (sonst null)
+ form:sp=>{const m=S.team.find(m=>m.sp===sp);return m&&m.lvl>=3?SPECIES[sp].evo:null},
  sfx,sound:SFX,
  caughtCount,
  rarity:sp=>SPECIES[sp].r,rarityName:sp=>RARITY[SPECIES[sp].r].n,
@@ -3812,14 +3814,14 @@ async function openExpedition(){
    await fetch('./models/flammi.glb').then(r=>{if(!r.ok)throw Error('Flammi fehlt');return r.arrayBuffer()});
  const embeddedMagnetix=/* embedded magnetix */ "";
  const magnetixBytes=embeddedMagnetix?Uint8Array.from(atob(embeddedMagnetix),c=>c.charCodeAt(0)).buffer:
-   await fetch('./models/magnetix.glb').then(r=>{if(!r.ok)throw Error('Magnetix fehlt');return r.arrayBuffer()});
+   await fetch('./models/magnetix_ungewoehnlich.glb').then(r=>{if(!r.ok)throw Error('Magnetix fehlt');return r.arrayBuffer()});
  const embeddedBrocki=/* embedded brocki */ "";
  const brockiBytes=embeddedBrocki?Uint8Array.from(atob(embeddedBrocki),c=>c.charCodeAt(0)).buffer:
    await fetch('./models/brocki.glb').then(r=>{if(!r.ok)throw Error('Brocki fehlt');return r.arrayBuffer()});
  const extraData={flaumi:/* embedded flaumi */ "",frosti:/* embedded frosti */ "",voltaro:/* embedded voltaro */ "",zitrolli:/* embedded zitrolli */ "",laugo:/* embedded laugo */ ""};
  const newBytes=Object.fromEntries(await Promise.all(Object.entries(extraData).map(async ([id,data])=>{
    if(data)return [id,Uint8Array.from(atob(data),c=>c.charCodeAt(0)).buffer];
-   const response=await fetch('./models/'+id+'.glb');
+   const response=await fetch('./models/'+id+({frosti:'_ungewoehnlich',voltaro:'_ungewoehnlich'}[id]||'_selten')+'.glb'); // Figur mit Seltenheits-Optik
    if(!response.ok)throw Error(id+' fehlt');
    return [id,await response.arrayBuffer()];
  })));
@@ -4813,8 +4815,9 @@ let greeting=0,nearKolbe=false;
 // local space so the light pattern follows the drop through a jump.
 const dropPivot=new T.Group(),dropModel=new T.Group();
 dropPivot.add(dropModel);
-const playDrop=makeResearcher(tropfiBytes,dropModel);
-const dropBody=dropModel.getObjectByName('Water'),dropCore=dropModel.getObjectByName('Float');
+// Figuren lassen sich austauschen (Weiterentwicklung ab Stufe 3): alte Figur entfernen, neue binden.
+function unroot(parent){const old=parent.children.find(o=>o.name==='Root');if(old){old.traverse(o=>o.geometry&&o.geometry.dispose());parent.remove(old)}}
+let playDrop,dropBody,dropCore,crestRest;
 const waterParts=[],clockDrop={value:0};
 const dropWaterMat=new T.ShaderMaterial({
  transparent:true,depthWrite:true,uniforms:{time:clockDrop},
@@ -4844,21 +4847,28 @@ const dropWaterMat=new T.ShaderMaterial({
    gl_FragColor=vec4(c,.76+.24*min(1.,glow*1.8+sun+caustic));
  }`});
 dropWaterMat.color=new T.Color(0x099dfa);
-dropCore.traverse(o=>{
- if(!o.isMesh||o.geometry.attributes.finish.getX(0)!==5)return;
- waterParts.push(o);o.material=dropWaterMat;o.userData.liquid=true;
- if(!R.isWebGLRenderer)o.geometry.setAttribute('dye',new T.BufferAttribute(new Float32Array(o.geometry.attributes.position.count*3),3));
-});
-const crestRest=dropBody.geometry.attributes.position.array.slice();
-dropBody.geometry.attributes.position.setUsage(T.DynamicDrawUsage);
 const dropAir=Array.from({length:21},(_,i)=>{
- const bubble=group(dropCore,0,0,0);
+ const bubble=group(dropModel,0,0,0);
  const outline=ring(bubble,0x68eaff,0,0,0,.91,.08);
  outline.material.emissive.setHex(0x0b6ead);
  const spark=orb(bubble,0xdafbff,-.37,.46,.12,.25);
  spark.material.emissive.setHex(0x8feaff);
  return bubble;
 });
+function bindDrop(bytes){
+ playDrop=makeResearcher(bytes,dropModel);
+ dropBody=dropModel.getObjectByName('Water');dropCore=dropModel.getObjectByName('Float');
+ waterParts.length=0;
+ dropCore.traverse(o=>{
+  if(!o.isMesh||o.geometry.attributes.finish.getX(0)!==5)return;
+  waterParts.push(o);o.material=dropWaterMat;o.userData.liquid=true;
+  if(!R.isWebGLRenderer)o.geometry.setAttribute('dye',new T.BufferAttribute(new Float32Array(o.geometry.attributes.position.count*3),3));
+ });
+ crestRest=dropBody.geometry.attributes.position.array.slice();
+ dropBody.geometry.attributes.position.setUsage(T.DynamicDrawUsage);
+ for(const o of dropAir)dropCore.add(o);
+}
+bindDrop(tropfiBytes);
 const tmpN=new V(),dropNormal=new T.Matrix3(),toView=new T.Matrix4();
 // Equivalent vertex lighting for the built-in software rasterizer.
 function shadeLiquid(o,cam,t){
@@ -4899,10 +4909,14 @@ function moveDrop(dt,t,state,cam){
 const STOFFE={kupfer:['Kupfer','rotbraun, metallisch glänzend',0xc8703f],schwefel:['Schwefel','gelbes Pulver',0xf2d43a],alu:['Aluminium','silbrig, metallisch glänzend',0xc9d0d8],ethanol:['Ethanol','farblos, klar, riecht stechend',0xd9ecff],essig:['Essig','farblos, riecht sauer',0xefe8c0],kalkwasser:['Kalkwasser','farblos, klar',0xe3f1ff],zucker:['Zucker','weiße Kristalle, schmeckt süß',0xfffaf0],oel:['Speiseöl','gelblich, klar, fettig',0xf2c94c]};
 const firePivot=new T.Group(),fireModel=new T.Group();
 firePivot.add(fireModel);
-const playFire=makeResearcher(flammiBytes,fireModel);
-const blaze=fireModel.getObjectByName('Blaze').geometry.attributes.position;
-const emberRest=blaze.array.slice();
-blaze.setUsage(T.DynamicDrawUsage);
+let playFire,blaze,emberRest;
+function bindFire(bytes){
+ playFire=makeResearcher(bytes,fireModel);
+ blaze=fireModel.getObjectByName('Blaze').geometry.attributes.position;
+ emberRest=blaze.array.slice();
+ blaze.setUsage(T.DynamicDrawUsage);
+}
+bindFire(flammiBytes);
 const embers=Array.from({length:15},(_,i)=>{
  const tint=[0xff5217,0xffac20,0xffe569][i%3];
  const mote=mesh(firePivot,new T.OctahedronGeometry(1),tint,0,0,0);
@@ -4929,10 +4943,15 @@ function moveFire(dt,t,state){
 }
 
 const magnetPivot=new T.Group();
-const playMagnet=makeResearcher(magnetixBytes,magnetPivot);
-const magnetCore=magnetPivot.getObjectByName('Float');
-const nuts=Array.from({length:6},(_,i)=>magnetCore.getObjectByName('Nut'+i));
-const fieldArcs=[0,1,2].map(i=>{
+let playMagnet,magnetCore,nuts,magnetK=1,fieldArcs=[];
+function bindMagnet(bytes,k=1){
+ playMagnet=makeResearcher(bytes,magnetPivot);magnetK=k;
+ magnetCore=magnetPivot.getObjectByName('Float');
+ nuts=Array.from({length:6},(_,i)=>magnetCore.getObjectByName('Nut'+i));
+ for(const o of fieldArcs){magnetCore.add(o);o.scale.setScalar(k)}
+}
+bindMagnet(magnetixBytes);
+fieldArcs=[0,1,2].map(i=>{
  const path=new T.CatmullRomCurve3(Array.from({length:25},(_,j)=>{
    const a=j*Math.PI/24;
    return new V(-.324*Math.cos(a),.54+(.125+.062*i)*sin(a),-.067+.115*(i-1)*sin(a))
@@ -4950,14 +4969,14 @@ function moveMagnet(dt,t,state){
    const s=i%2?1:-1,j=i>>1,a=t*1.9+j*2.08+.31*s;
    const x=[.548,.566,.49][j]+.043*sin(a);
    const y=[-.075,.269,.662][j]+.075*cos(a);
-   o.position.set(s*mix(x,.324+.106*(j-1),pull),mix(y,.655+.016*sin(a),pull),mix(.08+.17*sin(a),-.067+.089*cos(a),pull));
+   o.position.set(s*mix(x,.324+.106*(j-1),pull),mix(y,.655+.016*sin(a),pull),mix(.08+.17*sin(a),-.067+.089*cos(a),pull)).multiplyScalar(magnetK);
    o.scale.setScalar([1.13,.77,.94][j]);
  });
  fieldArcs.forEach((o,i)=>o.visible=pull>.13+i*.25);
 }
 
 const rockPivot=new T.Group();
-const moveRock=makeResearcher(brockiBytes,rockPivot);
+let moveRock=makeResearcher(brockiBytes,rockPivot);
 const newcomers={
  frosti:{actions:['Schnuppern','Springen'],angle:.39,y:.73,width:2.08,offset:.10},
  voltaro:{actions:['Fliegen','Aufladen'],angle:.16,y:.94,width:2.25,offset:.47},
@@ -5082,6 +5101,38 @@ for(let id in spots)placeMon(id,...spots[id],id==='tropfi'?.87:.82,id==='tropfi'
 for(const [id,m] of Object.entries(newcomers)){
  m.actor=actors.find(a=>a.id===id);m.actor.top=1.94;
 }
+// Weiterentwicklung: Ab Stufe 3 bekommt die Figur ihre große Form. Das Modell wird erst dann geladen.
+const rebind={
+ tropfi(b){unroot(dropModel);bindDrop(b)},
+ flammi(b){unroot(fireModel);bindFire(b)},
+ magnetix(b){unroot(magnetPivot);bindMagnet(b,1.12)},
+ brocki(b){unroot(rockPivot);moveRock=makeResearcher(b,rockPivot)}};
+for(const [id,m] of Object.entries(newcomers))rebind[id]=b=>{unroot(m.pivot);m.play=makeResearcher(b,m.pivot)};
+const grown=new Set();
+async function evolve(id,name){
+ if(grown.has(id)||!rebind[id])return;grown.add(id);
+ try{
+  const r=await fetch('./models/'+name.toLowerCase()+'.glb');if(!r.ok)return;
+  rebind[id](await r.arrayBuffer());
+  const a=actors.find(a=>a.id===id);a.name=name;refresh();
+ }catch(e){}}
+// Kristallo und Atomion (Belohnung für Rätselproben) wohnen neben dem Labor, sobald sie im Team sind.
+const REWARD={kristallo:['Kristallo','Kristall','beim Labor',5.6,5.2],atomion:['Atomion','Element','beim Labor',14.4,7.2]},rewards=[];
+async function addReward(id){
+ if(grown.has('+'+id))return;grown.add('+'+id);
+ try{
+  const r=await fetch('./models/'+id+'.glb');if(!r.ok)return;
+  const [n,,,x,z]=REWARD[id],pivot=new T.Group(),m={play:makeResearcher(await r.arrayBuffer(),pivot)};
+  const g=group(S,x,0,z);g.scale.setScalar(.82);g.add(pivot);
+  m.a=actor('mon',id,n,x,z,{g,s:.82,top:1.95,lift:.3,see:15,done:true});m.a.home=[x,z];
+  drop(m.a.blob=blob(1.19*.82,.94*.82),x,z);
+  rebind[id]=b=>{unroot(pivot);m.play=makeResearcher(b,pivot)};rewards.push(m);
+  if(Labor.state().buddy===id)setBuddy(id);
+  refresh();
+ }catch(e){}}
+function syncForms(){
+ for(const id in REWARD)if(Labor.caught(id))addReward(id);
+ for(const id in rebind){const n=Labor.form(id);if(n)evolve(id,n)}}
 const mineRock=actors.find(a=>a.id==='brocki');mineRock.top=1.94;
 const mineMagnet=actors.find(a=>a.id==='magnetix');mineMagnet.top=1.84;
 const volcanoFire=actors.find(a=>a.id==='flammi');volcanoFire.top=1.99;
@@ -5119,6 +5170,7 @@ const heroShadow=blob(.93,.64);
 function refresh(){
  let wild=Object.keys(MONS).filter(Labor.caught).length,n=wild+proben.size+leute.size;$('score').textContent=n+'/25';
  for(let a of actors)a.tag.innerHTML='<i>'+((a.kind==='mon'?Labor.caught(a.id):a.done)?'✓':a.kind==='sign'||a.kind==='door'?'▪':'◆')+'</i> '+a.name+(a.kind==='mon'?' <span class="r-'+Labor.rarity(a.id)+'">★</span>':'');
+ syncForms();
  $('hint').textContent=n===25?'Kolbenhausen ist erkundet!':'Stoffmon gefangen '+wild+'/9 · Proben '+proben.size+'/8 · Leute '+leute.size+'/8'+(Labor.arenaWon()?' · Arena-Orden ✓':'');
  saveGame()}
 function stop(){keys={};target=null;joy=[0,0];drag=null;$('stick').style.transform=''}
@@ -5143,7 +5195,7 @@ $('book').onclick=()=>show('Forscherbuch',
 function meet(a){
  a.back=false;
  if(a.kind==='mon'){
-  let [n,typ,ort]=MONS[a.id];seen.add(a.id);a.done=true;
+  let [n,typ,ort]=MONS[a.id]||REWARD[a.id];if(MONS[a.id])seen.add(a.id);a.done=true;n=a.name;
   if(Labor.caught(a.id))show(n,'<article>Gefangen · Typ '+typ+'</article><p>'+n+' ist schon in deinem Team. Es lebt '+ort+'.</p>',[['Weiter',closePanel]]);
   else Labor.encounter(a.id)}
  else if(a.kind==='item'){
@@ -5564,6 +5616,7 @@ for(const m of Object.values(newcomers)){
  if(d<60)m.actor.g.position.y+=m.offset;
  if(d<38)m.tick(dt,elapsed,d<3?2:d<7?1:0,camera);
 }
+for(const m of rewards){const d=dist(m.a);if(d<38)m.play(dt,d<3?2:d<7?1:0,elapsed)}
 const rockDistance=dist(mineRock);
 if(rockDistance<60)mineRock.g.position.y+=.115;
 if(rockDistance<38)moveRock(dt,rockDistance<3?2:rockDistance<7?1:0,elapsed);
