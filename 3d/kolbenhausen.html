@@ -3391,7 +3391,12 @@ const SPECIES = {
   laugo:    {r: 'selten',  n: 'Laugo', evo: 'Laugolia', typ: 'Lauge', tc: '#8e5bd9', pool: ['alk'], feed: ['alk', 'leit', 'loes'], hab: 'See' },
   flaumi:   {r: 'selten',  n: 'Flaumi', evo: 'Flaumara', typ: 'Schwebe', tc: '#e0508f', pool: ['leicht', 'nichtleit', 'brenn'], hab: 'Wiese' },
   kristallo: { r: 'episch', n: 'Kristallo', evo: 'Kristallon', typ: 'Kristall', tc: '#2a9fb5', pool: ['mittel', 'loes', 'smp500', 'nichtleit'] },
-  atomion:  { r: 'legendaer', n: 'Atomion', evo: 'Atomaxis', typ: 'Element', tc: '#6b4fd6', pool: ['mag', 'sauer', 'alk', 'smp0', 'leicht', 'sdp100', 'schwer'] }
+  atomion:  { r: 'legendaer', n: 'Atomion', evo: 'Atomaxis', typ: 'Element', tc: '#6b4fd6', pool: ['mag', 'sauer', 'alk', 'smp0', 'leicht', 'sdp100', 'schwer'] },
+  // Küsten-Stoffmon aus Salzhafen (werden dort gefangen und kommen über den gemeinsamen Spielstand ins Team)
+  salzling: { r: 'ungewoehnlich', n: 'Salzling', evo: 'Salzkristor', typ: 'Salz', tc: '#7a8fa6', pool: ['loes', 'mittel'] },
+  sandkrab: { r: 'gewoehnlich', n: 'Sandkrab', evo: 'Dünkrab', typ: 'Sand', tc: '#c49a3a', pool: ['unloes', 'nichtbrenn', 'mittel'] },
+  ferrox:   { r: 'selten', n: 'Ferrox', evo: 'Ferrodon', typ: 'Eisen', tc: '#4a4f57', pool: ['mag', 'schwer'] },
+  destillo: { r: 'ungewoehnlich', n: 'Destillo', evo: 'Destillaris', typ: 'Wasser', tc: '#2d8fe0', pool: ['neutral', 'gas200'] }
 };
 /* Seltenheitsstufen (nur 3D): rein optisch, ohne Einfluss auf Kampf oder Fangen */
 const RARITY = { gewoehnlich: { n: 'Gewöhnlich', s: 1 }, ungewoehnlich: { n: 'Ungewöhnlich', s: 2 }, selten: { n: 'Selten', s: 3 }, episch: { n: 'Episch', s: 4 }, legendaer: { n: 'Legendär', s: 5 } };
@@ -3672,6 +3677,7 @@ window.Labor={
  state:()=>({dex:S.dex,exp:S.exp,flags:S.flags,team:S.team,caught:S.caught,buddy:S.buddy||null,lab:S.lab,probe:S.probe,probeNr:S.probeNr||0,rp:S.rp||0}),
  load(o){
   for(const k of ['dex','exp','flags','team','caught','lab','probe','buddy','probeNr','rp'])if(o[k]!=null)S[k]=o[k];
+  S.team.forEach(m=>{if(SPECIES[m.sp]&&!COND[m.wish])m.wish=pickCond(feedPool(m.sp))});
   S.team=S.team.filter(m=>SPECIES[m.sp]&&COND[m.wish]);
   if(S.flags.pocket)document.getElementById('labbtn').hidden=false;
   if(S.team.length)document.getElementById('teambtn').hidden=false;
