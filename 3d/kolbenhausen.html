@@ -62,7 +62,7 @@ header small{color:#ffd480;letter-spacing:3px}header,nav button{border-radius:16
     <button id="detail" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m16 16 6 6M7 10h6m-3-3v6"/></svg><span>Details</span></button>
   </div>
 </section>
-<nav><button id="inspect" title="Forscher ansehen" aria-label="Forscher ansehen"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4.3"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2Z"/></svg></button><button id="view" aria-label="Freie Sicht" title="Anzeigen ausblenden (F)" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><circle cx="12" cy="12" r="3"/></svg></button><button id="center" aria-label="Kamera ausrichten">◎</button><button id="labbtn" aria-label="Labor" hidden><svg width="20" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg> <span>Labor</span></button><button id="book" aria-label="Forscherbuch"><svg width="21" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4q6-2 10 1 4-3 10-1v16q-6-2-10 1-4-3-10-1zM12 5v16"/></svg> <span>Forscherbuch </span><strong id="score">0/25</strong></button><button id="help" aria-label="Hilfe">?</button></nav>
+<nav><button id="inspect" title="Forscher ansehen" aria-label="Forscher ansehen"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4.3"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2Z"/></svg></button><button id="view" aria-label="Freie Sicht" title="Anzeigen ausblenden (F)" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><circle cx="12" cy="12" r="3"/></svg></button><button id="center" aria-label="Kamera ausrichten">◎</button><button id="labbtn" aria-label="Labor" hidden><svg width="20" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg> <span>Labor</span></button><button id="book" aria-label="Forscherbuch"><svg width="21" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4q6-2 10 1 4-3 10-1v16q-6-2-10 1-4-3-10-1zM12 5v16"/></svg> <span>Forscherbuch </span><strong id="score">0/25</strong></button><button id="snd" aria-label="Ton" title="Ton an/aus" aria-pressed="true">♪</button><button id="help" aria-label="Hilfe">?</button></nav>
 <div id="pad"><div id="stick"></div></div><div id="hint"></div><button id="use">Aktion</button>
 <dialog id="modal"><button id="close" aria-label="Schließen">×</button><small>STOFFMON • KOLBENHAUSEN</small><section id="panel"></section></dialog>
 <style>
@@ -280,7 +280,82 @@ const msgsHTML = list => `<div class="msgs">${(list || []).map(m => `<p class="m
 const S={get stoffe(){return ORDER.filter(id=>STOFFE[id].start||Labor.host.has(id))},dex:{},exp:{},flags:{},lab:{},probe:null,started:true};
 const UI={screen:null},SCREENS={},TTS={on:false};
 const owned=id=>S.stoffe.indexOf(id)>=0;
-const sfx=()=>{},save=()=>{},stRec=()=>{},updateHUD=()=>{},shelfProbe=()=>'';
+/* ================= Töne (im Browser erzeugt, keine Audiodateien) ================= */
+const SFX = (() => {
+  let ctx = null, master = null, on = true;
+  try { on = localStorage.getItem('stoffmon-ton') !== '0'; } catch (e) { /* Standard: an */ }
+  function ac() {
+    if (!ctx) {
+      const A = window.AudioContext || window.webkitAudioContext; if (!A) return null;
+      try { ctx = new A(); master = ctx.createGain(); master.gain.value = 0.35; master.connect(ctx.destination); } catch (e) { ctx = null; return null; }
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  function tone(f, t, d, type, v, f2) {
+    const c = ctx, now = c.currentTime + t, o = c.createOscillator(), g = c.createGain();
+    o.type = type || 'square'; o.frequency.setValueAtTime(f, now);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, now + d);
+    g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(v || 0.15, now + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, now + d);
+    o.connect(g); g.connect(master); o.start(now); o.stop(now + d + 0.03);
+  }
+  const seq = (notes, step, type, v, len) => notes.forEach((f, i) => tone(f, i * step, len || step * 0.9, type, v));
+  const P = {
+    click: () => tone(1200, 0, 0.035, 'square', 0.04),
+    blip: () => tone(880, 0, 0.03, 'square', 0.035),
+    tick: () => seq([660, 990], 0.06, 'square', 0.09),
+    ok: () => seq([523, 659, 784, 1047], 0.07, 'square', 0.1),
+    bad: () => tone(200, 0, 0.25, 'sawtooth', 0.12, 110),
+    item: () => seq([784, 988, 1175, 1568], 0.08, 'triangle', 0.22),
+    enc: () => { tone(300, 0, 0.45, 'square', 0.1, 900); tone(900, 0.45, 0.25, 'square', 0.08, 400); },
+    catch: () => seq([523, 659, 784, 659, 784, 1047], 0.09, 'square', 0.1),
+    fanfare: () => { seq([523, 523, 523, 698], 0.12, 'square', 0.1); tone(880, 0.5, 0.45, 'square', 0.1); },
+    hit: () => tone(700, 0, 0.16, 'square', 0.13, 140),
+    hurt: () => tone(170, 0, 0.3, 'sawtooth', 0.14, 70),
+    win: () => { seq([392, 523, 659, 784, 659, 784], 0.11, 'square', 0.1); tone(1047, 0.66, 0.7, 'triangle', 0.2); },
+    lose: () => seq([392, 330, 262, 196], 0.18, 'triangle', 0.2),
+    spark: () => seq([1320, 1760, 1480, 2093], 0.045, 'square', 0.06),
+    travel: () => tone(200, 0, 0.6, 'triangle', 0.2, 800)
+  };
+
+  /* Hintergrundmelodie (im Browser erzeugt) und Stimmen-Absenkung – nur 3D */
+  let mg = null, timer = null, nextT = 0, bar = 0;
+  const hz = n => 440 * Math.pow(2, (n - 69) / 12), STEP = 0.3;
+  const BARS = [[48, [64, 67, 72, 67, 76, 72, 67, 72]], [45, [64, 69, 72, 69, 76, 72, 69, 72]], [41, [65, 69, 72, 69, 77, 72, 69, 72]], [43, [62, 67, 71, 67, 74, 71, 67, 74]],
+    [48, [72, 76, 79, 76, 72, 67, 64, 67]], [45, [72, 76, 81, 76, 72, 69, 64, 69]], [41, [69, 72, 77, 72, 69, 65, 60, 65]], [43, [67, 71, 74, 71, 79, 74, 71, 67]]];
+  function note(f, when, d, type, v) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, when); g.gain.exponentialRampToValueAtTime(v, when + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, when + d);
+    o.connect(g); g.connect(mg); o.start(when); o.stop(when + d + 0.03);
+  }
+  function fill() {
+    if (!ctx || ctx.state !== 'running') return;
+    if (nextT < ctx.currentTime) nextT = ctx.currentTime + 0.1;
+    while (nextT < ctx.currentTime + 1.5) {
+      const b = BARS[bar++ % BARS.length];
+      note(hz(b[0]), nextT, STEP * 3.6, 'triangle', 0.16); note(hz(b[0] + 7), nextT + STEP * 4, STEP * 3.6, 'triangle', 0.1);
+      b[1].forEach((n, i) => note(hz(n), nextT + i * STEP, STEP * 1.7, 'sine', i % 4 ? 0.06 : 0.09));
+      nextT += STEP * 8;
+    }
+  }
+  function musicOn() {
+    if (!on || timer || !ac()) return;
+    if (!mg) { mg = ctx.createGain(); mg.gain.value = 0.5; mg.connect(master); }
+    fill(); timer = setInterval(fill, 400);
+  }
+  function musicOff() { clearInterval(timer); timer = null; }
+  document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) ctx.suspend(); else if (on) ctx.resume(); });
+  return {
+    play(n) { if (!on || !P[n] || !ac()) return; try { P[n](); } catch (e) { /* ohne Ton weiter */ } },
+    unlock() { if (on) ac(); },
+    get on() { return on; },
+    toggle() { on = !on; try { localStorage.setItem('stoffmon-ton', on ? '1' : '0'); } catch (e) { /* egal */ } if (on && ac()) P.ok(); if (on) musicOn(); else musicOff(); return on; },
+    music: musicOn,
+    duck(d) { if (mg) mg.gain.setTargetAtTime(d ? 0.12 : 0.5, ctx.currentTime, 0.15); }
+  };
+})();
+const sfx=n=>SFX.play(n),save=()=>{},stRec=()=>{},updateHUD=()=>{},shelfProbe=()=>'';
 function renderScreen(){
  const el=$('#screen');
  if(!UI.screen){el.hidden=true;el.innerHTML='';return}
@@ -902,7 +977,7 @@ function dexTable(compact) {
 S.caught={};
 const caughtCount=()=>Object.keys(S.caught).length;
 function startEncounter(sp){
- UI.enc={sp,cond:rnd(SPECIES[sp].pool),hearts:3,hmax:3,msgs:[],phase:'offer',showDex:false};
+ sfx('enc');UI.enc={sp,cond:rnd(SPECIES[sp].pool),hearts:3,hmax:3,msgs:[],phase:'offer',showDex:false};
  openScreen('enc')}
 SCREENS.enc = () => {
   const E = UI.enc, sp = SPECIES[E.sp], c = COND[E.cond];
@@ -937,14 +1012,14 @@ const ENC_ACT = {
     const miss = missingKnow(id, E.cond);
     if (miss.length) { E.msgs = [['info', missingMsg(id, miss)]]; return; }
     if (c.f(s)) {
-      E.phase = 'catching';
+      sfx('catch'); E.phase = 'catching';
       const sp = SPECIES[E.sp];
       S.caught[E.sp] = 1;
       E.msgs = [['ok', 'Richtig! ' + whyText(id, E.cond)], ['info', sp.n + ' ist jetzt in deinem Team.']];
       setTimeout(() => { if (UI.enc === E) { E.phase = 'caught'; renderScreen(); } }, reduced ? 100 : 1500);
       return;
     }
-    E.hearts--;
+    E.hearts--; sfx('bad');
     let why = whyText(id, E.cond);
     if (id === 'wasser' && E.cond.indexOf('loes') >= 0) why = 'Wasser kann sich nicht in Wasser lösen – es ist ja selbst Wasser.';
     E.msgs = [['bad', 'Das mag ' + SPECIES[E.sp].n + ' nicht. ' + why]];
@@ -979,6 +1054,7 @@ window.Labor={
  first:()=>!!S.flags.firstExp,
  encounter(sp){Labor.host.stop();startEncounter(sp)},
  caught:sp=>!!S.caught[sp],
+ sfx,sound:SFX,
  caughtCount,
  book:()=>'<article><b>Stoffschrank '+S.stoffe.length+'/12</b><br>'+S.stoffe.map(id=>{
   const k=PROPS.filter(p=>known(id,p));
@@ -2319,7 +2395,7 @@ const kolbeActor=placeNpc('prof','Prof. Kolbe','Kolbe',12.9,6.5,'down',a=>{
  else say('Prof. Kolbe',[!Labor.first()?'Geh durch die Labortür neben mir und mach deinen ersten Versuch!':proben.size<8?'In der Umgebung liegen noch Stoffproben herum – schau am See, in der Mine, am Vulkan, im Schneefeld und im Zitronenhain.':'Du hast alle Stoffproben der Umgebung gefunden!'])});
 placeNpc('bus','Busfahrer Bodo','Bodo',29.6,10.9,'left',()=>say('Busfahrer Bodo',['Ich fahre nach Salzhafen an der Küste.','Mitfahren dürfen aber nur Forscher mit dem Arena-Orden. Komm wieder, wenn du Marie besiegt hast!']));
 placeNpc('guard','Arenawächter','Wächter',2.7,-5.3,'down',()=>{let c=Labor.caughtCount();say('Arenawächter',[c<4?'Halt! In die Arena darf nur, wer mindestens 4 verschiedene Stoffmon gefangen hat. Du hast '+c+'.':'Du hast '+c+' verschiedene Stoffmon gefangen – stark! Die Arena wird aber noch vorbereitet.'])});
-const gift=(who,id,first,later)=>a=>{if(proben.has(id))say(who,[later]);else{proben.add(id);say(who,[...first,'Neu im Forscherbuch: '+STOFFE[id][0]+'.'])}};
+const gift=(who,id,first,later)=>a=>{if(proben.has(id))say(who,[later]);else{Labor.sfx('item');proben.add(id);say(who,[...first,'Neu im Forscherbuch: '+STOFFE[id][0]+'.'])}};
 placeNpc('oma','Oma Hilde','Hilde',-6.2,20.9,'down',gift('Oma Hilde','zucker',['Ach, du forschst? Wie schön! Nimm dieses Päckchen Zucker mit.','Ob Zucker wohl brennt? Und schmilzt er in der Pfanne? Probier es aus!'],'Weißt du schon, bei welcher Temperatur Zucker schmilzt? Beim Karamell kochen ist das wichtig!'));
 placeNpc('koch','Koch Karl','Karl',-2.1,14.3,'left',gift('Koch Karl','oel',['Hallo! Für deine Forschung schenke ich dir eine Flasche Speiseöl.','Schwimmt Öl eigentlich auf Wasser? Das wollte ich schon immer wissen!'],'In der Küche sind viele Stoffe: Salz, Zucker, Öl, Essig … Jeder hat andere Eigenschaften.'));
 placeNpc('lina','Lina','Lina',-13.6,.6,'left',()=>say('Lina',['Am See leben Tropfi. Die mögen Stoffe, die sich in Wasser lösen. Manchmal taucht hier auch ein Laugo auf – das mag nur alkalische Stoffe!']));
@@ -2343,10 +2419,20 @@ function refresh(){
  for(let a of actors)a.tag.innerHTML='<i>'+((a.kind==='mon'?Labor.caught(a.id):a.done)?'✓':a.kind==='sign'||a.kind==='door'?'▪':'◆')+'</i> '+a.name;
  $('hint').textContent=n===25?'Kolbenhausen ist erkundet!':'Stoffmon gefangen '+Labor.caughtCount()+'/9 · Proben '+proben.size+'/8 · Leute '+leute.size+'/8'}
 function stop(){keys={};target=null;joy=[0,0];drag=null;$('stick').style.transform=''}
-function show(title,body,actions=[]){stop();let p=$('panel');p.innerHTML='<h2>'+title+'</h2>'+body;for(let [label,fn] of actions){let b=document.createElement('button');b.textContent=label;b.onclick=fn;p.append(b)}if(!$('modal').open)$('modal').showModal();refresh()}
-const closePanel=()=>$('modal').close();$('close').onclick=closePanel;
-function say(who,lines,i=0){show(who,'<p>'+lines[i]+'</p>',[['Weiter',()=>i+1<lines.length?say(who,lines,i+1):closePanel()]])}
-$('help').onclick=()=>show('Kolbenhausen erkunden','<p>Laufe mit dem Steuerkreis, WASD oder den Pfeiltasten. Ziehe über die Landschaft, um dich umzusehen. Mit zwei Fingern oder dem Mausrad zoomst du. ◎ richtet die Kamera aus, das Rahmensymbol blendet die Anzeigen aus.</p><p>Tippe auf einen Namen, um hinzulaufen. Mit E oder der Taste unten rechts sprichst du Leute und Stoffmon an und hebst Stoffproben auf. Steht dort „Suchen“, läufst du zum nächsten unbesuchten Ziel. Wen du schon kennst, sprichst du über das Namensschild erneut an.</p><p>Finde alle 8 Stoffproben und 8 Leute und fang alle 9 Stoffmon. Im Labor neben Prof. Kolbe untersuchst du deine Stoffe. Ein Stoffmon fängst du, indem du ihm einen Stoff mit der passenden Eigenschaft anbietest. Beim Neuladen beginnt die Erkundung von vorn.</p>',[['Los geht’s',closePanel]]);
+function show(title,body,actions=[]){stop();hush();let p=$('panel');p.innerHTML='<h2>'+title+'</h2>'+body;for(let [label,fn] of actions){let b=document.createElement('button');b.textContent=label;b.onclick=fn;p.append(b)}if(!$('modal').open)$('modal').showModal();refresh()}
+const VO={"Hallo! Ich bin Prof. Kolbe, der Chemiker von Kolbenhausen.":"prof_1","In unserer Gegend leben Stoffmon. Sie fressen Stoffe – aber jedes Stoffmon mag nur Stoffe mit ganz bestimmten Eigenschaften.":"prof_2","Ein Flammi zum Beispiel frisst nur Stoffe, die brennbar sind. Aber welche Stoffe brennen? Das findest du im Labor heraus!":"prof_3","Im Labor bestimmst du Schmelz- und Siedetemperatur, Löslichkeit, Dichte, Leitfähigkeit, Magnetismus, Brennbarkeit – und ob ein Stoff sauer, neutral oder alkalisch ist.":"prof_4","In der Umgebung liegen Stoffproben herum – schau am See, in der Mine, am Vulkan, im Schneefeld und im Zitronenhain.":"prof_5","Geh durch die Labortür neben mir und mach deinen ersten Versuch!":"prof_6","In der Umgebung liegen noch Stoffproben herum – schau am See, in der Mine, am Vulkan, im Schneefeld und im Zitronenhain.":"prof_7","Du hast alle Stoffproben der Umgebung gefunden!":"prof_8","Stark, dein erster Versuch! Hier, nimm dieses Taschenlabor mit.":"prof_9","Damit kannst du überall forschen: Tippe einfach oben auf „Labor“.":"prof_10","Untersuche alle Stoffe, die du findest. Was du über sie herausfindest, steht in deinem Forscherbuch.":"prof_11","Ich fahre nach Salzhafen an der Küste.":"bus_1","Mitfahren dürfen aber nur Forscher mit dem Arena-Orden. Komm wieder, wenn du Marie besiegt hast!":"bus_2","Ach, du forschst? Wie schön! Nimm dieses Päckchen Zucker mit.":"oma_1","Ob Zucker wohl brennt? Und schmilzt er in der Pfanne? Probier es aus!":"oma_2","Weißt du schon, bei welcher Temperatur Zucker schmilzt? Beim Karamell kochen ist das wichtig!":"oma_3","Hallo! Für deine Forschung schenke ich dir eine Flasche Speiseöl.":"koch_1","Schwimmt Öl eigentlich auf Wasser? Das wollte ich schon immer wissen!":"koch_2","In der Küche sind viele Stoffe: Salz, Zucker, Öl, Essig … Jeder hat andere Eigenschaften.":"koch_3","Am See leben Tropfi. Die mögen Stoffe, die sich in Wasser lösen. Manchmal taucht hier auch ein Laugo auf – das mag nur alkalische Stoffe!":"lina_1","In der Mine leben Magnetix und Brocki. Und irgendwo hier liegt ein Stück Kupfer herum!":"bea_1","Flammi lieben Stoffe, die brennen. Hier am Vulkan gibt es gelben Schwefel. Vorsicht: Beim Verbrennen riecht er stechend!":"vito_1"};
+for(let c=0;c<10;c++)VO[c<4?'Halt! In die Arena darf nur, wer mindestens 4 verschiedene Stoffmon gefangen hat. Du hast '+c+'.':'Du hast '+c+' verschiedene Stoffmon gefangen – stark! Die Arena wird aber noch vorbereitet.']=c<4?['guard_1','guard_'+(c+2)]:['guard_'+(c+2),'guard_12'];
+// Ein einziges Audio-Element: iPads erlauben das Weiterspielen nur auf einem schon freigeschalteten Element.
+const voice=new Audio();let voiceQ=[];
+function voiceNext(){let f=voiceQ.shift();if(!f)return Labor.sound.duck(false);voice.src='./audio/'+f+'.mp3';voice.play().catch(()=>{})}
+voice.onended=voiceNext;
+function hush(){voiceQ=[];voice.pause();Labor.sound.duck(false)}
+function speak(t){
+ hush();if(!VO[t]||!Labor.sound.on)return;
+ voiceQ=[].concat(VO[t]);Labor.sound.duck(true);voiceNext()}
+const closePanel=()=>$('modal').close();$('close').onclick=closePanel;$('modal').addEventListener('close',hush);
+function say(who,lines,i=0){show(who,'<p>'+lines[i]+'</p>',[['Weiter',()=>i+1<lines.length?say(who,lines,i+1):closePanel()]]);speak(lines[i])}
+$('help').onclick=()=>show('Kolbenhausen erkunden','<p>Laufe mit dem Steuerkreis, WASD oder den Pfeiltasten. Ziehe über die Landschaft, um dich umzusehen. Mit zwei Fingern oder dem Mausrad zoomst du. ◎ richtet die Kamera aus, das Rahmensymbol blendet die Anzeigen aus.</p><p>Tippe auf einen Namen, um hinzulaufen. Mit E oder der Taste unten rechts sprichst du Leute und Stoffmon an und hebst Stoffproben auf. Steht dort „Suchen“, läufst du zum nächsten unbesuchten Ziel. Wen du schon kennst, sprichst du über das Namensschild erneut an.</p><p>Finde alle 8 Stoffproben und 8 Leute und fang alle 9 Stoffmon. Im Labor neben Prof. Kolbe untersuchst du deine Stoffe. Ein Stoffmon fängst du, indem du ihm einen Stoff mit der passenden Eigenschaft anbietest. Mit ♪ schaltest du Musik, Geräusche und Stimmen aus oder ein. Beim Neuladen beginnt die Erkundung von vorn.</p>',[['Los geht’s',closePanel]]);
 $('book').onclick=()=>show('Forscherbuch',
  '<article><b>Stoffmon gefangen '+Labor.caughtCount()+'/9</b><br>'+Object.keys(MONS).map(id=>seen.has(id)?MONS[id][0]+' · '+MONS[id][1]+(Labor.caught(id)?' · gefangen':' · gesehen'):'???').join('<br>')+'</article>'+
  '<article><b>Stoffproben '+proben.size+'/8</b><br>'+(Object.keys(STOFFE).filter(id=>proben.has(id)).map(id=>STOFFE[id][0]+' · '+STOFFE[id][1]).join('<br>')||'Noch keine gefunden')+'</article>'+(metProf?Labor.book():'')+
@@ -2357,7 +2443,7 @@ function meet(a){
   if(Labor.caught(a.id))show(n,'<article>Gefangen · Typ '+typ+'</article><p>'+n+' ist schon in deinem Team. Es lebt '+ort+'.</p>',[['Weiter',closePanel]]);
   else Labor.encounter(a.id)}
  else if(a.kind==='item'){
-  let [n,look]=STOFFE[a.id];proben.add(a.id);a.done=a.gone=true;a.g.visible=a.shadow.visible=false;a.tag.hidden=true;
+  let [n,look]=STOFFE[a.id];Labor.sfx('item');proben.add(a.id);a.done=a.gone=true;a.g.visible=a.shadow.visible=false;a.tag.hidden=true;
   say('Fund',['Du hast eine Probe gefunden: '+n+' ('+look+').','Sie steht jetzt in deinem Stoffschrank. Untersuche sie im Labor!'])}
  else if(a.kind==='npc'){leute.add(a.id);a.done=true;a.talk(a)}
  else if(a.id==='d_lab'&&metProf){a.done=true;Labor.open()}
@@ -2368,6 +2454,9 @@ function action(){
  let open=actors.filter(a=>!a.done&&a.kind!=='sign'&&a.kind!=='door').sort((a,b)=>dist(a)-dist(b));
  if(open[0])go(open[0])}
 Labor.host={has:id=>proben.has(id),say,stop,refresh};
+function showSound(){let on=Labor.sound.on;$('snd').setAttribute('aria-pressed',on);$('snd').style.opacity=on?1:.5;$('snd').textContent=on?'♪':'♪̸'}
+$('snd').onclick=()=>{Labor.sound.toggle();hush();showSound()};showSound();
+addEventListener('pointerdown',()=>Labor.sound.music(),{once:true});addEventListener('keydown',()=>Labor.sound.music(),{once:true});
 
 $('use').onclick=action;window.onkeydown=e=>{if($('modal').open||Labor.isOpen())return;let k=e.key.toLowerCase();if(inspecting){if(k==='escape')setInspect(false);else if(k==='arrowleft')turnTo-=.4;else if(k==='arrowright')turnTo+=.4;else if(k===' '&&!e.repeat&&e.target.tagName!=='BUTTON')$('jog').click();return}if(k==='f'&&!e.repeat)$('view').click();else if(k==='e'&&!e.repeat)action();else keys[k]=1};window.onkeyup=e=>delete keys[e.key.toLowerCase()];window.onblur=stop;
 if(R.isWebGLRenderer){
