@@ -12,5 +12,5 @@ for key,name in [('model','forscher'),('kolbe','kolbe'),('tropfi','tropfi'),('fl
 focus=next((m for m in ['home','oma','labor','flaumi','frosti','voltaro','zitrolli','laugo','brocki','magnetix','flammi','tropfi','kolbe'] if '--'+m in sys.argv),None)
 if focus:
     page=page.replace('async function openExpedition(){',"async function openExpedition(){ if(!location.hash)location.hash='"+focus+"';")
-title='Zuhause' if focus=='home' else 'Oma' if focus=='oma' else focus.capitalize() if focus and focus!='kolbe' else ('Prof-Kolbe' if focus else 'Natur')
+title='Zuhause' if focus=='home' else 'Oma' if focus=='oma' else focus.capitalize() if focus and focus!='kolbe' else ('Prof-Kolbe' if focus else 'See')
 Path(f'Kolbenhausen-{title}.html').write_text(page,encoding='utf8')

@@ -1450,6 +1450,7 @@ function pine(x,z,h,snowy=true){
  }
 }
 function flower(x,z,c,l){
+ if(hypot(x+15.2,z-7.4)<3.15)l*=.33;
  const y=H(x,z),a=rand()*TAU,lean=.19*l,dx=lean*cos(a),dz=lean*sin(a);
  const kind=rand(),n=kind<.34?5:kind<.71?8:6,size=.066+.05*rand(),tilt=.39+.66*rand(),h=l*(.94+.28*rand()),leaf=rand();
  const top=[x+dx,y+h,z+dz];
@@ -2043,26 +2044,69 @@ for(let [a,b,c,d] of ways){
   let x=a+(c-a)*t/l,z=b+(d-b)*t/l,o=j*.38+rand()*.12;if(along)z+=o;else x+=o;
   if(snowAt(x,z)>.6||occupied(x,z))continue;
   boulder(x,H(x,z)-.061,z,along?.24:.41,.119,along?.4:.23,-1)}}
+// Fixed shoreline details use a separate hash to preserve the village seed.
+function lily(x,z,r,a,flowerColor){
+ const pad=group(S,x,-.149,z);pad.rotation.y=a;
+ surface(pad,24,4,(u,v,i)=>{
+  const b=.18+(TAU-.36)*u,d=r*v*(1+.025*sin(5*b));
+  return [d*sin(b),.016*v*v+.006*cos(4*b)*v,-d*cos(b)*.91,tint(0x136b59,0x9bd941,.16+.55*v+.13*(i%3===0))]
+ },'leaf',true);
+ if(!flowerColor)return;
+ for(let tier=0;tier<2;tier++)for(let j=0;j<8;j++){
+  const b=j*TAU/8+.39*tier,h=r*(tier?.155:.235);
+  const p=type(orb(pad,tier?0xffe2de:flowerColor,h*sin(b),r*(.205+.09*tier),h*cos(b),r*.106,r*.066,r*.257,bush),'leaf');
+  p.rotation.set(tier?-1.03:-.47,b,0,'YXZ')
+ }
+ type(orb(pad,0xffb523,0,r*.39,0,r*.118,r*.107,r*.118,bush),'radiant')
+}
+for(let i=0;i<13;i++){
+ const a=i*2.4+.12,d=.52+.28*hash(i,8),x=LAKE[0]+LAKE[2]*d*cos(a),z=LAKE[1]+LAKE[3]*d*sin(a);
+ for(let j=0;j<3+Math.floor(hash(i,78)*3);j++){
+  const b=j*2.09+a,w=j?.65+.21*hash(j,i):0,X=x+w*sin(b),Z=z+w*cos(b);
+  if(lakeD(X,Z)>.86||hypot(X+15.2,Z-7.4)<1.76)continue;
+  lily(X,Z,j?.18+.13*hash(i,j):.4,b+1,j?0:i%3?0xff65a1:0xfff9df)
+ }
+}
+for(let i=0;i<31;i++){
+ let a=i*2.4,d=1;
+ for(let k=0;k<6;k++){
+  const y=H(LAKE[0]+LAKE[2]*d*cos(a),LAKE[1]+LAKE[3]*d*sin(a));
+  d+=y<-.18?.058/(1<<k):-.058/(1<<k)
+ }
+ for(let j=0;j<5;j++){
+  const b=a+(hash(i,j)-.5)*.165,X=LAKE[0]+LAKE[2]*d*cos(b),Z=LAKE[1]+LAKE[3]*d*sin(b);
+  if(hypot(X+15.2,Z-7.4)<2.13||H(X,Z)>.16)continue;
+  const r=.1+.29*hash(j+88,i),y=Math.max(-.24,H(X,Z));
+  const stone=type(orb(S,[0x777385,0xba9d85,0x75788b,0x9d8581,0xc1b39c][j],X,y,Z,r*1.22,r*.65,r*.88,bush),'stone');
+  stone.rotation.y=-b+1.57;
+ }
+}
 bake();
 // Independent meshes for running water, foam and falling spray.
 function liquid(o){
  let g=o.geometry,base=g.attributes.pigment,attr=base.clone();g.setAttribute('dye',attr);o.material=painted;o.frustumCulled=false;return o}
 // See und Lava bewegen sich und werden deshalb nicht eingebacken.
-let brook=liquid(surface(S,64,48,(u,v)=>{
+let brook=liquid(surface(S,104,76,(u,v)=>{
  let x=LAKE[0]+(u-.5)*2.5*LAKE[2],z=LAKE[1]+(v-.5)*2.5*LAKE[3];
- return [x,-.184,z,tint(0x0a5fa0,0x2ad9e2,sat((lakeD(x,z)-.35)*1.3))]}));
+ return [x,-.184,z,tint(tint(0x12579e,0x079fd0,smooth((lakeD(x,z)-.21)*1.86)),0x5ee6ce,smooth((lakeD(x,z)-.66)*3.76))]}));
 let lava=liquid(surface(S,26,20,(u,v)=>{
  let x=LAVA[0]+(u-.5)*2.7*LAVA[2],z=LAVA[1]+(v-.5)*2.7*LAVA[3];
  return [x,lavaY-.12,z,tint(0xff4a10,0xffd23a,fb(x*1.3,z*1.3))]},'radiant'));
 const waterInfo=brook.geometry.attributes,lavaInfo=lava.geometry.attributes;
 const coast=Float32Array.from({length:waterInfo.position.count},(_,i)=>H(waterInfo.position.getX(i),waterInfo.position.getZ(i)));
+const dropDistance=Float32Array.from(coast,(_,i)=>hypot(waterInfo.position.getX(i)+15.2,waterInfo.position.getZ(i)-7.4));
 function wave(t){
  const p=waterInfo.position,base=waterInfo.pigment,col=waterInfo.dye;
  for(let i=0;i<p.count;i++){
-  let x=p.getX(i),z=p.getZ(i),w=sin(3.1*z+sin(1.7*x+t)*2-1.6*t)+.55*cos(4.3*z+2.1*x-2.2*t)+.37*sin(2.6*x-1.9*z+1.3*t);
-  let shine=sat((w-1.58)*2)*.7,edge=sat((coast[i]+.335)*5),f=.91+.094*w,glint=shine*.91+edge*.53;
-  p.setY(i,-.18+w*.022);
-  col.setXYZ(i,base.getX(i)*f+glint,base.getY(i)*f+glint,base.getZ(i)*f+.078+glint)}
+  const x=p.getX(i),z=p.getZ(i),depth=Math.max(0,-.18-coast[i]);
+  const r=dropDistance[i],pulse=r<2.28?cos(13*r-4.1*t)*sat(1-r*.44):0;
+  const swell=sin(2.6*z+.8*x-1.6*t+.7*sin(x+t))+.48*cos(4.1*x-3.3*z+t*1.81);
+  const w=swell+.48*sin(6.7*z+1.8*x-2.24*t)+.85*pulse;
+  const rim=smooth(1-depth*4.8+.22*swell),foam=rim*.52+.32*smooth(1-Math.abs(depth-.245+.038*swell)*16);
+  const glint=.56*smooth((w-1.39)*2.1)+foam+.27*Math.max(0,pulse),f=.97+.06*w;
+  p.setY(i,-.18+w*.013);
+  col.setXYZ(i,base.getX(i)*f+glint,base.getY(i)*f+.87*glint,base.getZ(i)*f+.74*glint)
+ }
  p.needsUpdate=col.needsUpdate=true;
  const a=lavaInfo.position,b=lavaInfo.pigment,d=lavaInfo.dye;
  for(let i=0;i<a.count;i++){
@@ -2566,7 +2610,7 @@ void main(){
  gl_FragColor=vec4(col*(1.+stain*.37*amt),1.);
 }`;
 }
-// Reflected view of the actual valley. Update at half rate and keep the target small.
+// Reflected view of the actual valley. Update every third frame and keep the target small.
 let reflection=null;
 if(R.isWebGLRenderer){
  const mirror=new T.PerspectiveCamera(),mtx=new T.Matrix4(),rt=new T.WebGLRenderTarget(496,360),ahead=new V();
@@ -2591,13 +2635,18 @@ if(R.isWebGLRenderer){
  void main(){
  vec2 p=pointW.xz;
  vec3 V=normalize(cameraPosition-pointW);
- float w=sin(p.y*36.-phase*4.+sin(p.x*11.+phase)*1.9)+.43*sin(p.x*29.+p.y*28.+phase*2.);
+ float ripple=length(p-vec2(-15.2,7.4));
+ float wake=cos(13.*ripple-phase*4.1)*(1.-smoothstep(.2,2.2,ripple));
+ float w=.42*wake+sin(p.y*19.-phase*4.+sin(p.x*11.+phase)*1.9)+.43*sin(p.x*29.+p.y*28.+phase*2.);
  float q=cos(p.y*93.+p.x*4.+sin(p.x*23.+phase*3.)-phase*5.);
- vec2 uv=reflPos.xy/reflPos.w*.5+.5+vec2(q*.006,w*.019+q*.007);
+ vec2 uv=reflPos.xy/reflPos.w*.5+.5+vec2(q*.004+.003*w,w*.013+q*.004);
  vec3 reflected=texture2D(refl,clamp(uv,.001,.999)).rgb;
  float fresnel=pow(1.-clamp(V.y,0.,1.),3.);
- vec3 col=mix(colorB,reflected*vec3(.7,1.,1.12)+vec3(.018,.11,.21),.12+.43*fresnel);
+ vec3 col=mix(colorB,reflected*vec3(.7,1.,1.12)+vec3(.018,.11,.21),.16+.48*fresnel);
  float spark=smoothstep(1.48,1.79,w+.47*q);
+ float thread=sin(p.y*8.+sin(p.x*6.+phase)+phase)+cos(p.x*7.+sin(p.y*5.-phase));
+ col+=vec3(.09,.15,.13)*smoothstep(1.57,2.,thread)*smoothstep(.53,.87,colorB.g);
+ col+=vec3(.27,.44,.47)*smoothstep(.51,.69,wake);
  gl_FragColor=vec4(col+vec3(.55,.79,.91)*spark,1.);
  }`});
  water.color=solid.color;brook.material=water;
@@ -2605,11 +2654,18 @@ if(R.isWebGLRenderer){
  reflection=()=>{
  phase.value=elapsed;
  let far=hypot(camera.position.x-LAKE[0],camera.position.z-LAKE[1])>30;brook.material=far?painted:water;if(far)return;
- if(frameId++%3||previousVP.equals(camera.matrixWorld)&&elapsed-lastReflection<.18)return;previousVP.copy(camera.matrixWorld);lastReflection=elapsed;
+ if((frameId++%3!==0)||previousVP.equals(camera.matrixWorld)&&elapsed-lastReflection<.18)return;previousVP.copy(camera.matrixWorld);lastReflection=elapsed;
  camera.getWorldDirection(ahead);ahead.y*=-1;
  mirror.position.copy(camera.position);mirror.position.y=-.36-camera.position.y;
  mirror.up.set(0,-1,0);mirror.lookAt(ahead.add(mirror.position));mirror.projectionMatrix.copy(camera.projectionMatrix);
- mirror.updateMatrixWorld();mtx.multiplyMatrices(mirror.projectionMatrix,mirror.matrixWorldInverse);
+ mirror.updateMatrixWorld();
+ // Clip submerged terrain from the reflected view using an oblique near plane.
+ const plane=new T.Plane(new V(0,1,0),.18).applyMatrix4(mirror.matrixWorldInverse);
+ const clip=new T.Vector4(...plane.normal.toArray(),plane.constant),e=mirror.projectionMatrix.elements;
+ const q=new T.Vector4(Math.sign(clip.x)/e[0],Math.sign(clip.y)/e[5],-1,(1+e[10])/e[14]);
+ const denom=clip.dot(q);
+ if(denom>.001){clip.multiplyScalar(2/denom);e[2]=clip.x;e[6]=clip.y;e[10]=clip.z+1;e[14]=clip.w}
+ mtx.multiplyMatrices(mirror.projectionMatrix,mirror.matrixWorldInverse);
  brook.visible=false;R.setRenderTarget(rt);R.render(S,mirror);R.setRenderTarget(null);brook.visible=true
  }
 }
@@ -2924,7 +2980,7 @@ if(magnetDistance<38)moveMagnet(dt,elapsed,magnetDistance<3?2:magnetDistance<7?1
 const fireDistance=dist(volcanoFire);
 if(fireDistance<60)volcanoFire.g.position.y+=.19;
 if(fireDistance<38)moveFire(dt,elapsed,fireDistance<3?2:fireDistance<7?1:0);
-if(dist(lakeDrop)<60)lakeDrop.g.position.y+=.21;
+if(dist(lakeDrop)<60)lakeDrop.g.position.y+=.35;
 if(dist(lakeDrop)<38)moveDrop(dt,elapsed,dist(lakeDrop)<3?2:dist(lakeDrop)<7?1:0,camera);
 tropfiRipples.forEach((o,j)=>{let r=.81+((elapsed*.54+j/3)%1)*.84;o.scale.set(r,r*.68,1)});
 let label=near?near.label:'Suchen';if($('use').textContent!==label)$('use').textContent=label;
