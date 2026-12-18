@@ -46,6 +46,7 @@ header small{color:#ffd480;letter-spacing:3px}header,nav button{border-radius:16
 @media(max-width:520px){#controls button,#studio #leave{font-size:14px}#caption small{font-size:11px}}
 @media(max-width:350px){#controls svg{display:none}}
 #core{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:60;pointer-events:none;background:transparent}
+@media(max-width:680px){header{display:none}}
 </style>
 <div id="veil"><small>STOFFMON</small><b class="wname">Welt</b><i></i><em>Die Welt wird geladen …</em></div><div id="tags"></div>
 <header><svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="#187372"/><path d="M17 9h10m-8 1v9l-8 13q0 2 3 2h16q4 0 3-3l-8-12v-9" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"/><path fill="#ffda54" d="M18 24h8l5 8H13z"/></svg><div><small>STOFFMON</small><b class="wname">Welt</b></div></header>
@@ -101,7 +102,9 @@ async function loadCore(W){
  patch("store: 'stoffmon-v1'","store: 'stoffmon3d-kern'"); // eigener Spielstand, der 2D-Spielstand bleibt unberührt
  patch("if (!busy() || PL.moving) update(dt);","");        // gelaufen wird in 3D
  patch("if (!UI.screen) draw(now);","");                   // die 2D-Karte wird nicht gezeichnet
- patch("requestAnimationFrame(loop);\n})();",BRIDGE+"requestAnimationFrame(loop);\n})();");
+ // nur mit ?dbg (für automatische Tests): Zugriff auf das Innere des 2D-Spiels
+ const DBG=/[?&]dbg/.test(location.search)?"window.B3D.ev=function(s){return eval(s)};\n":"";
+ patch("requestAnimationFrame(loop);\n})();",BRIDGE+DBG+"requestAnimationFrame(loop);\n})();");
  patch('<canvas id="world"','<style>html,body{background:transparent!important}#world,#pad,#abtn,#hud{display:none!important}</style><canvas id="world"');
  const f=document.createElement('iframe');f.id='core';f.title='Spielfenster';
  const ready=new Promise(r=>f.onload=r);f.srcdoc=html;document.body.append(f);await ready;
@@ -861,7 +864,8 @@ for(let n of MAP.N){
  g.rotation.y=DIR[n.dir]||0;obstacles.push([x,z,.42]);drop(blob(.95,.7),x,z);
  actor('npc',n.id,n.name,x,z,{g,dir:DIR[n.dir]||0,top:2.45,label:n.name.split(' ').pop(),tx:n.x,ty:n.y})}
 MAP.SG.forEach((s,i)=>actor('sign','s'+i,'Schild',WX(s.x),WZ(s.y),{top:1.75,see:9,reach:1.9,label:'Schild',tx:s.x,ty:s.y}));
-for(let b of MAP.B)actor('door','d_'+b.id,'Eingang',WX(b.door.x),WZ(b.door.y)+.55,{top:2.6,see:12,reach:2.3,label:'Tür',tx:b.door.x,ty:b.door.y});
+const DN={baeckerei:'Bäckerei',buergerforum:'Bürgerforum',gaertnerei:'Gärtnerei',hoehle:'Höhle',huette:'Hütte',huettenlabor:'Hüttenlabor',molekuellabor:'Moleküllabor',muehle:'Mühle',pruefstand:'Prüfstand',pruefstelle:'Prüfstelle',saeurelabor:'Säurelabor',sanitaetsstation:'Sanitätsstation',home:'Zuhause',lab:'Labor',oma:'Omas Haus',hof:'Bernds Hof',wetter:'Wetterstation',verbraucher:'Verbraucherberatung',batterie:'Batteriewerkstatt',beratung:'Energieberatung',feuerwerk:'Feuerwerksfabrik',fischer:'Fischerhaus'};
+for(let b of MAP.B)actor('door','d_'+b.id,DN[b.id]||b.id[0].toUpperCase()+b.id.slice(1),WX(b.door.x),WZ(b.door.y)+.55,{top:2.6,see:12,reach:2.3,label:'Tür',tx:b.door.x,ty:b.door.y});
 for(let q of MAP.hots){
  let x=WX(q.x),z=WZ(q.y),g=group(S,x,0,z);box(g,0x2a2f4a,0,0,0,.36,.26,.2);orb(g,0x8fd6ff,0,0,.12,.09);box(g,0xffd23f,.1,.16,0,.1,.06,.1);
  obstacles.push([x,z,.4]);actor('hot',q.id,'Foto-Ort',x,z,{g,top:1.2,see:11,label:'Foto',tx:q.x,ty:q.y})}

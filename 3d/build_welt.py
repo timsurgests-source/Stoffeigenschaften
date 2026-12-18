@@ -81,7 +81,7 @@ rep('<small>SALZHAFEN</small>', '<small class="wname">WELT</small>')
 rep('<small>STOFFMON • SALZHAFEN</small>', '<small>STOFFMON</small>')
 i = h.index('<button id="book"'); j = h.index('<button id="help"', i)
 h = h[:i] + '<button id="menubtn">Menü</button><button id="labbtn" hidden>Labor</button>' + h[j:]
-rep('</style>', '#core{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:60;pointer-events:none;background:transparent}\n</style>')
+rep('</style>', '#core{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:60;pointer-events:none;background:transparent}\n@media(max-width:680px){header{display:none}}\n</style>')
 
 # ---------- Start: 2D-Spiel laden ----------
 rep("async function openExpedition(){\n", r"""const WORLD_NAMES={3:'Funkenstadt',4:'Glutheim',5:'Erzberg',6:'Neonstadt',7:'Kristalltal',8:'Voltaburg',9:'Wolkenfels',10:'Sauerbrunn',11:'Kettenstadt'};
@@ -93,7 +93,9 @@ async function loadCore(W){
  patch("store: 'stoffmon-v1'","store: 'stoffmon3d-kern'"); // eigener Spielstand, der 2D-Spielstand bleibt unberührt
  patch("if (!busy() || PL.moving) update(dt);","");        // gelaufen wird in 3D
  patch("if (!UI.screen) draw(now);","");                   // die 2D-Karte wird nicht gezeichnet
- patch("requestAnimationFrame(loop);\n})();",BRIDGE+"requestAnimationFrame(loop);\n})();");
+ // nur mit ?dbg (für automatische Tests): Zugriff auf das Innere des 2D-Spiels
+ const DBG=/[?&]dbg/.test(location.search)?"window.B3D.ev=function(s){return eval(s)};\n":"";
+ patch("requestAnimationFrame(loop);\n})();",BRIDGE+DBG+"requestAnimationFrame(loop);\n})();");
  patch('<canvas id="world"','<style>html,body{background:transparent!important}#world,#pad,#abtn,#hud{display:none!important}</style><canvas id="world"');
  const f=document.createElement('iframe');f.id='core';f.title='Spielfenster';
  const ready=new Promise(r=>f.onload=r);f.srcdoc=html;document.body.append(f);await ready;
@@ -197,7 +199,8 @@ for(let n of MAP.N){
  g.rotation.y=DIR[n.dir]||0;obstacles.push([x,z,.42]);drop(blob(.95,.7),x,z);
  actor('npc',n.id,n.name,x,z,{g,dir:DIR[n.dir]||0,top:2.45,label:n.name.split(' ').pop(),tx:n.x,ty:n.y})}
 MAP.SG.forEach((s,i)=>actor('sign','s'+i,'Schild',WX(s.x),WZ(s.y),{top:1.75,see:9,reach:1.9,label:'Schild',tx:s.x,ty:s.y}));
-for(let b of MAP.B)actor('door','d_'+b.id,'Eingang',WX(b.door.x),WZ(b.door.y)+.55,{top:2.6,see:12,reach:2.3,label:'Tür',tx:b.door.x,ty:b.door.y});
+const DN={baeckerei:'Bäckerei',buergerforum:'Bürgerforum',gaertnerei:'Gärtnerei',hoehle:'Höhle',huette:'Hütte',huettenlabor:'Hüttenlabor',molekuellabor:'Moleküllabor',muehle:'Mühle',pruefstand:'Prüfstand',pruefstelle:'Prüfstelle',saeurelabor:'Säurelabor',sanitaetsstation:'Sanitätsstation',home:'Zuhause',lab:'Labor',oma:'Omas Haus',hof:'Bernds Hof',wetter:'Wetterstation',verbraucher:'Verbraucherberatung',batterie:'Batteriewerkstatt',beratung:'Energieberatung',feuerwerk:'Feuerwerksfabrik',fischer:'Fischerhaus'};
+for(let b of MAP.B)actor('door','d_'+b.id,DN[b.id]||b.id[0].toUpperCase()+b.id.slice(1),WX(b.door.x),WZ(b.door.y)+.55,{top:2.6,see:12,reach:2.3,label:'Tür',tx:b.door.x,ty:b.door.y});
 for(let q of MAP.hots){
  let x=WX(q.x),z=WZ(q.y),g=group(S,x,0,z);box(g,0x2a2f4a,0,0,0,.36,.26,.2);orb(g,0x8fd6ff,0,0,.12,.09);box(g,0xffd23f,.1,.16,0,.1,.06,.1);
  obstacles.push([x,z,.4]);actor('hot',q.id,'Foto-Ort',x,z,{g,top:1.2,see:11,label:'Foto',tx:q.x,ty:q.y})}
