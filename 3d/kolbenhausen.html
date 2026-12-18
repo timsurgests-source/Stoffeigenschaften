@@ -906,7 +906,10 @@ async function openExpedition(){
  const embeddedMagnetix=/* embedded magnetix */ "";
  const magnetixBytes=embeddedMagnetix?Uint8Array.from(atob(embeddedMagnetix),c=>c.charCodeAt(0)).buffer:
    await fetch('./models/magnetix.glb').then(r=>{if(!r.ok)throw Error('Magnetix fehlt');return r.arrayBuffer()});
- const startWithModel=['#magnetix','#flammi','#tropfi','#forscher','#kolbe'].includes(location.hash);
+ const embeddedBrocki=/* embedded brocki */ "";
+ const brockiBytes=embeddedBrocki?Uint8Array.from(atob(embeddedBrocki),c=>c.charCodeAt(0)).buffer:
+   await fetch('./models/brocki.glb').then(r=>{if(!r.ok)throw Error('Brocki fehlt');return r.arrayBuffer()});
+ const startWithModel=['#brocki','#magnetix','#flammi','#tropfi','#forscher','#kolbe'].includes(location.hash);
 // A software renderer keeps the 3D camera and a depth buffer on WebGL-less clients.
 function software(){
  const domElement=document.createElement('canvas'),ctx=domElement.getContext('2d',{alpha:false});
@@ -1923,6 +1926,8 @@ function moveMagnet(dt,t,state){
  fieldArcs.forEach((o,i)=>o.visible=pull>.13+i*.25);
 }
 
+const rockPivot=new T.Group();
+const moveRock=makeResearcher(brockiBytes,rockPivot);
 const MONS={flammi:['Flammi','Feuer','am Vulkan','brennbar ist'],tropfi:['Tropfi','Wasser','am See','sich in Wasser löst'],magnetix:['Magnetix','Magnet','in der Mine','magnetisch ist'],brocki:['Brocki','Gestein','in der Mine','eine Dichte zwischen 1,5 und 3 g/cm³ hat'],voltaro:['Voltaro','Strom','auf der Wiese','elektrischen Strom leitet'],frosti:['Frosti','Eis','im Schneefeld','schon unter 0 °C schmilzt'],zitrolli:['Zitrolli','Säure','im Zitronenhain','sauer ist'],laugo:['Laugo','Lauge','am See','alkalisch ist'],flaumi:['Flaumi','Schwebe','auf der Wiese','eine kleinere Dichte als Wasser hat']};
 let target=null,near=null,keys={},joy=[0,0],drag,elapsed=0,metProf=false;
 const seen=new Set(),proben=new Set(),leute=new Set(),actors=[];
@@ -1943,13 +1948,7 @@ function limbs(g,c,foot,arms=true){
 const shapes={
  tropfi(g){g.add(dropPivot)},
  magnetix(g){g.add(magnetPivot)},
- brocki(g){
-  const c=0xa87850;orb(g,c,0,0,0,.56,.47,.5,bush);
-  for(let j=0;j<9;j++){let a=j*.698;stone(g,[0x8a5c3b,0xb98558,0x7b5236][j%3],.43*cos(a),.34*sin(a),-.07,.2,.2,.26,rock)}
-  for(let [x,r,l] of [[-.08,.1,.34],[.12,.08,.26]]){let k=cyl(g,0x8fe8ff,x,.5+l/2,-.02,r,l,.05,5);k.rotation.z=-x*1.6}
-  colors[0x8fe8ff].emissive.setHex(0x1a7a99);
-  for(let a of [-1,1])beam(g,ink,[a*.3,.19,.46],[a*.12,.13,.49],.022);
-  face(g,.0,.475,.918);limbs(g,c,0x5d4030)},
+ brocki(g){g.add(rockPivot)},
  flammi(g){g.add(firePivot)},
  voltaro(g){
   const c=0xf7c81e;orb(g,c,0,0,0,.52,.48,.49);
@@ -2010,6 +2009,7 @@ const placeMon=(id,x,z,s=.82,lift=0)=>{
  let a=actor('mon',id,MONS[id][0],x,z,{g,s,top:.95,lift,see:15});if(lift<=0)obstacles.push([x,z,.4]);
  if(id!=='tropfi')drop(blob(1.19*s,.94*s),x,z);return a};
 for(let id in spots)placeMon(id,...spots[id],id==='tropfi'?.87:.82,id==='tropfi'?-.02:id==='flaumi'?.75:0);
+const mineRock=actors.find(a=>a.id==='brocki');mineRock.top=1.94;
 const mineMagnet=actors.find(a=>a.id==='magnetix');mineMagnet.top=1.84;
 const volcanoFire=actors.find(a=>a.id==='flammi');volcanoFire.top=1.99;
 const lakeDrop=actors.find(a=>a.id==='tropfi');lakeDrop.top=1.98;
@@ -2217,25 +2217,26 @@ function prepareStudio(){
  if(studioScene.userData.backdrop){const old=studioScene.userData.backdrop;studioScene.remove(old);old.geometry.dispose()}
  studioScene.userData.backdrop=bg;studioScene.add(bg);
 }
-let showKolbe=location.hash==='#kolbe',showDrop=location.hash==='#tropfi',showFire=location.hash==='#flammi',showMagnet=location.hash==='#magnetix',gesture=0;
+let showKolbe=location.hash==='#kolbe',showDrop=location.hash==='#tropfi',showFire=location.hash==='#flammi',showMagnet=location.hash==='#magnetix',showRock=location.hash==='#brocki',gesture=0;
 function resetCreatures(){
+ mineRock.g.add(rockPivot);rockPivot.position.set(0,0,0);rockPivot.scale.setScalar(1);rockPivot.rotation.y=0;
  mineMagnet.g.add(magnetPivot);magnetPivot.position.set(0,0,0);magnetPivot.scale.setScalar(1);magnetPivot.rotation.y=0;
  volcanoFire.g.add(firePivot);firePivot.position.set(0,0,0);firePivot.scale.setScalar(1);firePivot.rotation.y=0;
  lakeDrop.g.add(dropPivot);dropPivot.position.set(0,0,0);dropPivot.scale.setScalar(1);dropPivot.rotation.y=0;
 }
 function switchModel(){
  resetCreatures();
- const other=showKolbe||showDrop||showFire||showMagnet?hero:professor;
+ const other=showKolbe||showDrop||showFire||showMagnet||showRock?hero:professor;
  if(other===hero){S.add(hero);hero.position.copy(snapshot.pos);hero.rotation.y=snapshot.rot}
  else{kolbeActor.g.add(professor);professor.rotation.y=0;professor.scale.setScalar(1.075)}
- if(showDrop||showFire||showMagnet){kolbeActor.g.add(professor);professor.scale.setScalar(1.075);professor.rotation.y=0}
- const selected=showMagnet?magnetPivot:showFire?firePivot:showDrop?dropPivot:showKolbe?professor:hero;
+ if(showDrop||showFire||showMagnet||showRock){kolbeActor.g.add(professor);professor.scale.setScalar(1.075);professor.rotation.y=0}
+ const selected=showRock?rockPivot:showMagnet?magnetPivot:showFire?firePivot:showDrop?dropPivot:showKolbe?professor:hero;
  studioScene.add(selected);selected.position.set(0,0,0);selected.scale.setScalar(1);
- $('who').textContent=showMagnet?'Magnetix':showFire?'Flammi':showDrop?'Tropfi':showKolbe?'Prof. Kolbe':'Forscher';
- $('swap').textContent=showMagnet?'Forscher ansehen':showFire?'Magnetix ansehen':showDrop?'Flammi ansehen':showKolbe?'Tropfi ansehen':'Prof. Kolbe ansehen';
- gesture=0;studRun=false;turnTo=studAngle=showDrop||showFire||showMagnet?.13:showKolbe?-.23:-.49;studZoom=zoomTo=0;updateButtons();
+ $('who').textContent=showRock?'Brocki':showMagnet?'Magnetix':showFire?'Flammi':showDrop?'Tropfi':showKolbe?'Prof. Kolbe':'Forscher';
+ $('swap').textContent=showRock?'Forscher ansehen':showMagnet?'Brocki ansehen':showFire?'Magnetix ansehen':showDrop?'Flammi ansehen':showKolbe?'Tropfi ansehen':'Prof. Kolbe ansehen';
+ gesture=0;studRun=false;turnTo=studAngle=showDrop||showFire||showMagnet||showRock?.13:showKolbe?-.23:-.49;studZoom=zoomTo=0;updateButtons();
 }
-$('swap').onclick=()=>{[showKolbe,showDrop,showFire,showMagnet]=[!showDrop&&!showKolbe&&!showFire&&!showMagnet,showKolbe,showDrop,showFire];switchModel()};
+$('swap').onclick=()=>{[showKolbe,showDrop,showFire,showMagnet,showRock]=[!showDrop&&!showKolbe&&!showFire&&!showMagnet&&!showRock,showKolbe,showDrop,showFire,showMagnet];switchModel()};
 function setInspect(flag){
  if(flag===inspecting)return;
  stop();fingers.clear();inspecting=flag;
@@ -2252,20 +2253,21 @@ function setInspect(flag){
  updateButtons();
 }
 function updateButtons(){
- $('jog').setAttribute('aria-pressed',String(showKolbe||showDrop||showFire||showMagnet?gesture!==0:studRun));
- $('jog').querySelector('span').textContent=showMagnet?['Anziehen','Pulsieren','Ruhe'][gesture]:showFire?['Aufflammen','Springen','Ruhe'][gesture]:showDrop?['Schwimmen','Freude','Ruhe'][gesture]:showKolbe?['Winken','Erklären','Ruhe'][gesture]:'Laufen';
- $('jog').querySelector('svg').style.display=showKolbe||showDrop||showFire||showMagnet?'none':'';
+ $('jog').setAttribute('aria-pressed',String(showKolbe||showDrop||showFire||showMagnet||showRock?gesture!==0:studRun));
+ $('jog').querySelector('span').textContent=showRock?['Schützen','Springen','Ruhe'][gesture]:showMagnet?['Anziehen','Pulsieren','Ruhe'][gesture]:showFire?['Aufflammen','Springen','Ruhe'][gesture]:showDrop?['Schwimmen','Freude','Ruhe'][gesture]:showKolbe?['Winken','Erklären','Ruhe'][gesture]:'Laufen';
+ $('jog').querySelector('svg').style.display=showKolbe||showDrop||showFire||showMagnet||showRock?'none':'';
  $('detail').setAttribute('aria-pressed',String(zoomTo>.5));
 }
 $('inspect').onclick=()=>setInspect(true);
 $('leave').onclick=()=>setInspect(false);
-$('jog').onclick=()=>{if(showKolbe||showDrop||showFire||showMagnet)gesture=(gesture+1)%3;else studRun=!studRun;updateButtons()};
+$('jog').onclick=()=>{if(showKolbe||showDrop||showFire||showMagnet||showRock)gesture=(gesture+1)%3;else studRun=!studRun;updateButtons()};
 $('flip').onclick=()=>{turnTo+=Math.PI};
 $('detail').onclick=()=>{zoomTo=zoomTo>.5?0:1;updateButtons()};
 function viewModel(dt){
  const ease=1-Math.exp(-dt*8.6);
  studAngle+=ease*(turnTo-studAngle);studZoom+=ease*(zoomTo-studZoom);
- if(showMagnet){magnetPivot.rotation.y=studAngle;magnetPivot.position.y=.79;magnetPivot.scale.setScalar(1.09)}
+ if(showRock){rockPivot.rotation.y=studAngle;rockPivot.position.y=.73;rockPivot.scale.setScalar(1.05)}
+ else if(showMagnet){magnetPivot.rotation.y=studAngle;magnetPivot.position.y=.79;magnetPivot.scale.setScalar(1.09)}
  else if(showFire){firePivot.rotation.y=studAngle;firePivot.position.y=.79;firePivot.scale.setScalar(1.02)}
  else if(showDrop){dropPivot.rotation.y=studAngle;dropPivot.position.y=.79;dropPivot.scale.setScalar(1.04)}
  else if(showKolbe){professor.rotation.y=studAngle;animateKolbe(dt,gesture,elapsed)}
@@ -2273,8 +2275,8 @@ function viewModel(dt){
  const ratio=studioCam.aspect,z=studZoom;
  const compact=innerHeight<560;
  const height=compact?3.18:showKolbe?3.06:2.86;
- const span=showDrop||showFire||showMagnet?mix(Math.max(compact?2.95:2.55,(showMagnet?1.99:1.78)/ratio),1.46,z):mix(height,Math.max(showKolbe?1.54:1.37,Math.min(2.65,(showKolbe?1.21:.96)/ratio)),z);
- const center=showDrop||showFire||showMagnet?mix(compact?.89:1.02,.92,z):mix(compact?.891:showKolbe?1.09:1.006,showKolbe?1.57:1.66,z),d=span/(2*Math.tan(33*Math.PI/360));
+ const span=showDrop||showFire||showMagnet||showRock?mix(Math.max(compact?2.95:2.55,(showRock?2.16:showMagnet?1.99:1.78)/ratio),1.46,z):mix(height,Math.max(showKolbe?1.54:1.37,Math.min(2.65,(showKolbe?1.21:.96)/ratio)),z);
+ const center=showDrop||showFire||showMagnet||showRock?mix(compact?.89:1.02,.92,z):mix(compact?.891:showKolbe?1.09:1.006,showKolbe?1.57:1.66,z),d=span/(2*Math.tan(33*Math.PI/360));
  studioCam.position.set(0,center,d);
  studioCam.updateProjectionMatrix();studioCam.updateMatrixWorld();
  const bg=studioScene.userData.backdrop;
@@ -2290,6 +2292,7 @@ function viewModel(dt){
   }
  }
  dye.needsUpdate=true;
+ if(showRock)moveRock(dt,gesture,elapsed);
  if(showMagnet)moveMagnet(dt,elapsed,gesture);
  if(showFire)moveFire(dt,elapsed,gesture);
  if(showDrop)moveDrop(dt,elapsed,gesture,studioCam);
@@ -2323,6 +2326,12 @@ function behindWall(a){
 // Wegsuche für das automatische Hinlaufen: Abstand jeder begehbaren Zelle zum Ziel.
 const GS=.5,GW=Math.round(2*BX/GS)+1,GD=Math.round(2*BZ/GS)+1,cells=new Uint8Array(GW*GD),field=new Int16Array(GW*GD);
 for(let j=0;j<GD;j++)for(let i=0;i<GW;i++)cells[j*GW+i]=valid(i*GS-BX,j*GS-BZ)?1:0;
+// Cache the diagonal midpoint test on the same static grid as cells.
+const diagonalOpen=new Uint8Array(cells.length);
+for(let k=0;k<cells.length;k++){
+ if(cells[k]&&cells[k+1]&&cells[k+GW]&&cells[k+GW+1])
+   diagonalOpen[k]=+valid((k%GW+.5)*GS-BX,(Math.floor(k/GW)+.5)*GS-BZ);
+}
 function route(a){
  field.fill(-1);let q=[];
  for(let k=0;k<cells.length;k++)if(cells[k]&&hypot(k%GW*GS-BX-a.x,Math.floor(k/GW)*GS-BZ-a.z)<1.5){field[k]=0;q.push(k)}
@@ -2330,14 +2339,28 @@ function route(a){
   let k=q[n],d=field[k]+1;
   for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++){
    let m=k+u+v*GW;
-   if((u||v)&&cells[m]&&field[m]<0&&cells[k+u]&&cells[k+v*GW]){field[m]=d;q.push(m)}}}}
+   if((u||v)&&cells[m]&&field[m]<0&&cells[k+u]&&cells[k+v*GW]&&(!u||!v||diagonalOpen[k+(u<0?-1:0)+(v<0?-GW:0)])){field[m]=d;q.push(m)}}}}
 function steer2(a){
- let k=Math.round((pos.z+BZ)/GS)*GW+Math.round((pos.x+BX)/GS),start=k;
- if(field[k]>0)for(let n=0;n<3;n++){
-  let b=k;
-  for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++){let m=k+u+v*GW;if(field[m]>=0&&field[m]<field[b]&&field[k+u]>=0&&field[k+v*GW]>=0)b=m}
-  k=b}
- return k===start||field[k]===0?[a.x-pos.x,a.z-pos.z]:[k%GW*GS-BX-pos.x,Math.floor(k/GW)*GS-BZ-pos.z]}
+ const start=Math.round((pos.z+BZ)/GS)*GW+Math.round((pos.x+BX)/GS);
+ let k=start;
+ // Never cut a corner through a collider when looking ahead.
+ function clear(m){
+   const dx=m%GW*GS-BX-pos.x,dz=Math.floor(m/GW)*GS-BZ-pos.z;
+   const steps=Math.ceil(hypot(dx,dz)/.09);
+   for(let j=1;j<=steps;j++)if(!valid(pos.x+dx*j/steps,pos.z+dz*j/steps))return false;
+   return true;
+ }
+ for(let n=0;n<3&&field[k]!==0;n++){
+   let best=k;
+   for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++){
+     const m=k+u+v*GW;
+     if((u||v)&&field[m]>=0&&(field[best]<0||field[m]<field[best])&&clear(m))best=m;
+   }
+   if(k===best)break;
+   k=best;
+ }
+ return field[k]<=0?[a.x-pos.x,a.z-pos.z]:[k%GW*GS-BX-pos.x,Math.floor(k/GW)*GS-BZ-pos.z]
+}
 if(location.search.includes('dbg'))window.K={steer2,field,cells,GW,pos,valid,actors,H,obstacles,biome,lakeD,lavaD,wayD,landColor,go,meet,look(a){free=a},clear(){painted.vertexShader=painted.vertexShader.replace('aerial(-eye.z)','0.');painted.needsUpdate=true;S.fog.far=900;S.fog.near=800},view(y,p,z){yaw=y;pitch=p;zoom=z}};
 function frame(now){
 let dt=Math.min(.14,(now-last)/1000);last=now;elapsed+=dt;
@@ -2379,6 +2402,9 @@ actors.forEach((a,i)=>{
  let v=tagPoint.set(a.x,a.y+a.top+(a.lift||0),a.z).project(camera),hide=d>a.see||v.z>1||v.z<0||Math.abs(v.x)>.93||Math.abs(v.y)>.9||behindWall(a);
  if(a.tag.hidden!==hide)a.tag.hidden=hide;
  if(!hide){a.tag.style.left=(1+v.x)*50+'%';a.tag.style.top=(1-v.y)*50+'%'}});
+const rockDistance=dist(mineRock);
+if(rockDistance<60)mineRock.g.position.y+=.115;
+if(rockDistance<38)moveRock(dt,rockDistance<3?2:rockDistance<7?1:0,elapsed);
 const magnetDistance=dist(mineMagnet);
 if(magnetDistance<60)mineMagnet.g.position.y+=.21;
 if(magnetDistance<38)moveMagnet(dt,elapsed,magnetDistance<3?2:magnetDistance<7?1:0);
