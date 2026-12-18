@@ -69,6 +69,21 @@ header small{color:#ffd480;letter-spacing:3px}header,nav button{border-radius:16
 #lab *{touch-action:auto;user-select:auto}
 #lab :is(button,small,b){all:revert;box-sizing:border-box}
 #lab button,#lab input{font:inherit;color:inherit}
+#lab .typ{display:inline-block;padding:1px 10px;border-radius:999px;border:2px solid var(--ink);font-size:13px;font-weight:900;color:#fff}
+#lab .encp{display:flex;flex-direction:column;gap:12px;min-width:0}
+#lab .plate{align-self:flex-start;background:var(--panel);border:3px solid var(--ink);border-radius:12px;padding:4px 12px;font-weight:900;display:flex;flex-direction:column;gap:2px}
+#lab .hearts{display:flex;gap:4px}
+#lab .hearts svg{width:20px;height:20px}
+#lab .bubble{margin:0;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:12px 14px;font-size:18px;font-weight:700}
+#lab .bubble b{background:var(--sun-2);padding:0 4px;border-radius:4px}
+#lab .tbl-wrap{overflow-x:auto;border:3px solid var(--ink);border-radius:14px;background:#fff}
+#lab table.dex{border-collapse:collapse;width:100%;min-width:900px;font-size:14.5px}
+#lab table.dex th,#lab table.dex td{padding:7px 9px;border-bottom:2px solid var(--panel-2);text-align:left;vertical-align:middle;white-space:nowrap}
+#lab table.dex th{background:var(--panel-2);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+#lab table.dex td.nm{font-weight:900}
+#lab .q{display:inline-grid;place-items:center;min-width:26px;height:24px;border-radius:7px;background:var(--panel-2);color:var(--muted);font-weight:900}
+#lab .v{font-weight:800}
+#lab .v.yes{color:var(--ok)}
 #lab button{cursor:pointer;touch-action:manipulation}
 #lab{
   --night:#141a33; --ink:#1d2340; --ink-2:#3a4368; --muted:#5a6488;
@@ -269,12 +284,12 @@ function renderScreen(){
  const el=$('#screen');
  if(!UI.screen){el.hidden=true;el.innerHTML='';return}
  const fid=document.activeElement&&document.activeElement.id;
- el.hidden=false;el.innerHTML=SCREENS[UI.screen]();afterLabRender();
+ el.hidden=false;el.innerHTML=SCREENS[UI.screen]();if(UI.screen==='lab')afterLabRender();
  const f=fid&&document.getElementById(fid);if(f&&!f.disabled)f.focus({preventScroll:true})}
 function openScreen(name){UI.screen=name;renderScreen()}
 function closeScreen(){
- if(UI.lab&&UI.lab.phase==='ask')toast('Achtung: Der Versuch „'+EXPS[UI.lab.exp].n+'“ ist noch nicht fertig ausgewertet – es steht noch nichts im Forscherbuch.');
- UI.screen=null;finishAnim();renderScreen();Labor.host.refresh();
+ if(UI.screen==='lab'&&UI.lab&&UI.lab.phase==='ask')toast('Achtung: Der Versuch „'+EXPS[UI.lab.exp].n+'“ ist noch nicht fertig ausgewertet – es steht noch nichts im Forscherbuch.');
+ UI.screen=null;UI.enc=null;finishAnim();renderScreen();Labor.host.refresh();
  if(S.flags.firstExp&&!S.flags.pocket){S.flags.pocket=1;document.getElementById('labbtn').hidden=false;
   Labor.host.say('Prof. Kolbe',['Stark, dein erster Versuch! Hier, nimm dieses Taschenlabor mit.','Damit kannst du überall forschen: Tippe einfach oben auf „Labor“.','Untersuche alle Stoffe, die du findest. Was du über sie herausfindest, steht in deinem Forscherbuch.'])}}
 const isProbe = () => UI.lab && UI.lab.stoff === 'probe';
@@ -832,7 +847,118 @@ SCENE.dichte = (s, p, L) => {
 
 /* ================= Begegnung ================= */
 // ---- Anbindung an die 3D-Welt (nach dem Laborcode) ----
-const ACT=Object.assign({},LAB_ACT,{close(){closeScreen();return 'keep'}});
+
+/* ================= Fangen (aus dem 2D-Spiel, Welt 1) ================= */
+const COND = {
+  mag:        { t: 'magnetisch ist', p: ['mag'], f: s => s.mag },
+  leit:       { t: 'elektrischen Strom leitet', p: ['leit'], f: s => s.leit },
+  nichtleit:  { t: 'keinen elektrischen Strom leitet', p: ['leit'], f: s => !s.leit },
+  brenn:      { t: 'brennbar ist', p: ['brenn'], f: s => s.brenn },
+  nichtbrenn: { t: 'nicht brennbar ist', p: ['brenn'], f: s => !s.brenn },
+  loes:       { t: 'sich in Wasser löst (oder mit Wasser mischt)', p: ['loes'], f: s => s.loes === true },
+  unloes:     { t: 'sich nicht in Wasser löst', p: ['loes'], f: s => s.loes === false },
+  sauer:      { t: 'sauer ist', p: ['ph'], f: s => s.ph === 'sauer' },
+  alk:        { t: 'alkalisch ist', p: ['ph'], f: s => s.ph === 'alkalisch' },
+  neutral:    { t: 'neutral ist – weder sauer noch alkalisch', p: ['ph'], f: s => s.ph === 'neutral' },
+  leicht:     { t: 'eine kleinere Dichte als Wasser hat', p: ['rho'], f: s => s.rho < 1 },
+  schwer:     { t: 'eine Dichte von über 5 g/cm³ hat', p: ['rho'], f: s => s.rho > 5 },
+  mittel:     { t: 'eine Dichte zwischen 1,5 und 3 g/cm³ hat', p: ['rho'], f: s => s.rho >= 1.5 && s.rho <= 3 },
+  smp0:       { t: 'schon unter 0 °C schmilzt', p: ['smp'], f: s => s.smp < 0 },
+  smp100:     { t: 'bei 20 °C fest ist, aber unter 100 °C schmilzt', p: ['smp'], f: s => s.smp > 20 && s.smp < 100 },
+  smp500:     { t: 'erst über 500 °C schmilzt', p: ['smp'], f: s => s.smp > 500 },
+  smp1000:    { t: 'erst über 1000 °C schmilzt', p: ['smp'], f: s => s.smp > 1000 },
+  sdp100:     { t: 'schon unter 100 °C siedet', p: ['sdp'], f: s => s.sdp != null && s.sdp < 100 },
+  fl150:      { t: 'bei 150 °C flüssig ist', p: ['smp', 'sdp'], f: s => s.smp < 150 && (s.sdp != null ? s.sdp > 150 : s.zers > 150) },
+  gas200:     { t: 'bei 200 °C gasförmig ist', p: ['sdp'], f: s => s.sdp != null && s.sdp < 200 }
+};
+const SPECIES = {
+  flammi:   { n: 'Flammi', evo: 'Flammdor', typ: 'Feuer', tc: '#f06a1a', pool: ['brenn', 'fl150', 'smp100'], hab: 'Vulkan' },
+  tropfi:   { n: 'Tropfi', evo: 'Tropfaron', typ: 'Wasser', tc: '#2d8fe0', pool: ['loes', 'gas200', 'neutral'], hab: 'See' },
+  magnetix: { n: 'Magnetix', evo: 'Magnetron', typ: 'Magnet', tc: '#d64545', pool: ['mag', 'schwer', 'smp1000'], hab: 'Mine' },
+  brocki:   { n: 'Brocki', evo: 'Brockaton', typ: 'Gestein', tc: '#9c6b45', pool: ['mittel', 'unloes', 'smp500', 'nichtbrenn'], hab: 'Mine' },
+  voltaro:  { n: 'Voltaro', evo: 'Voltarion', typ: 'Strom', tc: '#d9a300', pool: ['leit', 'smp500', 'schwer'], hab: 'Wiese' },
+  frosti:   { n: 'Frosti', evo: 'Frostaria', typ: 'Eis', tc: '#3fa7c9', pool: ['smp0', 'gas200', 'sdp100'], hab: 'Schneefeld' },
+  zitrolli: { n: 'Zitrolli', evo: 'Zitronix', typ: 'Säure', tc: '#b5a300', pool: ['sauer'], feed: ['sauer', 'loes', 'leit'], hab: 'Zitronenhain' },
+  laugo:    { n: 'Laugo', evo: 'Laugolia', typ: 'Lauge', tc: '#8e5bd9', pool: ['alk'], feed: ['alk', 'leit', 'loes'], hab: 'See' },
+  flaumi:   { n: 'Flaumi', evo: 'Flaumara', typ: 'Schwebe', tc: '#e0508f', pool: ['leicht', 'nichtleit', 'brenn'], hab: 'Wiese' }
+};
+const heart = on => `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17 C 3 12, 1 9, 1 6 a4.5 4.5 0 0 1 9 -1 a4.5 4.5 0 0 1 9 1 c0 3 -2 6 -9 11Z" fill="${on ? '#e8412c' : '#fff'}" stroke="${O}" stroke-width="2"/></svg>`;
+const typBadge = sp => `<span class="typ" style="background:${SPECIES[sp].tc}">${SPECIES[sp].typ}</span>`;
+function dexTable(compact) {
+  const cols = PROPS;
+  const rows = ORDER.map(id => {
+    const own = S.stoffe.indexOf(id) >= 0;
+    if (!own) return compact ? '' : `<tr><td class="nm" style="color:var(--muted)">??? (noch nicht gefunden)</td><td>—</td>${cols.map(() => '<td><span class="q">·</span></td>').join('')}</tr>`;
+    return `<tr><td class="nm">${esc(STOFFE[id].n)}</td><td>${STOFFE[id].z}</td>${cols.map(p => {
+      if (p === 'loes' && id === 'wasser') return '<td>—</td>';
+      if (!known(id, p)) return '<td><span class="q" title="noch nicht untersucht">?</span></td>';
+      const y = propYes(id, p);
+      return `<td><span class="v ${y === true ? 'yes' : y === false ? 'no' : ''}">${propVal(id, p)}</span></td>`;
+    }).join('')}</tr>`;
+  }).join('');
+  return `<div class="tbl-wrap"><table class="dex"><thead><tr><th>Stoff</th><th>bei 20 °C</th>${cols.map(p => `<th>${PSHORT[p]}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+S.caught={};
+const caughtCount=()=>Object.keys(S.caught).length;
+function startEncounter(sp){
+ UI.enc={sp,cond:rnd(SPECIES[sp].pool),hearts:3,hmax:3,msgs:[],phase:'offer',showDex:false};
+ openScreen('enc')}
+SCREENS.enc = () => {
+  const E = UI.enc, sp = SPECIES[E.sp], c = COND[E.cond];
+  let panel = `<div class="plate"><span>${E.phase === 'caught' ? '' : 'Wildes '}${sp.n} ${typBadge(E.sp)}</span><span class="hearts" aria-label="Geduld: ${E.hearts} von ${E.hmax}">${Array.from({ length: E.hmax }, (x, i) => heart(i < E.hearts)).join('')}</span></div>`;
+  if (E.phase === 'offer') {
+    panel += `<p class="bubble">${sp.n} schnuppert neugierig. Es frisst nur einen Stoff, der <b>${c.t}</b>.</p>`;
+    panel += msgsHTML(E.msgs);
+    panel += `<h3>Welchen Stoff bietest du an?</h3><div class="stoffs">${S.stoffe.map(id => `<button type="button" class="sbtn" id="off-${id}" data-act="offer" data-arg="${id}">${jarIcon(id)}<span>${esc(STOFFE[id].n)}</span></button>`).join('')}</div>`;
+    panel += `<div class="row"><button type="button" class="gbtn white sm" id="enc-dex" data-act="encDex">${E.showDex ? 'Forscherbuch schließen' : 'Forscherbuch ansehen'}</button><button type="button" class="gbtn white sm" id="enc-flee" data-act="flee">Weglaufen</button></div>`;
+    if (E.showDex) panel += dexTable(true);
+  } else if (E.phase === 'catching') {
+    panel += `<p class="bubble">${sp.n} frisst den Stoff … und hüpft in dein Forscherglas!</p>`;
+  } else if (E.phase === 'caught') {
+    panel += msgsHTML(E.msgs);
+    panel += `<div class="row"><button type="button" class="gbtn big green" id="enc-ok" data-act="encEnd">Weiter</button></div>`;
+  } else {
+    panel += `<p class="bubble">${sp.n} ist weggelaufen.</p>` + msgsHTML(E.msgs) + `<p class="lead">Kein Problem – ${sp.n} kommt bald zurück. Schau vorher ins Forscherbuch oder mach im Labor noch Versuche.</p><div class="row"><button type="button" class="gbtn big" id="enc-ok" data-act="encEnd">Weiter</button></div>`;
+  }
+  return winHTML(E.phase === 'caught' ? 'Gefangen!' : 'Ein wildes Stoffmon!', `<div class="encp">${panel}</div>`, { close: false });
+};
+function missingKnow(id, cond) {
+  return COND[cond].p.filter(p => !known(id, p) && !(p === 'loes' && id === 'wasser'));
+}
+function whyText(id, cond) { return STOFFE[id].n + ': ' + COND[cond].p.map(p => PNAME[p] + ' ' + propVal(id, p)).join(', ') + '.'; }
+function missingMsg(id, miss) {
+  const exps = Array.from(new Set(miss.map(p => EXPS[PROP_EXP[p]].n)));
+  return 'Du weißt noch nicht, wie es bei ' + STOFFE[id].n + ' mit „' + miss.map(p => PNAME[p]).join('“ und „') + '“ aussieht. Untersuche es zuerst im Labor (Versuch: ' + exps.join(', ') + ').';
+}
+const ENC_ACT = {
+  offer(id) {
+    const E = UI.enc, c = COND[E.cond], s = STOFFE[id];
+    const miss = missingKnow(id, E.cond);
+    if (miss.length) { E.msgs = [['info', missingMsg(id, miss)]]; return; }
+    if (c.f(s)) {
+      E.phase = 'catching';
+      const sp = SPECIES[E.sp];
+      S.caught[E.sp] = 1;
+      E.msgs = [['ok', 'Richtig! ' + whyText(id, E.cond)], ['info', sp.n + ' ist jetzt in deinem Team.']];
+      setTimeout(() => { if (UI.enc === E) { E.phase = 'caught'; renderScreen(); } }, reduced ? 100 : 1500);
+      return;
+    }
+    E.hearts--;
+    let why = whyText(id, E.cond);
+    if (id === 'wasser' && E.cond.indexOf('loes') >= 0) why = 'Wasser kann sich nicht in Wasser lösen – es ist ja selbst Wasser.';
+    E.msgs = [['bad', 'Das mag ' + SPECIES[E.sp].n + ' nicht. ' + why]];
+    if (E.hearts <= 0) { E.phase = 'fled'; E.msgs.push(['info', SPECIES[E.sp].n + ' hat keine Geduld mehr.']); }
+  },
+  encDex() { UI.enc.showDex = !UI.enc.showDex; },
+  flee() { UI.enc.phase = 'fled'; UI.enc.msgs = [['info', 'Du ziehst dich leise zurück.']]; },
+  encEnd() {
+    const firstCatch = caughtCount() >= 1 && !S.flags.caughtHint;
+    UI.enc = null; UI.screen = null; renderScreen(); Labor.host.refresh();
+    if (firstCatch) { S.flags.caughtHint = 1; Labor.host.say('Gefangen!', ['Glückwunsch zu deinem neuen Stoffmon!', 'Wenn du ' + (4 - Math.min(4, caughtCount())) + ' weitere verschiedene Stoffmon fängst, lässt dich der Wächter in die Arena. Sie liegt im Norden.']); }
+    return 'keep';
+  }
+};
+const ACT=Object.assign({},LAB_ACT,ENC_ACT,{close(){closeScreen();return 'keep'}});
 const root=document.getElementById('lab');
 root.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
@@ -843,13 +969,16 @@ document.addEventListener('keydown',e=>{
  if(!UI.screen)return;
  const k=e.target.dataset&&e.target.dataset.inp;
  if(e.key==='Enter'&&k){if(k==='rho')ACT.checkRho();else ACT.checkKurve();renderScreen();e.preventDefault()}
- else if(e.key==='Escape')closeScreen()});
+ else if(e.key==='Escape'&&UI.screen!=='enc')closeScreen()});
 document.getElementById('labbtn').onclick=()=>Labor.open();
 window.Labor={
  host:null, // wird von der 3D-Welt gesetzt: has(id), say, stop, refresh
  open(){Labor.host.stop();openLab()},
  isOpen:()=>!!UI.screen,
  first:()=>!!S.flags.firstExp,
+ encounter(sp){Labor.host.stop();startEncounter(sp)},
+ caught:sp=>!!S.caught[sp],
+ caughtCount,
  book:()=>'<article><b>Stoffschrank '+S.stoffe.length+'/12</b><br>'+S.stoffe.map(id=>{
   const k=PROPS.filter(p=>known(id,p));
   return '<b>'+STOFFE[id].n+'</b> '+(k.length?k.map(p=>PSHORT[p]+' '+propVal(id,p)).join(' · '):'noch nicht untersucht')}).join('<br>')+'</article>'};
@@ -1995,7 +2124,7 @@ const kolbeActor=placeNpc('prof','Prof. Kolbe','Kolbe',12.9,6.5,'down',a=>{
  if(!metProf){metProf=true;say('Prof. Kolbe',['Hallo! Ich bin Prof. Kolbe, der Chemiker von Kolbenhausen.','In unserer Gegend leben Stoffmon. Sie fressen Stoffe – aber jedes Stoffmon mag nur Stoffe mit ganz bestimmten Eigenschaften.','Ein Flammi zum Beispiel frisst nur Stoffe, die brennbar sind. Aber welche Stoffe brennen? Das findest du im Labor heraus!','Im Labor bestimmst du Schmelz- und Siedetemperatur, Löslichkeit, Dichte, Leitfähigkeit, Magnetismus, Brennbarkeit – und ob ein Stoff sauer, neutral oder alkalisch ist.','In der Umgebung liegen Stoffproben herum – schau am See, in der Mine, am Vulkan, im Schneefeld und im Zitronenhain.'])}
  else say('Prof. Kolbe',[!Labor.first()?'Geh durch die Labortür neben mir und mach deinen ersten Versuch!':proben.size<8?'In der Umgebung liegen noch Stoffproben herum – schau am See, in der Mine, am Vulkan, im Schneefeld und im Zitronenhain.':'Du hast alle Stoffproben der Umgebung gefunden!'])});
 placeNpc('bus','Busfahrer Bodo','Bodo',29.6,10.9,'left',()=>say('Busfahrer Bodo',['Ich fahre nach Salzhafen an der Küste.','Mitfahren dürfen aber nur Forscher mit dem Arena-Orden. Komm wieder, wenn du Marie besiegt hast!']));
-placeNpc('guard','Arenawächter','Wächter',2.7,-5.3,'down',()=>say('Arenawächter',['Halt! In die Arena darf nur, wer mindestens 4 verschiedene Stoffmon gefangen hat. Du hast 0.']));
+placeNpc('guard','Arenawächter','Wächter',2.7,-5.3,'down',()=>{let c=Labor.caughtCount();say('Arenawächter',[c<4?'Halt! In die Arena darf nur, wer mindestens 4 verschiedene Stoffmon gefangen hat. Du hast '+c+'.':'Du hast '+c+' verschiedene Stoffmon gefangen – stark! Die Arena wird aber noch vorbereitet.'])});
 const gift=(who,id,first,later)=>a=>{if(proben.has(id))say(who,[later]);else{proben.add(id);say(who,[...first,'Neu im Forscherbuch: '+STOFFE[id][0]+'.'])}};
 placeNpc('oma','Oma Hilde','Hilde',-6.2,20.9,'down',gift('Oma Hilde','zucker',['Ach, du forschst? Wie schön! Nimm dieses Päckchen Zucker mit.','Ob Zucker wohl brennt? Und schmilzt er in der Pfanne? Probier es aus!'],'Weißt du schon, bei welcher Temperatur Zucker schmilzt? Beim Karamell kochen ist das wichtig!'));
 placeNpc('koch','Koch Karl','Karl',-2.1,14.3,'left',gift('Koch Karl','oel',['Hallo! Für deine Forschung schenke ich dir eine Flasche Speiseöl.','Schwimmt Öl eigentlich auf Wasser? Das wollte ich schon immer wissen!'],'In der Küche sind viele Stoffe: Salz, Zucker, Öl, Essig … Jeder hat andere Eigenschaften.'));
@@ -2016,22 +2145,23 @@ const heroShadow=blob(.93,.64);
 
 // ---------- Spielablauf ----------
 function refresh(){
- let n=seen.size+proben.size+leute.size;$('score').textContent=n+'/25';
- for(let a of actors)a.tag.innerHTML='<i>'+(a.done?'✓':a.kind==='sign'||a.kind==='door'?'▪':'◆')+'</i> '+a.name;
- $('hint').textContent=n===25?'Kolbenhausen ist erkundet!':'Stoffmon '+seen.size+'/9 · Proben '+proben.size+'/8 · Leute '+leute.size+'/8'}
+ let n=Labor.caughtCount()+proben.size+leute.size;$('score').textContent=n+'/25';
+ for(let a of actors)a.tag.innerHTML='<i>'+((a.kind==='mon'?Labor.caught(a.id):a.done)?'✓':a.kind==='sign'||a.kind==='door'?'▪':'◆')+'</i> '+a.name;
+ $('hint').textContent=n===25?'Kolbenhausen ist erkundet!':'Stoffmon gefangen '+Labor.caughtCount()+'/9 · Proben '+proben.size+'/8 · Leute '+leute.size+'/8'}
 function stop(){keys={};target=null;joy=[0,0];drag=null;$('stick').style.transform=''}
 function show(title,body,actions=[]){stop();let p=$('panel');p.innerHTML='<h2>'+title+'</h2>'+body;for(let [label,fn] of actions){let b=document.createElement('button');b.textContent=label;b.onclick=fn;p.append(b)}if(!$('modal').open)$('modal').showModal();refresh()}
 const closePanel=()=>$('modal').close();$('close').onclick=closePanel;
 function say(who,lines,i=0){show(who,'<p>'+lines[i]+'</p>',[['Weiter',()=>i+1<lines.length?say(who,lines,i+1):closePanel()]])}
-$('help').onclick=()=>show('Kolbenhausen erkunden','<p>Laufe mit dem Steuerkreis, WASD oder den Pfeiltasten. Ziehe über die Landschaft, um dich umzusehen. Mit zwei Fingern oder dem Mausrad zoomst du. ◎ richtet die Kamera aus, das Rahmensymbol blendet die Anzeigen aus.</p><p>Tippe auf einen Namen, um hinzulaufen. Mit E oder der Taste unten rechts sprichst du Leute und Stoffmon an und hebst Stoffproben auf. Steht dort „Suchen“, läufst du zum nächsten unbesuchten Ziel. Wen du schon kennst, sprichst du über das Namensschild erneut an.</p><p>Finde alle 9 Stoffmon, 8 Stoffproben und 8 Leute. Im Labor neben Prof. Kolbe untersuchst du deine Stoffe. Beim Neuladen beginnt die Erkundung von vorn.</p>',[['Los geht’s',closePanel]]);
+$('help').onclick=()=>show('Kolbenhausen erkunden','<p>Laufe mit dem Steuerkreis, WASD oder den Pfeiltasten. Ziehe über die Landschaft, um dich umzusehen. Mit zwei Fingern oder dem Mausrad zoomst du. ◎ richtet die Kamera aus, das Rahmensymbol blendet die Anzeigen aus.</p><p>Tippe auf einen Namen, um hinzulaufen. Mit E oder der Taste unten rechts sprichst du Leute und Stoffmon an und hebst Stoffproben auf. Steht dort „Suchen“, läufst du zum nächsten unbesuchten Ziel. Wen du schon kennst, sprichst du über das Namensschild erneut an.</p><p>Finde alle 8 Stoffproben und 8 Leute und fang alle 9 Stoffmon. Im Labor neben Prof. Kolbe untersuchst du deine Stoffe. Ein Stoffmon fängst du, indem du ihm einen Stoff mit der passenden Eigenschaft anbietest. Beim Neuladen beginnt die Erkundung von vorn.</p>',[['Los geht’s',closePanel]]);
 $('book').onclick=()=>show('Forscherbuch',
- '<article><b>Stoffmon '+seen.size+'/9</b><br>'+Object.keys(MONS).map(id=>seen.has(id)?MONS[id][0]+' · '+MONS[id][1]:'???').join('<br>')+'</article>'+
+ '<article><b>Stoffmon gefangen '+Labor.caughtCount()+'/9</b><br>'+Object.keys(MONS).map(id=>seen.has(id)?MONS[id][0]+' · '+MONS[id][1]+(Labor.caught(id)?' · gefangen':' · gesehen'):'???').join('<br>')+'</article>'+
  '<article><b>Stoffproben '+proben.size+'/8</b><br>'+(Object.keys(STOFFE).filter(id=>proben.has(id)).map(id=>STOFFE[id][0]+' · '+STOFFE[id][1]).join('<br>')||'Noch keine gefunden')+'</article>'+(metProf?Labor.book():'')+
  '<article><b>Leute '+leute.size+'/8</b><br>'+(actors.filter(a=>a.kind==='npc'&&a.done).map(a=>a.name).join(', ')||'Noch niemanden getroffen')+'</article>',[['Weiter',closePanel]]);
 function meet(a){
  if(a.kind==='mon'){
-  let [n,typ,ort,mag]=MONS[a.id],had=seen.has(a.id);seen.add(a.id);a.done=true;
-  show(n,'<article>'+(had?'Bereits im Forscherbuch':'Neu im Forscherbuch')+' · Typ '+typ+'</article><p>'+n+' lebt '+ort+'. Es mag zum Beispiel einen Stoff, der '+mag+'.</p>',[['Weiter',closePanel]])}
+  let [n,typ,ort]=MONS[a.id];seen.add(a.id);a.done=true;
+  if(Labor.caught(a.id))show(n,'<article>Gefangen · Typ '+typ+'</article><p>'+n+' ist schon in deinem Team. Es lebt '+ort+'.</p>',[['Weiter',closePanel]]);
+  else Labor.encounter(a.id)}
  else if(a.kind==='item'){
   let [n,look]=STOFFE[a.id];proben.add(a.id);a.done=a.gone=true;a.g.visible=a.shadow.visible=false;a.tag.hidden=true;
   say('Fund',['Du hast eine Probe gefunden: '+n+' ('+look+').','Sie steht jetzt in deinem Stoffschrank. Untersuche sie im Labor!'])}
