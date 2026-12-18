@@ -897,7 +897,10 @@ async function openExpedition(){
  const embeddedKolbe=/* embedded kolbe */ "";
  const kolbeBytes=embeddedKolbe?Uint8Array.from(atob(embeddedKolbe),c=>c.charCodeAt(0)).buffer:
    await fetch('./models/kolbe.glb').then(r=>{if(!r.ok)throw Error('Kolbe fehlt');return r.arrayBuffer()});
- const startWithModel=['#forscher','#kolbe'].includes(location.hash);
+ const embeddedTropfi=/* embedded tropfi */ "";
+ const tropfiBytes=embeddedTropfi?Uint8Array.from(atob(embeddedTropfi),c=>c.charCodeAt(0)).buffer:
+   await fetch('./models/tropfi.glb').then(r=>{if(!r.ok)throw Error('Tropfi fehlt');return r.arrayBuffer()});
+ const startWithModel=['#tropfi','#forscher','#kolbe'].includes(location.hash);
 // A software renderer keeps the 3D camera and a depth buffer on WebGL-less clients.
 function software(){
  const domElement=document.createElement('canvas'),ctx=domElement.getContext('2d',{alpha:false});
@@ -967,7 +970,10 @@ function software(){
  let idx=j*w+k,Z=z+zd*m+ze*n;
  if(Z>=depth[idx])continue;
  depth[idx]=Z;
- if(shade){let rgb=pixels[idx];pixels[idx]=0xff000000|((rgb&0xfefefe)>>>1)+((rgb&0xfcfcfc)>>>2)}
+ if(o.userData.liquid){
+   const old=pixels[idx];
+   pixels[idx]=0xff000000|(.78*(R+rd*m+re*n)+.22*(old&255))|((.78*(G+gd*m+ge*n)+.22*(old>>8&255))<<8)|((.78*(B+bd*m+be*n)+.22*(old>>16&255))<<16);
+ }else if(shade){let rgb=pixels[idx];pixels[idx]=0xff000000|((rgb&0xfefefe)>>>1)+((rgb&0xfcfcfc)>>>2)}
  else pixels[idx]=0xff000000|Math.min(255,R+rd*m+re*n)|(Math.min(255,G+gd*m+ge*n)<<8)|(Math.min(255,B+bd*m+be*n)<<16)
  }
  }
@@ -976,7 +982,9 @@ function software(){
    for(let o of scene.children)if(o.userData.fixed)draw(o);
    cachedImage.set(pixels);cachedDepth.set(depth);
  }
- scene.traverseVisible(o=>{if(!o.userData.fixed)draw(o)});
+ const translucent=[];
+ scene.traverseVisible(o=>{if(o.userData.liquid)translucent.push(o);else if(!o.userData.fixed)draw(o)});
+ translucent.forEach(draw);
  // Short-range contact occlusion and warm highlight diffusion.
  if(!moving){scratch.set(pixels);
  for(let j=7;j<h-7;j++)for(let k=7;k<w-7;k++){
@@ -1762,6 +1770,92 @@ function makeResearcher(buffer,parent=hero){
 const animateResearcher=makeResearcher(modelBytes);
 const professor=new T.Group(),animateKolbe=makeResearcher(kolbeBytes,professor);
 let greeting=0,nearKolbe=false;
+// Tropfi shares the character loader. Transparent surfaces are shaded in
+// local space so the light pattern follows the drop through a jump.
+const dropPivot=new T.Group(),dropModel=new T.Group();
+dropPivot.add(dropModel);
+const playDrop=makeResearcher(tropfiBytes,dropModel);
+const dropBody=dropModel.getObjectByName('Water'),dropCore=dropModel.getObjectByName('Float');
+const waterParts=[],clockDrop={value:0};
+const dropWaterMat=new T.ShaderMaterial({
+ transparent:true,depthWrite:true,uniforms:{time:clockDrop},
+ vertexShader:`
+ varying vec3 posD,nD,vD;
+ void main(){
+   vec4 p=modelViewMatrix*vec4(position,1.);
+   posD=position;nD=normalMatrix*normal;vD=-p.xyz;
+   gl_Position=projectionMatrix*p;
+ }`,
+ fragmentShader:`
+ uniform float time;
+ varying vec3 posD,nD,vD;
+ void main(){
+   vec3 n=normalize(nD),v=normalize(vD);
+   float rim=1.-clamp(dot(n,v),0.,1.);
+   float glow=pow(rim,2.);
+   float sun=pow(max(0.,dot(n,normalize(vec3(-.57,.66,.48)))),24.);
+   float gleam=pow(max(0.,dot(n,normalize(vec3(.86,-.38,.29)))),14.);
+   vec3 p=posD*18.+.8*sin(posD.zxy*13.+time);
+   float w=sin(p.x+sin(p.y+time))+sin(p.y+p.z+.53*time)+.67*cos(p.z+p.x-.6*time);
+   float caustic=pow(1.-smoothstep(.0,.32,abs(w)),2.)*smoothstep(.12,.85,abs(n.y)+rim*.5);
+   vec3 c=mix(vec3(.18,.86,1.),vec3(.008,.33,.93),smoothstep(-.49,.62,n.y+.4*posD.y));
+   c=mix(c,vec3(.005,.28,.8),.64*smoothstep(.18,.76,rim));
+   c+=vec3(.12,.53,.58)*smoothstep(.49,.85,rim)+vec3(.95,.83,.5)*pow(rim,9.);
+   c+=vec3(.77,.96,1.)*(caustic*.63+gleam)+vec3(1.,.98,.74)*sun*1.35;
+   gl_FragColor=vec4(c,.76+.24*min(1.,glow*1.8+sun+caustic));
+ }`});
+dropWaterMat.color=new T.Color(0x099dfa);
+dropCore.traverse(o=>{
+ if(!o.isMesh||o.geometry.attributes.finish.getX(0)!==5)return;
+ waterParts.push(o);o.material=dropWaterMat;o.userData.liquid=true;
+ if(!R.isWebGLRenderer)o.geometry.setAttribute('dye',new T.BufferAttribute(new Float32Array(o.geometry.attributes.position.count*3),3));
+});
+const crestRest=dropBody.geometry.attributes.position.array.slice();
+dropBody.geometry.attributes.position.setUsage(T.DynamicDrawUsage);
+const dropAir=Array.from({length:21},(_,i)=>{
+ const bubble=group(dropCore,0,0,0);
+ const outline=ring(bubble,0x68eaff,0,0,0,.91,.08);
+ outline.material.emissive.setHex(0x0b6ead);
+ const spark=orb(bubble,0xdafbff,-.37,.46,.12,.25);
+ spark.material.emissive.setHex(0x8feaff);
+ return bubble;
+});
+const tmpN=new V(),dropNormal=new T.Matrix3(),toView=new T.Matrix4();
+// Equivalent vertex lighting for the built-in software rasterizer.
+function shadeLiquid(o,cam,t){
+ const {normal,position,dye}=o.geometry.attributes;
+ dropNormal.getNormalMatrix(toView.multiplyMatrices(cam.matrixWorldInverse,o.matrixWorld));
+ for(let i=0;i<normal.count;i++){
+  const n=tmpN.fromBufferAttribute(normal,i).applyMatrix3(dropNormal).normalize();
+  const x=position.getX(i),y=position.getY(i),z=position.getZ(i),r=1-sat(n.z);
+  const a=18*x+.8*sin(13*z+t),b=18*y+.8*sin(13*x+t),c=18*z+.8*sin(13*y+t);
+  const w=Math.abs(sin(a+sin(b+t))+sin(b+c+.53*t)+.67*cos(c+a-.6*t));
+  const beam=Math.pow(sat(-.57*n.x+.66*n.y+.48*n.z),22);
+  const rays=smooth((.51-w)/.51)*smooth((Math.abs(n.y)+r*.5-.12)/.73);
+  const f=smooth((n.y+.4*y+.49)/1.11),m=.64*smooth((r-.18)/.58);
+  const glow=smooth((r-.49)/.36),spec=beam*1.3+rays*.6+Math.pow(r,9)+Math.pow(sat(.86*n.x-.38*n.y+.29*n.z),14);
+  dye.setXYZ(i,sat((.18-.17*f)*(1-m)+.12*glow+spec),sat(mix(.86-.53*f,.28,m)+.53*glow+spec),sat(1-.07*f-.11*m+.58*glow+spec));
+ }
+}
+function moveDrop(dt,t,state,cam){
+ playDrop(dt,state,t);clockDrop.value=t;
+ const pulse=.036*sin(3.1*t)+.055*state*sin(5*t);
+ dropCore.scale.set(1-pulse*.5,1+pulse,1-pulse*.5);
+ const pos=dropBody.geometry.attributes.position;
+ for(let k=0;k<pos.count;k++){
+  const y=crestRest[k*3+1],b=smooth((y-.24)/.59);
+  pos.setX(k,crestRest[k*3]+b*.052*sin(t*3.1-3*y));
+ }
+ pos.needsUpdate=true;
+ dropAir.forEach((o,i)=>{
+   const u=(i*.618+t*(.15+.03*(i%4)))%1,y=-.355+.97*u;
+   const a=i*2.4+.22*sin(t+i),r=.95*Math.sqrt(Math.max(.01,.17-y*y*.80))*(.64+.3*sin(i*3.82)**2);
+   o.position.set(r*sin(a)-.02,y,r*cos(a));o.scale.setScalar((.006+.012*(i%5)/4)*sin(Math.PI*u));
+   o.rotation.y=-dropPivot.rotation.y;
+ });
+ if(!R.isWebGLRenderer){dropModel.updateWorldMatrix(true,true);for(const o of waterParts)shadeLiquid(o,cam,t)}
+}
+
 // ---------- Bewohner, Stoffmon und Fundstücke ----------
 const STOFFE={kupfer:['Kupfer','rotbraun, metallisch glänzend',0xc8703f],schwefel:['Schwefel','gelbes Pulver',0xf2d43a],alu:['Aluminium','silbrig, metallisch glänzend',0xc9d0d8],ethanol:['Ethanol','farblos, klar, riecht stechend',0xd9ecff],essig:['Essig','farblos, riecht sauer',0xefe8c0],kalkwasser:['Kalkwasser','farblos, klar',0xe3f1ff],zucker:['Zucker','weiße Kristalle, schmeckt süß',0xfffaf0],oel:['Speiseöl','gelblich, klar, fettig',0xf2c94c]};
 const MONS={flammi:['Flammi','Feuer','am Vulkan','brennbar ist'],tropfi:['Tropfi','Wasser','am See','sich in Wasser löst'],magnetix:['Magnetix','Magnet','in der Mine','magnetisch ist'],brocki:['Brocki','Gestein','in der Mine','eine Dichte zwischen 1,5 und 3 g/cm³ hat'],voltaro:['Voltaro','Strom','auf der Wiese','elektrischen Strom leitet'],frosti:['Frosti','Eis','im Schneefeld','schon unter 0 °C schmilzt'],zitrolli:['Zitrolli','Säure','im Zitronenhain','sauer ist'],laugo:['Laugo','Lauge','am See','alkalisch ist'],flaumi:['Flaumi','Schwebe','auf der Wiese','eine kleinere Dichte als Wasser hat']};
@@ -1782,14 +1876,7 @@ function actor(kind,id,name,x,z,o={}){
 function limbs(g,c,foot,arms=true){
  for(let a of [-1,1]){if(arms)orb(g,c,a*.535,-.101,0,.176,.097,.132).rotation.z=a*.58;orb(g,foot,a*.216,-.407,.09,.138,.086,.165)}}
 const shapes={
- tropfi(g){
-  const c=0x099dfa,path=[[.001,-.445],[.29,-.408],[.473,-.281],[.549,-.103],[.545,.112],[.458,.279],[.291,.419],[.151,.558],[.095,.7],[.001,.8]];
-  let geo=new T.LatheGeometry(new T.SplineCurve(path.map(([x,y])=>new T.Vector2(x,y))).getPoints(31),40),P=geo.attributes.position;
-  for(let j=0;j<P.count;j++)P.setX(j,P.getX(j)+.23*smooth((P.getY(j)-.38)/.43));
-  geo.computeVertexNormals();
-  let o=mesh(g,geo,c,0,0,0,1,1,.95);o.material.roughness=.14;o.material.emissive.setHex(0x0052ba);
-  orb(g,0x79eeff,0,-.263,.08,.431,.184,.372);orb(g,white,-.286,.249,.292,.091,.044,.061).rotation.z=.48;
-  face(g,.009,.49,.918);limbs(g,c,blue)},
+ tropfi(g){g.add(dropPivot)},
  magnetix(g){
   const c=0xc3cad6;orb(g,c,0,0,0,.52,.48,.49);
   let m=mesh(g,new T.TorusGeometry(.27,.1,8,18,Math.PI),0xe23b3b,0,.5,-.04,1,1,1);
@@ -1867,6 +1954,7 @@ const placeMon=(id,x,z,s=.82,lift=0)=>{
  let a=actor('mon',id,MONS[id][0],x,z,{g,s,top:.95,lift,see:15});if(lift<=0)obstacles.push([x,z,.4]);
  if(id!=='tropfi')drop(blob(1.19*s,.94*s),x,z);return a};
 for(let id in spots)placeMon(id,...spots[id],id==='tropfi'?.87:.82,id==='tropfi'?-.02:id==='flaumi'?.75:0);
+const lakeDrop=actors.find(a=>a.id==='tropfi');lakeDrop.top=1.98;
 const tropfiRipples=[0,1,2].map(()=>{let o=ring(S,0x9bfeff,-15.2,-.127,7.4,.63,.009);o.material.emissive.setHex(0x85eaff);o.rotation.x=Math.PI/2;return o});
 const DIR={down:0,left:-Math.PI/2,right:Math.PI/2,up:Math.PI};
 const placeNpc=(id,name,label,x,z,dir,talk)=>{
@@ -2071,18 +2159,23 @@ function prepareStudio(){
  if(studioScene.userData.backdrop){const old=studioScene.userData.backdrop;studioScene.remove(old);old.geometry.dispose()}
  studioScene.userData.backdrop=bg;studioScene.add(bg);
 }
-let showKolbe=location.hash==='#kolbe',gesture=0;
+let showKolbe=location.hash==='#kolbe',showDrop=location.hash==='#tropfi',gesture=0;
+function resetDrop(){
+ lakeDrop.g.add(dropPivot);dropPivot.position.set(0,0,0);dropPivot.scale.setScalar(1);dropPivot.rotation.y=0;
+}
 function switchModel(){
- const other=showKolbe?hero:professor;
+ resetDrop();
+ const other=showKolbe||showDrop?hero:professor;
  if(other===hero){S.add(hero);hero.position.copy(snapshot.pos);hero.rotation.y=snapshot.rot}
  else{kolbeActor.g.add(professor);professor.rotation.y=0;professor.scale.setScalar(1.075)}
- const selected=showKolbe?professor:hero;
+ if(showDrop){kolbeActor.g.add(professor);professor.scale.setScalar(1.075);professor.rotation.y=0}
+ const selected=showDrop?dropPivot:showKolbe?professor:hero;
  studioScene.add(selected);selected.position.set(0,0,0);selected.scale.setScalar(1);
- $('who').textContent=showKolbe?'Prof. Kolbe':'Forscher';
- $('swap').textContent=showKolbe?'Forscher ansehen':'Prof. Kolbe ansehen';
- gesture=0;studRun=false;turnTo=studAngle=showKolbe?-.23:-.49;studZoom=zoomTo=0;updateButtons();
+ $('who').textContent=showDrop?'Tropfi':showKolbe?'Prof. Kolbe':'Forscher';
+ $('swap').textContent=showDrop?'Forscher ansehen':showKolbe?'Tropfi ansehen':'Prof. Kolbe ansehen';
+ gesture=0;studRun=false;turnTo=studAngle=showDrop?.13:showKolbe?-.23:-.49;studZoom=zoomTo=0;updateButtons();
 }
-$('swap').onclick=()=>{showKolbe=!showKolbe;switchModel()};
+$('swap').onclick=()=>{const next=!showDrop&&!showKolbe;showDrop=showKolbe;showKolbe=next;switchModel()};
 function setInspect(flag){
  if(flag===inspecting)return;
  stop();fingers.clear();inspecting=flag;
@@ -2094,31 +2187,32 @@ function setInspect(flag){
  }else{
    S.add(hero);hero.position.copy(snapshot.pos);hero.rotation.y=snapshot.rot;
    kolbeActor.g.add(professor);professor.scale.setScalar(1.075);professor.rotation.y=0;
-   last=performance.now();
+   resetDrop();last=performance.now();
  }
  updateButtons();
 }
 function updateButtons(){
- $('jog').setAttribute('aria-pressed',String(showKolbe?gesture!==0:studRun));
- $('jog').querySelector('span').textContent=showKolbe?['Winken','Erklären','Ruhe'][gesture]:'Laufen';
- $('jog').querySelector('svg').style.display=showKolbe?'none':'';
+ $('jog').setAttribute('aria-pressed',String(showKolbe||showDrop?gesture!==0:studRun));
+ $('jog').querySelector('span').textContent=showDrop?['Schwimmen','Freude','Ruhe'][gesture]:showKolbe?['Winken','Erklären','Ruhe'][gesture]:'Laufen';
+ $('jog').querySelector('svg').style.display=showKolbe||showDrop?'none':'';
  $('detail').setAttribute('aria-pressed',String(zoomTo>.5));
 }
 $('inspect').onclick=()=>setInspect(true);
 $('leave').onclick=()=>setInspect(false);
-$('jog').onclick=()=>{if(showKolbe)gesture=(gesture+1)%3;else studRun=!studRun;updateButtons()};
+$('jog').onclick=()=>{if(showKolbe||showDrop)gesture=(gesture+1)%3;else studRun=!studRun;updateButtons()};
 $('flip').onclick=()=>{turnTo+=Math.PI};
 $('detail').onclick=()=>{zoomTo=zoomTo>.5?0:1;updateButtons()};
 function viewModel(dt){
  const ease=1-Math.exp(-dt*8.6);
  studAngle+=ease*(turnTo-studAngle);studZoom+=ease*(zoomTo-studZoom);
- if(showKolbe){professor.rotation.y=studAngle;animateKolbe(dt,gesture,elapsed)}
+ if(showDrop){dropPivot.rotation.y=studAngle;dropPivot.position.y=.79;dropPivot.scale.setScalar(1.04)}
+ else if(showKolbe){professor.rotation.y=studAngle;animateKolbe(dt,gesture,elapsed)}
  else{hero.rotation.y=studAngle;animateResearcher(dt,studRun,elapsed)}
  const ratio=studioCam.aspect,z=studZoom;
  const compact=innerHeight<560;
  const height=compact?3.18:showKolbe?3.06:2.86;
- const span=mix(height,Math.max(showKolbe?1.54:1.37,Math.min(2.65,(showKolbe?1.21:.96)/ratio)),z);
- const center=mix(compact?.891:showKolbe?1.09:1.006,showKolbe?1.57:1.66,z),d=span/(2*Math.tan(33*Math.PI/360));
+ const span=showDrop?mix(Math.max(compact?2.95:2.55,1.78/ratio),1.46,z):mix(height,Math.max(showKolbe?1.54:1.37,Math.min(2.65,(showKolbe?1.21:.96)/ratio)),z);
+ const center=showDrop?mix(compact?.89:1.02,.92,z):mix(compact?.891:showKolbe?1.09:1.006,showKolbe?1.57:1.66,z),d=span/(2*Math.tan(33*Math.PI/360));
  studioCam.position.set(0,center,d);
  studioCam.updateProjectionMatrix();studioCam.updateMatrixWorld();
  const bg=studioScene.userData.backdrop;
@@ -2134,6 +2228,7 @@ function viewModel(dt){
   }
  }
  dye.needsUpdate=true;
+ if(showDrop)moveDrop(dt,elapsed,gesture,studioCam);
  R.render(studioScene,studioCam);
 }
 
@@ -2220,6 +2315,8 @@ actors.forEach((a,i)=>{
  let v=tagPoint.set(a.x,a.y+a.top+(a.lift||0),a.z).project(camera),hide=d>a.see||v.z>1||v.z<0||Math.abs(v.x)>.93||Math.abs(v.y)>.9||behindWall(a);
  if(a.tag.hidden!==hide)a.tag.hidden=hide;
  if(!hide){a.tag.style.left=(1+v.x)*50+'%';a.tag.style.top=(1-v.y)*50+'%'}});
+if(dist(lakeDrop)<60)lakeDrop.g.position.y+=.21;
+if(dist(lakeDrop)<38)moveDrop(dt,elapsed,dist(lakeDrop)<3?2:dist(lakeDrop)<7?1:0,camera);
 tropfiRipples.forEach((o,j)=>{let r=.81+((elapsed*.54+j/3)%1)*.84;o.scale.set(r,r*.68,1)});
 let label=near?near.label:'Suchen';if($('use').textContent!==label)$('use').textContent=label;
 paint(now);unveil();requestAnimationFrame(frame)}
