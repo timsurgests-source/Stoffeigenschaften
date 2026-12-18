@@ -77,6 +77,16 @@ Fenster des 2D-Spiels erscheinen dann über der 3D-Ansicht.
   Besetzung in `audio/WELT_STIMMEN.md`). Sie laufen, wenn der Ton im Spiel an ist.
 - Truhen öffnen sich, wenn man sie antippt oder daneben die Taste unten rechts drückt.
 
+### Figuren und Gebäude in Salzhafen
+
+- `salzhafen.html` lädt beim Start Astras Modelle: neun Leute (`hanne`, `finn`,
+  `kira`, `lotte`, `jorge`, `ole`, `mia`, `sami`, `bodo_hafen`), vier Stoffmon
+  (`salzling`, `destillo`, `sandkrab`, `ferrox`), vier Gebäude (`trennlabor`,
+  `hafenamt`, `fischerhaus`, `salzsiederei`) und den Kutter (`fischerboot`).
+- Fehlt eine Datei (zum Beispiel offline), erscheint dafür die alte einfache Figur.
+- Leute grüßen, wenn man näher kommt, und erklären danach; Stoffmon zeigen je
+  nach Abstand ihre zwei Bewegungen (Liste `figs`).
+
 ### Figuren in Kolbenhausen
 
 - Magnetix, Voltaro, Frosti, Zitrolli, Laugo und Flaumi nutzen die Modelle mit
