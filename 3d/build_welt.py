@@ -151,8 +151,9 @@ BRIDGE += r"""
       else { S.selW++; sfx('bad'); F.msgs = [['bad', 'Nicht ganz: Bei ' + (wrong.length === 1 ? 'einer Karte' : wrong.length + ' Karten') + ' liegst du falsch. Vergleiche ' + W.buch + '.']]; save(); }
     };
     // Beim Antippen einer Futterkarte wird das Fenster neu gezeichnet. Die Scroll-Stelle bleibt dabei erhalten.
-    const stay = f => a => { const w = document.querySelector('#screen .win'), y = w ? w.scrollTop : 0, r = f(a); queueMicrotask(() => { const n = document.querySelector('#screen .win'); if (n) n.scrollTop = y; }); return r; };
-    ACT.feed = stay(ACT.feed); ACT.feedServe = stay(ACT.feedServe);
+    // Das gilt auch für das Anbieten bei einer Begegnung (Fenster und Kartenliste).
+    const stay = f => a => { const Q = ['#screen .win', '#screen .scrollbox'], y = Q.map(q => { const e = document.querySelector(q); return e ? e.scrollTop : 0; }), r = f(a); queueMicrotask(() => Q.forEach((q, i) => { const e = document.querySelector(q); if (e) e.scrollTop = y[i]; })); return r; };
+    ACT.feed = stay(ACT.feed); ACT.feedServe = stay(ACT.feedServe); ACT.offer = stay(ACT.offer);
     // Das Team-Fenster des 2D-Spiels wird nachträglich ergänzt (Seltenheit am Kartenrahmen, Aufgabe statt Wunsch).
     const team0 = menuTeam;
     menuTeam = function () {
