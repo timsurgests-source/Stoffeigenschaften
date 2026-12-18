@@ -114,7 +114,14 @@ async function openExpedition(){
  if(!WORLD_NAMES[W])throw Error('Diese Welt gibt es nicht');
  document.title='Stoffmon 3D – '+WORLD_NAMES[W];for(let e of document.querySelectorAll('.wname'))e.textContent=e.tagName==='SMALL'?WORLD_NAMES[W].toUpperCase():WORLD_NAMES[W];
  const {B,core}=await loadCore(W);
+ // Laborgebäude dieser Welt (Modell von Astra). Fehlt die Datei, steht dort ein gewöhnliches Haus.
+ const LAB_ID={3:'reaktionslabor',4:'brennlabor',5:'huettenlabor',6:'elementlabor',7:'salzlabor',8:'redoxlabor',9:'molekuellabor',10:'saeurelabor',11:'kettenlabor'}[W];
+ const labBytes=await fetch('./models/'+LAB_ID+'.glb').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
 """)
+# Der Modell-Lader kann auch unbewegte Gebäude an eine beliebige Stelle setzen
+rep("function makeResearcher(buffer){", "function makeResearcher(buffer,parent,scale=1.216){")
+rep("const root=nodes[0];hero.add(root);\n root.scale.setScalar(1.216);", "const root=nodes[0];(parent||hero).add(root);\n root.scale.setScalar(scale);")
+rep("const actions=gltf.animations.map(", "const actions=(gltf.animations||[]).map(")
 
 # ---------- Gelände aus der 2D-Karte ----------
 cut("// ================= Salzhafen =================", "// Der Boden besteht aus Kacheln", r"""// ================= Allgemeine Welt aus der Karte des 2D-Spiels =================
@@ -160,10 +167,12 @@ rep("if(y<.02||wayD(x,z)<-.1||occupied(x,z)||Object.values(spots).some(([a,b])=>
 
 # ---------- Häuser, Bäume, Felsen, hohes Gras ----------
 cut("// ---------- Hafenort ----------", "bake();", r"""// ---------- Landschaft aus der Karte ----------
-const ROOFS=[0xc8453a,0x3f7fbf,0xf05528,0x4f9a5b,0x8e5bd9,0xd9a300];
+const ROOFS=[0xc8453a,0x3f7fbf,0xf05528,0x4f9a5b,0x8e5bd9,0xd9a300],labs=[];
 MAP.B.forEach((b,k)=>{
  let x=WX(b.x+(b.w-1)/2),z=WZ(b.y+(b.h-1)/2)-.15;
- house(x,z,H(x,z)+.05,b.roof?hexInt(b.roof):ROOFS[(k+W)%6],cream,b.w*TS-.6,Math.max(2.4,b.h*TS-1.5),!!TH[4])});
+ let w=b.w*TS-.6,d=Math.max(2.4,b.h*TS-1.5);
+ if(b.id===LAB_ID&&labBytes){labs.push([x,H(x,z)+.05,z]);obstacles.push([x-w*.24,z,d*.56],[x+w*.24,z,d*.56]);return}
+ house(x,z,H(x,z)+.05,b.roof?hexInt(b.roof):ROOFS[(k+W)%6],cream,w,d,!!TH[4])});
 for(let s of MAP.SG)signpost(WX(s.x),WZ(s.y));
 for(let j=0;j<MH;j++)for(let i=0;i<MW;i++){
  let ch=tile(i,j),x=WX(i),z=WZ(j);
@@ -187,6 +196,7 @@ function animateWorld(t){
   o.visible=q>.001;o.scale.setScalar(q);o.position.y+=.001*sin(t+b)}}
 """)
 rep("const hero=group(S,17.6,0,5.25);", "const hero=group(S,WX(B.S().x),0,WZ(B.S().y));")
+rep("const animateResearcher=makeResearcher(modelBytes);", "const animateResearcher=makeResearcher(modelBytes);\nfor(let [x,y,z] of labs)makeResearcher(labBytes,group(S,x,y,z),1);")
 
 # ---------- Leute, Schilder, Türen, Foto-Orte, Truhen ----------
 cut("const MONS={salzling:", "let target=null,near=null", "")
