@@ -1285,6 +1285,15 @@ surface(S,10,10,(u,v)=>[u*260-130,-.39,v*260-130,0x3f7f6a],"glass");
 
 function boulder(x,y,z,w,h,d,high=0,p=S){
  const detail=high?13:7, j=rand()*100,rockHue=tint(0x575671,0x918075,rand());
+ if(!high&&w>7){
+  outcrop(x,y,z,w,h,d,Math.floor(j),false,h>17?2:0);
+  outcrop(x+w*.6,y,z,w*.65,h*.68,d*.85,Math.floor(j)+6);
+  return
+ }
+ if(!high&&w>.68&&z<-12&&x>-12&&w<4){
+  const low=hypot(x+1.3,z+24)<2.3;
+  return outcrop(x,y-h*.86,z,w,low?h*.87:1.88*h,d,Math.floor(j),x>12)
+ }
  return surface(p,detail,high?9:5,(u,v)=>{
  let a=u*TAU,t=(v-.5)*Math.PI,f=cos(t);
  let X=sin(a)*f,Y=sin(t),Z=-cos(a)*f;
@@ -1296,19 +1305,37 @@ function boulder(x,y,z,w,h,d,high=0,p=S){
  let vein=Math.abs(Y*7+co*4+X*.76)%2<.24;
  return [x+w*crisp(X)*r,y+h*(crisp(Y)*r+lift),z+d*crisp(Z)*r,tone(col, .72+.6*co+(vein?.13:0))]
  },'stone')}
+// Ring profiles with worn bevels, fractured faces and bands of darker stone.
+function outcrop(x,y,z,w,h,d,key,basalt=false,cap=false){
+ const rings=[[-.12,.92],[.09,1],[.39,.94],[.43,.88],[.46,.92],[.74,.81],[.91,.73],[.985,.54],[1,.001]];
+ const n=basalt?12:18;
+ surface(S,n,rings.length-1,(u,v,i,j)=>{
+  const [t,r]=rings[j],a=TAU*u+.08*t+.73*key;
+  const face=hash(key,i%n),ridge=.84+.24*face+.064*sin(3*a+key);
+  const k=r*ridge,dy=r*(.073*cos(3*a+key)+.034*sin(a+4*t))+.056*t*sin(key);
+  let c=tint(basalt?0x28213a:0x393955,basalt?0x865049:0xc2a082,.17+.39*t+.28*face);
+  if(j===3)c=tone(c,.56);
+  if(j===6)c=tone(c,1.14);
+  if(cap&&j>5)c=tint(c,cap===2?0xe9f7ff:0x8dbd37,j===6?.44:1);
+  return [x+w*(sin(a)*k+.22*t*sin(key)),y+h*(t+dy),z-d*cos(a)*k,c]
+ },'stone')
+}
 function ledge(x,y,z,r,h){
- let layers=22,cols=26,j=rand()*88;
- surface(S,cols,layers,(u,v)=>{
- let a=TAU*u,t=sin(a),q=cos(a),vertical=fb(t*4.5+q*2.2+j,v*2);
- let e=(.59+.47*vertical+.11*noise(v*9+j,t*3))*(1.34-.43*v);
- let top=.88+.16*noise(t*2.5+j,q*1.7);
- let color=tint(0x484966,0xb69178,smooth((vertical-.13)*1.65));
- color=tint(color,0x467c32,smooth((v+vertical*.08-.936)*16));
- return [x+r*e*t,y+h*v*top,z-r*e*q,tone(color,.63+.51*v+.15*sin(v*30+vertical*3))]
- },'stone');
- for(let i=0;i<14;i++){let a=TAU*i/14,u=x+r*.65*sin(a),v=z+r*.65*cos(a);
- boulder(u,y+h*.89,v,r*.52,h*.094,r*.45,1);
- if(i%2===0)grove(u,y+h*.98,v,r*.31,i%3)}
+ const j=rand()*88,ice=x<-18&&z<-10;
+ const wall=z<-27&&Math.abs(x)<12;
+ if(wall)z-=.75;
+ outcrop(x,y,z,r*1.35,h,r*1.25,Math.floor(j),false,ice?2:1);
+ for(let i=0;i<9;i++){
+  const a=TAU*i/9+j,X=x+r*.85*sin(a),Z=z+r*.83*cos(a);
+  const high=h*(.51+.46*hash(i,Math.floor(j)));
+  if(wall&&Math.abs(X+1.3)<2.8&&Z>-30)continue;
+  outcrop(X,y,Z,r*.61,high,r*.51,i+Math.floor(j),false,ice?2:1)
+ }
+ for(let i=0;i<14;i++){
+  let a=TAU*i/14,u=x+r*.53*sin(a),v=z+r*.53*cos(a);
+  boulder(u,y+h*.94,v,r*.4,h*.075,r*.4,ice?0:1);
+  if(i%2===0)grove(u,y+h*.967,v,r*.22,i%3)
+ }
 }
 function grove(x,y,z,r,shade=0){
  for(let k=0;k<6;k++){
@@ -1953,15 +1980,71 @@ for(let x of [-11,-3.5,4.5,13.5,21,28])lamp(x,x>0&&x<12?11.3:8.3);
 // Mine: Felswand, Stollen, Gleis und Lore
 for(let i=0;i<5;i++)ledge(-10.5+i*4.6,-1,-30+.6*sin(i*2),3.3,7+rand()*3);
 {const x=-1.3,z=-26.1,y=H(x,z);
- for(let s of [-1,1])beam(S,oak,[x+s*1.2,y-.2,z],[x+s*1.05,y+2.4,z],.14,.9,6);
- beam(S,oak,[x-1.4,y+2.45,z],[x+1.4,y+2.45,z],.15,1,6);box(S,0x15121c,x,y+1.2,z-.45,2.2,2.5,.7);
- cyl(S,0x2c3a4c,x+1.45,y+1.9,z+.1,.03,.5,1,5);type(orb(S,0xffd86a,x+1.45,y+1.6,z+.1,.11,.15,.11),'radiant');
+ const tunnel=group(S,x,y,z+.45),iron=0x30405a;
+ // Recessed opening and concentric tunnel ribs
+ box(tunnel,0x151327,0,1.22,-.21,2.77,3.2,.18);
+ for(let k=0;k<3;k++){
+  const r=1.42-.22*k;
+  for(let i=0;i<12;i++){
+   let a=(i+.5)*Math.PI/12;
+   box(tunnel,[0x302539,0x201e32,0x161328][k],r*cos(a),1.52+r*sin(a),-.13+.035*k,.32,r*.31,.16).rotation.z=a
+  }
+  for(const s of [-1,1])box(tunnel,0x312438,s*r,.71,-.13+.035*k,.2,1.58,.2)
+ }
+ for(let i=0;i<13;i++){
+  const a=(i+.5)*Math.PI/13,r=1.72;
+  box(tunnel,[0x877080,0xb79a89,0x786577,0x9b8390][i%4],r*cos(a),1.54+r*sin(a),.02,i===6?.85:.64,.417,.83).rotation.z=a
+ }
+ for(const s of [-1,1]){
+  for(let i=0;i<4;i++)box(tunnel,i%2?0x927c78:0x625771,s*1.75,.12+i*.4,.04,.68,.39,.82);
+  box(tunnel,0xa3532a,s*1.35,1.14,.47,.3,2.82,.33).rotation.z=s*.054;
+  for(let h of [.26,1.95,2.53]){
+   box(tunnel,iron,s*(1.41-.054*h),h,.47,.36,.19,.38);
+   orb(tunnel,brass,s*(1.41-.054*h),h,.675,.053,.053,.034,bush)
+  }
+  beam(tunnel,0xc67335,[s*1.3,1.73,.46],[s*.55,2.47,.46],.11,1,6);
+  const lamp=group(tunnel,s*1.73,1.78,.77);
+  box(lamp,iron,0,.48,-.17,.085,.08,.51);
+  ring(lamp,brass,0,.32,0,.113,.024);
+  type(cyl(lamp,0xffdb66,0,0,0,.144,.35,.88,8),'radiant');
+  for(let b of [-1,1])cyl(lamp,iron,0,.2*b,0,.204,.089,.77,8);
+  for(let i=0;i<4;i++)cyl(lamp,oak,.115*sin(i*1.57),0,.115*cos(i*1.57),.014,.39,1,5);
+  for(let i=0;i<4;i++){
+   const X=x+s*(2.53+i*.68),Z=z-.62-i*.19;
+   outcrop(X,H(X,Z)-.65,Z,.99,3.8+.84*sin(i*3+s),1.13,72+i+5*s);
+  }
+  for(let j=0;j<4;j++){
+   const dx=s*(2.15+.21*j),dz=.7+.1*sin(j);
+   const g=group(tunnel,dx,H(x+dx,z+.45+dz)-y-.12,dz);
+   type(orb(g,0x514967,0,.098,0,.32,.24,.31,bush),"stone");
+   g.rotation.z=-s*(j-.9)*.26;
+   const h=[.85,1.46,1.11,.7][j];
+   type(cyl(g,0x218fa1,0,h*.4,0,.132,h*.8,.92,6),'glass');
+   type(cyl(g,0x74f7fe,0,h*.9,0,.144,h*.2,0,6),'glass')
+  }
+ }
+ box(tunnel,0x944524,0,2.51,.49,3.9,.33,.41);
+ box(tunnel,0xf2a456,0,2.66,.714,3.92,.048,.045);
+ cyl(tunnel,iron,0,2.83,.74,.5,.13,1,8).rotation.x=Math.PI/2;
+ ring(tunnel,brass,0,2.83,.82,.427,.039);
+ for(let s of [-1,1]){
+  const tool=group(tunnel,0,2.83,.86);tool.rotation.z=s*.73;
+  box(tool,0xffb956,0,-.02,0,.064,.61,.04);
+  box(tool,0xd1efff,0,.216,0,.356,.086,.055)
+ }
  for(let k=0;k<12;k++){
   let a=z+.3+k*.55,b=a+.55;
   for(let s of [-1,1])beam(S,0x5a5f6b,[x+s*.3,H(x,a)+.07,a],[x+s*.3,H(x,b)+.07,b],.035,1,4);
   box(S,oak,x,H(x,a)+.03,a,.95,.07,.16)}
  const cz=z+5.2,cy=H(x,cz);obstacles.push([x,cz,.75]);
- box(S,0x5d6470,x,cy+.55,cz,.85,.5,1.15);box(S,0x3d434d,x,cy+.3,cz,.95,.1,1.25);
+ box(S,0x627797,x,cy+.55,cz,.85,.5,1.15);
+ for(let s of [-1,1]){
+  box(S,0x35445d,x,cy+.55+s*.24,cz,.98,.088,1.25);
+  box(S,0x35445d,x+s*.36,cy+.55,cz+.594,.078,.49,.05);
+  for(let t of [-1,1])orb(S,brass,x+s*.36,cy+.55+.15*t,cz+.63,.037,.037,.025,bush)
+ }
+ box(S,0xe89b36,x,cy+.55,cz+.59,.21,.21,.06).rotation.z=.785;
+ box(S,0x3d434d,x,cy+.3,cz,.95,.1,1.25);
  for(let s of [-1,1])for(let q of [-1,1])cyl(S,0x23242c,x+s*.36,cy+.2,cz+q*.4,.16,.08,1,10).rotation.z=Math.PI/2;
  for(let k=0;k<6;k++)stone(S,[0xc8703f,0x8a929c,0x6c6870][k%3],x-.2+rand()*.4,cy+.85,cz-.35+rand()*.7,.17,.14,.17)}
 for(let [a,b] of [[17,2],[18,2],[22,2],[23,2],[29,2],[29,3],[23,5],[29,8],[17,8],[21,7]]){
@@ -1982,9 +2065,29 @@ for(let [x,z] of [[15,-23.5],[31.5,-13],[23,-15.5],[17.2,-10.8]]){
  beam(S,0x3a2a2a,[x,y-.1,z],[x+.2,y+h,z],.13,.5,6);
  for(let k=0;k<4;k++){let b=k*1.7+rand();beam(S,0x3a2a2a,[x+.1,y+h*(.5+.1*k),z],[x+.1+cos(b)*.7,y+h*(.75+.12*k),z+sin(b)*.7],.05,.3,5)}}
 type(cyl(S,0xff6a1f,VOL[0],H(VOL[0],VOL[1])+.35,VOL[1],3.1,.3,1,20),'radiant');
-type(surface(S,3,26,(u,v)=>{
- let x=mix(VOL[0]-2.6,35.5,v)+(u-.5)*(.9+.7*sin(v*9))+.8*sin(v*7),z=mix(VOL[1]+2.2,-27.5,v);
- return [x,H(x,z)+.1,z,tint(0xffb23a,0xb5301c,v)]}),'radiant');
+// The vents follow the actual terrain. Jagged basalt columns flank the flows.
+const vents=[[1.87,14,.67],[2.25,17,1.08],[2.59,12,.46],[2.93,15,.85]];
+function flowAngle(angle,v){return angle+.072*sin(v*9+angle*5)+.028*sin(v*21)+.012*sin(v*40)}
+for(let i=0;i<39;i++){
+ const a=TAU*i/39,r=3.36+.36*sin(7*a),x=VOL[0]+r*cos(a),z=VOL[1]+r*sin(a);
+ outcrop(x,H(x,z)-1.9,z,.94,2.38+1.26*hash(i,71),.91,i,true)
+}
+for(let i=0;i<65;i++){
+ const a=1.57+1.61*hash(i,21),r=7+12*hash(i,55),X=VOL[0]+r*cos(a),Z=VOL[1]+r*sin(a);
+ if(X<BX+1.65&&Z>-BZ-1.65)continue;
+ if(vents.some(([angle,length,width])=>r<length+2.7&&Math.abs(a-flowAngle(angle,(r-2.1)/length))*r<1.03+width*.64))continue;
+ outcrop(X,H(X,Z)-2.5,Z,1.24,2.99+2.55*hash(i,523),1.35,i,true)
+}
+for(let [angle,length,width] of vents){
+ surface(S,8,66,(u,v)=>{
+  const r=2.1+v*length,b=flowAngle(angle,v);
+  const offset=(u-.5)*width*(1.7+.45*cos(v*27)+.27*sin(v*46))*(1-v**8);
+  const x=VOL[0]+r*cos(b)-offset*sin(b),z=VOL[1]+r*sin(b)+offset*cos(b);
+  const temp=1-Math.abs(2*u-1),pulse=.1*sin(v*58+u*5);
+  const color=temp<.34?tint(0x951e20,0xff5311,temp*3):tint(0xff5311,0xffe251,temp+pulse-.15*v);
+  return [x,H(x,z)+.09+.057*temp,z,color]
+ },'radiant',true)
+}
 // Schneefeld
 for(let [a,b] of [[3,3],[6,2],[14,3],[2,10],[14,11],[7,11],[13,6],[8,3],[10,4],[4,8],[12,12]])pine(WX(a)+rand()-.5,WZ(b)+rand()-.5,1.5+rand()*.9);
 for(let [x0,x1,z0,z1] of [[-31.5,-24,-19.5,-15],[-21,-15,-15,-10.5]]){
@@ -2125,7 +2228,14 @@ for(let i=0;i<70;i++){
  let a=rand()*TAU,r=Math.sqrt(rand())*.8;sparkle(LAKE[0]+cos(a)*r*LAKE[2],-.116,LAKE[1]+sin(a)*r*LAKE[3],0xd4feff,.02+rand()*.05).userData.water=true}
 for(let i=0;i<46;i++){let x=rand()*40-20,z=rand()*30-5;sparkle(x,ground(x,z)+.45+rand()*2.2,z,0xffed92,.006+rand()*.015)}
 for(let i=0;i<22;i++){let a=rand()*TAU,r=rand();sparkle(LAVA[0]+cos(a)*r*LAVA[2],lavaY+.3+rand()*1.8,LAVA[1]+sin(a)*r*LAVA[3],0xffa23a,.012+rand()*.02)}
-const smoke=Array.from({length:8},(_,i)=>orb(S,0x8d8791,0,0,0,1));
+const smoke=Array.from({length:8},(_,i)=>{
+ const cloud=group(S,0,0,0);
+ for(let j=0;j<5;j++){
+  const a=j*2.4+i;
+  orb(cloud,[0x77718a,0x93879c,0xa69eac,0xb7abb2,0x79778a][j],.62*sin(a),.31*cos(3*a),.57*cos(a),.7+.17*sin(a),.68,.74,bush)
+ }
+ return cloud
+});
 const craterY=H(VOL[0],VOL[1]);
 function animateWorld(t){
  breeze(t);
@@ -2135,7 +2245,7 @@ function animateWorld(t){
  for(let [o,r,b] of glimmers){
   let q=Math.pow(Math.max(0,cos(t*3+b)),5)*r;
   o.visible=q>.001;if(o.userData.water)o.scale.set(q*1.9,q*.19,q*.44);else{o.scale.setScalar(q);o.position.y+=.001*sin(t+b)}}
- smoke.forEach((o,i)=>{let u=(t*.05+i/8)%1;o.position.set(VOL[0]+u*4+sin(i*2.4+t*.2),craterY+.5+u*11,VOL[1]+cos(i*1.7)*1.2);o.scale.setScalar(1.1+u*2.6)})}
+ smoke.forEach((o,i)=>{let u=(t*.05+i/8)%1;o.position.set(VOL[0]+u*4+sin(i*2.4+t*.2),craterY+.5+u*11,VOL[1]+cos(i*1.7)*1.2);o.rotation.y=t*.14+i;o.scale.setScalar((1.13+u*2.2)*smooth((1-u)*5)*smooth(u*13))})}
 function face(g,y,z,s){for(let i of [-1,1]){orb(g,ink,i*.21*s,y,z,.077*s,.115*s,.055*s);orb(g,white,i*.21*s+.015,y+.04*s,z+.05*s,.026*s);orb(g,0xff8672,i*.322*s,y-.11*s,z-.077*s,.074*s,.042*s,.05*s)}mesh(g,new T.TorusGeometry(.079,.018,6,16,Math.PI),ink,0,y-.06*s,z+.04*s,s,s,s).rotation.z=Math.PI}
 // Standalone GLB, also provided separately in models/ for Blender.
 // This small reader is specific to the packed, untextured glTF exported by build_forscher.py.
