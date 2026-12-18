@@ -33,6 +33,7 @@ BRIDGE = r"""
     map: () => ({ M, MW, MH, B: BUILDINGS, N: NPCS, SG: SIGNS, walk: Array.from(WALK), enc: Object.keys(ENC), hots: WORLD === 3 ? HOTSP : [],
       chests: CHESTS.map((c, i) => ({ x: c.x, y: c.y, w: c.w, i })).filter(c => c.w === WORLD) }),
     chestOpen: i => hasBit(S.chest, i),
+    chest(i) { if (!hasBit(S.chest, i)) openChest(i); },
     tileColor(ch) {
       try {
         const c = tileImg(ch, 0, 0, 0), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
@@ -217,7 +218,7 @@ for(let q of MAP.hots){
 for(let c of MAP.chests){
  if(B.chestOpen(c.i))continue;
  let x=WX(c.x),z=WZ(c.y),g=group(S,x,0,z);box(g,0x8a5a2b,0,0,0,.46,.34,.34);box(g,0xffd23f,0,.02,.18,.1,.12,.03);box(g,0x6b4630,0,.18,0,.5,.06,.38);
- actor('chest','c'+c.i,'Truhe',x,z,{g,top:1.1,see:10,reach:0,ci:c.i})}
+ actor('chest','c'+c.i,'Truhe',x,z,{g,top:1.1,see:10,reach:1.9,ci:c.i})}
 """)
 
 # ---------- Spielablauf ----------
@@ -231,7 +232,7 @@ function show(title,body,actions=[]){stop();let p=$('panel');p.innerHTML='<h2>'+
 const closePanel=()=>$('modal').close();$('close').onclick=closePanel;
 $('help').onclick=()=>show(WORLD_NAMES[W],'<p>Laufe mit dem Steuerkreis, WASD oder den Pfeiltasten. Ziehe über die Landschaft, um dich umzusehen. Mit zwei Fingern oder dem Mausrad zoomst du. ◎ richtet die Kamera aus.</p><p>Tippe auf einen Namen, um hinzulaufen. Mit E oder der Taste unten rechts sprichst du Leute an, liest Schilder und gehst durch Türen. Im hohen Gras tauchen wilde Stoffmon auf.</p><p>Unter „Menü“ findest du Team, Aufträge, Abzeichen und die Abgabe. Dein Spielstand wird in diesem Browser gespeichert.</p>',[['Los geht’s',closePanel]]);
 $('menubtn').onclick=()=>{stop();B.menu()};$('labbtn').onclick=()=>{stop();B.lab()};
-function meet(a){stop();B.interact(a.tx,a.ty)}
+function meet(a){stop();if(a.kind==='chest')B.chest(a.ci);else B.interact(a.tx,a.ty)} // Truhen öffnen sich schon aus der Nähe, nicht erst genau auf dem Feld
 function go(a){target=a;aim=true;route(a)}
 function action(){if(near)meet(near)}
 // Stufen der Stoffmon zurück in den Kolbenhausen-Spielstand schreiben (nur Arten, die es dort gibt)
