@@ -54,7 +54,7 @@ header small{color:#ffd480;letter-spacing:3px}header,nav button{border-radius:16
 <header><svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="#187372"/><path d="M17 9h10m-8 1v9l-8 13q0 2 3 2h16q4 0 3-3l-8-12v-9" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"/><path fill="#ffda54" d="M18 24h8l5 8H13z"/></svg><div><small>STOFFMON</small><b>Kolbenhausen</b></div></header>
 <section id="studio" hidden aria-label="Modelle ansehen">
   <button id="leave" type="button">Zum Spiel</button>
-  <div id="caption"><small>KOLBENHAUSEN</small><select id="who" aria-label="Modell auswählen"><option>Forscher</option><option>Prof. Kolbe</option><option>Tropfi</option><option>Flammi</option><option>Magnetix</option><option>Brocki</option><option>Frosti</option><option>Voltaro</option><option>Zitrolli</option><option>Laugo</option><option>Flaumi</option><option>Labor</option><option>Zuhause</option><option>Omas Haus</option></select>
+  <div id="caption"><small>KOLBENHAUSEN</small><select id="who" aria-label="Modell auswählen"><option>Forscher</option><option>Prof. Kolbe</option><option>Tropfi</option><option>Flammi</option><option>Magnetix</option><option>Brocki</option><option>Frosti</option><option>Voltaro</option><option>Zitrolli</option><option>Laugo</option><option>Flaumi</option><option>Labor</option><option>Zuhause</option><option>Omas Haus</option><option>Oma Hilde</option><option>Bergfrau Bea</option><option>Koch Karl</option><option>Lina</option><option>Busfahrer Bodo</option><option>Vulkanforscher Vito</option><option>Arenawächter</option></select>
   <button id="swap" type="button">Prof. Kolbe ansehen</button></div>
   <div id="controls">
     <button id="flip" type="button"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="5"/><path d="M12 3v18"/></svg>Drehen</button>
@@ -910,14 +910,14 @@ async function openExpedition(){
  const embeddedBrocki=/* embedded brocki */ "";
  const brockiBytes=embeddedBrocki?Uint8Array.from(atob(embeddedBrocki),c=>c.charCodeAt(0)).buffer:
    await fetch('./models/brocki.glb').then(r=>{if(!r.ok)throw Error('Brocki fehlt');return r.arrayBuffer()});
- const extraData={flaumi:/* embedded flaumi */ "",frosti:/* embedded frosti */ "",voltaro:/* embedded voltaro */ "",zitrolli:/* embedded zitrolli */ "",laugo:/* embedded laugo */ ""};
+ const extraData={hilde:/* embedded hilde */ "",bea:/* embedded bea */ "",karl:/* embedded karl */ "",lina:/* embedded lina */ "",bodo:/* embedded bodo */ "",vito:/* embedded vito */ "",waechter:/* embedded waechter */ "",flaumi:/* embedded flaumi */ "",frosti:/* embedded frosti */ "",voltaro:/* embedded voltaro */ "",zitrolli:/* embedded zitrolli */ "",laugo:/* embedded laugo */ ""};
  const newBytes=Object.fromEntries(await Promise.all(Object.entries(extraData).map(async ([id,data])=>{
    if(data)return [id,Uint8Array.from(atob(data),c=>c.charCodeAt(0)).buffer];
    const response=await fetch('./models/'+id+'.glb');
    if(!response.ok)throw Error(id+' fehlt');
    return [id,await response.arrayBuffer()];
  })));
- const startWithModel=['#home','#oma','#labor','#flaumi','#frosti','#voltaro','#zitrolli','#laugo','#brocki','#magnetix','#flammi','#tropfi','#forscher','#kolbe'].includes(location.hash);
+ const startWithModel=['#hilde','#bea','#karl','#lina','#bodo','#vito','#waechter','#home','#oma','#labor','#flaumi','#frosti','#voltaro','#zitrolli','#laugo','#brocki','#magnetix','#flammi','#tropfi','#forscher','#kolbe'].includes(location.hash);
 // A software renderer keeps the 3D camera and a depth buffer on WebGL-less clients.
 function software(){
  const domElement=document.createElement('canvas'),ctx=domElement.getContext('2d',{alpha:false});
@@ -2291,7 +2291,6 @@ function animateWorld(t){
   let q=Math.pow(Math.max(0,cos(t*3+b)),5)*r;
   o.visible=q>.001;if(o.userData.water)o.scale.set(q*1.9,q*.19,q*.44);else{o.scale.setScalar(q);o.position.y+=.001*sin(t+b)}}
  smoke.forEach((o,i)=>{let u=(t*.05+i/8)%1;o.position.set(VOL[0]+u*4+sin(i*2.4+t*.2),craterY+.5+u*11,VOL[1]+cos(i*1.7)*1.2);o.rotation.y=t*.14+i;o.scale.setScalar((1.13+u*2.2)*smooth((1-u)*5)*smooth(u*13))})}
-function face(g,y,z,s){for(let i of [-1,1]){orb(g,ink,i*.21*s,y,z,.077*s,.115*s,.055*s);orb(g,white,i*.21*s+.015,y+.04*s,z+.05*s,.026*s);orb(g,0xff8672,i*.322*s,y-.11*s,z-.077*s,.074*s,.042*s,.05*s)}mesh(g,new T.TorusGeometry(.079,.018,6,16,Math.PI),ink,0,y-.06*s,z+.04*s,s,s,s).rotation.z=Math.PI}
 // Standalone GLB, also provided separately in models/ for Blender.
 // This small reader is specific to the packed, untextured glTF exported by build_forscher.py.
 const hero=group(S,.75,0,12.5);
@@ -2723,31 +2722,26 @@ const shapes={
  zitrolli(g){g.add(newcomers.zitrolli.pivot)},
  laugo(g){g.add(newcomers.laugo.pivot)},
  flaumi(g){g.add(newcomers.flaumi.pivot)}};
-function person(g,o){
- const {skin=0xf2c29b,top,legs=0x34495e,hair=0x5a3a22,shoe=0x3a2a22,s=1.2}=o;g.scale.setScalar(s);
- for(let a of [-1,1]){
-  cyl(g,legs,a*.12,.36,0,.105,.62,.9,8);orb(g,shoe,a*.12,.07,.05,.13,.08,.19);
-  beam(g,top,[a*.27,1.12,0],[a*.36,.66,.04],.075,.85,7);orb(g,skin,a*.37,.62,.05,.075)}
- cyl(g,top,0,.92,0,.27,.62,.82,12);cyl(g,skin,0,1.24,0,.08,.1,1,8);
- orb(g,skin,0,1.5,0,.27,.27,.26);orb(g,hair,0,1.6,-.05,.285,.22,.275);
- face(g,1.47,.235,.62)}
-const looks={
- prof(g){g.add(professor);professor.scale.setScalar(1.075)},
- guard(g){person(g,{top:0x3f5f8a,legs:0x2c3a4c,hair:0x3a2a22});orb(g,0x8f9bb0,0,1.64,0,.3,.21,.3);cyl(g,0xd64545,0,1.9,-.02,.05,.24,.4,6);
-  beam(g,oak,[.46,.02,.1],[.46,2.1,.1],.03,1,6);cyl(g,0xd9dde6,.46,2.22,.1,.07,.26,.02,6);orb(g,gold,-.42,.86,.12,.2,.24,.05)},
- oma(g){person(g,{top:0x9b6bb0,legs:0x6b4a7a,hair:0xe1e4ea});cyl(g,0x6b4a7a,0,.42,0,.36,.72,.62,12);orb(g,0xe1e4ea,0,1.78,-.12,.14);
-  for(let a of [-1,1])ring(g,brass,a*.115,1.48,.25,.07,.012);orb(g,0xfffaf0,.4,.72,.12,.11,.1,.08)},
- koch(g){person(g,{top:0xffffff,legs:0x3a3f4a,hair:0x5a3a22});cyl(g,0xffffff,0,1.84,0,.2,.34,1.2,12);orb(g,0xffffff,0,2.02,0,.26,.14,.26);
-  box(g,0xd64545,0,1.2,.2,.16,.08,.1);beam(g,0xb07a45,[.4,.6,.1],[.52,1.05,.2],.02);orb(g,0x9aa3b2,.53,1.1,.21,.07,.04,.07)},
- lina(g){person(g,{top:0xff8fb3,legs:0x4a6fa5,hair:0xd98a2b,s:.95});for(let a of [-1,1]){orb(g,0xd98a2b,a*.32,1.5,-.06,.1,.14,.1);orb(g,0x48c9f5,a*.27,1.6,-.04,.04)}},
- bea(g){person(g,{top:0xe08a2a,legs:0x5a4a3a,hair:0x6b3a22});orb(g,0xf6c21c,0,1.66,0,.31,.19,.31);cyl(g,0xf6c21c,0,1.6,.04,.34,.04,1,12);
-  orb(g,0xfff3a0,0,1.7,.28,.06);colors[0xfff3a0].emissive.setHex(0xb39a1a);beam(g,oak,[.44,.3,.1],[.44,1.5,.1],.03,1,6);
-  let pick=beam(g,0x8a929c,[.14,1.42,.1],[.74,1.42,.1],.045,.3,5)},
- vito(g){person(g,{top:0xd0432b,legs:0xa83422,hair:0xd0432b,shoe:0x3a3f4a});orb(g,0xd0432b,0,1.56,-.04,.31,.3,.3);
-  for(let a of [-1,1]){ring(g,brass,a*.12,1.5,.25,.08,.02);orb(g,0x7fd6ff,a*.12,1.5,.24,.07,.07,.02)}
-  cyl(g,0xf4f6fa,.4,.8,.12,.02,.4,1,6);orb(g,0xd64545,.4,.6,.12,.04)},
- bus(g){person(g,{top:0x2f4f8f,legs:0x24406f,hair:0x3a2a22});cyl(g,0x24406f,0,1.74,0,.27,.14,.95,12);box(g,0x1b2f55,0,1.69,.22,.4,.03,.2);
-  orb(g,gold,0,1.76,.26,.05);box(g,0x5a3a22,0,1.38,.25,.18,.04,.04)}};
+// Keep the dialogue IDs independent from model names and the #oma cottage.
+const villagers={},residentById={};
+const villageModels={
+ oma:['hilde',.985,1.71],bea:['bea',1,1.83],koch:['karl',1,1.76],
+ lina:['lina',.91,1.63],bus:['bodo',1,1.84],vito:['vito',1,1.9],guard:['waechter',1.035,1.88]
+};
+function dressResident(id,name,g){
+ if(id==='prof'){g.add(professor);professor.scale.setScalar(1.075);return}
+ const [key,size,eye]=villageModels[id],model=group(g,0,0,0);
+ const animate=makeResearcher(newBytes[key],model);
+ model.scale.setScalar(size);
+ villagers[key]=residentById[id]={model,g,size,name,eye,animate,close:false,left:0};
+}
+function greetResident(a,dt,d,t,i){
+ const v=residentById[a.id];
+ if(d<5&&!v.close){v.close=true;v.left=2.3}
+ if(d>6.1){v.close=false;v.left=0}
+ if(d<27)v.animate(dt,v.left>0?1:d<2.55?2:0,t+i*.467);
+ v.left=Math.max(0,v.left-dt)
+}
 function jar(g,c){
  let glass=new T.Mesh(new T.CylinderGeometry(.17,.17,.38,14),new T.MeshStandardMaterial({color:0xdff6ff,transparent:true,opacity:.42,roughness:.1}));g.add(glass);glass.position.y=.2;
  cyl(g,c,0,.15,0,.135,.24,1,12);cyl(g,0xb07a45,0,.43,0,.1,.1,1,8);
@@ -2767,8 +2761,8 @@ const lakeDrop=actors.find(a=>a.id==='tropfi');lakeDrop.top=1.98;
 const tropfiRipples=[0,1,2].map(()=>{let o=ring(S,0x9bfeff,-15.2,-.127,7.4,.63,.009);o.material.emissive.setHex(0x85eaff);o.rotation.x=Math.PI/2;return o});
 const DIR={down:0,left:-Math.PI/2,right:Math.PI/2,up:Math.PI};
 const placeNpc=(id,name,label,x,z,dir,talk)=>{
- let g=group(S,x,ground(x,z),z);looks[id](g);g.rotation.y=DIR[dir];obstacles.push([x,z,.42]);drop(blob(.95,.7),x,z);
- return actor('npc',id,name,x,z,{g,dir:DIR[dir],top:id==='prof'?2.63:id==='koch'?2.8:id==='lina'?1.9:2.45,label,talk})};
+ let g=group(S,x,ground(x,z),z);dressResident(id,name,g);g.rotation.y=DIR[dir];obstacles.push([x,z,.42]);drop(blob(.95,.7),x,z);
+ return actor('npc',id,name,x,z,{g,dir:DIR[dir],top:id==='prof'?2.63:id==='koch'?2.8:id==='lina'?2.08:id==='guard'?2.71:2.48,label,talk})};
 const kolbeActor=placeNpc('prof','Prof. Kolbe','Kolbe',12.9,6.5,'down',a=>{
  if(!metProf){metProf=true;say('Prof. Kolbe',['Hallo! Ich bin Prof. Kolbe, der Chemiker von Kolbenhausen.','In unserer Gegend leben Stoffmon. Sie fressen Stoffe – aber jedes Stoffmon mag nur Stoffe mit ganz bestimmten Eigenschaften.','Ein Flammi zum Beispiel frisst nur Stoffe, die brennbar sind. Aber welche Stoffe brennen? Das findest du im Labor heraus!','Im Labor bestimmst du Schmelz- und Siedetemperatur, Löslichkeit, Dichte, Leitfähigkeit, Magnetismus, Brennbarkeit – und ob ein Stoff sauer, neutral oder alkalisch ist.','In der Umgebung liegen Stoffproben herum – schau am See, in der Mine, am Vulkan, im Schneefeld und im Zitronenhain.'])}
  else say('Prof. Kolbe',[!Labor.first()?'Geh durch die Labortür neben mir und mach deinen ersten Versuch!':proben.size<8?'In der Umgebung liegen noch Stoffproben herum – schau am See, in der Mine, am Vulkan, im Schneefeld und im Zitronenhain.':'Du hast alle Stoffproben der Umgebung gefunden!'])});
@@ -2982,7 +2976,7 @@ function prepareStudio(){
  if(studioScene.userData.backdrop){const old=studioScene.userData.backdrop;studioScene.remove(old);old.geometry.dispose()}
  studioScene.userData.backdrop=bg;studioScene.add(bg);
 }
-const lineup=['forscher','kolbe','tropfi','flammi','magnetix','brocki',...Object.keys(newcomers),'labor','home','oma'];
+const lineup=['forscher','kolbe','tropfi','flammi','magnetix','brocki',...Object.keys(newcomers),'labor','home','oma',...Object.values(villageModels).map(([key])=>key)];
 // Reuse the baked architecture in the studio, including its world lighting.
 const labView=new T.Group(),labModel=group(labView,-LAB[0]-.9,-labY-3.52,-LAB[1]-.85);
 const shell=labShell.clone();shell.userData.fixed=false;labModel.add(shell);
@@ -2995,13 +2989,17 @@ for(const [id,site,y] of [['home',HOME,homeY],['oma',OMA,omaY]]){
  model.userData.fixed=false;model.position.set(-site[0],-y-2.6,-site[1]-.31);
  view.add(model);cottageViews[id]=view;
 }
-let showLab=false,houseView;
+let showLab=false,houseView,resident;
 const movers=[labAtom,rotor].map(o=>({o,parent:o.parent,pos:o.position.clone(),world:o.getWorldPosition(new V())}));
 
 let index=Math.max(0,lineup.indexOf(location.hash.slice(1))),gesture=0;
 let showKolbe,showDrop,showFire,showMagnet,showRock,extra;
 const originals=[hero,professor,dropPivot,firePivot,magnetPivot,rockPivot];
 function resetCreatures(){
+ if(resident){
+  resident.g.add(resident.model);
+  resident.model.rotation.y=0;resident.model.scale.setScalar(resident.size);resident=null
+ }
  labView.removeFromParent();
  houseView?.removeFromParent();
  for(const m of movers){m.parent.add(m.o);m.o.position.copy(m.pos)}
@@ -3018,11 +3016,12 @@ function switchModel(){
  extra=newcomers[lineup[index]];
  showLab=lineup[index]==='labor';houseView=cottageViews[lineup[index]];
  if(showLab)for(const m of movers){labModel.add(m.o);m.o.position.copy(m.world)}
- const selected=houseView||(showLab?labView:extra?.pivot||originals[index]);
+ resident=villagers[lineup[index]];
+ const selected=resident?.model||houseView||(showLab?labView:extra?.pivot||originals[index]);
  studioScene.add(selected);selected.position.set(0,0,0);selected.scale.setScalar(1);
  $('who').selectedIndex=index;
  const next=lineup[(index+1)%lineup.length];
- $('swap').textContent=(next==='home'?'Zuhause':next==='oma'?'Omas Haus':next==='labor'?'Labor':next==='forscher'?'Forscher':next==='kolbe'?'Prof. Kolbe':MONS[next][0])+' ansehen';
+ $('swap').textContent=(next==='home'?'Zuhause':next==='oma'?'Omas Haus':next==='labor'?'Labor':next==='forscher'?'Forscher':next==='kolbe'?'Prof. Kolbe':villagers[next]?.name??MONS[next][0])+' ansehen';
  gesture=0;studRun=false;turnTo=studAngle=houseView?(lineup[index]==='home'?-.421:.385):showLab?.34:extra?.angle??(index>1?.13:showKolbe?-.23:-.49);studZoom=zoomTo=0;updateButtons();
 }
 $('who').onchange=()=>{index=$('who').selectedIndex;switchModel()};
@@ -3044,7 +3043,7 @@ function setInspect(flag){
 }
 function updateButtons(){
  $('jog').setAttribute('aria-pressed',String(index>0?gesture!==0:studRun));
- $('jog').querySelector('span').textContent=showLab||houseView?(gesture?'Stopp':'Drehen'):extra?(extra.actions[gesture]||'Ruhe'):showRock?['Schützen','Springen','Ruhe'][gesture]:showMagnet?['Anziehen','Pulsieren','Ruhe'][gesture]:showFire?['Aufflammen','Springen','Ruhe'][gesture]:showDrop?['Schwimmen','Freude','Ruhe'][gesture]:showKolbe?['Winken','Erklären','Ruhe'][gesture]:'Laufen';
+ $('jog').querySelector('span').textContent=showLab||houseView?(gesture?'Stopp':'Drehen'):extra?(extra.actions[gesture]||'Ruhe'):showRock?['Schützen','Springen','Ruhe'][gesture]:showMagnet?['Anziehen','Pulsieren','Ruhe'][gesture]:showFire?['Aufflammen','Springen','Ruhe'][gesture]:showDrop?['Schwimmen','Freude','Ruhe'][gesture]:(showKolbe||resident)?['Winken','Erklären','Ruhe'][gesture]:'Laufen';
  $('jog').querySelector('svg').style.display=index>0?'none':'';
  $('detail').setAttribute('aria-pressed',String(zoomTo>.5));
 }
@@ -3071,13 +3070,14 @@ function viewModel(dt){
  else if(showMagnet){magnetPivot.rotation.y=studAngle;magnetPivot.position.y=.79;magnetPivot.scale.setScalar(1.09)}
  else if(showFire){firePivot.rotation.y=studAngle;firePivot.position.y=.79;firePivot.scale.setScalar(1.02)}
  else if(showDrop){dropPivot.rotation.y=studAngle;dropPivot.position.y=.79;dropPivot.scale.setScalar(1.04)}
+ else if(resident){resident.model.rotation.y=studAngle;resident.animate(dt,gesture,elapsed)}
  else if(showKolbe){professor.rotation.y=studAngle;animateKolbe(dt,gesture,elapsed)}
  else{hero.rotation.y=studAngle;animateResearcher(dt,studRun,elapsed)}
  const ratio=studioCam.aspect,z=studZoom;
  const compact=innerHeight<560;
  const height=compact?3.18:showKolbe?3.06:2.86;
- const span=houseView?mix(Math.max(compact?2.77:2.26,2.41/ratio),Math.max(1.35,1.42/ratio),z):showLab?mix(Math.max(compact?2.96:2.46,2.36/ratio),Math.max(1.13,1.34/ratio),z):index>1?mix(Math.max(compact?2.95:2.55,(extra?extra.width:showRock?2.16:showMagnet?1.99:1.78)/ratio),1.46,z):mix(height,Math.max(showKolbe?1.54:1.37,Math.min(2.65,(showKolbe?1.21:.96)/ratio)),z);
- const center=houseView?mix(.967,.82,z):showLab?mix(.966,.78,z):index>1?mix(compact?.89:1.02,.92,z):mix(compact?.891:showKolbe?1.09:1.006,showKolbe?1.57:1.66,z),d=span/(2*Math.tan(33*Math.PI/360));
+ const span=resident?mix(Math.max(resident===villagers.waechter?3.14:compact?3.14:2.81,1.94/ratio),Math.max(1.34,1.12/ratio),z):houseView?mix(Math.max(compact?2.77:2.26,2.41/ratio),Math.max(1.35,1.42/ratio),z):showLab?mix(Math.max(compact?2.96:2.46,2.36/ratio),Math.max(1.13,1.34/ratio),z):index>1?mix(Math.max(compact?2.95:2.55,(extra?extra.width:showRock?2.16:showMagnet?1.99:1.78)/ratio),1.46,z):mix(height,Math.max(showKolbe?1.54:1.37,Math.min(2.65,(showKolbe?1.21:.96)/ratio)),z);
+ const center=resident?mix(resident===villagers.waechter?1.29:resident.eye*.618,resident.eye,z):houseView?mix(.967,.82,z):showLab?mix(.966,.78,z):index>1?mix(compact?.89:1.02,.92,z):mix(compact?.891:showKolbe?1.09:1.006,showKolbe?1.57:1.66,z),d=span/(2*Math.tan(33*Math.PI/360));
  studioCam.position.set(0,center,d);
  studioCam.updateProjectionMatrix();studioCam.updateMatrixWorld();
  const bg=studioScene.userData.backdrop;
@@ -3134,6 +3134,22 @@ for(let k=0;k<cells.length;k++){
  if(cells[k]&&cells[k+1]&&cells[k+GW]&&cells[k+GW+1])
    diagonalOpen[k]=+valid((k%GW+.5)*GS-BX,(Math.floor(k/GW)+.5)*GS-BZ);
 }
+// A small post can fit between two walkable cells. Check the shortest
+// distance to each nearby grid edge, including both diagonal directions.
+const blockedEdges=new Uint16Array(cells.length);
+for(const [x,z,r] of obstacles){
+ const cx=(x+BX)/GS,cz=(z+BZ)/GS,reach=r/GS+1;
+ for(let j=Math.max(0,Math.ceil(cz-reach));j<=Math.min(GD-1,cz+reach);j++)
+ for(let i=Math.max(0,Math.ceil(cx-reach));i<=Math.min(GW-1,cx+reach);i++){
+  const k=j*GW+i;
+  if(!cells[k])continue;
+  for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++){
+   if(!u&&!v)continue;
+   const t=sat(((cx-i)*u+(cz-j)*v)/(u*u+v*v));
+   if(hypot(cx-i-u*t,cz-j-v*t)*GS<r)blockedEdges[k]|=1<<(4+u+3*v)
+  }
+ }
+}
 function route(a){
  field.fill(-1);let q=[];
  for(let k=0;k<cells.length;k++)if(cells[k]&&hypot(k%GW*GS-BX-a.x,Math.floor(k/GW)*GS-BZ-a.z)<1.5){field[k]=0;q.push(k)}
@@ -3141,7 +3157,7 @@ function route(a){
   let k=q[n],d=field[k]+1;
   for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++){
    let m=k+u+v*GW;
-   if((u||v)&&cells[m]&&field[m]<0&&cells[k+u]&&cells[k+v*GW]&&(!u||!v||diagonalOpen[k+(u<0?-1:0)+(v<0?-GW:0)])){field[m]=d;q.push(m)}}}}
+   if((u||v)&&!(blockedEdges[k]&(1<<(4+u+3*v)))&&cells[m]&&field[m]<0&&cells[k+u]&&cells[k+v*GW]&&(!u||!v||diagonalOpen[k+(u<0?-1:0)+(v<0?-GW:0)])){field[m]=d;q.push(m)}}}}
 function steer2(a){
  const start=Math.round((pos.z+BZ)/GS)*GW+Math.round((pos.x+BX)/GS);
  let k=start;
@@ -3219,7 +3235,7 @@ actors.forEach((a,i)=>{
  if(!a.done&&d<a.reach&&d<best){best=d;near=a}
  if(g&&d<60){
   if(a.kind==='mon'){g.position.y=Math.max(a.y,-.2)+.5*a.s+a.lift+(a.lift>0?.09:.03)*sin(3*elapsed+i);a.gesture=notice(a,d,dt,elapsed,i)}
-  else if(a.kind==='npc'){let w=(d<6?Math.atan2(pos.x-a.x,pos.z-a.z):a.dir)-g.rotation.y;g.rotation.y+=Math.atan2(sin(w),cos(w))*Math.min(1,dt*5);if(a.id!=='prof')g.scale.y=g.scale.x*(1+.012*sin(2.2*elapsed+i))}
+  else if(a.kind==='npc'){let w=(d<6?Math.atan2(pos.x-a.x,pos.z-a.z):a.dir)-g.rotation.y;g.rotation.y+=Math.atan2(sin(w),cos(w))*Math.min(1,dt*5);if(a.id!=='prof')greetResident(a,dt,d,elapsed,i)}
   else{g.position.y=a.y+.32+.07*sin(2*elapsed+i);g.rotation.y=elapsed+i}}
  let v=tagPoint.set(a.x,a.y+a.top+(a.lift||0),a.z).project(camera),hide=d>a.see||v.z>1||v.z<0||Math.abs(v.x)>.93||Math.abs(v.y)>.9||behindWall(a);
  if(a.tag.hidden!==hide)a.tag.hidden=hide;
