@@ -1285,16 +1285,22 @@ function altOpen(a){
  if(got){show('✓ '+esc3(it.n),'<p><b>Gesammelt</b> ('+got+' Punkte) · '+esc3(it.ort)+'</p><p>'+esc3(it.why)+'</p>',[['Schließen',closePanel]]);return}
  const ord=[0,1,2].sort(()=>Math.random()-.5);
  show(esc3(it.n),'<p class="alt-ort">'+esc3(it.ort)+'</p><p>'+esc3(it.text)+'</p><p><b>'+esc3(it.q)+'</b></p>',ord.map(k=>[it.a[k],()=>altAnswer(a,k)]))}
+// Futterbeutel nach Art einer Urne ohne Zurücklegen: 12 Kugeln, davon 4 Treffer (also im Schnitt 25 %).
+// Jeder Fund zieht eine Kugel, gezogene Kugeln bleiben draußen. Ist die Urne leer, wird sie neu gefüllt.
+// Die Urne gilt je Welt und ist im Spiel nicht zu sehen.
+function altDraw(){const o=altAll();let u=o['u'+W];if(!Array.isArray(u)||!(u[0]>0))u=[12,4];
+ const hit=Math.random()*u[0]<u[1];u=[u[0]-1,u[1]-(hit?1:0)];if(u[0]<=0)u=[12,4];o['u'+W]=u;try{localStorage.setItem(AK,JSON.stringify(o))}catch(e){}return hit}
 function altAnswer(a,k){
  const it=a.it;
  if(k!==0){a.tries=(a.tries||0)+1;show('Nicht ganz',"<p>Das stimmt leider nicht. Lies dir die Frage noch einmal genau durch. Tipp: Denk an Säuren, Basen und den pH-Wert.</p><p>Wenn du's jetzt richtig hast, gibt es noch 5 Punkte.</p>",[['Noch einmal',()=>altOpen(a)],['Später',closePanel]]);return}
  const p=a.tries?5:10;altSave(it.id,p);a.found=true;
  const n=Object.keys(altW()).length;let extra='';
- if(n%4===0||n===ALL.length){B.gift(1);extra='<p><b>Belohnung: 1 Futterbeutel!</b>'+(n===ALL.length?' Du hast alle Alltagsgegenstände dieser Welt gefunden. Stark!':' Für jeden vierten Fund gibt es einen.')+'</p>'}
+ if(altDraw()){B.gift(1);extra='<p><b>Glück gehabt: 1 Futterbeutel!</b></p>'}
+ if(n===ALL.length)extra+='<p>Du hast alle Alltagsgegenstände dieser Welt gefunden. Stark!</p>';
  show('Richtig! +'+p+' Punkte','<p>'+esc3(it.why)+'</p><p>'+esc3(it.n)+' ist jetzt in deinen Funden ('+n+' von '+ALL.length+', '+altPts()+' Punkte).</p>'+extra,[['Weiter',closePanel],['Alle Funde',altList]]);refresh()}
 function altList(){
  const w=altW(),n=Object.keys(w).length;
- show('Alltagsfunde','<p>Hier findest du Säuren, Basen und den pH-Wert im Alltag. Goldene Kugeln zeigen, wo noch etwas zu entdecken ist. Jeder vierte Fund bringt einen Futterbeutel.</p><p><b>'+n+' von '+ALL.length+' gefunden · '+altPts()+' Punkte</b></p><ul class="altlist">'+
+ show('Alltagsfunde','<p>Hier findest du Säuren, Basen und den pH-Wert im Alltag. Goldene Kugeln zeigen, wo noch etwas zu entdecken ist. Manchmal gibt es dafür auch einen Futterbeutel.</p><p><b>'+n+' von '+ALL.length+' gefunden · '+altPts()+' Punkte</b></p><ul class="altlist">'+
   ALL.map(it=>w[it.id]?'<li>✓ <b>'+esc3(it.n)+'</b> · '+esc3(it.ort)+' · '+w[it.id]+' P.</li>':'<li>★ <i>noch nicht gefunden</i> · '+esc3(it.ort)+'</li>').join('')+'</ul>',[['Schließen',closePanel]])}
 for(const a of actors)if(a.kind==='alltag')a.found=!!altW()[a.id];
 if(ALL.length){$('fundbtn').hidden=false;$('fundbtn').onclick=altList}

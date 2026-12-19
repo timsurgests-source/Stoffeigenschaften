@@ -118,7 +118,9 @@ größeren Karte (Sauerbrunn: 64 × 46 statt 44 × 32 Felder). Das 2D-Spiel blei
 - Den Platz des Forschers merkt sich die 3D-Seite selbst (`stoffmon3d-ort-10`); wer mit dem Bus abfährt und
   wiederkommt, steht wieder an der Haltestelle.
 - **Alltagsorte**: Gegenstände aus dem Alltag mit goldener Kugel. Ansehen, Frage beantworten, sammeln.
-  Richtig beim ersten Versuch 10 Punkte, sonst 5. Jeder vierte Fund (und der letzte) bringt 1 Futterbeutel.
+  Richtig beim ersten Versuch 10 Punkte, sonst 5. Ein Fund bringt mit 25 % Chance 1 Futterbeutel, gezogen wie
+  aus einer Urne ohne Zurücklegen: 12 Kugeln, 4 Treffer; gezogene Kugeln bleiben draußen, ist die Urne leer,
+  wird sie neu gefüllt (je Welt, im Spiel nicht sichtbar).
   Übersicht unter „Funde“, Stand im Speicher `stoffmon3d-alltag`.
 - Sauerbrunn hat ein **begehbares Wohnhaus** (Küche, Bad, Flur mit Putzschrank). Betritt man es, senken sich
   die Wände und das Dach verschwindet.
