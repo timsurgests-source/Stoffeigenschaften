@@ -50,6 +50,15 @@ BRIDGE = r"""
     labLabel: () => ($('#btn-lab').hidden ? '' : $('#btn-lab').textContent),
     hud: () => Array.from($('#hud-card').children).map(e => e.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean).join(' · '),
     onTravel: null,
+    // Wegweiser: Felder der Leute/Türen, bei denen es gerade weitergeht, und der erste offene Auftrag des Kapitels
+    marks: () => { try { return questMarks(); } catch (e) { return []; } },
+    next() {
+      try {
+        const T = { 3: [TASKS3, c3Done, c3Ch], 4: [TASKS4, c4Done, c4Ch], 5: [TASKS5, c5Done, c5Ch], 6: [TASKS6, c6Done, c6Ch], 7: [TASKS7, c7Done, c7Ch], 8: [TASKS8, c8Done, c8Ch], 9: [TASKS9, c9Done, c9Ch], 10: [TASKS10, c10Done, c10Ch], 11: [TASKS11, c11Done, c11Ch] }[WORLD];
+        const ch = T[2](), t = T[0].find(t => t.ch === ch && !T[1](t.id));
+        return t ? t.t : '';
+      } catch (e) { return ''; }
+    },
     boot(w, name, imp) {
       if (!S.started) {
         S = fresh(); S.name = name || 'Forscher'; S.started = true;
@@ -118,13 +127,20 @@ BRIDGE += r"""
       } else if (m.lvl === 4 && own.length >= 3) {
         // gesucht wird etwas, auf das mindestens ein Wunsch zutrifft; Hinweise, die zutreffen, kommen zuerst
         const hit = it => Object.keys(W.C).some(k => W.ok(W.C[k], it)), cand = own.filter(hit);
-        const target = rnd(cand.length ? cand : own), clue = []; let rest = own.filter(it => it !== target);
-        for (const k of shuffle(Object.keys(W.C)).sort((a, b) => W.ok(W.C[b], target) - W.ok(W.C[a], target))) {
-          if (clue.length >= 4 || !rest.length) break;
-          const v = W.ok(W.C[k], target); if (!rest.some(it => W.ok(W.C[k], it) !== v)) continue;
-          clue.push([k, v]); rest = rest.filter(it => W.ok(W.C[k], it) === v);
+        // Alle möglichen Ziele werden durchprobiert, bis ein Steckbrief mit mindestens zwei Hinweisen entsteht.
+        // So hängt es nicht vom Zufall ab, ob das Meisterrätsel kommt (die Team-Karte kündigt dieselbe Aufgabe an).
+        for (const target of shuffle((cand.length ? cand : own).slice())) {
+          for (let n = 0; n < 4 && F.kind !== 4; n++) {
+            const clue = []; let rest = own.filter(it => it !== target);
+            for (const k of shuffle(Object.keys(W.C)).sort((a, b) => W.ok(W.C[b], target) - W.ok(W.C[a], target))) {
+              if (clue.length >= 4 || !rest.length) break;
+              const v = W.ok(W.C[k], target); if (!rest.some(it => W.ok(W.C[k], it) !== v)) continue;
+              clue.push([k, v]); rest = rest.filter(it => W.ok(W.C[k], it) === v);
+            }
+            if (clue.length >= 2) { F.kind = 4; F.clue = clue; }
+          }
+          if (F.kind === 4) break;
         }
-        if (clue.length >= 2) { F.kind = 4; F.clue = clue; }
       }
     }
     function done(F, m, text) {
@@ -136,6 +152,7 @@ BRIDGE += r"""
     ACT.feedOpen = i => { const r = feedOpen0(i); setup(UI.feed); return r; };
     ACT.feed = id => {
       const F = UI.feed, m = S.team[F.i], W = fw(m.sp);
+      if (m.lvl >= 5) return; // satt: Auf der höchsten Stufe wird nicht weiter gefüttert
       if (!W || !F.kind || F.kind === 1) { const l = m.lvl, r = feed0(id); if (m.lvl !== l) setup(F); return r; }
       const it = W.by(id); if (!it || !W.known().includes(it)) return;
       if (F.kind === 3) { const k = F.sel.indexOf(id); if (k >= 0) F.sel.splice(k, 1); else F.sel.push(id); return; }
@@ -154,6 +171,32 @@ BRIDGE += r"""
     // Das gilt auch für das Anbieten bei einer Begegnung (Fenster und Kartenliste).
     const stay = f => a => { const Q = ['#screen .win', '#screen .scrollbox'], y = Q.map(q => { const e = document.querySelector(q); return e ? e.scrollTop : 0; }), r = f(a); queueMicrotask(() => Q.forEach((q, i) => { const e = document.querySelector(q); if (e) e.scrollTop = y[i]; })); return r; };
     ACT.feed = stay(ACT.feed); ACT.feedServe = stay(ACT.feedServe); ACT.offer = stay(ACT.offer);
+    // Bewegte Bilder: Der erste Zeitstempel kann knapp vor dem Start liegen (Anteil < 0); dann fand z. B. der Trickfilm kein Bild.
+    const runAnim0 = runAnim; runAnim = (dur, draw, done) => runAnim0(dur, q => draw(Math.max(0, q)), done);
+    // Allgemein: Zeichnet ein Antippen das Fenster neu und steht über dem angetippten Knopf noch derselbe Text,
+    // bleibt die Scroll-Stelle (lange Fenster wie Deutung, Rollenkarten, Schalen-Werkstatt). Ändert sich der Text darüber
+    // (neue Frage), springt das Fenster wie bisher an den Anfang.
+    const SQ = ['#screen .win', '#screen .scrollbox']; let tapped = null;
+    const above = el => { const w = document.querySelector('#screen'), r = document.createRange(); r.setStart(w, 0); r.setEndBefore(el); return r.toString(); };
+    const key = el => el.id ? '#' + CSS.escape(el.id) : '[data-act="' + el.dataset.act + '"]' + (el.dataset.arg !== undefined ? '[data-arg="' + CSS.escape(el.dataset.arg) + '"]' : '');
+    document.addEventListener('click', e => {
+      tapped = null;
+      const el = e.target.closest && e.target.closest('#screen [data-act]'); if (!el) return;
+      try { tapped = { key: key(el), pre: above(el), scr: UI.screen, msgs: Array.from(document.querySelectorAll('#screen .msg')).map(m => m.textContent), y: SQ.map(q => { const b = document.querySelector(q); return b ? b.scrollTop : 0; }) }; } catch (x) { tapped = null; }
+      setTimeout(() => { tapped = null; }, 0);
+    }, true);
+    const render0 = renderScreen;
+    renderScreen = function () {
+      const t = tapped, r = render0.apply(this, arguments);
+      try {
+        if (t && UI.screen === t.scr) { const el = document.querySelector('#screen ' + t.key); if (el && above(el) === t.pre) SQ.forEach((q, i) => { const b = document.querySelector(q); if (b) b.scrollTop = t.y[i]; });
+          // Eine neue Rückmeldung (richtig/falsch, „Mjam!“) soll immer zu sehen sein, auch wenn sie unter dem Rand entsteht –
+          // möglichst zusammen mit dem angetippten Knopf (für den nächsten Versuch).
+          queueMicrotask(() => { try { const neu = Array.from(document.querySelectorAll('#screen .msg')).filter(m => t.msgs.indexOf(m.textContent) < 0); if (neu.length) { const b = document.querySelector('#screen ' + t.key); if (b) b.scrollIntoView({ block: 'nearest' }); neu[neu.length - 1].scrollIntoView({ block: 'nearest' }); neu[0].scrollIntoView({ block: 'nearest' }); } } catch (x) {} });
+        }
+      } catch (x) {}
+      return r;
+    };
     // Das Team-Fenster des 2D-Spiels wird nachträglich ergänzt (Seltenheit am Kartenrahmen, Aufgabe statt Wunsch).
     const team0 = menuTeam;
     menuTeam = function () {
@@ -165,9 +208,15 @@ BRIDGE += r"""
           const m = S.team[i]; if (!m) return;
           card.classList.add('r-' + rarOf(m.sp));
           card.querySelectorAll('.pill.ok').forEach(e => { if (e.textContent === SPECIES[m.sp].rare) e.remove(); });
-          const w = card.querySelector('.wish'); if (w && fw(m.sp) && m.lvl < 5) w.innerHTML = 'Nächste Aufgabe: <b>' + TASK_N[m.lvl] + '</b>';
+          const w = card.querySelector('.wish'); if (w && fw(m.sp) && m.lvl < 5) { const P = { i: i }; setup(P); if (P.kind) w.innerHTML = 'Nächste Aufgabe: <b>' + TASK_N[P.kind] + '</b>'; }
         });
         const F = UI.feed, box = t.content.querySelector('#feedbox'), m = F && S.team[F.i], W = m && fw(m.sp);
+        if (box && m && m.lvl >= 5) {
+          // Nach der letzten Stufe bleibt nur die Rückmeldung stehen, die Futterkarten verschwinden.
+          const it = box.querySelector('.stoffs'), n = box.querySelector('.note');
+          if (it) it.remove(); if (n) n.textContent = monName(m) + ' hat die höchste Stufe erreicht und ist satt.';
+          box.querySelector('h3').textContent = 'Geschafft!';
+        }
         if (box && W && F.kind) {
           const c = '<b>' + W.C[m.wish].t + '</b>', items = box.querySelector('.stoffs');
           let task;
@@ -362,8 +411,11 @@ for(let c of MAP.chests){
 # ---------- Spielablauf ----------
 cut("// ---------- Spielablauf ----------", "$('use').onclick=action;", r"""// ---------- Spielablauf: Inhalte kommen aus dem 2D-Spiel ----------
 function refresh(){
- for(let a of actors)a.tag.innerHTML='<i>'+(a.kind==='sign'||a.kind==='door'?'▪':'◆')+'</i> '+a.name;
- $('hint').textContent=B.hud();
+ let mk=B.marks(),nx=B.next();
+ for(let a of actors){
+  let q=a.kind!=='chest'&&a.kind!=='hot'&&mk.some(m=>m.x===a.tx&&m.y===a.ty);
+  a.tag.innerHTML='<i>'+(q?'◆':a.kind==='sign'||a.kind==='door'?'▪':'•')+'</i> '+a.name;a.tag.classList.toggle('quest',q);a.see=q?400:a.see0||(a.see0=a.see)}
+ $('hint').textContent=B.hud()+(nx?' · Auftrag: '+nx:'');
  let l=B.labLabel();$('labbtn').hidden=!l;if(l)$('labbtn').textContent=l}
 function stop(){keys={};target=null;joy=[0,0];drag=null;$('stick').style.transform=''}
 function show(title,body,actions=[]){stop();let p=$('panel');p.innerHTML='<h2>'+title+'</h2>'+body;for(let [label,fn] of actions){let b=document.createElement('button');b.textContent=label;b.onclick=fn;p.append(b)}if(!$('modal').open)$('modal').showModal()}
@@ -394,6 +446,13 @@ rep("pos.y=ground(pos.x,pos.z);drop(heroShadow,pos.x,pos.z);", "pos.y=ground(pos
 rep(" if(!a.done&&d<a.reach&&d<best){best=d;near=a}", " if(a.kind==='chest'&&B.chestOpen(a.ci)){a.gone=true;a.g.visible=false;a.tag.hidden=true;return}\n if(d<a.reach&&d<best){best=d;near=a}")
 rep("let label=near?near.label:'Suchen';", "let label=near?near.label:'–';")
 rep("let yaw=Math.PI/2,pitch=.102,zoom=3.03,aim=false;", "let yaw=0,pitch=.16,zoom=3.6,aim=false;")
+
+# ---------- Wegsuche: nicht an Hauskanten hängen bleiben ----------
+# Rasterpunkte lagen genau auf Kachelgrenzen; die Figur rutschte um Bruchteile in die Wand und trat auf der Stelle.
+rep("cells[j*GW+i]=valid(i*GS-BX,j*GS-BZ)?1:0;", "{let x=i*GS-BX,z=j*GS-BZ,c=.2;cells[j*GW+i]=valid(x,z)&&valid(x-c,z)&&valid(x+c,z)&&valid(x,z-c)&&valid(x,z+c)?1:0}")
+rep("else if(valid(X,pos.z)&&dx)pos.x=X;else if(valid(pos.x,Z)&&dz)pos.z=Z;else continue;", "else if(valid(X,pos.z)&&Math.abs(X-pos.x)>.002)pos.x=X;else if(valid(pos.x,Z)&&Math.abs(Z-pos.z)>.002)pos.z=Z;else continue;")
+# ---------- Wegweiser: nur die Leute des nächsten Auftrags tragen die goldene Raute ----------
+rep("{header{display:none}}\n</style>", "{header{display:none}}\n#tags button.quest{color:#ffe27a}#tags button.quest i{color:#ffd23f}#tags button:not(.quest) i{opacity:.55}\n</style>")
 
 open(os.path.join(R, '3d', 'welt.html'), 'w').write(h)
 print('welt.html geschrieben:', len(h), 'Zeichen')

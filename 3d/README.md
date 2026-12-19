@@ -76,6 +76,13 @@ Fenster des 2D-Spiels erscheinen dann über der 3D-Ansicht.
 - Stimmen: Die Begrüßungen der wichtigen Leute sind aufgenommen (`audio/w<Welt>_…mp3`,
   Besetzung in `audio/WELT_STIMMEN.md`). Sie laufen, wenn der Ton im Spiel an ist.
 - Truhen öffnen sich, wenn man sie antippt oder daneben die Taste unten rechts drückt.
+- Wegweiser: Nur die Leute, bei denen es im laufenden Kapitel weitergeht, tragen eine goldene Raute (aus `questMarks()`
+  des 2D-Spiels) und sind von überall zu sehen. Die Hinweiszeile unten nennt den ersten offenen Auftrag.
+- Lange Fenster: Beim Antippen bleibt die Scroll-Stelle, solange der Text über dem Knopf gleich bleibt. Eine neue
+  Rückmeldung (richtig/falsch) wird immer ins Bild geholt. Das gilt allgemein für alle Fenster des 2D-Spiels.
+- Wegsuche beim Antippen eines Namens: Das Wegraster hält 0,2 Abstand zu Wänden, damit die Figur nicht an Hauskanten hängt.
+- Füttern: Die Team-Karte nennt die Aufgabe, die wirklich kommt. Auf Stufe 5 gibt es keine Futterkarten mehr.
+- Durchgespielt bis zum Abzeichen (Dezember 2026): alle Welten 3 bis 11.
 
 ### Figuren und Gebäude in Salzhafen
 
