@@ -84,6 +84,28 @@ Fenster des 2D-Spiels erscheinen dann über der 3D-Ansicht.
 - Füttern: Die Team-Karte nennt die Aufgabe, die wirklich kommt. Auf Stufe 5 gibt es keine Futterkarten mehr.
 - Durchgespielt bis zum Abzeichen (Dezember 2026): alle Welten 3 bis 11.
 
+### Eigenes Gesicht je Welt (Wahrzeichen, Kulisse, Himmel)
+
+Die Karten der Welten 3 bis 11 haben im 2D-Spiel fast denselben Grundriss (gleiche Häuser, gleicher
+Marktplatz, gleiche Haltestelle). Damit die Welten trotzdem verschieden aussehen, bekommt jede in 3D:
+
+| Welt | Wahrzeichen auf dem Marktplatz | Kulisse am Horizont | am Wegrand |
+|---|---|---|---|
+| 3 Funkenstadt | Funkenturm mit Kupferspule und Blitzen | Kraftwerk mit dampfenden Kühltürmen, Strommasten | Laternen |
+| 4 Glutheim | Feuerschale mit Flammen | Vulkan mit Lavaströmen und Rauch | Fackeln, Holzstapel |
+| 5 Erzberg | Förderturm mit drehendem Seilrad, Lore | Felsberge, Stolleneingang | Loren, Erzbrocken |
+| 6 Neonstadt | leuchtendes Periodensystem | Hochhäuser mit Neonstreifen | Neonlaternen |
+| 7 Kristalltal | Kochsalz-Gitter (Na⁺ violett, Cl⁻ grün), dreht sich | Schneeberge, Riesenkristalle | Kristalle |
+| 8 Voltaburg | Daniell-Element (Zink/Kupfer) mit leuchtender Lampe | Burg mit Blitzableiter, Windräder | Kupferspulen |
+| 9 Wolkenfels | Wassermolekül, dreht sich | schwebende Felsinseln, Wolken, Ballon | Wetterfahnen |
+| 10 Sauerbrunn | Brunnen, Wasser wechselt die Rotkohl-Farben (rot bis gelb) | Kurhaus, dampfende Quellen | Flaschen mit Indikatorfarben |
+| 11 Kettenstadt | Kohlenstoffkette (Hexan), dreht sich | Raffinerie mit Fackel und Rauch | Fässer |
+
+Dazu hat jede Welt eigene Himmelsfarben, eigenen Dunst und eigene Hauswände (`SKY` und `WALL` in
+`build_welt.py`). Der Quelltext für Wahrzeichen, Kulisse und Wegrand steht in `3d/welt_gepraege.js`
+und wird beim Erzeugen in `welt.html` eingesetzt. Beim Ankommen schaut die Kamera zum Marktplatz;
+steht sie hinter dem Forscher im Wald, rückt sie näher heran.
+
 ### Figuren in den Welten 3 bis 11
 
 In jeder Welt stehen drei Bewohner als bewegte Figuren von Astra (Leitung des Ortes, Laborleitung,

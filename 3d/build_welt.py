@@ -400,6 +400,9 @@ async function openExpedition(){
  await Promise.all(FIG_IDS.map(n=>fetch('./models/'+n+'.glb').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b)astra[n]=b}).catch(()=>{})));
  // Stoffmon dieser Welt als bewegte Figuren von Astra (models/<art>.glb). Fehlt eine Datei, steht dort keine Figur.
  const MONS3=B.mons(),monBytes={};
+ // Himmel je Welt: [Horizont, Mitte, Zenit, Dunst] und Hauswände (siehe auch welt_gepraege.js)
+ const SKY={3:[0xffe6b8,0x7cc8ff,0x2f5fd0,0xbfe0ff],4:[0xffb07a,0xe0785a,0x5a2f5a,0xd9a088],5:[0xe9eef2,0x9cc4e4,0x3c6ea8,0xc6d6e4],6:[0xff9ad5,0x8a6fe0,0x1e1f5a,0xa58ad8],7:[0xf4fbff,0xbfe3ff,0x5a9be0,0xe3f1ff],8:[0xc9c2d8,0x7c86a8,0x2c3354,0xa9b0c6],9:[0xffffff,0x9fdcff,0x2f8ff0,0xe9f6ff],10:[0xf0ffe8,0x9fe0d0,0x2f8fa8,0xcfeee2],11:[0xf3d9a8,0xb9a890,0x5a5f78,0xcbbfa6]}[W]||[0xffefd4,0x67c7ff,0x2340bd,0xafdeff];
+ const WALL={4:0xe2c2a8,5:0xcfcac0,6:0xdfe4f5,7:0xf4f7fb,8:0xd49a7a,9:0xfafafa,10:0xf6ead0,11:0xc9c2b6}[W]||0xffe6bb;
  await Promise.all(MONS3.map(m=>fetch('./models/'+m.sp+'.glb').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b)monBytes[m.sp]=b}).catch(()=>{})));
 """)
 # Der Modell-Lader kann auch unbewegte Gebäude an eine beliebige Stelle setzen
@@ -562,7 +565,7 @@ let shown=0,wasBusy=null,lastTile=[TXI(hero.position.x),TZI(hero.position.z)];
 rep("window.onkeydown=e=>{if($('modal').open)return;", "window.onkeydown=e=>{if(B.busy()){if(['e','enter',' '].includes(e.key.toLowerCase())&&!e.repeat)B.a();return}if($('modal').open)return;")
 rep("function valid(x,z){return Math.abs(x)<BX&&z>-BZ&&(z<9||onPier(x,z)||H(x,z)>-.1)&&!obstacles.some(([a,b,r])=>hypot(x-a,z-b)<r)}",
     "function valid(x,z){let i=TXI(x),j=TZI(z);return i>=0&&j>=0&&i<MW&&j<MH&&walkG[j*MW+i]===1&&!obstacles.some(([a,b,r])=>r<1.6&&hypot(x-a,z-b)<r)}")
-rep("window.K={steer2,field,cells,GW,pos,valid,actors,H,obstacles,biome,wayD,onPier,ground,landColor,go,meet,", "window.K={B,WX,WZ,TXI,TZI,steer2,field,cells,GW,pos,valid,actors,H,obstacles,ground,landColor,go,meet,")
+rep("window.K={steer2,field,cells,GW,pos,valid,actors,H,obstacles,biome,wayD,onPier,ground,landColor,go,meet,", "window.K={view:(a,b,c)=>{yaw=a;if(b!=null)pitch=b;if(c!=null)zoom=c},B,WX,WZ,TXI,TZI,steer2,field,cells,GW,pos,valid,actors,H,obstacles,ground,landColor,go,meet,")
 rep("if($('modal').open){requestAnimationFrame(frame);return}", r"""let bz=B.busy();
 if(bz!==wasBusy){wasBusy=bz;core.style.pointerEvents=bz?'auto':'none';if(bz)stop();else{window.focus();refresh();syncBack()}}
 if((bz||$('modal').open)&&shown>2){requestAnimationFrame(frame);return}
@@ -570,7 +573,22 @@ shown++;""")
 rep("pos.y=ground(pos.x,pos.z);drop(heroShadow,pos.x,pos.z);", "pos.y=ground(pos.x,pos.z);drop(heroShadow,pos.x,pos.z);\n{let ti=TXI(pos.x),tj=TZI(pos.z);if(ti!==lastTile[0]||tj!==lastTile[1]){lastTile=[ti,tj];B.step(ti,tj)}}")
 rep(" if(!a.done&&d<a.reach&&d<best){best=d;near=a}", " if(a.kind==='chest'&&B.chestOpen(a.ci)){a.gone=true;a.g.visible=false;a.tag.hidden=true;return}\n if(d<a.reach&&d<best){best=d;near=a}")
 rep("let label=near?near.label:'Suchen';", "let label=near?near.label:'–';")
-rep("let yaw=Math.PI/2,pitch=.102,zoom=3.03,aim=false;", "let yaw=0,pitch=.16,zoom=3.6,aim=false;")
+# Kamera rückt näher an den Forscher, statt hinter ihm im Wald (Kacheln „T“) zu stehen
+rep("let cx=pos.x+sin(yaw)*radius,cz=pos.z+cos(yaw)*radius,focus=pos.y+1.342;", "for(let k=0;k<14&&radius>1.6;k++){const qx=pos.x+sin(yaw)*radius,qz=pos.z+cos(yaw)*radius;if(![[0,0],[.8,0],[-.8,0],[0,.8],[0,-.8]].some(([u,v])=>tile(TXI(qx+u),TZI(qz+v))==='T'))break;radius-=.25}\nlet cx=pos.x+sin(yaw)*radius,cz=pos.z+cos(yaw)*radius,focus=pos.y+1.342;")
+# Beim Start schaut die Kamera vom Forscher aus zum Wahrzeichen auf dem Marktplatz (nicht in den Wald)
+rep("let yaw=Math.PI/2,pitch=.102,zoom=3.03,aim=false;", "let yaw=Math.atan2(hero.position.x-PX,hero.position.z-PZ),pitch=.2,zoom=4,aim=false;")
+
+# ---------- Gepräge je Welt: Himmel, Dunst, Hauswände, Wahrzeichen, Kulisse, Kleinkram ----------
+# Die Karten der Welten 3 bis 11 haben im 2D-Spiel fast denselben Grundriss; das Aussehen kommt deshalb von hier.
+rep("S.background=new T.Color(0xa2e1ff);", "S.background=new T.Color(SKY[3]);")
+rep("S.fog=new T.Fog(0xafdeff,13,56);", "S.fog=new T.Fog(SKY[3],13,80);")
+rep("vec3 fogColor=vec3(.62,.79,1.);", "vec3 fogColor=vec3(${(SKY[3]>>16)/255},${(SKY[3]>>8&255)/255},${(SKY[3]&255)/255});")
+rep("max(d-8.,0.)*.028", "max(d-8.,0.)*.021")  # etwas weniger Dunst, damit die Kulisse am Horizont zu sehen ist
+rep("let toneSky=tint(0xffefd4,0x67c7ff,smooth((y+.05)/.29));", "let toneSky=tint(SKY[0],SKY[1],smooth((y+.05)/.29));")
+rep("toneSky=tint(toneSky,0x2340bd,smooth((y-.08)/.51));", "toneSky=tint(toneSky,SKY[2],smooth((y-.08)/.51));")
+rep("b.roof?hexInt(b.roof):ROOFS[(k+W)%6],cream,w,d,!!TH[4])", "b.roof?hexInt(b.roof):ROOFS[(k+W)%6],WALL,w,d,!!TH[4])")
+rep("\nbake();\n", "\n" + open(os.path.join(R, '3d', 'welt_gepraege.js')).read() + "bake();\n")
+rep("function animateWorld(t){\n wave(t);", "function animateWorld(t){\n wave(t);for(const f of movers)f(t);")
 
 # ---------- Wegsuche: nicht an Hauskanten hängen bleiben ----------
 # Rasterpunkte lagen genau auf Kachelgrenzen; die Figur rutschte um Bruchteile in die Wand und trat auf der Stelle.

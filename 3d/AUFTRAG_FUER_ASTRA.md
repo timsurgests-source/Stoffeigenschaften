@@ -35,6 +35,10 @@ den Einbau ins Spiel macht Claude, sonst gibt es Konflikte.
      Bitte wieder je drei Animationen (Ruhe + zwei Gesten) und gleiche Größe wie `funki.glb`.
   2. Weiterentwicklungen der Stoffmon ab Welt 3 (Namen im Feld `evo` von `SPECIES`).
   3. Weitere Bewohner der Welten 3 bis 11.
+- Neu: Jede Welt 3 bis 11 hat jetzt ein eigenes Wahrzeichen auf dem Marktplatz und eine
+  Kulisse am Horizont, einfach aus Grundformen gebaut (Liste in `3d/README.md`, Code in
+  `3d/welt_gepraege.js`). Wer mag, kann sie später als schönere Modelle liefern
+  (z. B. `models/wahrzeichen_funkenstadt.glb`); das hat aber keinen Vorrang vor Punkt 1.
 - Hinweis: Der Zweig `astra/kristalltal-stoffmon` hatte am 19.12. denselben Stand wie
   `astra/neonstadt-stoffmon`, also noch keine Kristalltal-Figuren.
 
