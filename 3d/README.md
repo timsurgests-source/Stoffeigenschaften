@@ -84,6 +84,26 @@ Fenster des 2D-Spiels erscheinen dann über der 3D-Ansicht.
 - Füttern: Die Team-Karte nennt die Aufgabe, die wirklich kommt. Auf Stufe 5 gibt es keine Futterkarten mehr.
 - Durchgespielt bis zum Abzeichen (Dezember 2026): alle Welten 3 bis 11.
 
+### Futterbeutel, Meister-Sterne und Pfleger-Rang (gilt in allen 3D-Welten)
+
+Ein Stoffmon steigt nur noch auf eine Weise: Das Kind löst im Menü „Team“ eine Fütter-Aufgabe.
+
+- **Futterbeutel verdienen:** Jede Belohnung, die früher sofort eine Stufe gab, gibt jetzt
+  einen Futterbeutel (gelöste Aufträge, neue Stoffmon, doppelt getroffene Stoffmon,
+  Siege gegen Trainer, in Kolbenhausen der erste Arena-Sieg zwei Stück).
+- **Futterbeutel einlösen:** Das Kind wählt selbst, wen es füttert. Der Beutel wird erst
+  bei richtiger Lösung verbraucht; ein Fehlversuch kostet nichts.
+- **Meister-Sterne:** Nach Stufe 5 gibt es je Stoffmon bis zu drei Sterne, jeder über ein
+  Meisterrätsel. Sterne machen nicht stärker, sie zeigen Können.
+- **Pfleger-Rang:** Punkte = höchste Stufe jeder Art plus Sterne, über alle Welten.
+  Ränge ab 0, 10, 25, 45, 70, 100 und 140 Punkten (Futter-Lehrling bis Stoffmon-Meister).
+- **Technik:** Alle 3D-Seiten teilen sich den Speicher-Eintrag `stoffmon3d-pflege`
+  (`b` Beutel, `st` Sterne je Art, `lv` höchste Stufe je Art). In `welt.html` steckt das
+  im Abschnitt „Futterbeutel, Meister-Sterne, Pfleger-Rang“ von `build_welt.py`: Ein Wächter
+  um alle Aktionen des 2D-Spiels nimmt fremde Stufen-Anstiege zurück und schreibt dafür
+  Beutel gut. In Salzhafen gibt es kein Team-Fenster; gefüttert wird in Kolbenhausen
+  oder in den Welten 3 bis 11.
+
 ### Figuren und Gebäude in Salzhafen
 
 - `salzhafen.html` lädt beim Start Astras Modelle: neun Leute (`hanne`, `finn`,
