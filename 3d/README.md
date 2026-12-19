@@ -89,8 +89,11 @@ Fenster des 2D-Spiels erscheinen dann über der 3D-Ansicht.
 Ein Stoffmon steigt nur noch auf eine Weise: Das Kind löst im Menü „Team“ eine Fütter-Aufgabe.
 
 - **Futterbeutel verdienen:** Jede Belohnung, die früher sofort eine Stufe gab, gibt jetzt
-  einen Futterbeutel (gelöste Aufträge, neue Stoffmon, doppelt getroffene Stoffmon,
-  Siege gegen Trainer, in Kolbenhausen der erste Arena-Sieg zwei Stück).
+  einen Futterbeutel (gelöste Aufträge, neue Stoffmon, Siege gegen Trainer, in Kolbenhausen
+  der erste Arena-Sieg zwei Stück). Ein doppelt getroffenes wildes Stoffmon gibt nur beim
+  ersten Mal je Art einen Beutel, sonst ließen sich Beutel endlos sammeln.
+- **Menge (in Erzberg gezählt):** 18 Beutel bis zum Abzeichen, dazu 3 von Trainern und rund
+  5 für neue Arten. Drei Stoffmon auf Stufe 5 kosten 11, alle Arten mit allen Sternen 55.
 - **Futterbeutel einlösen:** Das Kind wählt selbst, wen es füttert. Der Beutel wird erst
   bei richtiger Lösung verbraucht; ein Fehlversuch kostet nichts.
 - **Meister-Sterne:** Nach Stufe 5 gibt es je Stoffmon bis zu drei Sterne, jeder über ein
@@ -98,7 +101,7 @@ Ein Stoffmon steigt nur noch auf eine Weise: Das Kind löst im Menü „Team“ 
 - **Pfleger-Rang:** Punkte = höchste Stufe jeder Art plus Sterne, über alle Welten.
   Ränge ab 0, 10, 25, 45, 70, 100 und 140 Punkten (Futter-Lehrling bis Stoffmon-Meister).
 - **Technik:** Alle 3D-Seiten teilen sich den Speicher-Eintrag `stoffmon3d-pflege`
-  (`b` Beutel, `st` Sterne je Art, `lv` höchste Stufe je Art). In `welt.html` steckt das
+  (`b` Beutel, `st` Sterne je Art, `lv` höchste Stufe je Art, `d` Arten, deren Doppel-Beutel schon vergeben ist). In `welt.html` steckt das
   im Abschnitt „Futterbeutel, Meister-Sterne, Pfleger-Rang“ von `build_welt.py`: Ein Wächter
   um alle Aktionen des 2D-Spiels nimmt fremde Stufen-Anstiege zurück und schreibt dafür
   Beutel gut. In Salzhafen gibt es kein Team-Fenster; gefüttert wird in Kolbenhausen

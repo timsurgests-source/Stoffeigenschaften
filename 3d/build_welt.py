@@ -112,7 +112,7 @@ BRIDGE += r"""
     const rank = () => { const o = pfSave(pf()), sum = v => Object.keys(v).reduce((a, k) => a + (+v[k] || 0), 0), p = sum(o.lv) + sum(o.st); let i = 0; RANKS.forEach((r, k) => { if (p >= r[0]) i = k; }); return { p: p, n: RANKS[i][1], next: RANKS[i + 1] || null }; };
     window.B3D.beutel = () => beutel(0);
     const gain = n => { const b = beutel(n); toast('+' + bText(n) + ' (jetzt ' + b + ')'); return b; };
-    c3Reward = () => { sfx('fanfare'); const b = beutel(1); return [['info', 'Belohnung: 1 Futterbeutel! Damit fütterst du im Menü unter „Team“ ein Stoffmon deiner Wahl. Du hast jetzt ' + b + '.']]; };
+    c3Reward = () => { sfx('fanfare'); const b = gain(1); return [['info', 'Belohnung: 1 Futterbeutel! Damit fütterst du im Menü unter „Team“ ein Stoffmon deiner Wahl. Du hast jetzt ' + b + '.']]; };
     let ownFeed = false;
     // Die Texte des 2D-Spiels zu diesen Fällen werden beim Zeichnen ersetzt.
     const FB_TEXT = [
@@ -160,7 +160,8 @@ BRIDGE += r"""
         const hit = it => Object.keys(W.C).some(k => W.ok(W.C[k], it)), cand = own.filter(hit);
         // Alle möglichen Ziele werden durchprobiert, bis ein Steckbrief mit mindestens zwei Hinweisen entsteht.
         // So hängt es nicht vom Zufall ab, ob das Meisterrätsel kommt (die Team-Karte kündigt dieselbe Aufgabe an).
-        for (const target of shuffle((cand.length ? cand : own).slice())) {
+        // Erster Durchgang: nur Steckbriefe, die auf genau einen Stoff passen. Gibt es keinen, zählt im zweiten jeder passende.
+        for (let pass = 0; pass < 2 && F.kind !== 4; pass++) for (const target of shuffle((cand.length ? cand : own).slice())) {
           for (let n = 0; n < 4 && F.kind !== 4; n++) {
             const clue = []; let rest = own.filter(it => it !== target);
             for (const k of shuffle(Object.keys(W.C)).sort((a, b) => W.ok(W.C[b], target) - W.ok(W.C[a], target))) {
@@ -168,7 +169,7 @@ BRIDGE += r"""
               const v = W.ok(W.C[k], target); if (!rest.some(it => W.ok(W.C[k], it) !== v)) continue;
               clue.push([k, v]); rest = rest.filter(it => W.ok(W.C[k], it) === v);
             }
-            if (clue.length >= 2) { F.kind = 4; F.clue = clue; }
+            if (clue.length >= 2 && (pass || !rest.length)) { F.kind = 4; F.clue = clue; }
           }
           if (F.kind === 4) break;
         }
@@ -223,10 +224,18 @@ BRIDGE += r"""
         try {
           if (!ownFeed && S.team === T) {
             let g = 0;
-            before.forEach(a => { if (a[0].lvl > a[1]) { g += a[0].lvl - a[1]; a[0].lvl = a[1]; } });
+            let up = null; before.forEach(a => { if (a[0].lvl > a[1]) { g += a[0].lvl - a[1]; a[0].lvl = a[1]; up = a[0]; } });
             if (S.liga !== l0 && !g) g = 1;
             if (T.length > n0) g += T.length - n0;
-            const E = UI.enc; if (E && !E.fb3d && (E.msgs || []).some(m => /schon auf der höchsten Stufe/.test(m[1]))) { E.fb3d = 1; g++; }
+            // Doppelt getroffenes wildes Stoffmon: nur beim ersten Mal je Art ein Beutel (sonst ließen sich Beutel endlos sammeln).
+            const E = UI.enc, D = /Dein (.+?) (bekommt Verstärkung und steigt auf Stufe \d!( Es entwickelt sich zu .+?!)?|ist schon auf der höchsten Stufe\.)/;
+            const dm = E && !E.fb3d && (E.msgs || []).find(m => D.test(m[1]));
+            if (dm) {
+              E.fb3d = 1; const nm = D.exec(dm[1])[1], own = up || T.find(m => monName(m) === nm), sp = own ? own.sp : nm, o = pf(); o.d = o.d || {};
+              if (o.d[sp]) { g = 0; dm[1] = dm[1].replace(D, 'Du hast ' + nm + ' schon. Das wilde Stoffmon winkt dir zum Abschied.'); }
+              else { o.d[sp] = 1; pfSave(o); g = 1; dm[1] = dm[1].replace(D, 'Du hast ' + nm + ' schon. Das wilde Stoffmon schenkt dir 1 Futterbeutel. Das gibt es bei jeder Art nur einmal.'); }
+              save(); updateHUD(); renderScreen();
+            }
             if (g) { gain(g); save(); updateHUD(); }
           }
         } catch (e) {}
