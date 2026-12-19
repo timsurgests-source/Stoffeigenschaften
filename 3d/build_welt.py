@@ -98,6 +98,32 @@ BRIDGE += r"""
     const rarOf = sp => { const d = SPECIES[sp] || {}; return d.rare === 'legendär' ? 'legendaer' : d.rare ? 'selten' : R1[sp] || (UNC[sp] ? 'ungewoehnlich' : 'gewoehnlich'); };
     window.rar3d = sp => { const k = rarOf(sp); return ' <span class="rar r-' + k + '">' + '★'.repeat(RAR[k][1]) + ' ' + RAR[k][0] + '</span>'; };
 
+    // ---------- Futterbeutel, Meister-Sterne, Pfleger-Rang ----------
+    // Gilt in allen 3D-Welten gleich; der Stand liegt in einem gemeinsamen Speicher (auch Kolbenhausen und Salzhafen lesen ihn):
+    //   b = Futterbeutel, st = Meister-Sterne je Art (0–3), lv = höchste erreichte Stufe je Art (für den Rang).
+    // Regel: Belohnungen geben Futterbeutel statt Stufen. Eine Stufe (oder ein Stern) entsteht nur durch eine gelöste Fütter-Aufgabe und kostet dann einen Beutel.
+    const PK = 'stoffmon3d-pflege';
+    const pf = () => { let o = null; try { o = JSON.parse(localStorage.getItem(PK)); } catch (e) {} if (!o || typeof o !== 'object') o = { b: 1 }; o.b = Math.max(0, o.b | 0); o.st = o.st || {}; o.lv = o.lv || {}; return o; };
+    const pfSave = o => { S.team.forEach(m => { o.lv[m.sp] = Math.max(o.lv[m.sp] || 0, m.lvl); }); try { localStorage.setItem(PK, JSON.stringify(o)); } catch (e) {} return o; };
+    const beutel = n => { const o = pf(); o.b = Math.max(0, o.b + (n || 0)); return pfSave(o).b; };
+    const stars = sp => pf().st[sp] || 0;
+    const bText = n => n + ' Futterbeutel';
+    const RANKS = [[0, 'Futter-Lehrling'], [10, 'Stoffmon-Pfleger'], [25, 'Stoffmon-Kenner'], [45, 'Futter-Profi'], [70, 'Meisterpfleger'], [100, 'Stoffmon-Flüsterer'], [140, 'Stoffmon-Meister']];
+    const rank = () => { const o = pfSave(pf()), sum = v => Object.keys(v).reduce((a, k) => a + (+v[k] || 0), 0), p = sum(o.lv) + sum(o.st); let i = 0; RANKS.forEach((r, k) => { if (p >= r[0]) i = k; }); return { p: p, n: RANKS[i][1], next: RANKS[i + 1] || null }; };
+    window.B3D.beutel = () => beutel(0);
+    const gain = n => { const b = beutel(n); toast('+' + bText(n) + ' (jetzt ' + b + ')'); return b; };
+    c3Reward = () => { sfx('fanfare'); const b = gain(1); return [['info', 'Belohnung: 1 Futterbeutel! Damit fütterst du im Menü unter „Team“ ein Stoffmon deiner Wahl. Du hast jetzt ' + b + '.']]; };
+    let ownFeed = false;
+    // Die Texte des 2D-Spiels zu diesen Fällen werden beim Zeichnen ersetzt.
+    const FB_TEXT = [
+      [/Belohnung: .+? steigt auf Stufe \d\.( Es entwickelt sich zu .+?!)?/, 'Belohnung: 1 Futterbeutel! Füttere damit im Menü unter „Team“.'],
+      [/Deine Kämpfer sind schon auf Stufe 5\..*/, 'Belohnung: 1 Futterbeutel! Füttere damit im Menü unter „Team“.'],
+      [/Dein (.+?) bekommt Verstärkung und steigt auf Stufe \d!( Es entwickelt sich zu .+?!)?/, 'Du hast schon ein $1. Das wilde $1 schenkt dir 1 Futterbeutel.'],
+      [/Dein (.+?) ist schon auf der höchsten Stufe\./, 'Du hast $1 schon. Das wilde Stoffmon schenkt dir 1 Futterbeutel.'],
+      [/Alle deine Stoffmon sind schon auf Stufe 5\..*/, 'Belohnung: 1 Futterbeutel!']
+    ];
+    const fbText = () => { try { document.querySelectorAll('#screen .msg').forEach(e => { FB_TEXT.forEach(p => { if (p[0].test(e.textContent)) e.textContent = e.textContent.replace(p[0], p[1]); }); }); } catch (e) {} };
+
     // ---------- Füttern: 1 Leckerbissen, 2 Doppelwunsch, 3 Buffet, 4 Meisterrätsel ----------
     const TASK_N = { 1: 'Leckerbissen', 2: 'Doppelwunsch', 3: 'Buffet', 4: 'Meisterrätsel' };
     const kart = (K, BY, c, C, attr, buch) => ({ by: id => BY[id], known: () => K.filter(k => S[c].kart[k.id]), C, ok: (cd, k) => !!cd.f(k), why: k => k.n + ': ' + attr(k) + '.', der: 'ein Stoff, der', einen: 'einen Stoff, der', alle: 'alle Stoffe', buch });
@@ -111,11 +137,14 @@ BRIDGE += r"""
     FW.c3.buch = 'im Reaktionsbuch';
     const fw = sp => { for (const k in FW) if (SPECIES[sp][k]) return FW[k]; return null; };
     function setup(F) {
-      const m = S.team[F.i], W = fw(m.sp); F.kind = 0; F.c2 = null; F.sel = []; F.show = null; F.clue = null;
-      if (!W || m.lvl >= 5 || !W.C[m.wish]) return;
+      const m = S.team[F.i], W = fw(m.sp); F.kind = 0; F.c2 = null; F.sel = []; F.show = null; F.clue = null; F.star = false;
+      // Nach Stufe 5 gibt es Meister-Sterne (höchstens drei): immer ein Meisterrätsel.
+      if (m.lvl >= 5) { if (!W || stars(m.sp) >= 3) return; F.star = true; }
+      else if (!W || !W.C[m.wish]) return;
       const own = W.known(), c = W.C[m.wish], ok = it => W.ok(c, it);
-      F.kind = 1;
-      if (m.lvl === 2) {
+      if (!F.star) F.kind = 1;
+      if (F.star) m4();
+      else if (m.lvl === 2) {
         // zweiter Wunsch: Es muss etwas geben, das beides erfüllt – und etwas, das nur den ersten Wunsch erfüllt
         const fits = k => k !== m.wish && own.some(it => ok(it) && W.ok(W.C[k], it)) && own.some(it => ok(it) && !W.ok(W.C[k], it));
         const both = k => k !== m.wish && own.some(it => ok(it) && W.ok(W.C[k], it));
@@ -124,12 +153,15 @@ BRIDGE += r"""
       } else if (m.lvl === 3) {
         const yes = shuffle(own.filter(ok)).slice(0, 3), no = shuffle(own.filter(it => !ok(it)));
         if (yes.length && no.length) { F.kind = 3; F.show = shuffle(yes.concat(no.slice(0, 6 - yes.length))).map(it => it.id); }
-      } else if (m.lvl === 4 && own.length >= 3) {
+      } else if (m.lvl === 4) m4();
+      function m4() {
+        if (own.length < 3) return;
         // gesucht wird etwas, auf das mindestens ein Wunsch zutrifft; Hinweise, die zutreffen, kommen zuerst
         const hit = it => Object.keys(W.C).some(k => W.ok(W.C[k], it)), cand = own.filter(hit);
         // Alle möglichen Ziele werden durchprobiert, bis ein Steckbrief mit mindestens zwei Hinweisen entsteht.
         // So hängt es nicht vom Zufall ab, ob das Meisterrätsel kommt (die Team-Karte kündigt dieselbe Aufgabe an).
-        for (const target of shuffle((cand.length ? cand : own).slice())) {
+        // Erster Durchgang: nur Steckbriefe, die auf genau einen Stoff passen. Gibt es keinen, zählt im zweiten jeder passende.
+        for (let pass = 0; pass < 2 && F.kind !== 4; pass++) for (const target of shuffle((cand.length ? cand : own).slice())) {
           for (let n = 0; n < 4 && F.kind !== 4; n++) {
             const clue = []; let rest = own.filter(it => it !== target);
             for (const k of shuffle(Object.keys(W.C)).sort((a, b) => W.ok(W.C[b], target) - W.ok(W.C[a], target))) {
@@ -137,23 +169,33 @@ BRIDGE += r"""
               const v = W.ok(W.C[k], target); if (!rest.some(it => W.ok(W.C[k], it) !== v)) continue;
               clue.push([k, v]); rest = rest.filter(it => W.ok(W.C[k], it) === v);
             }
-            if (clue.length >= 2) { F.kind = 4; F.clue = clue; }
+            if (clue.length >= 2 && (pass || !rest.length)) { F.kind = 4; F.clue = clue; }
           }
           if (F.kind === 4) break;
         }
       }
     }
     function done(F, m, text) {
-      S.selR++; sfx('fanfare'); const old = monName(m); m.lvl = Math.min(5, m.lvl + 1);
-      F.msgs = [['ok', 'Mjam! ' + text + ' ' + old + ' steigt auf Stufe ' + m.lvl + '.' + (m.lvl === 3 ? ' Es entwickelt sich zu ' + SPECIES[m.sp].evo + '!' : '')]];
-      m.wish = pickCond(feedPool(m.sp), m.wish); toast(monName(m) + ': Stufe ' + m.lvl); setup(F); save(); updateHUD();
+      S.selR++; sfx('fanfare'); const old = monName(m);
+      if (F.star) {
+        const o = pf(); o.st[m.sp] = Math.min(3, (o.st[m.sp] || 0) + 1); o.b = Math.max(0, o.b - 1); pfSave(o);
+        F.msgs = [['ok', 'Mjam! ' + text + ' ' + old + ' bekommt einen Meister-Stern (' + o.st[m.sp] + ' von 3).'], ['info', 'Noch ' + bText(o.b) + '.']];
+        toast(old + ': Meister-Stern ' + '★'.repeat(o.st[m.sp]));
+      } else {
+        m.lvl = Math.min(5, m.lvl + 1); const b = beutel(-1);
+        F.msgs = [['ok', 'Mjam! ' + text + ' ' + old + ' steigt auf Stufe ' + m.lvl + '.' + (m.lvl === 3 ? ' Es entwickelt sich zu ' + SPECIES[m.sp].evo + '!' : '')], ['info', 'Noch ' + bText(b) + '.']];
+        m.wish = pickCond(feedPool(m.sp), m.wish); toast(monName(m) + ': Stufe ' + m.lvl);
+      }
+      setup(F); save(); updateHUD();
     }
     const feedOpen0 = ACT.feedOpen, feed0 = ACT.feed;
-    ACT.feedOpen = i => { const r = feedOpen0(i); setup(UI.feed); return r; };
+    const LEER = 'Du hast gerade keinen Futterbeutel. Futterbeutel bekommst du als Belohnung für Aufträge und Prüfungen, für Trainer-Siege und für neue Stoffmon.';
+    ACT.feedOpen = i => { const r = feedOpen0(i); setup(UI.feed); if (!beutel(0)) UI.feed.msgs = [['info', LEER]]; return r; };
     ACT.feed = id => {
-      const F = UI.feed, m = S.team[F.i], W = fw(m.sp);
-      if (m.lvl >= 5) return; // satt: Auf der höchsten Stufe wird nicht weiter gefüttert
-      if (!W || !F.kind || F.kind === 1) { const l = m.lvl, r = feed0(id); if (m.lvl !== l) setup(F); return r; }
+      const F = UI.feed, m = S.team[F.i], W = fw(m.sp); ownFeed = true;
+      if (m.lvl >= 5 && !(F.star && F.kind === 4)) return; // satt
+      if (!beutel(0)) { F.msgs = [['info', LEER]]; return; }
+      if (!F.star && (!W || !F.kind || F.kind === 1)) { const l = m.lvl, r = feed0(id); if (m.lvl !== l) { F.msgs.push(['info', 'Noch ' + bText(beutel(-1)) + '.']); setup(F); save(); } return r; }
       const it = W.by(id); if (!it || !W.known().includes(it)) return;
       if (F.kind === 3) { const k = F.sel.indexOf(id); if (k >= 0) F.sel.splice(k, 1); else F.sel.push(id); return; }
       const ok = F.kind === 4 ? F.clue.every(q => W.ok(W.C[q[0]], it) === q[1]) : W.ok(W.C[m.wish], it) && W.ok(W.C[F.c2], it);
@@ -161,7 +203,8 @@ BRIDGE += r"""
       else { S.selW++; sfx('bad'); F.msgs = [['bad', (F.kind === 4 ? 'Nein, das ist nicht das Gesuchte. ' : 'Bäh! Das mag ' + monName(m) + ' nicht. ') + esc(W.why(it)) + (F.kind === 2 ? ' Beide Wünsche müssen passen.' : '')]]; save(); }
     };
     ACT.feedServe = () => {
-      const F = UI.feed, m = S.team[F.i], W = fw(m.sp); if (!W || F.kind !== 3) return;
+      const F = UI.feed, m = S.team[F.i], W = fw(m.sp); ownFeed = true; if (!W || F.kind !== 3) return;
+      if (!beutel(0)) { F.msgs = [['info', LEER]]; return; }
       if (!F.sel.length) { F.msgs = [['info', 'Tippe zuerst alles an, was passt.']]; return; }
       const c = W.C[m.wish], wrong = F.show.filter(id => W.ok(c, W.by(id)) !== (F.sel.indexOf(id) >= 0));
       if (!wrong.length) done(F, m, 'Genau richtig ausgesucht: ' + F.show.filter(id => W.ok(c, W.by(id))).map(id => esc(W.by(id).n)).join(', ') + '.');
@@ -171,6 +214,34 @@ BRIDGE += r"""
     // Das gilt auch für das Anbieten bei einer Begegnung (Fenster und Kartenliste).
     const stay = f => a => { const Q = ['#screen .win', '#screen .scrollbox'], y = Q.map(q => { const e = document.querySelector(q); return e ? e.scrollTop : 0; }), r = f(a); queueMicrotask(() => Q.forEach((q, i) => { const e = document.querySelector(q); if (e) e.scrollTop = y[i]; })); return r; };
     ACT.feed = stay(ACT.feed); ACT.feedServe = stay(ACT.feedServe); ACT.offer = stay(ACT.offer);
+    // Wächter um alle Aktionen (ganz außen, nach allen anderen Hüllen): Hebt das 2D-Spiel an anderer Stelle eine Stufe an (Trainer-Sieg, Verstärkung durch ein doppeltes Stoffmon),
+    // wird das zurückgenommen und als Futterbeutel gutgeschrieben. Auch ein neues Stoffmon im Team bringt einen Beutel.
+    Object.keys(ACT).forEach(k => {
+      const f = ACT[k]; if (typeof f !== 'function') return;
+      ACT[k] = function () {
+        const T = S.team, before = T.map(m => [m, m.lvl]), n0 = T.length, l0 = S.liga;
+        ownFeed = false; const r = f.apply(this, arguments);
+        try {
+          if (!ownFeed && S.team === T) {
+            let g = 0;
+            let up = null; before.forEach(a => { if (a[0].lvl > a[1]) { g += a[0].lvl - a[1]; a[0].lvl = a[1]; up = a[0]; } });
+            if (S.liga !== l0 && !g) g = 1;
+            if (T.length > n0) g += T.length - n0;
+            // Doppelt getroffenes wildes Stoffmon: nur beim ersten Mal je Art ein Beutel (sonst ließen sich Beutel endlos sammeln).
+            const E = UI.enc, D = /Dein (.+?) (bekommt Verstärkung und steigt auf Stufe \d!( Es entwickelt sich zu .+?!)?|ist schon auf der höchsten Stufe\.)/;
+            const dm = E && !E.fb3d && (E.msgs || []).find(m => D.test(m[1]));
+            if (dm) {
+              E.fb3d = 1; const nm = D.exec(dm[1])[1], own = up || T.find(m => monName(m) === nm), sp = own ? own.sp : nm, o = pf(); o.d = o.d || {};
+              if (o.d[sp]) { g = 0; dm[1] = dm[1].replace(D, 'Du hast ' + nm + ' schon. Das wilde Stoffmon winkt dir zum Abschied.'); }
+              else { o.d[sp] = 1; pfSave(o); g = 1; dm[1] = dm[1].replace(D, 'Du hast ' + nm + ' schon. Das wilde Stoffmon schenkt dir 1 Futterbeutel. Das gibt es bei jeder Art nur einmal.'); }
+              save(); updateHUD(); renderScreen();
+            }
+            if (g) { gain(g); save(); updateHUD(); }
+          }
+        } catch (e) {}
+        ownFeed = false; return r;
+      };
+    });
     // Bewegte Bilder: Der erste Zeitstempel kann knapp vor dem Start liegen (Anteil < 0); dann fand z. B. der Trickfilm kein Bild.
     const runAnim0 = runAnim; runAnim = (dur, draw, done) => runAnim0(dur, q => draw(Math.max(0, q)), done);
     // Allgemein: Zeichnet ein Antippen das Fenster neu und steht über dem angetippten Knopf noch derselbe Text,
@@ -187,7 +258,7 @@ BRIDGE += r"""
     }, true);
     const render0 = renderScreen;
     renderScreen = function () {
-      const t = tapped, r = render0.apply(this, arguments);
+      const t = tapped, r = render0.apply(this, arguments); fbText();
       try {
         if (t && UI.screen === t.scr) { const el = document.querySelector('#screen ' + t.key); if (el && above(el) === t.pre) SQ.forEach((q, i) => { const b = document.querySelector(q); if (b) b.scrollTop = t.y[i]; });
           // Eine neue Rückmeldung (richtig/falsch, „Mjam!“) soll immer zu sehen sein, auch wenn sie unter dem Rand entsteht –
@@ -203,28 +274,43 @@ BRIDGE += r"""
       const html = team0();
       try {
         const t = document.createElement('template'); t.innerHTML = html;
-        const lead = t.content.querySelector('.lead'); if (lead && t.content.querySelector('.tcard')) lead.append(' Jede Stufe ist eine andere Aufgabe: erst ein Leckerbissen, dann ein Doppelwunsch, dann ein Buffet und zum Schluss das Meisterrätsel.');
+        const lead = t.content.querySelector('.lead');
+        if (lead && t.content.querySelector('.tcard')) {
+          const R = rank(), b = beutel(0);
+          lead.append(' Jede Stufe ist eine andere Aufgabe: erst ein Leckerbissen, dann ein Doppelwunsch, dann ein Buffet und zum Schluss das Meisterrätsel. Jede gelöste Aufgabe kostet einen Futterbeutel. Nach Stufe 5 gibt es bis zu drei Meister-Sterne.');
+          lead.insertAdjacentHTML('beforebegin', '<div class="data pflege"><span>Futterbeutel: <b>' + b + '</b></span><span>Pfleger-Rang: <b>' + R.n + '</b></span><span>' + R.p + ' Punkte' + (R.next ? ' · nächster Rang „' + R.next[1] + '“ ab ' + R.next[0] : '') + '</span></div>');
+        }
         t.content.querySelectorAll('.tcard').forEach((card, i) => {
           const m = S.team[i]; if (!m) return;
           card.classList.add('r-' + rarOf(m.sp));
           card.querySelectorAll('.pill.ok').forEach(e => { if (e.textContent === SPECIES[m.sp].rare) e.remove(); });
-          const w = card.querySelector('.wish'); if (w && fw(m.sp) && m.lvl < 5) { const P = { i: i }; setup(P); if (P.kind) w.innerHTML = 'Nächste Aufgabe: <b>' + TASK_N[P.kind] + '</b>'; }
+          const w = card.querySelector('.wish'), st = stars(m.sp);
+          if (w && fw(m.sp) && m.lvl < 5) { const P = { i: i }; setup(P); if (P.kind) w.innerHTML = 'Nächste Aufgabe: <b>' + TASK_N[P.kind] + '</b>'; }
+          if (m.lvl >= 5 && fw(m.sp)) {
+            // Meister-Sterne: Anzeige und Knopf für das nächste Meisterrätsel
+            const lv = card.querySelector('.lvl'); if (lv) lv.insertAdjacentHTML('beforeend', '<span class="stern" aria-label="' + st + ' von 3 Meister-Sternen">' + '★'.repeat(st) + '☆'.repeat(3 - st) + '</span>');
+            if (w) w.innerHTML = st >= 3 ? 'Höchste Stufe und alle Meister-Sterne!' : 'Höchste Stufe erreicht! Nächste Aufgabe: <b>Meisterrätsel für einen Meister-Stern</b>';
+            const row = card.querySelector('.row'); if (row && st < 3) row.insertAdjacentHTML('afterbegin', '<button type="button" class="gbtn sm" id="feed-' + i + '" data-act="feedOpen" data-arg="' + i + '">Füttern</button>');
+          }
         });
         const F = UI.feed, box = t.content.querySelector('#feedbox'), m = F && S.team[F.i], W = m && fw(m.sp);
-        if (box && m && m.lvl >= 5) {
+        if (box && m && !beutel(0) && !(F.msgs || []).some(x => x[0] === 'ok')) { const it = box.querySelector('.stoffs'), n = box.querySelector('.note'); if (it) it.remove(); if (n) n.remove(); box.querySelector('h3').textContent = 'Kein Futterbeutel'; }
+        else if (box && m && F.star && !F.kind) { const it = box.querySelector('.stoffs'), n = box.querySelector('.note'); if (it) it.remove(); if (n) n.textContent = 'Für ein Meisterrätsel braucht ' + monName(m) + ' mehr Karten in der Kartei. Forsche weiter!'; box.querySelector('h3').textContent = 'Meister-Stern'; }
+        else if (box && m && m.lvl >= 5 && !F.star) {
           // Nach der letzten Stufe bleibt nur die Rückmeldung stehen, die Futterkarten verschwinden.
           const it = box.querySelector('.stoffs'), n = box.querySelector('.note');
           if (it) it.remove(); if (n) n.textContent = monName(m) + ' hat die höchste Stufe erreicht und ist satt.';
           box.querySelector('h3').textContent = 'Geschafft!';
         }
-        if (box && W && F.kind) {
-          const c = '<b>' + W.C[m.wish].t + '</b>', items = box.querySelector('.stoffs');
+        if (box && W && F.kind && box.querySelector('.stoffs')) {
+          const c = W.C[m.wish] ? '<b>' + W.C[m.wish].t + '</b>' : '', items = box.querySelector('.stoffs');
+          if (F.star) items.querySelectorAll('button[disabled]').forEach(b => b.removeAttribute('disabled'));
           let task;
           if (F.kind === 3) task = '<b>Buffet:</b> Tippe <b>alles</b> an, was zu diesem Wunsch passt: ' + W.der + ' ' + c + '. Dann auf „Servieren“.';
           else if (F.kind === 4) task = '<b>Meisterrätsel:</b> ' + monName(m) + ' wünscht sich etwas ganz Bestimmtes. Sein Steckbrief:</p><ul class="clue">' + F.clue.map(q => '<li>' + (q[1] ? 'Trifft zu: ' : 'Trifft <u>nicht</u> zu: ') + W.der + ' ' + W.C[q[0]].t + '</li>').join('') + '</ul><p class="note">Was ist gemeint? Vergleiche ' + W.buch + '.';
           else if (F.kind === 2) task = '<b>Doppelwunsch:</b> Gib ' + W.einen + ' ' + c + ' <b>und</b> gleichzeitig <b>' + W.C[F.c2].t + '</b>.';
           else task = '<b>Leckerbissen:</b> Gib ' + W.einen + ' ' + c + '.';
-          box.querySelector('h3').textContent = TASK_N[F.kind] + ' für ' + monName(m);
+          box.querySelector('h3').textContent = TASK_N[F.kind] + ' für ' + monName(m) + (F.star ? ' (Meister-Stern)' : '');
           box.querySelector('.note').outerHTML = '<p class="note">' + task + '</p>';
           if (F.kind === 3 && items) {
             items.querySelectorAll('button').forEach(b => { const id = b.dataset.arg; if (F.show.indexOf(id) < 0) b.remove(); else b.setAttribute('aria-pressed', F.sel.indexOf(id) >= 0); });
@@ -272,7 +358,7 @@ rep('</style>', '#core{position:fixed;inset:0;width:100%;height:100%;border:0;z-
 # ---------- Start: 2D-Spiel laden ----------
 rep("async function openExpedition(){\n", r"""const WORLD_NAMES={3:'Funkenstadt',4:'Glutheim',5:'Erzberg',6:'Neonstadt',7:'Kristalltal',8:'Voltaburg',9:'Wolkenfels',10:'Sauerbrunn',11:'Kettenstadt'};
 const BRIDGE=""" + repr(BRIDGE) + r""";
-const RAR_CSS='.rar{display:inline-block;padding:1px 9px;border-radius:999px;border:2px solid var(--ink);font-size:12px;font-weight:900;color:#fff;background:var(--rc);white-space:nowrap}.r-gewoehnlich{--rc:#7b8794}.r-ungewoehnlich{--rc:#2e9e4f}.r-selten{--rc:#2d6cdf}.r-episch{--rc:#8e44d9}.r-legendaer{--rc:#e08a00}.rar.r-legendaer{background:linear-gradient(110deg,#e08a00,#ffd23f,#e08a00);background-size:200% 100%;color:#3a2500;animation:rarShine 2.4s linear infinite}.tcard[class*=r-]{border-color:var(--rc);box-shadow:0 0 0 2px var(--ink)}.tcard.r-selten{background:linear-gradient(#fff,#eaf2ff)}.tcard.r-legendaer{background:linear-gradient(120deg,#fff8dc,#fff,#ffe9a8,#fff8dc);background-size:220% 100%;box-shadow:0 0 0 2px var(--ink),0 0 18px #ffb300cc;animation:rarShine 3.2s linear infinite}@keyframes rarShine{to{background-position:-200% 0}}@media (prefers-reduced-motion:reduce){.rar.r-legendaer,.tcard.r-legendaer{animation:none}}.clue{margin:0;padding-left:22px;font-weight:800;line-height:1.7}';
+const RAR_CSS='.stern{margin-left:8px;color:#e08a00;font-size:17px;letter-spacing:1px}.pflege{margin-bottom:8px}.rar{display:inline-block;padding:1px 9px;border-radius:999px;border:2px solid var(--ink);font-size:12px;font-weight:900;color:#fff;background:var(--rc);white-space:nowrap}.r-gewoehnlich{--rc:#7b8794}.r-ungewoehnlich{--rc:#2e9e4f}.r-selten{--rc:#2d6cdf}.r-episch{--rc:#8e44d9}.r-legendaer{--rc:#e08a00}.rar.r-legendaer{background:linear-gradient(110deg,#e08a00,#ffd23f,#e08a00);background-size:200% 100%;color:#3a2500;animation:rarShine 2.4s linear infinite}.tcard[class*=r-]{border-color:var(--rc);box-shadow:0 0 0 2px var(--ink)}.tcard.r-selten{background:linear-gradient(#fff,#eaf2ff)}.tcard.r-legendaer{background:linear-gradient(120deg,#fff8dc,#fff,#ffe9a8,#fff8dc);background-size:220% 100%;box-shadow:0 0 0 2px var(--ink),0 0 18px #ffb300cc;animation:rarShine 3.2s linear infinite}@keyframes rarShine{to{background-position:-200% 0}}@media (prefers-reduced-motion:reduce){.rar.r-legendaer,.tcard.r-legendaer{animation:none}}.clue{margin:0;padding-left:22px;font-weight:800;line-height:1.7}';
 // Lädt das 2D-Spiel unsichtbar in einen Rahmen. Es liefert Karte, Gespräche, Labore, Aufgaben und den Spielstand.
 async function loadCore(W){
  let html=await (await fetch('../index.html',{cache:'no-cache'})).text();
@@ -305,9 +391,16 @@ async function openExpedition(){
  // Laborgebäude dieser Welt (Modell von Astra). Fehlt die Datei, steht dort ein gewöhnliches Haus.
  const LAB_ID={3:'reaktionslabor',4:'brennlabor',5:'huettenlabor',6:'elementlabor',7:'salzlabor',8:'redoxlabor',9:'molekuellabor',10:'saeurelabor',11:'kettenlabor'}[W];
  const labBytes=await fetch('./models/'+LAB_ID+'.glb').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+ // Bewohner dieser Welt als bewegte Figuren von Astra (drei je Welt, dazu Busfahrer Bodo). Fehlt eine Datei, steht dort die einfache Figur.
+ const FIG_IDS={3:['buerg','lena','inert'],4:['feo','oskar','phlogo'],5:['mira','hugo','aurelius'],6:['dima','kaya','wirrwarr'],7:['halina','kris','salvatore'],8:['elektra','egon','kurzschluss'],9:['hella','mona','nimbus'],10:['clara','agnes','basilius'],11:['edda','karla','konsul']}[W].concat('bodo_hafen'),astra={},figs=[];
+ await Promise.all(FIG_IDS.map(n=>fetch('./models/'+n+'.glb').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b)astra[n]=b}).catch(()=>{})));
 """)
 # Der Modell-Lader kann auch unbewegte Gebäude an eine beliebige Stelle setzen
 rep("function makeResearcher(buffer){", "function makeResearcher(buffer,parent,scale=1.216){")
+rep(" let speed=0;\n return function animateCharacter(dt,walking,time){\n   speed+=((walking?1:0)-speed)*(1-Math.exp(-dt*17));\n   actions[0].setEffectiveWeight(1-speed); actions[1].setEffectiveWeight(speed);\n",
+    " let speed=0,mode=0,explain=0;\n return function animateCharacter(dt,walking,time){\n   if(actions.length===3){ // Ruhe + zwei Gesten (Bewohner): walking ist 0, 1 oder 2\n     const gesture=Number(walking);\n     if(gesture!==mode&&gesture)actions[gesture].reset().play();\n     mode=gesture;\n     const k=1-Math.exp(-dt*9);\n     speed+=((mode===1?1:0)-speed)*k;\n     explain+=((mode===2?1:0)-explain)*k;\n     actions[0].setEffectiveWeight(Math.max(0,1-speed-explain));\n     actions[1].setEffectiveWeight(speed);actions[2].setEffectiveWeight(explain);\n   }else if(actions.length){\n   speed+=((walking?1:0)-speed)*(1-Math.exp(-dt*17));\n   actions[0].setEffectiveWeight(1-speed); actions[1].setEffectiveWeight(speed);\n   }\n")
+# Bewohner grüßen, wenn man näher kommt, und erklären, solange man bei ihnen steht
+rep("animateResearcher(dt,!!len,elapsed);", "animateResearcher(dt,!!len,elapsed);for(const f of figs){const d=dist(f.a);if(d>=38)continue;const within=d<5.4;if(within&&!f.near)f.greet=2.3;f.near=within;f.play(dt,f.greet>0?1:within?2:0,elapsed);f.greet=Math.max(0,f.greet-dt)}")
 rep("const root=nodes[0];hero.add(root);\n root.scale.setScalar(1.216);", "const root=nodes[0];(parent||hero).add(root);\n root.scale.setScalar(scale);")
 rep("const actions=gltf.animations.map(", "const actions=(gltf.animations||[]).map(")
 
@@ -392,10 +485,12 @@ rep("for(let id in spots)placeMon(id,...spots[id],.82,id==='sandkrab'?.08:id==='
 cut("placeNpc('hanne','Hafenmeisterin Hanne'", "const heroShadow=", r"""const hx=c=>c?hexInt(c):undefined;
 for(let n of MAP.N){
  let x=WX(n.x),z=WZ(n.y),g=group(S,x,ground(x,z),z),p=B.pal(n.pal);
- person(g,{skin:hx(p.skin),top:hx(p.coat),legs:hx(p.pants),hair:hx(p.hair)});
- if(p.hat)cyl(g,hx(p.hat),0,1.76,0,.25,.12,.95,12);
+ let bytes=astra[/^bus\d/.test(n.id)?'bodo_hafen':n.id],play;
+ if(bytes){const m=new T.Group();m.scale.setScalar(1.075);g.add(m);play=makeResearcher(bytes,m)}
+ else{person(g,{skin:hx(p.skin),top:hx(p.coat),legs:hx(p.pants),hair:hx(p.hair)});
+ if(p.hat)cyl(g,hx(p.hat),0,1.76,0,.25,.12,.95,12)}
  g.rotation.y=DIR[n.dir]||0;obstacles.push([x,z,.42]);drop(blob(.95,.7),x,z);
- actor('npc',n.id,n.name,x,z,{g,dir:DIR[n.dir]||0,top:2.45,label:n.name.split(' ').pop(),tx:n.x,ty:n.y})}
+ const a=actor('npc',n.id,n.name,x,z,{g,dir:DIR[n.dir]||0,top:2.45,label:n.name.split(' ').pop(),tx:n.x,ty:n.y});if(play)figs.push({a,play,greet:0})}
 MAP.SG.forEach((s,i)=>actor('sign','s'+i,'Schild',WX(s.x),WZ(s.y),{top:1.75,see:9,reach:1.9,label:'Schild',tx:s.x,ty:s.y}));
 const DN={baeckerei:'Bäckerei',buergerforum:'Bürgerforum',gaertnerei:'Gärtnerei',hoehle:'Höhle',huette:'Hütte',huettenlabor:'Hüttenlabor',molekuellabor:'Moleküllabor',muehle:'Mühle',pruefstand:'Prüfstand',pruefstelle:'Prüfstelle',saeurelabor:'Säurelabor',sanitaetsstation:'Sanitätsstation',home:'Zuhause',lab:'Labor',oma:'Omas Haus',hof:'Bernds Hof',wetter:'Wetterstation',verbraucher:'Verbraucherberatung',batterie:'Batteriewerkstatt',beratung:'Energieberatung',feuerwerk:'Feuerwerksfabrik',fischer:'Fischerhaus'};
 for(let b of MAP.B)actor('door','d_'+b.id,DN[b.id]||b.id[0].toUpperCase()+b.id.slice(1),WX(b.door.x),WZ(b.door.y)+.55,{top:2.6,see:12,reach:2.3,label:'Tür',tx:b.door.x,ty:b.door.y});
@@ -415,7 +510,7 @@ function refresh(){
  for(let a of actors){
   let q=a.kind!=='chest'&&a.kind!=='hot'&&mk.some(m=>m.x===a.tx&&m.y===a.ty);
   a.tag.innerHTML='<i>'+(q?'◆':a.kind==='sign'||a.kind==='door'?'▪':'•')+'</i> '+a.name;a.tag.classList.toggle('quest',q);a.see=q?400:a.see0||(a.see0=a.see)}
- $('hint').textContent=B.hud()+(nx?' · Auftrag: '+nx:'');
+ $('hint').textContent=B.hud()+' · Futterbeutel '+B.beutel()+(nx?' · Auftrag: '+nx:'');
  let l=B.labLabel();$('labbtn').hidden=!l;if(l)$('labbtn').textContent=l}
 function stop(){keys={};target=null;joy=[0,0];drag=null;$('stick').style.transform=''}
 function show(title,body,actions=[]){stop();let p=$('panel');p.innerHTML='<h2>'+title+'</h2>'+body;for(let [label,fn] of actions){let b=document.createElement('button');b.textContent=label;b.onclick=fn;p.append(b)}if(!$('modal').open)$('modal').showModal()}
