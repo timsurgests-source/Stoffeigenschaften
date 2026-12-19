@@ -84,6 +84,14 @@ Fenster des 2D-Spiels erscheinen dann über der 3D-Ansicht.
 - Füttern: Die Team-Karte nennt die Aufgabe, die wirklich kommt. Auf Stufe 5 gibt es keine Futterkarten mehr.
 - Durchgespielt bis zum Abzeichen (Dezember 2026): alle Welten 3 bis 11.
 
+### Figuren in den Welten 3 bis 11
+
+In jeder Welt stehen drei Bewohner als bewegte Figuren von Astra (Leitung des Ortes, Laborleitung,
+Gegenspieler), dazu Busfahrer Bodo mit der Figur aus Salzhafen. Die Dateien liegen in `3d/models/`
+und heißen wie die Figur im 2D-Spiel (zum Beispiel `mira.glb`); die Liste steht in `build_welt.py`
+unter `FIG_IDS`. Die Figuren grüßen, wenn man näher kommt, und erklären, solange man bei ihnen steht.
+Alle anderen Bewohner sind weiter einfache Figuren. Fehlt eine Datei, erscheint ebenfalls die einfache Figur.
+
 ### Futterbeutel, Meister-Sterne und Pfleger-Rang (gilt in allen 3D-Welten)
 
 Ein Stoffmon steigt nur noch auf eine Weise: Das Kind löst im Menü „Team“ eine Fütter-Aufgabe.
