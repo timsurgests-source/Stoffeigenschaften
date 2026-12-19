@@ -543,7 +543,7 @@ function altAnswer(a,k){
  const p=a.tries?5:10;altSave(it.id,p);a.found=true;
  const n=Object.keys(altW()).length;let extra='';
  if(altDraw()){B.gift(1);extra='<p><b>Glück gehabt: 1 Futterbeutel!</b></p>'}
- if(n===ALL.length)extra+='<p>Du hast alle Alltagsgegenstände dieser Welt gefunden. Stark!</p>';
+ if(n===ALL.length){B.gift(1);extra+='<p><b>Bonus: 1 Futterbeutel!</b> Du hast alle Alltagsgegenstände dieser Welt gefunden. Stark!</p>'}
  show('Richtig! +'+p+' Punkte','<p>'+esc3(it.why)+'</p><p>'+esc3(it.n)+' ist jetzt in deinen Funden ('+n+' von '+ALL.length+', '+altPts()+' Punkte).</p>'+extra,[['Weiter',closePanel],['Alle Funde',altList]]);refresh()}
 function altList(){
  const w=altW(),n=Object.keys(w).length;
