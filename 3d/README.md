@@ -92,6 +92,21 @@ und heißen wie die Figur im 2D-Spiel (zum Beispiel `mira.glb`); die Liste steht
 unter `FIG_IDS`. Die Figuren grüßen, wenn man näher kommt, und erklären, solange man bei ihnen steht.
 Alle anderen Bewohner sind weiter einfache Figuren. Fehlt eine Datei, erscheint ebenfalls die einfache Figur.
 
+### Stoffmon in den Welten 3 bis 11
+
+Die Stoffmon einer Welt stehen als bewegte Figuren von Astra in der Landschaft (`models/<art>.glb`,
+zum Beispiel `funki.glb`). Welche Arten zu einer Welt gehören, liest `welt.html` aus dem 2D-Spiel
+(`SPECIES`, Feld `c3` bis `c11`); es gibt also keine eigene Liste in `build_welt.py`.
+
+- **Wilde Arten** (die im hohen Gras vorkommen, Tabelle `ENC3` usw.) stehen je einmal in ihrem Gras,
+  möglichst weit auseinander und nicht am Rand des Grases. Gefangen wird weiter über das Fenster des 2D-Spiels.
+- **Seltene Arten** (nicht im Gras, z. B. Fenix, Energeon) stehen links und rechts vor der Labortür,
+  sobald sie im Team sind.
+- Die Figuren zeigen je nach Abstand ihre zwei Bewegungen (wie in Salzhafen). Antippen und „Ansehen“
+  öffnet einen kurzen Steckbrief (Typ, Seltenheit, Lebensraum).
+- Eingebaut sind die Welten 3 bis 6 (34 Figuren). Für die Welten 7 bis 11 fehlen die Dateien noch;
+  sobald Astra sie unter dem Artnamen ablegt, erscheinen sie ohne weitere Änderung.
+
 ### Futterbeutel, Meister-Sterne und Pfleger-Rang (gilt in allen 3D-Welten)
 
 Ein Stoffmon steigt nur noch auf eine Weise: Das Kind löst im Menü „Team“ eine Fütter-Aufgabe.

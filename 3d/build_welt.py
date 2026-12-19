@@ -33,6 +33,10 @@ BRIDGE = r"""
     map: () => ({ M, MW, MH, B: BUILDINGS, N: NPCS, SG: SIGNS, walk: Array.from(WALK), enc: Object.keys(ENC), hots: WORLD === 3 ? HOTSP : [],
       chests: CHESTS.map((c, i) => ({ x: c.x, y: c.y, w: c.w, i })).filter(c => c.w === WORLD) }),
     chestOpen: i => hasBit(S.chest, i),
+    // Stoffmon dieser Welt (für die 3D-Figuren): wilde stehen im hohen Gras ihrer Tabelle, seltene beim Labor
+    mons: () => Object.keys(SPECIES).filter(sp => SPECIES[sp]['c' + WORLD]).map(sp => ({ sp, n: SPECIES[sp].n, typ: SPECIES[sp].typ, rare: SPECIES[sp].rare || '', hab: SPECIES[sp].hab || '' })),
+    encSp: () => ENC,
+    inTeam: sp => S.team.some(m => m.sp === sp),
     chest(i) { if (!hasBit(S.chest, i)) openChest(i); },
     tileColor(ch) {
       try {
@@ -394,13 +398,16 @@ async function openExpedition(){
  // Bewohner dieser Welt als bewegte Figuren von Astra (drei je Welt, dazu Busfahrer Bodo). Fehlt eine Datei, steht dort die einfache Figur.
  const FIG_IDS={3:['buerg','lena','inert'],4:['feo','oskar','phlogo'],5:['mira','hugo','aurelius'],6:['dima','kaya','wirrwarr'],7:['halina','kris','salvatore'],8:['elektra','egon','kurzschluss'],9:['hella','mona','nimbus'],10:['clara','agnes','basilius'],11:['edda','karla','konsul']}[W].concat('bodo_hafen'),astra={},figs=[];
  await Promise.all(FIG_IDS.map(n=>fetch('./models/'+n+'.glb').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b)astra[n]=b}).catch(()=>{})));
+ // Stoffmon dieser Welt als bewegte Figuren von Astra (models/<art>.glb). Fehlt eine Datei, steht dort keine Figur.
+ const MONS3=B.mons(),monBytes={};
+ await Promise.all(MONS3.map(m=>fetch('./models/'+m.sp+'.glb').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b)monBytes[m.sp]=b}).catch(()=>{})));
 """)
 # Der Modell-Lader kann auch unbewegte Gebäude an eine beliebige Stelle setzen
 rep("function makeResearcher(buffer){", "function makeResearcher(buffer,parent,scale=1.216){")
 rep(" let speed=0;\n return function animateCharacter(dt,walking,time){\n   speed+=((walking?1:0)-speed)*(1-Math.exp(-dt*17));\n   actions[0].setEffectiveWeight(1-speed); actions[1].setEffectiveWeight(speed);\n",
     " let speed=0,mode=0,explain=0;\n return function animateCharacter(dt,walking,time){\n   if(actions.length===3){ // Ruhe + zwei Gesten (Bewohner): walking ist 0, 1 oder 2\n     const gesture=Number(walking);\n     if(gesture!==mode&&gesture)actions[gesture].reset().play();\n     mode=gesture;\n     const k=1-Math.exp(-dt*9);\n     speed+=((mode===1?1:0)-speed)*k;\n     explain+=((mode===2?1:0)-explain)*k;\n     actions[0].setEffectiveWeight(Math.max(0,1-speed-explain));\n     actions[1].setEffectiveWeight(speed);actions[2].setEffectiveWeight(explain);\n   }else if(actions.length){\n   speed+=((walking?1:0)-speed)*(1-Math.exp(-dt*17));\n   actions[0].setEffectiveWeight(1-speed); actions[1].setEffectiveWeight(speed);\n   }\n")
 # Bewohner grüßen, wenn man näher kommt, und erklären, solange man bei ihnen steht
-rep("animateResearcher(dt,!!len,elapsed);", "animateResearcher(dt,!!len,elapsed);for(const f of figs){const d=dist(f.a);if(d>=38)continue;const within=d<5.4;if(within&&!f.near)f.greet=2.3;f.near=within;f.play(dt,f.greet>0?1:within?2:0,elapsed);f.greet=Math.max(0,f.greet-dt)}")
+rep("animateResearcher(dt,!!len,elapsed);", "animateResearcher(dt,!!len,elapsed);for(const f of figs){if(f.a.gone)continue;const d=dist(f.a);if(d>=38)continue;if(f.mon){f.play(dt,d<3?2:d<7?1:0,elapsed);continue}const within=d<5.4;if(within&&!f.near)f.greet=2.3;f.near=within;f.play(dt,f.greet>0?1:within?2:0,elapsed);f.greet=Math.max(0,f.greet-dt)}")
 rep("const root=nodes[0];hero.add(root);\n root.scale.setScalar(1.216);", "const root=nodes[0];(parent||hero).add(root);\n root.scale.setScalar(scale);")
 rep("const actions=gltf.animations.map(", "const actions=(gltf.animations||[]).map(")
 
@@ -501,12 +508,34 @@ for(let c of MAP.chests){
  if(B.chestOpen(c.i))continue;
  let x=WX(c.x),z=WZ(c.y),g=group(S,x,0,z);box(g,0x8a5a2b,0,0,0,.46,.34,.34);box(g,0xffd23f,0,.02,.18,.1,.12,.03);box(g,0x6b4630,0,.18,0,.5,.06,.38);
  actor('chest','c'+c.i,'Truhe',x,z,{g,top:1.1,see:10,reach:1.9,ci:c.i})}
+// Stoffmon: wilde Arten stehen verteilt in ihrem hohen Gras, seltene beim Labor (nur sichtbar, solange sie im Team sind)
+const placeMon3=(m,x,z,rot,rare)=>{
+ const g=group(S,x,ground(x,z),z);g.scale.setScalar(.82);g.rotation.y=rot;const play=makeResearcher(monBytes[m.sp],g);
+ obstacles.push([x,z,.4]);const sh=blob(.98,.77);drop(sh,x,z);
+ const a=actor('mon',m.sp,m.n,x,z,{g,sh,s:.82,lift:0,top:1.05,see:15,reach:2.2,label:'Ansehen',m,rare});figs.push({a,play,mon:true});return a};
+{const ENCT=B.encSp(),done={};
+ for(const ch in ENCT){
+  let tiles=[];for(let j=0;j<MH;j++)for(let i=0;i<MW;i++)if(tile(i,j)===ch&&walkG[j*MW+i]===1)tiles.push([i,j]);
+  const inner=tiles.filter(([i,j])=>{let n=0;for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++)if(tile(i+u,j+v)===ch)n++;return n===9});
+  if(inner.length>=ENCT[ch].length)tiles=inner; // nicht an den Rand des Grases, damit Wege frei bleiben
+  const picked=[];
+  for(const [sp] of ENCT[ch]){
+   const m=MONS3.find(m=>m.sp===sp);if(!m||!monBytes[sp]||done[sp]||!tiles.length)continue;done[sp]=1;
+   let best=tiles[0],bd=-1;
+   for(const t of tiles){const d=picked.length?Math.min(...picked.map(p=>hypot(p[0]-t[0],p[1]-t[1]))):-hypot(t[0]-MW/2,t[1]-MH/2);if(d>bd){bd=d;best=t}}
+   picked.push(best);placeMon3(m,WX(best[0]),WZ(best[1]),hash(best[0],best[1])*2-1,false)}}
+ const lab=MAP.B.find(b=>b.id===LAB_ID);let k=0;
+ if(lab)for(const m of MONS3){
+  if(done[m.sp]||!monBytes[m.sp])continue;
+  const side=k%2?1:-1,row=k>>1;k++;
+  placeMon3(m,WX(lab.door.x)+side*(1.9+row*1.3),WZ(lab.door.y)+1.1+row*.4,0,true)}}
 """)
 
 # ---------- Spielablauf ----------
 cut("// ---------- Spielablauf ----------", "$('use').onclick=action;", r"""// ---------- Spielablauf: Inhalte kommen aus dem 2D-Spiel ----------
 function refresh(){
  let mk=B.marks(),nx=B.next();
+ for(let a of actors)if(a.kind==='mon'&&a.rare){a.gone=!B.inTeam(a.id);a.g.visible=a.sh.visible=!a.gone;a.tag.hidden=a.gone}
  for(let a of actors){
   let q=a.kind!=='chest'&&a.kind!=='hot'&&mk.some(m=>m.x===a.tx&&m.y===a.ty);
   a.tag.innerHTML='<i>'+(q?'◆':a.kind==='sign'||a.kind==='door'?'▪':'•')+'</i> '+a.name;a.tag.classList.toggle('quest',q);a.see=q?400:a.see0||(a.see0=a.see)}
@@ -517,7 +546,8 @@ function show(title,body,actions=[]){stop();let p=$('panel');p.innerHTML='<h2>'+
 const closePanel=()=>$('modal').close();$('close').onclick=closePanel;
 $('help').onclick=()=>show(WORLD_NAMES[W],'<p>Laufe mit dem Steuerkreis, WASD oder den Pfeiltasten. Ziehe über die Landschaft, um dich umzusehen. Mit zwei Fingern oder dem Mausrad zoomst du. ◎ richtet die Kamera aus.</p><p>Tippe auf einen Namen, um hinzulaufen. Mit E oder der Taste unten rechts sprichst du Leute an, liest Schilder und gehst durch Türen. Im hohen Gras tauchen wilde Stoffmon auf.</p><p>Unter „Menü“ findest du Team, Aufträge, Abzeichen und die Abgabe. Dein Spielstand wird in diesem Browser gespeichert.</p>',[['Los geht’s',closePanel]]);
 $('menubtn').onclick=()=>{stop();B.menu()};$('labbtn').onclick=()=>{stop();B.lab()};
-function meet(a){stop();if(a.kind==='chest')B.chest(a.ci);else B.interact(a.tx,a.ty)} // Truhen öffnen sich schon aus der Nähe, nicht erst genau auf dem Feld
+function meet(a){stop();if(a.kind==='mon')return monInfo(a);if(a.kind==='chest')B.chest(a.ci);else B.interact(a.tx,a.ty)}
+function monInfo(a){const m=a.m,t=B.inTeam(m.sp);show(m.n,'<p><b>Typ:</b> '+m.typ+(m.rare?' · <b>'+m.rare+'</b>':'')+'</p><p>'+(a.rare?m.n+' gehört zu deinem Team und wartet hier beim Labor auf dich.':(m.hab?'Lebensraum: '+m.hab+'. ':'')+(t?'Es ist schon in deinem Team.':'Wenn du durch das hohe Gras läufst, kann es dir begegnen.'))+'</p>',[['Schließen',closePanel]])} // Truhen öffnen sich schon aus der Nähe, nicht erst genau auf dem Feld
 function go(a){target=a;aim=true;route(a)}
 function action(){if(near)meet(near)}
 // Stufen der Stoffmon zurück in den Kolbenhausen-Spielstand schreiben (nur Arten, die es dort gibt)
