@@ -21,6 +21,23 @@ den Einbau ins Spiel macht Claude, sonst gibt es Konflikte.
 - Noch offen: Figuren für die wichtigen Leute der Welten 3 bis 11 und die
   Stoffmon dieser Welten (siehe letzter Abschnitt, Punkte 2 und 3).
 
+## Stand 19.12.2026: Stoffmon der Welten 3 bis 6 eingebaut
+
+- Alle 34 Stoffmon aus Funkenstadt, Glutheim, Erzberg und Neonstadt stehen jetzt in
+  `welt.html` (wilde im hohen Gras, seltene vor dem Labor). Danke!
+- Noch offen, in dieser Reihenfolge:
+  1. Stoffmon der Welten 7 bis 11 (Dateiname = Artname aus `SPECIES`, z. B. `wuerfli.glb`):
+     Kristalltal: wuerfli, solix, streuli, katio, anio, gitti, leiti, halitor ·
+     Voltaburg: donati, akzepti, silbi, galvi, lysi, batti, elektroni, redoxor ·
+     Wolkenfels: lewi, dipoli, bruecki, tetri, ammo, methi, kalotti, aquarion ·
+     Sauerbrunn: protoni, indiko, neutrali, hydroni, hydroxi, titri, rotkohli, neutralon ·
+     Kettenstadt: methani, butani, plasti, ethanolo, kettli, klimi, fotosynthi, karbonix.
+     Bitte wieder je drei Animationen (Ruhe + zwei Gesten) und gleiche Größe wie `funki.glb`.
+  2. Weiterentwicklungen der Stoffmon ab Welt 3 (Namen im Feld `evo` von `SPECIES`).
+  3. Weitere Bewohner der Welten 3 bis 11.
+- Hinweis: Der Zweig `astra/kristalltal-stoffmon` hatte am 19.12. denselben Stand wie
+  `astra/neonstadt-stoffmon`, also noch keine Kristalltal-Figuren.
+
 Wichtig für neue Fassungen: Knotennamen und Animationen einer Figur müssen
 gleich bleiben (das Spiel tauscht Grundform und Weiterentwicklung im Betrieb).
 
