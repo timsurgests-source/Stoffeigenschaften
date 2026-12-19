@@ -106,7 +106,7 @@ Dazu hat jede Welt eigene Himmelsfarben, eigenen Dunst und eigene Hauswände (`S
 und wird beim Erzeugen in `welt.html` eingesetzt. Beim Ankommen schaut die Kamera zum Marktplatz;
 steht sie hinter dem Forscher im Wald, rückt sie näher heran.
 
-### Eigene, größere Karten mit Alltagsorten (zuerst Sauerbrunn)
+### Eigene, größere Karten mit Alltagsorten (alle Welten von 3 bis 11)
 
 Eine Welt mit Eintrag in `3d/karten.js` baut sich nicht mehr aus der 2D-Karte, sondern aus einer eigenen,
 größeren Karte (Sauerbrunn: 64 × 46 statt 44 × 32 Felder). Das 2D-Spiel bleibt unverändert:
@@ -130,6 +130,22 @@ Sauerbrunn, 13 Alltagsgegenstände: Essigflasche, Natron, Rotkohl im Topf (Küch
 „pH-hautneutral“, WC-Reiniger (Bad); Abflussreiniger (Putzschrank); blaue Hortensien (Gärtnerei);
 Ameisenhaufen (Waldrand); Tropfsteine (Höhleneingang); pH-Messkoffer (Schwimmbad); Tabletten gegen
 Sodbrennen (Apothekenstand); Trinkquelle (Marktplatz). Texte und Fragen stehen in `karten.js`.
+
+Die Welten 3 bis 9 und 11 nutzen einen gemeinsamen Bauplan (`grossKarte` in `karten.js`): Karte 64 × 46,
+je ein begehbares Haus, besondere Orte passend zum Thema und 10 bis 11 Alltagsgegenstände. Die Kulissen hinter
+dem Waldrand (`welt_gepraege.js`) rücken bei großen Karten nach außen. Tipp und Thema in den Texten der
+Alltagsfunde kommen je Welt aus `karten.js` (`tip`, `topic`).
+
+| Welt | Thema | Begehbares Haus | Besondere Orte | Alltagsgegenstände |
+|---|---|---|---|---|
+| 3 Funkenstadt | chemische Reaktionen | Lehrküche | Grillplatz, Sportplatz, Parkplatz, Garten, Feuerwerk-Testfeld; die 21 Foto-Orte stehen an passenden Stellen | Brausetablette, Apfel, Toast, Schokolade, Backpulver, Streichhölzer, Kühlpack, rostiges Fahrrad, Katalysator, Kompost |
+| 4 Glutheim | Verbrennung | Feuerwehr-Übungshaus | Köhlerei, Mühle, Kerzenstand, Grillplatz, Lavafelsen | Gasherd, Fettbrand, Löschdecke, Rauchmelder, Kaminofen, Kerze, Mehlstaub, Kohlenmeiler, Stahlwolle auf der Waage, Grill, CO₂-Löscher |
+| 5 Erzberg | Metalle, Redox | Schmuckladen | Bergwerk, Fluss mit rostiger und gestrichener Brücke, Bahngleis, Schrottplatz, Hochofen | Goldring, Silberlöffel, Kupfertopf, Brücke, verzinkter Zaun, Kupferdach, Thermit, Alu-Recycling, Hochofen, Magnetkran |
+| 6 Neonstadt | Periodensystem | Elektroladen | Leuchtreklame, Ballonstand, Schwimmbad, Saline, orange Laternen | Neon, Helium, Chlor, Fluorid, Lithium-Akku, Argon-Glühbirne, Bleistift, Natriumlaterne, Kochsalz, Ordnungszahl |
+| 7 Kristalltal | Salze, Ionen | Salzladen | Salzstollen, Gradierwerk, Streufahrzeug, Bauernhof, Praxis | Mineralwasser, Salzkristalle, Salz in der Pfanne, Streusalz, Steinsalz, Gradierwerk, Infusion, Leckstein, Leitfähigkeit, Dünger |
+| 8 Voltaburg | Elektrochemie | Tüftelwerkstatt | See mit Bootssteg, Wasserstoff-Tankstelle, Ladesäule, Windrad | Zitronenbatterie, Silber putzen, Taschenlampe, Alufolie und Zahnfüllung, Opferanode, E-Bike laden, Vergolden, Wasserstoffbus, Batterie-Sammelbox, Elektrolyse |
+| 9 Wolkenfels | Moleküle, Wasser | Berghütte | Wasserfall, Bergsee mit Eisschollen, Teich mit Wasserläufern, Fabrik am Ufer, Wetterwarte | Geplatzte Flasche, Spülmittel, Regenjacke, Eis schwimmt, Wasserläufer, Öl auf Wasser, runde Tropfen, Wolke, Wasserstrahl und Ballon, Sauerstoff O₂ |
+| 11 Kettenstadt | organische Chemie, Klima | Supermarkt | Tankstelle, Strand, Moor, Kuhweide mit Biogasanlage, Raffinerie | Desinfektionsmittel, Pfandautomat, Gaskartusche, Zapfsäule, Plastik am Strand, Gelber Sack, Moor, Kühe und Methan, Biogas, Destillation |
 
 ### Figuren in den Welten 3 bis 11
 

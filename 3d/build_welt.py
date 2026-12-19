@@ -510,7 +510,7 @@ const DN={baeckerei:'Bäckerei',buergerforum:'Bürgerforum',gaertnerei:'Gärtner
 for(let b of MAP.B)actor('door','d_'+b.id,DN[b.id]||b.id[0].toUpperCase()+b.id.slice(1),WX(b.door.x),WZ(b.door.y)+.55,{top:2.6,see:12,reach:2.3,label:'Tür',tx:DT(b)[0],ty:DT(b)[1]});
 for(let q of MAP.hots){
  let x=WX(q.x),z=WZ(q.y),g=group(S,x,0,z);box(g,0x2a2f4a,0,0,0,.36,.26,.2);orb(g,0x8fd6ff,0,0,.12,.09);box(g,0xffd23f,.1,.16,0,.1,.06,.1);
- obstacles.push([x,z,.4]);actor('hot',q.id,'Foto-Ort',x,z,{g,top:1.2,see:11,label:'Foto',tx:q.x,ty:q.y})}
+ obstacles.push([x,z,.4]);actor('hot',q.id,'Foto-Ort',x,z,{g,top:1.2,see:11,label:'Foto',tx:T2(q)[0],ty:T2(q)[1]})}
 for(let c of MAP.chests){
  if(B.chestOpen(c.i))continue;
  let x=WX(c.x),z=WZ(c.y),g=group(S,x,0,z);box(g,0x8a5a2b,0,0,0,.46,.34,.34);box(g,0xffd23f,0,.02,.18,.1,.12,.03);box(g,0x6b4630,0,.18,0,.5,.06,.38);
@@ -539,7 +539,7 @@ function altDraw(){const o=altAll();let u=o['u'+W];if(!Array.isArray(u)||!(u[0]>
  const hit=Math.random()*u[0]<u[1];u=[u[0]-1,u[1]-(hit?1:0)];if(u[0]<=0)u=[12,4];o['u'+W]=u;try{localStorage.setItem(AK,JSON.stringify(o))}catch(e){}return hit}
 function altAnswer(a,k){
  const it=a.it;
- if(k!==0){a.tries=(a.tries||0)+1;show('Nicht ganz',"<p>Das stimmt leider nicht. Lies dir die Frage noch einmal genau durch. Tipp: Denk an Säuren, Basen und den pH-Wert.</p><p>Wenn du's jetzt richtig hast, gibt es noch 5 Punkte.</p>",[['Noch einmal',()=>altOpen(a)],['Später',closePanel]]);return}
+ if(k!==0){a.tries=(a.tries||0)+1;show('Nicht ganz',"<p>Das stimmt leider nicht. Lies dir die Frage noch einmal genau durch. Tipp: "+esc3(MAP.tip||'Denk an Säuren, Basen und den pH-Wert.')+"</p><p>Wenn du's jetzt richtig hast, gibt es noch 5 Punkte.</p>",[['Noch einmal',()=>altOpen(a)],['Später',closePanel]]);return}
  const p=a.tries?5:10;altSave(it.id,p);a.found=true;
  const n=Object.keys(altW()).length;let extra='';
  if(altDraw()){B.gift(1);extra='<p><b>Glück gehabt: 1 Futterbeutel!</b></p>'}
@@ -547,7 +547,7 @@ function altAnswer(a,k){
  show('Richtig! +'+p+' Punkte','<p>'+esc3(it.why)+'</p><p>'+esc3(it.n)+' ist jetzt in deinen Funden ('+n+' von '+ALL.length+', '+altPts()+' Punkte).</p>'+extra,[['Weiter',closePanel],['Alle Funde',altList]]);refresh()}
 function altList(){
  const w=altW(),n=Object.keys(w).length;
- show('Alltagsfunde','<p>Hier findest du Säuren, Basen und den pH-Wert im Alltag. Goldene Kugeln zeigen, wo noch etwas zu entdecken ist. Manchmal gibt es dafür auch einen Futterbeutel.</p><p><b>'+n+' von '+ALL.length+' gefunden · '+altPts()+' Punkte</b></p><ul class="altlist">'+
+ show('Alltagsfunde','<p>Hier findest du '+esc3(MAP.topic||'Säuren, Basen und den pH-Wert')+' im Alltag. Goldene Kugeln zeigen, wo noch etwas zu entdecken ist. Manchmal gibt es dafür auch einen Futterbeutel.</p><p><b>'+n+' von '+ALL.length+' gefunden · '+altPts()+' Punkte</b></p><ul class="altlist">'+
   ALL.map(it=>w[it.id]?'<li>✓ <b>'+esc3(it.n)+'</b> · '+esc3(it.ort)+' · '+w[it.id]+' P.</li>':'<li>★ <i>noch nicht gefunden</i> · '+esc3(it.ort)+'</li>').join('')+'</ul>',[['Schließen',closePanel]])}
 for(const a of actors)if(a.kind==='alltag')a.found=!!altW()[a.id];
 if(ALL.length){$('fundbtn').hidden=false;$('fundbtn').onclick=altList}

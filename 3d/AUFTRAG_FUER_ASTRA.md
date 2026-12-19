@@ -61,7 +61,20 @@ wären toll, jeweils als `.glb` in `3d/models/alltag/` (ohne Animation, Fuß auf
 - Draußen: `hortensie` (blau blühender Busch), `ameisen` (Ameisenhaufen), `tropfstein` (Felsbogen mit Tropfsteinen),
   `becken` (pH-Messkoffer), `apotheke` (kleiner Apothekenstand), `sprudel` (Trinkbrunnen)
 
-Danach folgen die übrigen Welten. Dafür kommen eigene Wünsche, sobald Sauerbrunn getestet ist.
+Danach folgen die übrigen Welten (siehe unten).
+
+## Neu 19.12.2026: Alltagsgegenstände für die Welten 3 bis 9 und 11
+
+Alle Welten ab der dritten haben jetzt eigene, größere Karten mit einem begehbaren Haus und 10 bis 11
+Alltagsgegenständen (einfache Grundformen). Die vollständige Liste je Welt steht in `3d/README.md`
+(Tabelle unter „Eigene, größere Karten“), die Namen (`id`) in `3d/karten.js`. Am meisten würden helfen:
+
+- Möbel für die begehbaren Häuser: Küchenzeile mit Herd, Spüle, Kühlschrank, Regale, Theke, Vitrine, Werkbank
+- je Welt der auffälligste Ort: Grillplatz (3), Kohlenmeiler (4), Thermit-Tiegel am Gleis (5),
+  Leuchtreklame „NEON“ (6), Gradierwerk (7), Boot mit Zinkklotz (8), Wasserfall (9), Tankstelle (11)
+- kleine Gegenstände in echter Größe, Dateiname = `id` aus `karten.js`, z. B. `brause.glb`, `loescher.glb`
+
+Format wie oben: `.glb` in `3d/models/alltag/`, ohne Animation, Fuß auf Höhe 0, möglichst klein.
 
 ## 1. Seltenheitsstufen sichtbar machen (wichtigster Punkt)
 
