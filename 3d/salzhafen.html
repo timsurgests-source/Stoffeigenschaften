@@ -2630,17 +2630,16 @@ function teamAdd(sp) {
     L.caught[sp] = 1; localStorage.setItem(K, JSON.stringify(o));
   } catch (e) { /* ohne Speicher weiter */ }
 }
-function teamReward() {
+// Futterbeutel (gemeinsamer Speicher aller 3D-Welten, siehe 3d/README.md): Belohnungen geben Futterbeutel statt Stufen.
+// Gefüttert wird in Kolbenhausen unter „Team“ und in den späteren Welten im Menü.
+function beutel(n) {
   try {
-    const o = JSON.parse(localStorage.getItem('stoffmon3d-kolbenhausen')), team = o && o.lab && o.lab.team;
-    if (!team || !team.length) return '';
-    const mon = team.filter(x => x.lvl < 5 && TEAM_NAMES[x.sp]).sort((a, b) => a.lvl - b.lvl)[0];
-    if (!mon) return 'Alle deine Stoffmon aus Kolbenhausen sind schon auf Stufe 5.';
-    const N = TEAM_NAMES[mon.sp], old = N[mon.lvl >= 3 ? 1 : 0]; mon.lvl++;
-    localStorage.setItem('stoffmon3d-kolbenhausen', JSON.stringify(o));
-    return 'Belohnung: ' + old + ' aus deinem Team steigt auf Stufe ' + mon.lvl + '.' + (mon.lvl === 3 ? ' Es entwickelt sich zu ' + N[1] + '!' : '');
-  } catch (e) { return ''; }
+    let o = JSON.parse(localStorage.getItem('stoffmon3d-pflege')); if (!o || typeof o !== 'object') o = { b: 1 };
+    o.b = Math.max(0, (o.b | 0) + (n || 0)); o.st = o.st || {}; o.lv = o.lv || {};
+    localStorage.setItem('stoffmon3d-pflege', JSON.stringify(o)); return o.b;
+  } catch (e) { return 0; }
 }
+function teamReward() { return 'Belohnung: 1 Futterbeutel! Damit fütterst du in Kolbenhausen unter „Team“ ein Stoffmon deiner Wahl. Du hast jetzt ' + beutel(1) + '.'; }
 // Reinstoffe der Küste (eigene, einfache Eigenschaftsliste für das Trennen)
 const K2 = {
   eisen:    { n: 'Eisenspäne', col: '#4a4f57', korn: 'fein', mag: 1 },
@@ -3058,7 +3057,7 @@ const ENC_ACT = {
     const E = UI.enc, it = c2Items().find(x => x.id === id); if (!it || E.phase !== 'offer') return;
     if (COND2[E.sp].f(it)) {
       const had = S.caught[E.sp]; S.caught[E.sp] = 1; E.phase = 'caught'; sfx('catch');
-      E.msgs = [['ok', 'Richtig! ' + k2Trait(it.k)], ['info', had ? E.n + ' freut sich über das Futter.' : E.n + ' ist gefangen und jetzt in deinem Team. Füttern kannst du es in Kolbenhausen unter „Team“.']];
+      E.msgs = [['ok', 'Richtig! ' + k2Trait(it.k)], ['info', had ? E.n + ' freut sich über das Futter.' : E.n + ' ist gefangen und jetzt in deinem Team. Es bringt 1 Futterbeutel mit (jetzt ' + beutel(1) + '). Füttern kannst du es in Kolbenhausen unter „Team“.']];
       if (!had) teamAdd(E.sp);
       save(); return;
     }
@@ -3082,6 +3081,12 @@ root.addEventListener('click', e => {
 document.addEventListener('keydown', e => { if (UI.screen && e.key === 'Escape' && UI.screen !== 'enc') closeScreen(); });
 if (location.search.includes('dbg')) { window.TrS = S; window.TrUI = UI; } // nur zum Testen
 window.Trenn = {
+  evolution: sp => TEAM_NAMES[sp]?.[1],
+  team() {
+    try { return JSON.parse(localStorage.getItem('stoffmon3d-kolbenhausen'))?.lab?.team || []; }
+    catch { return []; }
+  },
+  beutel: () => beutel(0),
   host: null, // wird von der 3D-Welt gesetzt: say, stop, refresh, save, name(id)
   open() { Trenn.host.stop(); openLab2(); },
   isOpen: () => !!UI.screen,
@@ -4042,7 +4047,7 @@ const looks={
   beam(g,oak,[.44,.05,.1],[.44,1.9,.1],.025,1,6);box(g,oak,.44,.07,.16,.5,.05,.06)}};
 const placeMon=(id,x,z,s=.82,lift=0)=>{
  let g=group(S,x,0,z),play;g.scale.setScalar(s);if(astra[id])play=makeResearcher(astra[id],g);else shapes[id](g);
- let a=actor('mon',id,MONS[id][0],x,z,{g,s,top:id==='destillo'?1.15:.95,lift,see:15});if(play)figs.push({a,play});obstacles.push([x,z,.4]);
+ let a=actor('mon',id,MONS[id][0],x,z,{g,s,top:id==='destillo'?1.15:.95,lift,see:15});figs.push({a,play:play||(()=>{}),mon:true,evo:Trenn.evolution(id)});obstacles.push([x,z,.4]);
  drop(blob(1.19*s,.94*s),x,z);return a};
 for(let id in spots)placeMon(id,...spots[id],.82,id==='sandkrab'?.08:id==='salzling'?.03:0);
 const DIR={down:0,left:-Math.PI/2,right:Math.PI/2,up:Math.PI};
@@ -4068,10 +4073,67 @@ actor('door','d_sied','Salzsiederei',SIED[0],SIED[1]+3.1,{top:2.6,see:11,label:'
 const heroShadow=blob(.93,.64);
 
 // ---------- Spielablauf ----------
+// BEGINN STUFE 3 – wird von build_welt.py auch in welt.html eingebettet.
+function formFile(name){
+ return name.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss')+'.glb';
+}
+function syncMonForms(team){
+ for(const f of figs){
+  if(!f.mon)continue;
+  const {a}=f, member=team.find(m=>m.sp===a.id);
+  if(!f.base)f.base={name:a.name,play:f.play,top:a.top,children:a.g.children.slice()};
+  f.want=member&&member.lvl>=3?f.evo:null;
+  if(!f.want){
+   if(f.adult&&a.g.children.includes(f.adult.group)){
+    a.g.remove(f.adult.group);
+    for(const child of f.base.children)a.g.add(child);
+    f.play=f.base.play;a.name=f.base.name;a.top=f.base.top;
+    if(a.label===f.evo)a.label=a.name;
+   }
+   continue;
+  }
+  if(f.adult)showAdult(f);
+  else if(!f.loading && Date.now()>=(f.retryAt||0))f.loading=loadAdult(f);
+ }
+}
+function showAdult(f){
+ const {a,adult}=f;
+ if(!f.want||a.g.children.includes(adult.group))return;
+ for(const child of f.base.children)a.g.remove(child);
+ a.g.add(adult.group);f.play=adult.play;
+ if(a.label===a.name)a.label=f.evo;
+ a.name=f.evo;a.top=Math.max(f.base.top,adult.top);
+ // Das Symbol für Fangstatus bzw. Auftrag bleibt erhalten.
+ if(a.tag.lastChild?.nodeType===3)a.tag.lastChild.nodeValue=' '+a.name;
+}
+async function loadAdult(f){
+ const file=formFile(f.evo);
+ try{
+  const response=await fetch('./models/'+file);
+  if(!response.ok)throw Error('HTTP '+response.status);
+  // Erst vollständig aufbauen, dann tauschen. Position, Schatten und Interaktion bleiben erhalten.
+  const group=new T.Group(),play=makeResearcher(await response.arrayBuffer(),group);
+  play(0,0,0);
+  const top=.5*f.a.s+new T.Box3().setFromObject(group).max.y*f.a.s+.18;
+  f.adult={group,play,top};
+  showAdult(f);
+ }catch(error){
+  f.retryAt=Date.now()+5000;
+  console.warn('Grundform bleibt sichtbar:',file,error);
+ }finally{f.loading=null}
+}
+// ENDE STUFE 3
+function updateMonTags(){
+ syncMonForms(Trenn.team());
+ for(let a of actors)if(a.kind==='mon')a.tag.innerHTML='<i>'+(Trenn.caught(a.id)?'✓':'◆')+'</i> '+a.name;
+}
+window.addEventListener('pageshow',updateMonTags);
+window.addEventListener('storage',e=>{if(e.key==='stoffmon3d-kolbenhausen'||!e.key)updateMonTags()});
 function refresh(){
+ syncMonForms(Trenn.team());
  let c=Object.keys(MONS).filter(Trenn.caught).length;$('score').textContent=c+'/4';$('labbtn').hidden=!Trenn.taken()&&!Trenn.status('hanne');
  for(let a of actors)a.tag.innerHTML='<i>'+((a.kind==='mon'?Trenn.caught(a.id):a.kind==='npc'&&MISS[a.id]?Trenn.status(a.id)===2:a.done)?'✓':a.kind==='sign'||a.kind==='door'?'▪':'◆')+'</i> '+a.name;
- $('hint').textContent=(Trenn.medal()?'Trennmeister ✓ · ':'')+'Stoffmon gefangen '+c+'/4 · Aufträge erledigt '+Trenn.done()+'/7';saveGame()}
+ $('hint').textContent=(Trenn.medal()?'Trennmeister ✓ · ':'')+'Stoffmon gefangen '+c+'/4 · Aufträge erledigt '+Trenn.done()+'/7 · Futterbeutel '+Trenn.beutel();saveGame()}
 function stop(){keys={};target=null;joy=[0,0];drag=null;$('stick').style.transform=''}
 // Stimmen (wie in Kolbenhausen): ein einziges Audio-Element, weil iPads nur ein freigeschaltetes weiterspielen lassen
 const VO={"Ahoi! Beim Sturm ist ein Sack Eisenspäne in meinen Schwefel gekippt.": "finn_1", "Ich brauche den Schwefel wieder sauber. Kannst du das im Trennlabor trennen?": "finn_2", "Danke! Mit sauberem Schwefel kann ich weiterarbeiten.": "finn_3", "Ich baue eine Sandburg für das Hafenfest – aber im Sand sind lauter Kieselsteine!": "kira_1", "Ich brauche feinen Sand ohne Kies.": "kira_2", "Perfekter Sand! Das wird die schönste Sandburg im Hafen.": "kira_3", "Ich koche Fischsuppe, aber das Salz ist ausgegangen.": "lotte_1", "Im Meerwasser ist doch Salz! Kannst du mir daraus Salz gewinnen?": "lotte_2", "Hmm, lecker – mit echtem Meersalz!": "lotte_3", "Mein Trinkwasser ist alle, und ich muss bald auslaufen.": "jorge_1", "Meerwasser kann man nicht trinken – viel zu salzig. Ich brauche reines Wasser daraus!": "jorge_2", "Reines Wasser! Jetzt kann ich in See stechen.": "jorge_3", "Aus einem Boot ist Öl ins Hafenbecken gelaufen. Die Wellen haben alles durchgeschüttelt.": "ole_1", "Hier ist ein Eimer davon. Hol das Öl aus dem Wasser, bevor es den Stoffmon schadet!": "ole_2", "Super, das Öl ist raus! Die Stoffmon im Hafen sind dir dankbar.": "ole_3", "Der Sturm hat Sand in unseren Brunnen gespült. Das Wasser ist ganz trüb!": "mia_1", "Wie bekomme ich das Wasser wieder klar?": "mia_2", "Klares Wasser! Vielen Dank.": "mia_3", "Ich bin Salzsieder. In mein Salzlager ist Sand geweht.": "sami_1", "Salz und Sand sehen ähnlich aus und sind beide fein – Sieben klappt nicht. Kannst du das Salz trotzdem zurückgewinnen? Tipp: Das geht in mehreren Schritten.": "sami_2", "Mein Salz ist wieder rein. Du bist ein echter Trennprofi!": "sami_3", "Jetzt kommt meine große Prüfung: der Hafenschlamm!": "hanne_6", "Darin stecken Eisenspäne, Sand und gelöstes Salz in Wasser. Gewinne Eisen, Sand und Salz zurück – jeden Stoff rein!": "hanne_7", "Hervorragend! Du bist offiziell Trennmeister von Salzhafen!": "hanne_8", "Willkommen in Salzhafen! Ich bin Hanne, die Hafenmeisterin.": "hanne_1", "Der Sturm hat alles durcheinandergewirbelt: Sand im Salz, Öl im Wasser, Eisen im Schwefel … lauter Gemische!": "hanne_2", "Unsere Küsten-Stoffmon fressen nur Reinstoffe. Ein Gemisch rühren sie nicht an.": "hanne_3", "Sprich mit den Leuten im Hafen. Ihre Gemische kannst du im Trennlabor trennen – oben im Haus mit dem orangen Dach.": "hanne_4", "Wenn du 5 Leuten geholfen hast, wartet meine große Prüfung auf dich.": "hanne_5", "<p>Moin, Trennmeister! Linie 7 fährt zurück nach Kolbenhausen – und für dich jetzt auch weiter nach Funkenstadt. Dort geht es um chemische Reaktionen.</p>": "bus_4", "<p>Moin! Linie 7 fährt zurück nach Kolbenhausen. Nach Funkenstadt nehme ich nur Trennmeister mit – besteh zuerst Hannes große Prüfung.</p>": "bus_5"};
@@ -4106,13 +4168,13 @@ $('snd').onclick=()=>{Trenn.sound.toggle();showSound()};showSound();
 addEventListener('pointerdown',()=>Trenn.sound.music(),{once:true});addEventListener('keydown',()=>Trenn.sound.music(),{once:true});
 $('help').onclick=()=>show('Salzhafen','<p>Laufe mit dem Steuerkreis, WASD oder den Pfeiltasten. Ziehe über die Landschaft, um dich umzusehen. Mit zwei Fingern oder dem Mausrad zoomst du. ◎ richtet die Kamera aus, das Rahmensymbol blendet die Anzeigen aus.</p><p>Tippe auf einen Namen, um hinzulaufen. Mit E oder der Taste unten rechts sprichst du Leute und Stoffmon an.</p><p>Die Leute im Hafen geben dir Gemische. Trenne sie im Trennlabor – so bekommst du Reinstoffe. Küsten-Stoffmon fressen nur Reinstoffe: Biete das Passende an, dann fängst du sie. Dein Spielstand wird in diesem Browser gespeichert.</p>',[['Los geht’s',closePanel],['Neu anfangen',resetGame]]);
 $('book').onclick=()=>show('Forscherbuch',
- '<article><b>Stoffmon gefangen '+Object.keys(MONS).filter(Trenn.caught).length+'/4</b><br>'+Object.keys(MONS).map(id=>seen.has(id)?MONS[id][0]+' · frisst nur '+MONS[id][3]+(Trenn.caught(id)?' · gefangen ✓':''):'???').join('<br>')+'</article>'+
+ '<article><b>Stoffmon gefangen '+Object.keys(MONS).filter(Trenn.caught).length+'/4</b><br>'+Object.keys(MONS).map(id=>seen.has(id)?Trenn.host.name(id)+' · frisst nur '+MONS[id][3]+(Trenn.caught(id)?' · gefangen ✓':''):'???').join('<br>')+'</article>'+
  '<article><b>Aufträge erledigt '+Trenn.done()+'/7</b><br>'+(Object.keys(MISS).filter(Trenn.status).map(id=>actors.find(a=>a.id===id).name+': „'+MISS[id][0]+'“ → '+MISS[id][1]+(Trenn.status(id)===2?' ✓':'')).join('<br>')||'Noch keinen Auftrag angenommen')+'</article>'+
  '<article><b>Reinstoffe</b><br>'+(Trenn.items().join(', ')||'Noch keine – jeder erledigte Auftrag bringt dir Reinstoffe.')+'</article>'+
  '<article><b>Leute '+leute.size+'/9</b><br>'+(actors.filter(a=>a.kind==='npc'&&a.done).map(a=>a.name).join(', ')||'Noch niemanden getroffen')+'</article>',[['Weiter',closePanel],['Ergebnis als QR-Code',showResult]]);
 function meet(a){
  a.back=false;
- if(a.kind==='mon'){seen.add(a.id);a.done=true;Trenn.encounter(a.id,MONS[a.id][0])}
+ if(a.kind==='mon'){seen.add(a.id);a.done=true;Trenn.encounter(a.id,a.name)}
  else if(a.kind==='npc'){leute.add(a.id);a.done=true;a.talk(a)}
  else if(a.id==='d_lab'){a.done=true;Trenn.open()}
  else{a.done=true;say(a.who,[a.text()])}}

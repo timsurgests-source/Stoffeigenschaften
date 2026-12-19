@@ -76,6 +76,59 @@ Fenster des 2D-Spiels erscheinen dann über der 3D-Ansicht.
 - Stimmen: Die Begrüßungen der wichtigen Leute sind aufgenommen (`audio/w<Welt>_…mp3`,
   Besetzung in `audio/WELT_STIMMEN.md`). Sie laufen, wenn der Ton im Spiel an ist.
 - Truhen öffnen sich, wenn man sie antippt oder daneben die Taste unten rechts drückt.
+- Wegweiser: Nur die Leute, bei denen es im laufenden Kapitel weitergeht, tragen eine goldene Raute (aus `questMarks()`
+  des 2D-Spiels) und sind von überall zu sehen. Die Hinweiszeile unten nennt den ersten offenen Auftrag.
+- Lange Fenster: Beim Antippen bleibt die Scroll-Stelle, solange der Text über dem Knopf gleich bleibt. Eine neue
+  Rückmeldung (richtig/falsch) wird immer ins Bild geholt. Das gilt allgemein für alle Fenster des 2D-Spiels.
+- Wegsuche beim Antippen eines Namens: Das Wegraster hält 0,2 Abstand zu Wänden, damit die Figur nicht an Hauskanten hängt.
+- Füttern: Die Team-Karte nennt die Aufgabe, die wirklich kommt. Auf Stufe 5 gibt es keine Futterkarten mehr.
+- Durchgespielt bis zum Abzeichen (Dezember 2026): alle Welten 3 bis 11.
+
+### Figuren in den Welten 3 bis 11
+
+In jeder Welt stehen drei Bewohner als bewegte Figuren von Astra (Leitung des Ortes, Laborleitung,
+Gegenspieler), dazu Busfahrer Bodo mit der Figur aus Salzhafen. Die Dateien liegen in `3d/models/`
+und heißen wie die Figur im 2D-Spiel (zum Beispiel `mira.glb`); die Liste steht in `build_welt.py`
+unter `FIG_IDS`. Die Figuren grüßen, wenn man näher kommt, und erklären, solange man bei ihnen steht.
+Alle anderen Bewohner sind weiter einfache Figuren. Fehlt eine Datei, erscheint ebenfalls die einfache Figur.
+
+### Stoffmon in den Welten 3 bis 11
+
+Die Stoffmon einer Welt stehen als bewegte Figuren von Astra in der Landschaft (`models/<art>.glb`,
+zum Beispiel `funki.glb`). Welche Arten zu einer Welt gehören, liest `welt.html` aus dem 2D-Spiel
+(`SPECIES`, Feld `c3` bis `c11`); es gibt also keine eigene Liste in `build_welt.py`.
+
+- **Wilde Arten** (die im hohen Gras vorkommen, Tabelle `ENC3` usw.) stehen je einmal in ihrem Gras,
+  möglichst weit auseinander und nicht am Rand des Grases. Gefangen wird weiter über das Fenster des 2D-Spiels.
+- **Seltene Arten** (nicht im Gras, z. B. Fenix, Energeon) stehen links und rechts vor der Labortür,
+  sobald sie im Team sind.
+- Die Figuren zeigen je nach Abstand ihre zwei Bewegungen (wie in Salzhafen). Antippen und „Ansehen“
+  öffnet einen kurzen Steckbrief (Typ, Seltenheit, Lebensraum).
+- Eingebaut sind die Welten 3 bis 6 (34 Figuren). Für die Welten 7 bis 11 fehlen die Dateien noch;
+  sobald Astra sie unter dem Artnamen ablegt, erscheinen sie ohne weitere Änderung.
+
+### Futterbeutel, Meister-Sterne und Pfleger-Rang (gilt in allen 3D-Welten)
+
+Ein Stoffmon steigt nur noch auf eine Weise: Das Kind löst im Menü „Team“ eine Fütter-Aufgabe.
+
+- **Futterbeutel verdienen:** Jede Belohnung, die früher sofort eine Stufe gab, gibt jetzt
+  einen Futterbeutel (gelöste Aufträge, neue Stoffmon, Siege gegen Trainer, in Kolbenhausen
+  der erste Arena-Sieg zwei Stück). Ein doppelt getroffenes wildes Stoffmon gibt nur beim
+  ersten Mal je Art einen Beutel, sonst ließen sich Beutel endlos sammeln.
+- **Menge (in Erzberg gezählt):** 18 Beutel bis zum Abzeichen, dazu 3 von Trainern und rund
+  5 für neue Arten. Drei Stoffmon auf Stufe 5 kosten 11, alle Arten mit allen Sternen 55.
+- **Futterbeutel einlösen:** Das Kind wählt selbst, wen es füttert. Der Beutel wird erst
+  bei richtiger Lösung verbraucht; ein Fehlversuch kostet nichts.
+- **Meister-Sterne:** Nach Stufe 5 gibt es je Stoffmon bis zu drei Sterne, jeder über ein
+  Meisterrätsel. Sterne machen nicht stärker, sie zeigen Können.
+- **Pfleger-Rang:** Punkte = höchste Stufe jeder Art plus Sterne, über alle Welten.
+  Ränge ab 0, 10, 25, 45, 70, 100 und 140 Punkten (Futter-Lehrling bis Stoffmon-Meister).
+- **Technik:** Alle 3D-Seiten teilen sich den Speicher-Eintrag `stoffmon3d-pflege`
+  (`b` Beutel, `st` Sterne je Art, `lv` höchste Stufe je Art, `d` Arten, deren Doppel-Beutel schon vergeben ist). In `welt.html` steckt das
+  im Abschnitt „Futterbeutel, Meister-Sterne, Pfleger-Rang“ von `build_welt.py`: Ein Wächter
+  um alle Aktionen des 2D-Spiels nimmt fremde Stufen-Anstiege zurück und schreibt dafür
+  Beutel gut. In Salzhafen gibt es kein Team-Fenster; gefüttert wird in Kolbenhausen
+  oder in den Welten 3 bis 11.
 
 ### Figuren und Gebäude in Salzhafen
 
@@ -94,3 +147,22 @@ Fenster des 2D-Spiels erscheinen dann über der 3D-Ansicht.
 - Ab Stufe 3 wird die Figur gegen die Weiterentwicklung getauscht
   (`models/flammdor.glb` usw.). Das Modell wird erst dann geladen.
 - Kristallo und Atomion stehen beim Labor, sobald sie im Team sind.
+
+### Entwicklung auf der Karte in Salzhafen und den Welten 3 bis 11
+
+Die Figur einer Art zeigt ab Teamstufe 3 die Entwicklung. Bis dahin steht dort
+die Grundform. In Salzhafen stammt die Stufe aus dem gemeinsamen Kolbenhausen-
+Spielstand, in den übrigen Welten aus dem Team des eingebetteten Spiels.
+Nach dem Schließen des Teammenüs aktualisiert sich die Karte. Auch beim
+Laden eines vorhandenen Spielstands wird die Form geprüft.
+
+Der Modellwechsel behält den Standort, den Schatten und das Interaktionsziel.
+Der Dateiname entsteht aus dem Entwicklungsnamen in Kleinbuchstaben mit
+Umlautumschreibung, etwa `Dünkrab` → `models/duenkrab.glb`. Schlägt das
+Laden fehl, bleibt die Grundform sichtbar. Der nächste Kartenabgleich kann
+den Download nach fünf Sekunden erneut versuchen.
+
+Die gemeinsame Routine steht in `salzhafen.html` zwischen den Markierungen
+BEGINN STUFE 3 und ENDE STUFE 3. Nach Änderungen `python3 3d/build_welt.py`
+im vollständigen Git-Checkout ausführen. Mit `node 3d/test_forms.cjs` lassen
+sich die GLBs mit den mitgelieferten Three.js-Ladern ohne Browser testen.

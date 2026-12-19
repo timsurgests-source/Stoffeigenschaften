@@ -150,7 +150,7 @@ header small{color:#ffd480;letter-spacing:3px}header,nav button{border-radius:16
 #lab .lvl{display:flex;gap:3px;align-items:center}
 #lab .lvl i{width:14px;height:14px;border-radius:4px;border:2px solid var(--ink);background:#fff}
 #lab .lvl i.on{background:var(--sun)}
-#lab .lvl span{margin-left:6px;font-weight:800;font-size:14px}
+#lab .lvl span{margin-left:6px;font-weight:800;font-size:14px}#lab .lvl span.stern{color:#e08a00;font-size:17px;letter-spacing:1px}#lab .pflege{margin-bottom:8px}
 #lab .feedbox{border:3px dashed var(--accent);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--info-bg)}
 #lab .feedbox h3{margin:0}
 #lab .sbtn[aria-pressed=true]{background:var(--sun-2);outline:4px solid var(--accent)}
@@ -2721,13 +2721,23 @@ function newProbe() {
   S.probeNr = (S.probeNr || 0) + 1;
   S.probe = { nr: S.probeNr, stoff: id, grp: grp, used: {}, res: {}, done: null };
 }
+/* Futterbeutel, Meister-Sterne, Pfleger-Rang: gleiche Regel und gemeinsamer Speicher in allen 3D-Welten (siehe 3d/README.md).
+   b = Futterbeutel, st = Meister-Sterne je Art (0–3), lv = höchste erreichte Stufe je Art (für den Rang). */
+const PK = 'stoffmon3d-pflege';
+const pf = () => { let o = null; try { o = JSON.parse(localStorage.getItem(PK)); } catch (e) {} if (!o || typeof o !== 'object') o = { b: 1 }; o.b = Math.max(0, o.b | 0); o.st = o.st || {}; o.lv = o.lv || {}; return o; };
+const pfSave = o => { S.team.forEach(m => { o.lv[m.sp] = Math.max(o.lv[m.sp] || 0, m.lvl); }); try { localStorage.setItem(PK, JSON.stringify(o)); } catch (e) {} return o; };
+const beutel = n => { const o = pf(); o.b = Math.max(0, o.b + (n || 0)); return pfSave(o).b; };
+const stars = sp => pf().st[sp] || 0;
+const bText = n => n + ' Futterbeutel';
+const RANKS = [[0, 'Futter-Lehrling'], [10, 'Stoffmon-Pfleger'], [25, 'Stoffmon-Kenner'], [45, 'Futter-Profi'], [70, 'Meisterpfleger'], [100, 'Stoffmon-Flüsterer'], [140, 'Stoffmon-Meister']];
+const rank = () => { const o = pfSave(pf()), sum = v => Object.keys(v).reduce((a, k) => a + (+v[k] || 0), 0), p = sum(o.lv) + sum(o.st); let i = 0; RANKS.forEach((r, k) => { if (p >= r[0]) i = k; }); return { p: p, n: RANKS[i][1], next: RANKS[i + 1] || null }; };
+const gain = n => { const b = beutel(n); toast('+' + bText(n) + ' (jetzt ' + b + ')'); return b; };
+const LEER = 'Du hast gerade keinen Futterbeutel. Futterbeutel bekommst du für gelöste Rätselproben, für neue Stoffmon und für den Sieg in der Arena.';
 function probeReward() {
   sfx('fanfare');
   S.rp = (S.rp || 0) + 1;
   const out = [];
-  const m = S.team.filter(x => x.lvl < 5).sort((a, b) => a.lvl - b.lvl)[0];
-  if (m) { const old = monName(m); m.lvl++; out.push(['info', 'Belohnung: ' + old + ' steigt auf Stufe ' + m.lvl + '.' + (m.lvl === 3 ? ' Es entwickelt sich zu ' + SPECIES[m.sp].evo + '!' : '')]); }
-  else if (S.team.length) out.push(['info', 'Alle deine Stoffmon sind schon auf Stufe 5.']);
+  out.push(['info', 'Belohnung: 1 Futterbeutel! Damit fütterst du oben unter „Team“ ein Stoffmon deiner Wahl. Du hast jetzt ' + beutel(1) + '.']);
     if (S.rp >= RARE_AT && !S.caught.kristallo) { addMon('kristallo'); document.getElementById('teambtn').hidden = false; out.push(['ok', '<b>Epischer Fund!</b> In der Probe hat sich ein Kristallo versteckt. Es schließt sich deinem Team an!']); }
   if (S.rp >= LEGEND_AT && !S.caught.atomion) { addMon('atomion'); document.getElementById('teambtn').hidden = false; out.push(['ok', '<b>Legendär!</b> Atomion erscheint und schließt sich dir an. Das schaffen nur echte Profis!']); }
   const next = !S.caught.kristallo ? ['das epische Kristallo', RARE_AT] : !S.caught.atomion ? ['das legendäre Atomion', LEGEND_AT] : null;
@@ -3473,7 +3483,8 @@ const whyP = (id, ps) => STOFFE[id].n + ': ' + ps.map(p => PNAME[p] + ' ' + prop
 const missP = (id, ps) => ps.filter(p => !known(id, p) && !(p === 'loes' && id === 'wasser'));
 function feedSetup(F) {
   const m = S.team[F.i], own = S.stoffe, c = COND[m.wish];
-  F.kind = m.lvl; F.c2 = null; F.sel = []; F.show = own;
+  // Nach Stufe 5 gibt es Meister-Sterne (höchstens drei): immer ein Meisterrätsel.
+  F.star = m.lvl >= 5 && stars(m.sp) < 3; F.kind = F.star ? 4 : m.lvl; F.c2 = null; F.sel = []; F.show = own; F.clue = []; F.target = null;
   if (m.lvl === 2) {
     const fits = k => k !== m.wish && COND[k].p[0] !== c.p[0] && own.some(id => c.f(STOFFE[id]) && COND[k].f(STOFFE[id]));
     // lieber eine Kombination, für die es einen Stoff gibt, den dieses Stoffmon noch nicht bekommen hat
@@ -3484,7 +3495,7 @@ function feedSetup(F) {
   } else if (m.lvl === 3) {
     const yes = shuffle(own.filter(id => c.f(STOFFE[id]))).slice(0, 3), no = shuffle(own.filter(id => !c.f(STOFFE[id])));
     if (yes.length) F.show = shuffle(yes.concat(no.slice(0, 6 - yes.length))); else F.kind = 1;
-  } else if (m.lvl === 4) {
+  } else if (F.kind === 4 && own.length) {
     F.target = rnd(own); F.clue = [];
     let rest = own.filter(id => id !== F.target);
     for (const p of shuffle(Object.keys(PNAME).filter(p => !(p === 'loes' && F.target === 'wasser')))) {
@@ -3494,8 +3505,14 @@ function feedSetup(F) {
   }
 }
 function feedDone(F, m, text) {
-  sfx('fanfare'); const old = monName(m); m.lvl = Math.min(5, m.lvl + 1);
-  F.msgs = [['ok', 'Mjam! ' + text + ' ' + old + ' steigt auf Stufe ' + m.lvl + '.' + (m.lvl === 3 ? ' Es entwickelt sich zu ' + SPECIES[m.sp].evo + '!' : '')]];
+  sfx('fanfare'); const old = monName(m);
+  if (F.star) {
+    const o = pf(); o.st[m.sp] = Math.min(3, (o.st[m.sp] || 0) + 1); o.b = Math.max(0, o.b - 1); pfSave(o);
+    F.msgs = [['ok', 'Mjam! ' + text + ' ' + old + ' bekommt einen Meister-Stern (' + o.st[m.sp] + ' von 3).'], ['info', 'Noch ' + bText(o.b) + '.']];
+    feedSetup(F); toast(old + ': Meister-Stern ' + '★'.repeat(o.st[m.sp])); return;
+  }
+  m.lvl = Math.min(5, m.lvl + 1);
+  F.msgs = [['ok', 'Mjam! ' + text + ' ' + old + ' steigt auf Stufe ' + m.lvl + '.' + (m.lvl === 3 ? ' Es entwickelt sich zu ' + SPECIES[m.sp].evo + '!' : '')], ['info', 'Noch ' + bText(beutel(-1)) + '.']];
   // Abwechslung: Wünsche, die schon dran waren, kommen möglichst nicht noch einmal
   m.hist = (m.hist || []).concat(F.c2 ? [m.wish, F.c2] : [m.wish]);
   const neu = feedPool(m.sp).filter(k => m.hist.indexOf(k) < 0);
@@ -3504,11 +3521,12 @@ function feedDone(F, m, text) {
 }
 const monName = m => (m.lvl >= 3 ? SPECIES[m.sp].evo : SPECIES[m.sp].n);
 SCREENS.team = () => {
-  let h = '<p class="lead">Jede Stufe ist eine andere Aufgabe: erst ein Leckerbissen, dann ein Doppelwunsch, dann ein Buffet und zum Schluss das Meisterrätsel. Mit jeder Stufe werden deine Stoffmon in der Arena stärker. Bei Stufe 3 entwickeln sie sich, Stufe 5 ist das Maximum.</p><div class="team">';
+  const R = rank();
+  let h = '<div class="data pflege"><span>Futterbeutel: <b>' + beutel(0) + '</b></span><span>Pfleger-Rang: <b>' + R.n + '</b></span><span>' + R.p + ' Punkte' + (R.next ? ' · nächster Rang „' + R.next[1] + '“ ab ' + R.next[0] : '') + '</span></div><p class="lead">Jede Stufe ist eine andere Aufgabe: erst ein Leckerbissen, dann ein Doppelwunsch, dann ein Buffet und zum Schluss das Meisterrätsel. Jede gelöste Aufgabe kostet einen Futterbeutel. Mit jeder Stufe werden deine Stoffmon in der Arena stärker. Bei Stufe 3 entwickeln sie sich, Stufe 5 ist das Maximum. Danach gibt es bis zu drei Meister-Sterne.</p><div class="team">';
   S.team.forEach((m, i) => {
-    h += `<div class="tcard r-${SPECIES[m.sp].r}"><h3>${monName(m)}</h3><div>${typBadge(m.sp)}</div><div class="lvl" aria-label="Stufe ${m.lvl} von 5">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= m.lvl ? 'on' : ''}"></i>`).join('')}<span>Stufe ${m.lvl}</span></div>
-      <div class="wish">${m.lvl >= 5 ? 'Höchste Stufe erreicht!' : `Nächste Aufgabe: <b>${TASK_N[m.lvl]}</b>`}</div>
-      <div class="row">${m.lvl < 5 ? `<button type="button" class="gbtn sm" id="feed-${i}" data-act="feedOpen" data-arg="${i}">Füttern</button>` : ''}${Labor.host.figure(m.sp) ? `<button type="button" class="gbtn white sm" id="buddy-${i}" data-act="buddy" data-arg="${i}" aria-pressed="${S.buddy === m.sp}" aria-label="${monName(m)} als Begleiter mitnehmen">${S.buddy === m.sp ? 'Begleiter ✓' : 'Mitnehmen'}</button>` : ''}</div></div>`;
+    h += `<div class="tcard r-${SPECIES[m.sp].r}"><h3>${monName(m)}</h3><div>${typBadge(m.sp)}</div><div class="lvl" aria-label="Stufe ${m.lvl} von 5">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= m.lvl ? 'on' : ''}"></i>`).join('')}<span>Stufe ${m.lvl}</span>${m.lvl >= 5 ? `<span class="stern" aria-label="${stars(m.sp)} von 3 Meister-Sternen">${'★'.repeat(stars(m.sp))}${'☆'.repeat(3 - stars(m.sp))}</span>` : ''}</div>
+      <div class="wish">${m.lvl >= 5 ? (stars(m.sp) >= 3 ? 'Höchste Stufe und alle Meister-Sterne!' : 'Höchste Stufe erreicht! Nächste Aufgabe: <b>Meisterrätsel für einen Meister-Stern</b>') : `Nächste Aufgabe: <b>${TASK_N[m.lvl]}</b>`}</div>
+      <div class="row">${m.lvl < 5 || stars(m.sp) < 3 ? `<button type="button" class="gbtn sm" id="feed-${i}" data-act="feedOpen" data-arg="${i}">Füttern</button>` : ''}${Labor.host.figure(m.sp) ? `<button type="button" class="gbtn white sm" id="buddy-${i}" data-act="buddy" data-arg="${i}" aria-pressed="${S.buddy === m.sp}" aria-label="${monName(m)} als Begleiter mitnehmen">${S.buddy === m.sp ? 'Begleiter ✓' : 'Mitnehmen'}</button>` : ''}</div></div>`;
   });
   h += '</div>';
   const F = UI.feed;
@@ -3516,13 +3534,14 @@ SCREENS.team = () => {
     const m = S.team[F.i];
     const t = '<b>' + COND[m.wish].t + '</b>', jar = (id, on) => `<button type="button" class="sbtn" id="fd-${id}" data-act="feed" data-arg="${id}"${on != null ? ` aria-pressed="${on}"` : ''}>${jarIcon(id)}<span>${esc(STOFFE[id].n)}</span></button>`;
     let task = '';
-    if (m.lvl >= 5) task = '<p class="note">Höchste Stufe erreicht!</p>';
+    const sat = m.lvl >= 5 && !F.star;
+    if (sat) task = '<p class="note">' + monName(m) + ' hat die höchste Stufe und alle Meister-Sterne und ist satt.</p>';
     else if (F.kind === 3) task = `<p class="note"><b>Buffet:</b> Tippe <b>alle</b> Stoffe an, die zu diesem Wunsch passen: ein Stoff, der ${t}. Dann auf „Servieren“.</p>`;
     else if (F.kind === 4) task = `<p class="note"><b>Meisterrätsel:</b> ${monName(m)} wünscht sich einen ganz bestimmten Stoff. Sein Steckbrief:</p><ul class="clue">${F.clue.map(p => `<li>${PNAME[p]}: ${propVal(F.target, p)}</li>`).join('')}</ul><p class="note">Welcher Stoff ist das? Vergleiche im Forscherbuch.</p>`;
     else if (F.c2) task = `<p class="note"><b>Doppelwunsch:</b> Gib einen Stoff, der ${t} <b>und</b> gleichzeitig <b>${COND[F.c2].t}</b>.</p>`;
     else task = `<p class="note"><b>Leckerbissen:</b> Gib einen Stoff, der ${t}.</p>`;
-    h += `<div class="feedbox" id="feedbox"><h3>${m.lvl >= 5 ? monName(m) : TASK_N[m.lvl] + ' für ' + monName(m)}</h3>${task}${msgsHTML(F.msgs)}
-      ${m.lvl >= 5 ? '' : `<div class="stoffs">${F.show.map(id => jar(id, F.kind === 3 ? F.sel.indexOf(id) >= 0 : null)).join('')}</div>${F.kind === 3 ? '<div class="row"><button type="button" class="gbtn" id="fd-serve" data-act="feedServe">Servieren</button></div>' : ''}`}</div>`;
+    h += `<div class="feedbox" id="feedbox"><h3>${sat ? monName(m) : TASK_N[F.kind] + ' für ' + monName(m) + (F.star ? ' (Meister-Stern)' : '')}</h3>${task}${msgsHTML(F.msgs)}
+      ${sat ? '' : `<div class="stoffs">${F.show.map(id => jar(id, F.kind === 3 ? F.sel.indexOf(id) >= 0 : null)).join('')}</div>${F.kind === 3 ? '<div class="row"><button type="button" class="gbtn" id="fd-serve" data-act="feedServe">Servieren</button></div>' : ''}`}</div>`;
   }
   return winHTML('Team', h);
 };
@@ -3532,10 +3551,12 @@ const TEAM_ACT = {
     S.buddy = S.buddy === m.sp ? null : m.sp; Labor.host.buddy(S.buddy);
     toast(monName(m) + (S.buddy === m.sp ? ' läuft jetzt hinter dir her.' : ' ruht sich aus.'));
   },
-  feedOpen(i) { UI.feed = { i: +i, msgs: [] }; feedSetup(UI.feed); setTimeout(() => { const b = $('#feedbox'); if (b) b.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' }); }, 30); },
+  feedOpen(i) { UI.feed = { i: +i, msgs: [] }; feedSetup(UI.feed); if (!beutel(0)) UI.feed.msgs = [['info', LEER]]; setTimeout(() => { const b = $('#feedbox'); if (b) b.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' }); }, 30); },
   feed(id) {
     const F = UI.feed, m = S.team[F.i];
     if (S.flags.debt) { F.msgs = [['info', debtMsg()]]; return; }
+    if (m.lvl >= 5 && !F.star) return;
+    if (!beutel(0)) { F.msgs = [['info', LEER]]; return; }
     if (F.kind === 3) { const k = F.sel.indexOf(id); if (k >= 0) F.sel.splice(k, 1); else F.sel.push(id); return; }
     const riddle = F.kind === 4, cs = [m.wish].concat(F.c2 ? [F.c2] : []);
     const ps = riddle ? F.clue : Array.from(new Set(cs.reduce((a, c) => a.concat(COND[c].p), [])));
@@ -3555,6 +3576,7 @@ const TEAM_ACT = {
   feedServe() {
     const F = UI.feed, m = S.team[F.i], c = COND[m.wish];
     if (S.flags.debt) { F.msgs = [['info', debtMsg()]]; return; }
+    if (!beutel(0)) { F.msgs = [['info', LEER]]; return; }
     if (!F.sel.length) { F.msgs = [['info', 'Tippe zuerst alle Stoffe an, die passen.']]; return; }
     const wrong = F.show.filter(id => c.f(STOFFE[id]) !== (F.sel.indexOf(id) >= 0));
     if (!wrong.length) {
@@ -3578,7 +3600,7 @@ const ENC_ACT = {
       sfx('catch'); E.phase = 'catching';
       const sp = SPECIES[E.sp];
       addMon(E.sp); document.getElementById('teambtn').hidden = false;
-      E.msgs = [['ok', 'Richtig! ' + whyText(id, E.cond)], ['info', sp.n + ' ist jetzt in deinem Team. Oben unter „Team“ kannst du es füttern, damit es stärker wird.']];
+      E.msgs = [['ok', 'Richtig! ' + whyText(id, E.cond)], ['info', sp.n + ' ist jetzt in deinem Team und bringt 1 Futterbeutel mit (jetzt ' + beutel(1) + '). Oben unter „Team“ kannst du es füttern, damit es stärker wird.']];
       if (miss.length) E.msgs.push(guessOk(id, miss));
       setTimeout(() => { if (UI.enc === E) { E.phase = 'caught'; renderScreen(); } }, reduced ? 100 : 1500);
       return;
@@ -3706,7 +3728,7 @@ const BAT_ACT = {
     const B = UI.bat;
     if (!B || B.phase !== 'fb') return;
     if (B.foes[B.fi].hp <= 0) {
-      if (B.fi + 1 >= B.foes.length) { B.phase = 'won'; B.right = B.right || 0; sfx('win'); S.flags.arenaWon = 1; return; }
+      if (B.fi + 1 >= B.foes.length) { B.phase = 'won'; B.right = B.right || 0; sfx('win'); if (!S.flags.arenaWon) gain(2); S.flags.arenaWon = 1; return; }
       B.fi++;
     }
     if (B.mine[B.mi].hp <= 0) { B.mi = B.mine.findIndex(m => m.hp > 0); if (B.mi < 0) { B.mi = 0; B.phase = 'lost'; sfx('lose'); return; } }
@@ -3755,7 +3777,7 @@ window.Labor={
  caughtCount,
  rarity:sp=>SPECIES[sp].r,rarityName:sp=>RARITY[SPECIES[sp].r].n,
  arena(){Labor.host.stop();startBattle()},
- arenaWon:()=>!!S.flags.arenaWon,
+ arenaWon:()=>!!S.flags.arenaWon,beutel:()=>beutel(0),
  // Zusammenfassung für den Ergebnis-QR-Code
  summary(){
   const ids=ORDER,all=ids.reduce((n,id)=>n+PROPS.filter(p=>!(p==='loes'&&id==='wasser')).length,0),kn=ids.reduce((n,id)=>n+PROPS.filter(p=>known(id,p)).length,0);
@@ -5173,7 +5195,7 @@ function refresh(){
  let wild=Object.keys(MONS).filter(Labor.caught).length,n=wild+proben.size+leute.size;$('score').textContent=n+'/25';
  for(let a of actors)a.tag.innerHTML='<i>'+((a.kind==='mon'?Labor.caught(a.id):a.done)?'✓':a.kind==='sign'||a.kind==='door'?'▪':'◆')+'</i> '+a.name+(a.kind==='mon'?' <span class="r-'+Labor.rarity(a.id)+'">★</span>':'');
  syncForms();
- $('hint').textContent=n===25?'Kolbenhausen ist erkundet!':'Stoffmon gefangen '+wild+'/9 · Proben '+proben.size+'/8 · Leute '+leute.size+'/8'+(Labor.arenaWon()?' · Arena-Orden ✓':'');
+ $('hint').textContent=(n===25?'Kolbenhausen ist erkundet!':'Stoffmon gefangen '+wild+'/9 · Proben '+proben.size+'/8 · Leute '+leute.size+'/8'+(Labor.arenaWon()?' · Arena-Orden ✓':''))+' · Futterbeutel '+Labor.beutel();
  saveGame()}
 function stop(){keys={};target=null;joy=[0,0];drag=null;$('stick').style.transform=''}
 function show(title,body,actions=[]){stop();hush();let p=$('panel');p.innerHTML='<h2>'+title+'</h2>'+body;for(let [label,fn] of actions){let b=document.createElement('button');b.textContent=label;b.onclick=fn;p.append(b)}if(!$('modal').open)$('modal').showModal();refresh()}
