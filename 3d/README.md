@@ -106,6 +106,28 @@ Dazu hat jede Welt eigene Himmelsfarben, eigenen Dunst und eigene Hauswände (`S
 und wird beim Erzeugen in `welt.html` eingesetzt. Beim Ankommen schaut die Kamera zum Marktplatz;
 steht sie hinter dem Forscher im Wald, rückt sie näher heran.
 
+### Eigene, größere Karten mit Alltagsorten (zuerst Sauerbrunn)
+
+Eine Welt mit Eintrag in `3d/karten.js` baut sich nicht mehr aus der 2D-Karte, sondern aus einer eigenen,
+größeren Karte (Sauerbrunn: 64 × 46 statt 44 × 32 Felder). Das 2D-Spiel bleibt unverändert:
+
+- Jede Person, jede Tür, jedes Schild und jede Truhe des 2D-Spiels hat auf der neuen Karte einen festen
+  Platz. Gespräche und Türen laufen über die alten 2D-Felder (`t` bzw. `dt`), Aufträge stimmen deshalb weiter.
+- Steht der Forscher im hohen Gras, steht er im 2D-Spiel auf einem Feld derselben Grasart (dort entstehen die
+  Begegnungen), sonst auf einem ruhigen Platzfeld.
+- Den Platz des Forschers merkt sich die 3D-Seite selbst (`stoffmon3d-ort-10`); wer mit dem Bus abfährt und
+  wiederkommt, steht wieder an der Haltestelle.
+- **Alltagsorte**: Gegenstände aus dem Alltag mit goldener Kugel. Ansehen, Frage beantworten, sammeln.
+  Richtig beim ersten Versuch 10 Punkte, sonst 5. Jeder vierte Fund (und der letzte) bringt 1 Futterbeutel.
+  Übersicht unter „Funde“, Stand im Speicher `stoffmon3d-alltag`.
+- Sauerbrunn hat ein **begehbares Wohnhaus** (Küche, Bad, Flur mit Putzschrank). Betritt man es, senken sich
+  die Wände und das Dach verschwindet.
+
+Sauerbrunn, 13 Alltagsgegenstände: Essigflasche, Natron, Rotkohl im Topf (Küche); Entkalker, Duschgel
+„pH-hautneutral“, WC-Reiniger (Bad); Abflussreiniger (Putzschrank); blaue Hortensien (Gärtnerei);
+Ameisenhaufen (Waldrand); Tropfsteine (Höhleneingang); pH-Messkoffer (Schwimmbad); Tabletten gegen
+Sodbrennen (Apothekenstand); Trinkquelle (Marktplatz). Texte und Fragen stehen in `karten.js`.
+
 ### Figuren in den Welten 3 bis 11
 
 In jeder Welt stehen drei Bewohner als bewegte Figuren von Astra (Leitung des Ortes, Laborleitung,

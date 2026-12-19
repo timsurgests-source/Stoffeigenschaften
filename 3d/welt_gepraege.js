@@ -23,11 +23,11 @@ function flame(p,x,y,z,s=1){
 // Marktplatz (Kacheln „p“ der 2D-Karte): dort steht das Wahrzeichen
 let px0=99,px1=-1,pz0=99,pz1=-1;
 for(let j=0;j<MH;j++)for(let i=0;i<MW;i++)if(tile(i,j)==='p'){px0=Math.min(px0,i);px1=Math.max(px1,i);pz0=Math.min(pz0,j);pz1=Math.max(pz1,j)}
-const PX=px1<0?0:(WX(px0)+WX(px1))/2,PZ=px1<0?0:(WZ(pz0)+WZ(pz1))/2+.75,PY=H(PX,PZ);
+const PX=MAP.plaza?WX(MAP.plaza[0]):px1<0?0:(WX(px0)+WX(px1))/2,PZ=MAP.plaza?WZ(MAP.plaza[1]):px1<0?0:(WZ(pz0)+WZ(pz1))/2+.75,PY=H(PX,PZ);
 // Hindernisse unter 1,6 Breite zählen für Laufen und Wegsuche (größere gelten als Hauswände)
 function plazaBlock(r=1.4){obstacles.push([PX,PZ,r],[PX-1,PZ,1.1],[PX+1,PZ,1.1],[PX,PZ-1,1.1],[PX,PZ+1,1.1])}
 // Plätze neben Wegen, nicht bei Leuten (an der Bushaltestelle mit mehr Abstand, damit die Kamera beim Ankommen frei ist), Schildern, Türen und Häusern; mindestens 5 Felder auseinander
-const busyAt=(i,j)=>MAP.N.some(n=>Math.abs(n.x-i)<(/^bus/.test(n.id)?7:3)&&Math.abs(n.y-j)<(/^bus/.test(n.id)?5:3))||MAP.SG.some(s=>Math.abs(s.x-i)<2&&Math.abs(s.y-j)<2)||MAP.B.some(b=>i>=b.x-1&&i<=b.x+b.w&&j>=b.y-1&&j<=b.y+b.h+1)||MAP.chests.some(c=>Math.abs(c.x-i)<2&&Math.abs(c.y-j)<2);
+const busyAt=(i,j)=>MAP.N.some(n=>Math.abs(n.x-i)<(/^bus/.test(n.id)?7:3)&&Math.abs(n.y-j)<(/^bus/.test(n.id)?5:3))||MAP.SG.some(s=>Math.abs(s.x-i)<2&&Math.abs(s.y-j)<2)||MAP.B.some(b=>i>=b.x-1&&i<=b.x+b.w&&j>=b.y-1&&j<=b.y+b.h+1)||MAP.chests.some(c=>Math.abs(c.x-i)<2&&Math.abs(c.y-j)<2)||(MAP.alltag||[]).some(a=>Math.abs(a.x-i)<3&&Math.abs(a.y-j)<3)||(MAP.noDeco||[]).some(([a,b,c,d])=>i>=a&&i<=c&&j>=b&&j<=d);
 function edgeSpots(n,sd){
  const c=[];
  for(let j=2;j<MH-2;j++)for(let i=2;i<MW-2;i++){
@@ -157,9 +157,10 @@ const WORLD_LOOK={
   const PH=[0xd6336c,0x9c3fbf,0x3f6fd6,0x3fb56b,0xe8d23a].map(c=>new T.Color(c)),tmp=new T.Color();
   movers.push(t=>{const n=PH.length,f=((t*.15)%n+n)%n,i=Math.floor(f)%n;tmp.lerpColors(PH[i],PH[(i+1)%PH.length],smooth(f-i));wm.color.copy(tmp);wm.emissive.copy(tmp).multiplyScalar(.35);
    drops.forEach((d,k)=>{const q=(t*.7+k/10)%1,a=k*TAU/10;d.position.set(x+cos(a)*(.4+1.1*q),y+2.3+1.2*q-2.6*q*q,z+sin(a)*(.4+1.1*q))})});
-  const kx=4,kz=-42,ky=far(kx,kz,0);box(S,0xf3ead6,kx,ky+3.5,kz,22,7,7);box(S,0xb8604a,kx,ky+7.4,kz,23,.8,8);orb(S,0x6f9fb0,kx,ky+8,kz,3.4,3,3.4);
-  for(let k=0;k<9;k++)cyl(S,0xffffff,kx-9+k*2.25,ky+2.5,kz+3.8,.3,5,1,10);
-  for(const [sx,sz] of [[-30,-34],[-40,-20],[36,-32]]){const sy=far(sx,sz,0);cyl(S,0xbfb6a6,sx,sy+.2,sz,4,.6,1,16);type(cyl(S,0x6fd6d0,sx,sy+.5,sz,3.6,.1,1,16),'glass');puffs(sx,sy+.8,sz,0xffffff,6,6,1.8,.07,[.2,.1])}
+  if(!MAP.k3){const kx=4,kz=-42,ky=far(kx,kz,0);box(S,0xf3ead6,kx,ky+3.5,kz,22,7,7);box(S,0xb8604a,kx,ky+7.4,kz,23,.8,8);orb(S,0x6f9fb0,kx,ky+8,kz,3.4,3,3.4);
+  for(let k=0;k<9;k++)cyl(S,0xffffff,kx-9+k*2.25,ky+2.5,kz+3.8,.3,5,1,10)}
+  else for(let k=0;k<9;k++){const sx=-64+k*16,sz=-BZ-16-hash(k,8)*10,gy=far(sx,sz,2);orb(S,[0x6f9a5a,0x5f8a4c,0x7fa866][k%3],sx,gy,sz,12+hash(k,2)*6,5+hash(k,3)*4,9)}
+  for(const [sx,sz] of (MAP.k3?[[-BX-10,-BZ+6],[-BX-8,BZ-10],[BX+10,-BZ+8]]:[[-30,-34],[-40,-20],[36,-32]])){const sy=far(sx,sz,0);cyl(S,0xbfb6a6,sx,sy+.2,sz,4,.6,1,16);type(cyl(S,0x6fd6d0,sx,sy+.5,sz,3.6,.1,1,16),'glass');puffs(sx,sy+.8,sz,0xffffff,6,6,1.8,.07,[.2,.1])}
   for(const [a,b] of edgeSpots(9,10))bottles(a,b)},
  11(){ // Kettenstadt: Kohlenstoffkette (Hexan-Zickzack), Raffinerie mit Fackel und Rauch, Fässer
   plazaBlock(1.3);const x=PX,z=PZ,y=PY;
@@ -178,3 +179,4 @@ const WORLD_LOOK={
   for(const [a,b] of edgeSpots(10,11)){obstacles.push([a,b,.55]);barrel(a-.3,b,0x2f4a6a);barrel(a+.3,b+.1,0x8a2f2a);if(hash(a*4|0,b*4|0)>.5)barrel(a,b+.6,0x3a3f45,1)}}
 };
 (WORLD_LOOK[W]||(()=>{}))();
+if(MAP.deco)MAP.deco(); // eigene Karte: Wohnhaus, Alltagsorte usw. (karten.js)

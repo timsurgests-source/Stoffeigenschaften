@@ -49,6 +49,20 @@ Alle Modelle: gleicher Aufbau wie die vorhandenen Stoffmon (gleiche Datenstruktu
 gleicher Bodenpunkt, ähnliche Größe). Die Modelle sind zusammen schon rund 14 MB
 groß – neue Dateien bitte so klein wie möglich halten (iPads im Unterricht).
 
+## Neu 19.12.2026: Alltagsgegenstände für Sauerbrunn (Probewelt mit eigener Karte)
+
+Sauerbrunn (`welt.html?w=10`) hat jetzt eine eigene, größere Karte mit begehbarem Wohnhaus und
+13 Alltagsgegenständen zum Sammeln. Im Moment sind sie einfache Grundformen. Schönere Modelle
+wären toll, jeweils als `.glb` in `3d/models/alltag/` (ohne Animation, Fuß auf Höhe 0, etwa echte Größe):
+
+- Küche: `essig` (Flasche), `natron` (Dose), `rotkohl` (Kochtopf mit Rotkohl), dazu gern Herd, Kühlschrank, Tisch
+- Bad: `entkalker`, `duschgel`, `wcreiniger`, dazu gern Dusche, Toilette, Waschbecken
+- Flur: `abfluss` (Abflussreiniger mit Warnzeichen „Ätzwirkung“), Putzschrank mit Kindersicherung
+- Draußen: `hortensie` (blau blühender Busch), `ameisen` (Ameisenhaufen), `tropfstein` (Felsbogen mit Tropfsteinen),
+  `becken` (pH-Messkoffer), `apotheke` (kleiner Apothekenstand), `sprudel` (Trinkbrunnen)
+
+Danach folgen die übrigen Welten. Dafür kommen eigene Wünsche, sobald Sauerbrunn getestet ist.
+
 ## 1. Seltenheitsstufen sichtbar machen (wichtigster Punkt)
 
 Im Spiel gibt es fünf Stufen. Bisher sieht man sie nur als farbiges Abzeichen
