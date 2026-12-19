@@ -35,6 +35,10 @@ den Einbau ins Spiel macht Claude, sonst gibt es Konflikte.
      Bitte wieder je drei Animationen (Ruhe + zwei Gesten) und gleiche Größe wie `funki.glb`.
   2. Weiterentwicklungen der Stoffmon ab Welt 3 (Namen im Feld `evo` von `SPECIES`).
   3. Weitere Bewohner der Welten 3 bis 11.
+- Neu: Jede Welt 3 bis 11 hat jetzt ein eigenes Wahrzeichen auf dem Marktplatz und eine
+  Kulisse am Horizont, einfach aus Grundformen gebaut (Liste in `3d/README.md`, Code in
+  `3d/welt_gepraege.js`). Wer mag, kann sie später als schönere Modelle liefern
+  (z. B. `models/wahrzeichen_funkenstadt.glb`); das hat aber keinen Vorrang vor Punkt 1.
 - Hinweis: Der Zweig `astra/kristalltal-stoffmon` hatte am 19.12. denselben Stand wie
   `astra/neonstadt-stoffmon`, also noch keine Kristalltal-Figuren.
 
@@ -44,6 +48,20 @@ gleich bleiben (das Spiel tauscht Grundform und Weiterentwicklung im Betrieb).
 Alle Modelle: gleicher Aufbau wie die vorhandenen Stoffmon (gleiche Datenstruktur,
 gleicher Bodenpunkt, ähnliche Größe). Die Modelle sind zusammen schon rund 14 MB
 groß – neue Dateien bitte so klein wie möglich halten (iPads im Unterricht).
+
+## Neu 19.12.2026: Alltagsgegenstände für Sauerbrunn (Probewelt mit eigener Karte)
+
+Sauerbrunn (`welt.html?w=10`) hat jetzt eine eigene, größere Karte mit begehbarem Wohnhaus und
+13 Alltagsgegenständen zum Sammeln. Im Moment sind sie einfache Grundformen. Schönere Modelle
+wären toll, jeweils als `.glb` in `3d/models/alltag/` (ohne Animation, Fuß auf Höhe 0, etwa echte Größe):
+
+- Küche: `essig` (Flasche), `natron` (Dose), `rotkohl` (Kochtopf mit Rotkohl), dazu gern Herd, Kühlschrank, Tisch
+- Bad: `entkalker`, `duschgel`, `wcreiniger`, dazu gern Dusche, Toilette, Waschbecken
+- Flur: `abfluss` (Abflussreiniger mit Warnzeichen „Ätzwirkung“), Putzschrank mit Kindersicherung
+- Draußen: `hortensie` (blau blühender Busch), `ameisen` (Ameisenhaufen), `tropfstein` (Felsbogen mit Tropfsteinen),
+  `becken` (pH-Messkoffer), `apotheke` (kleiner Apothekenstand), `sprudel` (Trinkbrunnen)
+
+Danach folgen die übrigen Welten. Dafür kommen eigene Wünsche, sobald Sauerbrunn getestet ist.
 
 ## 1. Seltenheitsstufen sichtbar machen (wichtigster Punkt)
 

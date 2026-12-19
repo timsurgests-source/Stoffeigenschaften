@@ -116,6 +116,7 @@ BRIDGE += r"""
     const rank = () => { const o = pfSave(pf()), sum = v => Object.keys(v).reduce((a, k) => a + (+v[k] || 0), 0), p = sum(o.lv) + sum(o.st); let i = 0; RANKS.forEach((r, k) => { if (p >= r[0]) i = k; }); return { p: p, n: RANKS[i][1], next: RANKS[i + 1] || null }; };
     window.B3D.beutel = () => beutel(0);
     const gain = n => { const b = beutel(n); toast('+' + bText(n) + ' (jetzt ' + b + ')'); return b; };
+    window.B3D.gift = n => { const b = gain(n); save(); updateHUD(); return b; }; // Belohnung für gesammelte Alltagsgegenstände
     c3Reward = () => { sfx('fanfare'); const b = gain(1); return [['info', 'Belohnung: 1 Futterbeutel! Damit fütterst du im Menü unter „Team“ ein Stoffmon deiner Wahl. Du hast jetzt ' + b + '.']]; };
     let ownFeed = false;
     // Die Texte des 2D-Spiels zu diesen Fällen werden beim Zeichnen ersetzt.
@@ -356,7 +357,7 @@ rep('<b>Salzhafen</b>', '<b class="wname">Welt</b>', 3)
 rep('<small>SALZHAFEN</small>', '<small class="wname">WELT</small>')
 rep('<small>STOFFMON • SALZHAFEN</small>', '<small>STOFFMON</small>')
 i = h.index('<button id="book"'); j = h.index('<button id="help"', i)
-h = h[:i] + '<button id="menubtn">Menü</button><button id="labbtn" hidden>Labor</button>' + h[j:]
+h = h[:i] + '<button id="menubtn">Menü</button><button id="labbtn" hidden>Labor</button><button id="fundbtn" hidden>Funde</button>' + h[j:]
 rep('</style>', '#core{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:60;pointer-events:none;background:transparent}\n@media(max-width:680px){header{display:none}}\n</style>')
 
 # ---------- Start: 2D-Spiel laden ----------
@@ -400,6 +401,9 @@ async function openExpedition(){
  await Promise.all(FIG_IDS.map(n=>fetch('./models/'+n+'.glb').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b)astra[n]=b}).catch(()=>{})));
  // Stoffmon dieser Welt als bewegte Figuren von Astra (models/<art>.glb). Fehlt eine Datei, steht dort keine Figur.
  const MONS3=B.mons(),monBytes={};
+ // Himmel je Welt: [Horizont, Mitte, Zenit, Dunst] und Hauswände (siehe auch welt_gepraege.js)
+ const SKY={3:[0xffe6b8,0x7cc8ff,0x2f5fd0,0xbfe0ff],4:[0xffb07a,0xe0785a,0x5a2f5a,0xd9a088],5:[0xe9eef2,0x9cc4e4,0x3c6ea8,0xc6d6e4],6:[0xff9ad5,0x8a6fe0,0x1e1f5a,0xa58ad8],7:[0xf4fbff,0xbfe3ff,0x5a9be0,0xe3f1ff],8:[0xc9c2d8,0x7c86a8,0x2c3354,0xa9b0c6],9:[0xffffff,0x9fdcff,0x2f8ff0,0xe9f6ff],10:[0xf0ffe8,0x9fe0d0,0x2f8fa8,0xcfeee2],11:[0xf3d9a8,0xb9a890,0x5a5f78,0xcbbfa6]}[W]||[0xffefd4,0x67c7ff,0x2340bd,0xafdeff];
+ const WALL={4:0xe2c2a8,5:0xcfcac0,6:0xdfe4f5,7:0xf4f7fb,8:0xd49a7a,9:0xfafafa,10:0xf6ead0,11:0xc9c2b6}[W]||0xffe6bb;
  await Promise.all(MONS3.map(m=>fetch('./models/'+m.sp+'.glb').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b)monBytes[m.sp]=b}).catch(()=>{})));
 """)
 # Der Modell-Lader kann auch unbewegte Gebäude an eine beliebige Stelle setzen
@@ -414,12 +418,15 @@ rep("const actions=gltf.animations.map(", "const actions=(gltf.animations||[]).m
 # ---------- Gelände aus der 2D-Karte ----------
 cut("// ================= Salzhafen =================", "// Der Boden besteht aus Kacheln", r"""// ================= Allgemeine Welt aus der Karte des 2D-Spiels =================
 // Eine Kachel der 2D-Karte ist 1,5 Einheiten breit. Farben stammen aus den Kachelbildern des 2D-Spiels.
-const MAP=B.map(),MW=MAP.MW,MH=MAP.MH,TS=1.5;
+// Hat die Welt eine eigene 3D-Karte (karten.js), gilt diese; t/dt sind dann die Felder im 2D-Spiel.
+""" + open(os.path.join(R, '3d', 'karten.js'), encoding='utf8').read() + r"""
+const MAP0=B.map(),MAP=KARTEN[W]?KARTEN[W](MAP0):MAP0,MW=MAP.MW,MH=MAP.MH,TS=1.5;
+const to2D=MAP.to2D||((i,j)=>[i,j]),T2=o=>o.t||[o.x,o.y],DT=b=>b.dt||[b.door.x,b.door.y];
 const WX=t=>(t+.5-MW/2)*TS,WZ=t=>(t+.5-MH/2)*TS,BX=MW*TS/2,BZ=MH*TS/2;
 const TXI=x=>Math.floor(x/TS+MW/2),TZI=z=>Math.floor(z/TS+MH/2);
 const tile=(i,j)=>i<0||j<0||i>=MW||j>=MH?'T':MAP.M[j][i];
 const WALKS=new Set(MAP.walk),ENCS=new Set(MAP.enc),colCache={};
-function tileRGB(ch){if(!(ch in colCache)){let c=B.tileColor(ch)||B.tileColor('.')||[108,194,74],f=Math.min(1,205/Math.max(...c));colCache[ch]=c.map(v=>v*f)}return colCache[ch]}
+function tileRGB(ch){if(!(ch in colCache)){let c=(MAP.col&&MAP.col[ch])||B.tileColor(ch)||B.tileColor('.')||[108,194,74],f=Math.min(1,205/Math.max(...c));colCache[ch]=c.map(v=>v*f)}return colCache[ch]}
 const rgbInt=([r,g,b])=>(r<<16)|(g<<8)|(b|0),hexInt=s=>parseInt(String(s).slice(1),16);
 const blocked=ch=>!WALKS.has(ch)&&ch!=='B'&&ch!=='T';
 const isWater=ch=>{let [r,g,b]=tileRGB(ch);return blocked(ch)&&b>r*1.25&&b>g*1.02};
@@ -441,7 +448,7 @@ function H(x,z){
  let out=Math.max(Math.abs(x)-BX,Math.abs(z)-BZ);
  if(out>0)y+=smooth(out/9)*(2.2+4.5*fb(x*.11+2,z*.11))+.06*out;
  return y}
-function ground(x,z){return Math.max(-.25,H(x,z))}
+function ground(x,z){const f=MAP.floorAt&&MAP.floorAt(x,z);return f!=null?f:Math.max(-.25,H(x,z))}
 function landColor(x,z,y){
  let n=fb(x*.78,z*.82),c=(samp(cr,x,z)<<16)|(samp(cg,x,z)<<8)|(samp(cb,x,z)|0);
  c=tint(tone(c,.8+.36*n),TH[1],TH[2]*(.6+.6*n));
@@ -483,7 +490,7 @@ function animateWorld(t){
   let q=Math.pow(Math.max(0,cos(t*3+b)),5)*r;
   o.visible=q>.001;o.scale.setScalar(q);o.position.y+=.001*sin(t+b)}}
 """)
-rep("const hero=group(S,17.6,0,5.25);", "const hero=group(S,WX(B.S().x),0,WZ(B.S().y));")
+rep("const hero=group(S,17.6,0,5.25);", "const HS=MAP.start?MAP.start():[B.S().x,B.S().y],hero=group(S,WX(HS[0]),0,WZ(HS[1]));")
 rep("const animateResearcher=makeResearcher(modelBytes);", "const animateResearcher=makeResearcher(modelBytes);\nfor(let [x,y,z] of labs)makeResearcher(labBytes,group(S,x,y,z),1);")
 
 # ---------- Leute, Schilder, Türen, Foto-Orte, Truhen ----------
@@ -497,10 +504,10 @@ for(let n of MAP.N){
  else{person(g,{skin:hx(p.skin),top:hx(p.coat),legs:hx(p.pants),hair:hx(p.hair)});
  if(p.hat)cyl(g,hx(p.hat),0,1.76,0,.25,.12,.95,12)}
  g.rotation.y=DIR[n.dir]||0;obstacles.push([x,z,.42]);drop(blob(.95,.7),x,z);
- const a=actor('npc',n.id,n.name,x,z,{g,dir:DIR[n.dir]||0,top:2.45,label:n.name.split(' ').pop(),tx:n.x,ty:n.y});if(play)figs.push({a,play,greet:0})}
-MAP.SG.forEach((s,i)=>actor('sign','s'+i,'Schild',WX(s.x),WZ(s.y),{top:1.75,see:9,reach:1.9,label:'Schild',tx:s.x,ty:s.y}));
+ const a=actor('npc',n.id,n.name,x,z,{g,dir:DIR[n.dir]||0,top:2.45,label:n.name.split(' ').pop(),tx:T2(n)[0],ty:T2(n)[1]});if(play)figs.push({a,play,greet:0})}
+MAP.SG.forEach((s,i)=>actor('sign','s'+i,'Schild',WX(s.x),WZ(s.y),{top:1.75,see:9,reach:1.9,label:'Schild',tx:T2(s)[0],ty:T2(s)[1]}));
 const DN={baeckerei:'Bäckerei',buergerforum:'Bürgerforum',gaertnerei:'Gärtnerei',hoehle:'Höhle',huette:'Hütte',huettenlabor:'Hüttenlabor',molekuellabor:'Moleküllabor',muehle:'Mühle',pruefstand:'Prüfstand',pruefstelle:'Prüfstelle',saeurelabor:'Säurelabor',sanitaetsstation:'Sanitätsstation',home:'Zuhause',lab:'Labor',oma:'Omas Haus',hof:'Bernds Hof',wetter:'Wetterstation',verbraucher:'Verbraucherberatung',batterie:'Batteriewerkstatt',beratung:'Energieberatung',feuerwerk:'Feuerwerksfabrik',fischer:'Fischerhaus'};
-for(let b of MAP.B)actor('door','d_'+b.id,DN[b.id]||b.id[0].toUpperCase()+b.id.slice(1),WX(b.door.x),WZ(b.door.y)+.55,{top:2.6,see:12,reach:2.3,label:'Tür',tx:b.door.x,ty:b.door.y});
+for(let b of MAP.B)actor('door','d_'+b.id,DN[b.id]||b.id[0].toUpperCase()+b.id.slice(1),WX(b.door.x),WZ(b.door.y)+.55,{top:2.6,see:12,reach:2.3,label:'Tür',tx:DT(b)[0],ty:DT(b)[1]});
 for(let q of MAP.hots){
  let x=WX(q.x),z=WZ(q.y),g=group(S,x,0,z);box(g,0x2a2f4a,0,0,0,.36,.26,.2);orb(g,0x8fd6ff,0,0,.12,.09);box(g,0xffd23f,.1,.16,0,.1,.06,.1);
  obstacles.push([x,z,.4]);actor('hot',q.id,'Foto-Ort',x,z,{g,top:1.2,see:11,label:'Foto',tx:q.x,ty:q.y})}
@@ -508,6 +515,36 @@ for(let c of MAP.chests){
  if(B.chestOpen(c.i))continue;
  let x=WX(c.x),z=WZ(c.y),g=group(S,x,0,z);box(g,0x8a5a2b,0,0,0,.46,.34,.34);box(g,0xffd23f,0,.02,.18,.1,.12,.03);box(g,0x6b4630,0,.18,0,.5,.06,.38);
  actor('chest','c'+c.i,'Truhe',x,z,{g,top:1.1,see:10,reach:1.9,ci:c.i})}
+// Alltagsorte (nur Welten mit eigener 3D-Karte): Gegenstand ansehen, Frage beantworten, sammeln. Stand im Speicher „stoffmon3d-alltag“.
+const AK='stoffmon3d-alltag',ALL=MAP.alltag||[];
+const altAll=()=>{let o=null;try{o=JSON.parse(localStorage.getItem(AK))}catch(e){}return o&&typeof o==='object'?o:{}};
+const altW=()=>altAll()['w'+W]||{};
+const altPts=()=>{const w=altW();return Object.keys(w).reduce((s,k)=>s+(+w[k]||0),0)};
+function altSave(id,p){const o=altAll(),w=o['w'+W]||(o['w'+W]={});w[id]=p;try{localStorage.setItem(AK,JSON.stringify(o))}catch(e){}}
+for(const it of ALL){
+ const x=WX(it.x),z=WZ(it.y),y=ground(x,z)+it.h;
+ const mk=live(S,glowBall,0xffd23f,x,y+1.15,z,.1,.1,.1,true),ph=hash(it.x*7|0,it.y*7|0)*TAU;
+ const a=actor('alltag',it.id,it.n,x,z,{top:it.h+1.55,see:9,reach:2.2,label:'Ansehen',it,mk});
+ movers.push(t=>{mk.visible=!a.found;mk.position.y=y+1.15+.12*sin(t*2.2+ph);mk.scale.setScalar(.1+.02*sin(t*4.4+ph))})}
+const esc3=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function altOpen(a){
+ const it=a.it,got=altW()[it.id];
+ if(got){show('✓ '+esc3(it.n),'<p><b>Gesammelt</b> ('+got+' Punkte) · '+esc3(it.ort)+'</p><p>'+esc3(it.why)+'</p>',[['Schließen',closePanel]]);return}
+ const ord=[0,1,2].sort(()=>Math.random()-.5);
+ show(esc3(it.n),'<p class="alt-ort">'+esc3(it.ort)+'</p><p>'+esc3(it.text)+'</p><p><b>'+esc3(it.q)+'</b></p>',ord.map(k=>[it.a[k],()=>altAnswer(a,k)]))}
+function altAnswer(a,k){
+ const it=a.it;
+ if(k!==0){a.tries=(a.tries||0)+1;show('Nicht ganz',"<p>Das stimmt leider nicht. Lies dir die Frage noch einmal genau durch. Tipp: Denk an Säuren, Basen und den pH-Wert.</p><p>Wenn du's jetzt richtig hast, gibt es noch 5 Punkte.</p>",[['Noch einmal',()=>altOpen(a)],['Später',closePanel]]);return}
+ const p=a.tries?5:10;altSave(it.id,p);a.found=true;
+ const n=Object.keys(altW()).length;let extra='';
+ if(n%4===0||n===ALL.length){B.gift(1);extra='<p><b>Belohnung: 1 Futterbeutel!</b>'+(n===ALL.length?' Du hast alle Alltagsgegenstände dieser Welt gefunden. Stark!':' Für jeden vierten Fund gibt es einen.')+'</p>'}
+ show('Richtig! +'+p+' Punkte','<p>'+esc3(it.why)+'</p><p>'+esc3(it.n)+' ist jetzt in deinen Funden ('+n+' von '+ALL.length+', '+altPts()+' Punkte).</p>'+extra,[['Weiter',closePanel],['Alle Funde',altList]]);refresh()}
+function altList(){
+ const w=altW(),n=Object.keys(w).length;
+ show('Alltagsfunde','<p>Hier findest du Säuren, Basen und den pH-Wert im Alltag. Goldene Kugeln zeigen, wo noch etwas zu entdecken ist. Jeder vierte Fund bringt einen Futterbeutel.</p><p><b>'+n+' von '+ALL.length+' gefunden · '+altPts()+' Punkte</b></p><ul class="altlist">'+
+  ALL.map(it=>w[it.id]?'<li>✓ <b>'+esc3(it.n)+'</b> · '+esc3(it.ort)+' · '+w[it.id]+' P.</li>':'<li>★ <i>noch nicht gefunden</i> · '+esc3(it.ort)+'</li>').join('')+'</ul>',[['Schließen',closePanel]])}
+for(const a of actors)if(a.kind==='alltag')a.found=!!altW()[a.id];
+if(ALL.length){$('fundbtn').hidden=false;$('fundbtn').onclick=altList}
 // Stoffmon: wilde Arten stehen verteilt in ihrem hohen Gras, seltene beim Labor (nur sichtbar, solange sie im Team sind)
 const placeMon3=(m,x,z,rot,rare)=>{
  const g=group(S,x,ground(x,z),z);g.scale.setScalar(.82);g.rotation.y=rot;const play=makeResearcher(monBytes[m.sp],g);
@@ -538,15 +575,15 @@ function refresh(){
  for(let a of actors)if(a.kind==='mon'&&a.rare){a.gone=!B.inTeam(a.id);a.g.visible=a.sh.visible=!a.gone;a.tag.hidden=a.gone}
  for(let a of actors){
   let q=a.kind!=='chest'&&a.kind!=='hot'&&mk.some(m=>m.x===a.tx&&m.y===a.ty);
-  a.tag.innerHTML='<i>'+(q?'◆':a.kind==='sign'||a.kind==='door'?'▪':'•')+'</i> '+a.name;a.tag.classList.toggle('quest',q);a.see=q?400:a.see0||(a.see0=a.see)}
- $('hint').textContent=B.hud()+' · Futterbeutel '+B.beutel()+(nx?' · Auftrag: '+nx:'');
+  a.tag.innerHTML='<i>'+(q?'◆':a.kind==='alltag'?(a.found?'✓':'★'):a.kind==='sign'||a.kind==='door'?'▪':'•')+'</i> '+a.name;a.tag.classList.toggle('quest',q);a.tag.classList.toggle('alltag',a.kind==='alltag'&&!a.found);a.see=q?400:a.see0||(a.see0=a.see)}
+ $('hint').textContent=B.hud()+' · Futterbeutel '+B.beutel()+(ALL.length?' · Alltagsfunde '+Object.keys(altW()).length+'/'+ALL.length:'')+(nx?' · Auftrag: '+nx:'');
  let l=B.labLabel();$('labbtn').hidden=!l;if(l)$('labbtn').textContent=l}
 function stop(){keys={};target=null;joy=[0,0];drag=null;$('stick').style.transform=''}
 function show(title,body,actions=[]){stop();let p=$('panel');p.innerHTML='<h2>'+title+'</h2>'+body;for(let [label,fn] of actions){let b=document.createElement('button');b.textContent=label;b.onclick=fn;p.append(b)}if(!$('modal').open)$('modal').showModal()}
 const closePanel=()=>$('modal').close();$('close').onclick=closePanel;
 $('help').onclick=()=>show(WORLD_NAMES[W],'<p>Laufe mit dem Steuerkreis, WASD oder den Pfeiltasten. Ziehe über die Landschaft, um dich umzusehen. Mit zwei Fingern oder dem Mausrad zoomst du. ◎ richtet die Kamera aus.</p><p>Tippe auf einen Namen, um hinzulaufen. Mit E oder der Taste unten rechts sprichst du Leute an, liest Schilder und gehst durch Türen. Im hohen Gras tauchen wilde Stoffmon auf.</p><p>Unter „Menü“ findest du Team, Aufträge, Abzeichen und die Abgabe. Dein Spielstand wird in diesem Browser gespeichert.</p>',[['Los geht’s',closePanel]]);
 $('menubtn').onclick=()=>{stop();B.menu()};$('labbtn').onclick=()=>{stop();B.lab()};
-function meet(a){stop();if(a.kind==='mon')return monInfo(a);if(a.kind==='chest')B.chest(a.ci);else B.interact(a.tx,a.ty)}
+function meet(a){stop();if(a.kind==='mon')return monInfo(a);if(a.kind==='alltag')return altOpen(a);if(a.kind==='chest')B.chest(a.ci);else B.interact(a.tx,a.ty)}
 function monInfo(a){const m=a.m,t=B.inTeam(m.sp);show(m.n,'<p><b>Typ:</b> '+m.typ+(m.rare?' · <b>'+m.rare+'</b>':'')+'</p><p>'+(a.rare?m.n+' gehört zu deinem Team und wartet hier beim Labor auf dich.':(m.hab?'Lebensraum: '+m.hab+'. ':'')+(t?'Es ist schon in deinem Team.':'Wenn du durch das hohe Gras läufst, kann es dir begegnen.'))+'</p>',[['Schließen',closePanel]])} // Truhen öffnen sich schon aus der Nähe, nicht erst genau auf dem Feld
 function go(a){target=a;aim=true;route(a)}
 function action(){if(near)meet(near)}
@@ -555,29 +592,44 @@ function syncBack(){
  try{const K='stoffmon3d-kolbenhausen',o=JSON.parse(localStorage.getItem(K));if(!o||!o.lab||!o.lab.team)return;
   for(let m of B.S().team){let t=o.lab.team.find(t=>t.sp===m.sp);if(t&&m.lvl>t.lvl)t.lvl=m.lvl}
   localStorage.setItem(K,JSON.stringify(o))}catch(e){}}
-B.onTravel=w=>{syncBack();location.href=w===1?'./kolbenhausen.html':w===2?'./salzhafen.html':'./welt.html?w='+w};
+B.onTravel=w=>{syncBack();if(MAP.leave)MAP.leave();location.href=w===1?'./kolbenhausen.html':w===2?'./salzhafen.html':'./welt.html?w='+w};
 let shown=0,wasBusy=null,lastTile=[TXI(hero.position.x),TZI(hero.position.z)];
 
 """)
 rep("window.onkeydown=e=>{if($('modal').open)return;", "window.onkeydown=e=>{if(B.busy()){if(['e','enter',' '].includes(e.key.toLowerCase())&&!e.repeat)B.a();return}if($('modal').open)return;")
 rep("function valid(x,z){return Math.abs(x)<BX&&z>-BZ&&(z<9||onPier(x,z)||H(x,z)>-.1)&&!obstacles.some(([a,b,r])=>hypot(x-a,z-b)<r)}",
     "function valid(x,z){let i=TXI(x),j=TZI(z);return i>=0&&j>=0&&i<MW&&j<MH&&walkG[j*MW+i]===1&&!obstacles.some(([a,b,r])=>r<1.6&&hypot(x-a,z-b)<r)}")
-rep("window.K={steer2,field,cells,GW,pos,valid,actors,H,obstacles,biome,wayD,onPier,ground,landColor,go,meet,", "window.K={B,WX,WZ,TXI,TZI,steer2,field,cells,GW,pos,valid,actors,H,obstacles,ground,landColor,go,meet,")
+rep("window.K={steer2,field,cells,GW,pos,valid,actors,H,obstacles,biome,wayD,onPier,ground,landColor,go,meet,", "window.K={view:(a,b,c)=>{yaw=a;if(b!=null)pitch=b;if(c!=null)zoom=c},MAP,altW,B,WX,WZ,TXI,TZI,steer2,field,cells,GW,pos,valid,actors,H,obstacles,ground,landColor,go,meet,")
 rep("if($('modal').open){requestAnimationFrame(frame);return}", r"""let bz=B.busy();
 if(bz!==wasBusy){wasBusy=bz;core.style.pointerEvents=bz?'auto':'none';if(bz)stop();else{window.focus();refresh();syncBack()}}
 if((bz||$('modal').open)&&shown>2){requestAnimationFrame(frame);return}
 shown++;""")
-rep("pos.y=ground(pos.x,pos.z);drop(heroShadow,pos.x,pos.z);", "pos.y=ground(pos.x,pos.z);drop(heroShadow,pos.x,pos.z);\n{let ti=TXI(pos.x),tj=TZI(pos.z);if(ti!==lastTile[0]||tj!==lastTile[1]){lastTile=[ti,tj];B.step(ti,tj)}}")
+rep("pos.y=ground(pos.x,pos.z);drop(heroShadow,pos.x,pos.z);", "pos.y=ground(pos.x,pos.z);drop(heroShadow,pos.x,pos.z);\n{let ti=TXI(pos.x),tj=TZI(pos.z);if(ti!==lastTile[0]||tj!==lastTile[1]){lastTile=[ti,tj];B.step(...to2D(ti,tj));if(MAP.keep)MAP.keep(ti,tj)}}")
 rep(" if(!a.done&&d<a.reach&&d<best){best=d;near=a}", " if(a.kind==='chest'&&B.chestOpen(a.ci)){a.gone=true;a.g.visible=false;a.tag.hidden=true;return}\n if(d<a.reach&&d<best){best=d;near=a}")
 rep("let label=near?near.label:'Suchen';", "let label=near?near.label:'–';")
-rep("let yaw=Math.PI/2,pitch=.102,zoom=3.03,aim=false;", "let yaw=0,pitch=.16,zoom=3.6,aim=false;")
+# Kamera rückt näher an den Forscher, statt hinter ihm im Wald (Kacheln „T“) zu stehen
+rep("let cx=pos.x+sin(yaw)*radius,cz=pos.z+cos(yaw)*radius,focus=pos.y+1.342;", "for(let k=0;k<14&&radius>1.6;k++){const qx=pos.x+sin(yaw)*radius,qz=pos.z+cos(yaw)*radius;if(![[0,0],[.8,0],[-.8,0],[0,.8],[0,-.8]].some(([u,v])=>tile(TXI(qx+u),TZI(qz+v))==='T'))break;radius-=.25}\nlet cx=pos.x+sin(yaw)*radius,cz=pos.z+cos(yaw)*radius,focus=pos.y+1.342;")
+# Beim Start schaut die Kamera vom Forscher aus zum Wahrzeichen auf dem Marktplatz (nicht in den Wald)
+rep("let yaw=Math.PI/2,pitch=.102,zoom=3.03,aim=false;", "let yaw=Math.atan2(hero.position.x-PX,hero.position.z-PZ),pitch=.2,zoom=4,aim=false;")
+
+# ---------- Gepräge je Welt: Himmel, Dunst, Hauswände, Wahrzeichen, Kulisse, Kleinkram ----------
+# Die Karten der Welten 3 bis 11 haben im 2D-Spiel fast denselben Grundriss; das Aussehen kommt deshalb von hier.
+rep("S.background=new T.Color(0xa2e1ff);", "S.background=new T.Color(SKY[3]);")
+rep("S.fog=new T.Fog(0xafdeff,13,56);", "S.fog=new T.Fog(SKY[3],13,80);")
+rep("vec3 fogColor=vec3(.62,.79,1.);", "vec3 fogColor=vec3(${(SKY[3]>>16)/255},${(SKY[3]>>8&255)/255},${(SKY[3]&255)/255});")
+rep("max(d-8.,0.)*.028", "max(d-8.,0.)*.021")  # etwas weniger Dunst, damit die Kulisse am Horizont zu sehen ist
+rep("let toneSky=tint(0xffefd4,0x67c7ff,smooth((y+.05)/.29));", "let toneSky=tint(SKY[0],SKY[1],smooth((y+.05)/.29));")
+rep("toneSky=tint(toneSky,0x2340bd,smooth((y-.08)/.51));", "toneSky=tint(toneSky,SKY[2],smooth((y-.08)/.51));")
+rep("b.roof?hexInt(b.roof):ROOFS[(k+W)%6],cream,w,d,!!TH[4])", "b.roof?hexInt(b.roof):ROOFS[(k+W)%6],WALL,w,d,!!TH[4])")
+rep("\nbake();\n", "\n" + open(os.path.join(R, '3d', 'welt_gepraege.js')).read() + "bake();\n")
+rep("function animateWorld(t){\n wave(t);", "function animateWorld(t){\n wave(t);for(const f of movers)f(t);")
 
 # ---------- Wegsuche: nicht an Hauskanten hängen bleiben ----------
 # Rasterpunkte lagen genau auf Kachelgrenzen; die Figur rutschte um Bruchteile in die Wand und trat auf der Stelle.
 rep("cells[j*GW+i]=valid(i*GS-BX,j*GS-BZ)?1:0;", "{let x=i*GS-BX,z=j*GS-BZ,c=.2;cells[j*GW+i]=valid(x,z)&&valid(x-c,z)&&valid(x+c,z)&&valid(x,z-c)&&valid(x,z+c)?1:0}")
 rep("else if(valid(X,pos.z)&&dx)pos.x=X;else if(valid(pos.x,Z)&&dz)pos.z=Z;else continue;", "else if(valid(X,pos.z)&&Math.abs(X-pos.x)>.002)pos.x=X;else if(valid(pos.x,Z)&&Math.abs(Z-pos.z)>.002)pos.z=Z;else continue;")
 # ---------- Wegweiser: nur die Leute des nächsten Auftrags tragen die goldene Raute ----------
-rep("{header{display:none}}\n</style>", "{header{display:none}}\n#tags button.quest{color:#ffe27a}#tags button.quest i{color:#ffd23f}#tags button:not(.quest) i{opacity:.55}\n</style>")
+rep("{header{display:none}}\n</style>", "{header{display:none}}\n#tags button.quest{color:#ffe27a}#tags button.quest i{color:#ffd23f}#tags button:not(.quest) i{opacity:.55}#tags button.alltag i{color:#ffd23f;opacity:1}.alt-ort{margin:0;font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;opacity:.7}.altlist{padding-left:4px;list-style:none;line-height:1.75;margin:0}.altlist li{font-weight:600}\n</style>")
 
 open(os.path.join(R, '3d', 'welt.html'), 'w').write(h)
 print('welt.html geschrieben:', len(h), 'Zeichen')
