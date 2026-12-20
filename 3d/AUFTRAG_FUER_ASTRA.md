@@ -308,3 +308,18 @@ Reihenfolge, falls nicht alles auf einmal geht: erst 1 (Wahrzeichen), dann 3 (Ef
 
 - Alle 9 Wahrzeichen, 9 Kulissen, 16 Tiere, 3 Wolken und 10 Teilchenbilder stehen jetzt in den Welten 3 bis 11, mit Animationen. Danke!
 - Damit ist von den bisherigen Aufträgen nichts mehr offen.
+
+## Neu 20.12.2026: Wahrzeichen und Kulissen für Kolbenhausen und Salzhafen (Welten 1 und 2)
+
+Die Welten 1 und 2 haben jetzt dieselben Bodenbilder, Bäume, Laternen, Tiere, Wolken und Effekte wie die Welten 3 bis 11
+(Code `3d/welt12_leben.js`, eingesetzt mit `3d/einbau_welt12.py`). Es fehlen nur noch je ein Wahrzeichen und eine Kulisse.
+Format genau wie beim letzten Auftrag: neue Dateien in `3d/models/wahrzeichen/`, Bauskript dazu, Fuß auf Höhe 0,
+1 Einheit = 1 Meter, Vertex-Farben, Bewegtes als Animation `Idle` (Schleife). `kolbenhausen.html` und `salzhafen.html` bitte nicht ändern.
+
+| Welt | Wahrzeichen (ca. 3–4 m breit, 4–6 m hoch, unter 400 KB) | Kulisse (ca. 40–60 m breit, grob, unter 400 KB) |
+|---|---|---|
+| `kolbenhausen` (Stoffeigenschaften) | Großer Erlenmeyerkolben auf einem Sockel; an den vier Seiten kleine Zeichen für Schmelzen (Eiswürfel), Lösen (Zucker im Glas), Leiten (Glühbirne) und Magnetismus (Hufeisenmagnet). Idle: Blubbern im Kolben, Glühbirne flackert leicht | Sanfte Hügel mit Wald, ein Windrad, ein entfernter Kirchturm (das Dorf liegt im Tal; einen Vulkan und Schneeberge gibt es in Kolbenhausen schon) |
+| `salzhafen` (Gemische und Trennverfahren) | „Trennbrunnen“: drei Stationen auf einem runden Sockel – Trichter mit Filterpapier (Filtrieren), Kolben mit Kühler und Auffanggefäß (Destillieren), flache Schale mit Salzkristallen (Eindampfen). Idle: Tropfen fallen, Dampf steigt | Im Norden Felsküste mit einem Gradierwerk und Salzbergen; dazu `salzhafen_schiffe.glb`: 2–3 kleine Segelschiffe für das offene Meer im Süden (Idle: leichtes Schaukeln) |
+
+Fachlich bitte genau: Beim Destillieren steigt der Dampf in den Kühler und tropft als Flüssigkeit ins Auffanggefäß; beim Filtrieren bleibt der Feststoff im Filter.
+Den Platz auf der Karte sucht Claude aus.
