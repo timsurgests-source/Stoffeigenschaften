@@ -1,21 +1,35 @@
 // ---------- Laborraum: Ist ein Laborfenster offen, steht man drinnen im Labor statt vor dem Haus ----------
 // Eigener kleiner 3D-Raum (eigene Szene und Kamera), wird nur gezeigt, solange Labor, Alltagsprobe oder Laborheft offen sind.
-// Grundformen von Claude; schönere Möbel kann Astra später liefern.
+// Ist Astras Modell models/laborraum.glb da, wird es genommen (Akzentleisten in der Weltfarbe, Laborname auf der Tafel);
+// sonst baut der Code den Raum aus Grundformen.
 const LAB_SCR=/^(lab([3-9]|1[01])|aprobe3d|heft3d)$/;
 const labRaum=(()=>{
- let LS=null,LC=null,flame=null,bubbles=[],on=false;
+ let LS=null,LC=null,flame=null,bubbles=[],on=false,roomBytes=null;
+ fetch('./models/laborraum.glb').then(r=>r.ok?r.arrayBuffer():null).then(b=>{roomBytes=b}).catch(()=>{});
  const WCOL={3:0xc2410c,4:0xb91c1c,5:0x8a5a2b,6:0x7e22ce,7:0x0e7490,8:0xa16207,9:0x0369a1,10:0x15803d,11:0x475569}[W]||0x1d4ed8;
  const hex='#'+WCOL.toString(16).padStart(6,'0');
  function tex(w,h,draw,rx=1,ry=1){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);if('colorSpace' in t)t.colorSpace=T.SRGBColorSpace;return t}
  const mat=(c,o={})=>new T.MeshLambertMaterial(Object.assign({color:c},o));
  function box(g,w,h,d,m,x,y,z){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);g.add(o);return o}
  function cyl(g,r1,r2,h,m,x,y,z,s=20){const o=new T.Mesh(new T.CylinderGeometry(r1,r2,h,s),m);o.position.set(x,y,z);g.add(o);return o}
+ // Tafel mit dem Namen des Labors
+ function boardText(g,z){
+  const name=(B.labLabel()||'Labor').replace(/^[^A-Za-zÄÖÜäöü]+/,''),wn=(typeof WORLD_NAMES!=='undefined'&&WORLD_NAMES[W])||'';
+  box(g,3.4,1.3,.02,mat(0xffffff,{map:tex(680,260,(x,w,h)=>{x.fillStyle='#24453a';x.fillRect(0,0,w,h);x.fillStyle='#fff';x.textAlign='center';x.font='bold 64px sans-serif';x.fillText(name,w/2,100);x.font='30px sans-serif';x.fillStyle='#ffe27a';x.fillText(wn,w/2,150);x.fillStyle='#dfe9e4';x.font='26px sans-serif';x.fillText('Sicherheit · Vermutung · Versuch · Beobachtung · Deutung',w/2,215)})}),0,2.05,z);}
+ function astraRoom(g){
+  makeResearcher(roomBytes,g,1);
+  // Akzentleisten in der Weltfarbe einfärben (Farbe steckt in den Eckpunkten)
+  const c=[16,8,0].map(k=>(WCOL>>k&255)/255);
+  g.traverse(o=>{if(o.name==='Accent'&&o.geometry){const a=o.geometry.attributes.pigment;for(let i=0;i<a.count;i++)a.setXYZ(i,...c);a.needsUpdate=true}});
+  boardText(g,-4.855);
+ }
  function build(){
   LS=new T.Scene();LS.background=new T.Color(0xf3ede2);
   LC=new T.PerspectiveCamera(58,1,.05,60);LC.position.set(0,1.75,4.2);LC.lookAt(0,1.15,-2);
   LS.add(new T.HemisphereLight(0xffffff,0xb9a68e,2.2));
   const sun=new T.DirectionalLight(0xfff4e0,1.6);sun.position.set(-4,6,3);LS.add(sun);
   const g=new T.Group();LS.add(g);
+  if(roomBytes){try{astraRoom(g);return}catch(e){console.warn('laborraum.glb',e);g.clear()}}
   // Boden, Decke, Wände (unten Fliesen, Streifen in der Weltfarbe, oben Putz)
   const floor=new T.Mesh(new T.PlaneGeometry(14,12),mat(0xffffff,{map:tex(128,128,(x,w)=>{x.fillStyle='#d9d4cc';x.fillRect(0,0,w,w);x.fillStyle='#c9c2b8';x.fillRect(0,0,64,64);x.fillRect(64,64,64,64)},7,6)}));
   floor.rotation.x=-Math.PI/2;g.add(floor);
@@ -25,9 +39,8 @@ const labRaum=(()=>{
   const wall=(w,x,z,ry)=>{const m=new T.Mesh(new T.PlaneGeometry(w,3.4),mat(0xffffff,{map:wallTex(w/3.4)}));m.position.set(x,1.7,z);m.rotation.y=ry;g.add(m)};
   wall(12,0,-5,0);wall(10,-6,0,Math.PI/2);wall(10,6,0,-Math.PI/2);
   // Tafel mit dem Namen des Labors
-  const name=(B.labLabel()||'Labor').replace(/^[^A-Za-zÄÖÜäöü]+/,''),wn=(typeof WORLD_NAMES!=='undefined'&&WORLD_NAMES[W])||'';
   box(g,3.6,1.5,.08,mat(0x7a5a3a),0,2.05,-4.96);
-  box(g,3.4,1.3,.1,mat(0xffffff,{map:tex(680,260,(x,w,h)=>{x.fillStyle='#24453a';x.fillRect(0,0,w,h);x.fillStyle='#fff';x.textAlign='center';x.font='bold 64px sans-serif';x.fillText(name,w/2,100);x.font='30px sans-serif';x.fillStyle='#ffe27a';x.fillText(wn,w/2,150);x.fillStyle='#dfe9e4';x.font='26px sans-serif';x.fillText('Sicherheit · Vermutung · Versuch · Beobachtung · Deutung',w/2,215)})}),0,2.05,-4.92);
+  boardText(g,-4.88);
   // Abzug hinten rechts: Schrank mit Glasscheibe und Licht
   const hood=new T.Group();hood.position.set(4.2,0,-4.4);g.add(hood);
   box(hood,2.2,.95,1,mat(0xe9edf2),0,.475,0);box(hood,2.2,.06,1,mat(0x3c4552),0,.98,0);
@@ -75,7 +88,7 @@ const labRaum=(()=>{
    if(!on){on=true;$('tags').style.visibility='hidden'}
    fit();
    const t=performance.now()/1000;
-   flame.scale.set(1,.9+.15*Math.sin(t*23)+.05*Math.sin(t*41),1);
+   if(flame)flame.scale.set(1,.9+.15*Math.sin(t*23)+.05*Math.sin(t*41),1);
    for(const b of bubbles){b.userData.p=(b.userData.p+dt*.5)%1;b.position.y=.96+b.userData.p*.17}
    R.render(LS,LC);
   }catch(e){console.warn('Laborraum',e);return false}

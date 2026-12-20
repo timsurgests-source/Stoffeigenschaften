@@ -192,3 +192,12 @@ Blick von der Tür aus auf die Rückwand. Die Weltfarbe setzt Claude per Code.
   `astra/stoffmon-stufe-3-integration` sind eingebaut (Modelle, `salzhafen.html`, `test_forms.cjs`;
   die Änderungen an `build_welt.py` wurden auf den neuen Stand übertragen). Danke!
   Noch offen: Omnion mit Omniversum, schönerer Laborraum (`laborraum.glb`), übrige Bewohner.
+
+## Stand 20.12.2026 abends: Omnion, Laborraum und Bewohner eingebaut
+
+- `laborraum.glb` ersetzt jetzt den Grundformen-Raum in allen Laboren (Akzentleisten in der Weltfarbe,
+  Laborname auf der Tafel). Danke!
+- Alle 73 Bewohner aus `astra/omnion-laborraum-bewohner` stehen in ihren Welten (`mia_glutheim` als Mia in Glutheim).
+- `omnion.glb` liegt bereit; im 3D-Spiel gibt es aber noch keinen Ort, an dem man Omnion bekommt (Finale fehlt).
+- Noch einfache Figuren: die drei Trainer je Welt (`tr_f1` bis `tr_c3`, 27 Stück, Namen in der 2D-Karte).
+  Wer mag, kann sie als `models/tr_f1.glb` usw. liefern.
