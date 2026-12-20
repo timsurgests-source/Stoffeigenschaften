@@ -303,3 +303,8 @@ Diese Bilder sollen zu diesen Momenten passen (Claude baut die Kombination):
 Gern zusätzlich ein Vorschaubild `3d/textures/effekte/vorschau.png`, auf dem alle Teilchen nebeneinander zu sehen sind.
 
 Reihenfolge, falls nicht alles auf einmal geht: erst 1 (Wahrzeichen), dann 3 (Effekte), dann 2 (Tiere).
+
+## Stand 20.12.2026 spät: Wahrzeichen, Tiere und Effekte eingebaut
+
+- Alle 9 Wahrzeichen, 9 Kulissen, 16 Tiere, 3 Wolken und 10 Teilchenbilder stehen jetzt in den Welten 3 bis 11, mit Animationen. Danke!
+- Damit ist von den bisherigen Aufträgen nichts mehr offen.
