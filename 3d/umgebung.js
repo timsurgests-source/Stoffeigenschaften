@@ -149,3 +149,43 @@ function umgUfer(){
   if(wa(i,j)||'TBp='.includes(ch))continue; // gepflasterte Becken bekommen keine Ufersteine
   for(const [u,v] of [[0,1],[0,-1],[1,0],[-1,0]])if(wa(i+u,j+v)&&hash(i*7+u,j*3+v)>.45){const sx=x+u*.8,sz=z+v*.8;umg('uferstein',sx,sz,{s:1+hash(i+u,j+v)*.7,kind:'stone',y:Math.max(-.45,H(sx,sz)-.12)})}}}
 if(/dbg/.test(location.search))window.UMG_GEO=umgGeoCache; // Test: welche Modelle stehen in dieser Welt
+
+// ---------- Alltagsgegenstände und Möbel (Astra, models/alltag/) ----------
+// Die alten Grundformen werden gezeichnet wie bisher (Hindernisse bleiben), dann entfernt; das Modell nimmt ihren Raum ein.
+// Dateiname = id des Alltagsorts (Sauerbrunn: m); Voltaburg-Silber heißt silber_voltaburg. Geladen wird nur, was diese Welt braucht.
+const MOEBEL='kuechenzeile herd spuele kuehlschrank tisch stuhl sofa regal theke vitrine werkbank dusche toilette waschbecken putzschrank'.split(' ');
+const altDatei=it=>W===8&&it.id==='silber'?'silber_voltaburg':(it.m||it.id);
+await Promise.all([...new Set((MAP.alltag||[]).map(altDatei).concat(MOEBEL))].map(n=>fetch('./models/alltag/'+n+'.glb').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b)umgBytes['a:'+n]=b}).catch(()=>{})));
+const _bb=new T.Box3();
+function bbOf(objs){const b=new T.Box3();for(const o of objs){o.updateMatrixWorld(true);_bb.setFromObject(o);if(!_bb.isEmpty())b.union(_bb)}return b}
+function modelBox(n){const g=umgGeo('a:'+n);if(!g)return null;if(!g.boundingBox)g.computeBoundingBox();const b=g.boundingBox;return [b.max.x-b.min.x,b.max.y-b.min.y,b.max.z-b.min.z]}
+// Modell n in den Raum der Grundformen objs setzen (gleich groß, Fuß unten); o.kachel: Theken o. Ä. der Länge nach aneinanderreihen
+function altEinpassen(n,objs,x,y,z,o={}){
+ const mb=modelBox(n);if(!mb)return false;const [mw,mh,md]=mb;
+ if(!objs.length){const m=umg('a:'+n,x,z,{y,rot:o.rot??0,s:o.s||1});if(m)m.userData.umg=1;return !!m}
+ const b=bbOf(objs);for(const ob of objs)ob.removeFromParent();
+ const bw=b.max.x-b.min.x,bd=b.max.z-b.min.z,bh=Math.max(.02,b.max.y-b.min.y),cx=(b.min.x+b.max.x)/2,cz=(b.min.z+b.max.z)/2,by=o.y??b.min.y;
+ const rot=o.rot??((bd>bw*1.25)!==(md>mw*1.25)?Math.PI/2:0),rw=rot?bd:bw,rd=rot?bw:bd;
+ const put=(px,pz,sx,sy,sz)=>{const m=umg('a:'+n,px,pz,{y:by,rot,s:1});if(m){m.scale.set(sx,sy,sz);m.userData.umg=1}return m};
+ if(o.kachel){
+  const k=Math.max(1,Math.round(rw/mw)),sx=rw/(k*mw),sy=Math.min(1.3,Math.max(.8,bh/mh)),sz=Math.min(1.6,Math.max(.8,rd/md));
+  const ax=rot?0:1,az=rot?1:0;for(let i=0;i<k;i++){const u=-rw/2+(i+.5)*rw/k;put(cx+ax*u,cz+az*u,sx,sy,sz)}return true}
+ const s=o.s??Math.min(o.max??2.5,Math.max(.6,(Math.max(rw/mw,rd/md)+bh/mh)/2));
+ put(cx,cz,s,s,s);return true}
+// Alltagsort mit eigener Zeichnung d(): zeichnen, dann durch das Modell ersetzen
+function altZeichne(it,draw,x,y,z){const n0=S.children.length;draw(x,y,z);const objs=S.children.slice(n0);altEinpassen(altDatei(it),objs,x,y,z)}
+// Nach der Ausstattung einer Welt: Möbel (aus MB und Sonderliste) und die großen Alltagsorte ohne d() ersetzen
+function altNachDeco(n0,ohneD,extra=[]){
+ const L=S.children.slice(n0).filter(o=>!o.userData.umg).map(o=>{o.updateMatrixWorld(true);const b=new T.Box3().setFromObject(o);return {o,b,c:b.getCenter(new T.Vector3())}}).filter(e=>!e.b.isEmpty());
+ const frei=e=>e.o.parent;
+ const imRechteck=(x0,z0,x1,z1)=>L.filter(e=>frei(e)&&e.c.x>=x0&&e.c.x<=x1&&e.c.z>=z0&&e.c.z<=z1&&e.b.max.y-e.b.min.y<3.2).map(e=>e.o);
+ const moebel=(n,x,z,w,d,o={})=>{o={max:1.25,...o};if(n==='tisch'||n==='stuhl')o.s??=1;const objs=imRechteck(x-w/2-.08,z-d/2-.08,x+w/2+.08,z+d/2+.08);if(objs.length)altEinpassen(n,objs,x,0,z,o);return objs.length};
+ for(const [n,x,z,w,d,o] of extra)moebel(n,x,z,w,d,o);
+ for(const [n,x,z,w,d,o] of MOEBEL_PLAN){if(moebel(n,x,z,w,d,o)&&n==='tisch')for(const s of [-1,1])altEinpassen('stuhl',[],x+s*(w/2+.35),MOEBEL_FY(x,z),z,{rot:-s*Math.PI/2})}
+ for(const it of ohneD){
+  const x=WX(it.x),z=WZ(it.y),y=ground(x,z)+(it.h||0);
+  const objs=L.filter(e=>frei(e)&&Math.hypot(e.c.x-x,e.c.z-z)<(ALT_R[it.id]||2.2)&&e.b.max.x-e.b.min.x<5.5&&e.b.max.z-e.b.min.z<5.5&&e.b.max.y-e.b.min.y<7&&!duenn(e.b)).map(e=>e.o);
+  altEinpassen(altDatei(it),objs,x,y,z,{max:1.6})}}
+// Zäune, Beckenränder und Linien (lang und dünn) gehören nicht zum Gegenstand; einzelne Orte suchen enger
+const duenn=b=>{const w=b.max.x-b.min.x,d=b.max.z-b.min.z;return Math.max(w,d)>2.2&&Math.min(w,d)<.3},ALT_R={infusion:.75,becken:.8,kuehe:.3,bruecke:.3};
+const MOEBEL_FY=(x,z)=>{const f=MAP.floorAt&&MAP.floorAt(x,z);return f!=null?f:H(x,z)};

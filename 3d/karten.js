@@ -43,9 +43,11 @@ function grossKarte(M0,W,o){
   floorAt:hall?(x,z)=>x>hx0()&&x<hx1()&&z>hz0()&&z<hz1()?floorY():null:null,
   deco(){
    const c={X:WX,Z:WZ,at:(i,j)=>{const x=WX(i),z=WZ(j);return [x,H(x,z),z]}};
+   const n0=S.children.length;
    if(hall){c.fy=floorY();c.wg=hallBau(hall,c.fy,hx0(),hx1(),hz0(),hz1())}
    if(o.deco)o.deco(c);
-   for(const it of o.alltag)if(it.d){const x=WX(it.x),z=WZ(it.y);it.d(x,ground(x,z)+it.h,z)}
+   for(const it of o.alltag)if(it.d){const x=WX(it.x),z=WZ(it.y);altZeichne(it,it.d,x,ground(x,z)+it.h,z)}
+   altNachDeco(n0,o.alltag.filter(it=>!it.d),(o.moebel||(()=>[]))(c));
   }};
 }
 // Begehbares Haus: Sockel, Boden, Mauern mit Fenstern und Tür (senken sich, sobald Forscher oder Kamera drin sind), Dach
@@ -70,11 +72,12 @@ function hallBau(h,fy,x0,x1,z0,z1){
  movers.push(()=>{const inn=inH(hero.position,.2)||inH(camera.position,.6);low+=((inn?.14:1)-low)*.12;wg.scale.y=low;rg.visible=low>.55});
  return wg}
 // Kleine Möbel und Gegenstände für die Alltagsorte (einfache Formen; schönere Modelle kann Astra später liefern)
+const MOEBEL_PLAN=[]; // Möbel aus MB: werden in umgebung.js durch Astras Modelle ersetzt
 const MB={
- theke(x,z,y,w,d,c=0xe9e2d2,top=0x6f6a66){box(S,c,x,y+.45,z,w,.9,d);box(S,top,x,y+.92,z,w+.06,.06,d+.06);
+ theke(x,z,y,w,d,c=0xe9e2d2,top=0x6f6a66){MOEBEL_PLAN.push(['theke',x,z,w,d,{kachel:true}]);box(S,c,x,y+.45,z,w,.9,d);box(S,top,x,y+.92,z,w+.06,.06,d+.06);
   const L=Math.max(w,d),n=Math.max(1,Math.round(L/.5));for(let k=0;k<n;k++){const u=-L/2+(k+.5)*L/n;obstacles.push(w>=d?[x+u,z,d/2+.25]:[x,z+u,w/2+.25])}},
- regal(x,z,y,w=1.4,c=0x8a6a4a,r=0){const g=group(S,x,y,z);g.rotation.y=r;box(g,c,0,1,0,w,2,.45);for(const v of [.5,1,1.5])box(g,tone(c,1.2),0,v,.03,w-.08,.04,.42);obstacles.push([x,z,.5]);return g},
- tisch(x,z,y,r=.65,c=0x9a6a3a){cyl(S,c,x,y+.75,z,r,.06,1,16);cyl(S,0x7a4a2d,x,y+.37,z,.08,.74,1,8);obstacles.push([x,z,r+.15])},
+ regal(x,z,y,w=1.4,c=0x8a6a4a,r=0){MOEBEL_PLAN.push(['regal',x,z,r?.45:w,r?w:.45]);const g=group(S,x,y,z);g.rotation.y=r;box(g,c,0,1,0,w,2,.45);for(const v of [.5,1,1.5])box(g,tone(c,1.2),0,v,.03,w-.08,.04,.42);obstacles.push([x,z,.5]);return g},
+ tisch(x,z,y,r=.65,c=0x9a6a3a){MOEBEL_PLAN.push(['tisch',x,z,2*r,2*r]);cyl(S,c,x,y+.75,z,r,.06,1,16);cyl(S,0x7a4a2d,x,y+.37,z,.08,.74,1,8);obstacles.push([x,z,r+.15])},
  flasche(x,y,z,c,l=.34,cap=0xffffff){type(cyl(S,c,x,y+l/2,z,l*.24,l,1,10),'glass');cyl(S,c,x,y+l+.06,z,l*.1,.12,1,8);cyl(S,cap,x,y+l+.13,z,l*.12,.04,1,8)},
  dose(x,y,z,c,r=.07,l=.22){cyl(S,c,x,y+l/2,z,r,l,1,12);cyl(S,0xd8dce0,x,y+l+.005,z,r*.96,.01,1,12)},
  paket(x,y,z,c,w=.2,h=.26,d=.14,band=0xffffff){box(S,c,x,y+h/2,z,w,h,d);box(S,band,x,y+h*.55,z+d/2+.003,w+.005,h*.25,.01)},
@@ -125,7 +128,7 @@ const KARTEN={
     q:'Warum ist es im Komposthaufen warm?',a:['Kleinstlebewesen zersetzen Pflanzenreste, dabei wird Energie frei','Die Sonne hat ihn aufgeheizt','Er ist dunkel und speichert die Wärme vom Sommer'],
     why:'Bakterien und Pilze zersetzen Laub und Essensreste. Diese Reaktionen geben Wärme ab, sie sind exotherm. Innen kann ein Komposthaufen über 60 °C warm werden.'}
   ];
-  return grossKarte(M0,3,{ARR:[57,24],plaza:[31.5,16.5],alltag:al,topic:'chemische Reaktionen',tip:'Denk an neue Stoffe und an Energie.',
+  return grossKarte(M0,3,{moebel:({X,Z,fy})=>[['kuehlschrank',X(28),Z(34),1,.9],['kuechenzeile',X(27.5),Z(38),2.5,.85,{kachel:true}]],ARR:[57,24],plaza:[31.5,16.5],alltag:al,topic:'chemische Reaktionen',tip:'Denk an neue Stoffe und an Energie.',
    col:{h:[214,206,190],q:[96,172,82],d:[122,92,58]},
    paint({set,rect,hl,vl,trees}){
     rect(4,33,14,10,'f');rect(5,34,12,8,',');           // Stadtpark (hohes Gras „,“)
@@ -222,7 +225,7 @@ const KARTEN={
     why:'Kohlenstoffdioxid brennt nicht und ist schwerer als Luft. Es legt sich über das Feuer und verdrängt den Sauerstoff. Weil es kein Wasser ist, kann man damit auch Elektrogeräte löschen.',
     d(x,y,z){obstacles.push([x,z,.35]);cyl(S,0xd63a2a,x,y+.35,z,.13,.7,1,12);box(S,0x2a2a2a,x,y+.4,z+.13,.12,.2,.01);cyl(S,0x2a2a2a,x,y+.75,z,.05,.1,1,8);beam(S,0x2a2a2a,[x,y+.78,z],[x+.15,y+.55,z+.1],.025,1,5)}}
   ];
-  return grossKarte(M0,4,{ARR:[57,25],plaza:[31.5,17.5],alltag:al,topic:'Verbrennungen',tip:'Denk an Brennstoff, Sauerstoff und Wärme.',
+  return grossKarte(M0,4,{moebel:({X,Z,fy})=>[['sofa',X(42),Z(38.4),2.3,1.1]],ARR:[57,25],plaza:[31.5,17.5],alltag:al,topic:'Verbrennungen',tip:'Denk an Brennstoff, Sauerstoff und Wärme.',
    col:{h:[200,170,130],d:[110,80,55]},
    paint({set,rect,hl,vl,trees}){
     rect(15,33,16,10,'a');rect(16,34,14,8,'v');          // Glutwiese (hohes Gras „v“)
@@ -295,7 +298,7 @@ const KARTEN={
     q:'Welches Metall bleibt am Magneten hängen?',a:['Eisen','Aluminium','Kupfer'],
     why:'Eisen, Nickel und Cobalt werden vom Magneten angezogen. Aluminium, Kupfer, Gold und Silber nicht. So trennt der Schrottplatz Eisen und Stahl von anderen Metallen.'}
   ];
-  return grossKarte(M0,5,{ARR:[57,25],plaza:[29.5,17.5],alltag:al,topic:'Metalle und Redoxreaktionen',tip:'Denk an edle und unedle Metalle und an Sauerstoff.',
+  return grossKarte(M0,5,{moebel:({X,Z,fy})=>[['vitrine',X(35),(Z(29.5)+Z(32.8))/2,.9,5.6,{kachel:true}]],ARR:[57,25],plaza:[29.5,17.5],alltag:al,topic:'Metalle und Redoxreaktionen',tip:'Denk an edle und unedle Metalle und an Sauerstoff.',
    col:{h:[188,170,150],d:[128,118,108],'^':[128,120,112]},
    paint({set,rect,hl,vl,trees}){
     rect(2,2,13,6,'^');rect(15,2,2,3,'^');               // Erzberg mit Stollen
@@ -549,7 +552,7 @@ const KARTEN={
     q:'Welche Gase entstehen, wenn man Wasser mit Strom spaltet?',a:['Wasserstoff und Sauerstoff','Kohlenstoffdioxid und Stickstoff','Helium und Neon'],
     why:'Bei der Elektrolyse zerlegt elektrischer Strom Wasser in Wasserstoff und Sauerstoff. Den Wasserstoff kann man speichern und später in einer Brennstoffzelle wieder in Strom verwandeln.'}
   ];
-  return grossKarte(M0,8,{ARR:[57,24],plaza:[31.5,17.5],alltag:al,topic:'Strom aus Chemie: Redox, Batterien und Elektrolyse',tip:'Denk an Elektronen: Wer gibt ab, wer nimmt auf?',
+  return grossKarte(M0,8,{moebel:({X,Z,fy})=>[['werkbank',X(28.4),Z(29.6)-.6,1.5,2,{kachel:true}]],ARR:[57,24],plaza:[31.5,17.5],alltag:al,topic:'Strom aus Chemie: Redox, Batterien und Elektrolyse',tip:'Denk an Elektronen: Wer gibt ab, wer nimmt auf?',
    col:{h:[150,130,110],d:[120,112,104]},
    paint({set,rect,hl,vl,trees}){
     rect(44,35,16,8,'~');vl(48,34,38);                  // See mit Bootssteg
@@ -627,7 +630,7 @@ const KARTEN={
     why:'Jedes Sauerstoff-Atom hat sechs Außenelektronen. Zusammen teilen sie sich zwei Elektronenpaare. So erreichen beide die stabile Achterschale (Edelgaskonfiguration). Diese Bindung heißt Elektronenpaarbindung.',
     d(x,y,z){obstacles.push([x,z,.35]);cyl(S,0x3fb56b,x,y+.5,z,.14,1,1,12);orb(S,0x3fb56b,x,y+1,z,.14);cyl(S,0xb8c0c8,x,y+1.15,z,.04,.12,1,8);box(S,0xffffff,x+.5,y+1.1,z,.6,.45,.04);for(const u of [-.13,.13])orb(S,0xd63a2a,x+.5+u,y+1.1,z+.03,.08,.08,.02)}}
   ];
-  return grossKarte(M0,9,{ARR:[57,24],plaza:[31.5,17.5],alltag:al,topic:'Moleküle und Wasser',tip:'Denk an Dipole, Wasserstoffbrücken und polar oder unpolar.',
+  return grossKarte(M0,9,{moebel:({X,Z,fy})=>[['spuele',X(21),Z(31.6),.6,.7,{s:1,y:fy}],['theke',X(21),(Z(32.1)+Z(35)+.4)/2,.9,Z(35)+.4-Z(32.1),{kachel:true}]],ARR:[57,24],plaza:[31.5,17.5],alltag:al,topic:'Moleküle und Wasser',tip:'Denk an Dipole, Wasserstoffbrücken und polar oder unpolar.',
    col:{h:[176,140,104],'^':[150,150,160]},
    paint({set,rect,hl,vl,trees}){
     rect(46,2,15,5,'^');rect(50,7,7,2,'~');             // Felswand mit Wasserfall und Becken
@@ -761,7 +764,7 @@ const KARTEN={
    leave(){try{localStorage.removeItem(KEY)}catch(e){}},
    floorAt:(x,z)=>x>hx0()&&x<hx1()&&z>hz0()&&z<hz1()?floorY():null,
    deco(){
-    const fy=floorY(),X=WX,Z=WZ,x0=hx0(),x1=hx1(),z0=hz0(),z1=hz1(),cx=(x0+x1)/2,cz=(z0+z1)/2;
+    const fy=floorY(),X=WX,Z=WZ,x0=hx0(),x1=hx1(),z0=hz0(),z1=hz1(),cx=(x0+x1)/2,cz=(z0+z1)/2,n0=S.children.length;
     // ---- Wohnhaus: Sockel, Böden ----
     box(S,0x8f887c,cx,fy-.85,cz,x1-x0+.2,1.7,z1-z0+.2);
     box(S,0xb98a5a,cx,fy+.01,(Z(34)+Z(35))/2,X(11)-X(4)+1.5,.04,3);
@@ -834,7 +837,11 @@ const KARTEN={
      wcreiniger(x,y,z){cyl(S,0x2f6fd6,x,y+.18,z,.09,.36,1,10);beam(S,0x2f6fd6,[x,y+.36,z],[x-.12,y+.48,z],.03,1,6);box(S,0xffffff,x,y+.2,z+.08,.1,.12,.02)},
      abfluss(x,y,z){cyl(S,0xf4f4f0,x,y+.15,z,.09,.3,1,10);cyl(S,0xd63a2a,x,y+.33,z,.05,.06,1,8);box(S,0xf08a1a,x,y+.16,z+.085,.1,.1,.01)}
     };
-    for(const it of alltag)if(P[it.m]){const x=X(it.x),z=Z(it.y);P[it.m](x,ground(x,z)+it.h,z)}
+    for(const it of alltag)if(P[it.m]){const x=X(it.x),z=Z(it.y);altZeichne(it,P[it.m],x,ground(x,z)+it.h,z)}
+    altNachDeco(n0,alltag.filter(it=>!P[it.m]),[
+     ['herd',X(4),Z(40.8),.8,1.2,{s:1,y:fy}],['kuechenzeile',X(4),(Z(37)-.75+Z(40.8)-.6)/2,.85,Z(40.8)-.6-Z(37)+.75,{kachel:true}],
+     ['kuehlschrank',X(7),Z(36),1,.9],['tisch',X(6),Z(39),1.5,1.5,{s:1}],['stuhl',X(6)-1.1,Z(39),.6,.6],['stuhl',X(6)+1.1,Z(39),.6,.6],['stuhl',X(6),Z(39)+1.1,.6,.6],
+     ['dusche',X(11),Z(36.5),1.6,1.8],['toilette',X(11)+.25,Z(40.5),.9,.7],['waschbecken',X(9.4),Z(41.35),1,.6],['putzschrank',X(11),Z(34)-.1,1.6,1.1]]);
    }};
  },
  11(M0){ // Kettenstadt: organische Chemie und Klima. Supermarkt zum Hineingehen, Tankstelle, Strand, Moor, Kuhweide mit Biogas, Raffinerie

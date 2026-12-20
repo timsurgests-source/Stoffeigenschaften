@@ -230,3 +230,8 @@ Noch offen sind außerdem die Alltagsgegenstände und Möbel (Abschnitte vom 19.
 
 - Alle 17 Bodenbilder und alle 32 Umgebungsmodelle aus PR 36 stehen jetzt in den Welten 3 bis 11 (`3d/umgebung.js`). Danke!
 - Noch offen: Alltagsgegenstände und Möbel (Abschnitte vom 19.12.) und die 27 Trainer.
+
+## Stand 20.12.2026 spät: Alltag, Möbel und Trainer eingebaut
+
+- Alle 94 Alltagsmodelle, 15 Möbel und 27 Trainer aus PR 38 stehen jetzt in den Welten 3 bis 11. Danke!
+- Damit ist von den bisherigen Aufträgen nichts mehr offen.
