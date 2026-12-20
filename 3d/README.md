@@ -156,6 +156,10 @@ Steht in `3d/labor_extra.js`. `build_welt.py` setzt die Datei beim Laden in das 
   (Vermutung → Versuch → Beobachtung → Deutung). Eine Probe ist erst frei, wenn ihr Gegenstand gefunden ist.
   Sind alle vier einer Welt geschafft, gibt es einmal 1 Futterbeutel. Inhalte und Versuchsbilder stehen in `AP` in `labor_extra.js`;
   bei jeder Deutungsfrage ist die erste Antwort die richtige (angezeigt wird gemischt).
+- **Aussehen des Laborfensters** (ebenfalls in `labor_extra.js`, Abschnitt „Laborfenster-Design“):
+  Kopfzeile in der Weltfarbe mit Weltname (`WCOL`), Fliesenwand und Holzbank statt Rasterpapier (`WALL`, ersetzt `BG` nach jedem Zeichnen),
+  eine Schritt-Leiste Sicherheit › Vermutung › Versuch › Beobachtung › Deutung (bzw. Protokoll in Welt 3) und
+  in der Auswahl ein kleines Vorschaubild jedes Versuchs statt des Kolbens.
 
 ### Figuren in den Welten 3 bis 11
 

@@ -588,8 +588,68 @@
         return h.slice(0, i) + top + h.slice(i, j) + ap + h.slice(j);
       };
     }
+    /* ---------- Laborfenster-Design (vom Nutzer gewählt: A, B, D) ----------
+       A: Kopfzeile in der Weltfarbe, Fliesenwand und Holzbank statt Rasterpapier
+       B: Schritt-Leiste Sicherheit › Vermutung › Versuch › Beobachtung › Deutung
+       D: Vorschaubild des Versuchsaufbaus statt immer desselben Kolbens */
+    const WCOL = { 3: '#c2410c', 4: '#b91c1c', 5: '#8a5a2b', 6: '#7e22ce', 7: '#0e7490', 8: '#a16207', 9: '#0369a1', 10: '#15803d', 11: '#475569' };
+    const wcol = () => WCOL[WORLD] || '#1d4ed8';
+    const WALL = () => `<defs><pattern id="lw-t" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#f6efe4"/><path d="M0 0H40V40" fill="none" stroke="#e2d6c4" stroke-width="2"/></pattern><linearGradient id="lw-h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c48a52"/><stop offset="1" stop-color="#8f5a30"/></linearGradient></defs>`
+      + `<rect width="640" height="300" fill="url(#lw-t)"/><rect y="300" width="640" height="60" fill="url(#lw-h)"/><rect y="300" width="640" height="7" fill="${wcol()}"/>`;
+    // Rasterpapier (BG: Rechteck, Linien, Tisch, Tischkante) gegen die Laborwand tauschen
+    function deco(svg) {
+      const c = svg && svg.firstElementChild; if (!c || c.getAttribute('fill') !== '#eef4fb') return;
+      for (let i = 0; i < 4; i++) svg.firstElementChild.remove();
+      svg.insertAdjacentHTML('afterbegin', WALL());
+    }
+    const wrapDraw = (f, n) => function () { const r = f.apply(this, arguments); deco($('#' + (n === 'ap' ? 'ap' : 'l' + n) + '-svg')); return r; };
+    l3Draw = wrapDraw(l3Draw, 3); l4Draw = wrapDraw(l4Draw, 4); l5Draw = wrapDraw(l5Draw, 5); l6Draw = wrapDraw(l6Draw, 6); l7Draw = wrapDraw(l7Draw, 7);
+    l8Draw = wrapDraw(l8Draw, 8); l9Draw = wrapDraw(l9Draw, 9); l10Draw = wrapDraw(l10Draw, 10); l11Draw = wrapDraw(l11Draw, 11);
+    apDraw = wrapDraw(apDraw, 'ap');
+    // A: Kopfzeile färben und Weltname dazuschreiben
+    const head = h => h.replace('<div class="win-head"><h2>', `<div class="win-head" style="background:${wcol()}"><h2>`).replace('</h2>', WN[WORLD] ? ` <small class="wname">${esc(WN[WORLD])}</small></h2>` : '</h2>');
+    // B: Schritt-Leiste vor Bühne bzw. Fragen
+    function steps(h, names, cur) {
+      const bar = `<ol class="stp" aria-label="Schritte des Versuchs">${names.map((t, i) => `<li class="${i < cur ? 'ok' : i === cur ? 'cur' : ''}"${i === cur ? ' aria-current="step"' : ''}>${i < cur ? '✓' : i + 1 + '.'} ${t}</li>`).join('')}</ol>`;
+      const a = h.indexOf('<div class="stage">'), b = h.indexOf('<div class="ask">');
+      const k = a < 0 ? b : b < 0 ? a : Math.min(a, b);
+      return k < 0 ? h : h.slice(0, k) + bar + h.slice(k);
+    }
+    const PH = { safety: 0, pred: 1, ready: 2, run: 2, obs: 3, proto: 4, deut: 4, done: 5 };
+    // D: kleines Vorschaubild; ids je Bild eindeutig machen, Bildunterschrift weglassen
+    let thN = 0;
+    function thumb(scene) {
+      const k = 't' + (++thN);
+      const s = scene.replace(/<rect[^>]*fill="rgba\(29,35,64,\.82\)"[^>]*\/>\s*<text[^>]*>[^<]*<\/text>/g, '')
+        .replace(/id="([^"]+)"/g, `id="$1-${k}"`).replace(/url\(#([^)]+)\)/g, `url(#$1-${k})`).replace(/href="#([^"]+)"/g, `href="#$1-${k}"`);
+      return `<svg class="thumb" viewBox="0 0 640 315" width="72" height="36" aria-hidden="true">${s}</svg>`;
+    }
+    const EXPS = { 3: EXPS3, 4: EXPS4, 5: EXPS5, 6: EXPS6, 7: EXPS7, 8: EXPS8, 9: EXPS9, 10: EXPS10, 11: EXPS11 };
+    const SCN = { 3: (e, p) => rxScene(e, p, { noCap: true }), 4: burnScene, 5: metScene, 6: elScene, 7: saltScene, 8: voltScene, 9: wolkeScene, 10: sauerScene, 11: ketteScene };
+    const btnThumb = (h, id, svg) => {
+      const i = h.indexOf(`id="${id}"`); if (i < 0) return h;
+      const a = h.indexOf('<svg', i), b = h.indexOf('</svg>', a); if (a < 0 || b < 0 || a > h.indexOf('</button>', i)) return h;
+      return h.slice(0, a) + svg + h.slice(b + 6);
+    };
+    for (let n = 3; n <= 11; n++) {
+      const orig = SCREENS['lab' + n]; if (!orig) continue;
+      SCREENS['lab' + n] = () => {
+        let h = orig(); const L = UI['l' + n];
+        if (!L || L.phase === 'list') {
+          for (const e of EXPS[n]) { try { h = btnThumb(h, (n === 3 ? 'x-' : 'x' + n + '-') + e.id, thumb(WALL() + SCN[n](e, 1))); } catch (er) { /* Bild fehlt: Kolben bleibt */ } }
+          if (WORLD === n) { const f = found(); for (const d of apList()) if (f[d.item]) { try { h = btnThumb(h, 'ap-' + d.id, thumb(apScene(d, 1).replace(BG, WALL()))); } catch (er) { /* Kolben bleibt */ } } }
+        } else h = steps(h, ['Sicherheit', 'Vermutung', 'Versuch', 'Beobachtung', n === 3 ? 'Protokoll' : 'Deutung'], PH[L.phase] == null ? -1 : PH[L.phase]);
+        return head(h);
+      };
+    }
+    { const o = SCREENS.aprobe3d; SCREENS.aprobe3d = () => { const A = UI.ap; let h = o(); if (A) h = steps(h, ['Vermutung', 'Versuch', 'Beobachtung', 'Deutung'], { pred: 0, ready: 1, run: 1, obs: 2, deut: 3, done: 4 }[A.ph]); return head(h); }; }
+    { const o = SCREENS.heft3d; SCREENS.heft3d = () => head(o()); }
+
     const css = document.createElement('style');
-    css.textContent = 'details.heft{border:3px solid var(--ink,#1d2340);border-radius:14px;padding:8px 14px;margin:10px 0;background:#fff}details.heft summary{cursor:pointer;font-size:17px}details.heft summary small{color:#6b7a8f}details.heft ul{margin:4px 0 8px 18px;padding:0}';
+    css.textContent = '.win-head .wname{font-size:14px;font-weight:800;opacity:.9;margin-left:6px;font-family:var(--f-body,inherit)}'
+      + 'ol.stp{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:4px 0 10px;padding:0}ol.stp li{padding:4px 11px;border-radius:999px;border:2.5px solid var(--ink,#1d2340);font-weight:900;font-size:14px;background:#fff;opacity:.6}ol.stp li.ok{background:#9be3b0;opacity:1}ol.stp li.cur{background:#ffd23f;opacity:1}'
+      + '.sbtn svg.thumb{flex:none;border-radius:7px;border:2px solid var(--ink,#1d2340);background:#f6efe4}.sbtn:disabled svg.thumb{opacity:.5}'
+      + 'details.heft{border:3px solid var(--ink,#1d2340);border-radius:14px;padding:8px 14px;margin:10px 0;background:#fff}details.heft summary{cursor:pointer;font-size:17px}details.heft summary small{color:#6b7a8f}details.heft ul{margin:4px 0 8px 18px;padding:0}';
     document.head.append(css);
     window.B3D.labX = { AP, apScene, heft: () => load(HK) };   // für Tests
   } catch (e) { console.warn('Laborheft/Alltagsproben nicht geladen', e); }
