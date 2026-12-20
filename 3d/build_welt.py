@@ -417,9 +417,11 @@ async function openExpedition(){
   }catch(err){console.warn('Standardhaus für '+id,err)}
  }));
  const labBytes=await fetch('./models/'+LAB_ID+'.glb').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
- // Bewohner dieser Welt als bewegte Figuren von Astra (drei je Welt, dazu Busfahrer Bodo). Fehlt eine Datei, steht dort die einfache Figur.
- const FIG_IDS={3:['buerg','lena','inert'],4:['feo','oskar','phlogo'],5:['mira','hugo','aurelius'],6:['dima','kaya','wirrwarr'],7:['halina','kris','salvatore'],8:['elektra','egon','kurzschluss'],9:['hella','mona','nimbus'],10:['clara','agnes','basilius'],11:['edda','karla','konsul']}[W].concat('bodo_hafen'),astra={},figs=[];
- await Promise.all(FIG_IDS.map(n=>fetch('./models/'+n+'.glb').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b)astra[n]=b}).catch(()=>{})));
+ // Bewohner dieser Welt als bewegte Figuren von Astra, dazu Busfahrer Bodo. Fehlt eine Datei, steht dort die einfache Figur.
+ // Dateiname = Bewohner-Kennung; Mia aus Glutheim heißt mia_glutheim, weil mia.glb die Salzhafen-Mia ist.
+ const FIG_FILE={mia:'mia_glutheim'};
+ const FIG_IDS={3:'buerg lena inert berta kommissar ferda volta flora rita eddi paula jo',4:'feo oskar phlogo lu elementa gustav dalia wanda fred tim mia',5:'mira hugo aurelius sina jasper ada otto hedda frida rudi ben lea',6:'dima kaya wirrwarr ordo lumi ruth niels greta nils emma',7:'halina kris salvatore ina gitta konrad sola mina bernd lotta jonas',8:'elektra egon kurzschluss tessa reiner gala lysander aki wendel nora fiete',9:'hella mona nimbus lewin raimund undine svea friedo wiebke leo ida',10:'clara agnes basilius iris juna nele tina helga vera lia jan',11:'edda karla konsul paulo ilka ylva rieke svenja jonte thea kosta'}[W].split(' ').concat('bodo_hafen'),astra={},figs=[];
+ await Promise.all(FIG_IDS.map(n=>fetch('./models/'+(FIG_FILE[n]||n)+'.glb').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b)astra[n]=b}).catch(()=>{})));
  // Stoffmon dieser Welt als bewegte Figuren von Astra (models/<art>.glb). Fehlt eine Datei, steht dort keine Figur.
  const MONS3=B.mons(),monBytes={};
  // Himmel je Welt: [Horizont, Mitte, Zenit, Dunst] und Hauswände (siehe auch welt_gepraege.js)

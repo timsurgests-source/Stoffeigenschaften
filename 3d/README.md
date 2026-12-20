@@ -164,15 +164,20 @@ Steht in `3d/labor_extra.js`. `build_welt.py` setzt die Datei beim Laden in das 
   beginnt weitere Versuche direkt mit der Vermutung. Speicher: `stoffmon3d-sicherheit`.
 - **Laborraum** (`3d/labor_raum.js`, von `build_welt.py` in die 3D-Seite eingesetzt): Solange Labor, Alltagsprobe
   oder Laborheft offen sind, zeigt der Hintergrund einen 3D-Laborraum (eigene Szene und Kamera) statt der Welt vor dem Haus.
-  Tafel mit Laborname und Welt, Streifen in der Weltfarbe. Beim Schließen steht man wieder draußen.
+  Der Raum ist Astras Modell `models/laborraum.glb` (Akzentleisten in der Weltfarbe, Tafel mit Laborname und Welt);
+  fehlt die Datei, baut der Code einen einfachen Raum aus Grundformen. Beim Schließen steht man wieder draußen.
 
 ### Figuren in den Welten 3 bis 11
 
-In jeder Welt stehen drei Bewohner als bewegte Figuren von Astra (Leitung des Ortes, Laborleitung,
-Gegenspieler), dazu Busfahrer Bodo mit der Figur aus Salzhafen. Die Dateien liegen in `3d/models/`
-und heißen wie die Figur im 2D-Spiel (zum Beispiel `mira.glb`); die Liste steht in `build_welt.py`
-unter `FIG_IDS`. Die Figuren grüßen, wenn man näher kommt, und erklären, solange man bei ihnen steht.
-Alle anderen Bewohner sind weiter einfache Figuren. Fehlt eine Datei, erscheint ebenfalls die einfache Figur.
+In jeder Welt stehen 10 bis 12 Bewohner als bewegte Figuren von Astra (alle festen Bewohner des 2D-Spiels),
+dazu Busfahrer Bodo mit der Figur aus Salzhafen. Die Dateien liegen in `3d/models/`
+und heißen wie die Figur im 2D-Spiel (zum Beispiel `mira.glb`); Ausnahme: Mia aus Glutheim ist `mia_glutheim.glb`
+(`mia.glb` ist die Salzhafen-Mia). Die Liste steht in `build_welt.py` unter `FIG_IDS`. Die Figuren grüßen,
+wenn man näher kommt, und erklären, solange man bei ihnen steht. Nur die drei Trainer je Welt (`tr_...`) sind
+noch einfache Figuren. Fehlt eine Datei, erscheint ebenfalls die einfache Figur.
+
+`models/omnion.glb` (Omnion, Vorstufe von Omniversum) liegt bereit, steht aber noch nirgends: Im 2D-Spiel bekommt
+man Omnion erst im großen Finale („Gipfeltreffen“), und das gibt es in 3D noch nicht.
 
 ### Stoffmon in den Welten 3 bis 11
 
