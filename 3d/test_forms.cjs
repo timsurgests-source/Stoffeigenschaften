@@ -32,7 +32,7 @@ async function run(page,world){
   const data=fs.readFileSync(path.join(__dirname,url));
   return {ok:true,arrayBuffer:async()=>Uint8Array.from(data).buffer};
  }
- const api=new Function('T','figs','fetch','console',loader+'\n'+forms+'\nreturn {makeResearcher'+(world===1?'':',syncMonForms')+'}')(T,figs,fetch,env.console);
+ const api=new Function('T','figs','fetch','console','let modelBytes,outfit;\n'+loader+'\n'+forms+'\nreturn {makeResearcher'+(world===1?'':',syncMonForms')+'}')(T,figs,fetch,env.console);
  let count=0;
  for(const [,id,name,evo,tail] of specs){
   const n=Number(tail.match(/\bc(\d+): 1/)?.[1]||1);
