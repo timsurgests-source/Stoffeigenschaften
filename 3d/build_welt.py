@@ -10,6 +10,7 @@ einem Rahmen mitläuft. Aufruf:  python3 3d/build_welt.py
 import subprocess, os
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UMG = open(os.path.join(R, '3d', 'umgebung.js'), encoding='utf8').read().split('//---TEIL 2---\n')
+LEB = open(os.path.join(R, '3d', 'leben.js'), encoding='utf8').read().split('//---TEIL 2---\n')  # Wahrzeichen, Tiere, Effekte
 h = subprocess.check_output(['git', 'show', '74591c3:3d/salzhafen.html'], cwd=R).decode()
 
 def rep(a, b, n=1):
@@ -91,6 +92,15 @@ BRIDGE = r"""
 })();
 """
 
+BRIDGE += r"""
+/* ===== Effekte in der 3D-Welt (3d/leben.js): Fangen, Weiterentwicklung, Abzeichen, Füttern, Truhe ===== */
+(function () {
+  const fx = k => { try { if (window.B3D.onFx) window.B3D.onFx(k); } catch (e) { /* ohne Effekt weiter */ } };
+  const play0 = SFX.play; SFX.play = function (n) { if (n === 'catch') fx('fang'); return play0.apply(this, arguments); };
+  const toast0 = toast; toast = function (t) { const s = String(t); if (/^Neues Abzeichen/.test(s)) fx('abzeichen'); else if (/: Stufe 3$/.test(s)) fx('evo'); else if (/: Stufe \d$|Meister-Stern/.test(s)) fx('futter'); return toast0.apply(this, arguments); };
+  const chest0 = openChest; openChest = function (i) { fx('glitzer'); return chest0.apply(this, arguments); };
+})();
+"""
 BRIDGE += r"""
 /* ===== Extras der 3D-Welten (wie in Kolbenhausen und Salzhafen): Seltenheitsstufen und Füttern als vier Aufgaben ===== */
 (function () {
@@ -429,7 +439,7 @@ async function openExpedition(){
  const SKY={3:[0xffe6b8,0x7cc8ff,0x2f5fd0,0xbfe0ff],4:[0xffb07a,0xe0785a,0x5a2f5a,0xd9a088],5:[0xe9eef2,0x9cc4e4,0x3c6ea8,0xc6d6e4],6:[0xff9ad5,0x8a6fe0,0x1e1f5a,0xa58ad8],7:[0xf4fbff,0xbfe3ff,0x5a9be0,0xe3f1ff],8:[0xc9c2d8,0x7c86a8,0x2c3354,0xa9b0c6],9:[0xffffff,0x9fdcff,0x2f8ff0,0xe9f6ff],10:[0xf0ffe8,0x9fe0d0,0x2f8fa8,0xcfeee2],11:[0xf3d9a8,0xb9a890,0x5a5f78,0xcbbfa6]}[W]||[0xffefd4,0x67c7ff,0x2340bd,0xafdeff];
  const WALL={4:0xe2c2a8,5:0xcfcac0,6:0xdfe4f5,7:0xf4f7fb,8:0xd49a7a,9:0xfafafa,10:0xf6ead0,11:0xc9c2b6}[W]||0xffe6bb;
  await Promise.all(MONS3.map(m=>fetch('./models/'+m.sp+'.glb').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b)monBytes[m.sp]=b}).catch(()=>{})));
-""" + UMG[0])
+""" + UMG[0] + LEB[0])
 # Der Modell-Lader kann auch unbewegte Gebäude an eine beliebige Stelle setzen
 rep("function makeResearcher(buffer){", "function makeResearcher(buffer,parent,scale=1.216){")
 rep(" let speed=0;\n return function animateCharacter(dt,walking,time){\n   speed+=((walking?1:0)-speed)*(1-Math.exp(-dt*17));\n   actions[0].setEffectiveWeight(1-speed); actions[1].setEffectiveWeight(speed);\n",
@@ -481,7 +491,7 @@ function landColor(x,z,y){
  let out=Math.max(Math.abs(x)-BX,Math.abs(z)-BZ);
  if(out>0){c=tint(c,tint(0x2f6b3c,0x4f8a3a,n),.8*smooth(out/5));c=tint(c,0x8a8794,smooth((y-6.3)/2.5))}
  return tone(c,.86+.2*hash(Math.round(x*7.3),Math.round(z*7.3)))}
-""" + UMG[1])
+""" + UMG[1] + LEB[1])
 rep("for(let cz=-36;cz<36;cz+=12)for(let cx=-48;cx<48;cx+=12){", "const GX=Math.ceil((BX+15)/12)*12,GZ=Math.ceil((BZ+15)/12)*12;\nfor(let cz=-GZ;cz<GZ;cz+=12)for(let cx=-GX;cx<GX;cx+=12){")
 rep("if(y<.02||wayD(x,z)<-.1||occupied(x,z)||Object.values(spots).some(([a,b])=>hypot(x-a,z-b)<1.3))continue;", "if(y<.02||occupied(x,z))continue;")
 
@@ -576,7 +586,7 @@ function altDraw(){const o=altAll();let u=o['u'+W];if(!Array.isArray(u)||!(u[0]>
 function altAnswer(a,k){
  const it=a.it;
  if(k!==0){a.tries=(a.tries||0)+1;show('Nicht ganz',"<p>Das stimmt leider nicht. Lies dir die Frage noch einmal genau durch. Tipp: "+esc3(MAP.tip||'Denk an Säuren, Basen und den pH-Wert.')+"</p><p>Wenn du's jetzt richtig hast, gibt es noch 5 Punkte.</p>",[['Noch einmal',()=>altOpen(a)],['Später',closePanel]]);return}
- const p=a.tries?5:10;altSave(it.id,p);a.found=true;
+ const p=a.tries?5:10;altSave(it.id,p);a.found=true;lebFx('glitzer',a.x,a.y+1,a.z);
  const n=Object.keys(altW()).length;let extra='';
  if(altDraw()){B.gift(1);extra='<p><b>Glück gehabt: 1 Futterbeutel!</b></p>'}
  if(n===ALL.length){B.gift(1);extra+='<p><b>Bonus: 1 Futterbeutel!</b> Du hast alle Alltagsgegenstände dieser Welt gefunden. Stark!</p>'}

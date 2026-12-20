@@ -302,3 +302,21 @@ Ein Stoffmon steigt nur noch auf eine Weise: Das Kind löst im Menü „Team“ 
   mehreren Theken-Modellen aneinandergereiht, an Tischen stehen zwei Stühle. Weitere Möbel je Welt stehen in `moebel:` der Karte
   (Kühlschrank, Küchenzeile, Sofa, Vitrinen, Werkbank, Spüle) und im Sauerbrunner Wohnhaus (Herd, Dusche, Toilette, Waschbecken, Putzschrank).
 - **Trainer:** `build_welt.py` lädt die drei Trainer der aktuellen Welt (`models/tr_<Kürzel><Nummer>.glb`) wie die Bewohner.
+
+## Wahrzeichen, Kulissen, Tiere, Wolken und Effekte (Astras Lieferung vom 20.12.2026)
+
+`3d/leben.js` wird von `build_welt.py` wie `umgebung.js` in zwei Teilen in `welt.html` eingesetzt; `welt_gepraege.js` ruft es auf.
+
+- **Wahrzeichen** (`models/wahrzeichen/<welt>_wahrzeichen.glb`): steht mitten auf dem Marktplatz, Vorderseite zum Startplatz,
+  Animation `Idle` läuft. In Sauerbrunn färbt der Code das Teil `wasser` im Rotkohl-Farbwechsel. Fehlt die Datei, bleibt die alte Grundform (`lebWZ()`).
+- **Kulisse** (`<welt>_kulisse.glb`): einmal im Norden und gedreht im Süden hinter dem Kartenrand, vergrößert (`lebKul()`).
+- **Tiere** (`models/tiere/`, Animationen `Idle`/`Move`): überall Vögel, Schmetterlinge, Katze, Hasen und Eichhörnchen
+  (Hasen und Eichhörnchen laufen vor dem Forscher weg), auf dem Wasser Enten, Fische springen ab und zu.
+  Je Welt dazu: Funkenstadt Glühwürmchen, Glutheim Salamander, Erzberg Maulwurf, Neonstadt Tauben, Kristalltal Schneehasen,
+  Voltaburg Zitteraale, Wolkenfels Adler, Sauerbrunn Frösche, Kettenstadt Kühe. Sehr kleine Tiere werden 2- bis 3-mal vergrößert.
+- **Wolken** ziehen in 24–34 m Höhe (Wolkenfels mehr).
+- **Effekte** (`textures/effekte/*.png`, nur mit WebGL): Das 2D-Spiel meldet über `B3D.onFx`
+  Fangen (Ring und Sterne), Weiterentwicklung (Lichtwirbel), Abzeichen (Feuerwerk), Füttern (Blasen) und Truhe (Glitzer);
+  ein gelöster Alltagsfund glitzert am Gegenstand. Am Wahrzeichen steigen dauerhaft Funken, Flammen, Kristalle, Blitze oder Dampf auf.
+  Effekte laufen weiter, sobald ein Fenster geschlossen ist (die Welt steht still, solange ein Fenster offen ist).
+- Test: `?dbg` gibt `window.LEB` (`lebFx('fang')` usw.).
