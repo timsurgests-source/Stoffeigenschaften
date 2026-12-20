@@ -5811,6 +5811,30 @@ const routes=[
  ['Arena',-5,-3,'k_zyl c_gold w_pokal h_funken r_umhang'],
  ['Südostweg',28,20,'k_wolke b_klima w_neon c_recy w_kolben']
 ];
+// Truhen sind versteckt (sichtbar erst aus der Nähe), öffnen sich nach einer Chemie-Frage und enthalten je 2 Teile.
+// Die übrigen 33 Teile gibt es als Belohnung: je 1 für jedes gefangene Stoffmon, jede Probe und jede Person,
+// 3 für den Arena-Sieg und 5, wenn Kolbenhausen ganz erkundet ist (9+8+8+3+5 = 33).
+const CHEST_QUIZ={
+ 'Dorfplatz':['Woran erkennst du eine chemische Reaktion?','Es entsteht ein neuer Stoff mit neuen Eigenschaften.','Ein Stoff wird nur kleiner geschnitten.','Ein Stoff wird nur warm.'],
+ 'Seeufer':['Du rührst Kochsalz in Wasser, bis du es nicht mehr siehst. Wo ist das Salz?','Es ist gelöst und noch im Wasser.','Es ist für immer verschwunden.','Es ist als Gas entwichen.'],
+ 'Westufer':['Wie bekommst du das Salz aus Salzwasser zurück?','Das Wasser verdampfen lassen.','Das Salzwasser durch einen Filter gießen.','Einen Magneten hineinhalten.'],
+ 'Alte Mine':['Welcher Stoff wird von einem Magneten angezogen?','Eisen','Kupfer','Aluminium'],
+ 'Schneefeld':['Bei welcher Temperatur schmilzt reines Eis bei normalem Luftdruck?','Bei 0 °C','Bei 100 °C','Bei −20 °C'],
+ 'Vulkan':['Was braucht ein Feuer zum Brennen?','Brennstoff, Sauerstoff und genug Wärme','Nur Brennstoff','Nur genug Wärme'],
+ 'Zitronenhain':['Zitronensaft enthält Zitronensäure. Wie ist der Saft?','sauer','alkalisch','neutral'],
+ 'Labor':['Was trägst du im Labor bei jedem Versuch?','Eine Schutzbrille','Eine Sonnenbrille','Nichts, wenn ich vorsichtig bin'],
+ 'Blitzwiese':['Welcher Stoff leitet elektrischen Strom?','Kupfer','Holz','Glas'],
+ 'Arena':['Wie trennst du Eisenspäne von Sand am schnellsten?','Mit einem Magneten','Mit Wasser und Rühren','Durch Erhitzen'],
+ 'Südostweg':['Was gibt die Dichte eines Stoffes an?','Wie viel Gramm ein Kubikzentimeter des Stoffes wiegt','Wie heiß der Stoff ist','Wie gut der Stoff brennt']};
+const GEAR_POOL=[2,3,4].flatMap(i=>routes.map(r=>r[3].split(' ')[i]));
+const chestHidden=a=>a.kind==='chest'&&!a.done&&!seen.has(a.id);
+function gearToast(html){let t=$('geartoast');if(!t){t=document.createElement('div');t.id='geartoast';t.setAttribute('role','status');t.style.cssText='position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:20;background:#0b233de6;color:#fff;padding:10px 16px;border-radius:14px;font:700 15px system-ui;text-align:center;pointer-events:none;max-width:90vw';document.body.append(t)}
+ t.innerHTML=html;t.hidden=false;clearTimeout(gearToast.tm);gearToast.tm=setTimeout(()=>t.hidden=true,3800)}
+function gearRewards(wild,n){
+ const earned=Math.min(GEAR_POOL.length,wild+proben.size+leute.size+(Labor.arenaWon()?3:0)+(n===42?5:0));
+ let have=GEAR_POOL.filter(id=>outfit.hasItem(id)).length;const got=[];
+ for(const id of GEAR_POOL){if(have>=earned)break;if(!outfit.hasItem(id)){got.push(id);have++}}
+ if(got.length){const html=outfit.findItems(got);if(html)gearToast(html.replace(/<\/?article>/g,'')+'<br><span style="font-size:13px;font-weight:600;opacity:.85">Zum Anlegen auf das Personensymbol tippen.</span>')}}
 function lootButtons(ids){
  return [['Jetzt anlegen',()=>{outfit.wearItems(ids);closePanel()}],['Später',closePanel]];
 }
@@ -5827,7 +5851,7 @@ function placeChests(){
    best=d;x=u;z=v;
   }
   if(!Number.isFinite(best))continue;
-  const loot=list.split(' '),g=group(S,x,ground(x,z)+.32,z);
+  const loot=list.split(' ').slice(0,2),g=group(S,x,ground(x,z)+.32,z);
   const a=actor('chest','chest-'+loot[0],'Truhe',x,z,{region,loot,g,top:1.04,see:8,label:'Öffnen'});
   chests.push(a);
   if(loot.every(id=>outfit.hasItem(id))){a.done=a.gone=true;a.tag.hidden=true;continue}
@@ -5846,7 +5870,7 @@ function placeChests(){
 function refresh(){
  let wild=WILD.filter(Labor.caught).length,leg=LEGENDS.filter(id=>seen.has(id)).length,count=chests.filter(a=>a.done).length,n=wild+leg+proben.size+leute.size+count;$('score').textContent=n+'/42';
  for(let a of actors)a.tag.innerHTML='<i>'+((a.kind==='mon'&&!legendGifts[a.id]?Labor.caught(a.id):a.done)?'✓':a.kind==='sign'||a.kind==='door'?'▪':'◆')+'</i> '+a.name+(a.kind==='mon'&&!legendGifts[a.id]?' <span class="r-'+Labor.rarity(a.id)+'">★</span>':legendGifts[a.id]?' <span class="r-legende">✦</span>':'');
- syncForms();
+ syncForms();gearRewards(wild,n);
  $('hint').textContent=(n===42?'Kolbenhausen ist erkundet!':'Stoffmon gefangen '+wild+'/9 · Legenden '+leg+'/6 · Proben '+proben.size+'/8 · Leute '+leute.size+'/8 · Truhen '+count+'/11'+(Labor.arenaWon()?' · Arena-Orden ✓':''))+' · Futterbeutel '+Labor.beutel();
  saveGame()}
 function stop(){keys={};target=null;joy=[0,0];drag=null;$('stick').style.transform=''}
@@ -5863,9 +5887,9 @@ function speak(t){
  voiceQ=[].concat(VO[t]);Labor.sound.duck(true);voiceNext()}
 const closePanel=()=>$('modal').close();$('close').onclick=closePanel;$('modal').addEventListener('close',hush);
 function say(who,lines,i=0,done){show(who,'<p>'+lines[i]+'</p>',[['Weiter',()=>{if(i+1<lines.length)say(who,lines,i+1,done);else{closePanel();if(done)done()}}]]);speak(lines[i])}
-$('help').onclick=()=>show('Kolbenhausen erkunden','<p>Laufe mit dem Steuerkreis, WASD oder den Pfeiltasten. Ziehe über die Landschaft, um dich umzusehen. Mit zwei Fingern oder dem Mausrad zoomst du. ◎ richtet die Kamera aus, das Rahmensymbol blendet die Anzeigen aus.</p><p>Tippe auf einen Namen, um hinzulaufen. Mit E oder der Taste unten rechts sprichst du Leute und Stoffmon an und hebst Stoffproben auf. Steht dort „Suchen“, läufst du zum nächsten unbesuchten Ziel. Wen du schon kennst, sprichst du über das Namensschild erneut an.</p><p>Finde alle 8 Stoffproben und 8 Leute, fang alle 9 Stoffmon, besuche die 6 Legenden und öffne die 11 Ausrüstungstruhen. Jede Legende schenkt dir ein besonderes Teil. Über das Personensymbol ziehst du deine Funde an. Im Labor neben Prof. Kolbe untersuchst du deine Stoffe. Ein Stoffmon fängst du, indem du ihm einen Stoff mit der passenden Eigenschaft anbietest. Mit ♪ schaltest du Musik, Geräusche und Stimmen aus oder ein. Beim Neuladen beginnt die Erkundung von vorn.</p><p>Dein Spielstand wird automatisch auf diesem Gerät gespeichert.</p>',[['Los geht’s',closePanel],['Neu anfangen',resetGame]]);
+$('help').onclick=()=>show('Kolbenhausen erkunden','<p>Laufe mit dem Steuerkreis, WASD oder den Pfeiltasten. Ziehe über die Landschaft, um dich umzusehen. Mit zwei Fingern oder dem Mausrad zoomst du. ◎ richtet die Kamera aus, das Rahmensymbol blendet die Anzeigen aus.</p><p>Tippe auf einen Namen, um hinzulaufen. Mit E oder der Taste unten rechts sprichst du Leute und Stoffmon an und hebst Stoffproben auf. Steht dort „Suchen“, läufst du zum nächsten unbesuchten Ziel. Wen du schon kennst, sprichst du über das Namensschild erneut an.</p><p>Finde alle 8 Stoffproben und 8 Leute, fang alle 9 Stoffmon, besuche die 6 Legenden und finde die 11 versteckten Ausrüstungstruhen: Sie zeigen sich erst, wenn du nah dran bist, und öffnen sich mit einer Chemie-Frage. Jede Legende schenkt dir ein besonderes Teil. Weitere Ausrüstung bekommst du für gefangene Stoffmon, gefundene Proben, neue Bekanntschaften und den Arena-Sieg. Über das Personensymbol ziehst du deine Funde an. Im Labor neben Prof. Kolbe untersuchst du deine Stoffe. Ein Stoffmon fängst du, indem du ihm einen Stoff mit der passenden Eigenschaft anbietest. Mit ♪ schaltest du Musik, Geräusche und Stimmen aus oder ein. Beim Neuladen beginnt die Erkundung von vorn.</p><p>Dein Spielstand wird automatisch auf diesem Gerät gespeichert.</p>',[['Los geht’s',closePanel],['Neu anfangen',resetGame]]);
 $('book').onclick=()=>show('Forscherbuch',
- '<article><b>Ausrüstung '+outfit.itemCount()+'/61</b><br>Truhen '+chests.filter(a=>a.done).length+'/11 · Legenden '+Object.keys(legendGifts).filter(id=>seen.has(id)).length+'/6<br>'+chests.map(a=>(a.done?'✓ ':'◇ ')+a.region).join(' · ')+'<br>Zum Anlegen auf das Personensymbol tippen.</article>'+
+ '<article><b>Ausrüstung '+outfit.itemCount()+'/61</b><br>Truhen '+chests.filter(a=>a.done).length+'/11 · Legenden '+Object.keys(legendGifts).filter(id=>seen.has(id)).length+'/6<br>'+'Versteckte Truhen: '+chests.map(a=>(a.done?'✓ ':'◇ ')+a.region).join(' · ')+'<br>Zum Anlegen auf das Personensymbol tippen.</article>'+
  '<article><b>Stoffmon gefangen '+WILD.filter(Labor.caught).length+'/9</b><br>'+WILD.map(id=>seen.has(id)?MONS[id][0]+' · '+MONS[id][1]+' · <span class="r-'+Labor.rarity(id)+'">★ '+Labor.rarityName(id)+'</span>'+(Labor.caught(id)?' · gefangen':' · gesehen'):'???').join('<br>')+'</article>'+
  '<article><b>Legenden '+LEGENDS.filter(id=>seen.has(id)).length+'/6</b><br>'+LEGENDS.map(id=>seen.has(id)?'✦ '+MONS[id][0]+' · '+MONS[id][1]:'???').join('<br>')+'</article>'+
  '<article><b>Stoffproben '+proben.size+'/8</b><br>'+(Object.keys(STOFFE).filter(id=>proben.has(id)).map(id=>STOFFE[id][0]+' · '+STOFFE[id][1]).join('<br>')||'Noch keine gefunden')+'</article>'+(metProf?Labor.book():'')+
@@ -5874,9 +5898,13 @@ function meet(a){
  a.back=false;
  if(a.kind==='chest'){
   if(a.done)return;
-  const reward=outfit.findItems(a.loot);
-  a.done=a.gone=true;a.g.visible=false;a.tag.hidden=true;
-  show('Truhe · '+a.region,reward||'<p>Du besitzt diesen Fund bereits.</p>',lootButtons(a.loot));return
+  const [q,...ans]=CHEST_QUIZ[a.region],order=[0,1,2].sort(()=>Math.random()-.5);
+  const open=()=>{
+   const reward=outfit.findItems(a.loot);
+   a.done=a.gone=true;a.g.visible=false;a.tag.hidden=true;Labor.sfx('item');
+   show('Truhe · '+a.region,'<p>Richtig! Die Truhe springt auf.</p>'+(reward||'<p>Du besitzt diesen Fund bereits.</p>'),reward?lootButtons(a.loot):[['Weiter',closePanel]]);refresh()};
+  const wrong=()=>show('Truhe · '+a.region,'<p>Das Schloss bleibt zu. Lies die Frage noch einmal genau.</p>',[['Nochmal',()=>meet(a)],['Später',closePanel]]);
+  show('Truhe · '+a.region,'<p>Die Truhe hat ein Rätselschloss.</p><p><b>'+q+'</b></p>',order.map(i=>[ans[i],i===0?open:wrong]));return
  }
  if(a.kind==='mon'&&legendGifts[a.id]){
   let [n,typ,ort,mag,fact]=MONS[a.id],had=seen.has(a.id);seen.add(a.id);a.done=true;
@@ -5896,7 +5924,7 @@ function meet(a){
 function go(a){target=a;aim=true;route(a)}
 function action(){
  if(near)return meet(near);
- let open=actors.filter(a=>!a.done&&a.kind!=='sign'&&a.kind!=='door').sort((a,b)=>dist(a)-dist(b));
+ let open=actors.filter(a=>!a.done&&a.kind!=='sign'&&a.kind!=='door'&&!chestHidden(a)).sort((a,b)=>dist(a)-dist(b));
  if(open[0])go(open[0])}
 // Begleiter: Das Stoffmon selbst verlässt seinen Platz und folgt dem Forscher; beim Ausruhen kehrt es dorthin zurück.
 let buddy=null;
@@ -6360,6 +6388,8 @@ if(buddy)followBuddy(dt);
 actors.forEach((a,i)=>{
  if(a.gone)return;
  let d=dist(a),g=a.g;
+ if(chestHidden(a)){if(d<4.5){seen.add(a.id);Labor.sfx('item');gearToast('Du hast eine versteckte Truhe entdeckt!');saveGame()}else{if(g.visible)g.visible=false;if(!a.tag.hidden)a.tag.hidden=true;return}}
+ if(a.kind==='chest'&&!a.done&&!g.visible)g.visible=true;
  if(d>=a.reach)a.back=true;
  let rank=d+(a.done?50:0);if(a!==buddy&&(!a.done||a.kind==='door'||a.back)&&d<a.reach&&rank<best){best=rank;near=a}
  if(g&&d<60){

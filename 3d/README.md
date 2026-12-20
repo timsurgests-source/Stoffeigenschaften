@@ -253,3 +253,15 @@ Ein Stoffmon steigt nur noch auf eine Weise: Das Kind löst im Menü „Team“ 
 - Ab Stufe 3 wird die Figur gegen die Weiterentwicklung getauscht
   (`models/flammdor.glb` usw.). Das Modell wird erst dann geladen.
 - Kristallo und Atomion stehen beim Labor, sobald sie im Team sind.
+- Legenden (Atomaxis, Energeonis, Omniversum, Verdigris, Prismara, Kryolith) werden nur besucht,
+  nicht gefangen; jede schenkt ein Ausrüstungsteil (`models/legende_atomaxis.glb` usw.).
+
+### Truhen und Ausrüstung in Kolbenhausen
+
+- Die 11 Truhen sind versteckt: Sie erscheinen erst, wenn man näher als etwa 4,5 m herankommt
+  (entdeckte Truhen bleiben sichtbar, Speicher über `seen`). Das Forscherbuch nennt die Gegenden.
+- Jede Truhe hat ein Rätselschloss: eine Chemie-Frage zur Gegend (`CHEST_QUIZ`, erste Antwort richtig,
+  wird gemischt). Bei falscher Antwort bleibt sie zu, man kann es gleich nochmal versuchen.
+- Eine Truhe enthält 2 Teile. Die übrigen 33 Teile (`GEAR_POOL`) gibt es als Belohnung: je 1 für jedes
+  gefangene Stoffmon, jede Probe und jede neue Person, 3 für den Arena-Sieg und 5, wenn Kolbenhausen
+  ganz erkundet ist. Dazu 6 Teile von den Legenden: zusammen 61.
