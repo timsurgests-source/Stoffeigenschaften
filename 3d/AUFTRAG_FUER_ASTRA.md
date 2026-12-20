@@ -201,3 +201,27 @@ Blick von der Tür aus auf die Rückwand. Die Weltfarbe setzt Claude per Code.
 - `omnion.glb` liegt bereit; im 3D-Spiel gibt es aber noch keinen Ort, an dem man Omnion bekommt (Finale fehlt).
 - Noch einfache Figuren: die drei Trainer je Welt (`tr_f1` bis `tr_c3`, 27 Stück, Namen in der 2D-Karte).
   Wer mag, kann sie als `models/tr_f1.glb` usw. liefern.
+
+## Neu 20.12.2026 spätabends: Boden und Umgebung der Welten 3 bis 11
+
+Der Nutzer findet, dass Boden und Umgebung in einigen Welten noch sehr billig aussehen. Bisher kam von
+Claude nur Code: Der Boden ist eine einfarbige Fläche mit den Kachelfarben des 2D-Spiels, ohne Textur.
+Bäume, Felsen, hohes Gras, Zäune und die Kulisse am Horizont sind einfache Grundformen
+(`build_welt.py`, `welt_gepraege.js`). Claude baut alles ein, was hier geliefert wird.
+
+1. **Bodentexturen** (wichtigster Punkt), als kachelbare Bilder `3d/textures/<name>.jpg`,
+   512 × 512 Pixel, hell und ruhig (die Weltfarbe legt Claude per Code darüber):
+   `gras`, `weg` (Pflaster), `erde`, `sand`, `fels`, `schnee`, `platz` (Marktplatz-Platten),
+   `wasser` (für leichte Bewegung). Gern je Welt eine eigene Variante, z. B. `weg_erzberg` (Schotter),
+   `platz_neonstadt` (Metallplatten), `gras_glutheim` (trocken, verbrannt), `boden_kettenstadt` (Asphalt).
+2. **Pflanzen und Felsen** als `.glb` in `3d/models/umgebung/` (ohne Animation, Fuß auf Höhe 0,
+   je unter 100 KB, weil sie hundertfach stehen): 3 Laubbäume, 2 Nadelbäume, 1 verschneiter Nadelbaum,
+   2 Büsche, 3 Felsen (klein, mittel, groß), 1 Grasbüschel für das hohe Gras, Blumen.
+3. **Wegrand und Ortsbild** je Welt in `3d/models/umgebung/`: Zaun-Stück, Laterne, Bank, Wegweiser,
+   Brunnen, Kisten/Fässer; dazu je Welt ein passendes Stück, z. B. Funkenstadt Grillplatz, Glutheim Holzstapel,
+   Erzberg Lore mit Schienen, Neonstadt Leuchtreklame, Kristalltal Kristallfelsen, Voltaburg Strommast,
+   Wolkenfels Wolkenfelsen, Sauerbrunn Quelle, Kettenstadt Ölfass und Pipeline.
+4. **Uferkanten**: Steg-Stück und Uferstein, damit Wasser nicht mit harter Kante aufhört.
+
+Format wie bisher: nur Dateien unter `3d/models/` und `3d/textures/`, `welt.html` nicht von Hand ändern.
+Noch offen sind außerdem die Alltagsgegenstände und Möbel (Abschnitte vom 19.12. oben) und die 27 Trainer.
