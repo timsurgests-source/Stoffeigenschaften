@@ -924,8 +924,8 @@ if(i)tested.add(i);
 let actions=[1,2].map(j=>[(tested.has(j)?'✓ ':'')+samples[j],()=>lab(j)]);
 if(tested.size===2)actions.push(['Auswerten',quiz]);
 show('Was löst sich?','<div id="cup">'+(i===1?'⠿⠿⠿':'')+'</div><p>' + ['Wähle eine Probe. Für jeden Test gibst du 1 g in 50 ml frisches Wasser bei 20 °C und rührst um.','Die Eisenspäne sinken nach dem Umrühren zu Boden. Die Körner bleiben sichtbar.','Nach dem Umrühren ist das Wasser klar. Es sind keine Salzkristalle mehr zu sehen.'][i]+'</p>',actions)}
-function quiz(){show('Wo ist das Salz?','<p>Du siehst keine Kristalle mehr. Was ist mit dem Kochsalz passiert?</p>',[['Es ist verdampft.',()=>show('Schau noch einmal hin','<p>Du hast bei 20 °C gerührt. Wenn du das Wasser verdunsten lässt, bleiben wieder Salzkristalle zurück.</p>',[['Noch einmal',quiz]])],['Es ist im Wasser gelöst.',()=>{done=true;show('Auftrag erfüllt!','<p>Genau! Das Salz ist noch da. Seine Ionen sind im Wasser verteilt. Wenn das Wasser verdunstet, bilden sich wieder Kristalle. Eisen bleibt bei diesem Versuch als Bodensatz zurück.</p>',[['Weiter erkunden',closePanel],['Erneut testen',()=>lab()]])}]])}
-function meet(i){if(i===3)return lab();let had=found.has(i);found.add(i);show(names[i],'<article>'+(had?'Bereits im Buch':'Probe erhalten')+' · '+samples[i]+'</article><p>'+facts[i]+'</p>',[[found.size===3?'Zum Labor':'Weiter',()=>{closePanel();if(found.size===3)go(3)}]])}
+function quiz(){show('Wo ist das Salz?','<p>Du siehst keine Kristalle mehr. Was ist mit dem Kochsalz passiert?</p>',[['Es ist verdampft.',()=>show('Schau noch einmal hin','<p>Du hast bei 20 °C gerührt. Wenn du das Wasser verdunsten lässt, bleiben wieder Salzkristalle zurück.</p>',[['Noch einmal',quiz]])],['Es ist im Wasser gelöst.',()=>{done=true;const reward=outfit.findItems(['w_kolben']);show('Auftrag erfüllt!','<p>Genau! Das Salz ist noch da. Seine Ionen sind im Wasser verteilt. Wenn das Wasser verdunstet, bilden sich wieder Kristalle. Eisen bleibt bei diesem Versuch als Bodensatz zurück.</p>'+reward,[['Weiter erkunden',closePanel],['Erneut testen',()=>lab()]])}]])}
+function meet(i){if(i===3)return lab();let had=found.has(i);found.add(i);const reward=outfit.findItems([['b_schutz','k_kappe','c_blau'][i]]);show(names[i],'<article>'+(had?'Bereits im Buch':'Probe erhalten')+' · '+samples[i]+'</article><p>'+facts[i]+'</p>'+reward,[[found.size===3?'Zum Labor':'Weiter',()=>{closePanel();if(found.size===3)go(3)}]])}
 function go(i){target=actors[i];aim=true}
 function action(){if(near>=0&&!found.has(near)&&(near!==3||found.size===3))meet(near);else{let a=actors.filter((_,i)=>found.size===3?i===3:i<3&&!found.has(i));go(actors.indexOf(a.sort((a,b)=>dist(a)-dist(b))[0]))}}
 $('use').onclick=action;window.onkeydown=e=>{if($('modal').open)return;let k=e.key.toLowerCase();if(inspecting){if(k==='escape')setInspect(false);else if(k==='arrowleft')turnTo-=.4;else if(k==='arrowright')turnTo+=.4;else if(k===' '&&!e.repeat&&e.target.tagName!=='BUTTON')$('jog').click();return}if(k==='f'&&!e.repeat)$('view').click();else if(k==='e'&&!e.repeat)action();else keys[k]=1};window.onkeyup=e=>delete keys[e.key.toLowerCase()];window.onblur=stop;
@@ -998,7 +998,7 @@ function viewModel(dt){
  studioCam.position.set(0,center,d);
  studioCam.updateProjectionMatrix();studioCam.updateMatrixWorld();
  const bg=studioScene.userData.backdrop;
- bg.position.set(0,center,d-7.5);bg.scale.set(ratio*7.5*span/(2*d),7.5*span/(2*d),1);
+ const depth=d+5;bg.position.set(0,center,-5);bg.scale.set(ratio*depth*span/(2*d),depth*span/(2*d),1);
  const dye=bg.geometry.attributes.dye,store=bg.userData.base??=dye.array.slice();
  for(let j=0;j<=88;j++){
   const y=(j/88-.5)*span+center;

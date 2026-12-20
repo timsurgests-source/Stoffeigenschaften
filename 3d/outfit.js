@@ -249,24 +249,58 @@ function installOutfit(T, root, fabric, face){
  document.getElementById('studio').append(panel);
  const [slot,pick]=panel.querySelectorAll('select');
  for(const [id,title] of Object.entries(slots))slot.add(new Option(title,id));
+ const inventoryKey='stoffmon.funde.v1';
+ const inventory=new Set(), catalogue=new Map(items.map(row=>[row[0],row]));
+ const counter=panel.querySelector('b');
  function refresh(){
+  counter.textContent='Ausrüstung · '+inventory.size+'/'+items.length;
   pick.replaceChildren(new Option('Standard',''));
-  for(const [id,s,name] of items)if(s===slot.value)pick.add(new Option(name,id));
+  for(const [id,s,name] of items)if(s===slot.value&&inventory.has(id))pick.add(new Option(name,id));
+  if(pick.options.length===1){
+   const hint=new Option('Noch kein Fund','none');hint.disabled=true;pick.add(hint);
+  }
   pick.value=worn[slot.value]||'';
  }
+ function read(key){
+  try{return JSON.parse(localStorage.getItem(key))}catch{return null}
+ }
+ function write(key,data){
+  try{localStorage.setItem(key,JSON.stringify(data))}catch{}
+ }
  function load(){
-  let saved;
-  try{saved=JSON.parse(localStorage.getItem(key))}catch{}
-  for(const s in slots)worn[s]=items.find(([id,k])=>k===s&&id===saved?.[s])?.[0]||'';
+  const saved=read(key),found=read(inventoryKey);
+  inventory.clear();
+  if(Array.isArray(found))for(const id of found)if(catalogue.has(id))inventory.add(id);
+  // Keep the last outfit worn before discovery was introduced.
+  for(const s in slots){
+   const id=saved?.[s];
+   worn[s]=catalogue.get(id)?.[1]===s?id:'';
+   if(worn[s])inventory.add(id);
+  }
+  if(!Array.isArray(found)&&inventory.size)write(inventoryKey,[...inventory]);
   apply();refresh();
  }
+ panel.hasItem=id=>inventory.has(id);
+ panel.itemCount=()=>inventory.size;
+ panel.findItems=ids=>{
+  const fresh=ids.filter(id=>catalogue.has(id)&&!inventory.has(id));
+  if(!fresh.length)return '';
+  for(const id of fresh)inventory.add(id);
+  write(inventoryKey,[...inventory]);refresh();
+  return '<article><b>Neue Ausrüstung</b><br>'+fresh.map(id=>catalogue.get(id)[2]).join('<br>')+'</article>';
+ };
+ panel.wearItems=ids=>{
+  for(const id of ids)if(inventory.has(id))worn[catalogue.get(id)[1]]=id;
+  apply();refresh();write(key,worn);
+ };
  slot.onchange=()=>{refresh();face(slot.value)};
  pick.onchange=()=>{
+  if(pick.value&&!inventory.has(pick.value))return;
   worn[slot.value]=pick.value;apply();face(slot.value);
-  try{localStorage.setItem(key,JSON.stringify(worn))}catch{}
+  write(key,worn);
  };
  panel.onkeydown=e=>e.stopPropagation();
- window.addEventListener('storage',e=>{if(e.key===key)load()});
+ window.addEventListener('storage',e=>{if(!e.key||e.key===key||e.key===inventoryKey)load()});
  load();
  return panel;
 }
