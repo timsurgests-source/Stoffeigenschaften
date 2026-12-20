@@ -5773,6 +5773,52 @@ const kolbeActor=placeNpc('prof','Prof. Kolbe','Kolbe',12.9,6.5,'down',a=>{
  if(!metProf){metProf=true;say('Prof. Kolbe',['Hallo! Ich bin Prof. Kolbe, der Chemiker von Kolbenhausen.','In unserer Gegend leben Stoffmon. Sie fressen Stoffe – aber jedes Stoffmon mag nur Stoffe mit ganz bestimmten Eigenschaften.','Ein Flammi zum Beispiel frisst nur Stoffe, die brennbar sind. Aber welche Stoffe brennen? Das findest du im Labor heraus!','Im Labor bestimmst du Schmelz- und Siedetemperatur, Löslichkeit, Dichte, Leitfähigkeit, Magnetismus, Brennbarkeit – und ob ein Stoff sauer, neutral oder alkalisch ist.','In der Umgebung liegen Stoffproben herum – schau am See, in der Mine, am Vulkan, im Schneefeld und im Zitronenhain.'])}
  else say('Prof. Kolbe',[!Labor.first()?'Geh durch die Labortür neben mir und mach deinen ersten Versuch!':proben.size<8?'In der Umgebung liegen noch Stoffproben herum – schau am See, in der Mine, am Vulkan, im Schneefeld und im Zitronenhain.':'Du hast alle Stoffproben der Umgebung gefunden!'])});
 const farWorld=()=>{try{const k=JSON.parse(localStorage.getItem('stoffmon3d-kern'));for(let w=11;w>=3;w--)if(k&&k['c'+w]&&k['c'+w].arrived)return w}catch(e){}return 0},FAR_N={3:'Funkenstadt',4:'Glutheim',5:'Erzberg',6:'Neonstadt',7:'Kristalltal',8:'Voltaburg',9:'Wolkenfels',10:'Sauerbrunn',11:'Kettenstadt'};
+// ---------- Finale „Gipfeltreffen“ (wie im 2D-Spiel): nach der Kettenstadt-Medaille warten die neun Gegenspieler vor dem Labor ----------
+// Die drei Akte laufen im 2D-Spielkern (eigener Rahmen, Spielstand der 3D-Welten 'stoffmon3d-kern'). Belohnung: Omnion.
+const FOES=[['inert','Prof. Inert'],['phlogo','Dr. Phlogo'],['aurelius','Alchemist Aurelius'],['wirrwarr','Baron Wirrwarr'],['salvatore','Marktschreier Salvatore'],['kurzschluss','Graf Kurzschluss'],['nimbus','Nebelfürst Nimbus'],['basilius','Wunderheiler Basilius'],['konsul','Konsul Konsum']];
+const kern=()=>{try{return JSON.parse(localStorage.getItem('stoffmon3d-kern'))||{}}catch(e){return {}}};
+const finaleOpen=()=>{const k=kern();return !!(k.c11&&k.c11.medal||k.c12&&k.c12.direct)},finaleWon=()=>!!(kern().c12||{}).medal;
+const foes=[];let omnion=null,finCore=null,finBusy=false;
+async function placeFoes(){
+ if(foes.length||!finaleOpen()||finaleWon())return;
+ FOES.forEach(([id,n],i)=>{
+  const t=-1.25+i*2.5/8;let x=12.9+4.6*sin(t),z=6.5+4.6*cos(t);
+  const g=group(S,x,ground(x,z),z),m=group(g,0,0,0);m.scale.setScalar(1.05);g.rotation.y=Math.atan2(12.9-x,6.5-z);
+  const a=actor('gast',id,n,x,z,{g,dir:g.rotation.y,top:2.5,label:n.split(' ').pop(),see:16,talk:()=>say(n,['Wir sind alle hier! Glaubst du etwa, du kannst uns mit Fakten widerlegen?','Sprich mit Prof. Kolbe, dann beginnt das Gipfeltreffen.'])});
+  obstacles.push(a.block=[x,z,.42]);drop(a.blob=blob(.95,.7),x,z);foes.push(a);
+  fetch('./models/'+id+'.glb').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b)a.play=makeResearcher(b,m)}).catch(()=>{});
+ });refresh()}
+async function placeOmnion(){
+ if(omnion||!finaleWon())return;
+ for(const a of foes){a.gone=true;a.g.visible=false;a.tag.hidden=true;a.block[2]=0;a.blob.visible=false}
+ const x=10.4,z=8.9,g=group(S,x,0,z),pivot=group(g,0,0,0);g.scale.setScalar(.82);
+ omnion=actor('gast','omnion','Omnion',x,z,{g,s:.82,top:2.3,lift:.45,see:18,done:true,mon:true,talk:()=>say('Omnion',['Omnion ist legendär und gehört jetzt zu deinem Team.','Aus allen elf Welten zusammen ist es entstanden: Stoffe, Teilchen, Reaktionen und Energie hängen zusammen.'])});
+ drop(omnion.blob=blob(1.19*.82,.94*.82),x,z);
+ try{const r=await fetch('./models/omnion.glb');if(r.ok)omnion.play=makeResearcher(await r.arrayBuffer(),pivot)}catch(e){}
+ refresh()}
+// Den 2D-Spielkern unsichtbar laden und nur das Fenster „Gipfeltreffen“ zeigen
+async function openFinale(){
+ if(finBusy)return;
+ if(finCore){if(!finCore.hidden)return;finCore.hidden=false;finCore.contentWindow.GF3D.open();watchFinale();return}
+ finBusy=true;
+ try{
+  let html=await (await fetch('../index.html',{cache:'no-cache'})).text();
+  const patch=(a,b)=>{if(!html.includes(a))throw Error(a);html=html.replace(a,b)};
+  patch("store: 'stoffmon-v1'","store: 'stoffmon3d-kern'");
+  patch("if (!busy() || PL.moving) update(dt);","");
+  patch("if (!UI.screen) draw(now);","");
+  patch("requestAnimationFrame(loop);\n})();","window.GF3D={open(){UI.screen=null;openScreen('gipfel')},screen:()=>UI.screen};\nrequestAnimationFrame(loop);\n})();");
+  patch('<canvas id="world"','<style>html,body{background:transparent!important}#world,#pad,#abtn,#hud{display:none!important}</style><canvas id="world"');
+  const f=document.createElement('iframe');f.title='Gipfeltreffen';f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:90;background:#0b233dcc';
+  const ready=new Promise(res=>f.onload=res);f.srcdoc=html;document.body.append(f);await ready;finCore=f;
+  f.contentWindow.GF3D.open();watchFinale();finBusy=false;
+ }catch(e){console.warn('Finale',e);finCore=null;show('Gipfeltreffen','<p>Das Gipfeltreffen konnte nicht geladen werden. Bitte die Seite neu laden.</p>',[['OK',closePanel]]);finBusy=false}}
+function watchFinale(){stop();const t=setInterval(()=>{let open=true;try{open=!!finCore.contentWindow.GF3D.screen()}catch(e){open=false}
+ if(!open){clearInterval(t);finCore.hidden=true;if(finaleWon())placeOmnion();refresh()}},400)}
+{const kolbeTalk=kolbeActor.talk;kolbeActor.talk=a=>{
+ if(finaleOpen()&&!finaleWon())say('Prof. Kolbe',['Gut, dass du da bist! Alle neun Gegenspieler aus den Chemie-Welten sind nach Kolbenhausen gekommen.','Sie verbreiten ihre Behauptungen jetzt gemeinsam. Widerlege sie mit Fakten und zeig ihnen, dass alle Welten der Chemie zusammenhängen!'],0,openFinale);
+ else if(finaleWon())say('Prof. Kolbe',['Weltenmeister:in! Du hast alle neun Gegenspieler widerlegt.','Omnion wartet neben dem Labor auf dich. Du kannst das Gipfeltreffen jederzeit noch einmal ansehen.'],0,openFinale);
+ else kolbeTalk(a)}}
 placeNpc('bus','Busfahrer Bodo','Bodo',29.6,10.9,'left',()=>Labor.arenaWon()?(show('Busfahrer Bodo','<p>Du hast den Arena-Orden! Soll ich dich nach Salzhafen an die Küste fahren?</p>',[['Nach Salzhafen fahren',()=>{Labor.sfx('travel');location.href='./salzhafen.html'}],...(farWorld()?[['Nach '+FAR_N[farWorld()]+' fahren',()=>{Labor.sfx('travel');location.href='./welt.html?w='+farWorld()}]]:[]),['Hierbleiben',closePanel]]),speak('Du hast den Arena-Orden! Soll ich dich nach Salzhafen an die Küste fahren?')):say('Busfahrer Bodo',['Ich fahre nach Salzhafen an der Küste.','Mitfahren dürfen aber nur Forscher mit dem Arena-Orden. Komm wieder, wenn du Marie besiegt hast!']));
 placeNpc('guard','Arenawächter','Wächter',2.7,-5.3,'down',()=>{let c=Labor.caughtCount();say('Arenawächter',[c<4?'Halt! In die Arena darf nur, wer mindestens 4 verschiedene Stoffmon gefangen hat. Du hast '+c+'.':'Du hast '+c+' verschiedene Stoffmon gefangen – stark! Die Arena ist offen. Viel Glück bei Arenaleiterin Marie!'])});
 const gift=(who,id,first,later)=>a=>{if(proben.has(id))say(who,[later]);else{Labor.sfx('item');proben.add(id);say(who,[...first,'Neu im Forscherbuch: '+STOFFE[id][0]+'.'])}};
@@ -5871,7 +5917,7 @@ function refresh(){
  let wild=WILD.filter(Labor.caught).length,leg=LEGENDS.filter(id=>seen.has(id)).length,count=chests.filter(a=>a.done).length,n=wild+leg+proben.size+leute.size+count;$('score').textContent=n+'/42';
  for(let a of actors)a.tag.innerHTML='<i>'+((a.kind==='mon'&&!legendGifts[a.id]?Labor.caught(a.id):a.done)?'✓':a.kind==='sign'||a.kind==='door'?'▪':'◆')+'</i> '+a.name+(a.kind==='mon'&&!legendGifts[a.id]?' <span class="r-'+Labor.rarity(a.id)+'">★</span>':legendGifts[a.id]?' <span class="r-legende">✦</span>':'');
  syncForms();gearRewards(wild,n);
- $('hint').textContent=(n===42?'Kolbenhausen ist erkundet!':'Stoffmon gefangen '+wild+'/9 · Legenden '+leg+'/6 · Proben '+proben.size+'/8 · Leute '+leute.size+'/8 · Truhen '+count+'/11'+(Labor.arenaWon()?' · Arena-Orden ✓':''))+' · Futterbeutel '+Labor.beutel();
+ $('hint').textContent=(finaleOpen()&&!finaleWon()?'Gipfeltreffen: Sprich mit Prof. Kolbe! · ':'')+(n===42?'Kolbenhausen ist erkundet!':'Stoffmon gefangen '+wild+'/9 · Legenden '+leg+'/6 · Proben '+proben.size+'/8 · Leute '+leute.size+'/8 · Truhen '+count+'/11'+(Labor.arenaWon()?' · Arena-Orden ✓':''))+' · Futterbeutel '+Labor.beutel();
  saveGame()}
 function stop(){keys={};target=null;joy=[0,0];drag=null;$('stick').style.transform=''}
 function show(title,body,actions=[]){stop();hush();let p=$('panel');p.innerHTML='<h2>'+title+'</h2>'+body;for(let [label,fn] of actions){let b=document.createElement('button');b.textContent=label;b.onclick=fn;p.append(b)}if(!$('modal').open)$('modal').showModal();refresh()}
@@ -5896,6 +5942,7 @@ $('book').onclick=()=>show('Forscherbuch',
  '<article><b>Leute '+leute.size+'/8</b><br>'+(actors.filter(a=>a.kind==='npc'&&a.done).map(a=>a.name).join(', ')||'Noch niemanden getroffen')+'</article>',[['Weiter',closePanel],['Ergebnis als QR-Code',showResult]]);
 function meet(a){
  a.back=false;
+ if(a.kind==='gast'){a.talk(a);return}
  if(a.kind==='chest'){
   if(a.done)return;
   const [q,...ans]=CHEST_QUIZ[a.region],order=[0,1,2].sort(()=>Math.random()-.5);
@@ -5924,7 +5971,7 @@ function meet(a){
 function go(a){target=a;aim=true;route(a)}
 function action(){
  if(near)return meet(near);
- let open=actors.filter(a=>!a.done&&a.kind!=='sign'&&a.kind!=='door'&&!chestHidden(a)).sort((a,b)=>dist(a)-dist(b));
+ let open=actors.filter(a=>!a.done&&a.kind!=='sign'&&a.kind!=='door'&&a.kind!=='gast'&&!chestHidden(a)).sort((a,b)=>dist(a)-dist(b));
  if(open[0])go(open[0])}
 // Begleiter: Das Stoffmon selbst verlässt seinen Platz und folgt dem Forscher; beim Ausruhen kehrt es dorthin zurück.
 let buddy=null;
@@ -6307,7 +6354,7 @@ function route(a){
   for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++){
    let m=k+u+v*GW;
    if((u||v)&&!(blockedEdges[k]&(1<<(4+u+3*v)))&&cells[m]&&field[m]<0&&cells[k+u]&&cells[k+v*GW]&&(!u||!v||diagonalOpen[k+(u<0?-1:0)+(v<0?-GW:0)])){field[m]=d;q.push(m)}}}}
-placeChests();refresh();
+placeChests();placeFoes();placeOmnion();refresh();
 function steer2(a){
  const start=Math.round((pos.z+BZ)/GS)*GW+Math.round((pos.x+BX)/GS);
  let k=start;
@@ -6394,6 +6441,7 @@ actors.forEach((a,i)=>{
  let rank=d+(a.done?50:0);if(a!==buddy&&(!a.done||a.kind==='door'||a.back)&&d<a.reach&&rank<best){best=rank;near=a}
  if(g&&d<60){
   if(a.kind==='mon'){g.position.y=Math.max(a.y,-.2)+.5*a.s+a.lift+(a.lift>0?.09:.03)*sin(3*elapsed+i);a.gesture=notice(a,d,dt,elapsed,i)}
+  else if(a.kind==='gast'){if(a.mon)g.position.y=a.y+.5*a.s+a.lift+.09*sin(3*elapsed+i);else{let w=(d<7?Math.atan2(pos.x-a.x,pos.z-a.z):a.dir)-g.rotation.y;g.rotation.y+=Math.atan2(sin(w),cos(w))*Math.min(1,dt*5)}if(a.play&&d<30)a.play(dt,d<5?1:0,elapsed+i)}
   else if(a.kind==='npc'){let w=(d<6?Math.atan2(pos.x-a.x,pos.z-a.z):a.dir)-g.rotation.y;g.rotation.y+=Math.atan2(sin(w),cos(w))*Math.min(1,dt*5);if(a.id!=='prof')greetResident(a,dt,d,elapsed,i)}
   else{g.position.y=a.y+.32+.07*sin(2*elapsed+i);g.rotation.y=elapsed+i}}
  let v=tagPoint.set(a.x,a.y+a.top+(a.lift||0),a.z).project(camera),hide=d>a.see||v.z>1||v.z<0||Math.abs(v.x)>.93||Math.abs(v.y)>.9||behindWall(a);
