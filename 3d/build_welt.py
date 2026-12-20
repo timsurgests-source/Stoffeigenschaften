@@ -363,6 +363,8 @@ rep('</style>', '#core{position:fixed;inset:0;width:100%;height:100%;border:0;z-
 # ---------- Start: 2D-Spiel laden ----------
 rep("async function openExpedition(){\n", r"""const WORLD_NAMES={3:'Funkenstadt',4:'Glutheim',5:'Erzberg',6:'Neonstadt',7:'Kristalltal',8:'Voltaburg',9:'Wolkenfels',10:'Sauerbrunn',11:'Kettenstadt'};
 const BRIDGE=""" + repr(BRIDGE) + r""";
+// Laborheft und Alltagsproben (3d/labor_extra.js) laufen im 2D-Spiel mit
+const LABX=""" + json.dumps(open(os.path.join(R, '3d', 'labor_extra.js'), encoding='utf8').read(), ensure_ascii=False) + r""";
 const RAR_CSS='.stern{margin-left:8px;color:#e08a00;font-size:17px;letter-spacing:1px}.pflege{margin-bottom:8px}.rar{display:inline-block;padding:1px 9px;border-radius:999px;border:2px solid var(--ink);font-size:12px;font-weight:900;color:#fff;background:var(--rc);white-space:nowrap}.r-gewoehnlich{--rc:#7b8794}.r-ungewoehnlich{--rc:#2e9e4f}.r-selten{--rc:#2d6cdf}.r-episch{--rc:#8e44d9}.r-legendaer{--rc:#e08a00}.rar.r-legendaer{background:linear-gradient(110deg,#e08a00,#ffd23f,#e08a00);background-size:200% 100%;color:#3a2500;animation:rarShine 2.4s linear infinite}.tcard[class*=r-]{border-color:var(--rc);box-shadow:0 0 0 2px var(--ink)}.tcard.r-selten{background:linear-gradient(#fff,#eaf2ff)}.tcard.r-legendaer{background:linear-gradient(120deg,#fff8dc,#fff,#ffe9a8,#fff8dc);background-size:220% 100%;box-shadow:0 0 0 2px var(--ink),0 0 18px #ffb300cc;animation:rarShine 3.2s linear infinite}@keyframes rarShine{to{background-position:-200% 0}}@media (prefers-reduced-motion:reduce){.rar.r-legendaer,.tcard.r-legendaer{animation:none}}.clue{margin:0;padding-left:22px;font-weight:800;line-height:1.7}';
 // Lädt das 2D-Spiel unsichtbar in einen Rahmen. Es liefert Karte, Gespräche, Labore, Aufgaben und den Spielstand.
 async function loadCore(W){
@@ -373,7 +375,7 @@ async function loadCore(W){
  patch("if (!UI.screen) draw(now);","");                   // die 2D-Karte wird nicht gezeichnet
  // nur mit ?dbg (für automatische Tests): Zugriff auf das Innere des 2D-Spiels
  const DBG=/[?&]dbg/.test(location.search)?"window.B3D.ev=function(s){return eval(s)};\n":"";
- patch("requestAnimationFrame(loop);\n})();",BRIDGE+DBG+"requestAnimationFrame(loop);\n})();");
+ patch("requestAnimationFrame(loop);\n})();",BRIDGE+LABX+DBG+"requestAnimationFrame(loop);\n})();");
  patch('<canvas id="world"','<style>html,body{background:transparent!important}#world,#pad,#abtn,#hud{display:none!important}'+RAR_CSS+'</style><canvas id="world"');
  html=html.replace("${SPECIES[sp].typ}</span>`;","${SPECIES[sp].typ}</span>${window.rar3d?window.rar3d(sp):''}`;"); // Seltenheits-Abzeichen neben dem Typ
  const f=document.createElement('iframe');f.id='core';f.title='Spielfenster';
