@@ -3,7 +3,9 @@ from pathlib import Path
 from base64 import b64encode
 import sys
 folder=Path(__file__).parent
+outfit=(folder/'outfit.js').read_text(encoding='utf8')
 page=(folder/'index.html').read_text(encoding='utf8')
+page=page.replace('<script src="./outfit.js"></script>', '<script>'+outfit+'</script>')
 asset=b64encode((folder/'models/forscher.glb').read_bytes()).decode('ascii')
 marker='/* embedded model */ ""'
 assert page.count(marker)==1
