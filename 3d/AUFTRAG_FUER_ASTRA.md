@@ -171,3 +171,13 @@ Was hier am meisten hilft (Reihenfolge nach Nutzen):
 
 Bitte weiterhin nur Dateien unter `3d/models/` ergänzen. `welt.html` wird aus
 `build_welt.py` erzeugt und sollte nicht von Hand geändert werden.
+
+## Neu: Laborraum von innen (Welten 3 bis 11)
+
+Ist ein Laborfenster offen, steht man jetzt in einem 3D-Laborraum statt vor dem Haus
+(`3d/labor_raum.js`, einfache Grundformen von Claude). Schöner wäre ein Modell
+`3d/models/laborraum.glb`: ein Raum von etwa 12 × 10 m, 3,4 m hoch, mit Laborbank in der
+Mitte (Brenner, Becherglas, Kolben, Reagenzglasständer, Waage), Abzug hinten rechts,
+Chemikalienregal links, Sicherheitsecke rechts (Feuerlöscher, Augendusche, Erste Hilfe)
+und Tafel an der Rückwand (bleibt frei, Claude schreibt den Laborname darauf).
+Blick von der Tür aus auf die Rückwand. Die Weltfarbe setzt Claude per Code.

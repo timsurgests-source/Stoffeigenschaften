@@ -602,6 +602,28 @@
       for (let i = 0; i < 4; i++) svg.firstElementChild.remove();
       svg.insertAdjacentHTML('afterbegin', WALL());
     }
+    /* ---------- Sicherheit zuerst: nur einmal je Welt (Wunsch des Nutzers) ----------
+       Wer die Sicherheitsfragen in dieser Welt schon bestanden hat (oder schon einen Versuch geschafft hat),
+       beginnt jeden weiteren Versuch direkt mit der Vermutung. Speicher: „stoffmon3d-sicherheit“. */
+    const SK = 'stoffmon3d-sicherheit';
+    const safeDone = n => !!load(SK)['w' + n] || Object.keys((S['c' + n] && S['c' + n].ex) || {}).length > 0;
+    const skipSafe = n => { const L = UI['l' + n]; if (L && L.phase === 'safety' && safeDone(n)) { L.phase = 'pred'; L.msgs = []; } };
+    l3Start = (f => function () { const r = f.apply(this, arguments); skipSafe(3); return r; })(l3Start);
+    l4Start = (f => function () { const r = f.apply(this, arguments); skipSafe(4); return r; })(l4Start);
+    l5Start = (f => function () { const r = f.apply(this, arguments); skipSafe(5); return r; })(l5Start);
+    l6Start = (f => function () { const r = f.apply(this, arguments); skipSafe(6); return r; })(l6Start);
+    l7Start = (f => function () { const r = f.apply(this, arguments); skipSafe(7); return r; })(l7Start);
+    l8Start = (f => function () { const r = f.apply(this, arguments); skipSafe(8); return r; })(l8Start);
+    l9Start = (f => function () { const r = f.apply(this, arguments); skipSafe(9); return r; })(l9Start);
+    l10Start = (f => function () { const r = f.apply(this, arguments); skipSafe(10); return r; })(l10Start);
+    l11Start = (f => function () { const r = f.apply(this, arguments); skipSafe(11); return r; })(l11Start);
+    for (let n = 3; n <= 11; n++) {
+      const k = 'l' + n + 'SafeOk', orig = ACT[k]; if (!orig) continue;
+      ACT[k] = function () { const r = orig.apply(this, arguments); const L = UI['l' + n];
+        if (L && L.phase === 'pred') { try { const o = load(SK); o['w' + n] = 1; localStorage.setItem(SK, JSON.stringify(o)); } catch (e) { /* ohne Speicher: Fragen kommen wieder */ } }
+        return r; };
+    }
+
     const wrapDraw = (f, n) => function () { const r = f.apply(this, arguments); deco($('#' + (n === 'ap' ? 'ap' : 'l' + n) + '-svg')); return r; };
     l3Draw = wrapDraw(l3Draw, 3); l4Draw = wrapDraw(l4Draw, 4); l5Draw = wrapDraw(l5Draw, 5); l6Draw = wrapDraw(l6Draw, 6); l7Draw = wrapDraw(l7Draw, 7);
     l8Draw = wrapDraw(l8Draw, 8); l9Draw = wrapDraw(l9Draw, 9); l10Draw = wrapDraw(l10Draw, 10); l11Draw = wrapDraw(l11Draw, 11);
@@ -646,7 +668,7 @@
     { const o = SCREENS.heft3d; SCREENS.heft3d = () => head(o()); }
 
     const css = document.createElement('style');
-    css.textContent = '.win-head .wname{font-size:14px;font-weight:800;opacity:.9;margin-left:6px;font-family:var(--f-body,inherit)}'
+    css.textContent = '#screen:has(.wname){background:rgba(14,19,40,.18)}.win-head .wname{font-size:14px;font-weight:800;opacity:.9;margin-left:6px;font-family:var(--f-body,inherit)}'
       + 'ol.stp{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:4px 0 10px;padding:0}ol.stp li{padding:4px 11px;border-radius:999px;border:2.5px solid var(--ink,#1d2340);font-weight:900;font-size:14px;background:#fff;opacity:.6}ol.stp li.ok{background:#9be3b0;opacity:1}ol.stp li.cur{background:#ffd23f;opacity:1}'
       + '.sbtn svg.thumb{flex:none;border-radius:7px;border:2px solid var(--ink,#1d2340);background:#f6efe4}.sbtn:disabled svg.thumb{opacity:.5}'
       + 'details.heft{border:3px solid var(--ink,#1d2340);border-radius:14px;padding:8px 14px;margin:10px 0;background:#fff}details.heft summary{cursor:pointer;font-size:17px}details.heft summary small{color:#6b7a8f}details.heft ul{margin:4px 0 8px 18px;padding:0}';
