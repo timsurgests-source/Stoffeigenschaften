@@ -28,23 +28,27 @@ const PX=MAP.plaza?WX(MAP.plaza[0]):px1<0?0:(WX(px0)+WX(px1))/2,PZ=MAP.plaza?WZ(
 function plazaBlock(r=1.4){obstacles.push([PX,PZ,r],[PX-1,PZ,1.1],[PX+1,PZ,1.1],[PX,PZ-1,1.1],[PX,PZ+1,1.1])}
 // Plätze neben Wegen, nicht bei Leuten (an der Bushaltestelle mit mehr Abstand, damit die Kamera beim Ankommen frei ist), Schildern, Türen und Häusern; mindestens 5 Felder auseinander
 const busyAt=(i,j)=>MAP.N.some(n=>Math.abs(n.x-i)<(/^bus/.test(n.id)?7:3)&&Math.abs(n.y-j)<(/^bus/.test(n.id)?5:3))||MAP.SG.some(s=>Math.abs(s.x-i)<2&&Math.abs(s.y-j)<2)||MAP.B.some(b=>i>=b.x-1&&i<=b.x+b.w&&j>=b.y-1&&j<=b.y+b.h+1)||MAP.chests.some(c=>Math.abs(c.x-i)<2&&Math.abs(c.y-j)<2)||(MAP.alltag||[]).some(a=>Math.abs(a.x-i)<3&&Math.abs(a.y-j)<3)||(MAP.noDeco||[]).some(([a,b,c,d])=>i>=a&&i<=c&&j>=b&&j<=d);
+const USED=[]; // schon vergebene Wegrand-Plätze (Feldkoordinaten)
 function edgeSpots(n,sd){
  const c=[];
  for(let j=2;j<MH-2;j++)for(let i=2;i<MW-2;i++){
   if(tile(i,j)!=='.'||busyAt(i,j))continue;
   if([[1,0],[-1,0],[0,1],[0,-1]].some(([u,v])=>'=p'.includes(tile(i+u,j+v))))c.push([i,j,hash(i*7+sd,j*13+sd)])}
  c.sort((a,b)=>a[2]-b[2]);const out=[];
- for(const s of c){if(out.every(o=>hypot(o[0]-s[0],o[1]-s[1])>=5))out.push(s);if(out.length>=n)break}
+ for(const s of c){if(out.every(o=>hypot(o[0]-s[0],o[1]-s[1])>=5)&&USED.every(o=>hypot(o[0]-s[0],o[1]-s[1])>=4))out.push(s);if(out.length>=n)break}
+ USED.push(...out);
  return out.map(([i,j])=>[WX(i),WZ(j)])}
 const far=(x,z,sink=1)=>H(x,z)-sink; // Bodenhöhe hinter dem Waldrand
 const SX=MAP.k3?BX/33:1,SZ=MAP.k3?BZ/24:1; // große Karten (karten.js): Kulissen weiter nach außen rücken
 
 function pylon(x,z,h=7,c=0x6b7280){
+ if(umgSetz('strommast_voltaburg',x,z,0,{rot:0,s:h/3.16}))return;
  const y=H(x,z);for(const [u,v] of [[-1,-1],[1,-1],[1,1],[-1,1]])beam(S,c,[x+u*.9,y,z+v*.9],[x+u*.2,y+h,z+v*.2],.07,1,4);
  box(S,c,x,y+h*.82,z,3.6,.14,.14);box(S,c,x,y+h*.62,z,2.6,.14,.14);cone(S,c,x,y+h,z,.25,1.2,4)}
 function torch(x,z){const y=H(x,z);obstacles.push([x,z,.2]);cyl(S,0x5a3a26,x,y+.8,z,.07,1.6,1,6);cyl(S,0x3a302c,x,y+1.65,z,.17,.2,1.3,8);flame(S,x,y+1.72,z,.55)}
-function logs(x,z){const y=H(x,z);obstacles.push([x,z,.55]);for(let k=0;k<5;k++){const o=cyl(S,k%2?0x8a5a36:0x7a4a2d,x+(k%3-1)*.32,y+.18+(k>2)*.3,z,.16,1.2,1,8);o.rotation.x=Math.PI/2}}
+function logs(x,z){if(umgSetz('holzstapel_glutheim',x,z,.6))return;const y=H(x,z);obstacles.push([x,z,.55]);for(let k=0;k<5;k++){const o=cyl(S,k%2?0x8a5a36:0x7a4a2d,x+(k%3-1)*.32,y+.18+(k>2)*.3,z,.16,1.2,1,8);o.rotation.x=Math.PI/2}}
 function cart(x,z,ore=0xc8742c){
+ if(umgSetz('lore_erzberg',x,z,.6,{s:.9}))return;
  const y=H(x,z);obstacles.push([x,z,.55]);box(S,0x5a5f68,x,y+.6,z,1.1,.6,.75);box(S,0x454a52,x,y+.92,z,1.18,.06,.83);
  for(const u of [-.36,.36])for(const v of [-.42,.42])cyl(S,0x2a2d33,x+u,y+.2,z+v,.18,.08,1,10).rotation.x=Math.PI/2;
  for(let k=0;k<6;k++)stone(S,tint(ore,0xfff2c0,rand()*.25),x+rand()*.7-.35,y+1,z+rand()*.4-.2,.2,.16,.2)}
@@ -70,7 +74,7 @@ const WORLD_LOOK={
   for(const [cx,cz,s] of [[-16*SX,-46*SZ,1],[-4*SX,-50*SZ,1.2]]){const gy=far(cx,cz);cyl(S,0xd9d6cf,cx,gy+5*s,cz,4.2*s,10*s,.72,18);cyl(S,0xbdb8ae,cx,gy+10.2*s,cz,3.1*s,.5*s,1,18);puffs(cx,gy+10.6*s,cz,0xffffff,7,10,2.3*s,.05,[.5,.2])}
   {const px=12*SX,pz=-45*SZ,gy=far(px,pz);box(S,0xb8b2a8,px,gy+3,pz,11,6,6);box(S,0x8a3a2a,px,gy+6.4,pz,11.4,.8,6.4);cyl(S,0x9a948a,px+4,gy+8,pz+1,.7,10,.8,10);glow(box(S,0xffe08a,px,gy+3.5,pz+3.1,8,.6,.1))}
   for(const mz of [-20,-8,4,16])pylon(39*SX,mz*SZ);
-  for(const [a,b] of edgeSpots(9,3))lamp(a,b)},
+  for(const [a,b] of edgeSpots(9,3))umgSetz('laterne',a,b,.18)||lamp(a,b)},
  4(){ // Glutheim: Feuerschale, Vulkan mit Lavaströmen und Rauch, Fackeln und Holzstapel
   plazaBlock();const x=PX,z=PZ,y=PY;
   cyl(S,0x6b5a50,x,y+.4,z,1.3,.8,.9,9);cyl(S,0x3a302c,x,y+1.05,z,1.5,.5,1.25,12);
@@ -177,7 +181,8 @@ const WORLD_LOOK={
   for(const [u,v,h] of [[2,-2,18],[5,-3,14]]){cyl(S,0x9aa0a8,rx+u,ry+h/2,rz+v,1,h,1,12);for(let k=1;k<5;k++)ring(S,0x6b6f78,rx+u,ry+k*h/5,rz+v,1.05,.12).rotation.x=Math.PI/2}
   cyl(S,0x7a6a5a,rx-6,ry+11,rz-4,.7,22,.7,10);flame(S,rx-6,ry+22.2,rz-4,3.2);puffs(rx+5,ry+14.5,rz-3,0x4a4640,7,12,2.6,.05,[.6,.2]);
   beam(S,0x8a8f96,[rx-10,ry+3,rz],[rx+2,ry+8,rz-2],.3,1,8);beam(S,0x8a8f96,[rx+10,ry+3,rz+2],[rx+5,ry+6,rz-3],.3,1,8);
-  for(const [a,b] of edgeSpots(10,11)){obstacles.push([a,b,.55]);barrel(a-.3,b,0x2f4a6a);barrel(a+.3,b+.1,0x8a2f2a);if(hash(a*4|0,b*4|0)>.5)barrel(a,b+.6,0x3a3f45,1)}}
+  for(const [a,b] of edgeSpots(10,11)){obstacles.push([a,b,.55]);if(umgBytes.oelfass_kettenstadt){umg('oelfass_kettenstadt',a-.3,b);umg('oelfass_kettenstadt',a+.3,b+.1);if(hash(a*4|0,b*4|0)>.5)umg('oelfass_kettenstadt',a,b+.6);continue}barrel(a-.3,b,0x2f4a6a);barrel(a+.3,b+.1,0x8a2f2a);if(hash(a*4|0,b*4|0)>.5)barrel(a,b+.6,0x3a3f45,1)}}
 };
 (WORLD_LOOK[W]||(()=>{}))();
+umgOrtsbild();umgZaun();umgUfer(); // Astras Umgebungsmodelle (umgebung.js)
 if(MAP.deco)MAP.deco(); // eigene Karte: Wohnhaus, Alltagsorte usw. (karten.js)

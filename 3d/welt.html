@@ -160,6 +160,16 @@ async function openExpedition(){
  const SKY={3:[0xffe6b8,0x7cc8ff,0x2f5fd0,0xbfe0ff],4:[0xffb07a,0xe0785a,0x5a2f5a,0xd9a088],5:[0xe9eef2,0x9cc4e4,0x3c6ea8,0xc6d6e4],6:[0xff9ad5,0x8a6fe0,0x1e1f5a,0xa58ad8],7:[0xf4fbff,0xbfe3ff,0x5a9be0,0xe3f1ff],8:[0xc9c2d8,0x7c86a8,0x2c3354,0xa9b0c6],9:[0xffffff,0x9fdcff,0x2f8ff0,0xe9f6ff],10:[0xf0ffe8,0x9fe0d0,0x2f8fa8,0xcfeee2],11:[0xf3d9a8,0xb9a890,0x5a5f78,0xcbbfa6]}[W]||[0xffefd4,0x67c7ff,0x2340bd,0xafdeff];
  const WALL={4:0xe2c2a8,5:0xcfcac0,6:0xdfe4f5,7:0xf4f7fb,8:0xd49a7a,9:0xfafafa,10:0xf6ead0,11:0xc9c2b6}[W]||0xffe6bb;
  await Promise.all(MONS3.map(m=>fetch('./models/'+m.sp+'.glb').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b)monBytes[m.sp]=b}).catch(()=>{})));
+// ================= Boden und Umgebung der Welten 3 bis 11 (wird von build_welt.py in welt.html eingesetzt) =================
+// Astras Lieferung (PR 36): Bodenbilder in 3d/textures/, Umgebungsmodelle in 3d/models/umgebung/.
+// Teil 1 lädt die Dateien, Teil 2 baut sie ein. Fehlt eine Datei oder gibt es kein WebGL, bleibt der alte Boden
+// bzw. die alte Grundform an dieser Stelle.
+// Bodenfächer je Welt: 0 Gras, 1 Weg, 2 Platz, 3 Erde, 4 Fels, 5 Sand (in Kristalltal Schnee).
+const BODEN_BILDER=(()=>{const s=['gras','weg','platz','erde','fels','sand'],v={3:{1:'weg_funkenstadt'},4:{0:'gras_glutheim'},5:{1:'weg_erzberg'},6:{2:'platz_neonstadt'},7:{4:'fels_kristalltal',5:'schnee'},8:{2:'platz_voltaburg'},9:{4:'fels_wolkenfels'},11:{1:'boden_kettenstadt'}}[W]||{};for(const k in v)s[k]=v[k];return s})();
+const WASSER_BILD=W===10?'wasser_sauerbrunn':'wasser';
+const UMG_NAMEN='bank blumen brunnen busch_1 busch_2 fass fels_gross fels_klein fels_mittel grasbueschel grillplatz_funkenstadt holzstapel_glutheim kiste kristallfelsen_kristalltal laterne laubbaum_1 laubbaum_2 laubbaum_3 leuchtreklame_neonstadt lore_erzberg nadelbaum_1 nadelbaum_2 nadelbaum_schnee oelfass_kettenstadt pipeline_kettenstadt quelle_sauerbrunn steg strommast_voltaburg uferstein wegweiser wolkenfelsen_wolkenfels zaun'.split(' '),umgBytes={},bodenImg={};
+await Promise.all([...UMG_NAMEN.map(n=>fetch('./models/umgebung/'+n+'.glb').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b)umgBytes[n]=b}).catch(()=>{})),
+ ...BODEN_BILDER.concat(WASSER_BILD).map(n=>new Promise(res=>{const im=new Image();im.onload=()=>{bodenImg[n]=im;res()};im.onerror=()=>res();im.src='./textures/'+n+'.jpg'}))]);
  const inline=/* embedded model */ "";
  let modelBytes;
  if(inline) modelBytes=Uint8Array.from(atob(inline),c=>c.charCodeAt(0)).buffer;
@@ -409,7 +419,7 @@ function bake(){
  let geo=new T.BufferGeometry();
  for(let i=0;i<col.length;i++)col[i]/=255;
  geo.setAttribute('position',new T.BufferAttribute(p,3));geo.setAttribute('dye',new T.BufferAttribute(col,3));geo.setIndex(new T.BufferAttribute(g.idx,1));
- let o=new T.Mesh(geo,key==='sky'?inkSky:painted);o.userData.fixed=true;o.userData.skyPaint=key==='sky';S.add(o);
+ let o=new T.Mesh(geo,key==='sky'?inkSky:painted);o.userData.fixed=true;o.userData.skyPaint=key==='sky';S.add(o);if(key!=='sky')bodenSplit(o,g);
  }record.clear();sunlight=null
 }
 
@@ -1380,12 +1390,153 @@ function H(x,z){
  return y}
 function ground(x,z){const f=MAP.floorAt&&MAP.floorAt(x,z);return f!=null?f:Math.max(-.25,H(x,z))}
 function landColor(x,z,y){
+ if(BODEN_AN)return bodenGrund(x,z,y);
  let n=fb(x*.78,z*.82),c=(samp(cr,x,z)<<16)|(samp(cg,x,z)<<8)|(samp(cb,x,z)|0);
  c=tint(tone(c,.8+.36*n),TH[1],TH[2]*(.6+.6*n));
  c=tint(c,0x2c7c96,smooth(-y*1.3-.1));
  let out=Math.max(Math.abs(x)-BX,Math.abs(z)-BZ);
  if(out>0){c=tint(c,tint(0x2f6b3c,0x4f8a3a,n),.8*smooth(out/5));c=tint(c,0x8a8794,smooth((y-6.3)/2.5))}
  return tone(c,.86+.2*hash(Math.round(x*7.3),Math.round(z*7.3)))}
+// Boden: Die Lichtwerte bleiben eingebacken (bake). Der Boden selbst ist dann hellgrau, das Bodenbild kommt im Shader dazu.
+const BODEN_AN=!!R.isWebGLRenderer&&BODEN_BILDER.every(n=>bodenImg[n]);
+// Helle Bilder (Platten, Schnee) etwas dämpfen, damit sie im Sonnenlicht nicht weiß ausbrennen
+function bodenHell(n){const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.drawImage(bodenImg[n],0,0,32,32);const d=x.getImageData(0,0,32,32).data;let s=0;for(let i=0;i<d.length;i+=4)s+=.3*d[i]+.59*d[i+1]+.11*d[i+2];return Math.max(.72,Math.min(1.12,.6/(s/1024/255)))}
+function bodenTex(n){const t=new T.Texture(bodenImg[n]);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());t.needsUpdate=true;return t}
+function bodenFach(ch){
+ if(ch==='=')return 1;if(ch==='p')return 2;
+ if(ch==='d')return W===8?2:W===11?1:3; // Tankstellen: Platten bzw. Asphalt
+ if('ahy'.includes(ch))return 3;if(ch==='^')return 4;if(ch==='e')return 5;
+ if(isWater(ch))return 3;
+ if(blocked(ch)&&ch!=='T'&&ch!=='B')return 4;
+ if(W===7&&ch==='.')return 5; // Kristalltal: Schnee
+ return 0}
+const fachG=new Uint8Array(MW*MH);for(let j=0;j<MH;j++)for(let i=0;i<MW;i++)fachG[j*MW+i]=bodenFach(tile(i,j));
+// Anteile der sechs Bodenbilder an einer Stelle (weich gemischt zwischen den Feldmitten)
+function bodenW(x,z,y){
+ const w=[0,0,0,0,0,0],sh=t=>sat((t-.5)*1.8+.5);
+ let u=x/TS+MW/2-.5,v=z/TS+MH/2-.5,i=Math.floor(u),j=Math.floor(v),f=sh(u-i),g=sh(v-j);
+ const at=(i,j)=>fachG[Math.max(0,Math.min(MH-1,j))*MW+Math.max(0,Math.min(MW-1,i))];
+ w[at(i,j)]+=(1-f)*(1-g);w[at(i+1,j)]+=f*(1-g);w[at(i,j+1)]+=(1-f)*g;w[at(i+1,j+1)]+=f*g;
+ const out=Math.max(Math.abs(x)-BX,Math.abs(z)-BZ);
+ if(out>0){const r=smooth(out/4),rock=smooth((y-5.5)/2);for(let k=0;k<6;k++)w[k]*=1-r;w[W===7?5:0]+=r*(1-rock);w[4]+=r*rock}
+ return w}
+function bodenGrund(x,z,y){
+ const n=fb(x*.78,z*.82);let c=tint(tone(0xd6d6d6,.9+.16*n),TH[1],TH[2]*.3);
+ return tint(c,0x2c7c96,smooth(-y*1.3-.1))}
+const bodenMat=BODEN_AN?new T.ShaderMaterial({
+ uniforms:Object.assign(Object.fromEntries(BODEN_BILDER.map((n,k)=>['t'+k,{value:bodenTex(n)}])),{ka:{value:new T.Vector3(...BODEN_BILDER.slice(0,3).map(bodenHell))},kb:{value:new T.Vector3(...BODEN_BILDER.slice(3).map(bodenHell))}}),
+ vertexShader:fogCode+`
+attribute vec3 dye;attribute vec3 wa;attribute vec3 wb;
+varying vec3 col;varying vec3 va;varying vec3 vb;varying vec2 bu;varying float fo;
+void main(){vec4 eye=modelViewMatrix*vec4(position,1.);col=dye;va=wa;vb=wb;bu=position.xz;fo=aerial(-eye.z);gl_Position=projectionMatrix*eye;}`,
+ fragmentShader:fogCode+`
+uniform vec3 ka;uniform vec3 kb;uniform sampler2D t0;uniform sampler2D t1;uniform sampler2D t2;uniform sampler2D t3;uniform sampler2D t4;uniform sampler2D t5;
+varying vec3 col;varying vec3 va;varying vec3 vb;varying vec2 bu;varying float fo;
+void main(){
+ vec3 a=va*ka,b=vb*kb;
+ vec3 c=texture2D(t0,bu*.34).rgb*a.x+texture2D(t1,bu*.4).rgb*a.y+texture2D(t2,bu*.33).rgb*a.z
+       +texture2D(t3,bu*.34).rgb*b.x+texture2D(t4,bu*.25).rgb*b.y+texture2D(t5,bu*.3).rgb*b.z;
+ gl_FragColor=vec4(mix(col*c*1.25,fogColor,fo),1.);}`}):null;
+if(bodenMat)bodenMat.color=new T.Color(0xffffff);
+// In bake(): Bodenteile eines Landschaftsstücks bekommen das Bodenbild, der Rest bleibt wie er ist
+function bodenSplit(o,g){
+ if(!bodenMat)return;
+ const land=[],rest=[],I=g.idx;let has=false;
+ for(const [kind,a,b,i0,i1] of g.spans){const dst=kind==='land'?land:rest;for(let k=i0;k<i1;k++)dst.push(I[k]);if(kind==='land')has=true}
+ if(!has)return;
+ const geo=o.geometry,P=geo.attributes.position,wa=new Float32Array(P.count*3),wb=new Float32Array(P.count*3);
+ for(const [kind,a,b] of g.spans)if(kind==='land')for(let v=a;v<b;v++){const w=bodenW(P.getX(v),P.getZ(v),P.getY(v));wa.set(w.slice(0,3),v*3);wb.set(w.slice(3),v*3)}
+ geo.setIndex(new T.BufferAttribute(new Uint32Array(rest),1));
+ const lg=new T.BufferGeometry();lg.setAttribute('position',P);lg.setAttribute('dye',geo.attributes.dye);
+ lg.setAttribute('wa',new T.BufferAttribute(wa,3));lg.setAttribute('wb',new T.BufferAttribute(wb,3));lg.setIndex(new T.BufferAttribute(new Uint32Array(land),1));
+ const m=new T.Mesh(lg,bodenMat);m.userData.fixed=true;S.add(m)}
+// Wasser: Wasserbild, das sich langsam bewegt; die Wellen-Glanzlichter (wave) bleiben
+function wasserBild(o){
+ if(!BODEN_AN||!bodenImg[WASSER_BILD])return;
+ const m=new T.ShaderMaterial({uniforms:{tw:{value:bodenTex(WASSER_BILD)},zeit:{value:0}},
+  vertexShader:fogCode+`attribute vec3 dye;varying vec3 col;varying vec2 bu;varying float fo;
+void main(){vec4 eye=modelViewMatrix*vec4(position,1.);col=dye;bu=position.xz;fo=aerial(-eye.z);gl_Position=projectionMatrix*eye;}`,
+  fragmentShader:fogCode+`uniform sampler2D tw;uniform float zeit;varying vec3 col;varying vec2 bu;varying float fo;
+void main(){vec3 a=texture2D(tw,bu*.2+vec2(zeit*.012,zeit*.007)).rgb,b=texture2D(tw,bu*.27-vec2(zeit*.009,-zeit*.011)).rgb;
+ vec3 c=mix(col,(a+b)*.52,.62)+max(col-vec3(.9),0.);gl_FragColor=vec4(mix(c,fogColor,fo),1.);}`});
+ m.color=new T.Color(0xffffff);o.material=m;movers.push(t=>m.uniforms.zeit.value=t)}
+
+// ---------- Umgebungsmodelle ----------
+// Die Modelle werden einmal gelesen und dann vielfach eingesetzt; bake() backt Licht und Schatten ein wie bei den Grundformen.
+// tint färbt nur die grünen Teile (Laub, Gras) in die Farbe der Welt.
+const umgGeoCache={},disp=x=>x<.0031308?12.92*x:1.055*Math.pow(x,1/2.4)-.055;
+function umgGeo(n,tint){
+ const key=n+'|'+(tint??'');if(umgGeoCache[key])return umgGeoCache[key];
+ const buf=umgBytes[n];if(!buf)return null;
+ try{
+  const dv=new DataView(buf),len=dv.getUint32(12,true),gl=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,20,len))),off=20+len+8;
+  const rd=(i,Ty)=>{const a=gl.accessors[i],b=gl.bufferViews[a.bufferView],k={SCALAR:1,VEC3:3,VEC4:4}[a.type],s=off+(b.byteOffset||0)+(a.byteOffset||0);return new Ty(buf.slice(s,s+a.count*k*Ty.BYTES_PER_ELEMENT))};
+  const pr=gl.meshes[0].primitives[0],at=pr.attributes,pos=rd(at.POSITION,Float32Array),nor=rd(at.NORMAL,Float32Array);
+  const ca=gl.accessors[at.COLOR_0],c8=rd(at.COLOR_0,ca.componentType===5123?Uint16Array:Uint8Array),cs=ca.type==='VEC4'?4:3,mx=ca.componentType===5123?65535:255,cnt=pos.length/3,pig=new Float32Array(cnt*3);
+  let tr,tg,tb,tl;if(tint!=null){tr=(tint>>16)/255;tg=(tint>>8&255)/255;tb=(tint&255)/255;tl=Math.max(.05,.3*tr+.59*tg+.11*tb)}
+  for(let i=0;i<cnt;i++){
+   let r=disp(c8[i*cs]/mx),g=disp(c8[i*cs+1]/mx),b=disp(c8[i*cs+2]/mx);
+   if(tint!=null&&g>r*1.05&&g>b*1.05){const l=(.3*r+.59*g+.11*b)/tl;r=mix(r,Math.min(1,tr*l),.85);g=mix(g,Math.min(1,tg*l),.85);b=mix(b,Math.min(1,tb*l),.85)}
+   pig[i*3]=r;pig[i*3+1]=g;pig[i*3+2]=b}
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.BufferAttribute(pos,3));geo.setAttribute('normal',new T.BufferAttribute(nor,3));geo.setAttribute('pigment',new T.BufferAttribute(pig,3));
+  if(pr.indices!=null){const ia=gl.accessors[pr.indices];geo.setIndex(new T.BufferAttribute(rd(pr.indices,ia.componentType===5125?Uint32Array:Uint16Array),1))}
+  return umgGeoCache[key]=geo}catch(err){console.warn('Umgebungsmodell '+n,err);return null}}
+function umg(n,x,z,o={}){
+ const geo=umgGeo(n,o.tint);if(!geo)return null;
+ const m=new T.Mesh(geo,solid);type(m,o.kind||'normal');m.position.set(x,o.y??H(x,z)-.03,z);m.rotation.y=o.rot??rand()*TAU;m.scale.setScalar(o.s||1);S.add(m);return m}
+// setzt ein Modell und macht es zum Hindernis
+function umgSetz(n,x,z,r,o){const m=umg(n,x,z,o);if(m&&r)obstacles.push([x,z,r]);return !!m}
+// Blickrichtung zum nächsten Weg oder Platz (Bank, Reklame, Rohrleitung)
+function zumWeg(x,z){const i=TXI(x),j=TZI(z);for(const [u,v] of [[0,1],[0,-1],[1,0],[-1,0]])if('=p'.includes(tile(i+u,j+v)))return Math.atan2(u,v);return 0}
+const LAUB=['laubbaum_1','laubbaum_2','laubbaum_3'],NADEL=['nadelbaum_1','nadelbaum_2'];
+const laubFarbe=(i,j)=>!TH[4]&&TH[0]?TH[0][Math.floor(hash(j+3,i+11)*4)%4]:null;
+function umgBaum(x,z,i,j){
+ const h=hash(i*13+3,j*7+1);
+ const n=TH[4]?'nadelbaum_schnee':hash(i+5,j+9)<TH[3]?NADEL[h<.5?0:1]:LAUB[Math.floor(h*3)%3];
+ return umg(n,x,z,{s:.85+hash(i*3,j*5)*.3,tint:laubFarbe(i,j),kind:'leaf',y:H(x,z)-.05})}
+function umgBusch(x,z,i,j){return umg(hash(i,j*3)<.5?'busch_1':'busch_2',x,z,{s:.8+.4*hash(j,i),tint:laubFarbe(i,j),kind:'leaf'})}
+function umgFels(x,z,i,j){
+ const h=hash(i*5+2,j*3+7);let n=h<.35?'fels_gross':h<.75?'fels_mittel':'fels_klein';
+ if(W===7&&h<.45)n='kristallfelsen_kristalltal';if(W===9&&h<.45)n='wolkenfelsen_wolkenfels';
+ const m=umg(n,x,z,{s:n==='fels_klein'?1.6:n==='fels_gross'?.75:n.includes('_')&&!n.startsWith('fels')?.8:1.05,kind:'stone',y:H(x,z)-.06});
+ if(m&&n==='fels_mittel')umg('fels_klein',x+.5,z+.35,{kind:'stone',y:H(x,z)-.04});
+ return m}
+function umgGras(x,z,c){if(!umgBytes.grasbueschel)return false;for(let k=0;k<4;k++)umg('grasbueschel',x+(rand()-.5)*1.25,z+(rand()-.5)*1.25,{s:1+rand()*.45,tint:c,kind:'leaf'});return true}
+function umgBlumen(x,z){if(!umgBytes.blumen)return false;for(let k=0;k<2;k++)umg('blumen',x+(rand()-.5)*.9,z+(rand()-.5)*.9,{s:.9+rand()*.3,kind:'leaf'});return true}
+function umgSchild(x,z){return umgSetz('wegweiser',x,z,.3,{rot:0,s:1.05})}
+// Ortsbild: Bänke, Laternen, Kisten, Fässer, ein Brunnen und die Stücke der Welt an freien Wegrändern
+function umgOrtsbild(){
+ if(!Object.keys(umgBytes).length)return;
+ const eigen={3:['grillplatz_funkenstadt','grillplatz_funkenstadt'],6:['leuchtreklame_neonstadt','leuchtreklame_neonstadt','leuchtreklame_neonstadt'],
+  7:['kristallfelsen_kristalltal','kristallfelsen_kristalltal'],8:['strommast_voltaburg','strommast_voltaburg','strommast_voltaburg'],
+  9:['wolkenfelsen_wolkenfels','wolkenfelsen_wolkenfels'],10:['quelle_sauerbrunn','quelle_sauerbrunn'],11:['pipeline_kettenstadt','oelfass_kettenstadt']}[W]||[];
+ const list=eigen.concat(['bank','laterne','brunnen','kiste','bank','fass','laterne','bank','kiste']);
+ const R0={bank:.5,laterne:.18,brunnen:1,kiste:.4,fass:.4,grillplatz_funkenstadt:.75,leuchtreklame_neonstadt:.3,kristallfelsen_kristalltal:.7,strommast_voltaburg:.45,wolkenfelsen_wolkenfels:.8,quelle_sauerbrunn:1,oelfass_kettenstadt:.4};
+ edgeSpots(list.length,W*7+1).forEach(([x,z],k)=>{
+  const n=list[k],r=zumWeg(x,z);
+  if(n==='pipeline_kettenstadt'){const cx=Math.cos(r),cz=-Math.sin(r);for(const d of [-2.3,0,2.3])umgSetz(n,x+cx*d,z+cz*d,.45,{rot:r});return}
+  const o={rot:['bank','leuchtreklame_neonstadt'].includes(n)?r:undefined,s:n==='strommast_voltaburg'?1.6:n==='kristallfelsen_kristalltal'?1.1:1};
+  umgSetz(n,x,z,R0[n],o);
+  if(n==='kiste')umgSetz('fass',x+.7*Math.cos(r),z-.7*Math.sin(r),.4)})}
+// Zäune um Gärten, Höfe und Felder (Erde): nur an der Außenkante, mit Lücken, ohne Hindernis
+function umgZaun(){
+ if(!umgBytes.zaun)return;
+ for(let j=1;j<MH-1;j++)for(let i=1;i<MW-1;i++){
+  if(tile(i,j)!=='d'||fachG[j*MW+i]!==3)continue;
+  for(const [u,v] of [[0,1],[0,-1],[1,0],[-1,0]]){
+   if(!'.g'.includes(tile(i+u,j+v))||tile(i-u,j-v)!=='d'||busyAt(i+u,j+v)||hash(i*3+u+5,j*5+v+9)<.22)continue;
+   umg('zaun',WX(i)+u*.72,WZ(j)+v*.72,{rot:u?Math.PI/2:0,s:.74})}}}
+// Ufer: Ufersteine an der Wasserkante, Stege dort, wo ein Weg übers Wasser führt
+function umgUfer(){
+ if(!umgBytes.uferstein&&!umgBytes.steg)return;
+ const wa=(i,j)=>isWater(tile(i,j));
+ for(let j=1;j<MH-1;j++)for(let i=1;i<MW-1;i++){
+  const ch=tile(i,j),x=WX(i),z=WZ(j);
+  if(ch==='='&&((wa(i-1,j)&&wa(i+1,j))||(wa(i,j-1)&&wa(i,j+1)))){umg('steg',x,z,{rot:wa(i-1,j)?0:Math.PI/2,s:1,y:Math.max(H(x,z)-.4,-.52)});continue}
+  if(wa(i,j)||'TBp='.includes(ch))continue; // gepflasterte Becken bekommen keine Ufersteine
+  for(const [u,v] of [[0,1],[0,-1],[1,0],[-1,0]])if(wa(i+u,j+v)&&hash(i*7+u,j*3+v)>.45){const sx=x+u*.8,sz=z+v*.8;umg('uferstein',sx,sz,{s:1+hash(i+u,j+v)*.7,kind:'stone',y:Math.max(-.45,H(sx,sz)-.12)})}}}
+if(/dbg/.test(location.search))window.UMG_GEO=umgGeoCache; // Test: welche Modelle stehen in dieser Welt
 // Der Boden besteht aus Kacheln, damit nur der sichtbare Teil gezeichnet wird.
 const GX=Math.ceil((BX+15)/12)*12,GZ=Math.ceil((BZ+15)/12)*12;
 for(let cz=-GZ;cz<GZ;cz+=12)for(let cx=-GX;cx<GX;cx+=12){
@@ -1606,19 +1757,20 @@ MAP.B.forEach((b,k)=>{
  }
  if(b.id===LAB_ID&&labBytes){labs.push([x,H(x,z)+.05,z]);obstacles.push([x-w*.24,z,d*.56],[x+w*.24,z,d*.56]);return}
  house(x,z,H(x,z)+.05,b.roof?hexInt(b.roof):ROOFS[(k+W)%6],WALL,w,d,!!TH[4])});
-for(let s of MAP.SG)signpost(WX(s.x),WZ(s.y));
+for(let s of MAP.SG)umgSchild(WX(s.x),WZ(s.y))||signpost(WX(s.x),WZ(s.y));
 for(let j=0;j<MH;j++)for(let i=0;i<MW;i++){
  let ch=tile(i,j),x=WX(i),z=WZ(j);
  if(ch==='T'){
   let edge=false;for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++)if(tile(i+u,j+v)!=='T')edge=true;
   if(!edge&&hash(i*3+1,j*7+2)>.3)continue;
   let [r,g,b]=tileRGB('T'),X=x+rand()*.4-.2,Z=z+rand()*.4-.2;
-  if(TH[4]||hash(i+5,j+9)<TH[3])pine(X,Z,1.7+rand()*.6,!!TH[4]);else tree2(X,Z,1.25+rand()*.5,TH[0]||foliage,4,3,6)}
+  if(umgBaum(X,Z,i,j)){if(edge&&hash(i*11,j*17)<.3)umgBusch(X+(hash(i,j)-.5)*.9,Z+(hash(j,i)-.5)*.9,i,j)}
+  else if(TH[4]||hash(i+5,j+9)<TH[3])pine(X,Z,1.7+rand()*.6,!!TH[4]);else tree2(X,Z,1.25+rand()*.5,TH[0]||foliage,4,3,6)}
  else if(blocked(ch)&&!wet[j*MW+i]){
   let c=rgbInt(tileRGB(ch));obstacles.push([x,z,.6]);
-  stone(S,tone(c,.9),x+rand()*.3-.15,H(x,z)+.22,z+rand()*.3-.15,.5+rand()*.2,.4+rand()*.3,.5+rand()*.2)}
- else if(ENCS.has(ch)){let c=rgbInt(tileRGB(ch));tuft(x-.7,x+.7,z-.7,z+.7,3,.5,[tone(c,.75),c,tone(c,1.2),tone(c,.9)],.08,9)}
- else if(ch==='f')for(let k=0;k<3;k++)flower(x+rand()-.5,z+rand()-.5,bloom[(i+j+k)%5],.25+rand()*.1)}
+  if(!umgFels(x,z,i,j))stone(S,tone(c,.9),x+rand()*.3-.15,H(x,z)+.22,z+rand()*.3-.15,.5+rand()*.2,.4+rand()*.3,.5+rand()*.2)}
+ else if(ENCS.has(ch)){let c=rgbInt(tileRGB(ch));if(!umgGras(x,z,c))tuft(x-.7,x+.7,z-.7,z+.7,3,.5,[tone(c,.75),c,tone(c,1.2),tone(c,.9)],.08,9)}
+ else if(ch==='f'){if(!umgBlumen(x,z))for(let k=0;k<3;k++)flower(x+rand()-.5,z+rand()-.5,bloom[(i+j+k)%5],.25+rand()*.1)}}
 // ================= Gepräge je Welt (wird von build_welt.py in welt.html eingesetzt) =================
 // Die Karten der Welten 3 bis 11 haben im 2D-Spiel fast denselben Grundriss. Damit jede Welt
 // unverwechselbar aussieht, bekommt sie hier: ein Wahrzeichen auf dem Marktplatz, eine Kulisse
@@ -1649,23 +1801,27 @@ const PX=MAP.plaza?WX(MAP.plaza[0]):px1<0?0:(WX(px0)+WX(px1))/2,PZ=MAP.plaza?WZ(
 function plazaBlock(r=1.4){obstacles.push([PX,PZ,r],[PX-1,PZ,1.1],[PX+1,PZ,1.1],[PX,PZ-1,1.1],[PX,PZ+1,1.1])}
 // Plätze neben Wegen, nicht bei Leuten (an der Bushaltestelle mit mehr Abstand, damit die Kamera beim Ankommen frei ist), Schildern, Türen und Häusern; mindestens 5 Felder auseinander
 const busyAt=(i,j)=>MAP.N.some(n=>Math.abs(n.x-i)<(/^bus/.test(n.id)?7:3)&&Math.abs(n.y-j)<(/^bus/.test(n.id)?5:3))||MAP.SG.some(s=>Math.abs(s.x-i)<2&&Math.abs(s.y-j)<2)||MAP.B.some(b=>i>=b.x-1&&i<=b.x+b.w&&j>=b.y-1&&j<=b.y+b.h+1)||MAP.chests.some(c=>Math.abs(c.x-i)<2&&Math.abs(c.y-j)<2)||(MAP.alltag||[]).some(a=>Math.abs(a.x-i)<3&&Math.abs(a.y-j)<3)||(MAP.noDeco||[]).some(([a,b,c,d])=>i>=a&&i<=c&&j>=b&&j<=d);
+const USED=[]; // schon vergebene Wegrand-Plätze (Feldkoordinaten)
 function edgeSpots(n,sd){
  const c=[];
  for(let j=2;j<MH-2;j++)for(let i=2;i<MW-2;i++){
   if(tile(i,j)!=='.'||busyAt(i,j))continue;
   if([[1,0],[-1,0],[0,1],[0,-1]].some(([u,v])=>'=p'.includes(tile(i+u,j+v))))c.push([i,j,hash(i*7+sd,j*13+sd)])}
  c.sort((a,b)=>a[2]-b[2]);const out=[];
- for(const s of c){if(out.every(o=>hypot(o[0]-s[0],o[1]-s[1])>=5))out.push(s);if(out.length>=n)break}
+ for(const s of c){if(out.every(o=>hypot(o[0]-s[0],o[1]-s[1])>=5)&&USED.every(o=>hypot(o[0]-s[0],o[1]-s[1])>=4))out.push(s);if(out.length>=n)break}
+ USED.push(...out);
  return out.map(([i,j])=>[WX(i),WZ(j)])}
 const far=(x,z,sink=1)=>H(x,z)-sink; // Bodenhöhe hinter dem Waldrand
 const SX=MAP.k3?BX/33:1,SZ=MAP.k3?BZ/24:1; // große Karten (karten.js): Kulissen weiter nach außen rücken
 
 function pylon(x,z,h=7,c=0x6b7280){
+ if(umgSetz('strommast_voltaburg',x,z,0,{rot:0,s:h/3.16}))return;
  const y=H(x,z);for(const [u,v] of [[-1,-1],[1,-1],[1,1],[-1,1]])beam(S,c,[x+u*.9,y,z+v*.9],[x+u*.2,y+h,z+v*.2],.07,1,4);
  box(S,c,x,y+h*.82,z,3.6,.14,.14);box(S,c,x,y+h*.62,z,2.6,.14,.14);cone(S,c,x,y+h,z,.25,1.2,4)}
 function torch(x,z){const y=H(x,z);obstacles.push([x,z,.2]);cyl(S,0x5a3a26,x,y+.8,z,.07,1.6,1,6);cyl(S,0x3a302c,x,y+1.65,z,.17,.2,1.3,8);flame(S,x,y+1.72,z,.55)}
-function logs(x,z){const y=H(x,z);obstacles.push([x,z,.55]);for(let k=0;k<5;k++){const o=cyl(S,k%2?0x8a5a36:0x7a4a2d,x+(k%3-1)*.32,y+.18+(k>2)*.3,z,.16,1.2,1,8);o.rotation.x=Math.PI/2}}
+function logs(x,z){if(umgSetz('holzstapel_glutheim',x,z,.6))return;const y=H(x,z);obstacles.push([x,z,.55]);for(let k=0;k<5;k++){const o=cyl(S,k%2?0x8a5a36:0x7a4a2d,x+(k%3-1)*.32,y+.18+(k>2)*.3,z,.16,1.2,1,8);o.rotation.x=Math.PI/2}}
 function cart(x,z,ore=0xc8742c){
+ if(umgSetz('lore_erzberg',x,z,.6,{s:.9}))return;
  const y=H(x,z);obstacles.push([x,z,.55]);box(S,0x5a5f68,x,y+.6,z,1.1,.6,.75);box(S,0x454a52,x,y+.92,z,1.18,.06,.83);
  for(const u of [-.36,.36])for(const v of [-.42,.42])cyl(S,0x2a2d33,x+u,y+.2,z+v,.18,.08,1,10).rotation.x=Math.PI/2;
  for(let k=0;k<6;k++)stone(S,tint(ore,0xfff2c0,rand()*.25),x+rand()*.7-.35,y+1,z+rand()*.4-.2,.2,.16,.2)}
@@ -1691,7 +1847,7 @@ const WORLD_LOOK={
   for(const [cx,cz,s] of [[-16*SX,-46*SZ,1],[-4*SX,-50*SZ,1.2]]){const gy=far(cx,cz);cyl(S,0xd9d6cf,cx,gy+5*s,cz,4.2*s,10*s,.72,18);cyl(S,0xbdb8ae,cx,gy+10.2*s,cz,3.1*s,.5*s,1,18);puffs(cx,gy+10.6*s,cz,0xffffff,7,10,2.3*s,.05,[.5,.2])}
   {const px=12*SX,pz=-45*SZ,gy=far(px,pz);box(S,0xb8b2a8,px,gy+3,pz,11,6,6);box(S,0x8a3a2a,px,gy+6.4,pz,11.4,.8,6.4);cyl(S,0x9a948a,px+4,gy+8,pz+1,.7,10,.8,10);glow(box(S,0xffe08a,px,gy+3.5,pz+3.1,8,.6,.1))}
   for(const mz of [-20,-8,4,16])pylon(39*SX,mz*SZ);
-  for(const [a,b] of edgeSpots(9,3))lamp(a,b)},
+  for(const [a,b] of edgeSpots(9,3))umgSetz('laterne',a,b,.18)||lamp(a,b)},
  4(){ // Glutheim: Feuerschale, Vulkan mit Lavaströmen und Rauch, Fackeln und Holzstapel
   plazaBlock();const x=PX,z=PZ,y=PY;
   cyl(S,0x6b5a50,x,y+.4,z,1.3,.8,.9,9);cyl(S,0x3a302c,x,y+1.05,z,1.5,.5,1.25,12);
@@ -1798,9 +1954,10 @@ const WORLD_LOOK={
   for(const [u,v,h] of [[2,-2,18],[5,-3,14]]){cyl(S,0x9aa0a8,rx+u,ry+h/2,rz+v,1,h,1,12);for(let k=1;k<5;k++)ring(S,0x6b6f78,rx+u,ry+k*h/5,rz+v,1.05,.12).rotation.x=Math.PI/2}
   cyl(S,0x7a6a5a,rx-6,ry+11,rz-4,.7,22,.7,10);flame(S,rx-6,ry+22.2,rz-4,3.2);puffs(rx+5,ry+14.5,rz-3,0x4a4640,7,12,2.6,.05,[.6,.2]);
   beam(S,0x8a8f96,[rx-10,ry+3,rz],[rx+2,ry+8,rz-2],.3,1,8);beam(S,0x8a8f96,[rx+10,ry+3,rz+2],[rx+5,ry+6,rz-3],.3,1,8);
-  for(const [a,b] of edgeSpots(10,11)){obstacles.push([a,b,.55]);barrel(a-.3,b,0x2f4a6a);barrel(a+.3,b+.1,0x8a2f2a);if(hash(a*4|0,b*4|0)>.5)barrel(a,b+.6,0x3a3f45,1)}}
+  for(const [a,b] of edgeSpots(10,11)){obstacles.push([a,b,.55]);if(umgBytes.oelfass_kettenstadt){umg('oelfass_kettenstadt',a-.3,b);umg('oelfass_kettenstadt',a+.3,b+.1);if(hash(a*4|0,b*4|0)>.5)umg('oelfass_kettenstadt',a,b+.6);continue}barrel(a-.3,b,0x2f4a6a);barrel(a+.3,b+.1,0x8a2f2a);if(hash(a*4|0,b*4|0)>.5)barrel(a,b+.6,0x3a3f45,1)}}
 };
 (WORLD_LOOK[W]||(()=>{}))();
+umgOrtsbild();umgZaun();umgUfer(); // Astras Umgebungsmodelle (umgebung.js)
 if(MAP.deco)MAP.deco(); // eigene Karte: Wohnhaus, Alltagsorte usw. (karten.js)
 bake();
 // Independent meshes for running water, foam and falling spray.
@@ -1810,7 +1967,7 @@ function liquid(o){
 let brook=liquid(surface(S,72,44,(u,v)=>{
  let x=(u-.5)*(2*BX+30),z=(v-.5)*(2*BZ+30);
  return [x,-.184,z,0x2ab4d2]}));
-const waterInfo=brook.geometry.attributes;
+const waterInfo=brook.geometry.attributes;wasserBild(brook);
 const coast=Float32Array.from({length:waterInfo.position.count},(_,i)=>H(waterInfo.position.getX(i),waterInfo.position.getZ(i)));
 function wave(t){
  const p=waterInfo.position,base=waterInfo.pigment,col=waterInfo.dye;
