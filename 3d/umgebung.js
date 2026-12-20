@@ -149,3 +149,59 @@ function umgUfer(){
   if(wa(i,j)||'TBp='.includes(ch))continue; // gepflasterte Becken bekommen keine Ufersteine
   for(const [u,v] of [[0,1],[0,-1],[1,0],[-1,0]])if(wa(i+u,j+v)&&hash(i*7+u,j*3+v)>.45){const sx=x+u*.8,sz=z+v*.8;umg('uferstein',sx,sz,{s:1+hash(i+u,j+v)*.7,kind:'stone',y:Math.max(-.45,H(sx,sz)-.12)})}}}
 if(/dbg/.test(location.search))window.UMG_GEO=umgGeoCache; // Test: welche Modelle stehen in dieser Welt
+
+// ---------- Alltagsgegenstände und Möbel (Astra, models/alltag/) ----------
+// Die alten Grundformen werden gezeichnet wie bisher (Hindernisse bleiben), dann entfernt; das Modell nimmt ihren Raum ein.
+// Dateiname = id des Alltagsorts (Sauerbrunn: m); Voltaburg-Silber heißt silber_voltaburg. Geladen wird nur, was diese Welt braucht.
+const MOEBEL='kuechenzeile herd spuele kuehlschrank tisch stuhl sofa regal theke vitrine werkbank dusche toilette waschbecken putzschrank'.split(' ');
+const altDatei=it=>W===8&&it.id==='silber'?'silber_voltaburg':(it.m||it.id);
+await Promise.all([...new Set((MAP.alltag||[]).map(altDatei).concat(MOEBEL))].map(n=>fetch('./models/alltag/'+n+'.glb').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b)umgBytes['a:'+n]=b}).catch(()=>{})));
+const _bb=new T.Box3();
+function bbOf(objs){const b=new T.Box3();for(const o of objs){o.updateMatrixWorld(true);_bb.setFromObject(o);if(!_bb.isEmpty())b.union(_bb)}return b}
+function modelBox(n){const g=umgGeo('a:'+n);if(!g)return null;if(!g.boundingBox)g.computeBoundingBox();const b=g.boundingBox;return [b.max.x-b.min.x,b.max.y-b.min.y,b.max.z-b.min.z]}
+// Modell n in den Raum der Grundformen objs setzen (gleich groß, Fuß unten); o.kachel: Theken o. Ä. der Länge nach aneinanderreihen
+function altEinpassen(n,objs,x,y,z,o={}){
+ const mb=modelBox(n);if(!mb)return false;const [mw,mh,md]=mb;
+ if(!objs.length){const m=umg('a:'+n,x,z,{y,rot:o.rot??0,s:o.s||1});if(m)m.userData.umg=1;return !!m}
+ const b=bbOf(objs);for(const ob of objs)ob.removeFromParent();
+ const bw=b.max.x-b.min.x,bd=b.max.z-b.min.z,bh=Math.max(.02,b.max.y-b.min.y),cx=(b.min.x+b.max.x)/2,cz=(b.min.z+b.max.z)/2,by=o.y??b.min.y;
+ const rot=o.rot??((bd>bw*1.25)!==(md>mw*1.25)?Math.PI/2:0),rw=rot?bd:bw,rd=rot?bw:bd;
+ const put=(px,pz,sx,sy,sz)=>{const m=umg('a:'+n,px,pz,{y:by,rot,s:1});if(m){m.scale.set(sx,sy,sz);m.userData.umg=1}return m};
+ if(o.kachel){
+  const k=Math.max(1,Math.round(rw/mw)),sx=rw/(k*mw),sy=Math.min(1.3,Math.max(.8,bh/mh)),sz=Math.min(1.6,Math.max(.8,rd/md));
+  const ax=rot?0:1,az=rot?1:0;for(let i=0;i<k;i++){const u=-rw/2+(i+.5)*rw/k;put(cx+ax*u,cz+az*u,sx,sy,sz)}return true}
+ const s=o.s??Math.min(o.max??2.5,Math.max(.6,(Math.max(rw/mw,rd/md)+bh/mh)/2));
+ put(cx,cz,s,s,s);return true}
+// Alltagsort mit eigener Zeichnung d(): zeichnen, dann durch das Modell ersetzen
+function altZeichne(it,draw,x,y,z){const n0=S.children.length;draw(x,y,z);const objs=S.children.slice(n0);altEinpassen(altDatei(it),objs,x,y,z)}
+// Nach der Ausstattung einer Welt: Möbel (aus MB und Sonderliste) und die großen Alltagsorte ohne d() ersetzen
+function altNachDeco(n0,ohneD,extra=[]){
+ const L=S.children.slice(n0).filter(o=>!o.userData.umg).map(o=>{o.updateMatrixWorld(true);const b=new T.Box3().setFromObject(o);return {o,b,c:b.getCenter(new T.Vector3())}}).filter(e=>!e.b.isEmpty());
+ const frei=e=>e.o.parent;
+ const imRechteck=(x0,z0,x1,z1)=>L.filter(e=>frei(e)&&e.c.x>=x0&&e.c.x<=x1&&e.c.z>=z0&&e.c.z<=z1&&e.b.max.y-e.b.min.y<3.2).map(e=>e.o);
+ const moebel=(n,x,z,w,d,o={})=>{o={max:1.25,...o};if(n==='tisch'||n==='stuhl')o.s??=1;const objs=imRechteck(x-w/2-.08,z-d/2-.08,x+w/2+.08,z+d/2+.08);if(objs.length)altEinpassen(n,objs,x,0,z,o);return objs.length};
+ for(const [n,x,z,w,d,o] of extra)moebel(n,x,z,w,d,o);
+ for(const [n,x,z,w,d,o] of MOEBEL_PLAN){if(moebel(n,x,z,w,d,o)&&n==='tisch')for(const s of [-1,1])altEinpassen('stuhl',[],x+s*(w/2+.35),MOEBEL_FY(x,z),z,{rot:-s*Math.PI/2})}
+ for(const it of ohneD){
+  if(ALT_SKIP.has(it.id))continue;
+  const x=WX(it.x),z=WZ(it.y),y=ground(x,z)+(it.h||0),ort=(ALT_ORT[W]||{})[it.id];
+  if(ort){const [ox,oz,w,d,o]=ort(WX,WZ);const objs=L.filter(e=>frei(e)&&Math.abs(e.c.x-ox)<=w/2&&Math.abs(e.c.z-oz)<=d/2&&e.b.max.y-e.b.min.y<8).map(e=>e.o);altEinpassen(altDatei(it),objs,ox,y,oz,{max:1.6,...o});continue}
+  const objs=L.filter(e=>frei(e)&&Math.hypot(e.c.x-x,e.c.z-z)<(ALT_R[it.id]||2.2)&&e.b.max.x-e.b.min.x<5.5&&e.b.max.z-e.b.min.z<5.5&&e.b.max.y-e.b.min.y<7&&!duenn(e.b)).map(e=>e.o);
+  altEinpassen(altDatei(it),objs,x,y,z,{max:1.6})}}
+// Zäune, Beckenränder und Linien (lang und dünn) gehören nicht zum Gegenstand; einzelne Orte suchen enger
+const duenn=b=>{const w=b.max.x-b.min.x,d=b.max.z-b.min.z;return Math.max(w,d)>2.2&&Math.min(w,d)<.3},ALT_R={infusion:.75,becken:.8};
+// Große Alltagsorte, deren alte Form weiter weg steht: dort wird genau diese Form ersetzt (Mitte x, z und Größe in Metern)
+const ALT_ORT={5:{hochofen:(X,Z)=>[X(58.6),Z(29.6),2.2,2.2],bruecke:(X,Z)=>[(X(44)+X(45))/2,Z(25),4.6,1.9,{kachel:true}]},
+ 7:{stollen:(X,Z)=>[X(53),Z(8)-.1,3.4,1.6],gradier:(X,Z)=>[(X(22)+X(36))/2,Z(38.5),X(36)-X(22)+1,1.5,{kachel:true}]},
+ 9:{tropfen:(X,Z)=>[X(53),Z(6.4)+.4,1.8,2.2]},
+ 11:{tanke:(X,Z)=>[X(53),Z(28.2)+.6,2.8,.8],kuehe:(X,Z)=>[(X(57.5)+X(59))/2,(Z(10.4)+Z(12.2))/2,4,4]}};
+// Schon in der Ausstattung ersetzt (Laternen, Eisschollen, Ölfilm, Wasserläufer) oder Teil eines Gebäudes bzw. Wahrzeichens (Museumsdach, Periodensystem): kein zweites Modell
+const ALT_SKIP=new Set(['laterne','eis','oel','wasserlaeufer','kupferdach','atom']);
+// Modell an einen Ort setzen (eingebacken) bzw. als bewegtes Teil (nicht eingebacken, Farben aus den Ecken)
+function altHier(n,x,y,z,o={}){return altEinpassen(n,[],x,y,z,o)}
+const vcMat=new T.MeshLambertMaterial({vertexColors:true});
+function altLive(n,x,y,z,s=1,rot=0){
+ const g0=umgGeo('a:'+n);if(!g0)return null;let g=g0.userData.vc;
+ if(!g){g=g0.clone();const p=g0.attributes.pigment.array,c=new Float32Array(p.length);for(let i=0;i<p.length;i++){const v=p[i];c[i]=v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)}g.setAttribute('color',new T.BufferAttribute(c,3));g0.userData.vc=g}
+ const m=new T.Mesh(g,vcMat);m.position.set(x,y,z);m.rotation.y=rot;m.scale.setScalar(s);m.userData.moving=true;m.userData.umg=1;S.add(m);return m}
+const MOEBEL_FY=(x,z)=>{const f=MAP.floorAt&&MAP.floorAt(x,z);return f!=null?f:H(x,z)};

@@ -290,3 +290,15 @@ Ein Stoffmon steigt nur noch auf eine Weise: Das Kind löst im Menü „Team“ 
   dazu je Welt Grillplatz, Holzstapel, Lore, Leuchtreklame, Strommast, Quelle, Ölfass und Rohrleitung.
 - Fehlt eine Datei oder gibt es kein WebGL, bleiben dort der alte einfarbige Boden bzw. die alten Grundformen.
 - Test: Mit `?dbg` zeigt `window.UMG_GEO`, welche Modelle in der Welt stehen.
+
+## Alltagsgegenstände, Möbel und Trainer (Astras Lieferung aus PR 38)
+
+- **Alltagsorte:** `umgebung.js` lädt je Welt nur die nötigen Modelle aus `3d/models/alltag/` (Dateiname = `id`, in Sauerbrunn `m`;
+  Voltaburg-Silber = `silber_voltaburg`). Die alte Grundform wird wie bisher gezeichnet, damit Hindernisse erhalten bleiben,
+  dann entfernt; das Modell nimmt ihren Raum ein (`altZeichne`, `altEinpassen`). Alltagsorte ohne eigene Zeichnung `d()`
+  ersetzen die Grundformen der Ausstattung im Umkreis von 2,2 m (`altNachDeco`; engere Kreise in `ALT_R`, lange dünne Teile
+  wie Zäune und Beckenränder bleiben). Steht dort nichts, steht das Modell in Originalgröße am Ort.
+- **Möbel:** `MB.theke`, `MB.regal` und `MB.tisch` (karten.js) merken sich ihren Platz in `MOEBEL_PLAN`; Theken werden aus
+  mehreren Theken-Modellen aneinandergereiht, an Tischen stehen zwei Stühle. Weitere Möbel je Welt stehen in `moebel:` der Karte
+  (Kühlschrank, Küchenzeile, Sofa, Vitrinen, Werkbank, Spüle) und im Sauerbrunner Wohnhaus (Herd, Dusche, Toilette, Waschbecken, Putzschrank).
+- **Trainer:** `build_welt.py` lädt die drei Trainer der aktuellen Welt (`models/tr_<Kürzel><Nummer>.glb`) wie die Bewohner.
