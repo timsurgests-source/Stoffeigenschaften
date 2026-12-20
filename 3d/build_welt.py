@@ -397,6 +397,24 @@ async function openExpedition(){
  const {B,core}=await loadCore(W);
  // Laborgebäude dieser Welt (Modell von Astra). Fehlt die Datei, steht dort ein gewöhnliches Haus.
  const LAB_ID={3:'reaktionslabor',4:'brennlabor',5:'huettenlabor',6:'elementlabor',7:'salzlabor',8:'redoxlabor',9:'molekuellabor',10:'saeurelabor',11:'kettenlabor'}[W];
+ const bauBytes=new Map(), weltBauten=[];
+ const bauplan={
+  3:['funkenstadt',['rathaus','baeckerei','schmiede','eisdiele','batterie','feuerwerk']],
+  4:['glutheim',['feuerwache','apotheke','wetter','gasstelle','atomwerk','wasserwerk','muehle']],
+  5:['erzberg',['zechenhaus','probierstube','goldschmiede','modellwerk','hochofen','museum','wertstoffhof']],
+  6:['neonstadt',['elementarium','archiv','leuchtwerk','kernlabor','atomschmiede','rohstoffamt','saline']],
+  7:['kristalltal',['salinenturm','ionenschmiede','gitterwerk','waagehaus','siedehaus','praxis','hof']],
+  8:['voltaburg',['umspannwerk','schreibstube','pruefstand','zellenwerk','galvanik','akkuwerk','recyclinghof']],
+  9:['wolkenfels',['wetterwarte','bindungshaus','modellwerkstatt','brunnenhaus','sanitaetsstation','fabrik','beratung']],
+  10:['sauerbrunn',['kurhaus','gaertnerei','hoehle','schwimmbad','pruefstelle','hausmeisterei','verbraucher']],
+  11:['kettenstadt',['rathaus','raffinerie','brennerei','klimastation','biogashof','recyclinghof','buergerforum']]
+ }[W];
+ if(bauplan)await Promise.all(bauplan[1].map(async id=>{
+  try{
+   const res=await fetch('./models/'+bauplan[0]+'_'+id+'.glb');
+   if(res.ok)bauBytes.set(id,await res.arrayBuffer());
+  }catch(err){console.warn('Standardhaus für '+id,err)}
+ }));
  const labBytes=await fetch('./models/'+LAB_ID+'.glb').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
  // Bewohner dieser Welt als bewegte Figuren von Astra (drei je Welt, dazu Busfahrer Bodo). Fehlt eine Datei, steht dort die einfache Figur.
  const FIG_IDS={3:['buerg','lena','inert'],4:['feo','oskar','phlogo'],5:['mira','hugo','aurelius'],6:['dima','kaya','wirrwarr'],7:['halina','kris','salvatore'],8:['elektra','egon','kurzschluss'],9:['hella','mona','nimbus'],10:['clara','agnes','basilius'],11:['edda','karla','konsul']}[W].concat('bodo_hafen'),astra={},figs=[];
@@ -468,6 +486,16 @@ const ROOFS=[0xc8453a,0x3f7fbf,0xf05528,0x4f9a5b,0x8e5bd9,0xd9a300],labs=[];
 MAP.B.forEach((b,k)=>{
  let x=WX(b.x+(b.w-1)/2),z=WZ(b.y+(b.h-1)/2)-.15;
  let w=b.w*TS-.6,d=Math.max(2.4,b.h*TS-1.5);
+ if(bauBytes.has(b.id)){
+  try{
+   const geb=new T.Group();
+   makeResearcher(bauBytes.get(b.id),geb,1);
+   geb.position.set(x,H(x,z)+.05,z);
+   weltBauten.push(geb);
+   obstacles.push([x-w*.24,z,d*.56],[x+w*.24,z,d*.56]);
+   return;
+  }catch(err){console.warn('Standardhaus für '+b.id,err)}
+ }
  if(b.id===LAB_ID&&labBytes){labs.push([x,H(x,z)+.05,z]);obstacles.push([x-w*.24,z,d*.56],[x+w*.24,z,d*.56]);return}
  house(x,z,H(x,z)+.05,b.roof?hexInt(b.roof):ROOFS[(k+W)%6],cream,w,d,!!TH[4])});
 for(let s of MAP.SG)signpost(WX(s.x),WZ(s.y));
@@ -493,7 +521,7 @@ function animateWorld(t){
   o.visible=q>.001;o.scale.setScalar(q);o.position.y+=.001*sin(t+b)}}
 """)
 rep("const hero=group(S,17.6,0,5.25);", "const HS=MAP.start?MAP.start():[B.S().x,B.S().y],hero=group(S,WX(HS[0]),0,WZ(HS[1]));")
-rep("const animateResearcher=makeResearcher(modelBytes);", "const animateResearcher=makeResearcher(modelBytes);\nfor(let [x,y,z] of labs)makeResearcher(labBytes,group(S,x,y,z),1);")
+rep("const animateResearcher=makeResearcher(modelBytes);", "const animateResearcher=makeResearcher(modelBytes);\nfor(let [x,y,z] of labs)makeResearcher(labBytes,group(S,x,y,z),1);\nfor(const geb of weltBauten)S.add(geb);")
 
 # ---------- Leute, Schilder, Türen, Foto-Orte, Truhen ----------
 cut("const MONS={salzling:", "let target=null,near=null", "")
