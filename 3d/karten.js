@@ -421,7 +421,7 @@ const KARTEN={
     for(let i=38;i<=45;i++)for(const j of [36.6,39.4])box(S,0xffffff,X(i),H(X(i),Z(j))+.06,Z(j),1.5,.12,.3);
     for(let i=39;i<=44;i+=2){const [x,y,z]=c.at(i,36.4);box(S,0xffffff,x,y+.35,z,.5,.7,.5);obstacles.push([x,z,.35])}
     // Orange Natriumlaternen an der Lichterstraße
-    for(let i=6;i<=22;i+=4){const [x,y,z]=c.at(i+.4,27.4);obstacles.push([x,z,.18]);cyl(S,0x2c3a4c,x,y+1.4,z,.06,2.8,1,6);glow(orb(S,0xffa040,x,y+2.9,z,.2,.18,.2))}
+    for(let i=6;i<=22;i+=4){const [x,y,z]=c.at(i+.4,27.4);obstacles.push([x,z,.18]);if(altHier('laterne',x,y,z))continue;cyl(S,0x2c3a4c,x,y+1.4,z,.06,2.8,1,6);glow(orb(S,0xffa040,x,y+2.9,z,.2,.18,.2))}
     // Saline: Salzberg und Salzstreuer
     {const [x,y,z]=c.at(15.4,32);type(cyl(S,0xdff3ff,x,y+.4,z,.18,.6,1,10),'glass');cyl(S,0xb8c0c8,x,y+.78,z,.19,.14,.6,10);obstacles.push([x,z,.3])}
    }});
@@ -658,11 +658,11 @@ const KARTEN={
     {const x=X(53),z=Z(6.4),y=H(x,Z(8));type(box(S,0x8fd6ff,x,y+2.2,z,1.4,4.4,.2),'glass');const dr=[];for(let k=0;k<14;k++)dr.push(live(S,glowBall,0xeaf6ff,x-.6+hash(k,1)*1.2,y+4,z+.15,.06,.1,.06,true));
      movers.push(t=>dr.forEach((d,k)=>{const q=(t*.7+k/14)%1;d.position.y=y+4.4-4.2*q*q}));puffs(x,y+.3,z+.8,0xffffff,6,1.4,.7,.1,[0,.3])}
     // Eisschollen auf dem Bergsee, Ölfilm am Fabrikufer
-    for(const [i,j,s] of [[8,38,1.3],[12,40,1],[6,41,.8],[13,37.2,.7]]){const [x,,z]=c.at(i,j);const o=live(S,cube,0xf4f8ff,x,-.15,z,s*1.4,.25,s,false);const ph=i;movers.push(t=>{o.position.y=-.15+.03*sin(t+ph);o.rotation.y=.2*sin(t*.2+ph)})}
-    {const [x,,z]=c.at(12,36.6);[0xff4fd8,0x4fe8ff,0xffd23f].forEach((cc,k)=>{const o=live(S,glowBall,cc,x+k*.4,-.2,z+k*.2,.8-k*.2,.01,.5,true,.35)});cyl(S,0x6a6f78,X(11),H(X(11),Z(34.4))+.3,Z(34.8),.15,1.2,1,8).rotation.x=Math.PI/2.5}
+    for(const [i,j,s] of [[8,38,1.3],[12,40,1],[6,41,.8],[13,37.2,.7]]){const [x,,z]=c.at(i,j);const o=altLive('eis',x,-.15,z,s*.8,i)||live(S,cube,0xf4f8ff,x,-.15,z,s*1.4,.25,s,false);const ph=i;movers.push(t=>{o.position.y=-.15+.03*sin(t+ph);o.rotation.y=.2*sin(t*.2+ph)})}
+    {const [x,,z]=c.at(12,36.6);if(!altLive('oel',x+.4,-.165,z+.2))[0xff4fd8,0x4fe8ff,0xffd23f].forEach((cc,k)=>{const o=live(S,glowBall,cc,x+k*.4,-.2,z+k*.2,.8-k*.2,.01,.5,true,.35)});cyl(S,0x6a6f78,X(11),H(X(11),Z(34.4))+.3,Z(34.8),.15,1.2,1,8).rotation.x=Math.PI/2.5}
     // Wasserläufer auf dem Teich
-    {const [x,,z]=c.at(36,38);const ws=[];for(let k=0;k<5;k++){const g=lgroup(S,x,-.17,z);box(g,0x3a2a1a,0,0,0,.12,.03,.04);for(const s of [-1,1])for(const u of [-.06,.06])beam(g,0x3a2a1a,[u,0,0],[u*3,-.02,s*.12],.004,1,3);ws.push(g)}
-     movers.push(t=>ws.forEach((g,k)=>{const a=t*.3+k*1.3;g.position.x=x+cos(a)*(1+k*.3);g.position.z=z+sin(a*1.3)*.8;g.rotation.y=-a}))}
+    {const [x,,z]=c.at(36,38);const ws=[];if(!altLive('wasserlaeufer',x,-.165,z)){for(let k=0;k<5;k++){const g=lgroup(S,x,-.17,z);box(g,0x3a2a1a,0,0,0,.12,.03,.04);for(const s of [-1,1])for(const u of [-.06,.06])beam(g,0x3a2a1a,[u,0,0],[u*3,-.02,s*.12],.004,1,3);ws.push(g)}
+     movers.push(t=>ws.forEach((g,k)=>{const a=t*.3+k*1.3;g.position.x=x+cos(a)*(1+k*.3);g.position.z=z+sin(a*1.3)*.8;g.rotation.y=-a}))}}
     // Wetterwarte: Messgeräte
     {const [x,y,z]=c.at(26.2,8.2);obstacles.push([x,z,.5]);box(S,0xffffff,x,y+1,z,.8,.8,.6);for(let k=0;k<4;k++)cyl(S,0xffffff,x+(k%2-.5)*.6,y+.3,z+((k>>1)-.5)*.4,.03,.6,1,4);vane(x+1.2,z);
      const g=lgroup(S,x,y+2.2,z);for(let k=0;k<3;k++){const a=group(g,0,0,0);a.rotation.y=k*TAU/3;beam(a,0x8a8f96,[0,0,0],[.4,0,0],.015,1,4);orb(a,0x8a8f96,.4,0,0,.08)}spin(g,3,'y');cyl(S,0x8a8f96,x,y+1.8,z,.02,.8,1,4)}

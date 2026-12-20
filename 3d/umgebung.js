@@ -183,9 +183,25 @@ function altNachDeco(n0,ohneD,extra=[]){
  for(const [n,x,z,w,d,o] of extra)moebel(n,x,z,w,d,o);
  for(const [n,x,z,w,d,o] of MOEBEL_PLAN){if(moebel(n,x,z,w,d,o)&&n==='tisch')for(const s of [-1,1])altEinpassen('stuhl',[],x+s*(w/2+.35),MOEBEL_FY(x,z),z,{rot:-s*Math.PI/2})}
  for(const it of ohneD){
-  const x=WX(it.x),z=WZ(it.y),y=ground(x,z)+(it.h||0);
+  if(ALT_SKIP.has(it.id))continue;
+  const x=WX(it.x),z=WZ(it.y),y=ground(x,z)+(it.h||0),ort=(ALT_ORT[W]||{})[it.id];
+  if(ort){const [ox,oz,w,d,o]=ort(WX,WZ);const objs=L.filter(e=>frei(e)&&Math.abs(e.c.x-ox)<=w/2&&Math.abs(e.c.z-oz)<=d/2&&e.b.max.y-e.b.min.y<8).map(e=>e.o);altEinpassen(altDatei(it),objs,ox,y,oz,{max:1.6,...o});continue}
   const objs=L.filter(e=>frei(e)&&Math.hypot(e.c.x-x,e.c.z-z)<(ALT_R[it.id]||2.2)&&e.b.max.x-e.b.min.x<5.5&&e.b.max.z-e.b.min.z<5.5&&e.b.max.y-e.b.min.y<7&&!duenn(e.b)).map(e=>e.o);
   altEinpassen(altDatei(it),objs,x,y,z,{max:1.6})}}
 // Zäune, Beckenränder und Linien (lang und dünn) gehören nicht zum Gegenstand; einzelne Orte suchen enger
-const duenn=b=>{const w=b.max.x-b.min.x,d=b.max.z-b.min.z;return Math.max(w,d)>2.2&&Math.min(w,d)<.3},ALT_R={infusion:.75,becken:.8,kuehe:.3,bruecke:.3};
+const duenn=b=>{const w=b.max.x-b.min.x,d=b.max.z-b.min.z;return Math.max(w,d)>2.2&&Math.min(w,d)<.3},ALT_R={infusion:.75,becken:.8};
+// Große Alltagsorte, deren alte Form weiter weg steht: dort wird genau diese Form ersetzt (Mitte x, z und Größe in Metern)
+const ALT_ORT={5:{hochofen:(X,Z)=>[X(58.6),Z(29.6),2.2,2.2],bruecke:(X,Z)=>[(X(44)+X(45))/2,Z(25),4.6,1.9,{kachel:true}]},
+ 7:{stollen:(X,Z)=>[X(53),Z(8)-.1,3.4,1.6],gradier:(X,Z)=>[(X(22)+X(36))/2,Z(38.5),X(36)-X(22)+1,1.5,{kachel:true}]},
+ 9:{tropfen:(X,Z)=>[X(53),Z(6.4)+.4,1.8,2.2]},
+ 11:{tanke:(X,Z)=>[X(53),Z(28.2)+.6,2.8,.8],kuehe:(X,Z)=>[(X(57.5)+X(59))/2,(Z(10.4)+Z(12.2))/2,4,4]}};
+// Schon in der Ausstattung ersetzt (Laternen, Eisschollen, Ölfilm, Wasserläufer) oder Teil eines Gebäudes bzw. Wahrzeichens (Museumsdach, Periodensystem): kein zweites Modell
+const ALT_SKIP=new Set(['laterne','eis','oel','wasserlaeufer','kupferdach','atom']);
+// Modell an einen Ort setzen (eingebacken) bzw. als bewegtes Teil (nicht eingebacken, Farben aus den Ecken)
+function altHier(n,x,y,z,o={}){return altEinpassen(n,[],x,y,z,o)}
+const vcMat=new T.MeshLambertMaterial({vertexColors:true});
+function altLive(n,x,y,z,s=1,rot=0){
+ const g0=umgGeo('a:'+n);if(!g0)return null;let g=g0.userData.vc;
+ if(!g){g=g0.clone();const p=g0.attributes.pigment.array,c=new Float32Array(p.length);for(let i=0;i<p.length;i++){const v=p[i];c[i]=v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)}g.setAttribute('color',new T.BufferAttribute(c,3));g0.userData.vc=g}
+ const m=new T.Mesh(g,vcMat);m.position.set(x,y,z);m.rotation.y=rot;m.scale.setScalar(s);m.userData.moving=true;m.userData.umg=1;S.add(m);return m}
 const MOEBEL_FY=(x,z)=>{const f=MAP.floorAt&&MAP.floorAt(x,z);return f!=null?f:H(x,z)};
