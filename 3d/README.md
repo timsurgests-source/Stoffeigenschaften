@@ -265,3 +265,13 @@ Ein Stoffmon steigt nur noch auf eine Weise: Das Kind löst im Menü „Team“ 
 - Eine Truhe enthält 2 Teile. Die übrigen 33 Teile (`GEAR_POOL`) gibt es als Belohnung: je 1 für jedes
   gefangene Stoffmon, jede Probe und jede neue Person, 3 für den Arena-Sieg und 5, wenn Kolbenhausen
   ganz erkundet ist. Dazu 6 Teile von den Legenden: zusammen 61.
+
+### Finale „Gipfeltreffen“ in Kolbenhausen
+
+- Sobald im Spielstand der Welten (`stoffmon3d-kern`) die Kettenstadt-Medaille steht, warten die neun
+  Gegenspieler (Astras Figuren `inert.glb` bis `konsul.glb`) im Halbkreis vor Prof. Kolbes Labor.
+- Prof. Kolbe startet das Gipfeltreffen. Die drei Akte (Reigen, drei Stationen, letzter Streit) laufen im
+  2D-Spielkern, der dafür unsichtbar in einen Rahmen geladen wird (wie bei `welt.html`); Fragen und
+  Wertung sind also genau die des 2D-Spiels.
+- Nach dem Sieg ziehen die Gegenspieler ab und Omnion (`models/omnion.glb`) steht neben dem Labor.
+  Omnion ist im Team der Welten (`stoffmon3d-kern`).
