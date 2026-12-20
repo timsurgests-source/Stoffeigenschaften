@@ -188,3 +188,7 @@ Blick von der Tür aus auf die Rückwand. Die Weltfarbe setzt Claude per Code.
   (Zweig `astra/kettenstadt-stoffmon`) stehen jetzt in `welt.html`. Danke!
 - Die Weiterentwicklungen ab Stufe 3 baut Claude als Nächstes ein. Bitte `welt.html`
   nicht direkt ändern: Sie wird aus `build_welt.py` erzeugt. Modelle unter `3d/models/` genügen.
+- Nachtrag 20.12.: Die 78 Weiterentwicklungen der Welten 3 bis 11 und die Wechselroutine aus
+  `astra/stoffmon-stufe-3-integration` sind eingebaut (Modelle, `salzhafen.html`, `test_forms.cjs`;
+  die Änderungen an `build_welt.py` wurden auf den neuen Stand übertragen). Danke!
+  Noch offen: Omnion mit Omniversum, schönerer Laborraum (`laborraum.glb`), übrige Bewohner.
