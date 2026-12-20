@@ -30,6 +30,7 @@ BRIDGE = r"""
   const STARTER = { 3: 'funki', 4: 'glimmi', 5: 'kupfi', 6: 'natri', 7: 'wuerfli', 8: 'donati', 9: 'lewi', 10: 'protoni', 11: 'methani' };
   window.B3D = {
     S: () => S, busy, world: () => WORLD, save,
+    screen: () => UI.screen,
     map: () => ({ M, MW, MH, B: BUILDINGS, N: NPCS, SG: SIGNS, walk: Array.from(WALK), enc: Object.keys(ENC), hots: WORLD === 3 ? HOTSP : [],
       chests: CHESTS.map((c, i) => ({ x: c.x, y: c.y, w: c.w, i })).filter(c => c.w === WORLD) }),
     chestOpen: i => hasBit(S.chest, i),
@@ -638,6 +639,7 @@ rep("function valid(x,z){return Math.abs(x)<BX&&z>-BZ&&(z<9||onPier(x,z)||H(x,z)
 rep("window.K={steer2,field,cells,GW,pos,valid,actors,H,obstacles,biome,wayD,onPier,ground,landColor,go,meet,", "window.K={view:(a,b,c)=>{yaw=a;if(b!=null)pitch=b;if(c!=null)zoom=c},MAP,altW,B,WX,WZ,TXI,TZI,steer2,field,cells,GW,pos,valid,actors,H,obstacles,ground,landColor,go,meet,")
 rep("if($('modal').open){requestAnimationFrame(frame);return}", r"""let bz=B.busy();
 if(bz!==wasBusy){wasBusy=bz;core.style.pointerEvents=bz?'auto':'none';if(bz)stop();else{window.focus();refresh();syncBack()}}
+if(labRaum(bz,dt)){requestAnimationFrame(frame);return}
 if((bz||$('modal').open)&&shown>2){requestAnimationFrame(frame);return}
 shown++;""")
 rep("pos.y=ground(pos.x,pos.z);drop(heroShadow,pos.x,pos.z);", "pos.y=ground(pos.x,pos.z);drop(heroShadow,pos.x,pos.z);\n{let ti=TXI(pos.x),tj=TZI(pos.z);if(ti!==lastTile[0]||tj!==lastTile[1]){lastTile=[ti,tj];B.step(...to2D(ti,tj));if(MAP.keep)MAP.keep(ti,tj)}}")
@@ -647,6 +649,9 @@ rep("let label=near?near.label:'Suchen';", "let label=near?near.label:'–';")
 rep("let cx=pos.x+sin(yaw)*radius,cz=pos.z+cos(yaw)*radius,focus=pos.y+1.342;", "for(let k=0;k<14&&radius>1.6;k++){const qx=pos.x+sin(yaw)*radius,qz=pos.z+cos(yaw)*radius;if(![[0,0],[.8,0],[-.8,0],[0,.8],[0,-.8]].some(([u,v])=>tile(TXI(qx+u),TZI(qz+v))==='T'))break;radius-=.25}\nlet cx=pos.x+sin(yaw)*radius,cz=pos.z+cos(yaw)*radius,focus=pos.y+1.342;")
 # Beim Start schaut die Kamera vom Forscher aus zum Wahrzeichen auf dem Marktplatz (nicht in den Wald)
 rep("let yaw=Math.PI/2,pitch=.102,zoom=3.03,aim=false;", "let yaw=Math.atan2(hero.position.x-PX,hero.position.z-PZ),pitch=.2,zoom=4,aim=false;")
+
+# Laborraum (3d/labor_raum.js): bei offenem Laborfenster steht man drinnen im Labor statt vor dem Haus
+rep("let shown=0,wasBusy=null,", open(os.path.join(R, '3d', 'labor_raum.js'), encoding='utf8').read() + "let shown=0,wasBusy=null,")
 
 # ---------- Gepräge je Welt: Himmel, Dunst, Hauswände, Wahrzeichen, Kulisse, Kleinkram ----------
 # Die Karten der Welten 3 bis 11 haben im 2D-Spiel fast denselben Grundriss; das Aussehen kommt deshalb von hier.

@@ -646,7 +646,7 @@
     { const o = SCREENS.heft3d; SCREENS.heft3d = () => head(o()); }
 
     const css = document.createElement('style');
-    css.textContent = '.win-head .wname{font-size:14px;font-weight:800;opacity:.9;margin-left:6px;font-family:var(--f-body,inherit)}'
+    css.textContent = '#screen:has(.wname){background:rgba(14,19,40,.18)}.win-head .wname{font-size:14px;font-weight:800;opacity:.9;margin-left:6px;font-family:var(--f-body,inherit)}'
       + 'ol.stp{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:4px 0 10px;padding:0}ol.stp li{padding:4px 11px;border-radius:999px;border:2.5px solid var(--ink,#1d2340);font-weight:900;font-size:14px;background:#fff;opacity:.6}ol.stp li.ok{background:#9be3b0;opacity:1}ol.stp li.cur{background:#ffd23f;opacity:1}'
       + '.sbtn svg.thumb{flex:none;border-radius:7px;border:2px solid var(--ink,#1d2340);background:#f6efe4}.sbtn:disabled svg.thumb{opacity:.5}'
       + 'details.heft{border:3px solid var(--ink,#1d2340);border-radius:14px;padding:8px 14px;margin:10px 0;background:#fff}details.heft summary{cursor:pointer;font-size:17px}details.heft summary small{color:#6b7a8f}details.heft ul{margin:4px 0 8px 18px;padding:0}';
