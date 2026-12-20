@@ -3,7 +3,9 @@ from pathlib import Path
 from base64 import b64encode
 import sys
 folder=Path(__file__).parent
+outfit=(folder/'outfit.js').read_text(encoding='utf8')
 page=(folder/'kolbenhausen.html').read_text(encoding='utf8')
+page=page.replace('<script src="./outfit.js"></script>', '<script>'+outfit+'</script>')
 for key,name in [('hilde', 'hilde'), ('bea', 'bea'), ('karl', 'karl'), ('lina', 'lina'), ('bodo', 'bodo'), ('vito', 'vito'), ('waechter', 'waechter')]+[('model','forscher'),('kolbe','kolbe'),('tropfi','tropfi'),('flammi','flammi'),('magnetix','magnetix'),('brocki','brocki'),('frosti','frosti'),('voltaro','voltaro'),('zitrolli','zitrolli'),('laugo','laugo'),('flaumi','flaumi')]:
     data=b64encode((folder/f'models/{name}.glb').read_bytes()).decode('ascii')
     marker=f'/* embedded {key} */ ""'
