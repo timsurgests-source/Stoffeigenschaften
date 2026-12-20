@@ -187,6 +187,26 @@ zum Beispiel `funki.glb`). Welche Arten zu einer Welt gehören, liest `welt.html
 - Die Figuren zeigen je nach Abstand ihre zwei Bewegungen (wie in Salzhafen). Antippen und „Ansehen“
   öffnet einen kurzen Steckbrief (Typ, Seltenheit, Lebensraum).
 - Eingebaut sind alle Welten 3 bis 11 (74 Figuren, Dateiname = Artname, z. B. `wuerfli.glb`).
+- Ab Teamstufe 3 zeigt die Figur die Weiterentwicklung (78 Modelle von Astra, siehe nächster Abschnitt).
+
+### Entwicklung auf der Karte in Salzhafen und den Welten 3 bis 11
+
+Die Figur einer Art zeigt ab Teamstufe 3 die Entwicklung. Bis dahin steht dort
+die Grundform. In Salzhafen stammt die Stufe aus dem gemeinsamen Kolbenhausen-
+Spielstand, in den übrigen Welten aus dem Team des eingebetteten Spiels.
+Nach dem Schließen des Teammenüs aktualisiert sich die Karte. Auch beim
+Laden eines vorhandenen Spielstands wird die Form geprüft.
+
+Der Modellwechsel behält den Standort, den Schatten und das Interaktionsziel.
+Der Dateiname entsteht aus dem Entwicklungsnamen in Kleinbuchstaben mit
+Umlautumschreibung, etwa `Dünkrab` → `models/duenkrab.glb`. Schlägt das
+Laden fehl, bleibt die Grundform sichtbar. Der nächste Kartenabgleich kann
+den Download nach fünf Sekunden erneut versuchen.
+
+Die gemeinsame Routine steht in `salzhafen.html` zwischen den Markierungen
+BEGINN STUFE 3 und ENDE STUFE 3. Nach Änderungen `python3 3d/build_welt.py`
+im vollständigen Git-Checkout ausführen. Mit `node 3d/test_forms.cjs` lassen
+sich die GLBs mit den mitgelieferten Three.js-Ladern ohne Browser testen.
 
 ### Futterbeutel, Meister-Sterne und Pfleger-Rang (gilt in allen 3D-Welten)
 

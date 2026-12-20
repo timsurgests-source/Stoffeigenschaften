@@ -35,7 +35,7 @@ BRIDGE = r"""
       chests: CHESTS.map((c, i) => ({ x: c.x, y: c.y, w: c.w, i })).filter(c => c.w === WORLD) }),
     chestOpen: i => hasBit(S.chest, i),
     // Stoffmon dieser Welt (für die 3D-Figuren): wilde stehen im hohen Gras ihrer Tabelle, seltene beim Labor
-    mons: () => Object.keys(SPECIES).filter(sp => SPECIES[sp]['c' + WORLD]).map(sp => ({ sp, n: SPECIES[sp].n, typ: SPECIES[sp].typ, rare: SPECIES[sp].rare || '', hab: SPECIES[sp].hab || '' })),
+    mons: () => Object.keys(SPECIES).filter(sp => SPECIES[sp]['c' + WORLD]).map(sp => ({ sp, n: SPECIES[sp].n, evo: SPECIES[sp].evo, typ: SPECIES[sp].typ, rare: SPECIES[sp].rare || '', hab: SPECIES[sp].hab || '' })),
     encSp: () => ENC,
     inTeam: sp => S.team.some(m => m.sp === sp),
     chest(i) { if (!hasBit(S.chest, i)) openChest(i); },
@@ -586,7 +586,7 @@ if(ALL.length){$('fundbtn').hidden=false;$('fundbtn').onclick=altList}
 const placeMon3=(m,x,z,rot,rare)=>{
  const g=group(S,x,ground(x,z),z);g.scale.setScalar(.82);g.rotation.y=rot;const play=makeResearcher(monBytes[m.sp],g);
  obstacles.push([x,z,.4]);const sh=blob(.98,.77);drop(sh,x,z);
- const a=actor('mon',m.sp,m.n,x,z,{g,sh,s:.82,lift:0,top:1.05,see:15,reach:2.2,label:'Ansehen',m,rare});figs.push({a,play,mon:true});return a};
+ const a=actor('mon',m.sp,m.n,x,z,{g,sh,s:.82,lift:0,top:1.05,see:15,reach:2.2,label:'Ansehen',m,rare});figs.push({a,play,mon:true,evo:m.evo});return a};
 {const ENCT=B.encSp(),done={};
  for(const ch in ENCT){
   let tiles=[];for(let j=0;j<MH;j++)for(let i=0;i<MW;i++)if(tile(i,j)===ch&&walkG[j*MW+i]===1)tiles.push([i,j]);
@@ -605,9 +605,14 @@ const placeMon3=(m,x,z,rot,rare)=>{
   placeMon3(m,WX(lab.door.x)+side*(1.9+row*1.3),WZ(lab.door.y)+1.1+row*.4,0,true)}}
 """)
 
+# Weiterentwicklung ab Teamstufe 3 (Modelle von Astra): dieselbe Wechselroutine wie in Salzhafen
+with open(os.path.join(R, '3d', 'salzhafen.html'), encoding='utf8') as source:
+    forms = source.read().split('// BEGINN STUFE 3')[1].split('// ENDE STUFE 3')[0].split('\n', 1)[1]
 # ---------- Spielablauf ----------
 cut("// ---------- Spielablauf ----------", "$('use').onclick=action;", r"""// ---------- Spielablauf: Inhalte kommen aus dem 2D-Spiel ----------
+""" + forms + r"""
 function refresh(){
+ syncMonForms(B.S().team);
  let mk=B.marks(),nx=B.next();
  for(let a of actors)if(a.kind==='mon'&&a.rare){a.gone=!B.inTeam(a.id);a.g.visible=a.sh.visible=!a.gone;a.tag.hidden=a.gone}
  for(let a of actors){
@@ -621,7 +626,7 @@ const closePanel=()=>$('modal').close();$('close').onclick=closePanel;
 $('help').onclick=()=>show(WORLD_NAMES[W],'<p>Laufe mit dem Steuerkreis, WASD oder den Pfeiltasten. Ziehe über die Landschaft, um dich umzusehen. Mit zwei Fingern oder dem Mausrad zoomst du. ◎ richtet die Kamera aus.</p><p>Tippe auf einen Namen, um hinzulaufen. Mit E oder der Taste unten rechts sprichst du Leute an, liest Schilder und gehst durch Türen. Im hohen Gras tauchen wilde Stoffmon auf.</p><p>Unter „Menü“ findest du Team, Aufträge, Abzeichen und die Abgabe. Dein Spielstand wird in diesem Browser gespeichert.</p>',[['Los geht’s',closePanel]]);
 $('menubtn').onclick=()=>{stop();B.menu()};$('labbtn').onclick=()=>{stop();B.lab()};
 function meet(a){stop();if(a.kind==='mon')return monInfo(a);if(a.kind==='alltag')return altOpen(a);if(a.kind==='chest')B.chest(a.ci);else B.interact(a.tx,a.ty)}
-function monInfo(a){const m=a.m,t=B.inTeam(m.sp);show(m.n,'<p><b>Typ:</b> '+m.typ+(m.rare?' · <b>'+m.rare+'</b>':'')+'</p><p>'+(a.rare?m.n+' gehört zu deinem Team und wartet hier beim Labor auf dich.':(m.hab?'Lebensraum: '+m.hab+'. ':'')+(t?'Es ist schon in deinem Team.':'Wenn du durch das hohe Gras läufst, kann es dir begegnen.'))+'</p>',[['Schließen',closePanel]])} // Truhen öffnen sich schon aus der Nähe, nicht erst genau auf dem Feld
+function monInfo(a){const m=a.m,t=B.inTeam(m.sp);show(a.name,'<p><b>Typ:</b> '+m.typ+(m.rare?' · <b>'+m.rare+'</b>':'')+'</p><p>'+(a.rare?a.name+' gehört zu deinem Team und wartet hier beim Labor auf dich.':(m.hab?'Lebensraum: '+m.hab+'. ':'')+(t?'Es ist schon in deinem Team.':'Wenn du durch das hohe Gras läufst, kann es dir begegnen.'))+'</p>',[['Schließen',closePanel]])} // Truhen öffnen sich schon aus der Nähe, nicht erst genau auf dem Feld
 function go(a){target=a;aim=true;route(a)}
 function action(){if(near)meet(near)}
 // Stufen der Stoffmon zurück in den Kolbenhausen-Spielstand schreiben (nur Arten, die es dort gibt)
