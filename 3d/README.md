@@ -275,3 +275,18 @@ Ein Stoffmon steigt nur noch auf eine Weise: Das Kind löst im Menü „Team“ 
   Wertung sind also genau die des 2D-Spiels.
 - Nach dem Sieg ziehen die Gegenspieler ab und Omnion (`models/omnion.glb`) steht neben dem Labor.
   Omnion ist im Team der Welten (`stoffmon3d-kern`).
+
+## Boden und Umgebung der Welten 3 bis 11 (Astras Lieferung aus PR 36)
+
+`3d/umgebung.js` wird von `build_welt.py` in `welt.html` eingesetzt (Teil 1 lädt, Teil 2 baut ein).
+
+- **Boden:** sechs Bodenbilder aus `3d/textures/` je Welt (Fach 0 Gras, 1 Weg, 2 Platz, 3 Erde, 4 Fels, 5 Sand bzw. Schnee),
+  weich gemischt nach den Feldern der Karte. Eigene Bilder: Funkenstadt Weg, Glutheim Gras, Erzberg Schotter, Neonstadt Platz,
+  Kristalltal Fels und Schnee, Voltaburg Platz, Wolkenfels Fels, Sauerbrunn Wasser, Kettenstadt Asphalt.
+  Licht und Schatten bleiben eingebacken (`bake`, `bodenSplit`); das Wasser bewegt sein Bild langsam (`wasserBild`).
+- **Modelle** aus `3d/models/umgebung/`: Bäume und Büsche (Laub in der Weltfarbe), Felsen (Kristalltal: Kristallfelsen,
+  Wolkenfels: Wolkenfelsen), Grasbüschel im hohen Gras (in der Grasfarbe der Welt), Blumen, Wegweiser an den Schildern,
+  Bänke, Laternen, Brunnen, Kisten und Fässer am Wegrand, Zäune um Gärten und Höfe, Ufersteine und Stege am Wasser,
+  dazu je Welt Grillplatz, Holzstapel, Lore, Leuchtreklame, Strommast, Quelle, Ölfass und Rohrleitung.
+- Fehlt eine Datei oder gibt es kein WebGL, bleiben dort der alte einfarbige Boden bzw. die alten Grundformen.
+- Test: Mit `?dbg` zeigt `window.UMG_GEO`, welche Modelle in der Welt stehen.

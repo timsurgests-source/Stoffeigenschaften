@@ -9,6 +9,7 @@ einem Rahmen mitläuft. Aufruf:  python3 3d/build_welt.py
 """
 import subprocess, os
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+UMG = open(os.path.join(R, '3d', 'umgebung.js'), encoding='utf8').read().split('//---TEIL 2---\n')
 h = subprocess.check_output(['git', 'show', '74591c3:3d/salzhafen.html'], cwd=R).decode()
 
 def rep(a, b, n=1):
@@ -428,7 +429,7 @@ async function openExpedition(){
  const SKY={3:[0xffe6b8,0x7cc8ff,0x2f5fd0,0xbfe0ff],4:[0xffb07a,0xe0785a,0x5a2f5a,0xd9a088],5:[0xe9eef2,0x9cc4e4,0x3c6ea8,0xc6d6e4],6:[0xff9ad5,0x8a6fe0,0x1e1f5a,0xa58ad8],7:[0xf4fbff,0xbfe3ff,0x5a9be0,0xe3f1ff],8:[0xc9c2d8,0x7c86a8,0x2c3354,0xa9b0c6],9:[0xffffff,0x9fdcff,0x2f8ff0,0xe9f6ff],10:[0xf0ffe8,0x9fe0d0,0x2f8fa8,0xcfeee2],11:[0xf3d9a8,0xb9a890,0x5a5f78,0xcbbfa6]}[W]||[0xffefd4,0x67c7ff,0x2340bd,0xafdeff];
  const WALL={4:0xe2c2a8,5:0xcfcac0,6:0xdfe4f5,7:0xf4f7fb,8:0xd49a7a,9:0xfafafa,10:0xf6ead0,11:0xc9c2b6}[W]||0xffe6bb;
  await Promise.all(MONS3.map(m=>fetch('./models/'+m.sp+'.glb').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b)monBytes[m.sp]=b}).catch(()=>{})));
-""")
+""" + UMG[0])
 # Der Modell-Lader kann auch unbewegte Gebäude an eine beliebige Stelle setzen
 rep("function makeResearcher(buffer){", "function makeResearcher(buffer,parent,scale=1.216){")
 rep(" let speed=0;\n return function animateCharacter(dt,walking,time){\n   speed+=((walking?1:0)-speed)*(1-Math.exp(-dt*17));\n   actions[0].setEffectiveWeight(1-speed); actions[1].setEffectiveWeight(speed);\n",
@@ -473,13 +474,14 @@ function H(x,z){
  return y}
 function ground(x,z){const f=MAP.floorAt&&MAP.floorAt(x,z);return f!=null?f:Math.max(-.25,H(x,z))}
 function landColor(x,z,y){
+ if(BODEN_AN)return bodenGrund(x,z,y);
  let n=fb(x*.78,z*.82),c=(samp(cr,x,z)<<16)|(samp(cg,x,z)<<8)|(samp(cb,x,z)|0);
  c=tint(tone(c,.8+.36*n),TH[1],TH[2]*(.6+.6*n));
  c=tint(c,0x2c7c96,smooth(-y*1.3-.1));
  let out=Math.max(Math.abs(x)-BX,Math.abs(z)-BZ);
  if(out>0){c=tint(c,tint(0x2f6b3c,0x4f8a3a,n),.8*smooth(out/5));c=tint(c,0x8a8794,smooth((y-6.3)/2.5))}
  return tone(c,.86+.2*hash(Math.round(x*7.3),Math.round(z*7.3)))}
-""")
+""" + UMG[1])
 rep("for(let cz=-36;cz<36;cz+=12)for(let cx=-48;cx<48;cx+=12){", "const GX=Math.ceil((BX+15)/12)*12,GZ=Math.ceil((BZ+15)/12)*12;\nfor(let cz=-GZ;cz<GZ;cz+=12)for(let cx=-GX;cx<GX;cx+=12){")
 rep("if(y<.02||wayD(x,z)<-.1||occupied(x,z)||Object.values(spots).some(([a,b])=>hypot(x-a,z-b)<1.3))continue;", "if(y<.02||occupied(x,z))continue;")
 
@@ -501,19 +503,20 @@ MAP.B.forEach((b,k)=>{
  }
  if(b.id===LAB_ID&&labBytes){labs.push([x,H(x,z)+.05,z]);obstacles.push([x-w*.24,z,d*.56],[x+w*.24,z,d*.56]);return}
  house(x,z,H(x,z)+.05,b.roof?hexInt(b.roof):ROOFS[(k+W)%6],cream,w,d,!!TH[4])});
-for(let s of MAP.SG)signpost(WX(s.x),WZ(s.y));
+for(let s of MAP.SG)umgSchild(WX(s.x),WZ(s.y))||signpost(WX(s.x),WZ(s.y));
 for(let j=0;j<MH;j++)for(let i=0;i<MW;i++){
  let ch=tile(i,j),x=WX(i),z=WZ(j);
  if(ch==='T'){
   let edge=false;for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++)if(tile(i+u,j+v)!=='T')edge=true;
   if(!edge&&hash(i*3+1,j*7+2)>.3)continue;
   let [r,g,b]=tileRGB('T'),X=x+rand()*.4-.2,Z=z+rand()*.4-.2;
-  if(TH[4]||hash(i+5,j+9)<TH[3])pine(X,Z,1.7+rand()*.6,!!TH[4]);else tree2(X,Z,1.25+rand()*.5,TH[0]||foliage,4,3,6)}
+  if(umgBaum(X,Z,i,j)){if(edge&&hash(i*11,j*17)<.3)umgBusch(X+(hash(i,j)-.5)*.9,Z+(hash(j,i)-.5)*.9,i,j)}
+  else if(TH[4]||hash(i+5,j+9)<TH[3])pine(X,Z,1.7+rand()*.6,!!TH[4]);else tree2(X,Z,1.25+rand()*.5,TH[0]||foliage,4,3,6)}
  else if(blocked(ch)&&!wet[j*MW+i]){
   let c=rgbInt(tileRGB(ch));obstacles.push([x,z,.6]);
-  stone(S,tone(c,.9),x+rand()*.3-.15,H(x,z)+.22,z+rand()*.3-.15,.5+rand()*.2,.4+rand()*.3,.5+rand()*.2)}
- else if(ENCS.has(ch)){let c=rgbInt(tileRGB(ch));tuft(x-.7,x+.7,z-.7,z+.7,3,.5,[tone(c,.75),c,tone(c,1.2),tone(c,.9)],.08,9)}
- else if(ch==='f')for(let k=0;k<3;k++)flower(x+rand()-.5,z+rand()-.5,bloom[(i+j+k)%5],.25+rand()*.1)}
+  if(!umgFels(x,z,i,j))stone(S,tone(c,.9),x+rand()*.3-.15,H(x,z)+.22,z+rand()*.3-.15,.5+rand()*.2,.4+rand()*.3,.5+rand()*.2)}
+ else if(ENCS.has(ch)){let c=rgbInt(tileRGB(ch));if(!umgGras(x,z,c))tuft(x-.7,x+.7,z-.7,z+.7,3,.5,[tone(c,.75),c,tone(c,1.2),tone(c,.9)],.08,9)}
+ else if(ch==='f'){if(!umgBlumen(x,z))for(let k=0;k<3;k++)flower(x+rand()-.5,z+rand()-.5,bloom[(i+j+k)%5],.25+rand()*.1)}}
 """)
 rep(" let x=(u-.5)*132,z=8.5+v*64;\n return [x,-.184,z,tint(0x2ad9e2,0x0a5fa0,sat((z-12.5)/16))]}));", " let x=(u-.5)*(2*BX+30),z=(v-.5)*(2*BZ+30);\n return [x,-.184,z,0x2ab4d2]}));")
 cut("const air=group(S,11,8.52,-16);", "function face(g,y,z,s)", r"""for(let i=0;i<40;i++){let x=(rand()*2-1)*BX,z=(rand()*2-1)*BZ;sparkle(x,ground(x,z)+.45+rand()*2.2,z,0xffed92,.006+rand()*.015)}
@@ -669,6 +672,8 @@ rep("max(d-8.,0.)*.028", "max(d-8.,0.)*.021")  # etwas weniger Dunst, damit die 
 rep("let toneSky=tint(0xffefd4,0x67c7ff,smooth((y+.05)/.29));", "let toneSky=tint(SKY[0],SKY[1],smooth((y+.05)/.29));")
 rep("toneSky=tint(toneSky,0x2340bd,smooth((y-.08)/.51));", "toneSky=tint(toneSky,SKY[2],smooth((y-.08)/.51));")
 rep("b.roof?hexInt(b.roof):ROOFS[(k+W)%6],cream,w,d,!!TH[4])", "b.roof?hexInt(b.roof):ROOFS[(k+W)%6],WALL,w,d,!!TH[4])")
+rep("let o=new T.Mesh(geo,key==='sky'?inkSky:painted);o.userData.fixed=true;o.userData.skyPaint=key==='sky';S.add(o);", "let o=new T.Mesh(geo,key==='sky'?inkSky:painted);o.userData.fixed=true;o.userData.skyPaint=key==='sky';S.add(o);if(key!=='sky')bodenSplit(o,g);")
+rep("const waterInfo=brook.geometry.attributes;", "const waterInfo=brook.geometry.attributes;wasserBild(brook);")
 rep("\nbake();\n", "\n" + open(os.path.join(R, '3d', 'welt_gepraege.js')).read() + "bake();\n")
 rep("function animateWorld(t){\n wave(t);", "function animateWorld(t){\n wave(t);for(const f of movers)f(t);")
 

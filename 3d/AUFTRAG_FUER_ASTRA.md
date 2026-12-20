@@ -225,3 +225,8 @@ Bäume, Felsen, hohes Gras, Zäune und die Kulisse am Horizont sind einfache Gru
 
 Format wie bisher: nur Dateien unter `3d/models/` und `3d/textures/`, `welt.html` nicht von Hand ändern.
 Noch offen sind außerdem die Alltagsgegenstände und Möbel (Abschnitte vom 19.12. oben) und die 27 Trainer.
+
+## Stand 20.12.2026 nachts: Boden und Umgebung eingebaut
+
+- Alle 17 Bodenbilder und alle 32 Umgebungsmodelle aus PR 36 stehen jetzt in den Welten 3 bis 11 (`3d/umgebung.js`). Danke!
+- Noch offen: Alltagsgegenstände und Möbel (Abschnitte vom 19.12.) und die 27 Trainer.
