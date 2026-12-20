@@ -54,7 +54,7 @@ header small{color:#ffd480;letter-spacing:3px}header,nav button{border-radius:16
 <header><svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="#187372"/><path d="M17 9h10m-8 1v9l-8 13q0 2 3 2h16q4 0 3-3l-8-12v-9" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"/><path fill="#ffda54" d="M18 24h8l5 8H13z"/></svg><div><small>STOFFMON</small><b>Kolbenhausen</b></div></header>
 <section id="studio" hidden aria-label="Modelle ansehen">
   <button id="leave" type="button">Zum Spiel</button>
-  <div id="caption"><small>KOLBENHAUSEN</small><select id="who" aria-label="Modell auswählen"><option>Forscher</option><option>Prof. Kolbe</option><option>Tropfi</option><option>Flammi</option><option>Magnetix</option><option>Brocki</option><option>Frosti</option><option>Voltaro</option><option>Zitrolli</option><option>Laugo</option><option>Flaumi</option><option>Labor</option><option>Zuhause</option><option>Omas Haus</option><option>Oma Hilde</option><option>Bergfrau Bea</option><option>Koch Karl</option><option>Lina</option><option>Busfahrer Bodo</option><option>Vulkanforscher Vito</option><option>Arenawächter</option></select>
+  <div id="caption"><small>KOLBENHAUSEN</small><select id="who" aria-label="Modell auswählen"><option>Forscher</option><option>Prof. Kolbe</option><option>Tropfi</option><option>Flammi</option><option>Magnetix</option><option>Brocki</option><option>Frosti</option><option>Voltaro</option><option>Zitrolli</option><option>Laugo</option><option>Flaumi</option><option>Verdigris</option><option>Prismara</option><option>Kryolith</option><option>Labor</option><option>Zuhause</option><option>Omas Haus</option><option>Oma Hilde</option><option>Bergfrau Bea</option><option>Koch Karl</option><option>Lina</option><option>Busfahrer Bodo</option><option>Vulkanforscher Vito</option><option>Arenawächter</option></select>
   <button id="swap" type="button">Prof. Kolbe ansehen</button></div>
   <div id="controls">
     <button id="flip" type="button"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="5"/><path d="M12 3v18"/></svg>Drehen</button>
@@ -62,7 +62,7 @@ header small{color:#ffd480;letter-spacing:3px}header,nav button{border-radius:16
     <button id="detail" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m16 16 6 6M7 10h6m-3-3v6"/></svg><span>Details</span></button>
   </div>
 </section>
-<nav><button id="inspect" title="Forscher ansehen" aria-label="Forscher ansehen"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4.3"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2Z"/></svg></button><button id="view" aria-label="Freie Sicht" title="Anzeigen ausblenden (F)" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><circle cx="12" cy="12" r="3"/></svg></button><button id="center" aria-label="Kamera ausrichten">◎</button><button id="labbtn" aria-label="Labor" hidden><svg width="20" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg> <span>Labor</span></button><button id="book" aria-label="Forscherbuch"><svg width="21" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4q6-2 10 1 4-3 10-1v16q-6-2-10 1-4-3-10-1zM12 5v16"/></svg> <span>Forscherbuch </span><strong id="score">0/25</strong></button><button id="help" aria-label="Hilfe">?</button></nav>
+<nav><button id="inspect" title="Forscher ansehen" aria-label="Forscher ansehen"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4.3"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2Z"/></svg></button><button id="view" aria-label="Freie Sicht" title="Anzeigen ausblenden (F)" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><circle cx="12" cy="12" r="3"/></svg></button><button id="center" aria-label="Kamera ausrichten">◎</button><button id="labbtn" aria-label="Labor" hidden><svg width="20" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg> <span>Labor</span></button><button id="book" aria-label="Forscherbuch"><svg width="21" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4q6-2 10 1 4-3 10-1v16q-6-2-10 1-4-3-10-1zM12 5v16"/></svg> <span>Forscherbuch </span><strong id="score">0/28</strong></button><button id="help" aria-label="Hilfe">?</button></nav>
 <div id="pad"><div id="stick"></div></div><div id="hint"></div><button id="use">Aktion</button>
 <dialog id="modal"><button id="close" aria-label="Schließen">×</button><small>STOFFMON • KOLBENHAUSEN</small><section id="panel"></section></dialog>
 <style>
@@ -911,14 +911,14 @@ async function openExpedition(){
  const embeddedBrocki=/* embedded brocki */ "";
  const brockiBytes=embeddedBrocki?Uint8Array.from(atob(embeddedBrocki),c=>c.charCodeAt(0)).buffer:
    await fetch('./models/brocki.glb').then(r=>{if(!r.ok)throw Error('Brocki fehlt');return r.arrayBuffer()});
- const extraData={hilde:/* embedded hilde */ "",bea:/* embedded bea */ "",karl:/* embedded karl */ "",lina:/* embedded lina */ "",bodo:/* embedded bodo */ "",vito:/* embedded vito */ "",waechter:/* embedded waechter */ "",flaumi:/* embedded flaumi */ "",frosti:/* embedded frosti */ "",voltaro:/* embedded voltaro */ "",zitrolli:/* embedded zitrolli */ "",laugo:/* embedded laugo */ ""};
+ const extraData={verdigris:/* embedded verdigris */ "",prismara:/* embedded prismara */ "",kryolith:/* embedded kryolith */ "",hilde:/* embedded hilde */ "",bea:/* embedded bea */ "",karl:/* embedded karl */ "",lina:/* embedded lina */ "",bodo:/* embedded bodo */ "",vito:/* embedded vito */ "",waechter:/* embedded waechter */ "",flaumi:/* embedded flaumi */ "",frosti:/* embedded frosti */ "",voltaro:/* embedded voltaro */ "",zitrolli:/* embedded zitrolli */ "",laugo:/* embedded laugo */ ""};
  const newBytes=Object.fromEntries(await Promise.all(Object.entries(extraData).map(async ([id,data])=>{
    if(data)return [id,Uint8Array.from(atob(data),c=>c.charCodeAt(0)).buffer];
    const response=await fetch('./models/'+id+'.glb');
    if(!response.ok)throw Error(id+' fehlt');
    return [id,await response.arrayBuffer()];
  })));
- const startWithModel=['#hilde','#bea','#karl','#lina','#bodo','#vito','#waechter','#home','#oma','#labor','#flaumi','#frosti','#voltaro','#zitrolli','#laugo','#brocki','#magnetix','#flammi','#tropfi','#forscher','#kolbe'].includes(location.hash);
+ const startWithModel=['#verdigris','#prismara','#kryolith','#hilde','#bea','#karl','#lina','#bodo','#vito','#waechter','#home','#oma','#labor','#flaumi','#frosti','#voltaro','#zitrolli','#laugo','#brocki','#magnetix','#flammi','#tropfi','#forscher','#kolbe'].includes(location.hash);
 // A software renderer keeps the 3D camera and a depth buffer on WebGL-less clients.
 function software(){
  const domElement=document.createElement('canvas'),ctx=domElement.getContext('2d',{alpha:false});
@@ -1298,7 +1298,7 @@ function ground(x,z){return Math.max(-.25,H(x,z))}
 const LAB=[9.75,.5],HOME=[-9.75,3.6],OMA=[-9.75,17.4],ARENA=[.75,-9.9],HUT=[-19.5,-18.75],BUS=[31.6,12];
 const labY=pad(...LAB,5.6),homeY=pad(...HOME,3.3),omaY=pad(...OMA,3.3),arenaY=pad(...ARENA,4.6),hutY=pad(...HUT,2.5),busY=pad(...BUS,2.6),wellY=pad(-2.6,7.3,1.2);
 // Hier stehen die Stoffmon. Hohes Gras lässt um sie herum etwas Platz.
-const spots={tropfi:[-15.2,7.4],laugo:[-25.5,15.6],frosti:[-27.75,-17.25],magnetix:[-6,-20.25],brocki:[4.5,-18.75],flammi:[16.5,-18.75],voltaro:[9.75,17.25],flaumi:[25.5,18.75],zitrolli:[24,6]};
+const spots={tropfi:[-15.2,7.4],laugo:[-25.5,15.6],frosti:[-27.75,-17.25],magnetix:[-6,-20.25],brocki:[4.5,-18.75],flammi:[16.5,-18.75],voltaro:[9.75,17.25],flaumi:[25.5,18.75],zitrolli:[24,6],verdigris:[-12,-17.5],prismara:[16.5,15],kryolith:[-22.5,-15]};
 function landColor(x,z,y){
  let [s,m,a,g]=biome(x,z),n=fb(x*.78,z*.82);
  let c=tint(0x39833a,0xbdd840,smooth((n-.23)*1.95));
@@ -2646,11 +2646,16 @@ const newcomers={
  voltaro:{actions:['Fliegen','Aufladen'],angle:.16,y:.94,width:2.25,offset:.47},
  zitrolli:{actions:['Winken','Hüpfen'],angle:-.22,y:.69,width:1.82,offset:.06},
  laugo:{actions:['Schwimmen','Blubbern'],angle:.14,y:.83,width:1.86,offset:.22},
- flaumi:{actions:['Flattern','Wirbeln'],angle:-.22,y:.88,width:2.26,offset:0}
+ flaumi:{actions:['Flattern','Wirbeln'],angle:-.22,y:.88,width:2.26,offset:0},
+ verdigris:{legend:true,actions:['Traben','Patinaring'],angle:-.39,y:.90,width:2.97,offset:.60},
+ prismara:{legend:true,actions:['Flattern','Spektraltanz'],angle:-.12,y:1.04,width:3.58,offset:.93},
+ kryolith:{legend:true,actions:['Gleiten','Frostwirbel'],angle:-.22,y:.93,width:2.94,offset:.85}
 };
 for(const [id,m] of Object.entries(newcomers)){
  m.pivot=new T.Group();
  m.play=makeResearcher(newBytes[id],m.pivot,id);
+ // The legends already carry animated particles in their GLBs.
+ if(m.legend){m.tick=(dt,t,state)=>m.play(dt,state,t);continue}
  m.fx=Array.from({length: id==='frosti'?10:6},(_,i)=>{
   const o=group(m.pivot,0,0,0);
   if(id==='frosti'){
@@ -2701,7 +2706,11 @@ for(const [id,m] of Object.entries(newcomers)){
  };
 }
 
-const MONS={flammi:['Flammi','Feuer','am Vulkan','brennbar ist'],tropfi:['Tropfi','Wasser','am See','sich in Wasser löst'],magnetix:['Magnetix','Magnet','in der Mine','magnetisch ist'],brocki:['Brocki','Gestein','in der Mine','eine Dichte zwischen 1,5 und 3 g/cm³ hat'],voltaro:['Voltaro','Strom','auf der Wiese','elektrischen Strom leitet'],frosti:['Frosti','Eis','im Schneefeld','schon unter 0 °C schmilzt'],zitrolli:['Zitrolli','Säure','im Zitronenhain','sauer ist'],laugo:['Laugo','Lauge','am See','alkalisch ist'],flaumi:['Flaumi','Schwebe','auf der Wiese','eine kleinere Dichte als Wasser hat']};
+const MONS={
+ verdigris:['Verdigris','Kupfer','am Rand der Mine','elektrischen Strom leitet','An feuchter Luft kann sich auf Kupfer eine grüne Patina bilden.'],
+ prismara:['Prismara','Licht','auf der südöstlichen Wiese','Licht durchlässt','Ein Glasprisma bricht unterschiedliche Farben verschieden stark. So wird das Spektrum von weißem Licht sichtbar.'],
+ kryolith:['Kryolith','Eis','am Schneefeld','bei 0 °C gefriert','Bei Normaldruck gefriert reines Wasser bei 0 °C. Die Wassermoleküle bilden dabei ein Kristallgitter.'],
+ flammi:['Flammi','Feuer','am Vulkan','brennbar ist'],tropfi:['Tropfi','Wasser','am See','sich in Wasser löst'],magnetix:['Magnetix','Magnet','in der Mine','magnetisch ist'],brocki:['Brocki','Gestein','in der Mine','eine Dichte zwischen 1,5 und 3 g/cm³ hat'],voltaro:['Voltaro','Strom','auf der Wiese','elektrischen Strom leitet'],frosti:['Frosti','Eis','im Schneefeld','schon unter 0 °C schmilzt'],zitrolli:['Zitrolli','Säure','im Zitronenhain','sauer ist'],laugo:['Laugo','Lauge','am See','alkalisch ist'],flaumi:['Flaumi','Schwebe','auf der Wiese','eine kleinere Dichte als Wasser hat']};
 let target=null,near=null,keys={},joy=[0,0],drag,elapsed=0,metProf=false;
 const seen=new Set(),proben=new Set(),leute=new Set(),actors=[];
 const shadowMat=new T.MeshBasicMaterial({color:0x423629,transparent:true,opacity:.32,depthWrite:false});
@@ -2752,13 +2761,14 @@ function jar(g,c){
  let glass=new T.Mesh(new T.CylinderGeometry(.17,.17,.38,14),new T.MeshStandardMaterial({color:0xdff6ff,transparent:true,opacity:.42,roughness:.1}));g.add(glass);glass.position.y=.2;
  cyl(g,c,0,.15,0,.135,.24,1,12);cyl(g,0xb07a45,0,.43,0,.1,.1,1,8);
  let halo=ring(g,0xfff3a1,0,-.12,0,.36,.025);halo.rotation.x=Math.PI/2;halo.material.emissive.setHex(0xffd84a)}
+for(const [id,m] of Object.entries(newcomers))if(m.legend)shapes[id]=g=>g.add(m.pivot);
 const placeMon=(id,x,z,s=.82,lift=0)=>{
  let g=group(S,x,0,z);g.scale.setScalar(s);shapes[id](g);
  let a=actor('mon',id,MONS[id][0],x,z,{g,s,top:.95,lift,see:15});if(lift<=0)obstacles.push([x,z,.4]);
  if(id!=='tropfi')drop(blob(1.19*s,.94*s),x,z);return a};
 for(let id in spots)placeMon(id,...spots[id],id==='tropfi'?.87:.82,id==='tropfi'?-.02:id==='flaumi'?.75:0);
 for(const [id,m] of Object.entries(newcomers)){
- m.actor=actors.find(a=>a.id===id);m.actor.top=1.94;
+ m.actor=actors.find(a=>a.id===id);m.actor.top=m.legend?2.53:1.94;
 }
 const mineRock=actors.find(a=>a.id==='brocki');mineRock.top=1.94;
 const mineMagnet=actors.find(a=>a.id==='magnetix');mineMagnet.top=1.84;
@@ -2794,22 +2804,22 @@ const heroShadow=blob(.93,.64);
 
 // ---------- Spielablauf ----------
 function refresh(){
- let n=seen.size+proben.size+leute.size;$('score').textContent=n+'/25';
+ let n=seen.size+proben.size+leute.size;$('score').textContent=n+'/28';
  for(let a of actors)a.tag.innerHTML='<i>'+(a.done?'✓':a.kind==='sign'||a.kind==='door'?'▪':'◆')+'</i> '+a.name;
- $('hint').textContent=n===25?'Kolbenhausen ist erkundet!':'Stoffmon '+seen.size+'/9 · Proben '+proben.size+'/8 · Leute '+leute.size+'/8'}
+ $('hint').textContent=n===28?'Kolbenhausen ist erkundet!':'Stoffmon '+seen.size+'/12 · Proben '+proben.size+'/8 · Leute '+leute.size+'/8'}
 function stop(){keys={};target=null;joy=[0,0];drag=null;$('stick').style.transform=''}
 function show(title,body,actions=[]){stop();let p=$('panel');p.innerHTML='<h2>'+title+'</h2>'+body;for(let [label,fn] of actions){let b=document.createElement('button');b.textContent=label;b.onclick=fn;p.append(b)}if(!$('modal').open)$('modal').showModal();refresh()}
 const closePanel=()=>$('modal').close();$('close').onclick=closePanel;
 function say(who,lines,i=0){show(who,'<p>'+lines[i]+'</p>',[['Weiter',()=>i+1<lines.length?say(who,lines,i+1):closePanel()]])}
-$('help').onclick=()=>show('Kolbenhausen erkunden','<p>Laufe mit dem Steuerkreis, WASD oder den Pfeiltasten. Ziehe über die Landschaft, um dich umzusehen. Mit zwei Fingern oder dem Mausrad zoomst du. ◎ richtet die Kamera aus, das Rahmensymbol blendet die Anzeigen aus.</p><p>Tippe auf einen Namen, um hinzulaufen. Mit E oder der Taste unten rechts sprichst du Leute und Stoffmon an und hebst Stoffproben auf. Steht dort „Suchen“, läufst du zum nächsten unbesuchten Ziel. Wen du schon kennst, sprichst du über das Namensschild erneut an.</p><p>Finde alle 9 Stoffmon, 8 Stoffproben und 8 Leute. Im Labor neben Prof. Kolbe untersuchst du deine Stoffe. Beim Neuladen beginnt die Erkundung von vorn.</p>',[['Los geht’s',closePanel]]);
+$('help').onclick=()=>show('Kolbenhausen erkunden','<p>Laufe mit dem Steuerkreis, WASD oder den Pfeiltasten. Ziehe über die Landschaft, um dich umzusehen. Mit zwei Fingern oder dem Mausrad zoomst du. ◎ richtet die Kamera aus, das Rahmensymbol blendet die Anzeigen aus.</p><p>Tippe auf einen Namen, um hinzulaufen. Mit E oder der Taste unten rechts sprichst du Leute und Stoffmon an und hebst Stoffproben auf. Steht dort „Suchen“, läufst du zum nächsten unbesuchten Ziel. Wen du schon kennst, sprichst du über das Namensschild erneut an.</p><p>Finde alle 12 Stoffmon (darunter drei Legenden), 8 Stoffproben und 8 Leute. Im Labor neben Prof. Kolbe untersuchst du deine Stoffe. Beim Neuladen beginnt die Erkundung von vorn.</p>',[['Los geht’s',closePanel]]);
 $('book').onclick=()=>show('Forscherbuch',
- '<article><b>Stoffmon '+seen.size+'/9</b><br>'+Object.keys(MONS).map(id=>seen.has(id)?MONS[id][0]+' · '+MONS[id][1]:'???').join('<br>')+'</article>'+
+ '<article><b>Stoffmon '+seen.size+'/12</b><br>'+Object.keys(MONS).map(id=>seen.has(id)?(MONS[id][4]?'★ ':'')+MONS[id][0]+' · '+MONS[id][1]:'???').join('<br>')+'</article>'+
  '<article><b>Stoffproben '+proben.size+'/8</b><br>'+(Object.keys(STOFFE).filter(id=>proben.has(id)).map(id=>STOFFE[id][0]+' · '+STOFFE[id][1]).join('<br>')||'Noch keine gefunden')+'</article>'+(metProf?Labor.book():'')+
  '<article><b>Leute '+leute.size+'/8</b><br>'+(actors.filter(a=>a.kind==='npc'&&a.done).map(a=>a.name).join(', ')||'Noch niemanden getroffen')+'</article>',[['Weiter',closePanel]]);
 function meet(a){
  if(a.kind==='mon'){
-  let [n,typ,ort,mag]=MONS[a.id],had=seen.has(a.id);seen.add(a.id);a.done=true;
-  show(n,'<article>'+(had?'Bereits im Forscherbuch':'Neu im Forscherbuch')+' · Typ '+typ+'</article><p>'+n+' lebt '+ort+'. Es mag zum Beispiel einen Stoff, der '+mag+'.</p>',[['Weiter',closePanel]])}
+  let [n,typ,ort,mag,fact]=MONS[a.id],had=seen.has(a.id);seen.add(a.id);a.done=true;
+  show(n,'<article>'+(had?'Bereits im Forscherbuch':'Neu im Forscherbuch')+(fact?' · Legende':'')+' · Typ '+typ+'</article><p>'+n+' lebt '+ort+'. Es mag zum Beispiel einen Stoff, der '+mag+'.</p>'+(fact?'<p>'+fact+'</p>':''),[['Weiter',closePanel]])}
  else if(a.kind==='item'){
   let [n,look]=STOFFE[a.id];proben.add(a.id);a.done=a.gone=true;a.g.visible=a.shadow.visible=false;a.tag.hidden=true;
   say('Fund',['Du hast eine Probe gefunden: '+n+' ('+look+').','Sie steht jetzt in deinem Stoffschrank. Untersuche sie im Labor!'])}
@@ -3084,7 +3094,7 @@ function viewModel(dt){
  const compact=innerHeight<560;
  const portrait=!outfit.hidden&&innerWidth<=850&&innerHeight>=innerWidth;
  const height=portrait?Math.max(2.94,1.52/ratio,2.38/Math.max(.39,1-282/innerHeight)):compact?3.18:showKolbe?3.06:2.86;
- const span=resident?mix(Math.max(resident===villagers.waechter?3.14:compact?3.14:2.81,1.94/ratio),Math.max(1.34,1.12/ratio),z):houseView?mix(Math.max(compact?2.77:2.26,2.41/ratio),Math.max(1.35,1.42/ratio),z):showLab?mix(Math.max(compact?2.96:2.46,2.36/ratio),Math.max(1.13,1.34/ratio),z):index>1?mix(Math.max(compact?2.95:2.55,(extra?extra.width:showRock?2.16:showMagnet?1.99:1.78)/ratio),1.46,z):mix(height,Math.max(showKolbe?1.54:1.37,Math.min(2.65,(showKolbe?1.21:.96)/ratio)),z);
+ const span=resident?mix(Math.max(resident===villagers.waechter?3.14:compact?3.14:2.81,1.94/ratio),Math.max(1.34,1.12/ratio),z):houseView?mix(Math.max(compact?2.77:2.26,2.41/ratio),Math.max(1.35,1.42/ratio),z):showLab?mix(Math.max(compact?2.96:2.46,2.36/ratio),Math.max(1.13,1.34/ratio),z):index>1?mix(Math.max(extra?.legend?3.47:compact?2.95:2.55,(extra?extra.width:showRock?2.16:showMagnet?1.99:1.78)/ratio),1.46,z):mix(height,Math.max(showKolbe?1.54:1.37,Math.min(2.65,(showKolbe?1.21:.96)/ratio)),z);
  const center=portrait?mix(1.13,1.79,z)-span*26/innerHeight:resident?mix(resident===villagers.waechter?1.29:resident.eye*.618,resident.eye,z):houseView?mix(.967,.82,z):showLab?mix(.966,.78,z):index>1?mix(compact?.89:1.02,.92,z):mix(compact?.891:showKolbe?1.09:1.006,showKolbe?1.57:1.66,z),d=span/(2*Math.tan(33*Math.PI/360));
  studioCam.position.set(0,center,d);
  studioCam.updateProjectionMatrix();studioCam.updateMatrixWorld();
