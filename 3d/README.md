@@ -160,6 +160,8 @@ Steht in `3d/labor_extra.js`. `build_welt.py` setzt die Datei beim Laden in das 
   Kopfzeile in der Weltfarbe mit Weltname (`WCOL`), Fliesenwand und Holzbank statt Rasterpapier (`WALL`, ersetzt `BG` nach jedem Zeichnen),
   eine Schritt-Leiste Sicherheit › Vermutung › Versuch › Beobachtung › Deutung (bzw. Protokoll in Welt 3) und
   in der Auswahl ein kleines Vorschaubild jedes Versuchs statt des Kolbens.
+- **Sicherheit zuerst nur einmal je Welt**: Wer die Sicherheitsfragen einer Welt bestanden (oder dort schon einen Versuch geschafft) hat,
+  beginnt weitere Versuche direkt mit der Vermutung. Speicher: `stoffmon3d-sicherheit`.
 - **Laborraum** (`3d/labor_raum.js`, von `build_welt.py` in die 3D-Seite eingesetzt): Solange Labor, Alltagsprobe
   oder Laborheft offen sind, zeigt der Hintergrund einen 3D-Laborraum (eigene Szene und Kamera) statt der Welt vor dem Haus.
   Tafel mit Laborname und Welt, Streifen in der Weltfarbe. Beim Schließen steht man wieder draußen.
