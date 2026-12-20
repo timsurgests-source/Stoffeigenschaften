@@ -320,3 +320,19 @@ Ein Stoffmon steigt nur noch auf eine Weise: Das Kind löst im Menü „Team“ 
   ein gelöster Alltagsfund glitzert am Gegenstand. Am Wahrzeichen steigen dauerhaft Funken, Flammen, Kristalle, Blitze oder Dampf auf.
   Effekte laufen weiter, sobald ein Fenster geschlossen ist (die Welt steht still, solange ein Fenster offen ist).
 - Test: `?dbg` gibt `window.LEB` (`lebFx('fang')` usw.).
+
+## Welten 1 und 2: Boden, Bäume, Laternen, Tiere, Wolken und Effekte
+
+Kolbenhausen und Salzhafen werden von Hand gepflegt (kein Bauplan). Deshalb steht der Code in `3d/welt12_leben.js`
+(Teil 1 lädt, Teil 2 Boden und Bäume vor dem Einbacken, Teil 3 Tiere, Wolken, Effekte) und wird mit
+`python3 3d/einbau_welt12.py` in beide Seiten eingesetzt, zwischen den Marken `/*L12*/ … /*/L12*/`.
+Das Skript entfernt vorher alles zwischen diesen Marken und kann daher nach jeder Änderung neu laufen.
+Nicht direkt in den markierten Stellen der HTML-Dateien ändern.
+
+- **Boden:** dieselben Bodenbilder wie in den Welten 3–11 (Gras, Weg, Schnee bzw. Salzwiese, Erde, Fels, Sand);
+  Lava, Krater und Unterwasser behalten ihre alten Farben. Das Wasser mit Spiegelung bleibt, wie es war.
+- **Bäume und Laternen:** `tree2` (Laub- und Blütenbäume, nicht der Zitronenhain), `pine` und `lamp` setzen Astras Modelle.
+- **Tiere:** wie in den Welten 3–11; in Kolbenhausen dazu Frösche am See, Schneehasen im Schnee, Salamander an der Lava,
+  Maulwürfe in der Mine; in Salzhafen Tauben auf den Wegen, Enten und springende Fische im Hafenbecken.
+- **Effekte:** Fangen, Stufe 3 (Weiterentwicklung), Füttern, Meister-Stern, Abzeichen; in Kolbenhausen glitzern Truhen und Stoffproben.
+- Test: `?dbg` gibt `window.LEB12`.
