@@ -235,3 +235,71 @@ Noch offen sind außerdem die Alltagsgegenstände und Möbel (Abschnitte vom 19.
 
 - Alle 94 Alltagsmodelle, 15 Möbel und 27 Trainer aus PR 38 stehen jetzt in den Welten 3 bis 11. Danke!
 - Damit ist von den bisherigen Aufträgen nichts mehr offen.
+
+## Neu 20.12.2026: Wahrzeichen, Tiere und Effekte (Welten 3 bis 11)
+
+Der Nutzer möchte das Spiel noch schöner machen. Was jetzt am meisten auffällt: Die Wahrzeichen auf
+den Marktplätzen und die Kulissen am Horizont hat Claude aus Grundformen gebaut (`3d/welt_gepraege.js`).
+Außerdem wirken die Welten noch still. Claude baut alles ein, was hier geliefert wird.
+
+Allgemein: nur neue Dateien unter `3d/models/` und `3d/textures/` (dazu das Bauskript `build_*.py`),
+`welt.html` und die `.js`-Dateien bitte nicht ändern. Fuß auf Höhe 0, 1 Einheit = 1 Meter,
+Farben als Vertex-Farben wie bei den Umgebungsmodellen.
+
+### 1. Wahrzeichen und Kulissen (wichtigster Punkt), in `3d/models/wahrzeichen/`
+
+Je Welt ein **Wahrzeichen** `<welt>_wahrzeichen.glb` für die Mitte des Marktplatzes
+(etwa 3–4 m breit, 4–7 m hoch, unter 400 KB) und eine **Kulisse** `<welt>_kulisse.glb` für den
+Horizont (darf grob sein, wird nur von weitem gesehen, etwa 40–60 m breit, unter 400 KB).
+Was sich bewegt, bitte als Animation `Idle` in derselben Datei (Schleife).
+
+| Welt | Wahrzeichen | Kulisse |
+|---|---|---|
+| `funkenstadt` (Reaktionen) | Funkenturm mit Kupferspule, Funken oben (Idle: Funkeln) | Kraftwerk mit Kühltürmen, Strommasten |
+| `glutheim` (Verbrennung) | Feuerschale auf Sockel (Idle: Flammen) | Vulkan mit Lavaströmen |
+| `erzberg` (Metalle) | Förderturm mit Seilrad (Idle: Rad dreht) | Berge mit Stolleneingängen |
+| `neonstadt` (Elemente) | leuchtendes Periodensystem als Tafel | Hochhäuser mit Neonstreifen |
+| `kristalltal` (Salze) | Kochsalz-Gitter: Na⁺ violett (klein), Cl⁻ grün (groß), abwechselnd | Schneeberge |
+| `voltaburg` (Elektrochemie) | Daniell-Element: Zink- und Kupferhalbzelle, Salzbrücke, Lampe | Burg mit Blitzableiter, Windräder (Idle: drehen) |
+| `wolkenfels` (Moleküle) | Wassermolekül H₂O mit gewinkelter Form (ca. 104,5°) | schwebende Felsinseln, Heißluftballon |
+| `sauerbrunn` (Säuren, Basen) | Brunnen mit Rotkohl-Wasser (Idle: Farbwechsel rot → violett → grün → gelb, oder Wasser als eigenes Teil `wasser`, dann färbt Claude) | Kurhaus, dampfende Quellen |
+| `kettenstadt` (Kohlenstoff) | Hexan-Kette als Zickzack mit C-Atomen schwarz/grau und H-Atomen weiß | Raffinerie mit Fackel und Schornsteinen |
+
+Bitte fachlich richtig bleiben (Farben der Atome wie im Spiel, Ionen beschriftet oder durch Größe
+unterscheidbar). Claude schreibt die fachlichen Punkte danach in die Prüfliste.
+
+### 2. Tiere und Leben, in `3d/models/tiere/`
+
+Kleine Tiere, die Claude in den Welten herumlaufen, fliegen oder schwimmen lässt.
+Je unter 150 KB, Animationen `Idle` und `Move` (Schleife, Bewegung auf der Stelle, Claude bewegt das Tier):
+
+- überall: `vogel` (fliegt), `schmetterling`, `fisch` (schwimmt), `ente` (schwimmt), `katze`, `hase`, `eichhoernchen`
+- je Welt ein passendes Tier, zum Beispiel:
+  Funkenstadt `gluehwuermchen` (Schwarm, leuchtet), Glutheim `salamander`, Erzberg `maulwurf`,
+  Neonstadt `taube`, Kristalltal `schneehase`, Voltaburg `zitteraal` (im Wasser),
+  Wolkenfels `adler` (kreist hoch oben), Sauerbrunn `frosch`, Kettenstadt `kuh` (passt zur Biogasanlage)
+- dazu `wolke_1`, `wolke_2`, `wolke_3` (weiche, flache Wolken, ohne Animation; Claude lässt sie ziehen)
+
+### 3. Effekte bei Aktionen, in `3d/textures/effekte/`
+
+Claude baut die Effekte als kleine Teilchen-Animationen (viele kleine Bilder, die aufsteigen,
+wirbeln und verblassen). Dafür bitte **Teilchenbilder** als PNG mit durchsichtigem Hintergrund,
+128 × 128 Pixel, weiß oder hell (Claude färbt passend zur Welt):
+
+- `funke`, `stern`, `glitzer`, `blase`, `dampf` (weiche Wolke), `flamme`, `tropfen`, `kristall`, `blitz`, `ring` (Kreiswelle)
+
+Diese Bilder sollen zu diesen Momenten passen (Claude baut die Kombination):
+
+| Moment | Idee |
+|---|---|
+| Stoffmon gefangen | Ring-Welle und Sterne |
+| Weiterentwicklung | heller Lichtwirbel, dann Glitzer |
+| Truhe geöffnet / Rätsel gelöst | Glitzer, der aufsteigt |
+| Abzeichen erhalten | Sterne und Funken wie ein kleines Feuerwerk |
+| Alltagsgegenstand gefunden | kurzer Glitzer am Gegenstand |
+| Füttern | kleine Blasen oder Tropfen |
+| je Welt beim Wahrzeichen (dauerhaft, leise) | Funkenstadt Funken, Glutheim Flammen, Sauerbrunn Dampf, Kristalltal Kristalle, Voltaburg Blitze |
+
+Gern zusätzlich ein Vorschaubild `3d/textures/effekte/vorschau.png`, auf dem alle Teilchen nebeneinander zu sehen sind.
+
+Reihenfolge, falls nicht alles auf einmal geht: erst 1 (Wahrzeichen), dann 3 (Effekte), dann 2 (Tiere).
