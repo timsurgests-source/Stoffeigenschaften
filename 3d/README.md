@@ -186,8 +186,7 @@ zum Beispiel `funki.glb`). Welche Arten zu einer Welt gehören, liest `welt.html
   sobald sie im Team sind.
 - Die Figuren zeigen je nach Abstand ihre zwei Bewegungen (wie in Salzhafen). Antippen und „Ansehen“
   öffnet einen kurzen Steckbrief (Typ, Seltenheit, Lebensraum).
-- Eingebaut sind die Welten 3 bis 6 (34 Figuren). Für die Welten 7 bis 11 fehlen die Dateien noch;
-  sobald Astra sie unter dem Artnamen ablegt, erscheinen sie ohne weitere Änderung.
+- Eingebaut sind alle Welten 3 bis 11 (74 Figuren, Dateiname = Artname, z. B. `wuerfli.glb`).
 
 ### Futterbeutel, Meister-Sterne und Pfleger-Rang (gilt in allen 3D-Welten)
 

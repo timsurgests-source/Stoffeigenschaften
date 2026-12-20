@@ -181,3 +181,10 @@ Mitte (Brenner, Becherglas, Kolben, Reagenzglasständer, Waage), Abzug hinten re
 Chemikalienregal links, Sicherheitsecke rechts (Feuerlöscher, Augendusche, Erste Hilfe)
 und Tafel an der Rückwand (bleibt frei, Claude schreibt den Laborname darauf).
 Blick von der Tür aus auf die Rückwand. Die Weltfarbe setzt Claude per Code.
+
+## Stand 20.12.2026: Stoffmon der Welten 7 bis 11 eingebaut
+
+- Alle 40 Stoffmon aus Kristalltal, Voltaburg, Wolkenfels, Sauerbrunn und Kettenstadt
+  (Zweig `astra/kettenstadt-stoffmon`) stehen jetzt in `welt.html`. Danke!
+- Die Weiterentwicklungen ab Stufe 3 baut Claude als Nächstes ein. Bitte `welt.html`
+  nicht direkt ändern: Sie wird aus `build_welt.py` erzeugt. Modelle unter `3d/models/` genügen.
