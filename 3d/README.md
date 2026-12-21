@@ -352,14 +352,21 @@ Nicht direkt in den markierten Stellen der HTML-Dateien ändern.
 - **Namen** erscheinen erst in der Nähe: Leute 10 m, Schilder und Türen 7 m. Auftragsziele (◆) bleiben weit sichtbar.
 - **Zeile unten** (Welten 3–11): nur noch der nächste Auftrag. Antippen zeigt alles (Fortschritt, Futterbeutel, Alltagsfunde).
 
-## Grafik-Probe Funkenstadt (21.12.2026)
+## Grafik-Stufen in allen Welten (21.12.2026)
 
-`3d/grafik.js` (wird von `build_welt.py` in `welt.html` eingesetzt) bringt in **Funkenstadt (Welt 3)** drei Stufen:
+`3d/grafik.js` gilt in **allen Welten**:
+- In `welt.html` (Welten 3–11) setzt es `build_welt.py` ein.
+- In Kolbenhausen und Salzhafen setzt es `einbau_welt12.py` ein, zwischen den L12-Marken. Nach Änderungen an `grafik.js` deshalb beide Skripte laufen lassen.
 
-- **Stufe 2** (Start): Pixeldichte bis 1,8, Kantenglättung (4× MSAA), Leuchten (Bloom), Farbstimmung, dichtes Gras (etwa 21 600 Halme, ein Zeichenbefehl je 12 × 12 Felder, Wind, weicht dem Forscher aus).
+Die drei Stufen:
+- **Stufe 2** (Start): Pixeldichte bis 1,8, Kantenglättung (4× MSAA), Leuchten (Bloom), Farbstimmung je Welt (`GFX_LOOK`), dichtes Gras (etwa 20 000 Halme, ein Zeichenbefehl je 12 × 12 Felder, Wind, weicht dem Forscher aus).
 - **Stufe 1:** Pixeldichte bis 1,6, keine Kantenglättung, Leuchten, Farbstimmung, halbes Gras.
 - **Stufe 0:** wie vorher.
 
+Wo das Gras wächst:
+- Welten 3–11: auf freien Grasfeldern (`'.'`).
+- Kolbenhausen und Salzhafen: dort, wo das Bodenbild Gras ist (`boden12W`), auf einem Netz mit 1,5 m Abstand.
+- An Wegen und Häusern werden die Halme kürzer.
+
 Läuft das Spiel nach 4 Sekunden im Schnitt unter 45 Bildern pro Sekunde, schaltet es von selbst eine Stufe herunter.
-Zum Vergleichen: `welt.html?w=3&gfx=0` / `gfx=1` / `gfx=2` (feste Stufe). `gfx=` schaltet die Probe auch in anderen Welten ein.
-Ohne `gfx=` bleiben alle anderen Welten unverändert.
+Zum Vergleichen gibt es `?gfx=0`, `gfx=1` und `gfx=2` (feste Stufe).
