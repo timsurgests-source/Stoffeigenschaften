@@ -50,6 +50,12 @@ def einbau(datei, w):
     # Teil 3: Tiere, Wolken, Effekte (Forscher, Leute und Hindernisse stehen schon)
     vor('function valid(x,z){', TEIL['3'])
     nach('function animateWorld(t){', 'if(leben12Fn)leben12Fn(t);')
+    # Grafik-Stufen, Leuchten, Farbstimmung, Gras (gleiche Datei wie in welt.html); Aufrufe erst, wenn grafik.js gelaufen ist
+    vor('function valid(x,z){', open(os.path.join(R, '3d', 'grafik.js'), encoding='utf8').read())
+    nach('R.setRenderTarget(compositor.buffer);R.render(S,camera);', 'if(window.GFX_BEREIT)gfxBloom();')
+    nach('function paint(){', 'if(window.GFX_BEREIT)gfxMessen(performance.now());')
+    nach('compositor.buffer.setSize(v.x,v.y);', 'if(window.GFX_BEREIT)gfxFit();')
+    nach('function animateWorld(t){', 'if(window.GFX_BEREIT)gfxGrasTakt();')
     # Effekte aus dem Spiel melden
     nach("sfx('catch');", "try{window.FX12&&window.FX12('fang')}catch(e){}")
     nach('function toast(t) {', "try{window.FX12&&window.FX12('toast',t)}catch(e){}")
