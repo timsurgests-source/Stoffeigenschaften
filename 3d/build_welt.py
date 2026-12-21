@@ -11,6 +11,7 @@ import subprocess, os
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UMG = open(os.path.join(R, '3d', 'umgebung.js'), encoding='utf8').read().split('//---TEIL 2---\n')
 LEB = open(os.path.join(R, '3d', 'leben.js'), encoding='utf8').read().split('//---TEIL 2---\n')  # Wahrzeichen, Tiere, Effekte
+WIND = open(os.path.join(R, '3d', 'wind.js'), encoding='utf8').read()  # Bäume wiegen sich im Wind
 h = subprocess.check_output(['git', 'show', '74591c3:3d/salzhafen.html'], cwd=R).decode()
 
 def rep(a, b, n=1):
@@ -366,6 +367,11 @@ BRIDGE += r"""
 
 # ---------- Kopf und Bedienelemente ----------
 rep('<b>Salzhafen</b>', '<b class="wname">Welt</b>', 3)
+# Namen erst in der Nähe zeigen: Leute 10 m, Schilder und Türen 7 m (Aufträge ◆ bleiben weit sichtbar)
+rep('let v=tagPoint.set(a.x,a.y+a.top+(a.lift||0),a.z).project(camera),hide=', "let v=tagPoint.set(a.x,a.y+a.top+(a.lift||0),a.z).project(camera),hide=d>(a.see>=100?a.see:Math.min(a.see,a.kind==='sign'||a.kind==='door'?7:10))||")
+# Wind: Bäume und Büsche wiegen sich (Malmaterial + Schwinggewicht beim Backen + Takt in animateWorld)
+rep('painted.color=new T.Color(0xffffff);', WIND + 'painted.color=new T.Color(0xffffff);')
+rep("geo.setAttribute('position',new T.BufferAttribute(p,3));geo.setAttribute('dye',new T.BufferAttribute(col,3));", "geo.setAttribute('position',new T.BufferAttribute(p,3));geo.setAttribute('dye',new T.BufferAttribute(col,3));{const sw=windSway(g,p);if(sw)geo.setAttribute('sway',new T.BufferAttribute(sw,1))}")
 rep('<small>SALZHAFEN</small>', '<small class="wname">WELT</small>')
 rep('<small>STOFFMON • SALZHAFEN</small>', '<small>STOFFMON</small>')
 i = h.index('<button id="book"'); j = h.index('<button id="help"', i)
@@ -633,7 +639,10 @@ function refresh(){
  for(let a of actors){
   let q=a.kind!=='chest'&&a.kind!=='hot'&&mk.some(m=>m.x===a.tx&&m.y===a.ty);
   a.tag.innerHTML='<i>'+(q?'◆':a.kind==='alltag'?(a.found?'✓':'★'):a.kind==='sign'||a.kind==='door'?'▪':'•')+'</i> '+a.name;a.tag.classList.toggle('quest',q);a.tag.classList.toggle('alltag',a.kind==='alltag'&&!a.found);a.see=q?400:a.see0||(a.see0=a.see)}
- $('hint').textContent=B.hud()+' · Futterbeutel '+B.beutel()+(ALL.length?' · Alltagsfunde '+Object.keys(altW()).length+'/'+ALL.length:'')+(nx?' · Auftrag: '+nx:'');
+ // Kurze Zeile unten: nur der nächste Auftrag. Antippen zeigt alles (Fortschritt, Futterbeutel, Alltagsfunde)
+ {const h=$('hint');h.dataset.voll=B.hud()+' · Futterbeutel '+B.beutel()+(ALL.length?' · Alltagsfunde '+Object.keys(altW()).length+'/'+ALL.length:'')+(nx?' · Auftrag: '+nx:'');
+  h.dataset.kurz=nx?'◆ '+nx:B.hud();h.textContent=h.classList.contains('voll')?h.dataset.voll:h.dataset.kurz;
+  if(!h.onclick){h.style.pointerEvents='auto';h.style.cursor='pointer';h.title='Antippen: alles anzeigen';h.onclick=()=>{h.classList.toggle('voll');h.textContent=h.classList.contains('voll')?h.dataset.voll:h.dataset.kurz}}}
  let l=B.labLabel();$('labbtn').hidden=!l;if(l)$('labbtn').textContent=l}
 function stop(){keys={};target=null;joy=[0,0];drag=null;$('stick').style.transform=''}
 function show(title,body,actions=[]){stop();let p=$('panel');p.innerHTML='<h2>'+title+'</h2>'+body;for(let [label,fn] of actions){let b=document.createElement('button');b.textContent=label;b.onclick=fn;p.append(b)}if(!$('modal').open)$('modal').showModal()}
@@ -685,7 +694,7 @@ rep("b.roof?hexInt(b.roof):ROOFS[(k+W)%6],cream,w,d,!!TH[4])", "b.roof?hexInt(b.
 rep("let o=new T.Mesh(geo,key==='sky'?inkSky:painted);o.userData.fixed=true;o.userData.skyPaint=key==='sky';S.add(o);", "let o=new T.Mesh(geo,key==='sky'?inkSky:painted);o.userData.fixed=true;o.userData.skyPaint=key==='sky';S.add(o);if(key!=='sky')bodenSplit(o,g);")
 rep("const waterInfo=brook.geometry.attributes;", "const waterInfo=brook.geometry.attributes;wasserBild(brook);")
 rep("\nbake();\n", "\n" + open(os.path.join(R, '3d', 'welt_gepraege.js')).read() + "bake();\n")
-rep("function animateWorld(t){\n wave(t);", "function animateWorld(t){\n wave(t);for(const f of movers)f(t);")
+rep("function animateWorld(t){\n wave(t);", "function animateWorld(t){\n wave(t);windTakt(t);for(const f of movers)f(t);")
 
 # ---------- Wegsuche: nicht an Hauskanten hängen bleiben ----------
 # Rasterpunkte lagen genau auf Kachelgrenzen; die Figur rutschte um Bruchteile in die Wand und trat auf der Stelle.

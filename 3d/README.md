@@ -336,3 +336,14 @@ Nicht direkt in den markierten Stellen der HTML-Dateien ändern.
   Maulwürfe in der Mine; in Salzhafen Tauben auf den Wegen, Enten und springende Fische im Hafenbecken.
 - **Effekte:** Fangen, Stufe 3 (Weiterentwicklung), Füttern, Meister-Stern, Abzeichen; in Kolbenhausen glitzern Truhen und Stoffproben.
 - Test: `?dbg` gibt `window.LEB12`.
+
+## Mehr Leben (21.12.2026): Wind, Luft, Tiere an den Wegen, weniger Text
+
+- **Wind** (`3d/wind.js`, eingesetzt von `build_welt.py` und `einbau_welt12.py` in alle drei Seiten): Beim Einbacken
+  bekommt jedes Teil der Art `leaf` ein Schwinggewicht (je höher über dem Boden, desto mehr; große Hügel nicht).
+  Das Malmaterial `painted` schiebt diese Ecken mit der Zeit sanft hin und her (`windTakt(t)` in `animateWorld`).
+- **Luft:** Um den Forscher schweben Pollen; Glutheim Funken, Neonstadt rosa Glitzer, Kristalltal Schneeflocken, Sauerbrunn Blasen.
+- **Tiere:** mehr Tiere (12 Schmetterlinge, 7 Vögel, 4 Hasen, 3 Eichhörnchen, 2 Katzen), bevorzugt höchstens 5 Felder von Weg oder Platz.
+  Alle Läufer und Schmetterlinge haben einen weichen Schatten.
+- **Namen** erscheinen erst in der Nähe: Leute 10 m, Schilder und Türen 7 m. Auftragsziele (◆) bleiben weit sichtbar.
+- **Zeile unten** (Welten 3–11): nur noch der nächste Auftrag. Antippen zeigt alles (Fortschritt, Futterbeutel, Alltagsfunde).

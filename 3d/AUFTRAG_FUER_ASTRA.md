@@ -323,3 +323,32 @@ Format genau wie beim letzten Auftrag: neue Dateien in `3d/models/wahrzeichen/`,
 
 Fachlich bitte genau: Beim Destillieren steigt der Dampf in den Kühler und tropft als Flüssigkeit ins Auffanggefäß; beim Filtrieren bleibt der Feststoff im Filter.
 Den Platz auf der Karte sucht Claude aus.
+
+## Neu 21.12.2026: Gehen und Sitzen für alle Figuren
+
+Die Welten sollen lebendiger wirken. Bäume wiegen sich jetzt im Wind, Pollen schweben, mehr Tiere laufen an den Wegen.
+Code dazu: `3d/wind.js`, `3d/leben.js`, `3d/welt12_leben.js`. Die Leute stehen aber noch immer an einer festen Stelle.
+Damit sie über den Platz schlendern und sich auf Bänke setzen können, brauchen alle Figuren zwei neue Animationen.
+
+**Welche Dateien:** Alle 144 Figuren in `3d/models/`, die schon `Idle`, `Greet` und `Explain` haben.
+Das sind alle Bewohner, die 27 Trainer `tr_*`, Bodo (`bodo`, `bodo_hafen`) und die Leute aus Kolbenhausen und Salzhafen.
+Diese Liste findet sie (Python):
+`[f for f in glob('3d/models/*.glb') if {'Greet','Explain'} <= {a['name'] for a in gltf(f)['animations']}]`
+
+**Neue Animationen (zusätzlich, die alten bleiben unverändert):**
+
+| Name | Inhalt | Länge |
+|---|---|---|
+| `Walk` | Ruhiges Gehen **auf der Stelle**: Die Figur bleibt am Ursprung, das Spiel schiebt sie selbst. Arme schwingen gegengleich, leichtes Auf und Ab der Hüfte. Blick nach +z (wie bisher) | 1,0 s, nahtlose Schleife |
+| `Sit` | Sitzen auf einer Bank: Hüfte (`Hips`) auf **0,45 m Höhe** und etwa 0,15 m nach hinten (−z), Oberschenkel waagerecht nach vorn, Unterschenkel senkrecht, Hände auf den Knien. Dazu leichtes Atmen und ab und zu ein Kopfnicken | 4 s, nahtlose Schleife |
+
+Zur Höhe: Die Sitzfläche von `3d/models/umgebung/bank.glb` liegt bei etwa 0,45 m. Wer mag, passt die Bank so an, dass sie genau dazu passt.
+
+**Wichtig für den Einbau:**
+- Die Knotennamen bleiben gleich (`Root`, `Hips`, `ThighR` … `Head`), damit der Mischer im Spiel weich zwischen `Idle`, `Walk` und `Sit` wechseln kann.
+- Keine Verschiebung des Knotens `Root` in `Walk` (kein „Root Motion“).
+- Am besten ein gemeinsames Skript (z. B. `3d/models/build_bewegung.py`), das die beiden Clips an alle 144 Dateien anhängt, statt jede Figur einzeln zu bauen.
+  Die Dateien dürfen dabei höchstens 15 % größer werden.
+- Bitte einen Branch mit einem PR liefern, wie bisher. `welt.html`, `kolbenhausen.html` und `salzhafen.html` bitte nicht ändern.
+
+Den Rest übernimmt Claude: Wege der Leute (über Plätze, zur Bank, zurück), Ausweichen und Begrüßen.
