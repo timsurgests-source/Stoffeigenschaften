@@ -74,15 +74,20 @@ const lebTick=[];
 const lebFrei=(i,j,ok,r)=>{for(let v=-r;v<=r;v++)for(let u=-r;u<=r;u++)if(!ok(tile(i+u,j+v)))return false;return true};
 // Plätze suchen: Feld (i,j), in dessen Umkreis r nur passende Kacheln liegen, nicht bei Leuten und Häusern
 function lebPlaetze(n,ok,r,sd){
- const c=[];for(let j=r+1;j<MH-r-1;j++)for(let i=r+1;i<MW-r-1;i++)if(lebFrei(i,j,ok,r)&&!busyAt(i,j))c.push([i,j,hash(i*3+sd,j*5+sd)]);
- c.sort((a,b)=>a[2]-b[2]);const out=[];for(const p of c){if(out.every(o=>hypot(o[0]-p[0],o[1]-p[1])>=6))out.push(p);if(out.length>=n)break}return out}
+ const c=[];for(let j=r+1;j<MH-r-1;j++)for(let i=r+1;i<MW-r-1;i++)if(lebFrei(i,j,ok,r)&&!busyAt(i,j))c.push([i,j,hash(i*3+sd,j*5+sd)+(lebWegNah(i,j)?0:1)]);
+ c.sort((a,b)=>a[2]-b[2]);const out=[];for(const p of c){if(out.every(o=>hypot(o[0]-p[0],o[1]-p[1])>=5))out.push(p);if(out.length>=n)break}return out}
+// Nahe an Weg oder Platz (höchstens 5 Felder), damit man die Tiere beim Laufen auch sieht
+const lebWegNah=(i,j)=>{for(let v=-5;v<=5;v++)for(let u=-5;u<=5;u++)if('=p'.includes(tile(i+u,j+v)))return true;return false};
+// Weicher Schatten unter einem Tier
+const lebSchMat=new T.MeshBasicMaterial({color:0x2a2a1e,transparent:true,opacity:.3,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}),lebSchGeo=new T.CircleGeometry(1,18).rotateX(-Math.PI/2);
+function lebSchatten(r){const m=new T.Mesh(lebSchGeo,lebSchMat);m.scale.setScalar(r);m.userData.moving=true;m.renderOrder=1;S.add(m);return m}
 const lebGras=ch=>ch==='.'||ch==='=',lebNass=ch=>isWater(ch);
 // Läufer: wandert im freien Gras umher, bleibt stehen, flieht vor dem Forscher (schnelle Tiere)
 function lebLaeufer(n,anz,o={}){
  const P=lebPlaetze(anz,o.ok||lebGras,o.r||3,o.sd||n.length);
  for(const [i,j] of P){
   const hx=WX(i),hz=WZ(j),R=(o.r||3)*TS*.9,y0=o.y??0,t=lebBau(n,hx,H(hx,hz)+y0,hz,o.s||1,rand()*TAU);if(!t)return;
-  let ziel=null,warte=rand()*4;
+  let ziel=null,warte=rand()*4;const sch=lebSchatten(o.sch||.25);
   lebTick.push((dt)=>{
    const p=t.root.position;let v=o.v||1,flucht=false;
    if(o.flieht){try{const dx=p.x-hero.position.x,dz=p.z-hero.position.z,d=hypot(dx,dz);if(d<3.2){flucht=true;const a=Math.atan2(dx,dz);ziel=[hx+Math.sin(a)*R*.9,hz+Math.cos(a)*R*.9];v*=1.8}}catch(e){}}
@@ -91,7 +96,7 @@ function lebLaeufer(n,anz,o={}){
    if(ziel){const dx=ziel[0]-p.x,dz=ziel[1]-p.z,d=hypot(dx,dz);
     if(d<.08){ziel=null;warte=1.5+rand()*(o.ruhe||5)}
     else{lauf=true;const k=Math.min(d,v*dt);p.x+=dx/d*k;p.z+=dz/d*k;const want=Math.atan2(dx,dz);let dr=want-t.root.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));t.root.rotation.y+=dr*Math.min(1,dt*(flucht?14:7))}}
-   p.y=H(p.x,p.z)+y0+(o.hops&&lauf?Math.abs(Math.sin(performance.now()/1000*9))*.12*(o.s||1):0);
+   const gy=H(p.x,p.z);p.y=gy+y0+(o.hops&&lauf?Math.abs(Math.sin(performance.now()/1000*9))*.12*(o.s||1):0);sch.position.set(p.x,gy+.035,p.z);
    lebGang(t,lauf,dt)})}}
 // Flieger: kreisen in der Höhe (Vögel, Adler, Tauben)
 function lebFlieger(n,anz,h0,h1,r0,r1,s=1){
@@ -102,9 +107,9 @@ function lebFlieger(n,anz,h0,h1,r0,r1,s=1){
 // Gaukler: Schmetterlinge und Glühwürmchen tanzen über dem Gras
 function lebGaukler(n,anz,s,hoch){
  for(const [i,j] of lebPlaetze(anz,lebGras,1,n.length*3)){
-  const hx=WX(i),hz=WZ(j),ph=rand()*TAU,t=lebBau(n,hx,H(hx,hz)+hoch,hz,s);if(!t)return;lebGang(t,1,9);
+  const hx=WX(i),hz=WZ(j),ph=rand()*TAU,t=lebBau(n,hx,H(hx,hz)+hoch,hz,s);if(!t)return;lebGang(t,1,9);const sch=lebSchatten(.1);sch.material=lebSchMat.clone();sch.material.opacity=.15;
   lebTick.push((dt,tt)=>{const a=tt*.45+ph,p=t.root.position,x=hx+Math.sin(a)*1.6+.5*Math.sin(tt*1.3+ph),z=hz+Math.cos(a*1.3)*1.4;
-   t.root.rotation.y=Math.atan2(x-p.x,z-p.z);p.set(x,H(x,z)+hoch+.25*Math.sin(tt*2.1+ph),z);lebGang(t,1,dt)})}}
+   t.root.rotation.y=Math.atan2(x-p.x,z-p.z);const gy=H(x,z);p.set(x,gy+hoch+.25*Math.sin(tt*2.1+ph),z);sch.position.set(x,gy+.035,z);lebGang(t,1,dt)})}}
 // Wasser: Enten und Zitteraale schwimmen an der Oberfläche, Fische springen ab und zu heraus
 function lebSchwimmer(n,anz,o={}){
  for(const [i,j] of lebPlaetze(anz,lebNass,1,n.length*7)){
@@ -163,14 +168,33 @@ function fxWahrzeichen(dt){
  const [b,h]=FX_WZ,a=rand()*TAU,r=b==='flamme'?rand()*.9:rand()*.6;
  fxTeil(b,PX+Math.cos(a)*r,PY+h,PZ+Math.sin(a)*r,b==='dampf'?{v:[rnd(-.1,.1),.7,rnd(-.1,.1)],L:2.4,s0:.5,s1:1.6}:b==='flamme'?{v:[0,1.1,0],L:.7,s0:.5,s1:.1}:b==='kristall'?{v:[0,.5,0],L:1.4,s0:.25,s1:.05,rot:2}:{v:kugel(1.2),g:-1.5,L:.6,s0:.3,s1:.05})}
 
+// ---------- Luft: Pollen, Funken, Schneeflocken oder Blasen schweben um den Forscher ----------
+// [Bild, Farbe, Anzahl, Größe, Fallen(+)/Steigen(-), additiv]
+const LUFT={4:['funke',0xffa040,34,.12,-.55,1],6:['glitzer',0xffb3e0,30,.16,-.08,1],7:['kristall',0xffffff,60,.14,.7,0],10:['blase',0xcff6ff,26,.2,-.35,0]}[W]||['funke',0xfff2b0,40,.08,-.03,0];
+const luft=[];let luftHx=0,luftHz=0;
+function lebLuft(){
+ if(!FX_AN)return;const [b,c,n,gr,,add]=LUFT;
+ for(let k=0;k<n;k++){const sp=new T.Sprite(new T.SpriteMaterial({map:fxTex[b],color:c,transparent:true,depthWrite:false,fog:false,opacity:add?.75:.55,blending:add?T.AdditiveBlending:T.NormalBlending}));
+  sp.userData.moving=true;sp.renderOrder=4;sp.scale.setScalar(gr*(.7+rand()*.6));S.add(sp);
+  luft.push({sp,x:rnd(-10,10),y:rnd(.2,4.5),z:rnd(-10,10),ph:rand()*TAU,w:.6+rand()*.8})}}
+function luftSchritt(dt,t){
+ if(!luft.length)return;let hx=0,hz=0,hy=0;try{hx=hero.position.x;hz=hero.position.z;hy=hero.position.y}catch(e){}
+ const fall=LUFT[4];
+ for(const f of luft){
+  f.y-=fall*f.w*dt;f.x+=(Math.sin(t*.7*f.w+f.ph)*.35+.12)*dt;f.z+=Math.cos(t*.5*f.w+f.ph*1.3)*.3*dt;
+  if(f.y<0)f.y+=4.6;if(f.y>4.6)f.y-=4.6;
+  let rx=f.x-hx,rz=f.z-hz;if(rx>10)f.x-=20;if(rx<-10)f.x+=20;if(rz>10)f.z-=20;if(rz<-10)f.z+=20;
+  f.sp.position.set(f.x,hy+f.y,f.z);f.sp.material.rotation=f.ph+t*.3*f.w;
+  const rand_=Math.min(1,f.y*2,(4.6-f.y)*2);f.sp.material.opacity=(LUFT[5]?.75:.55)*rand_*(.6+.4*Math.sin(t*2*f.w+f.ph))}}
+
 // ---------- Alles einsetzen (aufgerufen von welt_gepraege.js nach dem Gepräge der Welt) ----------
 function lebStart(){
  lebWolken(W===9?12:7);
- lebFlieger('vogel',4,6,11,7,14,1.6);
- lebGaukler('schmetterling',5,3,.9);
- lebLaeufer('katze',1,{v:.9,ruhe:9});
- lebLaeufer('hase',2,{v:2,flieht:true,hops:true,sd:11});
- lebLaeufer('eichhoernchen',2,{v:1.6,flieht:true,sd:23});
+ lebFlieger('vogel',7,5,11,6,14,1.6);
+ lebGaukler('schmetterling',12,3,.9);
+ lebLaeufer('katze',2,{v:.9,ruhe:9,sch:.3});
+ lebLaeufer('hase',4,{v:2,flieht:true,hops:true,sd:11,sch:.28});
+ lebLaeufer('eichhoernchen',3,{v:1.6,flieht:true,sd:23,sch:.2});
  lebSchwimmer('ente',2,{v:.45,y:-.26});
  lebSchwimmer('fisch',3,{v:.8,s:2.2,springt:true});
  ({3:()=>lebGaukler('gluehwuermchen',4,1.6,1.3),4:()=>lebLaeufer('salamander',3,{v:.5,s:3,r:2,sd:41}),5:()=>lebLaeufer('maulwurf',2,{v:.4,s:3,r:2,ruhe:8,sd:43}),
@@ -179,6 +203,7 @@ function lebStart(){
    11:()=>lebLaeufer('kuh',2,{v:.5,r:3,ruhe:10,sd:61})}[W]||(()=>{}))();
  // Effekte aus dem 2D-Spiel (Fangen, Weiterentwicklung, Abzeichen, Füttern, Truhe)
  B.onFx=k=>lebFx(k);
+ lebLuft();
  let alt=null;
- movers.push(t=>{const dt=alt==null?0:Math.min(.1,Math.max(0,t-alt));alt=t;for(const m of lebMixer)m.update(dt);for(const f of lebTick)f(dt,t);fxWahrzeichen(dt);fxSchritt(dt)})}
-if(/dbg/.test(location.search))window.LEB={lebFx,lebBytes,lebMixer,fxAktiv,lebParse,wz:()=>lebWZteil,BX,BZ};
+ movers.push(t=>{const dt=alt==null?0:Math.min(.1,Math.max(0,t-alt));alt=t;for(const m of lebMixer)m.update(dt);for(const f of lebTick)f(dt,t);fxWahrzeichen(dt);fxSchritt(dt);luftSchritt(dt,t)})}
+if(/dbg/.test(location.search))window.LEB={luft,lebFx,lebBytes,lebMixer,fxAktiv,lebParse,wz:()=>lebWZteil,BX,BZ};

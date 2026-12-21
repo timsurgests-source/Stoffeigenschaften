@@ -10,6 +10,7 @@ import os, re
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEIL = open(os.path.join(R, '3d', 'welt12_leben.js'), encoding='utf8').read().split('//---TEIL ')
+WIND = open(os.path.join(R, '3d', 'wind.js'), encoding='utf8').read()
 TEIL = {t[0]: t.split('\n', 1)[1] for t in TEIL if t and t[0] in '123'}
 M = lambda s: '/*L12*/' + s + '/*/L12*/'
 
@@ -38,6 +39,12 @@ def einbau(datei, w):
     nach('function tree2(x,z,h,palette=foliage,arms=5,clumps=4,leaves=8){', "if((palette===foliage||palette===spring)&&baum12(x,z,h,palette===spring))return [];")
     nach('function pine(x,z,h,snowy=true){', "if(nadel12(x,z,h,snowy))return;")
     nach('function lamp(x,z){', "if(umg12('laterne',x,z,{rot:0})){obstacles.push([x,z,.18]);return}")
+    # Wind: Bäume und Büsche wiegen sich (gleiche Datei wie in welt.html)
+    vor('painted.color=new T.Color(0xffffff);', WIND)
+    nach("geo.setAttribute('position',new T.BufferAttribute(p,3));geo.setAttribute('dye',new T.BufferAttribute(col,3));", "{const sw=windSway(g,p);if(sw)geo.setAttribute('sway',new T.BufferAttribute(sw,1))}")
+    nach('function animateWorld(t){', 'windTakt(t);')
+    # Namen erst in der Nähe zeigen: Leute 10 m, Schilder und Türen 7 m
+    nach('let v=tagPoint.set(a.x,a.y+a.top+(a.lift||0),a.z).project(camera),hide=', "d>(a.see>=100?a.see:Math.min(a.see,a.kind==='sign'||a.kind==='door'?7:10))||")
     # Teil 3: Tiere, Wolken, Effekte (Forscher, Leute und Hindernisse stehen schon)
     vor('function valid(x,z){', TEIL['3'])
     nach('function animateWorld(t){', 'if(leben12Fn)leben12Fn(t);')

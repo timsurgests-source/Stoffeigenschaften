@@ -131,13 +131,18 @@ function leb12Gang(o,lauf,dt){
  o.w=(o.w||0)+((lauf?1:0)-(o.w||0))*(1-Math.exp(-dt*8));o.act.Move.setEffectiveWeight(o.w);o.act.Idle.setEffectiveWeight(1-o.w)}
 // Freie Stelle: begehbar im Umkreis r, nicht bei Leuten und Stoffmon
 const frei12=(x,z,r)=>valid(x,z)&&[0,1,2,3,4,5,6,7].every(k=>valid(x+Math.cos(k*.785)*r,z+Math.sin(k*.785)*r))&&!actors.some(a=>hypot(a.x-x,a.z-z)<3);
-function plaetze12(n,ok,r){const out=[];for(let k=0;k<600&&out.length<n;k++){const x=(rand()*2-1)*BX*.95,z=(rand()*2-1)*BZ*.95;if(ok(x,z)&&frei12(x,z,r)&&out.every(p=>hypot(p[0]-x,p[1]-z)>7))out.push([x,z])}return out}
+function plaetze12(n,ok,r){const out=[];for(let k=0;k<900&&out.length<n;k++){const x=(rand()*2-1)*BX*.95,z=(rand()*2-1)*BZ*.95;if((k>=600||wegNah12(x,z))&&ok(x,z)&&frei12(x,z,r)&&out.every(p=>hypot(p[0]-x,p[1]-z)>5))out.push([x,z])}return out}
+// Nahe am Weg (dort kommt man vorbei)
+const wegNah12=(x,z)=>{try{return wayD(x,z)<5}catch(e){return true}};
+// Weicher Schatten unter einem Tier
+const sch12Mat=new T.MeshBasicMaterial({color:0x2a2a1e,transparent:true,opacity:.3,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}),sch12Geo=new T.CircleGeometry(1,18).rotateX(-Math.PI/2);
+function schatten12(r,op){const m=new T.Mesh(sch12Geo,op?sch12Mat.clone():sch12Mat);if(op)m.material.opacity=op;m.scale.setScalar(r);m.userData.moving=true;m.renderOrder=1;S.add(m);return m}
 const alle12=()=>true;
 // Läufer: wandert umher, bleibt stehen, flieht vor dem Forscher (schnelle Tiere)
 function laeufer12(n,anz,o={}){
  for(const [hx,hz] of plaetze12(anz,o.ok||alle12,o.r||2.5)){
   const R=o.r||2.5,y0=o.y||0,t=leb12Bau(n,hx,H(hx,hz)+y0,hz,o.s||1,rand()*TAU);if(!t)return;
-  let ziel=null,warte=rand()*4;
+  let ziel=null,warte=rand()*4;const sch=schatten12(o.sch||.25);
   leb12Tick.push(dt=>{
    const p=t.root.position;let v=o.v||1,flucht=false;
    if(o.flieht){const dx=p.x-hero.position.x,dz=p.z-hero.position.z;if(hypot(dx,dz)<3.2){flucht=true;const a=Math.atan2(dx,dz);ziel=[hx+Math.sin(a)*R*.9,hz+Math.cos(a)*R*.9];v*=1.8}}
@@ -146,7 +151,7 @@ function laeufer12(n,anz,o={}){
    if(ziel){const dx=ziel[0]-p.x,dz=ziel[1]-p.z,d=hypot(dx,dz);
     if(d<.08){ziel=null;warte=1.5+rand()*(o.ruhe||5)}
     else{lauf=true;const k=Math.min(d,v*dt);p.x+=dx/d*k;p.z+=dz/d*k;let dr=Math.atan2(dx,dz)-t.root.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));t.root.rotation.y+=dr*Math.min(1,dt*(flucht?14:7))}}
-   p.y=H(p.x,p.z)+y0+(o.hops&&lauf?Math.abs(Math.sin(performance.now()/1000*9))*.12*(o.s||1):0);
+   const gy=H(p.x,p.z);p.y=gy+y0+(o.hops&&lauf?Math.abs(Math.sin(performance.now()/1000*9))*.12*(o.s||1):0);sch.position.set(p.x,gy+.035,p.z);
    leb12Gang(t,lauf,dt)})}}
 function flieger12(n,anz,h0,h1,r0,r1,s=1){
  for(let k=0;k<anz;k++){
@@ -155,9 +160,9 @@ function flieger12(n,anz,h0,h1,r0,r1,s=1){
   leb12Tick.push((dt,tt)=>{const a=ph+tt*sp;t.root.position.set(cx+Math.sin(a)*r,h+.8*Math.sin(tt*.5+ph),cz+Math.cos(a)*r);t.root.rotation.y=a+(sp>0?Math.PI/2:-Math.PI/2);t.root.rotation.z=sp>0?-.25:.25;leb12Gang(t,1,dt)})}}
 function gaukler12(n,anz,s,hoch){
  for(const [hx,hz] of plaetze12(anz,alle12,1)){
-  const ph=rand()*TAU,t=leb12Bau(n,hx,H(hx,hz)+hoch,hz,s);if(!t)return;
+  const ph=rand()*TAU,t=leb12Bau(n,hx,H(hx,hz)+hoch,hz,s);if(!t)return;const sch=schatten12(.1,.15);
   leb12Tick.push((dt,tt)=>{const a=tt*.45+ph,p=t.root.position,x=hx+Math.sin(a)*1.6+.5*Math.sin(tt*1.3+ph),z=hz+Math.cos(a*1.3)*1.4;
-   t.root.rotation.y=Math.atan2(x-p.x,z-p.z);p.set(x,H(x,z)+hoch+.25*Math.sin(tt*2.1+ph),z);leb12Gang(t,1,dt)})}}
+   t.root.rotation.y=Math.atan2(x-p.x,z-p.z);const gy=H(x,z);p.set(x,gy+hoch+.25*Math.sin(tt*2.1+ph),z);sch.position.set(x,gy+.035,z);leb12Gang(t,1,dt)})}}
 // Wasser: Wasserspiegel bei -0,18; Enten schwimmen, Fische springen ab und zu heraus
 function schwimmer12(n,orte,o={}){
  for(const [hx,hz] of orte){
@@ -204,12 +209,22 @@ function fx12Schritt(dt){
   const a=f.a;let x=f.p[0]+f.v[0]*a,y=f.p[1]+f.v[1]*a+.5*f.g*a*a,z=f.p[2]+f.v[2]*a;
   if(f.wirbel){const w=f.wirbel+a*6,r=.9*(1-q*.6);x+=Math.cos(w)*r;z+=Math.sin(w)*r}
   sp.visible=true;sp.position.set(x,y,z);sp.scale.setScalar(f.s0+(f.s1-f.s0)*q);sp.material.opacity=Math.min(1,a*8)*(1-q*q);sp.material.rotation+=f.rot*dt}}
+// Luft: Pollen schweben um den Forscher
+const luft12=[];
+if(FX12_AN)for(let k=0;k<40;k++){const sp=new T.Sprite(new T.SpriteMaterial({map:fx12Tex.funke,color:0xfff2b0,transparent:true,depthWrite:false,fog:false,opacity:.55}));
+ sp.userData.moving=true;sp.renderOrder=4;sp.scale.setScalar(.08*(.7+rand()*.6));S.add(sp);luft12.push({sp,x:rnd12(-10,10),y:rnd12(.2,4.5),z:rnd12(-10,10),ph:rand()*TAU,w:.6+rand()*.8})}
+function luft12Schritt(dt,t){
+ const hx=hero.position.x,hz=hero.position.z,hy=hero.position.y;
+ for(const f of luft12){
+  f.y+=.03*f.w*dt;f.x+=(Math.sin(t*.7*f.w+f.ph)*.35+.12)*dt;f.z+=Math.cos(t*.5*f.w+f.ph*1.3)*.3*dt;if(f.y>4.6)f.y-=4.6;
+  if(f.x-hx>10)f.x-=20;if(f.x-hx<-10)f.x+=20;if(f.z-hz>10)f.z-=20;if(f.z-hz<-10)f.z+=20;
+  f.sp.position.set(f.x,hy+f.y,f.z);f.sp.material.rotation=f.ph+t*.3*f.w;f.sp.material.opacity=.55*Math.min(1,f.y*2,(4.6-f.y)*2)*(.6+.4*Math.sin(t*2*f.w+f.ph))}}
 // Meldungen aus dem Spiel (Fangen, Stufe, Meister-Stern, Abzeichen)
 window.FX12=(k,t)=>{try{if(k==='toast'){t=String(t);if(/: Stufe 3$/.test(t))fx12('evo');else if(/: Stufe \d$|Meister-Stern/.test(t))fx12('futter');else if(/Abzeichen/.test(t))fx12('abzeichen');return}fx12(k)}catch(e){}};
 // Alles einsetzen
 try{
- wolken12(7);flieger12('vogel',4,6,11,7,14,1.6);gaukler12('schmetterling',5,3,.9);
- laeufer12('katze',1,{v:.9,ruhe:9});laeufer12('hase',2,{v:2,flieht:true,hops:true});laeufer12('eichhoernchen',2,{v:1.6,flieht:true});
+ wolken12(7);flieger12('vogel',7,5,11,6,14,1.6);gaukler12('schmetterling',12,3,.9);
+ laeufer12('katze',2,{v:.9,ruhe:9,sch:.3});laeufer12('hase',4,{v:2,flieht:true,hops:true,sch:.28});laeufer12('eichhoernchen',3,{v:1.6,flieht:true,sch:.2});
  if(W12===1){
   const see=[0,1,2,3].map(k=>{const a=k*1.6+.4,r=.45;return [LAKE[0]+Math.cos(a)*LAKE[2]*r,LAKE[1]+Math.sin(a)*LAKE[3]*r]});
   schwimmer12('ente',see.slice(0,2),{v:.45});schwimmer12('fisch',see.slice(2),{v:.8,s:2.2,springt:true});
@@ -223,5 +238,5 @@ try{
   laeufer12('taube',4,{v:.6,r:1.5,ok:(x,z)=>wayD(x,z)<.6})}
 }catch(e){console.warn('Tiere der Welt',e)}
 let alt12=null;
-leben12Fn=t=>{const dt=alt12==null?0:Math.min(.1,Math.max(0,t-alt12));alt12=t;for(const m of leb12Mixer)m.update(dt);for(const f of leb12Tick)f(dt,t);fx12Schritt(dt)};
-if(location.search.includes('dbg'))window.LEB12={fx12,leb12Mixer,fx12Aktiv,leb12Bytes,umg12Bytes,BODEN12};
+leben12Fn=t=>{const dt=alt12==null?0:Math.min(.1,Math.max(0,t-alt12));alt12=t;for(const m of leb12Mixer)m.update(dt);for(const f of leb12Tick)f(dt,t);fx12Schritt(dt);luft12Schritt(dt,t)};
+if(location.search.includes('dbg'))window.LEB12={luft12,fx12,leb12Mixer,fx12Aktiv,leb12Bytes,umg12Bytes,BODEN12};
