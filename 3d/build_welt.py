@@ -369,8 +369,8 @@ BRIDGE += r"""
 rep('<b>Salzhafen</b>', '<b class="wname">Welt</b>', 3)
 # Namen erst in der Nähe zeigen: Leute 10 m, Schilder und Türen 7 m (Aufträge ◆ bleiben weit sichtbar)
 rep('let v=tagPoint.set(a.x,a.y+a.top+(a.lift||0),a.z).project(camera),hide=', "let v=tagPoint.set(a.x,a.y+a.top+(a.lift||0),a.z).project(camera),hide=d>(a.see>=100?a.see:Math.min(a.see,a.kind==='sign'||a.kind==='door'?7:10))||")
-# Steuerkreis auf Touch-Geräten (iPad) größer; auf Handys bleibt er klein
-rep('#use{bottom:24px;right:24px}', '#use{bottom:24px;right:24px}@media(pointer:coarse){#pad{width:150px;height:150px;left:20px;bottom:20px}#stick{width:62px;height:62px}}')
+# Steuerkreis und Aktionsknopf auf Touch-Geräten (iPad) größer; auf Handys bleibt er klein
+rep('#use{bottom:24px;right:24px}', '#use{bottom:24px;right:24px}@media(pointer:coarse) and (min-width:681px) and (min-height:521px){#pad{width:150px;height:150px;left:20px;bottom:20px}#stick{width:62px;height:62px}#use{width:116px;height:116px;font-size:17px}}')
 # Wind: Bäume und Büsche wiegen sich (Malmaterial + Schwinggewicht beim Backen + Takt in animateWorld)
 rep('painted.color=new T.Color(0xffffff);', WIND + 'painted.color=new T.Color(0xffffff);')
 rep("geo.setAttribute('position',new T.BufferAttribute(p,3));geo.setAttribute('dye',new T.BufferAttribute(col,3));", "geo.setAttribute('position',new T.BufferAttribute(p,3));geo.setAttribute('dye',new T.BufferAttribute(col,3));{const sw=windSway(g,p);if(sw)geo.setAttribute('sway',new T.BufferAttribute(sw,1))}")
