@@ -351,3 +351,15 @@ Nicht direkt in den markierten Stellen der HTML-Dateien ändern.
   Alle Läufer und Schmetterlinge haben einen weichen Schatten.
 - **Namen** erscheinen erst in der Nähe: Leute 10 m, Schilder und Türen 7 m. Auftragsziele (◆) bleiben weit sichtbar.
 - **Zeile unten** (Welten 3–11): nur noch der nächste Auftrag. Antippen zeigt alles (Fortschritt, Futterbeutel, Alltagsfunde).
+
+## Grafik-Probe Funkenstadt (21.12.2026)
+
+`3d/grafik.js` (wird von `build_welt.py` in `welt.html` eingesetzt) bringt in **Funkenstadt (Welt 3)** drei Stufen:
+
+- **Stufe 2** (Start): Pixeldichte bis 1,8, Kantenglättung (4× MSAA), Leuchten (Bloom), Farbstimmung, dichtes Gras (etwa 21 600 Halme, ein Zeichenbefehl je 12 × 12 Felder, Wind, weicht dem Forscher aus).
+- **Stufe 1:** Pixeldichte bis 1,6, keine Kantenglättung, Leuchten, Farbstimmung, halbes Gras.
+- **Stufe 0:** wie vorher.
+
+Läuft das Spiel nach 4 Sekunden im Schnitt unter 45 Bildern pro Sekunde, schaltet es von selbst eine Stufe herunter.
+Zum Vergleichen: `welt.html?w=3&gfx=0` / `gfx=1` / `gfx=2` (feste Stufe). `gfx=` schaltet die Probe auch in anderen Welten ein.
+Ohne `gfx=` bleiben alle anderen Welten unverändert.

@@ -12,6 +12,7 @@ R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UMG = open(os.path.join(R, '3d', 'umgebung.js'), encoding='utf8').read().split('//---TEIL 2---\n')
 LEB = open(os.path.join(R, '3d', 'leben.js'), encoding='utf8').read().split('//---TEIL 2---\n')  # Wahrzeichen, Tiere, Effekte
 WIND = open(os.path.join(R, '3d', 'wind.js'), encoding='utf8').read()  # Bäume wiegen sich im Wind
+GFX = open(os.path.join(R, '3d', 'grafik.js'), encoding='utf8').read()  # Grafik-Stufen, Leuchten, Farbstimmung, Gras
 h = subprocess.check_output(['git', 'show', '74591c3:3d/salzhafen.html'], cwd=R).decode()
 
 def rep(a, b, n=1):
@@ -371,6 +372,11 @@ rep('<b>Salzhafen</b>', '<b class="wname">Welt</b>', 3)
 rep('let v=tagPoint.set(a.x,a.y+a.top+(a.lift||0),a.z).project(camera),hide=', "let v=tagPoint.set(a.x,a.y+a.top+(a.lift||0),a.z).project(camera),hide=d>(a.see>=100?a.see:Math.min(a.see,a.kind==='sign'||a.kind==='door'?7:10))||")
 # Steuerkreis und Aktionsknopf auf Touch-Geräten (iPad) größer; auf Handys bleibt er klein
 rep('#use{bottom:24px;right:24px}', '#use{bottom:24px;right:24px}@media(pointer:coarse) and (min-width:681px) and (min-height:521px){#pad{width:150px;height:150px;left:20px;bottom:20px}#stick{width:62px;height:62px}#use{width:116px;height:116px;font-size:17px}}')
+# Grafik-Stufen (grafik.js): Leuchten nach dem Zeichnen, Größen anpassen, Modul vor der Steuerung einsetzen
+rep("R.setRenderTarget(compositor.buffer);R.render(S,camera);R.setRenderTarget(null);", "R.setRenderTarget(compositor.buffer);R.render(S,camera);gfxBloom();R.setRenderTarget(null);")
+rep("function paint(){if(reflection)reflection();", "function paint(now){gfxMessen(now);if(reflection)reflection();")
+rep("compositor.buffer.setSize(v.x,v.y);", "compositor.buffer.setSize(v.x,v.y);gfxFit();")
+rep("$('view').onclick=()=>{", GFX + "$('view').onclick=()=>{")
 # Wind: Bäume und Büsche wiegen sich (Malmaterial + Schwinggewicht beim Backen + Takt in animateWorld)
 rep('painted.color=new T.Color(0xffffff);', WIND + 'painted.color=new T.Color(0xffffff);')
 rep("geo.setAttribute('position',new T.BufferAttribute(p,3));geo.setAttribute('dye',new T.BufferAttribute(col,3));", "geo.setAttribute('position',new T.BufferAttribute(p,3));geo.setAttribute('dye',new T.BufferAttribute(col,3));{const sw=windSway(g,p);if(sw)geo.setAttribute('sway',new T.BufferAttribute(sw,1))}")
