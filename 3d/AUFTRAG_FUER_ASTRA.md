@@ -357,3 +357,63 @@ Zur Höhe: Die Sitzfläche von `3d/models/umgebung/bank.glb` liegt bei etwa 0,45
 - Bitte einen Branch mit einem PR liefern, wie bisher. `welt.html`, `kolbenhausen.html` und `salzhafen.html` bitte nicht ändern.
 
 Den Rest übernimmt Claude: Wege der Leute (über Plätze, zur Bank, zurück), Ausweichen und Begrüßen.
+
+## Neu 21.12.2026: Schönere Grafik bei gleicher Größe und Geschwindigkeit (Probewelt Funkenstadt)
+
+Das Spiel soll hochwertiger aussehen. Es darf dabei aber nicht größer werden und auf dem iPad nicht langsamer laufen.
+Bitte zuerst **nur Funkenstadt** (Welt 3) umbauen. Danach vergleichen wir vorher und nachher und entscheiden über die anderen Welten.
+
+**Messung heute in Funkenstadt** (alle sichtbaren Dreiecke der Szene, ungefähr):
+- eingebackene Landschaft: 630 000
+- Modelle (Leute, Stoffmon, Tiere, Wahrzeichen): 750 000
+
+Den größten Teil der Modelle machen die Figuren aus.
+
+| Gruppe | Dreiecke heute (Mittel / höchstens) | Größe heute | Auf dem Bildschirm |
+|---|---|---|---|
+| Bewohner und Trainer | 14 300 / 25 400 | ~380 KB | klein, meist weit weg |
+| Stoffmon | 12 200 / 14 600 | ~310 KB | klein bis mittel |
+| Gebäude | 5 200 / 8 100 | ~210 KB | groß, immer im Bild |
+| Wahrzeichen | 3 200 / 4 000 | ~200 KB | groß, Mittelpunkt der Welt |
+| Tiere | 1 200 / 1 700 | ~18 KB | klein |
+
+### 1. Packen (Dateien kleiner, gleiches Aussehen)
+
+- Ecken, Normalen und Farben mit **`KHR_mesh_quantization`** speichern:
+  - Positionen als `SHORT` (normalisiert, Maßstab über die Knoten-Skalierung)
+  - Normalen als `BYTE` (normalisiert)
+  - Farben als `UNSIGNED_BYTE` (normalisiert)
+  - Zeiten und Werte der Animationen bleiben `FLOAT`.
+- **Kein Draco und kein Meshopt.** Das Spiel liest die Dateien mit einem eigenen kleinen Lader. Quantisierung kann Claude leicht einbauen, für Draco und Meshopt bräuchte es zusätzliche Programmteile.
+- Ziel: Dateien etwa halb so groß. Man darf keinen Unterschied sehen, auch nicht beim Zittern in Animationen.
+
+### 2. Schöner ohne Mehraufwand fürs iPad (in die Farben einbacken)
+
+- **Weiche Schatten** in Ecken, Falten und unter Dächern (Ambient Occlusion) fest in die Vertexfarben einbacken. Dazu ein leichtes Licht von oben: oben etwas heller, unten etwas dunkler.
+- **Sanfte Farbverläufe** statt flacher Einzelfarben, zum Beispiel Dachziegel, Fassaden, Haare und Kleidung.
+- **Eine abgestimmte Farbpalette für Funkenstadt** (warm, Funken, Kupfer, Gelb), damit Gebäude, Wahrzeichen und Leute zusammenpassen.
+- Das alles steckt nur in den Farben. Es kommen keine Bilddateien und keine zusätzlichen Lichter dazu.
+
+### 3. Bessere Modelle bei gleicher Gesamtmenge (Dreiecke umverteilen)
+
+Was man aus der Spielkamera kaum sieht, wird sparsamer. Was groß im Bild ist, darf feiner werden. Die Summe soll höchstens so groß sein wie heute.
+
+| Gruppe | Neue Obergrenze | Hinweis |
+|---|---|---|
+| Bewohner und Trainer | **7 000** | Gesicht und Silhouette bleiben gut erkennbar. Gespart wird an Stellen, die man nicht sieht (Fußsohlen, Innenseiten, sehr runde Teile) |
+| Stoffmon | **9 000** | dasselbe |
+| Gebäude | **12 000** | mehr Details: Fensterrahmen, Dachkanten, Schornsteine, Schilder |
+| Wahrzeichen | **20 000** | darf deutlich schöner werden, es ist der Blickfang |
+| Tiere, Umgebung | wie heute | |
+
+Die Animationsnamen (`Idle`, `Greet`, `Explain`, bei Stoffmon wie bisher), die Knotennamen, die Maße und die Blickrichtung (+z) bleiben gleich. Dann muss im Spiel nichts angepasst werden.
+
+### Lieferung
+
+- Welche Dateien:
+  - alle Funkenstadt-Dateien: Gebäude `funkenstadt_*.glb`, die 12 Bewohner, die Trainer `tr_f1` bis `tr_f3`, die Stoffmon von Funkenstadt mit ihren Stufe-3-Formen sowie `wahrzeichen/funkenstadt_wahrzeichen.glb` und `wahrzeichen/funkenstadt_kulisse.glb`
+  - mit **denselben Dateinamen**, damit die alte und die neue Fassung leicht zu vergleichen sind
+- Dazu eine kurze Tabelle: Datei, Dreiecke vorher und nachher, KB vorher und nachher.
+- Bitte einen Branch mit einem PR, wie bisher. `welt.html`, `kolbenhausen.html` und `salzhafen.html` bitte nicht ändern.
+
+Claude erweitert den Lader um die gepackten Dateien und vergleicht dann Ladezeit, Bildrate und Aussehen vorher und nachher.
