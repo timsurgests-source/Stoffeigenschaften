@@ -5,9 +5,11 @@
 var leben12Fn=null;
 const B12_BILDER=['gras','weg','schnee','erde','fels','sand'],umg12Bytes={},bild12={},leb12Bytes={},FX12_NAMEN='funke stern glitzer blase dampf flamme tropfen kristall blitz ring'.split(' ');
 const UMG12='laubbaum_1 laubbaum_2 laubbaum_3 nadelbaum_1 nadelbaum_2 nadelbaum_schnee laterne'.split(' ');
+const WZ12=W12===1?['kolbenhausen_wahrzeichen','kolbenhausen_kulisse']:['salzhafen_wahrzeichen','salzhafen_kulisse','salzhafen_schiffe'];
 const TIER12=('vogel schmetterling ente fisch katze hase eichhoernchen wolke_1 wolke_2 wolke_3 '+(W12===1?'frosch schneehase salamander maulwurf':'taube')).split(' ');
 await Promise.all([
  ...UMG12.map(n=>fetch('./models/umgebung/'+n+'.glb').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b)umg12Bytes[n]=b}).catch(()=>{})),
+ ...WZ12.map(n=>fetch('./models/wahrzeichen/'+n+'.glb').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b)leb12Bytes[n]=b}).catch(()=>{})),
  ...TIER12.map(n=>fetch('./models/tiere/'+n+'.glb').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b)leb12Bytes[n]=b}).catch(()=>{})),
  ...B12_BILDER.map(n=>new Promise(res=>{const im=new Image();im.onload=()=>{bild12[n]=im;res()};im.onerror=()=>res();im.src='./textures/'+n+'.jpg'})),
  ...FX12_NAMEN.map(n=>new Promise(res=>{const im=new Image();im.onload=()=>{bild12['fx_'+n]=im;res()};im.onerror=()=>res();im.src='./textures/effekte/'+n+'.png'}))]);
@@ -93,6 +95,8 @@ function nadel12(x,z,h,snowy){
  obstacles.push([x,z,.3*h]);return true}
 //---TEIL 3---
 // ---------- Tiere, Wolken und Effekte (bewegte Teile, werden nicht eingebacken) ----------
+const leb12Glas=new T.MeshLambertMaterial({vertexColors:true,transparent:true,opacity:.32,depthWrite:false,side:T.DoubleSide});
+const leb12M=([g,h,gl])=>gl?leb12Glas:h?leb12Hell:leb12Mat;
 const leb12Cache={},leb12Mat=new T.MeshLambertMaterial({vertexColors:true}),leb12Hell=new T.MeshBasicMaterial({vertexColors:true}),leb12Mixer=[],leb12Tick=[];
 function leb12Parse(n){
  if(n in leb12Cache)return leb12Cache[n];const buf=leb12Bytes[n];if(!buf)return leb12Cache[n]=null;
@@ -107,7 +111,7 @@ function leb12Parse(n){
    if(at.NORMAL!=null)g.setAttribute('normal',new T.BufferAttribute(rd(at.NORMAL),3));else g.computeVertexNormals();
    if(at.COLOR_0!=null){const ca=gl.accessors[at.COLOR_0],c=rd(at.COLOR_0),k=ca.type==='VEC4'?4:3,cnt=c.length/k,o=new Float32Array(cnt*3);
     for(let i=0;i<cnt;i++){o[i*3]=c[i*k];o[i*3+1]=c[i*k+1];o[i*3+2]=c[i*k+2]}g.setAttribute('color',new T.BufferAttribute(o,3))}
-   const mt=(gl.materials||[])[p.material]||{};return [g,!!(mt.extensions&&mt.extensions.KHR_materials_unlit)||!!mt.emissiveFactor]}));
+   const mt=(gl.materials||[])[p.material]||{};return [g,!!(mt.extensions&&mt.extensions.KHR_materials_unlit)||!!mt.emissiveFactor,mt.alphaMode==='BLEND']}));
   const clips=(gl.animations||[]).map(a=>new T.AnimationClip(a.name,-1,a.channels.map(({sampler,target})=>{
    const s=a.samplers[sampler],p=target.path,Tr=p==='rotation'?T.QuaternionKeyframeTrack:T.VectorKeyframeTrack;
    return new Tr('n'+target.node+'.'+(p==='rotation'?'quaternion':p==='translation'?'position':'scale'),rd(s.input),rd(s.output),s.interpolation==='STEP'?T.InterpolateDiscrete:undefined)})));
@@ -116,10 +120,10 @@ function leb12Parse(n){
 function leb12Bau(n,x,y,z,s=1,rot=0){
  const d=leb12Parse(n);if(!d)return null;const gl=d.gl;
  const objs=gl.nodes.map((nd,i)=>{let o;
-  if(nd.mesh!=null){const ps=d.geos[nd.mesh];if(ps.length===1)o=new T.Mesh(ps[0][0],ps[0][1]?leb12Hell:leb12Mat);else{o=new T.Group();for(const [g,h] of ps)o.add(new T.Mesh(g,h?leb12Hell:leb12Mat))}}
+  if(nd.mesh!=null){const ps=d.geos[nd.mesh];if(ps.length===1)o=new T.Mesh(ps[0][0],leb12M(ps[0]));else{o=new T.Group();for(const q of ps)o.add(new T.Mesh(q[0],leb12M(q)))}}
   else o=new T.Group();
   o.name='n'+i;if(nd.translation)o.position.fromArray(nd.translation);if(nd.rotation)o.quaternion.fromArray(nd.rotation);if(nd.scale)o.scale.fromArray(nd.scale);
-  o.traverse(c=>c.userData.moving=true);return o});
+  o.traverse(c=>{c.userData.moving=true;if(c.material===leb12Glas)c.renderOrder=3});return o});
  gl.nodes.forEach((nd,i)=>(nd.children||[]).forEach(c=>objs[i].add(objs[c])));
  const root=new T.Group();for(const r of gl.scenes[gl.scene||0].nodes)root.add(objs[r]);
  root.position.set(x,y,z);root.scale.setScalar(s);root.rotation.order='YXZ';root.rotation.y=rot;root.userData.moving=1;S.add(root);
@@ -221,7 +225,19 @@ function luft12Schritt(dt,t){
   f.sp.position.set(f.x,hy+f.y,f.z);f.sp.material.rotation=f.ph+t*.3*f.w;f.sp.material.opacity=.55*Math.min(1,f.y*2,(4.6-f.y)*2)*(.6+.4*Math.sin(t*2*f.w+f.ph))}}
 // Meldungen aus dem Spiel (Fangen, Stufe, Meister-Stern, Abzeichen)
 window.FX12=(k,t)=>{try{if(k==='toast'){t=String(t);if(/: Stufe 3$/.test(t))fx12('evo');else if(/: Stufe \d$|Meister-Stern/.test(t))fx12('futter');else if(/Abzeichen/.test(t))fx12('abzeichen');return}fx12(k)}catch(e){}};
+// Wahrzeichen auf dem Platz, Kulisse hinter dem Kartenrand, in Salzhafen Segelschiffe auf dem Meer (Astras Lieferung, PR 45)
+const WZ12_ORT=W12===1?{wz:[2.8,3.4],kul:[BX+14,0,-Math.PI/2]}:{wz:[4,.8],kul:[0,-BZ-20,0,1.5],schiffe:[-4,19]};
+let wz12Teil=null;
+function wahrzeichen12(){
+ const n=W12===1?'kolbenhausen':'salzhafen',o=WZ12_ORT,[x,z]=o.wz;
+ wz12Teil=leb12Bau(n+'_wahrzeichen',x,H(x,z)-.03,z,1,Math.atan2(hero.position.x-x,hero.position.z-z));
+ if(wz12Teil)obstacles.push([x,z,1.9]);
+ // Fuß etwas eingesenkt, damit am Hang keine Kante in der Luft hängt
+ const [kx,kz,kr,ky]=o.kul;leb12Bau(n+'_kulisse',kx,ky??H(kx,kz)-2.5,kz,1.15,kr);
+ if(o.schiffe)leb12Bau('salzhafen_schiffe',o.schiffe[0],-.34,o.schiffe[1],1,Math.PI)}
+
 // Alles einsetzen
+try{wahrzeichen12()}catch(e){console.warn('Wahrzeichen',e)}
 try{
  wolken12(7);flieger12('vogel',7,5,11,6,14,1.6);gaukler12('schmetterling',12,3,.9);
  laeufer12('katze',2,{v:.9,ruhe:9,sch:.3});laeufer12('hase',4,{v:2,flieht:true,hops:true,sch:.28});laeufer12('eichhoernchen',3,{v:1.6,flieht:true,sch:.2});
@@ -239,4 +255,4 @@ try{
 }catch(e){console.warn('Tiere der Welt',e)}
 let alt12=null;
 leben12Fn=t=>{const dt=alt12==null?0:Math.min(.1,Math.max(0,t-alt12));alt12=t;for(const m of leb12Mixer)m.update(dt);for(const f of leb12Tick)f(dt,t);fx12Schritt(dt);luft12Schritt(dt,t)};
-if(location.search.includes('dbg'))window.LEB12={luft12,fx12,leb12Mixer,fx12Aktiv,leb12Bytes,umg12Bytes,BODEN12};
+if(location.search.includes('dbg'))window.LEB12={wz:()=>wz12Teil,luft12,fx12,leb12Mixer,fx12Aktiv,leb12Bytes,umg12Bytes,BODEN12};

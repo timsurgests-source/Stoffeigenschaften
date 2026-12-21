@@ -335,6 +335,10 @@ Nicht direkt in den markierten Stellen der HTML-Dateien ändern.
 - **Tiere:** wie in den Welten 3–11; in Kolbenhausen dazu Frösche am See, Schneehasen im Schnee, Salamander an der Lava,
   Maulwürfe in der Mine; in Salzhafen Tauben auf den Wegen, Enten und springende Fische im Hafenbecken.
 - **Effekte:** Fangen, Stufe 3 (Weiterentwicklung), Füttern, Meister-Stern, Abzeichen; in Kolbenhausen glitzern Truhen und Stoffproben.
+- **Wahrzeichen und Kulissen** (Astras Lieferung, PR 45, `models/wahrzeichen/`): Kolbenhausen: Erlenmeyerkolben auf dem Platz
+  zwischen Startplatz und Arena, Hügel mit Windrad und Uhrturm im Osten hinter dem Kartenrand. Salzhafen: Trennbrunnen neben
+  dem Trennlabor, Felsküste mit Gradierwerk im Norden, drei Segelschiffe auf dem Meer im Süden. Orte in `WZ12_ORT`.
+  Durchsichtige Teile (Material mit `alphaMode: BLEND`, z. B. Glas) werden halb durchsichtig gezeichnet.
 - Test: `?dbg` gibt `window.LEB12`.
 
 ## Mehr Leben (21.12.2026): Wind, Luft, Tiere an den Wegen, weniger Text
