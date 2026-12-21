@@ -324,6 +324,11 @@ Format genau wie beim letzten Auftrag: neue Dateien in `3d/models/wahrzeichen/`,
 Fachlich bitte genau: Beim Destillieren steigt der Dampf in den Kühler und tropft als Flüssigkeit ins Auffanggefäß; beim Filtrieren bleibt der Feststoff im Filter.
 Den Platz auf der Karte sucht Claude aus.
 
+## Stand 21.12.2026: Wahrzeichen und Kulissen der Welten 1 und 2 eingebaut
+
+- Alle fünf Modelle aus PR 45 stehen im Spiel: Erlenmeyerkolben und Hügel mit Windrad in Kolbenhausen,
+  Trennbrunnen, Felsküste mit Gradierwerk und Segelschiffe in Salzhafen. Das Glas wird durchsichtig gezeichnet. Danke!
+
 ## Neu 21.12.2026: Gehen und Sitzen für alle Figuren
 
 Die Welten sollen lebendiger wirken. Bäume wiegen sich jetzt im Wind, Pollen schweben, mehr Tiere laufen an den Wegen.
