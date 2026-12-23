@@ -1,0 +1,72 @@
+// Stadt: ein Material fuer alle Bauteile (24 Oberflaechen aus dem Texturstapel), Fensterglas mit Zimmern dahinter, Feuer, Sole, Laternen
+import * as T from 'three/webgpu';
+import {Fn,If,vec2,vec3,vec4,float,int,attribute,varying,uv,mix,max,min,dot,cross,sign,smoothstep,clamp,normalize,dFdx,dFdy,cameraViewMatrix,cameraPosition,positionWorld,normalWorldGeometry,struct,abs,floor,fract,sin,pow,reflect,exp,step,select,hash,positionLocal,cameraProjectionMatrix,modelWorldMatrix,length} from 'three/tsl';
+import {W,U,lade} from './welt.js';
+import {S,nPack,NAMEN} from './schichten.js';
+import {netzLaden,netzSetzen} from './netze.js';
+import {himmelFarbe,himmelGrob} from './himmel.js';
+import {LAMPE} from './gelaende.js';
+const Erg=struct({c:'vec3',r:'float',n:'vec3',e:'vec3',ao:'float'},'Stadt'),L=n=>NAMEN.indexOf(n);
+export const stadt={};
+// Zimmer hinter der Scheibe: Strahl gegen eine Kiste, einfache Waende, warmes Licht von oben
+const zimmer=Fn(([q,vt,z,an])=>{ // q = Ort auf der Fassade (m), vt = Blick im Fensterraum (x rechts, y hoch, z hinein)
+ const g=vec3(2.3,2.45,2.6),p=vec3(fract(q.x.div(g.x)).mul(g.x),fract(q.y.div(g.y)).mul(g.y),0).toVar(),d=vt.toVar();
+ const tx=select(d.x.greaterThan(0),g.x.sub(p.x),p.x.negate()).div(d.x),ty=select(d.y.greaterThan(0),g.y.sub(p.y),p.y.negate()).div(d.y),tz=g.z.div(d.z.max(.05)),t=min(abs(tx),min(abs(ty),tz)).toVar(),h=p.add(d.mul(t)).toVar();
+ const wand=select(tz.lessThanEqual(t.add(.001)),vec3(.62,.46,.30),select(abs(ty).lessThanEqual(t.add(.001)),select(d.y.greaterThan(0),vec3(.42,.32,.22),vec3(.22,.13,.07)),vec3(.50,.38,.26))).toVar();
+ // Regal / Bilder an der Rueckwand
+ const r=step(.62,hash(floor(h.xy.mul(vec2(2.6,1.9))).dot(vec2(17,91)).add(z.mul(977)))).mul(step(tz,t.add(.001)));wand.mulAssign(mix(1,.45,r));
+ const l=vec3(g.x.mul(.5),g.y.mul(.72),g.z.mul(.55)).sub(h),E=float(1).div(dot(l,l).add(.35));
+ return wand.mul(E.mul(an).add(.012));
+});
+function material(){
+ const m=new T.MeshStandardNodeMaterial({metalness:0}),P=positionWorld,ton=attribute('ton','vec4'),inf=attribute('info','vec4');
+ const vT=varying(ton,'vTon'),vI=varying(inf,'vInfo');
+ const e=Fn(()=>{
+  const q=uv().toVar(),i=vI.x.mul(255).add(.5).floor().toInt().toVar(),art=vI.y.mul(255).add(.5).floor().toInt().toVar(),s=float(1).div(S.meter.element(i)).toVar(),dx=dFdx(q).toVar(),dy=dFdy(q).toVar(),px=dFdx(P).toVar(),py=dFdy(P).toVar();
+  const u=q.mul(s),gx=dx.mul(s),gy=dy.mul(s),A=S.a.sample(u).depth(i).grad(gx,gy).toVar(),nn=nPack(S.n.sample(u).depth(i).grad(gx,gy),1.25).toVar();
+  const N=normalize(normalWorldGeometry).toVar(),det=dx.x.mul(dy.y).sub(dx.y.mul(dy.x)).toVar(),sg=sign(det).toVar();
+  const t0=px.mul(dy.y).sub(py.mul(dx.y)).mul(sg).add(vec3(1e-7,0,0)).toVar(),T_=normalize(t0.sub(N.mul(dot(N,t0)))).toVar(),b0=py.mul(dx.x).sub(px.mul(dy.x)).mul(sg).add(vec3(0,1e-7,0)).toVar(),B=normalize(b0.sub(N.mul(dot(N,b0)))).toVar(); // B zeigt im Bild nach unten
+  const n=normalize(T_.mul(nn.x).sub(B.mul(nn.y)).add(N.mul(nn.z))).toVar(),c=A.rgb.mul(vT.rgb).mul(2).toVar(),r=A.a.toVar(),em=vec3(0).toVar(),ao=vT.a.toVar(),V=normalize(P.sub(cameraPosition)).toVar();
+  // Alterung: grosse Flecken, Schmutz in Ecken, Moos auf Daechern, Algen und Naesse am Wasser
+  const qf=vec2(P.x.add(P.z).mul(.71),P.y.add(P.x.sub(P.z).mul(.35))),g=S.r.sample(qf.mul(1/37)).toVar(),f=S.r.sample(qf.mul(1/9)).toVar(),holz=i.greaterThanEqual(L('balken')).and(i.lessThanEqual(L('planken_grau')));
+  c.mulAssign(mix(.80,1.20,g.r.mul(.6).add(f.g.mul(.4))));const ecke=smoothstep(.62,.18,ao.add(f.b.sub(.5).mul(.25)));c.mulAssign(mix(vec3(1),vec3(.60,.52,.42),ecke.mul(.75)));
+  const dachS=step(L('pfannen')-.5,i.toFloat()).mul(step(i.toFloat(),L('reet')+.5)),moos=dachS.mul(smoothstep(.52,.74,g.g.mul(.6).add(f.r.mul(.4)))).mul(smoothstep(.2,.6,N.y));c.assign(mix(c,c.mul(vec3(.62,.80,.36)).add(vec3(.006,.012,.002)),moos.mul(.7)));
+  const hoehe=P.y.add(f.r.sub(.5).mul(.5)).toVar(),alge=smoothstep(.85,.25,hoehe);c.assign(mix(c,c.mul(vec3(.34,.46,.26)),alge.mul(.85)));const nassW=smoothstep(.55,.15,hoehe);
+  const nassO=U.nass.mul(smoothstep(.55,.95,N.y)).mul(smoothstep(.35,.75,g.b.mul(.5).add(f.a.mul(.5)))).mul(float(1).sub(dachS.mul(.6)));const na=max(nassW,nassO).toVar();c.mulAssign(mix(1,.58,na));r.assign(mix(r,r.mul(.30),na));
+  em.addAssign(c.mul(vI.z.mul(vI.z)).mul(LAMPE).mul(U.lampen));
+  If(art.greaterThan(0),()=>{
+   If(art.equal(1).or(art.equal(9)),()=>{ // Glas: leicht wellig, Spiegelung des Himmels, Zimmer dahinter
+    const w=S.r.sample(q.mul(.9)).rg.sub(.5).mul(.05).add(S.r.sample(q.mul(.21).add(vT.gb)).ba.sub(.5).mul(.035));n.assign(normalize(N.add(T_.mul(w.x)).add(B.mul(w.y))));
+    const z=vT.r.toVar(),an=select(art.equal(1),smoothstep(.0,.03,U.fenster.mul(.62).sub(z)),float(0)).toVar(),vt=vec3(dot(V,T_),dot(V,B).negate(),dot(V,N).negate()),R=reflect(V,n).toVar(),F=float(.045).add(pow(float(1).sub(clamp(dot(V,n).negate(),0,1)),5).mul(.955));
+    const gard=smoothstep(.0,.25,abs(fract(q.x.mul(5.3).add(sin(q.y.mul(1.7)).mul(.12))).sub(.5))).mul(.35).add(.65),vor=step(.45,vT.g);
+    const innen=mix(zimmer(vec2(q.x,q.y.negate()),vt,z,an.mul(6.5)),vec3(.78,.60,.40).mul(gard).mul(an.mul(1.6).add(.05)),vor.mul(.55)).mul(vec3(1.35,.92,.55));
+    const him=mix(vec3(.10,.085,.07).mul(U.sonneFarbe.g.mul(.22).add(.02)),himmelFarbe(normalize(vec3(R.x,max(R.y,.004),R.z))),smoothstep(-.03,.05,R.y)).mul(mix(.35,1,smoothstep(.12,.55,ao)));
+    em.assign(innen.mul(float(1).sub(F)).add(him.mul(F)));c.assign(vec3(.01));r.assign(.09);ao.assign(0)});
+   If(art.equal(2),()=>{em.assign(vec3(1.0,.60,.26).mul(U.lampen.mul(U.lampen).mul(11).add(.06)));c.assign(vec3(.3,.28,.24));r.assign(.3)});
+   If(art.equal(3),()=>{const t=U.zeit,k=S.r.sample(vec2(q.x.mul(.55),q.y.mul(.35).add(t.mul(.55)))).r.add(S.r.sample(vec2(q.x.mul(1.1).add(.3),q.y.mul(.8).add(t.mul(.9)))).g).mul(.5),h=clamp(q.y.negate(),0,1);const g_=smoothstep(.28,.72,k.add(float(.42).sub(h.mul(.55))));em.assign(mix(vec3(.10,.012,.002),vec3(1,.36,.06),g_).mul(g_.mul(14).add(.6)).add(vec3(1,.75,.3).mul(smoothstep(.62,.95,g_)).mul(9)));c.assign(vec3(0))});
+   If(art.equal(4),()=>{ // Sole: flaches Wasser ueber Salz, je Becken gefaerbt
+    const t=U.zeit,w=S.n.sample(P.xz.mul(.33).add(vec2(t.mul(.018),t.mul(.011)))).depth(int(L('putz_alt'))),k1=S.r.sample(P.xz.mul(.42).add(vec2(t.mul(.022),t.mul(.013)))).rg.sub(.5),k2=S.r.sample(P.xz.mul(1.31).sub(vec2(t.mul(.041),t.mul(-.017)))).ba.sub(.5),wn=k1.mul(.055).add(k2.mul(.028)).toVar();
+    n.assign(normalize(vec3(wn.x,1,wn.y)));const R=reflect(V,n).toVar();R.y.assign(max(R.y,.01));const co=clamp(dot(V,n).negate(),.02,1),F=float(.021).add(pow(float(1).sub(co),5).mul(.979));
+    const gr=P.xz.add(V.xz.div(max(V.y.negate(),.18)).mul(.16)).add(wn.mul(.5)),bo=S.a.sample(gr.mul(1/2.6)).depth(int(L('salz'))).rgb,weg=float(.22).div(co),li=U.sonneFarbe.mul(U.sonne.y.max(0)).mul(.32).add(himmelGrob(vec3(0,1,0)).mul(1.0)).mul(ao);
+    const sig=float(1).sub(clamp(vT.rgb.mul(2),0,1)).mul(5.2),dl=exp(sig.mul(weg).negate()).toVar(),kaust=pow(smoothstep(.35,.8,k1.x.add(k2.x).add(.5)),2).mul(.35).add(.9);
+    em.assign(bo.mul(dl).mul(kaust).add(vT.rgb.mul(.35).mul(float(1).sub(dl))).mul(li).mul(float(1).sub(F)).add(himmelFarbe(normalize(R)).mul(F)));c.assign(vec3(0));r.assign(.08);ao.assign(0)});
+  });
+  return Erg(max(c,0),clamp(r,.05,1),n,em,ao);
+ })().toVar();
+ m.colorNode=e.get('c');m.roughnessNode=e.get('r');m.normalNode=normalize(cameraViewMatrix.mul(vec4(e.get('n'),0)).xyz);m.emissiveNode=e.get('e');m.aoNode=e.get('ao');return m;
+}
+export async function stadtBau(szene){
+ const [N,inf]=await Promise.all([netzLaden('stadt.netz',3),lade('stadt.json','json')]);stadt.info=inf;const m=material();stadt.mat=m;
+ const mesh=n=>{const x=netzSetzen(new T.Mesh(N[n],m));x.name='Stadt '+n;x.castShadow=x.receiveShadow=true;return x},frei=['rotor','boot','boot2'];
+ for(const n in N)if(!frei.includes(n)){const x=mesh(n);x.matrixAutoUpdate=false;szene.add(x)}
+ for(const p of inf.pumpen){const g=new T.Group(),x=mesh('rotor');g.add(x);g.position.set(...p);szene.add(g);const v=.75+Math.random()*.25;W.takt.push(dt=>{g.rotation.x+=dt*v})}
+ // Boote am Pier: schaukeln
+ for(const [n,x,z,a,ph] of [['boot',-9.5,13.6,8,0],['boot2',-33.5,13.7,176,2.1],['boot',-16.4,13.55,-4,4.2]]){const g=new T.Group();g.add(mesh(n));g.position.set(x,0,z);szene.add(g);W.takt.push(()=>{const t=W.t+ph;g.position.y=Math.sin(t*.9)*.035+Math.sin(t*1.53)*.02;g.rotation.set(Math.sin(t*1.1)*.045,-a*Math.PI/180+Math.sin(t*.31)*.03,Math.sin(t*.8+1)*.022)})}
+ // Lichtschein um die Laternen
+ const L_=inf.lampen,p=[],e=[],ix=[];L_.forEach((l,i)=>{for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]]){p.push(l[0],l[1],l[2]);e.push(a,b,l[3],i)}const o=i*4;ix.push(o,o+1,o+2,o,o+2,o+3)});
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('ecke',new T.Float32BufferAttribute(e,4));g.setIndex(ix);
+ const lm=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false,blending:T.AdditiveBlending}),ec=attribute('ecke','vec4'),vE=varying(ec,'vEcke');
+ lm.vertexNode=Fn(()=>{const c=cameraViewMatrix.mul(vec4(positionLocal,1)).toVar(),d=c.z.negate();c.xy.addAssign(ec.xy.mul(ec.z).mul(float(1.15).add(d.mul(.012))));c.z.addAssign(.35);return cameraProjectionMatrix.mul(c)})();
+ lm.colorNode=Fn(()=>{const d=length(vE.xy),a=pow(max(float(1).sub(d),0),2.6).mul(.42).add(pow(max(float(1).sub(d.mul(2.6)),0),3).mul(1.1));return vec4(vec3(1,.56,.22).mul(a).mul(U.lampen).mul(1.5),1)})();
+ const lx=new T.Mesh(g,lm);lx.frustumCulled=false;lx.renderOrder=30;lx.name='Laternenschein';szene.add(lx);
+}
