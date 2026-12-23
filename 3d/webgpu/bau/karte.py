@@ -22,7 +22,7 @@ def strahl(o,d):
     r=s.run(o.astype(np.float32),d.astype(np.float32),output=True);return np.where(r['primID']<0,1e9,r['tfar']),r['Ng']
 # Standflaeche: hoechstens 55 cm ueber dem Boden (Stufen, Schwellen), am Pier von oben
 oben=np.where(pier&(H<.5),2.35,H+.55);o=np.stack([X,oben,Z],-1).reshape(-1,3);d=np.broadcast_to(np.array([0,-1,0]),o.shape);t,_=strahl(o,d);y=oben.ravel()-t;y=y.reshape(X.shape);Y=np.where((t.reshape(X.shape)<9)&(y>H+.01),y,H)
-deck=((X>PIER['x1']-7.2)&(X<.6)&(abs(Z-PIER['z'])<PIER['b']/2-.05))|((X>PIER['x1']-7.2)&(X<PIER['x1']+1.0)&(Z>PIER['z']-PIER['b']/2-3.3)&(Z<PIER['z']+PIER['b']/2-.05))
+deck=((X>PIER['x1']-1.1)&(X<.6)&(abs(Z-PIER['z'])<PIER['b']/2-.05))|((X>PIER['x1']-1.1)&(X<PIER['x1']+7.1)&(Z>PIER['z']-PIER['b']/2-3.3)&(Z<PIER['z']+PIER['b']/2-.05))
 Y=np.where(deck,PIER['h']+.01,np.where(pier&(H<.5),-9,Y))
 nass=Y<-.30
 # Waende: waagerechte Strahlen in drei Hoehen und acht Richtungen

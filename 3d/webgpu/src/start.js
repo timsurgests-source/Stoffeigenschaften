@@ -43,7 +43,11 @@ async function start(){
  gueteSetzen(q.has('stufe')?+q.get('stufe'):guete.stufe);if(q.has('stufe'))guete.auto=false;
  addEventListener('resize',()=>{kam.aspect=innerWidth/innerHeight;kam.updateProjectionMatrix();gueteSetzen(guete.stufe)});
  ladeText('Licht und Schatten werden vorbereitet …');await new Promise(r=>setTimeout(r,60));
- if(!spiel.frei)fahrt();for(let i=0;i<3;i++){bild(1/60);await R.backend.device.queue.onSubmittedWorkDone();ladeStand(.9+.03*(i+1));await new Promise(r=>setTimeout(r,20))}
+ if(!spiel.frei)fahrt();
+ for(let i=0;i<4;i++){
+  // erstes Bild zeichnet wirklich alles, auch was gerade nicht zu sehen ist: dann ruckelt es spaeter nicht
+  const m=[];if(i===0){for(const f of W.takt)f(1/60);sonne.shadow.needsUpdate=true;szene.traverse(o=>{m.push([o,o.visible,o.frustumCulled]);o.visible=true;o.frustumCulled=false});B.kette.render()}else bild(1/60);for(const [o,v,f] of m){o.visible=v;o.frustumCulled=f}
+  await R.backend.device.queue.onSubmittedWorkDone();ladeStand(.9+.025*(i+1));await new Promise(r=>setTimeout(r,20))}
  ladeStand(1);ladeWeg();t=performance.now();
  R.setAnimationLoop(()=>{const n=performance.now(),ms=n-t,dt=Math.min(.05,ms/1000);t=n;bild(dt);gueteTakt(ms)});
 }

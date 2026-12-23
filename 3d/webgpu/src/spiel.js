@@ -10,13 +10,14 @@ import {ZEITEN,REIHE} from './licht.js';
 import {zeitSetzen} from './himmel.js';
 import {funken} from './effekte.js';
 import {gueteTafel} from './guete.js';
+import {B} from './bild.js';
 export const spiel={an:false,fahrt:null,foto:false};
 const V=(x,y,z)=>new T.Vector3(x,y,z),tasten=new Set(),joy={x:0,y:0},leute=[],tiere=[];
-const S={gier:.35,nick:.17,weit:4.5,ist:4.5,ruhe:0,siegel:new Set(),schritt:0,redet:null,tempo:0};let held,truhe=V(15.8,2.6,-42.2),nah=null;
+const S={gier:.06,nick:.15,weit:4.5,ist:4.5,ruhe:0,siegel:new Set(),schritt:0,redet:null,tempo:0};let letzt=null;let held,truhe=V(15.8,2.6,-42.2),nah=null;
 const winkel=a=>Math.atan2(Math.sin(a),Math.cos(a));
 export async function spielBau(szene){
  await Promise.all([karteLaden(),figurenLaden(szene)]);
- held=spiel.held=new Figur('forscher',{s:1,dreh:Math.PI,fern:200,ph:0});held.nah=60;held.pos.set(8.2,steh(8.2,13.6),13.6);held.schnell=11;
+ held=spiel.held=new Figur('forscher',{s:1,dreh:Math.PI,fern:200,ph:0});held.nah=60;held.pos.set(5.3,steh(5.3,20.2),20.2);held.schnell=11;
  for(const l of LEUTE){const f=new Figur(l.id,{s:1,dreh:Math.atan2(l.d[0],l.d[1])});f.pos.set(l.x,steh(l.x,l.z),l.z);f.l=l;f.grund=f.dreh;leute.push(f);if(!frei(l.x,l.z))console.warn('Platz gesperrt:',l.id)}
  const tier=(n,x,z,s,o)=>{const f=new Figur(n,{s});f.pos.set(x,steh(x,z),z);Object.assign(f,{x0:x,z0:z,t:Math.random()*9},o);tiere.push(f);return f};
  tier('salzling',47.6,66.3,.85,{art:'huepf',r:1.6});tier('salzling',34.9,79.0,.7,{art:'huepf',r:1.1});tier('destillo',23.6,57.6,.9,{art:'steht',dreh:-1.2});tier('sandkrab',-2.6,61.6,.8,{art:'seit',r:2.6,dreh:-2.3});tier('tropfi',-9.5,17.5,.8,{art:'schwimmt',r:3.4,schatten:0});
@@ -96,6 +97,7 @@ function takt(dt){
   else if(f.art==='schwimmt'){const a=f.t*.42;f.pos.set(f.x0+Math.cos(a)*f.r,-.42+Math.sin(f.t*1.7)*.05,f.z0+Math.sin(a)*f.r*.6);f.dreh=Math.atan2(-Math.sin(a),Math.cos(a)*.6);f.spiele(Math.sin(f.t*.23)>.86?'Joy':'Swim')}}
  // Kamera
  if(spiel.fahrt)spiel.fahrt.takt(dt);else if(!spiel.frei){const q=kameraZiel(dt);W.kamera.position.copy(q.p);W.kamera.lookAt(q.z);const f=(innerWidth<innerHeight?66:52)+sanft(3,5.6,S.tempo)*4;W.kamera.fov+=(f-W.kamera.fov)*(1-Math.exp(-dt*3));W.kamera.updateProjectionMatrix()}
+ {const f=S.redet||letzt,z=S.redet||f?S.zeig:0;if(S.redet)letzt=S.redet;B.g.tief.value=z<.02?0:z;if(f)B.g.fokus.value=W.kamera.position.distanceTo(_v.copy(f.pos).setY(f.pos.y+f.hoehe*.7))}
  held.sicht=S.ist>.8;W.kamera.updateMatrixWorld();figurenTakt(dt);anzeige();
 }
 const voll=(x,z)=>{for(const f of leute)if((f.pos.x-x)**2+(f.pos.z-z)**2<.34&&(f.pos.x-x)**2+(f.pos.z-z)**2<(f.pos.x-held.pos.x)**2+(f.pos.z-held.pos.z)**2)return true;return false};

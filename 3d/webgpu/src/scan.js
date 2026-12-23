@@ -17,6 +17,7 @@ function material(A_,N_,opt={}){
    const N=t.N,w=vec3(N.x.abs(),N.y.abs(),N.z.abs()).pow(vec3(3)).toVar(),su=w.x.add(w.y).add(w.z),z=select(w.x.greaterThan(w.z),P.zy,P.xy),uvd=select(w.y.div(su).greaterThan(.6),P.xz,z).mul(1/2.3).toVar(),d=S.a.sample(uvd).depth(int(FELS)).rgb.toVar(),dl=dot(d,vec3(.33)).div(.20);
    c.mulAssign(mix(1,clamp(dl,.35,1.9),.62));const g=S.r.sample(P.xz.mul(1/23).add(P.y.mul(.05))).toVar();c.mulAssign(mix(.82,1.16,g.g));
    const moos=smoothstep(.55,.85,n.y.add(g.r.sub(.5).mul(.6))).mul(smoothstep(1.6,3.4,P.y)).mul(opt.fels);c.assign(mix(c,vec3(.075,.095,.028).mul(dl.mul(.6).add(.5)),moos.mul(.72)));
+   if(opt.fels===1){const o=smoothstep(.55,.82,N.y).mul(smoothstep(4.5,6.5,P.y.add(g.r.sub(.5).mul(2)))).toVar(),wi=S.a.sample(P.xz.mul(1/2.4)).depth(int(NAMEN.indexOf('wiese')));c.assign(mix(c,wi.rgb.mul(vec3(1.25,1.12,.95)),o));r.assign(mix(r,.9,o));n.assign(normalize(mix(n,N,o.mul(.6))))}
    const hh=P.y.add(g.b.sub(.5).mul(1.1)),na=smoothstep(1.0,.25,hh).toVar();c.assign(mix(c,c.mul(vec3(.36,.42,.27)),na.mul(.9)));r.assign(mix(r,r.mul(.35),smoothstep(.7,.1,hh)));
   }
   if(opt.schiff){const hh=P.y.add(S.r.sample(P.xz.mul(.13)).r.sub(.5).mul(.35)),na=smoothstep(.75,.2,hh);c.assign(mix(c,c.mul(vec3(.42,.50,.34)),na.mul(.85)));r.assign(mix(r,.22,na));c.mulAssign(1.25)}

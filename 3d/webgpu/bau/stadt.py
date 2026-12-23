@@ -25,7 +25,7 @@ for k,qs in (('hinten_a',HINTEN[:2]),('hinten_b',HINTEN[2:])):
         q=dict(q);n,ty=q.pop('n'),q.pop('typ');cx,cz,d,b,t=q.pop('cx'),q.pop('cz'),math.radians(q.pop('dreh')),q.pop('b'),q.pop('t');w=v3(-math.cos(d),0,math.sin(d));u=v3(math.sin(d),0,math.cos(d));o=v3(cx,boden(cx,cz)+.05,cz)+w*t/2-u*b/2;M.rng=np.random.default_rng(90+int(cz)+60);f=F(o,u,(0,1,0));bau[ty](M,f,b,t,frei=(1,1),**q);lampe(M,*f.p(b*.5+1.5 if ty=='speicher' else b*.5+.85,2.3,.02),arm=tuple(w),st=.6)
 M=teil('kirche',6);f=F((KIRCHE['front'],boden(KIRCHE['front']+4,KIRCHE['z'])+.02,KIRCHE['z']),(0,0,1),(0,1,0));hs.kirche(M,f)
 for s in (-1,1):lampe(M,*f.p(s*1.75,3.1,.02),arm=(-1,0,0),st=.8)
-M=teil('siederei',7);hs.siederei(M,SIEDEREI['x0'],SIEDEREI['x1'],SIEDEREI['z0'],SIEDEREI['z1'],KAI+.02);lampe(M,SIEDEREI['x0']-.02,KAI+2.7,55+2.35,arm=(-1,0,0),st=.8)
+M=teil('siederei',7);hs.siederei(M,SIEDEREI['x0'],SIEDEREI['x1'],SIEDEREI['z0'],SIEDEREI['z1'],KAI+.02);lampe(M,SIEDEREI['x0']-.02,KAI+4.05,55,arm=(-1,0,0),st=1.)
 M=teil('gradier',8);an.gradierwerk(M,GRADIER['x'],GRADIER['z0'],GRADIER['z1'],2.0)
 M=teil('saline',9);an.saline(M,SALINE,SALINE['h'],None);INFO['pumpen']=[]
 for x,z in ((34.6,88.),(86.2,80.)):INFO['pumpen'].append(an.windpumpe(M,x,boden(x,z),z))

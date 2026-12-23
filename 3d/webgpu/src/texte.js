@@ -7,7 +7,7 @@ export const LEUTE=[
  {id:'finn',n:'Finn',rolle:'Kranwärter',x:10.7,z:-11.2,d:[-.3,1],t:['Dieser Kran ist aus Holz. Früher liefen Menschen innen in einem großen Rad und hoben so schwere Fässer.','Schau dir das Pflaster an, wenn die Sonne tief steht. Jede Pfütze ist ein Spiegel!']},
  {id:'bodo_hafen',n:'Bodo',rolle:'Markthändler',x:13.3,z:18.6,d:[-1,.1],t:['Salz, Körbe, alles frisch! Probier mal: Salz löst sich in Wasser, in Öl aber nicht.','Darum rührt man das Salz zuerst in den Essig. Das Öl kommt erst danach in die Salatsoße.']},
  {id:'jorge',n:'Jorge',rolle:'Seefahrer',x:-13.6,z:9.6,d:[.6,-.6],t:['Na, gefällt dir mein Schiff? Trinkwasser ist an Bord wertvoller als Gold.','In einem Liter Meerwasser stecken ungefähr 35 Gramm Salz. Davon bekommt man nur noch mehr Durst!']},
- {id:'ole',n:'Ole',rolle:'Fischer',x:-50.6,z:9.4,d:[-1,.15],t:['Pssst, die Fische! Siehst du den Glanz auf dem Wasser? Das ist zum Glück nur die Sonne und kein Öl.','Öl schwimmt oben, weil es eine kleinere Dichte als Wasser hat.']},
+ {id:'ole',n:'Ole',rolle:'Fischer',x:-45.6,z:10.4,d:[-1,.25],t:['Pssst, die Fische! Siehst du den Glanz auf dem Wasser? Das ist zum Glück nur die Sonne und kein Öl.','Öl schwimmt oben, weil es eine kleinere Dichte als Wasser hat.']},
  {id:'kira',n:'Kira',rolle:'baut Sandburgen',x:1.4,z:55.2,d:[.4,-.9],t:['Für meine Burg brauche ich feinen Sand. Den siebe ich!','Beim Sieben trennt man nach der Korngröße: Der Kies bleibt oben, der Sand fällt durch.']},
 ];
 export const STATIONEN={

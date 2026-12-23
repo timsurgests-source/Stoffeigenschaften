@@ -35,6 +35,9 @@ function material(){
   const hoehe=P.y.add(f.r.sub(.5).mul(.5)).toVar(),alge=smoothstep(.85,.25,hoehe);c.assign(mix(c,c.mul(vec3(.34,.46,.26)),alge.mul(.85)));const nassW=smoothstep(.55,.15,hoehe);
   const nassO=U.nass.mul(smoothstep(.55,.95,N.y)).mul(smoothstep(.35,.75,g.b.mul(.5).add(f.a.mul(.5)))).mul(float(1).sub(dachS.mul(.6)));const na=max(nassW,nassO).toVar();c.mulAssign(mix(1,.58,na));r.assign(mix(r,r.mul(.30),na));
   em.addAssign(c.mul(vI.z.mul(vI.z)).mul(LAMPE).mul(U.lampen));
+  // Feuerschein im Siedehaus (Feuerloecher bei x=28.2, z=53.3 bis 56.7)
+  If(P.x.greaterThan(21.5).and(P.x.lessThan(38.2)).and(P.z.greaterThan(49.8)).and(P.z.lessThan(60.2)).and(P.y.lessThan(9.5)),()=>{const l=vec3(27.7,2.35,clamp(P.z,53.3,56.7)).sub(P).toVar(),d2=dot(l,l),t=U.zeit,fl=sin(t.mul(7.3)).mul(.07).add(sin(t.mul(12.7).add(1)).mul(.05)).add(sin(t.mul(3.1)).mul(.06)).add(1);
+   em.addAssign(c.mul(vec3(17,5.6,1.15)).mul(max(dot(n,l).div(d2.sqrt().add(.01)),0).mul(.8).add(.2).div(d2.add(.55)).mul(smoothstep(28.5,27.9,P.x)).add(.06)).mul(ao).mul(fl).mul(U.fensterHell))});
   If(art.greaterThan(0),()=>{
    If(art.equal(1).or(art.equal(9)),()=>{ // Glas: leicht wellig, Spiegelung des Himmels, Zimmer dahinter
     const w=S.r.sample(q.mul(.9)).rg.sub(.5).mul(.05).add(S.r.sample(q.mul(.21).add(vT.gb)).ba.sub(.5).mul(.035));n.assign(normalize(N.add(T_.mul(w.x)).add(B.mul(w.y))));
@@ -44,7 +47,10 @@ function material(){
     const him=mix(vec3(.10,.085,.07).mul(U.sonneFarbe.g.mul(.22).add(.02)),himmelFarbe(normalize(vec3(R.x,max(R.y,.004),R.z))),smoothstep(-.03,.05,R.y)).mul(mix(.35,1,smoothstep(.12,.55,ao)));
     em.assign(innen.mul(float(1).sub(F)).add(him.mul(F)));c.assign(vec3(.01));r.assign(.09);ao.assign(0)});
    If(art.equal(2),()=>{em.assign(vec3(1.0,.60,.26).mul(U.lampen.mul(U.lampen).mul(11).mul(U.fensterHell.mul(.8).add(.2)).add(.06)));c.assign(vec3(.3,.28,.24));r.assign(.3)});
-   If(art.equal(3),()=>{const t=U.zeit,k=S.r.sample(vec2(q.x.mul(.55),q.y.mul(.35).add(t.mul(.55)))).r.add(S.r.sample(vec2(q.x.mul(1.1).add(.3),q.y.mul(.8).add(t.mul(.9)))).g).mul(.5),h=clamp(q.y.negate(),0,1);const g_=smoothstep(.28,.72,k.add(float(.42).sub(h.mul(.55))));em.assign(mix(vec3(.10,.012,.002),vec3(1,.36,.06),g_).mul(g_.mul(14).add(.6)).add(vec3(1,.75,.3).mul(smoothstep(.62,.95,g_)).mul(9)));c.assign(vec3(0))});
+   If(art.equal(3),()=>{ // Feuer: ziehende Flammen, unten hell, oben dunkler Rauch, Glut am Boden
+    const t=U.zeit,h=clamp(q.y.negate().sub(.1),0,1).toVar(),z=S.r.sample(vec2(q.x.mul(.21),q.y.mul(.17).add(t.mul(.21)))).rg.sub(.5).mul(.55),k=S.r.sample(vec2(q.x.mul(.62),q.y.mul(.34).add(t.mul(.62))).add(z)).r.mul(.62).add(S.r.sample(vec2(q.x.mul(1.35).add(.3),q.y.mul(.72).add(t.mul(1.02))).add(z)).g.mul(.38)).toVar();
+    const fl=smoothstep(.44,.86,k.add(float(.36).sub(h.mul(.60)))).toVar(),kern=smoothstep(.72,1,fl).mul(smoothstep(.62,.05,h)),glut=smoothstep(.16,.02,h).mul(S.r.sample(q.mul(1.7)).b.mul(.9).add(.35));
+    em.assign(vec3(.07,.012,.003).add(vec3(2.1,.52,.055).mul(fl)).add(vec3(1.5,.85,.20).mul(kern)).add(vec3(1.7,.36,.04).mul(glut)).mul(U.fensterHell.mul(1.15)));c.assign(vec3(0))});
    If(art.equal(4),()=>{ // Sole: flaches Wasser ueber Salz, je Becken gefaerbt
     const t=U.zeit,w=S.n.sample(P.xz.mul(.33).add(vec2(t.mul(.018),t.mul(.011)))).depth(int(L('putz_alt'))),k1=S.r.sample(P.xz.mul(.42).add(vec2(t.mul(.022),t.mul(.013)))).rg.sub(.5),k2=S.r.sample(P.xz.mul(1.31).sub(vec2(t.mul(.041),t.mul(-.017)))).ba.sub(.5),wn=k1.mul(.055).add(k2.mul(.028)).toVar();
     n.assign(normalize(vec3(wn.x,1,wn.y)));const R=reflect(V,n).toVar();R.y.assign(max(R.y,.01));const co=clamp(dot(V,n).negate(),.02,1),F=float(.021).add(pow(float(1).sub(co),5).mul(.979));

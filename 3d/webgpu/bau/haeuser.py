@@ -268,7 +268,7 @@ def siederei(M,x0,x1,z0,z1,y0):
         g=F(B.p(x,-.02,.06),B.u*sg*.42+B.w*.9,B.v);M.kasten(g,0,1.62,0,2.95,-.04,.04,'planken',(.95,.85,.78),fase=.01,teil=1.2)
         for y in (.4,2.5):M.kasten(g,.05,1.58,y-.09,y+.09,.04,.08,'planken',(.8,.7,.65),quer=True)
     # innen: Boden, Siedepfanne auf Mauerwerk, Feuer
-    M.quad(B.p(0,.02,0),B.p(T,.02,0),B.p(T,.02,-L),B.p(0,.02,-L),'weg',(.7,.65,.6),teil=1.6)
+    M.quad(B.p(0,.02,0),B.p(T,.02,0),B.p(T,.02,-L),B.p(0,.02,-L),'quader',(.62,.60,.58),teil=1.6)
     for f in (S,N_):M.flaeche(f,Box(0,0,L,tr),'planken',w*.8,raster=1.6,w=-.1,rueck=True)
     M.flaeche(R,giebel,'planken',w*.8,raster=1.6,w=-.1,rueck=True);p=B.ab(T/2-2.6,0,-6.2);M.kasten(p,0,5.2,0,1.0,-6.2,0,'ziegel',(.75,.7,.68),teil=1.)
     M.kasten(p,-.1,5.3,1.0,1.42,-6.3,.1,'eisen',(.8,.8,.85),fase=.02,ohne='V',teil=1.5);M.quad(p.p(0,1.32,0),p.p(5.2,1.32,0),p.p(5.2,1.32,-6.2),p.p(0,1.32,-6.2),'putz',(1.2,1.2,1.15),extra=WASSER,teil=1.3)

@@ -66,6 +66,7 @@ for (cx,cz,r,hh) in [(LEUCHTTURM['x'],LEUCHTTURM['z'],6.5,None)]+[(b['cx'],b['cz
 kq=recht(KIRCHE['front']-2,KIRCHE['front']+31,KIRCHE['z']-8,KIRCHE['z']+8);hh=float(h[(kq<0)&(X<KIRCHE['front']+8)].mean());h=mix(h,hh,1-ss(1,11,kq));print('Kirche',round(hh,2))
 # --- Bodenmischung (0 pflaster 1 wiese 2 sand 3 rippel 4 fels 5 weg 6 kiesel 7 salz)
 hz,hx=np.gradient(h,.25);stei=np.hypot(hx,hz)
+oben=np.where(ZZ<-50,ss(-.7,-1.5,dl),0);stei2=stei*(1-oben*.75)   # Kante der Landzunge: Gras bis an die Klippe
 b=np.zeros((8,N,N),np.float32);n1=fbm(3,3,140);n2=fbm(11,3,150);n3=rausch(1,160)
 b[1]=1
 def leg(i,t):
@@ -74,18 +75,18 @@ def leg(i,t):
     b[i]+=t
 su=ZZ>40;leg(3,np.where(su&(dl<0),(1-ss(1.6,2.9,h+n1*.45))*(1-ss(17,30,ein+n2*4)),0)*(1-ss(18,34,X)))
 leg(3,dune*ss(-.1,.5,n2+.15)*.75);leg(2,np.where(ZZ>43,1-ss(.55,1.05,h+n1*.12),0));leg(6,np.where(ZZ>43,(1-ss(.15,.45,h+n1*.2))*ss(.0,.45,n2+n3*.3),0)*(h>-1.2))
-leg(6,np.where((ZZ<-46)&(dl>-4),ss(1.6,.6,h),0));leg(4,ss(.62,.95,stei+n1*.12)*(ZZ<-46));leg(4,ss(.35,.62,n1+n2*.4)*ss(-9,-3,dl)*(ZZ<-58)*(dl<2)*.9)
+leg(6,np.where((ZZ<-46)&(dl>-4),ss(1.6,.6,h),0));leg(4,ss(.62,.95,stei2+n1*.12)*(ZZ<-46));leg(4,ss(.55,.85,n1+n2*.4)*ss(-9,-3,dl)*(ZZ<-58)*(dl<2)*.8)
 leg(2,(h<-1.0)*1.);leg(5,ss(.42,.8,fbm(6,3,170))*.55*(ein>30));leg(5,wm*.97)
 leg(5,(1-ss(.0,2.2,pf+n1*.5))*np.where(imf,1,1)*.95);leg(7,np.where(imf,ss(.05,.5,bt),0));leg(7,np.where(pf<3,ss(.28,.6,n1+n3*.35)*(1-ss(0,3,pf))*.6,0))
-leg(5,(1-ss(-1.5,2.5,kq+n1*1.5))*.9);leg(5,(1-ss(0,3,gd+n1))*.9);leg(5,(1-ss(.3,2.6,q+n1*.8))*.9)
+leg(5,(1-ss(-1.5,2.5,kq+n1*1.5))*.9);leg(5,(1-ss(0,3,gd+n1))*.9);leg(5,(1-ss(.3,2.6,q+n1*.8))*.9);tor=recht(13.5,22.5,53.2,56.8);leg(5,(1-ss(0,2.2,tor+n1*.6))*.9)
 stadt=(X>14)&(X<39.5)&(ZZ>-46)&(ZZ<43);leg(5,stadt*ss(.0,.5,n1+.4)*.7);leg(0,((ZZ>-13.2)&(ZZ<-8.6)&(X>14)&(X<36))|((ZZ>22.4)&(ZZ<29.6)&(X>14)&(X<34)))
 leg(0,(X>-1)&(X<17.6)&(ZZ>KAI_Z[0]-.5)&(ZZ<KAI_Z[1]+.5))
 b/=b.sum(0)
 # --- Grasdichte: wo Wiese ist, ueber Wasser, nicht auf Wegen; Strandhafer auf den Duenen
-gras=b[1]*(1-ss(.75,1.1,stei))*(h>.9);hafer=dune*ss(-.35,.4,n1+.1)*(1-wm)*(h>2.0)
+gras=b[1]*(1-ss(.75,1.1,stei2))*(h>.9);hafer=dune*ss(-.35,.4,n1+.1)*(1-wm)*(h>2.0)
 for c in [(b_['cx'],b_['cz'],max(b_['b'],b_['t'])*.62) for b_ in HINTEN]+[(LEUCHTTURM['x'],LEUCHTTURM['z'],5.)]:
     d=np.hypot(X-c[0],ZZ-c[1]);gras*=ss(c[2]-.6,c[2]+.8,d)
-gras*=ss(0,1.5,kq);hoch=ss(-.2,.6,fbm(7,3,180))                                  # Halmhoehe
+gras*=ss(0,1.5,kq);gras*=ss(.0,.6,q);hafer=hafer*ss(.0,.6,q)*ss(.2,1.8,tor);gras*=ss(.2,1.8,tor);hoch=ss(-.2,.6,fbm(7,3,180))                                  # Halmhoehe
 np.save(f'{Z}/h.npy',h.astype(np.float32))
 h5=h[::2,::2];mn,mx=float(h5.min()),float(h5.max());hu=np.round((h5-mn)/(mx-mn)*65535).astype(np.uint16);hu.tofile(f'{Z}/hoehe.bin')
 k=lambda a:cv2.resize(a.astype(np.float32),(1024,1024),interpolation=cv2.INTER_AREA)
