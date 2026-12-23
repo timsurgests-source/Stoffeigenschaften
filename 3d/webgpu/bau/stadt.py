@@ -78,6 +78,12 @@ rs=np.random.default_rng(77)
 sx,sz=SCHIFF['x'],SCHIFF['z']
 for t_,n in (('gross_rumpf','gross_rumpf'),('gross_oben','gross_takel'),('gross_segel','gross_segel')):setz(t_,n,sx,.05,sz,180)
 for t_,n in (('mittel','mittel_rumpf'),('mittel','mittel_takel'),('mittel','mittel_segel')):setz(t_,n,-66.,.0,-31.,-28)
+def taue(n,x,y_,z,dreh):                                           # Mittellinien der Taue in Weltlage: [Radius, x,y,z, ...]
+    c,q=math.cos(math.radians(dreh)),math.sin(math.radians(dreh));aus=[]
+    for t in json.load(open(f'scan_roh/{n}_taue.json')):
+        P=np.array(t[1:]).reshape(-1,3);a,b=P[:,2].copy(),P[:,0].copy();P[:,2]=c*a-q*b;P[:,0]=q*a+c*b;aus.append([t[0],*np.round(P+np.array([x,y_,z]),3).ravel().tolist()])
+    return aus
+json.dump(dict(schiff=taue('gross_takel',sx,.05,sz,180),fern=taue('mittel_takel',-66.,0.,-31.,-28)),open('fertig/taue.json','w'),separators=(',',':'))
 # Klippen entlang der Landzunge
 kp=[np.array(p,float) for p in KAP];kl=np.cumsum([0]+[np.linalg.norm(b-a) for a,b in zip(kp,kp[1:])])
 def kap(s_):i=int(np.clip(np.searchsorted(kl,s_)-1,0,len(kp)-2));t=(s_-kl[i])/(kl[i+1]-kl[i]);return kp[i]*(1-t)+kp[i+1]*t

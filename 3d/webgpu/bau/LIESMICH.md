@@ -9,7 +9,7 @@ Alle Befehle laufen im Arbeitsordner. Die `.mjs`-Dateien dafür dorthin kopieren
 
 1. Bilder: `python bau/schichten.py`, `python bau/dornen.py`, `python bau/scan_tex.py`, `python bau/zweige.py tafel`, `python bau/baeume.py bilder`,
    dann `node ktx.mjs bau/auftrag_bilder.json` und `node ktx.mjs auftrag_scan.json`; Himmel: `python bau/himmel.py`; Schaum: `python bau/schaum.py`
-2. Scans vereinfachen: `node scans.mjs`, danach `python bau/takel_putzen.py`
+2. Scans vereinfachen: `node scans.mjs` (Taue der Schiffe kommen als Mittellinien in eigene Dateien, `scan.js` zeichnet sie als Bänder)
 3. Gelände: `python bau/gelaende.py`, `node gelaende_netz.mjs`, `python bau/gelaende_webp.py`
 4. Bäume: `python bau/baeume.py`, `node packen.mjs welt_roh/baum fertig/baum.netz`
 5. Stadt: `python bau/stadt.py`, `node schattennetz.mjs`, dann `packen.mjs` für `stadt`, `scan` und `schatten`

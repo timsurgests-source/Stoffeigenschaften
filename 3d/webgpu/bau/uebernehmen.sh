@@ -2,6 +2,6 @@
 # Kopiert die fertig gebauten Dateien aus dem Arbeitsordner ($1, enthaelt fertig/ und ktx/) nach ../assets
 set -e; Q=${1:?Arbeitsordner fehlt}; A="$(cd "$(dirname "$0")/.." && pwd)/assets"; mkdir -p "$A"/{gelaende,himmel,schicht,scan,baum}
 kop(){ cmp -s "$1" "$2" || { cp -L "$1" "$2"; echo "neu: ${2#$A/}"; }; }
-for f in stadt.json stadt.netz.gz scan.netz.gz schatten.netz.gz baum.json baum.netz.gz figuren.json figuren.netz.gz karte.gz schaum.webp; do kop "$Q/fertig/$f" "$A/$f"; done
+for f in stadt.json taue.json stadt.netz.gz scan.netz.gz schatten.netz.gz baum.json baum.netz.gz figuren.json figuren.netz.gz karte.gz schaum.webp; do kop "$Q/fertig/$f" "$A/$f"; done
 for f in "$Q"/fertig/gelaende/* "$Q"/fertig/himmel/*; do b=$(basename "$f"); [ "$b" = abend2.webp ] && continue; kop "$f" "$A/$(basename "$(dirname "$f")")/$b"; done
 for o in schicht scan baum; do for f in "$Q"/ktx/$o/*.ktx2; do case "$f" in */k03_*|*/k04_*) continue;; esac; kop "$f" "$A/$o/$(basename "$f")"; done; done
