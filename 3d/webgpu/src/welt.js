@@ -1,7 +1,7 @@
 // Gemeinsamer Zustand + kleine Helfer
 import * as T from 'three/webgpu';
 import {uniform} from 'three/tsl';
-export const W={q:new URLSearchParams(location.search),takt:[],zeit:'abend',t:0,dt:0};
+export const W={fehler:[],q:new URLSearchParams(location.search),takt:[],zeit:'abend',t:0,dt:0};
 export const BASIS=new URL('./assets/',document.baseURI||location.href).href;
 export const U={ // Werte, die alle Shader teilen
  sonne:uniform(new T.Vector3(0,1,0)),sonneFarbe:uniform(new T.Color(1,1,1)),drehung:uniform(0),himmel:uniform(new T.Color(1,1,1)),

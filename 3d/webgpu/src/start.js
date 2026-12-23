@@ -20,11 +20,16 @@ import {spielBau,spiel,fahrt,titel} from './spiel.js';
 import {oberflaeche,O,ladeStand,ladeText,ladeWeg,hinweis,zeichen} from './oberflaeche.js';
 import {gueteSetzen,gueteTakt,guete} from './guete.js';
 const q=W.q;
+// Probelauf: Grafikfehler merken und klein anzeigen, damit man sie vom iPad als Bildschirmfoto weitergeben kann
+const laut=console.error;console.error=(...a)=>{laut(...a);W.fehler.push(a.map(x=>x&&x.message||x).join(' '));if(O.tech){O.tech.textContent='Grafikmeldung: '+W.fehler[0].slice(0,220);O.tech.hidden=false}};
 async function start(){
  if(!navigator.gpu)throw Object.assign(new Error('kein WebGPU'),{art:'gpu'});
  const R=new T.WebGPURenderer({antialias:false,reversedDepthBuffer:true,powerPreference:'high-performance'});W.R=R;
  R.setPixelRatio(+q.get('px')||Math.min(devicePixelRatio,1.3));R.setSize(innerWidth,innerHeight);document.getElementById('bild').append(R.domElement);await R.init();
  if(!R.backend.isWebGPUBackend)throw Object.assign(new Error('kein WebGPU'),{art:'gpu'});
+ // aeltere Browser melden die Kernfaehigkeiten nicht, haben sie aber: ohne diese Zeile bliebe das Bild im Sparmodus von three.js schwarz
+ if(R.backend.compatibilityMode&&await navigator.gpu.requestAdapter())R.backend.compatibilityMode=false;
+ const ab=R.onDeviceLost;R.onDeviceLost=i=>{ab.call(R,i);R.setAnimationLoop(null);hinweis('Kurz unterbrochen','Das Gerät hat die Grafik beendet, meist weil der Speicher voll war. Schließe andere Apps und lade die Seite neu.',String(i.message).slice(0,140))};
  R.toneMapping=T.NoToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;SunLight.registerNode(SunLightNode);
  const szene=W.szene=new T.Scene(),kam=W.kamera=new T.PerspectiveCamera(52,innerWidth/innerHeight,.12,4000);
  const sonne=W.sonne=new SunLight(0xffffff,1);sonne.castShadow=true;sonne.shadow.camera.far=+q.get('sf')||150;sonne.shadow.camera.near=.5;sonne.shadow.mapSize.setScalar(+q.get('sm')||2048);sonne.shadow.normalBias=.04;sonne.shadow.radius=1.6;szene.add(sonne);

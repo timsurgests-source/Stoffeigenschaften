@@ -53,9 +53,9 @@ function material(){
     em.assign(vec3(.07,.012,.003).add(vec3(2.1,.52,.055).mul(fl)).add(vec3(1.5,.85,.20).mul(kern)).add(vec3(1.7,.36,.04).mul(glut)).mul(U.fensterHell.mul(1.15)));c.assign(vec3(0))});
    If(art.equal(4),()=>{ // Sole: flaches Wasser ueber Salz, je Becken gefaerbt
     const t=U.zeit,w=S.n.sample(P.xz.mul(.33).add(vec2(t.mul(.018),t.mul(.011)))).depth(int(L('putz_alt'))),k1=S.r.sample(P.xz.mul(.42).add(vec2(t.mul(.022),t.mul(.013)))).rg.sub(.5),k2=S.r.sample(P.xz.mul(1.31).sub(vec2(t.mul(.041),t.mul(-.017)))).ba.sub(.5),wn=k1.mul(.055).add(k2.mul(.028)).toVar();
-    n.assign(normalize(vec3(wn.x,1,wn.y)));const R=reflect(V,n).toVar();R.y.assign(max(R.y,.01));const co=clamp(dot(V,n).negate(),.02,1),F=float(.021).add(pow(float(1).sub(co),5).mul(.979));
-    const gr=P.xz.add(V.xz.div(max(V.y.negate(),.18)).mul(.16)).add(wn.mul(.5)),bo=S.a.sample(gr.mul(1/2.6)).depth(int(L('salz'))).rgb,weg=float(.22).div(co),li=U.sonneFarbe.mul(U.sonne.y.max(0)).mul(.32).add(himmelGrob(vec3(0,1,0)).mul(1.0)).mul(ao);
-    const sig=float(1).sub(clamp(vT.rgb.mul(2),0,1)).mul(5.2),dl=exp(sig.mul(weg).negate()).toVar(),kaust=pow(smoothstep(.35,.8,k1.x.add(k2.x).add(.5)),2).mul(.35).add(.9);
+    n.assign(normalize(vec3(wn.x,1,wn.y)));const R=reflect(V,n).toVar();R.y.assign(max(R.y,.01));const co=clamp(dot(V,n).negate(),.02,1),F=float(.05).add(pow(float(1).sub(co),3.2).mul(.95)).toVar();   // staerker spiegelnd als echtes Wasser: Himmel in flachen Becken
+    const gr=P.xz.add(V.xz.div(max(V.y.negate(),.18)).mul(.16)).add(wn.mul(.5)),bo=S.a.sample(gr.mul(1/2.6)).depth(int(L('salz'))).rgb,weg=float(.22).div(float(1).sub(float(1).sub(co.mul(co)).mul(.565)).sqrt()),li=U.sonneFarbe.mul(U.sonne.y.max(0)).mul(.32).add(himmelGrob(vec3(0,1,0)).mul(U.umgebung)).mul(ao);
+    const sig=float(1).sub(clamp(vT.rgb.mul(2),0,1)).mul(9),dl=exp(sig.mul(weg).negate()).toVar(),kaust=pow(smoothstep(.35,.8,k1.x.add(k2.x).add(.5)),2).mul(.35).add(.9);
     em.assign(bo.mul(dl).mul(kaust).add(vT.rgb.mul(.35).mul(float(1).sub(dl))).mul(li).mul(float(1).sub(F)).add(himmelFarbe(normalize(R)).mul(F)));c.assign(vec3(0));r.assign(.08);ao.assign(0)});
   });
   return Erg(max(c,0),clamp(r,.05,1),n,em,ao);

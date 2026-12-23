@@ -5,7 +5,7 @@ import {W,U,lade,klemm} from './welt.js';
 import {ZEITEN} from './licht.js';
 const GRAD=Math.PI/180,bilder={};let meta;
 const leer=new T.DataTexture(new Uint16Array(4),1,1,T.RGBAFormat,T.HalfFloatType);leer.needsUpdate=true;
-const grob=texture(leer),fein=texture(leer),spanne=uniform(1),stufen=uniform(2.5);
+const grob=texture(leer),fein=texture(leer),spanne=uniform(1),stufen=uniform(2.5),hub=uniform(0);
 async function bild(n){
  if(bilder[n])return bilder[n];
  const m=meta[n],[a,b]=await Promise.all([lade(`himmel/${n}.f16`),lade(`himmel/${n}.webp`,'blob',2)]);
@@ -15,14 +15,16 @@ async function bild(n){
  return bilder[n]={g,f,m};
 }
 const huv=d=>{const phi=atan(d.z,d.x).sub(U.drehung);return vec2(phi.div(Math.PI*2).add(.5),float(Math.PI/2).sub(asin(clamp(d.y,-1,1))).div(spanne))};
+// Abendrot: dunkle Himmelsseite aufhellen, grelle Stelle um die Sonne daempfen
+const heben=c=>c.mul(pow(max(dot(c,vec3(.2126,.7152,.0722)),.004).div(.5),hub.negate()));
 // nur das grobe Bild: fuer Nebel, matte Spiegelungen
-export const himmelGrob=Fn(([d])=>grob.sample(huv(d)).level(0).rgb.mul(U.himmel));
+export const himmelGrob=Fn(([d])=>heben(grob.sample(huv(d)).level(0).rgb.toVar()).mul(U.himmel));
 export const himmelFarbe=Fn(([d])=>{
  const uv=huv(d).toVar(),hoch=smoothstep(.03,.6,d.y);
  const lauf=U.zeit.mul(.0115),p0=fract(lauf),p1=fract(lauf.add(.5)),weg=vec2(.020,.0012).mul(hoch.mul(.8).add(.2));
  const a=fein.sample(uv.sub(weg.mul(p0.sub(.5)))).level(0).rgb,b=fein.sample(uv.sub(weg.mul(p1.sub(.5)))).level(0).rgb;
  const z=mix(a,b,abs(p0.mul(2).sub(1))).sub(.5).mul(2).mul(stufen);
- return grob.sample(uv).level(0).rgb.mul(exp2(z)).mul(U.himmel);
+ return heben(grob.sample(uv).level(0).rgb.toVar()).mul(exp2(z)).mul(U.himmel);
 });
 // Hoehennebel mit Sonnenschein: Farbe = Himmel am Horizont in Blickrichtung
 export const nebelFarbe=Fn(([d])=>{
@@ -52,11 +54,11 @@ export async function himmelBau(szene,R){
 }
 export async function zeitSetzen(n,szene){
  const z=ZEITEN[n],{g,f,m}=await bild(n);W.zeit=n;W.z=z;
- grob.value=g;fein.value=f;spanne.value=(90-m.unten)*GRAD;stufen.value=m.stufen;
+ grob.value=g;fein.value=f;spanne.value=(90-m.unten)*GRAD;hub.value=z.hub||0;stufen.value=m.stufen;
  const az=z.az*GRAD,ho=z.hoehe*GRAD;U.sonne.value.set(Math.cos(az)*Math.cos(ho),Math.sin(ho),Math.sin(az)*Math.cos(ho));
  U.drehung.value=az-(m.sonne_u-.5)*Math.PI*2;U.himmel.value.setRGB(...(z.himmelTon||[1,1,1]).map(v=>v*z.himmel));U.sonneFarbe.value.setRGB(...z.sonne);
  const b=z.nebel;U.nebelDichte.value=b.dichte;U.nebelHoehe.value=b.hoehe;U.nebelFarbe.value.setRGB(...b.farbe);U.nebelSonne.value.setRGB(...b.sonne);
- U.nass.value=z.nass;U.lampen.value=z.lampen;U.fenster.value=z.fenster;U.fensterHell.value=Math.min(1,.52/z.belichtung);U.see.value.setRGB(...z.see);U.scheibe.value=z.scheibe;U.umgebung.value=1;
+ U.nass.value=z.nass;U.lampen.value=z.lampen;U.fenster.value=z.fenster;U.fensterHell.value=Math.min(1,.52/z.belichtung);U.see.value.setRGB(...z.see);U.scheibe.value=z.scheibe;U.umgebung.value=z.umgebung/z.himmel;
  if(W.sonne){W.sonne.color.setRGB(1,1,1);const s=Math.max(...z.sonne);W.sonne.color.setRGB(z.sonne[0]/s,z.sonne[1]/s,z.sonne[2]/s);W.sonne.intensity=s;W.sonne.position.copy(U.sonne.value).multiplyScalar(100)}
  const sh=Math.sin(ho);bodenFarbe.value.setRGB(...[.17,.145,.11].map((a,i)=>a/Math.PI*(z.sonne[i]*sh*.8+m.E[i]*z.himmel)));
  const alt=umRT;umRT=pm.fromScene(umScene,.02,.1,50);szene.environment=umRT.texture;szene.environmentIntensity=z.umgebung/z.himmel;if(alt)alt.dispose();

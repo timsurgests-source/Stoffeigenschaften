@@ -1,6 +1,6 @@
 // Gelaende: Hoehen, Netz, Bodenmaterial (Schichten mischen nach Hoehe, Naesse, Pfuetzen), fernes Land
 import * as T from 'three/webgpu';
-import {Fn,If,vec2,vec3,vec4,float,int,texture,mix,max,min,dot,smoothstep,clamp,positionWorld,normalize,dFdx,dFdy,cameraViewMatrix,cameraPosition,select,step,sin,length,abs,varying,uniform,struct} from 'three/tsl';
+import {Fn,If,vec2,vec3,vec4,float,int,texture,mix,max,min,dot,smoothstep,clamp,positionWorld,normalize,dFdx,dFdy,cameraViewMatrix,cameraPosition,select,step,sin,length,abs,varying,uniform,struct,specularColor,specularColorBlended,specularF90} from 'three/tsl';
 import {W,U,lade,entpacke} from './welt.js';
 import {S,nPack} from './schichten.js';
 async function bildTextur(name,linear=true){
@@ -12,7 +12,7 @@ export function hoehe(x,z){ // Gelaendehoehe (ohne Kai/Pier) am Punkt
  let u=(x+HW)*2,v=(z+HW)*2;u=u<0?0:u>N-1.001?N-1.001:u;v=v<0?0:v>N-1.001?N-1.001:v;const i=u|0,j=v|0,a=u-i,b=v-j,q=j*N+i;
  return (H[q]*(1-a)+H[q+1]*a)*(1-b)+(H[q+N]*(1-a)+H[q+N+1]*a)*b;
 }
-export const G={};const Erg=struct({c:'vec3',r:'float',n:'vec3',pf:'float'},'Boden');
+export const G={};const Erg=struct({c:'vec3',r:'float',n:'vec3',pf:'float',w:'float'},'Boden');
 export async function gelaendeBau(szene){
  const [inf,hb,nb,fb,...t]=await Promise.all([lade('gelaende/gelaende.json','json'),entpacke('gelaende/hoehe.bin'),entpacke('gelaende/netz.bin'),entpacke('gelaende/fern.bin'),...['misch0','misch1','misch2','gras'].map(n=>bildTextur(`gelaende/${n}.webp`)),bildTextur('gelaende/schatten.webp')]);
  N=inf.n;mn=inf.min;mx=inf.max;const d=new Uint8Array(hb);H=new Float32Array(N*N);
@@ -57,6 +57,10 @@ export function boden(p,basisN,opt={}){
  // grosse Farbflecken gegen sichtbare Wiederholung
  c.mulAssign(mix(vec3(.72,.74,.78),vec3(1.26,1.22,1.14),gross.r.mul(.65).add(gross.g.mul(.35))));
  c.assign(mix(c,c.mul(vec3(1.45,1.18,.62)),wiese.mul(smoothstep(.45,.85,gross.b)).mul(.55)));c.mulAssign(mix(vec3(1),vec3(1.55,1.50,1.15),wiese));
+ // in der Ferne stehen die Halme lichter: dort bekommt der Boden die mittlere Farbe der Halme, sonst wirkt das Gras gepunktet
+ const gm=G.gras.sample(uv).rgb,weit=smoothstep(12,48,length(xz.sub(cameraPosition.xz)));
+ c.assign(mix(c,mix(vec3(.096,.121,.028),vec3(.157,.136,.056),smoothstep(.45,.85,gross.b).mul(.55).add(.07)),weit.mul(gm.r).mul(.85)));
+ c.assign(mix(c,vec3(.24,.235,.12),weit.mul(gm.g).mul(gm.r.oneMinus()).mul(.5)));
  // Naesse: am Wasser und in Senken des Pflasters (die Spiegelung selbst macht pfuetzen.js)
  const ufer=smoothstep(.95,.18,p.y.add(gross.g.sub(.5).mul(.7))).mul(sand.add(ist(4)).min(1)),k=pfuetzenMaske(p,basisN.y,h,pfl,weg,gross,fein),pf=k.pf.toVar();
  const nassheit=max(ufer.mul(.9),k.nass).toVar();
@@ -71,8 +75,9 @@ export const LAMPE=vec3(30,16.5,6.6);           // Farbe x Staerke des Laternenl
 export function bodenSchatten(p){return G.schatten?G.schatten.sample(p.xz.add(HW).div(HW*2)):vec4(1,0,0,1)}
 function bodenMaterial(eben=false){
  const m=new T.MeshStandardNodeMaterial({metalness:0}),p=positionWorld;
- const e=Fn(()=>{const b=boden(p,eben?vec3(0,1,0):basisNormale(p));return Erg(b.c,b.r,b.n,b.pfuetze)})().toVar(),sl=bodenSchatten(p).toVar();
+ const e=Fn(()=>{const b=boden(p,eben?vec3(0,1,0):basisNormale(p));return Erg(b.c,b.r,b.n,b.pfuetze,b.wiese)})().toVar(),sl=bodenSchatten(p).toVar();
  m.colorNode=e.get('c');m.roughnessNode=e.get('r');m.normalNode=normalize(cameraViewMatrix.mul(vec4(e.get('n'),0)).xyz);m.aoNode=sl.r;m.emissiveNode=e.get('c').mul(sl.g.mul(sl.g)).mul(LAMPE).mul(U.lampen);
+ m.setupSpecular=()=>{const g=mix(1,.22,e.get('w'));specularColor.assign(vec3(.04).mul(g));specularColorBlended.assign(vec3(.04).mul(g));specularF90.assign(g)};   // Wiese glaenzt nicht wie eine glatte Flaeche
  return m;
 }
 function fernMaterial(){

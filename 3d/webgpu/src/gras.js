@@ -1,6 +1,6 @@
 // Gras: die Grafikkarte waehlt jeden Halm selbst aus (Compute-Shader: Sichtfeld, Dichte, Entfernung) und zeichnet nur die sichtbaren (indirektes Zeichnen)
 import * as T from 'three/webgpu';
-import {Fn,If,vec2,vec3,vec4,float,int,uint,ivec2,hash,floor,length,smoothstep,mix,max,min,abs,sin,cos,normalize,cross,instancedArray,instanceIndex,atomicAdd,atomicStore,atomicLoad,storageStruct,struct,uniform,positionLocal,positionPrevious,varying,cameraViewMatrix,faceDirection,step,pow,dot,select,clamp} from 'three/tsl';
+import {Fn,If,vec2,vec3,vec4,float,int,uint,ivec2,hash,floor,length,smoothstep,mix,max,min,abs,sin,cos,normalize,cross,instancedArray,instanceIndex,atomicAdd,atomicStore,atomicLoad,storageStruct,struct,uniform,positionLocal,positionPrevious,varying,cameraViewMatrix,faceDirection,step,pow,dot,select,clamp,positionWorld} from 'three/tsl';
 import {W,U} from './welt.js';
 import {S} from './schichten.js';
 import {G,LAMPE} from './gelaende.js';
@@ -48,14 +48,15 @@ export function grasBau(szene){
    const tan=normalize(vec3(le.x.mul(t.mul(1.44).add(.28)),hoch.div(h.max(.01)),le.y.mul(t.mul(1.44).add(.28)))),n=normalize(cross(quer,tan).add(quer.mul(x.mul(.55))));
    vN.assign(n);vF.assign(vec4(t,art,e.z,e.w));vL.assign(vec4(e.x,e.y,0,boe));if(alt){const v=alt.sub(le).mul(kr);positionPrevious.assign(p.add(vec3(v.x,0,v.y)))}else positionPrevious.assign(p);return p;
   })();
+  m.receivedShadowPositionNode=positionWorld.add(U.sonne.mul([.08,.6,1.8][k]));   // sonst wirft der grobe Bodenschatten bei tiefer Sonne dunkle Tupfen auf ferne Halme
   const farbe=Fn(()=>{
    const t=vF.x,art=vF.y,gr=vF.z,r=vF.w,hf=step(.5,art);
    const gruen=mix(vec3(.052,.070,.015),mix(vec3(.098,.142,.028),vec3(.160,.178,.046),r),pow(t,.8)),trocken=mix(vec3(.060,.058,.018),vec3(.255,.215,.095),t),c=mix(gruen,trocken,clamp(smoothstep(.45,.85,gr).mul(.55).add(step(.86,r).mul(.5)),0,1)).toVar();
    c.assign(mix(c,mix(vec3(.075,.085,.036),mix(vec3(.30,.33,.16),vec3(.52,.46,.26),r),t),hf));
    return c;
   })().toVar();
-  m.colorNode=farbe;const N=normalize(vN.mul(faceDirection).mul(.75).add(vec3(0,.62,0)));m.normalNode=normalize(cameraViewMatrix.mul(vec4(N,0)).xyz);
-  m.aoNode=vL.x.mul(mix(.35,1,vF.x));m.emissiveNode=farbe.mul(vL.y.mul(vL.y)).mul(LAMPE).mul(U.lampen).mul(.8);
+  m.colorNode=farbe;const N=normalize(vN.mul(faceDirection).mul([.75,.55,.25][k]).add(vec3(0,[.62,.78,.95][k],0)));   // ferne Halme aehnlich beleuchtet wie der Bodenm.normalNode=normalize(cameraViewMatrix.mul(vec4(N,0)).xyz);
+  m.aoNode=vL.x.mul(mix([.35,.5,.85][k],1,vF.x));m.emissiveNode=farbe.mul(vL.y.mul(vL.y)).mul(LAMPE).mul(U.lampen).mul(.8);
   m.thicknessColorNode=farbe.mul(vec3(1.15,1.2,.55)).mul(smoothstep(.05,.7,vF.x));m.thicknessDistortionNode=float(.25);m.thicknessAmbientNode=float(.04);m.thicknessAttenuationNode=float(.9);m.thicknessPowerNode=float(3.2);m.thicknessScaleNode=float(1.35);
   const me=new T.Mesh(g,m);me.name='Gras '+k;me.frustumCulled=false;me.receiveShadow=true;me.castShadow=false;szene.add(me);
   gras.stufen.push({me,waehle,leeren,fertig,mitte,s,args});
