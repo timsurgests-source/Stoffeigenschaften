@@ -4,7 +4,7 @@ import {uniform} from 'three/tsl';
 export const W={q:new URLSearchParams(location.search),takt:[],zeit:'abend',t:0,dt:0};
 export const BASIS=new URL('./assets/',document.baseURI||location.href).href;
 export const U={ // Werte, die alle Shader teilen
- sonne:uniform(new T.Vector3(0,1,0)),sonneFarbe:uniform(new T.Color(1,1,1)),drehung:uniform(0),himmel:uniform(1),
+ sonne:uniform(new T.Vector3(0,1,0)),sonneFarbe:uniform(new T.Color(1,1,1)),drehung:uniform(0),himmel:uniform(new T.Color(1,1,1)),
  nebelDichte:uniform(.002),nebelHoehe:uniform(25),nebelFarbe:uniform(new T.Color()),nebelSonne:uniform(new T.Color()),
  nass:uniform(.5),lampen:uniform(0),fenster:uniform(0),fensterHell:uniform(1),see:uniform(new T.Color()),scheibe:uniform(0),zeit:uniform(0),dt:uniform(.016),
  wind:uniform(new T.Vector3(.86,0,-.32)),windStaerke:uniform(1),held:uniform(new T.Vector3(0,-99,0)),umgebung:uniform(1),

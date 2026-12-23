@@ -36,7 +36,7 @@ function eingabe(){
  addEventListener('keyup',e=>tasten.delete(e.key.toLowerCase()));addEventListener('blur',()=>{tasten.clear();los()});
  O.tat.onclick=tat;O.zeit.onclick=zeitWechsel;O.regler.onclick=gueteTafel;O.foto.onclick=()=>{spiel.foto=!spiel.foto;document.body.classList.toggle('foto',spiel.foto);O.foto.innerHTML=zeichen(spiel.foto?'zu':'foto');if(!spiel.foto)S.weit=Math.min(S.weit,5)};
 }
-let wechselt=false;export async function zeitWechsel(){if(wechselt)return;wechselt=true;try{const n=REIHE[(REIHE.indexOf(W.zeit)+1)%REIHE.length];await blende(()=>zeitSetzen(n,W.szene));O.zeit.innerHTML=zeichen(n);ort(ZEITEN[n].name,2600)}finally{wechselt=false}}
+let wechselt=false;export async function zeitWechsel(){if(wechselt)return;wechselt=true;try{const n=REIHE[(REIHE.indexOf(W.zeit)+1)%REIHE.length];await blende(async()=>{await zeitSetzen(n,W.szene);await new Promise(r=>setTimeout(r,300))});O.zeit.innerHTML=zeichen(n);ort(ZEITEN[n].name,2600)}finally{wechselt=false}}
 // ---------- Aufgabe ----------
 const offen=()=>FOLGE.find(k=>!S.siegel.has(k));
 function ziel(){if(S.schritt===0||S.schritt===2)return V(14.2,4.35,-40.2);if(S.schritt===1){const l=LEUTE.find(l=>l.station===offen());return V(l.x,steh(l.x,l.z)+2.45,l.z)}return null}
@@ -64,9 +64,9 @@ async function oeffnen(){
 }
 function tat(){if(O.offen()||!nah||spiel.foto)return;sprich(nah)}
 // ---------- Kamerafahrt ----------
+export function titel(){ort(ZEITEN[W.zeit].name,6200);setTimeout(()=>{if(spiel.fahrt)O.tippen.classList.add('an')},1800)}
 export function fahrt(){
  const P=[V(-92,7,44),V(-62,5.2,27),V(-43,8.5,19.5),V(-20,7.6,18.6),V(-4,5.0,20.5)],Z=[V(-24,9,2),V(-20,8,2),V(-6,8,-4),V(12,7,-12),V(9,4.0,-8)],a=new T.CatmullRomCurve3(P,false,'centripetal'),b=new T.CatmullRomCurve3(Z,false,'centripetal'),D=13;let t=0,weg=0;
- ort(ZEITEN[W.zeit].name,6200);setTimeout(()=>{if(spiel.fahrt)O.tippen.classList.add('an')},1800);
  spiel.fahrt={ende(){if(!weg)weg=1e-4},takt(dt){if(!weg)t+=dt;const u=Math.min(1,t/D);if(u>.80&&!weg)weg=1e-4;const e=u*u*(3-2*u)*.35+u*.65,k=W.kamera,p=a.getPoint(e),z=b.getPoint(e);
   if(weg){weg=Math.min(1,weg+dt/2.6);const w=sanft(0,1,weg),q=kameraZiel(dt);p.lerp(q.p,w);z.lerp(q.z,w);O.tippen.classList.remove('an');if(weg>=1){spiel.fahrt=null;O.hud.classList.add('an')}}
   k.position.copy(p);k.lookAt(z)}};

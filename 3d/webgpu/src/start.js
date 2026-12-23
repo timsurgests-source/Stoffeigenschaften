@@ -16,7 +16,7 @@ import {pfuetzenBau,pfuetzen} from './pfuetzen.js';
 import {effekteBau,effekte,funken} from './effekte.js';
 import {bildBau,stimmung,B} from './bild.js';
 import {figuren} from './figuren.js';
-import {spielBau,spiel,fahrt} from './spiel.js';
+import {spielBau,spiel,fahrt,titel} from './spiel.js';
 import {oberflaeche,O,ladeStand,ladeText,ladeWeg,hinweis,zeichen} from './oberflaeche.js';
 import {gueteSetzen,gueteTakt,guete} from './guete.js';
 const q=W.q;
@@ -32,13 +32,13 @@ async function start(){
  rauschBild();ladeText('Hafen, Häuser und Himmel werden geladen …');
  await Promise.all([himmelBau(szene,R),schichtenLaden()]);await Promise.all([gelaendeBau(szene),schattenLaden()]);sonne.shadow._cameras.forEach(c=>c.layers.enable(1));await Promise.all([wasserBau(szene),stadtBau(szene),scanBau(szene),baumBau(szene)]);grasBau(szene);pfuetzenBau(szene);effekteBau(szene);await spielBau(szene);
  szene.fogNode=nebelKnoten();
- bildBau(R,szene,kam);W.zeitGesetzt=z=>{stimmung(z);figuren.leucht.value=(W.zeit==='nacht'?1.1:.8)/z.belichtung};
+ bildBau(R,szene,kam);W.zeitGesetzt=z=>{stimmung(z);B.neustart();figuren.leucht.value=(W.zeit==='nacht'?1.1:.8)/z.belichtung};
  const zeit=ZEITEN[q.get('zeit')]?q.get('zeit'):'abend';await zeitSetzen(zeit,szene);O.zeit.innerHTML=zeichen(zeit);
  spiel.frei=q.has('kam')||q.has('test')&&!q.has('spiel');if(q.has('kam')){const K=q.get('kam').split(',').map(Number);kam.position.set(K[0],K[1],K[2]);kam.lookAt(K[3],K[4],K[5])}
  let t=performance.now();
  const bild=dt=>{W.dt=dt;W.t+=dt;U.zeit.value=W.t;U.dt.value=dt;for(const f of W.takt)f(dt);B.kette.render()};
  if(q.has('s'))B.pass.setResolutionScale(+q.get('s'));
- Object.assign(window,{W,T,B,U,G,zeitSetzen,wellen,wasser,stadt,scan,gras,baum,pfuetzen,effekte,figuren,spiel,guete,funken,O});
+ Object.assign(window,{ZEITEN,W,T,B,U,G,zeitSetzen,wellen,wasser,stadt,scan,gras,baum,pfuetzen,effekte,figuren,spiel,guete,funken,O});
  if(q.has('test')){O.lade.remove();R.info.autoReset=false;window.lauf=async n=>{const z=[];for(let i=0;i<n;i++){const a=performance.now();R.info.reset();bild(1/30);await R.backend.device.queue.onSubmittedWorkDone();z.push(Math.round(performance.now()-a))}return z};window.BEREIT=1;return}
  gueteSetzen(q.has('stufe')?+q.get('stufe'):guete.stufe);if(q.has('stufe'))guete.auto=false;
  addEventListener('resize',()=>{kam.aspect=innerWidth/innerHeight;kam.updateProjectionMatrix();gueteSetzen(guete.stufe)});
@@ -48,7 +48,7 @@ async function start(){
   // erstes Bild zeichnet wirklich alles, auch was gerade nicht zu sehen ist: dann ruckelt es spaeter nicht
   const m=[];if(i===0){for(const f of W.takt)f(1/60);sonne.shadow.needsUpdate=true;szene.traverse(o=>{m.push([o,o.visible,o.frustumCulled]);o.visible=true;o.frustumCulled=false});B.kette.render()}else bild(1/60);for(const [o,v,f] of m){o.visible=v;o.frustumCulled=f}
   await R.backend.device.queue.onSubmittedWorkDone();ladeStand(.9+.025*(i+1));await new Promise(r=>setTimeout(r,20))}
- ladeStand(1);ladeWeg();t=performance.now();
+ ladeStand(1);ladeWeg();if(spiel.fahrt)titel();t=performance.now();
  R.setAnimationLoop(()=>{const n=performance.now(),ms=n-t,dt=Math.min(.05,ms/1000);t=n;bild(dt);gueteTakt(ms)});
 }
 oberflaeche();

@@ -11,6 +11,7 @@ export function bildBau(R,szene,kam){
  const p=pass(szene,kam);p.setMRT(mrt({output,velocity}));p.getTexture('velocity').format=T.RGFormat;B.pass=p;
  const farbe=p.getTextureNode('output'),tiefe=p.getTextureNode('depth'),bew=p.getTextureNode('velocity');
  const ta=taau(farbe,tiefe,bew,kam);B.taau=ta;const bild=ta.getTextureNode();
+ B.neustart=()=>ta._historyRenderTarget.setSize(1,1);   // nach einem Lichtwechsel: alte Bilder vergessen
  const bl=bloom(bild,.055,.8,.0);bl.smoothWidth.value=1;B.bloom=bl;
  // Lichtstrahlen: freier Himmel um die Sonne wird vom Sonnenort weg verwischt (kleines Bild, reicht fuer weiches Licht)
  const strahlenT=rtt(Fn(()=>{
