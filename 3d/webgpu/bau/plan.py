@@ -11,7 +11,7 @@ HAEUSER=[
  dict(n='speicher2',typ='speicher',x=17,z0=-28.4,z1=-20.4,t=15,tr=9.8,gi=6.8,st='ziegel',giebel='volute'),
  dict(n='speicher3',typ='speicher',x=17,z0=-20.4,z1=-13.2,t=14,tr=8.2,gi=6.0,st='ziegel2',giebel='treppe'),
  dict(n='fach1',typ='fachwerk',x=17,z0=-8.6,z1=-0.4,t=12,tr=6.6,gi=5.4,st='putz',farbe=(.86,.76,.56)),
- dict(n='putz1',typ='speicher',x=17,z0=-0.4,z1=6.8,t=13,tr=7.8,gi=5.6,st='putz',giebel='volute',farbe=(.80,.60,.50)),
+ dict(n='putz1',typ='speicher',x=17,z0=-0.4,z1=6.8,t=13,tr=7.8,gi=5.6,st='putz',giebel='volute',farbe=(.80,.60,.50),schild=1,dachton=(1.75,.86,.42)),   # das Trennlabor: Haus mit dem orangen Dach
  dict(n='speicher4',typ='speicher',x=17,z0=6.8,z1=15.0,t=15,tr=9.2,gi=6.6,st='ziegel',giebel='treppe'),
  dict(n='fach2',typ='fachwerk',x=17,z0=15.0,z1=22.4,t=12,tr=6.2,gi=5.0,st='putz',farbe=(.88,.85,.76)),
  dict(n='kate1',typ='kate',x=20,z0=29.6,z1=41.0,t=8.5,tr=2.7,gi=4.9,st='putz',farbe=(.92,.90,.84)),
@@ -29,6 +29,9 @@ KIRCHE=dict(x=72.,z=-26.,front=57.5)            # Portal zeigt nach Westen
 LEUCHTTURM=dict(x=-30.,z=-97.)
 GRADIER=dict(x=94.,z0=56.,z1=100.)
 SALINE=dict(x0=36.,z0=66.,nx=4,nz=4,bx=12.0,bz=9.4,damm=1.5,h=1.55)
+# Ausbau zum vollstaendigen Spiel
+HERD=(11.4,12.2);BRUNNEN=(32.4,-6.2);BUS=dict(x=26.1,z=27.35);ANKER=(15.4,85.6)
+TAFELN=[(34.4,71.6,-90,'SALINE','sonne'),(87.0,67.4,-45,'GRADIERWERK','wind'),(21.25,58.4,0,'SIEDEHAUS','feuer')]
 KAP=[(4,-48),(-6,-56),(-20,-64),(-38,-72),(-52,-84),(-58,-98),(-54,-114),(-44,-131)]  # Kante der Landzunge
 WEGE=[ # Mittellinie, halbe Breite
  ([(17,-10.9),(26,-10.9),(36,-11),(38,-4),(37.5,12),(37,26),(30,46),(30,62),(33.5,66)],1.9),

@@ -7,8 +7,8 @@ import {netzLaden} from './netze.js';
 import {LAMPE} from './gelaende.js';
 import {himmelFarbe,himmelGrob} from './himmel.js';
 import {stadt} from './stadt.js';
-export const figuren={liste:[],leucht:uniform(1)};
-const PLATZ=520;let N,D,jetzt,vorher,JB,VB,mat,naechst=0,flecken;
+export const figuren={liste:[],leucht:uniform(1),szene:null};   // szene = gerade gezeichneter Raum (Hafen oder Trennlabor)
+const PLATZ=820;let N,D,jetzt,vorher,JB,VB,mat,naechst=0,flecken;
 const objekt=(v,k,art)=>uniform(v,art).onObjectUpdate(({object})=>object.userData[k]);
 function material(){
  const m=new T.MeshStandardNodeMaterial(),ab=objekt(0,'ab','uint'),gr=objekt(1,'gr'),lam=objekt(new T.Vector4(0,1,0,0),'lampe'),info=attribute('info','vec4'),vT=varying(attribute('ton','vec4'),'vTon'),vA=varying(info.y,'vStoff'),vL=varying(vec3(0),'vLage');
@@ -28,11 +28,11 @@ function material(){
 }
 export class Figur{
  constructor(name,o={}){
-  const d=D[name];this.name=name;this.hoehe=d.hoehe*(o.s||1);this.wurzel=new T.Group();this.wurzel.scale.setScalar(o.s||1);
+  const d=D[name];this.name=name;this.szene=o.szene||W.szene;this.hoehe=d.hoehe*(o.s||1);this.wurzel=new T.Group();this.wurzel.scale.setScalar(o.s||1);
   this.kn=d.knoten.map(k=>{const b=new T.Object3D();b.name=k.n;b.position.fromArray(k.t);if(k.r)b.quaternion.fromArray(k.r);if(k.s)b.scale.fromArray(k.s);return b});this.kn.forEach((b,i)=>(d.knoten[i].e<0?this.wurzel:this.kn[d.knoten[i].e]).add(b));
   this.ab=naechst;naechst+=this.kn.length;if(naechst>PLATZ)throw Error('zu viele Knochen');
   const g=N[name],k=g.userData;this.ent=new T.Matrix4().compose(new T.Vector3(...k.mi),new T.Quaternion(),new T.Vector3(k.s,k.s,k.s));
-  const kug=new T.Sphere(new T.Vector3(),this.hoehe*.85),lampe=new T.Vector4(0,1,0,0),netz=(g,ab)=>{const m=new T.Mesh(g,mat);m.name='Figur '+name;m.receiveShadow=true;m.matrixAutoUpdate=false;m.boundingSphere=kug;m.userData={ab,gr:g.userData.s,lampe};W.szene.add(m);return m},m=this.netz=netz(g,this.ab);
+  const kug=new T.Sphere(new T.Vector3(),this.hoehe*.85),lampe=new T.Vector4(0,1,0,0),netz=(g,ab)=>{const m=new T.Mesh(g,mat);m.name='Figur '+name;m.receiveShadow=true;m.matrixAutoUpdate=false;m.boundingSphere=kug;m.userData={ab,gr:g.userData.s,lampe};this.szene.add(m);return m},m=this.netz=netz(g,this.ab);
   // grobe Stufe: fuer die Ferne und immer fuer den Schatten (Ebene 1 sieht nur die Schattenkamera)
   const g1=N[name+'_1'],k1=g1.userData;this.ab1=naechst;naechst+=this.kn.length;if(naechst>PLATZ)throw Error('zu viele Knochen');this.ent1=new T.Matrix4().compose(new T.Vector3(...k1.mi),new T.Quaternion(),new T.Vector3(k1.s,k1.s,k1.s));this.grob=netz(g1,this.ab1);this.grob.castShadow=true;this.grob.layers.set(1);this.sicht=true;
   this.misch=new T.AnimationMixer(this.wurzel);this.akt={};
@@ -41,6 +41,7 @@ export class Figur{
  }
  spiele(n){if(n!==this.ziel&&this.akt[n]){this.ziel=n;this.akt[n].reset().play()}}
  takt(dt){
+  if(this.szene!==(figuren.szene||W.szene)){this.da=false;this.neu=true;return}
   const w=this.wurzel,k=W.kamera.position,weit=k.distanceTo(this.pos),da=weit<this.fern&&this.sicht;this.da=da;const nah=weit<(this.nah||15);this.netz.visible=da&&nah;this.grob.visible=da;if(nah)this.grob.layers.disable(0);else this.grob.layers.enable(0);if(!da&&!this.neu)return;
   w.position.copy(this.pos);w.rotation.y=this.dreh;
   let s=0;for(const n in this.akt){const z=n===this.ziel?1:0,g=this.gew[n]=(this.gew[n]??(n==='Idle'?1:0))+((z-(this.gew[n]??(n==='Idle'?1:0)))*(1-Math.exp(-dt*(this.schnell||8))));this.akt[n].setEffectiveWeight(g);s+=g}
@@ -57,6 +58,8 @@ export async function figurenLaden(szene){
  const g=new T.PlaneGeometry(1,1);g.rotateX(-Math.PI/2);const fm=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false});fm.colorNode=vec3(0);fm.opacityNode=Fn(()=>{const d=length(uv().sub(.5)).mul(2);return pow(max(float(1).sub(d),0),1.5).mul(.62)})();
  flecken=new T.InstancedMesh(g,fm,40);flecken.count=0;flecken.frustumCulled=false;flecken.renderOrder=17;flecken.name='Schattenflecken';szene.add(flecken);
 }
+// entwickelte Formen der Kuesten-Stoffmon: nur laden, wenn jemand eine im Team hat
+export async function grosseLaden(){const [a,b]=await Promise.all([netzLaden('figuren_gross.netz',.4),lade('figuren_gross.json','json')]);Object.assign(N,a);Object.assign(D,b)}
 const _q=new T.Quaternion(),_o=new T.Vector3(0,1,0),_m=new T.Matrix4(),_s=new T.Vector3(),_p=new T.Vector3();
 export function figurenTakt(dt){
  VB.set(JB);let n=0;for(const f of figuren.liste){f.takt(dt);if(f.da&&f.schatten!==0){const s=f.hoehe*(f.schatten||.55);_q.setFromUnitVectors(_o,f.boden||_o);_m.compose(_p.copy(f.pos).setY((f.fussY??f.pos.y)+.03),_q,_s.set(s,1,s));flecken.setMatrixAt(n++,_m)}}

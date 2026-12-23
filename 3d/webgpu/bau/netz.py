@@ -121,15 +121,15 @@ class Netz:
         s.add(P,N,UV,I,layer,tint,extra)
         if deckel:
             r,h=prof[-1];c=o+y*h;q=[c+(x*math.cos(t)+z*math.sin(t))*r for t in np.linspace(von,bis,n,endpoint=False)];s.add(q+[c],y,[(p@x,p@z) for p in q]+[(c@x,c@z)],sum([[n,(i+1)%n,i] for i in range(n)],[]),layer,tint,extra)
-    def rohr(s,pkt,r,layer,tint=(1,1,1),n=8,uvs=1.):      # rundes Rohr/Seil entlang von Punkten
+    def rohr(s,pkt,r,layer,tint=(1,1,1),n=8,uvs=1.,extra=0):      # rundes Rohr/Seil entlang von Punkten
         pkt=[np.asarray(p,float) for p in pkt];P=[];N=[];UV=[];I=[];l=0;up=v3(0,1,0)
         for i,p in enumerate(pkt):
             d=ein(pkt[min(i+1,len(pkt)-1)]-pkt[max(i-1,0)]);x=np.cross(d,up);x=ein(x if np.linalg.norm(x)>.05 else np.cross(d,v3(1,0,0)));y=np.cross(x,d);rr=r[i] if hasattr(r,'__len__') else r
             if i:l+=np.linalg.norm(p-pkt[i-1])
             for j in range(n+1):t=2*math.pi*j/n;c=x*math.cos(t)+y*math.sin(t);P.append(p+c*rr);N.append(c);UV.append((2*math.pi*rr*j/n*uvs,-l))
         for i in range(len(pkt)-1):
-            for j in range(n):a=i*(n+1)+j;I+=[a,a+1,a+n+1,a+1,a+n+2,a+n+1]
-        s.add(P,N,UV,I,layer,tint)
+            for j in range(n):a=i*(n+1)+j;I+=[a,a+n+1,a+1,a+1,a+n+1,a+n+2]
+        s.add(P,N,UV,I,layer,tint,extra)
     def daten(s):
         return dict(P=np.concatenate(s.P).astype(np.float32),N=np.concatenate(s.N).astype(np.float32),UV=np.concatenate(s.UV).astype(np.float32),L=np.concatenate(s.L).astype(np.uint8),T=np.concatenate(s.T).astype(np.float32),X=np.concatenate(s.X).astype(np.uint8),I=np.concatenate(s.I).astype(np.uint32))
 def bogen(u,v0,b,h,stich=None,n=8):    # Oeffnung mit Segment- oder Rundbogen: Mitte u, Unterkante v0, Breite b, Gesamthoehe h

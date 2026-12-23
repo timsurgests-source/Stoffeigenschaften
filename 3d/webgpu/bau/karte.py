@@ -15,7 +15,7 @@ st=roh('stadt');sc=roh('scan');print(list(st),list(sc))
 h=np.load('welt_roh/h.npy');g=(np.arange(1024)+.5)/4-128;X,Z=np.meshgrid(g,g);H=cv2.resize(h,(1024,1024),interpolation=cv2.INTER_LINEAR)
 H=cv2.remap(h.astype(np.float32),((X+128)*4).astype(np.float32),((Z+128)*4).astype(np.float32),cv2.INTER_LINEAR)
 kai=(X>.25)&(X<17.1)&(Z>KAI_Z[0])&(Z<KAI_Z[1]);H=np.where(kai,KAI,H)
-fest=[v for k,v in st.items() if k not in ('rotor','boot','boot2')]+[v for k,v in sc.items() if k in ('klippen','felsen_n','felsen_s','kram')]
+fest=[v for k,v in st.items() if k not in ('rotor','boot','boot2')]+[v for k,v in sc.items() if k in ('klippen','felsen_n','felsen_s','kram') or k[:4] in ('vor_','nach')]
 P0=np.array([[.3,KAI,-48],[17.2,KAI,-48],[17.2,KAI,44],[.3,KAI,44]],np.float32);s=pk.szene(fest+[(P0,np.array([[0,2,1],[0,3,2]]))])
 pier=(X>-54)&(X<.6)&(Z>2.5)&(Z<13.5)
 def strahl(o,d):
@@ -45,6 +45,6 @@ L,n=label(frei);start=L[int((26+128)*4),int((9+128)*4)];ok=L==start;print('Gebie
 D=Y-H;v=np.where(H<.5,np.where(pier|deck,100+np.round(Y*60),1),1+np.clip(np.round(D*100),0,98));v=np.where((H<.5)&~pier&~deck,1+np.clip(np.round(D*100),0,98),v);v=np.where(kai,100+np.round(Y*60),v);v=np.where(ok,np.clip(v,1,255),0).astype(np.uint8)
 # Oberkante fester Bauten
 g2=(np.arange(512)+.5)/2-128;X2,Z2=np.meshgrid(g2,g2);H2=cv2.resize(H.astype(np.float32),(512,512),interpolation=cv2.INTER_AREA)
-fk=pk.szene([st[k] for k in st if k in ('reihe_a','reihe_b','kate','hinten_a','hinten_b','kirche','siederei','gradier','turm')]+[sc['klippen']]);o=np.stack([X2,np.full_like(X2,80),Z2],-1).reshape(-1,3).astype(np.float32);r=fk.run(o,np.broadcast_to(np.array([0,-1,0],np.float32),o.shape).copy(),output=True);t=np.where(r['primID']<0,1e9,r['tfar']).reshape(X2.shape);ho=np.where(t<200,80-t-H2,0);ho=np.where(ho>1.2,ho,0);dach=np.clip(np.round(ho/.2),0,255).astype(np.uint8);dach[cv2.resize(ok.astype(np.uint8),(512,512),interpolation=cv2.INTER_AREA)>0]=0
+fk=pk.szene([st[k] for k in st if k in ('reihe_a','reihe_b','kate','hinten_a','hinten_b','kirche','siederei','gradier','turm','bus')]+[sc['klippen']]);o=np.stack([X2,np.full_like(X2,80),Z2],-1).reshape(-1,3).astype(np.float32);r=fk.run(o,np.broadcast_to(np.array([0,-1,0],np.float32),o.shape).copy(),output=True);t=np.where(r['primID']<0,1e9,r['tfar']).reshape(X2.shape);ho=np.where(t<200,80-t-H2,0);ho=np.where(ho>1.2,ho,0);dach=np.clip(np.round(ho/.2),0,255).astype(np.uint8);dach[cv2.resize(ok.astype(np.uint8),(512,512),interpolation=cv2.INTER_AREA)>0]=0
 open('fertig/karte.gz','wb').write(gzip.compress(v.tobytes()+dach.tobytes(),9));print('karte.gz',os.path.getsize('fertig/karte.gz')//1024,'KB')
 bild=np.zeros((1024,1024,3),np.uint8);bild[...,1]=np.where(v>0,150,0);bild[...,2]=np.where(z,200,0);bild[...,0]=np.where(nass,160,0);bild[...,0]=np.maximum(bild[...,0],np.where(b,120,0));dd=cv2.resize(dach,(1024,1024),interpolation=cv2.INTER_NEAREST);bild=np.maximum(bild,(dd>0)[...,None]*np.array([60,60,60],np.uint8));cv2.imwrite('karte.png',bild)

@@ -2,7 +2,8 @@ import * as T from 'three/webgpu';
 import {SunLight} from 'three/addons/lights/SunLight.js';
 import {SunLightNode} from 'three/addons/lights/SunLightNode.js';
 import {W,U,fortschritt,schritt} from './welt.js';
-import {ZEITEN,REIHE} from './licht.js';
+import {ZEITEN} from './licht.js';
+import {N} from './stand.js';
 import {himmelBau,zeitSetzen,nebelKnoten} from './himmel.js';
 import {schichtenLaden,rauschBild} from './schichten.js';
 import {gelaendeBau,hoehe,G} from './gelaende.js';
@@ -17,7 +18,7 @@ import {effekteBau,effekte,funken} from './effekte.js';
 import {bildBau,stimmung,B} from './bild.js';
 import {figuren} from './figuren.js';
 import {spielBau,spiel,fahrt,titel} from './spiel.js';
-import {oberflaeche,O,ladeStand,ladeText,ladeWeg,hinweis,zeichen} from './oberflaeche.js';
+import {oberflaeche,O,ladeStand,ladeText,ladeWeg,hinweis} from './oberflaeche.js';
 import {gueteSetzen,gueteTakt,guete} from './guete.js';
 const q=W.q;
 // Probelauf: Grafikfehler merken und klein anzeigen, damit man sie vom iPad als Bildschirmfoto weitergeben kann
@@ -38,7 +39,7 @@ async function start(){
  await Promise.all([himmelBau(szene,R),schichtenLaden()]);await Promise.all([gelaendeBau(szene),schattenLaden()]);sonne.shadow._cameras.forEach(c=>c.layers.enable(1));await Promise.all([wasserBau(szene),stadtBau(szene),scanBau(szene),baumBau(szene)]);grasBau(szene);pfuetzenBau(szene);effekteBau(szene);await spielBau(szene);
  szene.fogNode=nebelKnoten();
  bildBau(R,szene,kam);W.zeitGesetzt=z=>{stimmung(z);B.neustart();figuren.leucht.value=(W.zeit==='nacht'?1.1:.8)/z.belichtung};
- const zeit=ZEITEN[q.get('zeit')]?q.get('zeit'):'abend';await zeitSetzen(zeit,szene);O.zeit.innerHTML=zeichen(zeit);
+ const zeit=[q.get('zeit'),N.zeit].find(z=>ZEITEN[z])||'abend';await zeitSetzen(zeit,szene);
  spiel.frei=q.has('kam')||q.has('test')&&!q.has('spiel');if(q.has('kam')){const K=q.get('kam').split(',').map(Number);kam.position.set(K[0],K[1],K[2]);kam.lookAt(K[3],K[4],K[5])}
  let t=performance.now();
  const bild=dt=>{W.dt=dt;W.t+=dt;U.zeit.value=W.t;U.dt.value=dt;for(const f of W.takt)f(dt);B.kette.render()};

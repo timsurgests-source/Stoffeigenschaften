@@ -8,7 +8,9 @@ import {himmelFarbe,himmelGrob} from './himmel.js';
 import {schattenDazu} from './scan.js';
 import {LAMPE} from './gelaende.js';
 const Erg=struct({c:'vec3',r:'float',n:'vec3',e:'vec3',ao:'float'},'Stadt'),L=n=>NAMEN.indexOf(n);
-export const stadt={};
+export const stadt={wechsel:{}};   // wechsel[auftrag]={vor:[…],nach:[…]}: Dinge, die sich nach einem geloesten Auftrag aendern
+export function wechselDazu(n,...l){const t=/^(vor|nach)_(m\d|fin)s?$/.exec(n);if(t)((stadt.wechsel[t[2]]??={vor:[],nach:[]})[t[1]]).push(...l.filter(Boolean))}
+export function wechselSetzen(id,fertig){const w=stadt.wechsel[id];if(w){for(const m of w.vor)m.visible=!fertig;for(const m of w.nach)m.visible=fertig}}
 // Zimmer hinter der Scheibe: Strahl gegen eine Kiste, einfache Waende, warmes Licht von oben
 const zimmer=Fn(([q,vt,z,an])=>{ // q = Ort auf der Fassade (m), vt = Blick im Fensterraum (x rechts, y hoch, z hinein)
  const g=vec3(2.3,2.45,2.6),p=vec3(fract(q.x.div(g.x)).mul(g.x),fract(q.y.div(g.y)).mul(g.y),0).toVar(),d=vt.toVar();
@@ -57,6 +59,14 @@ function material(){
     const gr=P.xz.add(V.xz.div(max(V.y.negate(),.18)).mul(.16)).add(wn.mul(.5)),bo=S.a.sample(gr.mul(1/2.6)).depth(int(L('salz'))).rgb,weg=float(.22).div(float(1).sub(float(1).sub(co.mul(co)).mul(.565)).sqrt()),li=U.sonneFarbe.mul(U.sonne.y.max(0)).mul(.32).add(himmelGrob(vec3(0,1,0)).mul(U.umgebung)).mul(ao);
     const sig=float(1).sub(clamp(vT.rgb.mul(2),0,1)).mul(9),dl=exp(sig.mul(weg).negate()).toVar(),kaust=pow(smoothstep(.35,.8,k1.x.add(k2.x).add(.5)),2).mul(.35).add(.9);
     em.assign(bo.mul(dl).mul(kaust).add(vT.rgb.mul(.35).mul(float(1).sub(dl))).mul(li).mul(float(1).sub(F)).add(himmelFarbe(normalize(R)).mul(F)));c.assign(vec3(0));r.assign(.08);ao.assign(0)});
+   If(art.equal(5),()=>{c.assign(vT.rgb.mul(1.3));em.assign(vT.rgb.mul(2).mul(U.fensterHell.mul(U.lampen).mul(1.5).add(.10)));r.assign(.45)}); // Leuchtfarbe: Schilder, Lampions
+   If(art.equal(6).or(art.equal(7)),()=>{ // Autolack und Glasur (6), blankes Metall (7): spiegeln den Himmel
+    const me=art.equal(7).select(float(1),float(0)).toVar(),w=S.r.sample(P.xz.add(P.y).mul(.31)).rg.sub(.5).mul(mix(.05,.10,me));n.assign(normalize(N.add(vec3(w.x,0,w.y))));const R=reflect(V,n).toVar(),co=clamp(dot(V,n).negate(),0,1),F=mix(float(.04).add(pow(float(1).sub(co),5).mul(.80)),float(1),me).toVar(),g0=vT.rgb.mul(2).toVar();
+    const bo=vec3(.10,.085,.07).mul(U.sonneFarbe.g.mul(.22).add(.02)),him=mix(bo,himmelFarbe(normalize(vec3(R.x,max(R.y,.004),R.z))).min(6),smoothstep(-.12,.10,R.y)).mul(mix(.22,1,smoothstep(.15,.65,ao))).toVar(),so=pow(max(dot(R,U.sonne),0),mix(260,60,me)).mul(U.sonneFarbe).mul(mix(.35,.16,me)).mul(smoothstep(.3,.8,ao)),fl=mix(.90,1.06,g.r.mul(.5).add(f.g.mul(.5)));
+    const staub=smoothstep(.1,.9,N.y).mul(f.b).mul(.22).add(smoothstep(.8,.0,ao).mul(.25)).mul(float(1).sub(me.mul(.6)));c.assign(mix(g0.mul(fl),vec3(.30,.26,.21),staub).mul(mix(1,.10,me)));em.assign(c.mul(vI.z.mul(vI.z)).mul(LAMPE).mul(U.lampen).add(him.add(so).mul(F).mul(mix(vec3(1),g0,me)).mul(float(1).sub(staub.mul(.7)))));em.addAssign(g0.mul(me).mul(vI.z.mul(vI.z)).mul(LAMPE).mul(U.lampen).mul(.35));r.assign(mix(.32,.42,me))});
+   If(art.equal(8).or(art.equal(10)),()=>{ // Gemische: dunkle Eisenspaene (8) oder Sandkoerner im Salz (10)
+    const e8=art.equal(8),fw=max(length(dx),length(dy)),k1=hash(floor(q.mul(vec2(46,132))).dot(vec2(1,517))),k2=hash(floor(q.yx.mul(vec2(52,121)).add(.37)).dot(vec2(1,611))),k3=hash(floor(q.mul(105)).dot(vec2(1,433))),nah=smoothstep(.030,.006,fw),sp=e8.select(max(step(.70,k1),step(.76,k2)),step(.60,k3)),flk=smoothstep(.35,.75,S.r.sample(q.mul(.8)).r),mi=e8.select(float(.46),float(.40)),an=mix(mi,sp,nah).mul(mix(.75,1.15,flk)).toVar();
+    c.assign(mix(c,e8.select(vec3(.055,.058,.066),vec3(.40,.27,.14)),clamp(an,0,1)));r.assign(mix(r,e8.select(float(.40),float(.9)),an));em.assign(c.mul(vI.z.mul(vI.z)).mul(LAMPE).mul(U.lampen))});
   });
   return Erg(max(c,0),clamp(r,.05,1),n,em,ao);
  })().toVar();
@@ -65,7 +75,7 @@ function material(){
 export async function stadtBau(szene){
  const [N,inf]=await Promise.all([netzLaden('stadt.netz',3),lade('stadt.json','json')]);stadt.info=inf;const m=material();stadt.mat=m;
  const mesh=n=>{const x=netzSetzen(new T.Mesh(N[n],m));x.name='Stadt '+n;x.castShadow=x.receiveShadow=true;return x},frei=['rotor','boot','boot2'];
- for(const n in N)if(!frei.includes(n)){const x=mesh(n);x.matrixAutoUpdate=false;szene.add(x);schattenDazu(x,n)}
+ for(const n in N)if(!frei.includes(n)){const x=mesh(n);x.matrixAutoUpdate=false;szene.add(x);const s=schattenDazu(x,n);wechselDazu(n,x,s===x?null:s)}
  for(const p of inf.pumpen){const g=new T.Group(),x=mesh('rotor');g.add(x);schattenDazu(x,'rotor');g.position.set(...p);szene.add(g);const v=.75+Math.random()*.25;W.takt.push(dt=>{g.rotation.x+=dt*v})}
  // Boote am Pier: schaukeln
  for(const [n,x,z,a,ph] of [['boot',-9.5,13.6,8,0],['boot2',-33.5,13.7,176,2.1],['boot',-16.4,13.55,-4,4.2]]){const g=new T.Group(),bo=mesh(n);g.add(bo);schattenDazu(bo,n);g.position.set(x,0,z);szene.add(g);W.takt.push(()=>{const t=W.t+ph;g.position.y=Math.sin(t*.9)*.035+Math.sin(t*1.53)*.02;g.rotation.set(Math.sin(t*1.1)*.045,-a*Math.PI/180+Math.sin(t*.31)*.03,Math.sin(t*.8+1)*.022)})}
