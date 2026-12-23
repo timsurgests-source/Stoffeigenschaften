@@ -10,6 +10,10 @@ import {wasserBau,wasser} from './wasser.js';
 import {wellen} from './wellen.js';
 import {stadtBau,stadt} from './stadt.js';
 import {scanBau,scan} from './scan.js';
+import {grasBau,gras} from './gras.js';
+import {baumBau,baum} from './baeume.js';
+import {pfuetzenBau,pfuetzen} from './pfuetzen.js';
+import {effekteBau,effekte} from './effekte.js';
 import {bildBau,stimmung,B} from './bild.js';
 const q=W.q;
 async function start(){
@@ -21,7 +25,7 @@ async function start(){
  const szene=W.szene=new T.Scene(),kam=W.kamera=new T.PerspectiveCamera(52,innerWidth/innerHeight,.12,4000);
  const sonne=W.sonne=new SunLight(0xffffff,1);sonne.castShadow=true;sonne.shadow.camera.far=+q.get('sf')||150;sonne.shadow.camera.near=.5;sonne.shadow.mapSize.setScalar(+q.get('sm')||2048);sonne.shadow.normalBias=.04;sonne.shadow.radius=1.6;szene.add(sonne);
  rauschBild();
- await Promise.all([himmelBau(szene,R),schichtenLaden()]);await gelaendeBau(szene);await Promise.all([wasserBau(szene),stadtBau(szene),scanBau(szene)]);
+ await Promise.all([himmelBau(szene,R),schichtenLaden()]);await gelaendeBau(szene);await Promise.all([wasserBau(szene),stadtBau(szene),scanBau(szene),baumBau(szene)]);grasBau(szene);pfuetzenBau(szene);effekteBau(szene);
  szene.fogNode=nebelKnoten();
  bildBau(R,szene,kam);W.zeitGesetzt=stimmung;
  await zeitSetzen(q.get('zeit')||'abend',szene);
@@ -31,7 +35,7 @@ async function start(){
  B.pass.setResolutionScale(+q.get('s')||.6);
  if(q.has('test')){window.lauf=async n=>{const z=[];for(let i=0;i<n;i++){const a=performance.now();bild(1/30);await R.backend.device.queue.onSubmittedWorkDone();z.push(Math.round(performance.now()-a))}return z};window.BEREIT=1}
  else R.setAnimationLoop(()=>{const n=performance.now(),dt=Math.min(.05,(n-t)/1000);t=n;bild(dt)});
- Object.assign(window,{W,T,B,U,G,zeitSetzen,wellen,wasser,stadt,scan});
+ Object.assign(window,{W,T,B,U,G,zeitSetzen,wellen,wasser,stadt,scan,gras,baum,pfuetzen,effekte});
 }
 fortschritt((a,b)=>{const e=document.getElementById('balken');if(e)e.style.width=(100*a/Math.max(1,b))+'%'});
 start().catch(e=>{console.error(e);window.FEHLER=String(e&&e.stack||e)});

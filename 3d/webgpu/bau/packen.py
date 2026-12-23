@@ -12,11 +12,20 @@ def richt(n,K):                                   # cos-verteilte Richtungen um 
     r=np.sqrt(u);p=2*np.pi*v;x,y,z=r*np.cos(p),r*np.sin(p),np.sqrt(1-u);t=np.where(np.abs(n[:,1:2])<.9,[[0,1,0]],[[1,0,0]]);a=np.cross(t,n);a/=np.linalg.norm(a,axis=1,keepdims=True);b=np.cross(n,a)
     return x[...,None]*a[:,None]+y[...,None]*b[:,None]+z[...,None]*n[:,None]
 def himmelsicht(s,P,N,K=48,weit=11.,rueck=.55,stueck=60000):
-    aus=np.ones(len(P),np.float32)
+    # liefert Sichtbarkeit des Himmels und Anteil brauchbarer Strahlen (Punkte, die in einem Balken stecken, treffen gleich eine Rueckseite)
+    aus=np.ones(len(P),np.float32);gut=np.ones(len(P),np.float32)
     for a in range(0,len(P),stueck):
-        p,n=P[a:a+stueck],N[a:a+stueck];d=richt(n,K).astype(np.float32).reshape(-1,3);o=np.repeat((p+n*.012).astype(np.float32),K,0);t=s.run(o,d,query='DISTANCE').reshape(len(p),K);t=np.where(t<0,1e9,t)
-        w=np.where(t>400,1.,rueck*np.clip(t/weit,0,1)**.8);aus[a:a+stueck]=w.mean(1)
-    return aus
+        p,n=P[a:a+stueck],N[a:a+stueck];d=richt(n,K).astype(np.float32).reshape(-1,3);o=np.repeat((p+n*.012).astype(np.float32),K,0);r=s.run(o,d,output=True);t=np.where(r['primID']<0,1e9,r['tfar']).reshape(len(p),K)
+        ok=~((np.einsum('ij,ij->i',r['Ng'],d).reshape(len(p),K)>0)&(t<.45));w=np.where(t>400,1.,rueck*np.clip(t/weit,0,1)**.8);k=ok.sum(1);aus[a:a+stueck]=(w*ok).sum(1)/np.maximum(k,1);gut[a:a+stueck]=k/K
+    return aus,gut
+def fuellen(I,A,gut,grenze=.5,mal=8):              # unbrauchbare Punkte aus den Nachbarn im Netz fuellen
+    A=A.copy();ok=gut>=grenze;t=np.asarray(I).reshape(-1,3)
+    for _ in range(mal):
+        if ok.all():break
+        S=np.zeros(len(A));k=np.zeros(len(A))
+        for i,j in ((0,1),(1,2),(2,0),(1,0),(2,1),(0,2)):g=ok[t[:,j]];np.add.at(S,t[g,i],A[t[g,j]]);np.add.at(k,t[g,i],1)
+        n=~ok&(k>0);A[n]=S[n]/k[n];ok|=n
+    return A
 def lampenlicht(s,P,N,L,reich=15.):                # Beleuchtungsstaerke durch Laternen (Schatten gerechnet), Einheit: 1 = 1 m unter der Lampe
     E=np.zeros(len(P),np.float32)
     for l in L:

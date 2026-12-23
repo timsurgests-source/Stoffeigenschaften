@@ -48,7 +48,9 @@ def volutengiebel(b,tr,gi):
     h+=[(b/2+R*math.cos(t),y+R*.95*math.sin(t)) for t in np.linspace(.0,math.pi/2,7)];return Polygon(h+[(b-x,y) for x,y in h[::-1][1:]]),None
 def dach(M,o,u,v,poly,layer,tint=(1,1,1),raster=1.2,off=None):
     f=F(o,u,v);x0,y0,_,_=poly.bounds;M.flaeche(f,poly,layer,tint,raster=raster,off=off if off is not None else tuple(M.rng.random(2)*3));return f
+SCHLOTE=[]
 def schornstein(M,p,h,b=.62,t=.62,layer='ziegel2',tint=(.9,.85,.85)):
+    SCHLOTE.append([round(float(v),2) for v in (*(np.asarray(p,float)+np.array([0,h+.4,0])),b)])
     f=F(p,(0,0,1),(0,1,0));M.kasten(f,-b/2,b/2,-1.4,h,-t/2,t/2,layer,tint,teil=1.);M.kasten(f,-b/2-.07,b/2+.07,h-.32,h-.14,-t/2-.07,t/2+.07,layer,tint,fase=.015);M.kasten(f,-b/2-.04,b/2+.04,h,h+.07,-t/2-.04,t/2+.04,'quader',(.7,.7,.7),fase=.015)
     for s in (-.15,.15):M.dreh(f.p(s,h+.06),[(.1,0),(.085,.34)],10,'pfannen',(1,.9,.85))
 def speicher(M,B,b,t,tr,gi,st='ziegel',giebel='treppe',farbe=None,uhr=0,frei=(0,0),laden=None,**k):
@@ -138,6 +140,7 @@ def fachwerk(M,B,b,t,tr,gi,farbe=(.9,.86,.75),frei=(0,0),holz=None,laden=None,**
     # Stockwerke mit Vorsprung
     stw=[];v=eg
     while v+2<tr+.3:stw.append((v,min(tr,v+2.75)));v+=2.75
+    stw[-1]=(stw[-1][0],tr)
     for i,(v0,v1) in enumerate(stw):
         w=vk*(i+1);f=B.ab(0,0,w)
         for x in X[::1]:M.balken(f.p(x,v0-.12,-.5),f.p(x,v0-.12,.05),.16,.2,tint=holz);M.balken(f.p(x,v0-.62,-vk+.03),f.p(x,v0-.2,-.06),.13,.13,tint=holz)

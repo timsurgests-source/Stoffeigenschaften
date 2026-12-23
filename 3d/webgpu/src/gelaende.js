@@ -23,17 +23,22 @@ export async function gelaendeBau(szene){
  const nm=new T.DataTexture(nt,N,N);nm.magFilter=T.LinearFilter;nm.minFilter=T.LinearMipmapLinearFilter;nm.generateMipmaps=true;nm.needsUpdate=true;
  const hf=new Uint16Array(N*N);for(let i=0;i<N*N;i++)hf[i]=T.DataUtils.toHalfFloat(H[i]);const ht=new T.DataTexture(hf,N,N,T.RedFormat,T.HalfFloatType);ht.magFilter=ht.minFilter=T.LinearFilter;ht.needsUpdate=true;G.hoeheT=texture(ht);
  G.misch=t.slice(0,3).map(x=>texture(x));G.gras=texture(t[3]);G.schatten=t[4]?texture(t[4]):null;G.normale=texture(nm);G.grasBild=t[3];
- const mat=bodenMaterial();G.mat=mat;const km=bodenMaterial(true),kg=new T.PlaneGeometry(16.9,92,6,30);kg.rotateX(-Math.PI/2);kg.translate(.5+16.9/2,1.8,-2);const kai=new T.Mesh(kg,km);kai.receiveShadow=true;kai.name='Kaiflaeche';szene.add(kai);
+ const mat=bodenMaterial();G.mat=mat;const km=bodenMaterial(true),kg=new T.PlaneGeometry(16.9,92,6,30);kg.rotateX(-Math.PI/2);kg.translate(.5+16.9/2,1.8,-2);const kai=new T.Mesh(kg,km);kai.receiveShadow=true;kai.name='Kaiflaeche';szene.add(kai);G.kai=kai;G.kacheln=[];
  // 16 Kacheln
  const g=new T.Group();g.name='Gelaende';let o=0;const u32=new Uint32Array(nb,0,nb.byteLength>>2),u16=new Uint16Array(nb);let by=0;
  inf.kacheln.forEach(([nv,ni])=>{const ids=u32.length*4>=by+nv*4&&by%4===0?new Uint32Array(nb,by,nv):new Uint32Array(nb.slice(by,by+nv*4));by+=nv*4;const ix=new Uint16Array(nb.slice(by,by+ni*2));by+=ni*2;
   const p=new Float32Array(nv*3);for(let i=0;i<nv;i++){const q=ids[i];p[i*3]=(q%N)/2-HW;p[i*3+1]=H[q];p[i*3+2]=((q/N)|0)/2-HW}
   const ge=new T.BufferGeometry();ge.setAttribute('position',new T.BufferAttribute(p,3));ge.setIndex(new T.BufferAttribute(ix,1));ge.computeBoundingSphere();ge.computeBoundingBox();
-  const m=new T.Mesh(ge,mat);m.receiveShadow=true;m.castShadow=true;m.matrixAutoUpdate=false;g.add(m)});
+  const m=new T.Mesh(ge,mat);m.receiveShadow=true;m.castShadow=true;m.matrixAutoUpdate=false;g.add(m);G.kacheln.push(m)});
  szene.add(g);
  // fernes Land
  const [fv,fi]=inf.fern,fg=new T.BufferGeometry();fg.setAttribute('position',new T.BufferAttribute(new Float32Array(fb.slice(0,fv*12)),3));fg.setIndex(new T.BufferAttribute(new Uint16Array(fb.slice(fv*12)),1));fg.computeVertexNormals();
  const fm=new T.Mesh(fg,fernMaterial());fm.name='Fern';fm.frustumCulled=false;fm.receiveShadow=false;szene.add(fm);G.fern=fm;
+}
+// Wo stehen Pfuetzen, wo ist das Pflaster nass? (gemeinsam fuer Boden und Spiegelschicht)
+export function pfuetzenMaske(p,by,h,pfl,weg,gross,fein){
+ const flach=smoothstep(.93,.985,by),senke=smoothstep(.55,.86,fein.r.mul(.52).add(gross.b.mul(.30)).add(gross.r.mul(.18)).add(U.nass.sub(.5).mul(.30))).mul(pfl.add(weg.mul(.6).mul(smoothstep(-50,-46,p.z)).mul(smoothstep(66,60,p.x)).mul(smoothstep(52,46,p.x)))).mul(flach).toVar();
+ return {pf:smoothstep(.02,.16,senke.mul(1.15).sub(h.mul(.62)).sub(.12)).mul(pfl.add(weg)).min(1),nass:max(senke.mul(.85),pfl.mul(U.nass).mul(.55))};
 }
 // --- Boden: liefert Farbe, Rauheit, Welt-Normale fuer einen Weltpunkt
 export function boden(p,basisN,opt={}){
@@ -51,14 +56,12 @@ export function boden(p,basisN,opt={}){
  const c=A.rgb.toVar(),r=A.a.toVar(),stark=float(1).toVar();
  // grosse Farbflecken gegen sichtbare Wiederholung
  c.mulAssign(mix(vec3(.72,.74,.78),vec3(1.26,1.22,1.14),gross.r.mul(.65).add(gross.g.mul(.35))));
- c.assign(mix(c,c.mul(vec3(1.45,1.18,.62)),wiese.mul(smoothstep(.45,.85,gross.b)).mul(.55)));
- // Naesse: am Wasser und in Senken des Pflasters
- const ufer=smoothstep(.95,.18,p.y.add(gross.g.sub(.5).mul(.7))).mul(sand.add(ist(4)).min(1));
- const flach=smoothstep(.93,.985,basisN.y),senke=smoothstep(.55,.86,fein.r.mul(.52).add(gross.b.mul(.30)).add(gross.r.mul(.18)).add(U.nass.sub(.5).mul(.30))).mul(pfl.add(weg.mul(.6).mul(smoothstep(-50,-46,p.z)).mul(smoothstep(66,60,p.x)))).mul(flach).toVar();
- const pf=smoothstep(.02,.16,senke.mul(1.15).sub(h.mul(.62)).sub(.12)).mul(pfl.add(weg)).toVar();
- const nassheit=max(ufer.mul(.9),max(senke.mul(.85),pfl.mul(U.nass).mul(.5))).toVar();
- c.mulAssign(mix(1,.52,nassheit.mul(float(1).sub(salz))));r.assign(mix(r,r.mul(.38),nassheit));
- c.mulAssign(mix(1,.78,pf));r.assign(mix(r,.035,pf));stark.assign(float(1).sub(pf.mul(.96)));
+ c.assign(mix(c,c.mul(vec3(1.45,1.18,.62)),wiese.mul(smoothstep(.45,.85,gross.b)).mul(.55)));c.mulAssign(mix(vec3(1),vec3(1.55,1.50,1.15),wiese));
+ // Naesse: am Wasser und in Senken des Pflasters (die Spiegelung selbst macht pfuetzen.js)
+ const ufer=smoothstep(.95,.18,p.y.add(gross.g.sub(.5).mul(.7))).mul(sand.add(ist(4)).min(1)),k=pfuetzenMaske(p,basisN.y,h,pfl,weg,gross,fein),pf=k.pf.toVar();
+ const nassheit=max(ufer.mul(.9),k.nass).toVar();
+ c.mulAssign(mix(1,.50,nassheit.mul(float(1).sub(salz))));r.assign(mix(r,r.mul(.42),nassheit));
+ c.mulAssign(mix(1,.80,pf));r.assign(mix(r,.62,pf));stark.assign(float(1).sub(pf.mul(.80)));
  nn.assign(normalize(vec3(nn.xy.mul(stark).mul(opt.relief??1.15),nn.z)));
  const B=basisN,N2=normalize(vec3(B.x.add(nn.x.mul(B.y)),B.y.mul(nn.z),B.z.sub(nn.y.mul(B.y))));
  return {c,r:clamp(r,.03,1),n:N2,h,pfuetze:pf,nass:nassheit,wiese};

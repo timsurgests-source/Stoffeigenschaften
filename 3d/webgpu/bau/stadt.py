@@ -62,14 +62,17 @@ def scan(n):
     if n not in _c:k=json.load(open(f'scan_roh/{n}.json'));b=open(f'scan_roh/{n}.bin','rb').read();_c[n]=(np.frombuffer(b,np.float32,k['nv']*8).reshape(-1,8),np.frombuffer(b,np.uint32,k['ni'],k['nv']*32).reshape(-1,3),k)
     return _c[n]
 S={}
-def setz(teil_,n,x,y_,z,dreh=0.,s=1.,ax=0.,az=0.,ton=(1,1,1),spiegel=False,mitte=None): # dreh um y (Grad), ax/az = Kippung um x/z vor dem Drehen
+def setz(teil_,n,x,y_,z,dreh=0.,s=1.,ax=0.,az=0.,ton=(1,1,1),spiegel=False,mitte=None,folgt=False): # dreh um y (Grad), ax/az = Kippung um x/z vor dem Drehen
     F_,I,k=scan(n);P,N=F_[:,:3].astype(float).copy(),F_[:,3:6].astype(float).copy()
+    if n=='klippe':P[:,1]=np.where(P[:,1]>7.6,7.6+(P[:,1]-7.6)*.3,P[:,1])                    # Buckel am Rand abflachen
     if mitte is not None:P-=np.array(mitte)
     if spiegel:P[:,0]*=-1;N[:,0]*=-1;I=I[:,::-1]
     def rot(a,i,j,V):c,q=math.cos(math.radians(a)),math.sin(math.radians(a));V=V.copy();a_,b_=V[:,i].copy(),V[:,j].copy();V[:,i]=c*a_-q*b_;V[:,j]=q*a_+c*b_;return V
     for a,i,j in ((ax,1,2),(az,0,1),(dreh,2,0)):
         if a:P=rot(a,i,j,P);N=rot(a,i,j,N)
-    st=np.asarray(s,float);P=P*st+np.array([x,y_,z]);l=SK.index(n) if n in SK else SG.index(n)
+    st=np.asarray(s,float);P=P*st+np.array([x,y_,z])
+    if folgt:P[:,1]+=np.array([boden(a,b) for a,b in P[:,[0,2]]])-boden(x,z)      # Felsplatten schmiegen sich dem Boden an
+    l=SK.index(n) if n in SK else SG.index(n)
     q=S.setdefault(teil_,dict(P=[],N=[],UV=[],T=[],L=[],I=[],n=0));q['P'].append(P);q['N'].append(N);q['UV'].append(F_[:,6:8]);q['T'].append(np.broadcast_to(np.asarray(ton,float),(len(P),3)));q['L'].append(np.full(len(P),l));q['I'].append(I+q['n']);q['n']+=len(P)
 rs=np.random.default_rng(77)
 sx,sz=SCHIFF['x'],SCHIFF['z']
@@ -80,11 +83,11 @@ kp=[np.array(p,float) for p in KAP];kl=np.cumsum([0]+[np.linalg.norm(b-a) for a,
 def kap(s_):i=int(np.clip(np.searchsorted(kl,s_)-1,0,len(kp)-2));t=(s_-kl[i])/(kl[i+1]-kl[i]);return kp[i]*(1-t)+kp[i+1]*t
 for (a,b,aus,sp) in ((9,43,.9,True),(40,77,2.2,False),(74,118.5,2.6,True)):
     A_,B2=kap(a),kap(b);sehne=np.linalg.norm(B2-A_);u=(A_-B2)/sehne;o=np.array([-u[1],u[0]]);sc=sehne/38.5;M_=(A_+B2)/2;w=max((kap(q)-M_)@o for q in np.linspace(a,b,9));c=M_+o*(w*.55+aus-1.4*sc)
-    ha,hb=(boden(*(kap(q)-o*4.5)) for q in (a+4,b-4));neig=math.degrees(math.atan2(ha-hb,sehne-8));sy=max(sc*.8,(max(ha,hb)+1.1)/8.35);y0=(ha+hb)/2-8.35*sy-.15;setz('klippen','klippe',c[0],y0,c[1],math.degrees(math.atan2(-u[1],u[0])),(sc,sy,sc),az=neig,ton=(1.42,1.28,1.08),spiegel=sp)
+    ha,hb=(boden(*(kap(q)-o*4.5)) for q in (a+4,b-4));neig=math.degrees(math.atan2(ha-hb,sehne-8));sy=max(sc*.8,(max(ha,hb)+1.1)/7.8);y0=(ha+hb)/2-7.8*sy-.15;setz('klippen','klippe',c[0],y0,c[1],math.degrees(math.atan2(-u[1],u[0])),(sc,sy,sc),az=neig,ton=(1.42,1.28,1.08),spiegel=sp)
     print('Klippe',np.round(c,1),'Mass',round(sc,2),'Hoehe',round(ha,1),round(hb,1),'y0',round(y0,1))
 for s_ in np.arange(1.5,118,3.4):
     p=kap(s_);q=kap(min(s_+1,118));d_=(q-p)/max(1e-6,np.linalg.norm(q-p));o=np.array([d_[1],-d_[0]]);a=rs.uniform(1.6,5.2) if s_>9 else rs.uniform(.6,2.4);c=p+o*a;n=['fels5','fels5','fels2','fels3'][int(rs.integers(4))];g_=rs.uniform(.65,1.25)*(1 if n=='fels5' else .62);setz('felsen_n',n,c[0],max(boden(*c),-1.5)-.32*g_,c[1],rs.uniform(0,360),(g_,g_*rs.uniform(.95,1.5),g_),ton=np.array((1.25,1.18,1.05))*rs.uniform(.85,1.1))
-for x,z,n,g_ in ((-6,49.5,'fels5',.9),(-9.5,55.,'fels5',1.2),(-12,57.,'fels3',.7),(-19,83,'fels5',1.1),(-22,87,'fels2',.7),(3.2,47.2,'fels5',.7),(-34.5,-90.5,'fels5',.8),(-25.,-103.,'fels3',.6),(-38.,-101.,'fels5',1.),(12.,-60.,'fels5',.8),(20.,-70.,'fels3',.7),(-4,-76,'fels5',.9),(33.,-61.,'fels2',.6),(78,34,'fels3',.7),(61,42,'fels5',.9)):setz('felsen_n' if z<0 else 'felsen_s',n,x,boden(x,z)-.22*g_,z,rs.uniform(0,360),g_,ton=(1.2,1.14,1.02))
+for x,z,n,g_ in ((-6,49.5,'fels5',.9),(-9.5,55.,'fels5',1.2),(-12,57.,'fels3',.7),(-19,83,'fels5',1.1),(-22,87,'fels2',.7),(3.2,47.2,'fels5',.7),(-34.5,-90.5,'fels5',.8),(-25.,-103.,'fels3',.6),(-38.,-101.,'fels5',1.),(12.,-60.,'fels5',.8),(20.,-70.,'fels3',.7),(-4,-76,'fels5',.9),(33.,-61.,'fels2',.6),(78,34,'fels3',.7),(61,42,'fels5',.9)):setz('felsen_n' if z<0 else 'felsen_s',n,x,boden(x,z)-(.17 if n=='fels5' else .13)*g_,z,rs.uniform(0,360),g_,ton=(1.2,1.14,1.02),folgt=True)
 # Fracht und Kleinkram
 def stand(n,x,z,g=None,s=1.,h_=0.,**k):setz('kram',n,x,(PIER['h'] if x<-.4 and 6<z<13 else y(x,z))+h_,z,rs.uniform(0,360) if g is None else g,s,**k)
 for x,z in ((4.1,-10.7),(4.9,-10.35),(4.45,-9.75),(15.7,-21.7),(16.2,-22.4),(15.5,-22.6),(20.7,50.5),(21.2,51.2),(19.9,60.9),(20.6,61.0),(-44.,6.4),(-44.8,6.9),(-13.,11.2),(12.9,16.6),(13.7,16.3),(33.2,42.0),(16.3,-34.3),(28.2,-9.4),(28.9,-9.6)):stand(('fass1','fass2')[int(rs.integers(2))],x,z,ton=np.array((1.25,1.18,1.1))*rs.uniform(.8,1.15))
@@ -113,7 +116,7 @@ def bodennetz():
 KP=np.array([[.3,KAI,-48],[17.2,KAI,-48],[17.2,KAI,44],[.3,KAI,44]]);KI=np.array([[0,2,1],[0,3,2]])
 FEST=[(d['P'],d['I']) for k,d in D.items() if k not in FREI]+[bodennetz(),(KP,KI)]
 def rechne(a):
-    k,P,N=a;s=rechne.s if hasattr(rechne,'s') else pk.szene(FEST);rechne.s=s;return k,pk.himmelsicht(s,P,N),pk.lampenlicht(s,P,N,LAMPEN)
+    k,P,N=a;s=rechne.s if hasattr(rechne,'s') else pk.szene(FEST);rechne.s=s;return k,*pk.himmelsicht(s,P,N),pk.lampenlicht(s,P,N,LAMPEN)
 if __name__=='__main__':
     auf=[]
     for k,d in D.items():
@@ -129,12 +132,15 @@ if __name__=='__main__':
     for l in LAMPEN:nah|=(X-l[0])**2+(Z-l[2])**2<196
     nah&=Hh>-1.2;zi,xi=np.where(nah);gx,gz=np.gradient(Hh,.25)[::-1];gx=np.where(kai,0,gx);gz=np.where(kai,0,gz);bn=np.stack([-gx[zi,xi],np.ones(len(zi)),-gz[zi,xi]],1);bn/=np.linalg.norm(bn,axis=1,keepdims=True);bp=np.stack([X[zi,xi],Hh[zi,xi]+.03,Z[zi,xi]],1)
     for a in range(0,len(bp),20000):auf.append((('boden',a),bp[a:a+20000],bn[a:a+20000]))
-    with Pool(4) as p:erg=dict((k,(a,e)) for k,a,e in p.imap_unordered(rechne,auf,chunksize=1))
+    with Pool(4) as p:erg=dict((k,(a,g_,e)) for k,a,g_,e in p.imap_unordered(rechne,auf,chunksize=1))
     ao=np.ones(len(bp),np.float32);la=np.zeros(len(bp),np.float32)
-    for (k,a),(x,e) in erg.items():
+    for (k,a),(x,g_,e) in erg.items():
         if k=='boden':ao[a:a+len(x)]=x;la[a:a+len(x)]=e
-        else:d=D[k];d.setdefault('A',np.ones(len(d['P']),np.float32))[a:a+len(x)]=x;d.setdefault('E',np.zeros(len(d['P']),np.float32))[a:a+len(x)]=e
+        else:d=D[k];d.setdefault('A',np.ones(len(d['P']),np.float32))[a:a+len(x)]=x;d.setdefault('E',np.zeros(len(d['P']),np.float32))[a:a+len(x)]=e;d.setdefault('G',np.ones(len(d['P']),np.float32))[a:a+len(x)]=g_
+    for k,d in D.items():
+        if 'G' in d:n_=(d['G']<.5).sum();d['A']=pk.fuellen(d['I'],d['A'],d.pop('G'));print(k,'gefuellt',n_,end='; ')
     sA=np.ones((1024,1024),np.float32);sL=np.zeros((1024,1024),np.float32);sA[zi,xi]=ao;sL[zi,xi]=la;sA=cv2.GaussianBlur(sA,(3,3),.7)
+    if os.path.exists('welt_roh/baumschatten.npy'):sA*=np.load('welt_roh/baumschatten.npy')
     os.makedirs('fertig/gelaende',exist_ok=True);cv2.imwrite('fertig/gelaende/schatten.webp',(np.dstack([np.zeros_like(sA),np.sqrt(np.clip(sL,0,1)),np.clip(sA,0,1)])*255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,88])
     pk.schreib('welt_roh/stadt',[dict(name=k,**d) for k,d in D.items() if k[:2]!='s:']);pk.schreib('welt_roh/scan',[dict(name=k[2:],**d) for k,d in D.items() if k[:2]=='s:'])
-    json.dump(dict(lampen=[[round(float(v),3) for v in l] for l in LAMPEN],**INFO),open('fertig/stadt.json','w'));print('fertig',round(time.time()-t0,1),'s; Boden',len(bp),'AO',round(float(ao.min()),2),round(float(ao.mean()),2),'Lampe max',round(float(la.max()),2))
+    json.dump(dict(schlote=hs.SCHLOTE,lampen=[[round(float(v),3) for v in l] for l in LAMPEN],**INFO),open('fertig/stadt.json','w'));print('fertig',round(time.time()-t0,1),'s; Boden',len(bp),'AO',round(float(ao.min()),2),round(float(ao.mean()),2),'Lampe max',round(float(la.max()),2))

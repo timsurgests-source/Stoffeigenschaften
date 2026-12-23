@@ -10,7 +10,7 @@ import {S} from './schichten.js';
 const Erg=struct({licht:'vec3',n:'vec3',r:'float',schaum:'float'},'Wasser');
 export const wasser={};
 const tt=new T.DepthTexture(1,1);tt.type=T.FloatType;tt.name='Tiefe hinter dem Wasser';
-const SZ=viewportTexture(screenUV,null,new T.FramebufferTexture()),TZ=viewportDepthTexture(screenUV,null,tt);
+export const SZ=viewportTexture(screenUV,null,new T.FramebufferTexture()),TZ=viewportDepthTexture(screenUV,null,tt);
 export const tiefeZu=d=>depthToViewZ(d,cameraNear,cameraFar,W.kamera);
 // Bildschirm-Spiegelung: Strahl im Bildraum verfolgen. Liefert rgb + Treffer
 export const spiegelung=(P,Rv,rausch,schritte=16,weit=1.42)=>{
