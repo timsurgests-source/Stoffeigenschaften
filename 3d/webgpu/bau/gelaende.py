@@ -31,6 +31,7 @@ ein=np.clip(-dl,0,400)
 uf=np.where(dl>0,-.0-np.clip(dl,0,14)*.085,ein*.085)                       # flacher Strand 1:12
 strandh=np.where(dl>0,np.maximum(uf,see)if False else np.where(dl<14,uf,np.maximum(see,-9.)),np.minimum(ein*.085,1.55))
 strandh=np.where(dl>0,mix(uf,see,ss(5,22,dl)),strandh)
+strandh=np.where(dl>0,mix(strandh,see,ss(-52,-47.5,ZZ)*(1-ss(43.5,49,ZZ))),strandh)   # vor der Kaimauer gleich tief
 # --- Land hinter dem Strand: Duenen, Ebene, Huegel im Osten
 fd=fbm(9,3,20);dune=ss(11,20,ein)*(1-ss(34,52,ein))*ss(50,64,ZZ)*(1-ss(22,34,X));duh=dune*(2.1+1.5*fd+.9*rausch(4,31))
 eb=1.7+ss(30,70,X)*1.5+ss(60,128,X)*3.+fbm(26,3,40)*.35*ss(18,40,X)

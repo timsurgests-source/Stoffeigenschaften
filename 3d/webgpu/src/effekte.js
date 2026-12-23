@@ -22,9 +22,9 @@ function rauch(szene){
   const c=vec3(q.x.add(w.x.mul(zug)).add(wb.x),q.y.add(h),q.z.add(w.y.mul(zug)).add(wb.y)).toVar(),gr=mix(.26,1.95,pow(l,.75)).mul(mix(1,1.7,k.y)).mul(q.w.mul(.5).add(.6)),wi=k.z.mul(6.28).add(l.mul(k.w.sub(.5)).mul(2.6)),co=cos(wi),si=sin(wi),e=positionLocal.xy,ec=vec2(e.x.mul(co).sub(e.y.mul(si)),e.x.mul(si).add(e.y.mul(co))).mul(gr),v=zurKamera(c,ec).toVar();
   vU.assign(positionLocal.xy);vA.assign(vec4(l,k.y,k.z,k.w));vP.assign(c);vT.assign(v.z);return cameraProjectionMatrix.mul(v)})();
  const e=Fn(()=>{
-  const l=vA.x,u=vU,d=dot(u,u),n1=S.r.sample(u.mul(.16).add(vec2(vA.z,vA.w).mul(3)).add(vec2(0,l.mul(.22)))).toVar(),n2=n1.r.mul(.6).add(n1.g.mul(.4)),form=smoothstep(.95,.05,d.add(n2.sub(.5).mul(1.25)));
-  const weich=clamp(vT.sub(tiefeZu(TZ.sample(screenUV).level(0).r)).div(.9),0,1),al=form.mul(smoothstep(0,.07,l)).mul(pow(float(1).sub(l),1.5)).mul(mix(.30,.62,vA.y)).mul(weich);
-  const V=normalize(vP.sub(cameraPosition)),gegen=pow(max(dot(V,U.sonne),0),4),li=U.sonneFarbe.mul(u.y.mul(.18).add(.30).add(gegen.mul(.9))).add(himmelGrob(vec3(0,1,0)).mul(1.5)),far=mix(vec3(.30,.28,.27),vec3(.86,.87,.88),vA.y);
+  const l=vA.x,u=vU,d=dot(u,u),sp=vec2(vA.z,vA.w).mul(3),n1=S.r.sample(u.mul(.17).add(sp).add(vec2(0,l.mul(.20)))),n2=S.r.sample(u.mul(.46).add(sp.mul(1.7)).sub(vec2(0,l.mul(.42)))),nn=n1.r.mul(.5).add(n1.b.mul(.25)).add(n2.g.mul(.25)).toVar(),form=smoothstep(.62,-.25,d.mul(.92).add(nn.sub(.5).mul(2.3)));
+  const weich=clamp(vT.sub(tiefeZu(TZ.sample(screenUV).level(0).r)).div(.9),0,1),al=form.mul(smoothstep(1,.55,d)).mul(smoothstep(0,.10,l)).mul(pow(float(1).sub(l),1.35)).mul(mix(.20,.34,vA.y)).mul(weich);
+  const V=normalize(vP.sub(cameraPosition)),gegen=pow(max(dot(V,U.sonne),0),4),li=U.sonneFarbe.mul(u.y.mul(.07).add(nn.sub(.5).mul(.22)).add(.13).add(gegen.mul(.45))).add(himmelGrob(vec3(0,1,0)).mul(1.35)),far=mix(vec3(.34,.32,.31),vec3(.92,.93,.94),vA.y);
   return vec4(mix(far.mul(li).mul(.62),nebelFarbe(V),nebelMenge(vP,cameraPosition)),al)})().toVar();
  m.colorNode=e.rgb;m.opacityNode=e.a;const me=new T.Mesh(g,m);me.name='Rauch';me.frustumCulled=false;me.renderOrder=26;szene.add(me);effekte.rauch=me;
 }
@@ -52,10 +52,10 @@ function leuchtfeuer(szene){
  const L=stadt.info.leuchtfeuer,o=uniform(new T.Vector3(...L)),m=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false,blending:T.AdditiveBlending,side:T.DoubleSide}),g=new T.CylinderGeometry(1,.02,1,28,1,true);g.rotateX(Math.PI/2);g.translate(0,0,.5);
  const vL=varying(float(0),'vStrahl'),n=100,ma=new T.Group();ma.position.set(...L);for(const s of [0,Math.PI]){const x=new T.Mesh(g,m);x.scale.set(5.2,3.6,n);x.rotation.y=s;x.frustumCulled=false;x.renderOrder=28;ma.add(x)}
  m.positionNode=Fn(()=>{vL.assign(positionLocal.z);return positionLocal})();
- m.colorNode=Fn(()=>{const V=normalize(positionWorld.sub(cameraPosition)),l=vL;const nn=normalize(cross_(positionWorld)),f=pow(abs(dot(nn,V)),1.6);return vec4(vec3(1,.80,.50).mul(f).mul(pow(float(1).sub(l),1.6)).mul(smoothstep(0,.012,l)).mul(U.lampen.mul(U.lampen)).mul(.34),1)})();
+ m.colorNode=Fn(()=>{const V=normalize(positionWorld.sub(cameraPosition)),l=vL;const nn=normalize(cross_(positionWorld)),f=pow(abs(dot(nn,V)),3);return vec4(vec3(1,.80,.50).mul(f).mul(pow(float(1).sub(l),2.2)).mul(smoothstep(0,.02,l)).mul(U.lampen.mul(U.lampen)).mul(.085),1)})();
  szene.add(ma);W.takt.push(dt=>{ma.rotation.y+=dt*.42;ma.visible=U.lampen.value>.3});effekte.feuer=ma;
 }
-import {dFdx,dFdy,cross} from 'three/tsl';
+import {dFdx,dFdy,cross,exp as exp_} from 'three/tsl';
 const cross_=p=>cross(dFdx(p),dFdy(p));
 function staub(szene){
  const n=260,g=tafel(n),m=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false,blending:T.AdditiveBlending}),vU=varying(vec2(0),'vStaub'),vH=varying(float(0),'vStaubH');
@@ -64,4 +64,13 @@ function staub(szene){
  m.colorNode=Fn(()=>{const a=smoothstep(1,.1,length(vU));return vec4(mix(U.sonneFarbe.mul(.24),vec3(.85,1.3,.22),effekte.nacht).mul(a).mul(vH),1)})();
  const me=new T.Mesh(g,m);me.name='Staub';me.frustumCulled=false;me.renderOrder=29;szene.add(me);effekte.staub=me;
 }
-export function effekteBau(szene){rauch(szene);moewen(szene);leuchtfeuer(szene);staub(szene);W.takt.push(()=>{effekte.nacht.value=W.zeit==='nacht'?1:0})}
+// Goldene Funken fuer Siegel und Truhe
+const FN=90,fo=uniform(new T.Vector3()),ft=uniform(-99),fs=uniform(1);
+export function funken(p,s=1){fo.value.copy(p);ft.value=W.t;fs.value=s;effekte.funken.visible=true}
+function funkenBau(szene){
+ const g=tafel(FN),m=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false,blending:T.AdditiveBlending}),vU=varying(vec2(0),'vFunkeU'),vA=varying(float(0),'vFunkeA');
+ m.vertexNode=Fn(()=>{const i=instanceIndex,a=hash(i).mul(6.283),h2=hash(i.add(71)),h3=hash(i.add(733)),l=U.zeit.sub(ft).sub(h3.mul(.35)).div(mix(1.3,2.6,h2)).toVar(),t=clamp(l,0,1),r=mix(.25,1.35,h2).mul(fs).mul(float(1).sub(exp_(t.mul(-3.2)))),c=fo.add(vec3(cos(a.add(t.mul(2.2))).mul(r),t.mul(mix(1.2,3.1,h3)).mul(fs).sub(t.mul(t).mul(1.1)),sin(a.add(t.mul(2.2))).mul(r)));vU.assign(positionLocal.xy);vA.assign(step(0,l).mul(smoothstep(1,.55,l)).mul(sin(U.zeit.mul(17).add(h2.mul(40))).mul(.3).add(.7)));return cameraProjectionMatrix.mul(zurKamera(c,positionLocal.xy.mul(mix(.03,.075,h3))))})();
+ m.colorNode=Fn(()=>{const u=abs(vU),st=max(float(1).sub(length(vU)),0),k=smoothstep(.16,0,min(u.x,u.y)).mul(st);return vec4(vec3(1,.62,.20).mul(pow(st,3).mul(3).add(k.mul(1.5))).mul(vA).mul(U.sonneFarbe.r.mul(.18).add(.45)),1)})();
+ const me=new T.Mesh(g,m);me.name='Funken';me.frustumCulled=false;me.renderOrder=31;me.visible=false;szene.add(me);effekte.funken=me;W.takt.push(()=>{if(me.visible&&W.t-ft.value>3.4)me.visible=false});
+}
+export function effekteBau(szene){rauch(szene);moewen(szene);leuchtfeuer(szene);staub(szene);funkenBau(szene);W.takt.push(()=>{effekte.nacht.value=W.zeit==='nacht'?1:0})}

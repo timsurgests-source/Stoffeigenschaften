@@ -1,7 +1,7 @@
 import * as T from 'three/webgpu';
 import {SunLight} from 'three/addons/lights/SunLight.js';
 import {SunLightNode} from 'three/addons/lights/SunLightNode.js';
-import {W,U,fortschritt} from './welt.js';
+import {W,U,fortschritt,schritt} from './welt.js';
 import {ZEITEN,REIHE} from './licht.js';
 import {himmelBau,zeitSetzen,nebelKnoten} from './himmel.js';
 import {schichtenLaden,rauschBild} from './schichten.js';
@@ -9,33 +9,46 @@ import {gelaendeBau,hoehe,G} from './gelaende.js';
 import {wasserBau,wasser} from './wasser.js';
 import {wellen} from './wellen.js';
 import {stadtBau,stadt} from './stadt.js';
-import {scanBau,scan} from './scan.js';
+import {scanBau,scan,schattenLaden} from './scan.js';
 import {grasBau,gras} from './gras.js';
 import {baumBau,baum} from './baeume.js';
 import {pfuetzenBau,pfuetzen} from './pfuetzen.js';
-import {effekteBau,effekte} from './effekte.js';
+import {effekteBau,effekte,funken} from './effekte.js';
 import {bildBau,stimmung,B} from './bild.js';
+import {figuren} from './figuren.js';
+import {spielBau,spiel,fahrt} from './spiel.js';
+import {oberflaeche,O,ladeStand,ladeText,ladeWeg,hinweis,zeichen} from './oberflaeche.js';
+import {gueteSetzen,gueteTakt,guete} from './guete.js';
 const q=W.q;
 async function start(){
  if(!navigator.gpu)throw Object.assign(new Error('kein WebGPU'),{art:'gpu'});
  const R=new T.WebGPURenderer({antialias:false,reversedDepthBuffer:true,powerPreference:'high-performance'});W.R=R;
- R.setPixelRatio(+q.get('px')||Math.min(devicePixelRatio,2));R.setSize(innerWidth,innerHeight);document.getElementById('bild').append(R.domElement);await R.init();
+ R.setPixelRatio(+q.get('px')||Math.min(devicePixelRatio,1.3));R.setSize(innerWidth,innerHeight);document.getElementById('bild').append(R.domElement);await R.init();
  if(!R.backend.isWebGPUBackend)throw Object.assign(new Error('kein WebGPU'),{art:'gpu'});
  R.toneMapping=T.NoToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;SunLight.registerNode(SunLightNode);
  const szene=W.szene=new T.Scene(),kam=W.kamera=new T.PerspectiveCamera(52,innerWidth/innerHeight,.12,4000);
  const sonne=W.sonne=new SunLight(0xffffff,1);sonne.castShadow=true;sonne.shadow.camera.far=+q.get('sf')||150;sonne.shadow.camera.near=.5;sonne.shadow.mapSize.setScalar(+q.get('sm')||2048);sonne.shadow.normalBias=.04;sonne.shadow.radius=1.6;szene.add(sonne);
- rauschBild();
- await Promise.all([himmelBau(szene,R),schichtenLaden()]);await gelaendeBau(szene);await Promise.all([wasserBau(szene),stadtBau(szene),scanBau(szene),baumBau(szene)]);grasBau(szene);pfuetzenBau(szene);effekteBau(szene);
+ sonne.shadow.autoUpdate=false;let nr=0;W.schattenTakt=1;W.takt.push(()=>{if(nr++%W.schattenTakt===0)sonne.shadow.needsUpdate=true});
+ rauschBild();ladeText('Hafen, Häuser und Himmel werden geladen …');
+ await Promise.all([himmelBau(szene,R),schichtenLaden()]);await Promise.all([gelaendeBau(szene),schattenLaden()]);sonne.shadow._cameras.forEach(c=>c.layers.enable(1));await Promise.all([wasserBau(szene),stadtBau(szene),scanBau(szene),baumBau(szene)]);grasBau(szene);pfuetzenBau(szene);effekteBau(szene);await spielBau(szene);
  szene.fogNode=nebelKnoten();
- bildBau(R,szene,kam);W.zeitGesetzt=stimmung;
- await zeitSetzen(q.get('zeit')||'abend',szene);
- const K=(q.get('kam')||'9,4.2,26,-30,3,-60').split(',').map(Number);kam.position.set(K[0],K[1],K[2]);kam.lookAt(K[3],K[4],K[5]);
- let t=performance.now(),fest=0;
+ bildBau(R,szene,kam);W.zeitGesetzt=z=>{stimmung(z);figuren.leucht.value=(W.zeit==='nacht'?1.1:.8)/z.belichtung};
+ const zeit=ZEITEN[q.get('zeit')]?q.get('zeit'):'abend';await zeitSetzen(zeit,szene);O.zeit.innerHTML=zeichen(zeit);
+ spiel.frei=q.has('kam')||q.has('test')&&!q.has('spiel');if(q.has('kam')){const K=q.get('kam').split(',').map(Number);kam.position.set(K[0],K[1],K[2]);kam.lookAt(K[3],K[4],K[5])}
+ let t=performance.now();
  const bild=dt=>{W.dt=dt;W.t+=dt;U.zeit.value=W.t;U.dt.value=dt;for(const f of W.takt)f(dt);B.kette.render()};
- B.pass.setResolutionScale(+q.get('s')||.6);
- if(q.has('test')){window.lauf=async n=>{const z=[];for(let i=0;i<n;i++){const a=performance.now();bild(1/30);await R.backend.device.queue.onSubmittedWorkDone();z.push(Math.round(performance.now()-a))}return z};window.BEREIT=1}
- else R.setAnimationLoop(()=>{const n=performance.now(),dt=Math.min(.05,(n-t)/1000);t=n;bild(dt)});
- Object.assign(window,{W,T,B,U,G,zeitSetzen,wellen,wasser,stadt,scan,gras,baum,pfuetzen,effekte});
+ if(q.has('s'))B.pass.setResolutionScale(+q.get('s'));
+ Object.assign(window,{W,T,B,U,G,zeitSetzen,wellen,wasser,stadt,scan,gras,baum,pfuetzen,effekte,figuren,spiel,guete,funken,O});
+ if(q.has('test')){O.lade.remove();R.info.autoReset=false;window.lauf=async n=>{const z=[];for(let i=0;i<n;i++){const a=performance.now();R.info.reset();bild(1/30);await R.backend.device.queue.onSubmittedWorkDone();z.push(Math.round(performance.now()-a))}return z};window.BEREIT=1;return}
+ gueteSetzen(q.has('stufe')?+q.get('stufe'):guete.stufe);if(q.has('stufe'))guete.auto=false;
+ addEventListener('resize',()=>{kam.aspect=innerWidth/innerHeight;kam.updateProjectionMatrix();gueteSetzen(guete.stufe)});
+ ladeText('Licht und Schatten werden vorbereitet …');await new Promise(r=>setTimeout(r,60));
+ if(!spiel.frei)fahrt();for(let i=0;i<3;i++){bild(1/60);await R.backend.device.queue.onSubmittedWorkDone();ladeStand(.9+.03*(i+1));await new Promise(r=>setTimeout(r,20))}
+ ladeStand(1);ladeWeg();t=performance.now();
+ R.setAnimationLoop(()=>{const n=performance.now(),ms=n-t,dt=Math.min(.05,ms/1000);t=n;bild(dt);gueteTakt(ms)});
 }
-fortschritt((a,b)=>{const e=document.getElementById('balken');if(e)e.style.width=(100*a/Math.max(1,b))+'%'});
-start().catch(e=>{console.error(e);window.FEHLER=String(e&&e.stack||e)});
+oberflaeche();
+fortschritt((a,b)=>ladeStand(.9*a/Math.max(24,b)));
+start().catch(e=>{console.error(e);window.FEHLER=String(e&&e.stack||e);
+ if(e.art==='gpu')hinweis('Neuere Software nötig','Diese Probewelt nutzt die neue Grafiktechnik WebGPU. Auf dem iPad geht das ab iPadOS 26 in Safari, am Computer in einem aktuellen Chrome oder Edge.','Einstellungen → Allgemein → Softwareupdate');
+ else hinweis('Das hat nicht geklappt','Beim Laden ist etwas schiefgegangen. Lade die Seite bitte noch einmal neu.',String(e&&e.message||e).slice(0,140))});

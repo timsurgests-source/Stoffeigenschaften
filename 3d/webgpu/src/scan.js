@@ -1,13 +1,15 @@
 // Gescannte Modelle: Schiffe, Klippen, Felsen, Fracht. Zwei Texturstapel (gross 2048, klein 1024)
 import * as T from 'three/webgpu';
-import {Fn,If,vec2,vec3,vec4,float,int,attribute,varying,uv,mix,max,dot,smoothstep,clamp,normalize,cameraViewMatrix,cameraPosition,positionWorld,struct,step,pow,faceDirection,select,texture} from 'three/tsl';
+import {Fn,If,vec2,vec3,vec4,float,int,attribute,varying,uv,mix,max,dot,smoothstep,clamp,normalize,cameraViewMatrix,cameraPosition,positionWorld,struct,step,pow,faceDirection,select,texture,uniform,positionLocal,positionPrevious,normalLocal,length,modelWorldMatrix} from 'three/tsl';
 import {W,U} from './welt.js';
 import {S,nPack,ktxBild,stapel,NAMEN} from './schichten.js';
 import {netzLaden,netzSetzen,tangenten} from './netze.js';
 import {LAMPE} from './gelaende.js';
-export const scan={};const Erg=struct({c:'vec3',r:'float',n:'vec3',e:'vec3',ao:'float'},'Scan'),FELS=NAMEN.indexOf('fels');
+export const scan={pix:uniform(.0014)};const Erg=struct({c:'vec3',r:'float',n:'vec3',e:'vec3',ao:'float'},'Scan'),FELS=NAMEN.indexOf('fels');
 function material(A_,N_,opt={}){
  const m=new T.MeshStandardNodeMaterial({metalness:0,side:opt.stoff?T.DoubleSide:T.FrontSide}),P=positionWorld,vT=varying(attribute('ton','vec4'),'vTon'),vI=varying(attribute('info','vec4'),'vInfo');
+ // Duenne Seile nie schmaler als etwa ein Bildpunkt werden lassen
+ if(opt.seil)m.positionNode=Fn(()=>{const d=length(modelWorldMatrix.mul(vec4(positionLocal,1)).xyz.sub(cameraPosition)),p=positionLocal.add(normalize(normalLocal).mul(d.mul(scan.pix).mul(opt.seil).min(.10)).div(length(modelWorldMatrix.mul(vec4(0,1,0,0)).xyz))).toVar();positionPrevious.assign(p);return p})();
  const e=Fn(()=>{
   const q=uv().toVar(),i=vI.x.mul(255).add(.5).floor().toInt().toVar(),t=tangenten(q),a=A_.sample(q).depth(i).grad(t.dx,t.dy).toVar(),nn=nPack(N_.sample(q).depth(i).grad(t.dx,t.dy),opt.relief??1.1).toVar();
   const c=a.rgb.mul(vT.rgb).mul(2).toVar(),r=a.a.toVar(),n=t.neu(nn).toVar(),ao=vT.a.toVar(),em=vec3(0).toVar();
@@ -25,16 +27,21 @@ function material(A_,N_,opt={}){
  })().toVar();
  m.colorNode=e.get('c');m.roughnessNode=e.get('r');m.normalNode=normalize(cameraViewMatrix.mul(vec4(e.get('n'),0)).xyz);m.emissiveNode=e.get('e');m.aoNode=e.get('ao');return m;
 }
-export async function scanBau(szene){
- const nr=i=>String(i).padStart(2,'0'),alle=(b,e,n)=>Promise.all([...Array(n).keys()].map(i=>ktxBild(`scan/${b}${nr(i)}_${e}.ktx2`)));
+const gr=new T.Vector2();
+// Vereinfachte Netze, die nur im Schatten vorkommen (Ebene 1 sieht nur die Schattenkamera)
+let SN;const sm=new T.MeshBasicNodeMaterial();sm.colorNode=vec3(0);
+export async function schattenLaden(){SN=await netzLaden('schatten.netz',.5)}
+export function schattenDazu(m,n){if(!SN[n])return m;m.castShadow=false;const x=netzSetzen(new T.Mesh(SN[n],sm));x.castShadow=true;x.layers.set(1);x.name='Schatten '+n;x.matrixAutoUpdate=false;const p=m.parent;if(p)p.add(x);return x}
+export async function scanBau(szene){W.takt.push(()=>{const h=W.R.getDrawingBufferSize(gr).y*(W.stufe||.6);scan.pix.value=2*Math.tan(W.kamera.fov*Math.PI/360)/h});
+ const nr=i=>String(i).padStart(2,'0'),alle=(b,e,n)=>{const l=[...Array(n).keys()].map(i=>b==='k'&&(i===3||i===4)?null:ktxBild(`scan/${b}${nr(i)}_${e}.ktx2`));return Promise.all(l.map((p,i)=>p||l[i-3]))}; // k03/k04 sind dieselben Bilder wie k00/k01
  const [N,ka,kn,ga,gn]=await Promise.all([netzLaden('scan.netz',3),alle('k','a',17),alle('k','n',17),alle('g','a',2),alle('g','n',2)]);
 const [kA,gA]=[ka,ga].map(l=>texture(stapel(l,T.SRGBColorSpace))),[kN,gN]=[kn,gn].map(l=>texture(stapel(l,T.NoColorSpace)));
- const stoff=material(kA,kN,{stoff:1}),holz=material(kA,kN,{}),fe=material(kA,kN,{fels:.35}),M={gross_rumpf:material(gA,gN,{schiff:1}),klippen:material(gA,gN,{fels:1}),gross_oben:holz,gross_segel:stoff,mittel:material(kA,kN,{schiff:1}),felsen_n:fe,felsen_s:fe,kram:holz,boje:holz};
+ const stoff=material(kA,kN,{stoff:1}),holz=material(kA,kN,{}),fe=material(kA,kN,{fels:.35}),M={gross_rumpf:material(gA,gN,{schiff:1}),klippen:material(gA,gN,{fels:1}),gross_oben:material(kA,kN,{seil:.55}),gross_segel:stoff,mittel:material(kA,kN,{schiff:1,seil:.4}),felsen_n:fe,felsen_s:fe,kram:holz,boje:holz};
  const mesh=n=>{const x=netzSetzen(new T.Mesh(N[n],M[n]));x.name='Scan '+n;x.castShadow=x.receiveShadow=true;return x};scan.teile={};
  for(const n in N)scan.teile[n]=mesh(n);
- for(const n of ['klippen','felsen_n','felsen_s','kram']){scan.teile[n].matrixAutoUpdate=false;szene.add(scan.teile[n])}
+ for(const n of ['klippen','felsen_n','felsen_s','kram']){scan.teile[n].matrixAutoUpdate=false;szene.add(scan.teile[n]);schattenDazu(scan.teile[n],n)}
  // Schiffe wiegen sich leicht um ihre Schwimmlage
- const wiege=(l,x,z,a,ph)=>{const g=new T.Group(),i=new T.Group();g.position.set(x,0,z);i.position.set(-x,0,-z);l.forEach(n=>i.add(scan.teile[n]));g.add(i);szene.add(g);W.takt.push(()=>{const t=W.t*.55+ph;g.position.y=Math.sin(t)*.045*a;g.rotation.set(Math.sin(t*.83+1)*.0085*a,0,Math.sin(t*.61)*.004*a)});return g};
+ const wiege=(l,x,z,a,ph)=>{const g=new T.Group(),i=new T.Group();g.position.set(x,0,z);i.position.set(-x,0,-z);l.forEach(n=>{i.add(scan.teile[n]);schattenDazu(scan.teile[n],n)});g.add(i);szene.add(g);W.takt.push(()=>{const t=W.t*.55+ph;g.position.y=Math.sin(t)*.045*a;g.rotation.set(Math.sin(t*.83+1)*.0085*a,0,Math.sin(t*.61)*.004*a)});return g};
  scan.schiff=wiege(['gross_rumpf','gross_oben','gross_segel'],-23,2.9,1,0);scan.fern=wiege(['mittel'],-66,-31,2.2,2);
- const b=new T.Group();b.add(scan.teile.boje);b.position.set(-41,0,-20);szene.add(b);scan.boje=b;W.takt.push(()=>{const t=W.t;b.position.y=Math.sin(t*1.1)*.09-.1;b.rotation.set(Math.sin(t*.9)*.09,t*.05,Math.cos(t*1.27)*.08)});
+ const b=new T.Group();b.add(scan.teile.boje);schattenDazu(scan.teile.boje,'boje');b.position.set(-41,0,-20);szene.add(b);scan.boje=b;W.takt.push(()=>{const t=W.t;b.position.y=Math.sin(t*1.1)*.09-.1;b.rotation.set(Math.sin(t*.9)*.09,t*.05,Math.cos(t*1.27)*.08)});
 }

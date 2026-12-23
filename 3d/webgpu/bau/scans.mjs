@@ -6,8 +6,8 @@ const io=new NodeIO().registerExtensions(ALL_EXTENSIONS);fs.mkdirSync('scan_roh'
 const L=[
  ['gross_rumpf','dutch_ship_large_01',/hull/,34000,.004],['gross_takel','dutch_ship_large_01',/rigging/,17000,.01],['gross_segel','dutch_ship_large_01',/sails/,3200,.01],
  ['mittel_rumpf','dutch_ship_medium',/hull/,9000,.01],['mittel_takel','dutch_ship_medium',/rigging/,8000,.02],['mittel_segel','dutch_ship_medium',/sails/,1500,.02],
- ['klippe','coastal_cliff_02',/./,17000,.02],['fels5','coast_rocks_05',/./,1500,.04],['fels2','coast_land_rocks_02',/./,2300,.05],['fels3','coast_land_rocks_03',/./,2300,.05],
- ['fass1','wooden_barrels_01',/barrel01/,1100,.03],['fass2','wooden_barrels_01',/barrel02/,1100,.03],['kiste1','wooden_crate_01',/./,1000,.02],['kiste2','wooden_crate_02',/./,900,.02],['eimer','wooden_bucket_01',/./,700,.03],['truhe','treasure_chest',/./,3600,.01],['boje','ocean_buoy',/./,2600,.02],['ring','lifebuoy',/./,700,.02],['kanone','cannon_01',/./,3400,.02],
+ ['klippe','coastal_cliff_02',/./,17000,.02],['fels5','coast_rocks_05',/./,700,.09],['fels2','coast_land_rocks_02',/./,950,.10],['fels3','coast_land_rocks_03',/./,950,.10],
+ ['fass1','wooden_barrels_01',/barrel01/,800,.06],['fass2','wooden_barrels_01',/barrel02/,800,.06],['kiste1','wooden_crate_01',/./,480,.05],['kiste2','wooden_crate_02',/./,480,.05],['eimer','wooden_bucket_01',/./,420,.06],['truhe','treasure_chest',/./,3600,.01],['boje','ocean_buoy',/./,2600,.02],['ring','lifebuoy',/./,700,.02],['kanone','cannon_01',/./,1600,.05],
 ];
 const nur=process.argv.slice(2);
 for(const [name,q,f,ziel,err] of L){if(nur.length&&!nur.includes(name))continue;

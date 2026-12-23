@@ -5,13 +5,18 @@ import {taau} from 'three/addons/tsl/display/TAAUNode.js';
 import {bloom} from 'three/addons/tsl/display/BloomNode.js';
 import {W,U} from './welt.js';
 export const B={};
-const g={kontrast:uniform(1.08),satt:uniform(1.1),warm:uniform(new T.Vector3(1,1,1)),schatten:uniform(new T.Vector3(1,1,1)),bel:uniform(1),vig:uniform(.32),korn:uniform(.018)};
+const g={kontrast:uniform(1.08),satt:uniform(1.1),warm:uniform(new T.Vector3(1,1,1)),schatten:uniform(new T.Vector3(1,1,1)),bel:uniform(1),vig:uniform(.32),korn:uniform(.018),sonnenOrt:uniform(new T.Vector2()),strahl:uniform(0)};
 B.g=g;
 export function bildBau(R,szene,kam){
  const p=pass(szene,kam);p.setMRT(mrt({output,velocity}));p.getTexture('velocity').format=T.RGFormat;B.pass=p;
  const farbe=p.getTextureNode('output'),tiefe=p.getTextureNode('depth'),bew=p.getTextureNode('velocity');
  const ta=taau(farbe,tiefe,bew,kam);B.taau=ta;const bild=ta.getTextureNode();
  const bl=bloom(bild,.055,.8,.0);bl.smoothWidth.value=1;B.bloom=bl;
+ // Lichtstrahlen: freier Himmel um die Sonne wird vom Sonnenort weg verwischt (kleines Bild, reicht fuer weiches Licht)
+ const strahlenT=rtt(Fn(()=>{
+  const u=uv().toVar(),w=g.sonnenOrt.sub(u).toVar(),s=float(0).toVar(),se=vec2(kam.aspect,1);
+  const N=26;Loop(N,({i})=>{const t=float(i).add(.5).div(N),q=u.add(w.mul(t.mul(.92))).toVar(),d=length(g.sonnenOrt.sub(q).mul(se)),frei=tiefe.sample(q).level(0).r.lessThan(1e-7).select(float(1),float(0)),drin=q.x.greaterThan(0).and(q.x.lessThan(1)).and(q.y.greaterThan(0)).and(q.y.lessThan(1)).select(float(1),float(.55));s.addAssign(frei.mul(drin).mul(exp(d.mul(-3.4))).mul(float(1).sub(t.mul(.55))))});
+  return vec4(vec3(s.div(N)),1)})(),384,264,{type:T.HalfFloatType,depthBuffer:false});B.strahlenT=strahlenT;
  const fertig=Fn(()=>{
   const u=uv(),px=vec2(1).div(vec2(bild.size()));
   const m=bild.sample(u).rgb.toVar();
@@ -19,6 +24,7 @@ export function bildBau(R,szene,kam){
   const n=bild.sample(u.add(vec2(px.x,0))).rgb.add(bild.sample(u.sub(vec2(px.x,0))).rgb).add(bild.sample(u.add(vec2(0,px.y))).rgb).add(bild.sample(u.sub(vec2(0,px.y))).rgb).mul(.25);
   m.assign(max(m.add(m.sub(n).clamp(-1,1).mul(.35)),0));
   m.assign(m.mul(.93).add(bl.rgb));
+  m.addAssign(U.sonneFarbe.mul(strahlenT.sample(u).r).mul(g.strahl));
   const v=u.sub(.5).mul(vec2(1.05,.9)),d=dot(v,v);m.mulAssign(smoothstep(.95,.12,d.mul(g.vig.mul(3.2))).mul(.35).add(.65));
   m.mulAssign(g.bel);
   // Farbstimmung vor der Tonwertkurve
@@ -28,6 +34,7 @@ export function bildBau(R,szene,kam){
   const k=interleavedGradientNoise(screenCoordinate.add(fract(U.zeit.mul(7.13)).mul(217))).sub(.5);
   return vec4(t.add(k.mul(g.korn).mul(float(1).sub(luminance(t)).mul(.7).add(.3))).max(0),1);
  });
+ const _s=new T.Vector3(),_b=new T.Vector3();W.takt.push(()=>{const so=U.sonne.value;kam.updateMatrixWorld();kam.getWorldDirection(_b);const v=_b.dot(so);_s.copy(kam.position).addScaledVector(so,500).project(kam);g.sonnenOrt.value.set(_s.x*.5+.5,.5-_s.y*.5);const a=Math.max(Math.abs(_s.x),Math.abs(_s.y));g.strahl.value=v>.05?(W.z?.strahlen||0)*.115*Math.max(0,Math.min(1,(2.4-a)/1.2))*Math.min(1,(v-.05)*4):0});
  const P=new T.RenderPipeline(R);P.outputColorTransform=false;P.outputNode=Fn(()=>vec4(fertig().rgb.pow(vec3(1/2.2)),1))();B.kette=P;
  return B;
 }

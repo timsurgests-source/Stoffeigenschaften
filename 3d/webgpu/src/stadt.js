@@ -5,6 +5,7 @@ import {W,U,lade} from './welt.js';
 import {S,nPack,NAMEN} from './schichten.js';
 import {netzLaden,netzSetzen} from './netze.js';
 import {himmelFarbe,himmelGrob} from './himmel.js';
+import {schattenDazu} from './scan.js';
 import {LAMPE} from './gelaende.js';
 const Erg=struct({c:'vec3',r:'float',n:'vec3',e:'vec3',ao:'float'},'Stadt'),L=n=>NAMEN.indexOf(n);
 export const stadt={};
@@ -39,10 +40,10 @@ function material(){
     const w=S.r.sample(q.mul(.9)).rg.sub(.5).mul(.05).add(S.r.sample(q.mul(.21).add(vT.gb)).ba.sub(.5).mul(.035));n.assign(normalize(N.add(T_.mul(w.x)).add(B.mul(w.y))));
     const z=vT.r.toVar(),an=select(art.equal(1),smoothstep(.0,.03,U.fenster.mul(.62).sub(z)),float(0)).toVar(),vt=vec3(dot(V,T_),dot(V,B).negate(),dot(V,N).negate()),R=reflect(V,n).toVar(),F=float(.045).add(pow(float(1).sub(clamp(dot(V,n).negate(),0,1)),5).mul(.955));
     const gard=smoothstep(.0,.25,abs(fract(q.x.mul(5.3).add(sin(q.y.mul(1.7)).mul(.12))).sub(.5))).mul(.35).add(.65),vor=step(.45,vT.g);
-    const innen=mix(zimmer(vec2(q.x,q.y.negate()),vt,z,an.mul(6.5)),vec3(.78,.60,.40).mul(gard).mul(an.mul(1.6).add(.05)),vor.mul(.55)).mul(vec3(1.35,.92,.55));
+    const innen=mix(zimmer(vec2(q.x,q.y.negate()),vt,z,an.mul(6.5).mul(U.fensterHell)),vec3(.78,.60,.40).mul(gard).mul(an.mul(1.6).mul(U.fensterHell).add(.05)),vor.mul(.55)).mul(vec3(1.35,.86,.44));
     const him=mix(vec3(.10,.085,.07).mul(U.sonneFarbe.g.mul(.22).add(.02)),himmelFarbe(normalize(vec3(R.x,max(R.y,.004),R.z))),smoothstep(-.03,.05,R.y)).mul(mix(.35,1,smoothstep(.12,.55,ao)));
     em.assign(innen.mul(float(1).sub(F)).add(him.mul(F)));c.assign(vec3(.01));r.assign(.09);ao.assign(0)});
-   If(art.equal(2),()=>{em.assign(vec3(1.0,.60,.26).mul(U.lampen.mul(U.lampen).mul(11).add(.06)));c.assign(vec3(.3,.28,.24));r.assign(.3)});
+   If(art.equal(2),()=>{em.assign(vec3(1.0,.60,.26).mul(U.lampen.mul(U.lampen).mul(11).mul(U.fensterHell.mul(.8).add(.2)).add(.06)));c.assign(vec3(.3,.28,.24));r.assign(.3)});
    If(art.equal(3),()=>{const t=U.zeit,k=S.r.sample(vec2(q.x.mul(.55),q.y.mul(.35).add(t.mul(.55)))).r.add(S.r.sample(vec2(q.x.mul(1.1).add(.3),q.y.mul(.8).add(t.mul(.9)))).g).mul(.5),h=clamp(q.y.negate(),0,1);const g_=smoothstep(.28,.72,k.add(float(.42).sub(h.mul(.55))));em.assign(mix(vec3(.10,.012,.002),vec3(1,.36,.06),g_).mul(g_.mul(14).add(.6)).add(vec3(1,.75,.3).mul(smoothstep(.62,.95,g_)).mul(9)));c.assign(vec3(0))});
    If(art.equal(4),()=>{ // Sole: flaches Wasser ueber Salz, je Becken gefaerbt
     const t=U.zeit,w=S.n.sample(P.xz.mul(.33).add(vec2(t.mul(.018),t.mul(.011)))).depth(int(L('putz_alt'))),k1=S.r.sample(P.xz.mul(.42).add(vec2(t.mul(.022),t.mul(.013)))).rg.sub(.5),k2=S.r.sample(P.xz.mul(1.31).sub(vec2(t.mul(.041),t.mul(-.017)))).ba.sub(.5),wn=k1.mul(.055).add(k2.mul(.028)).toVar();
@@ -58,10 +59,10 @@ function material(){
 export async function stadtBau(szene){
  const [N,inf]=await Promise.all([netzLaden('stadt.netz',3),lade('stadt.json','json')]);stadt.info=inf;const m=material();stadt.mat=m;
  const mesh=n=>{const x=netzSetzen(new T.Mesh(N[n],m));x.name='Stadt '+n;x.castShadow=x.receiveShadow=true;return x},frei=['rotor','boot','boot2'];
- for(const n in N)if(!frei.includes(n)){const x=mesh(n);x.matrixAutoUpdate=false;szene.add(x)}
- for(const p of inf.pumpen){const g=new T.Group(),x=mesh('rotor');g.add(x);g.position.set(...p);szene.add(g);const v=.75+Math.random()*.25;W.takt.push(dt=>{g.rotation.x+=dt*v})}
+ for(const n in N)if(!frei.includes(n)){const x=mesh(n);x.matrixAutoUpdate=false;szene.add(x);schattenDazu(x,n)}
+ for(const p of inf.pumpen){const g=new T.Group(),x=mesh('rotor');g.add(x);schattenDazu(x,'rotor');g.position.set(...p);szene.add(g);const v=.75+Math.random()*.25;W.takt.push(dt=>{g.rotation.x+=dt*v})}
  // Boote am Pier: schaukeln
- for(const [n,x,z,a,ph] of [['boot',-9.5,13.6,8,0],['boot2',-33.5,13.7,176,2.1],['boot',-16.4,13.55,-4,4.2]]){const g=new T.Group();g.add(mesh(n));g.position.set(x,0,z);szene.add(g);W.takt.push(()=>{const t=W.t+ph;g.position.y=Math.sin(t*.9)*.035+Math.sin(t*1.53)*.02;g.rotation.set(Math.sin(t*1.1)*.045,-a*Math.PI/180+Math.sin(t*.31)*.03,Math.sin(t*.8+1)*.022)})}
+ for(const [n,x,z,a,ph] of [['boot',-9.5,13.6,8,0],['boot2',-33.5,13.7,176,2.1],['boot',-16.4,13.55,-4,4.2]]){const g=new T.Group(),bo=mesh(n);g.add(bo);schattenDazu(bo,n);g.position.set(x,0,z);szene.add(g);W.takt.push(()=>{const t=W.t+ph;g.position.y=Math.sin(t*.9)*.035+Math.sin(t*1.53)*.02;g.rotation.set(Math.sin(t*1.1)*.045,-a*Math.PI/180+Math.sin(t*.31)*.03,Math.sin(t*.8+1)*.022)})}
  // Lichtschein um die Laternen
  const L_=inf.lampen,p=[],e=[],ix=[];L_.forEach((l,i)=>{for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]]){p.push(l[0],l[1],l[2]);e.push(a,b,l[3],i)}const o=i*4;ix.push(o,o+1,o+2,o,o+2,o+3)});
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('ecke',new T.Float32BufferAttribute(e,4));g.setIndex(ix);

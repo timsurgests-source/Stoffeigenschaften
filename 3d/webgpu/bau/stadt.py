@@ -85,6 +85,12 @@ for (a,b,aus,sp) in ((9,43,.9,True),(40,77,2.2,False),(74,118.5,2.6,True)):
     A_,B2=kap(a),kap(b);sehne=np.linalg.norm(B2-A_);u=(A_-B2)/sehne;o=np.array([-u[1],u[0]]);sc=sehne/38.5;M_=(A_+B2)/2;w=max((kap(q)-M_)@o for q in np.linspace(a,b,9));c=M_+o*(w*.55+aus-1.4*sc)
     ha,hb=(boden(*(kap(q)-o*4.5)) for q in (a+4,b-4));neig=math.degrees(math.atan2(ha-hb,sehne-8));sy=max(sc*.8,(max(ha,hb)+1.1)/7.8);y0=(ha+hb)/2-7.8*sy-.15;setz('klippen','klippe',c[0],y0,c[1],math.degrees(math.atan2(-u[1],u[0])),(sc,sy,sc),az=neig,ton=(1.42,1.28,1.08),spiegel=sp)
     print('Klippe',np.round(c,1),'Mass',round(sc,2),'Hoehe',round(ha,1),round(hb,1),'y0',round(y0,1))
+def kappen(q):                                                     # Klippen nie hoeher als die Kante der Landzunge
+    P=np.concatenate(q['P']);N=np.concatenate(q['N']);ss_=np.linspace(0,118,473);K=np.array([kap(a) for a in ss_]);E=[]
+    for a in ss_:
+        d=kap(min(a+1,118))-kap(max(a-1,0));d/=np.linalg.norm(d);o=np.array([d[1],-d[0]]);E.append(np.mean([boden(*(kap(a)-o*i)) for i in (3.2,4.5,6.)]))
+    E=np.convolve(np.pad(E,12,mode='edge'),np.ones(25)/25,'valid');j=np.concatenate([np.argmin(((p[:,None,[0,2]]-K[None])**2).sum(2),1) for p in np.array_split(P,40)]);g=E[j]-.35;u=np.maximum(P[:,1]-g,0);P[:,1]=np.where(u>0,g+.45*(1-np.exp(-u/.45)),P[:,1]);k=np.clip(u/.9,0,1)[:,None];N=N*(1-k)+np.array([0,1,0])*k;q['N']=[N/np.maximum(np.linalg.norm(N,axis=1,keepdims=True),1e-6)];q['P']=[P]
+kappen(S['klippen'])
 for s_ in np.arange(1.5,118,3.4):
     p=kap(s_);q=kap(min(s_+1,118));d_=(q-p)/max(1e-6,np.linalg.norm(q-p));o=np.array([d_[1],-d_[0]]);a=rs.uniform(1.6,5.2) if s_>9 else rs.uniform(.6,2.4);c=p+o*a;n=['fels5','fels5','fels2','fels3'][int(rs.integers(4))];g_=rs.uniform(.65,1.25)*(1 if n=='fels5' else .62);setz('felsen_n',n,c[0],max(boden(*c),-1.5)-.32*g_,c[1],rs.uniform(0,360),(g_,g_*rs.uniform(.95,1.5),g_),ton=np.array((1.25,1.18,1.05))*rs.uniform(.85,1.1))
 for x,z,n,g_ in ((-6,49.5,'fels5',.9),(-9.5,55.,'fels5',1.2),(-12,57.,'fels3',.7),(-19,83,'fels5',1.1),(-22,87,'fels2',.7),(3.2,47.2,'fels5',.7),(-34.5,-90.5,'fels5',.8),(-25.,-103.,'fels3',.6),(-38.,-101.,'fels5',1.),(12.,-60.,'fels5',.8),(20.,-70.,'fels3',.7),(-4,-76,'fels5',.9),(33.,-61.,'fels2',.6),(78,34,'fels3',.7),(61,42,'fels5',.9)):setz('felsen_n' if z<0 else 'felsen_s',n,x,boden(x,z)-(.17 if n=='fels5' else .13)*g_,z,rs.uniform(0,360),g_,ton=(1.2,1.14,1.02),folgt=True)

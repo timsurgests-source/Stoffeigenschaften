@@ -56,7 +56,7 @@ export async function zeitSetzen(n,szene){
  const az=z.az*GRAD,ho=z.hoehe*GRAD;U.sonne.value.set(Math.cos(az)*Math.cos(ho),Math.sin(ho),Math.sin(az)*Math.cos(ho));
  U.drehung.value=az-(m.sonne_u-.5)*Math.PI*2;U.himmel.value=z.himmel;U.sonneFarbe.value.setRGB(...z.sonne);
  const b=z.nebel;U.nebelDichte.value=b.dichte;U.nebelHoehe.value=b.hoehe;U.nebelFarbe.value.setRGB(...b.farbe);U.nebelSonne.value.setRGB(...b.sonne);
- U.nass.value=z.nass;U.lampen.value=z.lampen;U.fenster.value=z.fenster;U.see.value.setRGB(...z.see);U.scheibe.value=z.scheibe;U.umgebung.value=1;
+ U.nass.value=z.nass;U.lampen.value=z.lampen;U.fenster.value=z.fenster;U.fensterHell.value=Math.min(1,.52/z.belichtung);U.see.value.setRGB(...z.see);U.scheibe.value=z.scheibe;U.umgebung.value=1;
  if(W.sonne){W.sonne.color.setRGB(1,1,1);const s=Math.max(...z.sonne);W.sonne.color.setRGB(z.sonne[0]/s,z.sonne[1]/s,z.sonne[2]/s);W.sonne.intensity=s;W.sonne.position.copy(U.sonne.value).multiplyScalar(100)}
  const sh=Math.sin(ho);bodenFarbe.value.setRGB(...[.17,.145,.11].map((a,i)=>a/Math.PI*(z.sonne[i]*sh*.8+m.E[i]*z.himmel)));
  const alt=umRT;umRT=pm.fromScene(umScene,.02,.1,50);szene.environment=umRT.texture;szene.environmentIntensity=z.umgebung/z.himmel;if(alt)alt.dispose();
