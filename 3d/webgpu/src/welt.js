@@ -17,7 +17,8 @@ export async function lade(name,art='arrayBuffer',gewicht=1){
  for(let k=0;;k++){try{const r=await fetch(new URL(name,BASIS));if(!r.ok)throw new Error(name+' '+r.status);const d=await r[art]();fertig+=gewicht;melde();return d}
   catch(e){if(k>2)throw e;await new Promise(r=>setTimeout(r,500*(k+1)))}}
 }
-export async function entpacke(name,gewicht=1){const b=await lade(name+'.gz','arrayBuffer',gewicht);return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
+export async function entpacke(name,gewicht=1){const b=await lade(name+'.gz','arrayBuffer',gewicht),k=new Uint8Array(b,0,2);if(k[0]!==31||k[1]!==139)return b;   // schon vom Server oder Browser entpackt
+ return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
 export async function schritt(p,gewicht=1){offen+=gewicht;melde();const r=await p;fertig+=gewicht;melde();return r}
 export const klemm=(v,a,b)=>v<a?a:v>b?b:v;
 export const misch=(a,b,t)=>a+(b-a)*t;
