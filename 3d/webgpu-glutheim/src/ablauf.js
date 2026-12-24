@@ -1,98 +1,104 @@
-// Spielablauf draussen: wer braucht was, wohin zeigt der Stern, Gespraeche, Schautafeln, Truhe, Bodos Linie 7, kurze Szenen nach geloesten Auftraegen
+// Verbindung zum 2D-Spiel, dem "Kern": Es laeuft unsichtbar in einem Rahmen mit und liefert Gespraeche, Aufgaben, Raetsel, Fang und Spielstand.
+// Hier steht: was beim Ansprechen passiert, wohin der goldene Stern zeigt, die Alltagsfunde, die Truhen und was sich mit den Kapiteln in der Stadt aendert.
 import * as T from 'three/webgpu';
 import {W,U} from './welt.js';
-import {steh} from './karte.js';
-import {S as SP,P,N,sichern,beutel,weiteste} from './stand.js';
-import {MISS,MISS_BY,C2_MAIN,FINAL_AT,C2_SP,COND2,c2Done,caughtC2,c2Items,gespraech} from './regeln.js';
-import {HANNE_START,BODO,WELTEN,STATIONEN,FOLGE} from './texte.js';
-import {O,zeichen,auftrag,fortschrittZeigen,blende,tafel,tafelZu,rede,melden,warte} from './oberflaeche.js';
+import {loadCore} from './kern.js';
+import {FENSTER} from './fenster.js';
+import {lies,funde,punkte,fundDazu,urne,teamZurueck} from './stand.js';
+import {ALLTAG,TIPP,THEMA,HOCHGRAS} from './orte.js';
+import {O,auftrag,fortschrittZeigen,tafel,tafelZu,rede,melden,warte,punkt,zeichen} from './oberflaeche.js';
 import {hilfe} from './buch.js';
-import {spiel,ding,schau,TRUHE} from './spiel.js';
-import {wechselSetzen} from './stadt.js';
-import {zeitSetzen} from './himmel.js';
-import {wasser} from './wasser.js';
-import {funken,feuerwerk} from './effekte.js';
-import {begegnung} from './fang.js';
-import {labor} from './labor.js';
-import {Ton} from './ton.js';
-export const A={};const V=(x,y,z)=>new T.Vector3(x,y,z),auf=(x,z,h)=>V(x,steh(x,z)+h,z);
-const st=id=>{const m=MISS_BY['npc:'+id];return m?SP.c2.m[m.id]||0:0},pruefung=()=>c2Done()>=FINAL_AT&&!SP.c2.m.fin,futter=sp=>c2Items().some(COND2[sp].f);
-// Wer hat ein Ausrufezeichen?
-A.wartet=d=>P.metHanne&&(d.art==='leute'&&(d.id==='hanne'?pruefung():d.id!=='bus'&&!st(d.id))||d.art==='mon'&&!SP.caught[d.id]&&futter(d.id));
-// ---------- Wohin zeigt der goldene Stern? ----------
-let z=null,zt=0;
-const weitWeg=d=>{const p=spiel.held.pos;return Math.hypot(d.pos.x-p.x,d.pos.z-p.z)},naechstes=l=>l.sort((a,b)=>weitWeg(a)-weitWeg(b))[0];
-function plan(){
- if(!P.metHanne)return{d:ding('hanne'),t:'Willkommen!',x:'Sprich mit Hafenmeisterin Hanne.'};
- const o=MISS.find(m=>SP.c2.m[m.id]===1);if(o)return{d:ding('labor'),t:o.id==='fin'?'Große Prüfung':'Auftrag für '+ding(o.npc).f.l.k,x:`Trenne „${o.g}“ im Trennlabor.`,lab:1};
- if(pruefung())return{d:ding('hanne'),t:'Große Prüfung',x:'Geh zu Hafenmeisterin Hanne am Hafenamt.'};
- const mon=spiel.dinge.filter(d=>d.art==='mon'&&!SP.caught[d.id]&&futter(d.id)),leute=C2_MAIN.filter(m=>!SP.c2.m[m.id]).map(m=>ding(m.npc)),d=SP.c2.medal&&mon.length?naechstes(mon):naechstes([...mon,...leute]);
- if(d)return d.art==='mon'?{d,t:'Hungriges Stoffmon',x:`Biete ${d.name} den passenden Reinstoff an.`}:{d,t:'Hilf im Hafen',x:`Sprich mit ${d.name}.`};
- const s=FOLGE.find(k=>!N.siegel.includes(k));if(s)return{d:ding(s),t:'Weg des Salzes',x:{saline:'Lies die Schautafel an der Saline.',gradier:'Lies die Schautafel am Gradierwerk.',siede:'Lies die Schautafel am Siedehaus.'}[s]};
- if(!N.truhe)return{d:ding('truhe'),t:'Weg des Salzes',x:'Öffne die alte Salztruhe am Hafenamt.'};
- return{d:ding('bus'),t:'Geschafft!',x:'Fahr mit Bodo weiter oder erkunde den Hafen.'};
+import {spiel,schau,nahSehen} from './spiel.js';
+import {stadt,wechselSetzen} from './stadt.js';
+import {funken} from './effekte.js';
+import {Ton,leiser} from './ton.js';
+export const A={B:null,g:null,neu:false};const V=(x,y,z)=>new T.Vector3(x,y,z);
+let B=null,core=null,frei=false,war=false,z=null,fertig=[],feld=null;
+// Laeuft im Innern des 2D-Spiels: Stand der Welt 4 herausgeben, Toene und Stimmen nach draussen melden (das 2D-Spiel selbst bleibt unveraendert)
+const ZUSATZ=`(function(){
+const B=window.B3D,ruf=(n,v)=>{try{B[n]&&B[n](v)}catch(e){console.warn(e)}};
+window.AudioContext=window.webkitAudioContext=undefined;
+SFX.play=n=>{if(n==='catch')ruf('onFx','fang');if(SFX.on)ruf('onTon',n)};
+B.ton=v=>{if(SFX.on!==v)SFX.toggle();if(!v)TTS.stop()};
+const p0=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){if(!this.gemeldet){this.gemeldet=1;this.addEventListener('playing',()=>ruf('onStimme',true));for(const e of['pause','ended','error'])this.addEventListener(e,()=>ruf('onStimme',false))}return p0.apply(this,arguments)};
+B.rede=()=>DLG;B.fenster=()=>UI.screen;B.ui=()=>UI;B.versuche=()=>EXPS4;
+B.glut=()=>{const k=c4Ch(),t=TASKS4.find(t=>t.ch===k&&!c4Done(t.id));return{kap:k,titel:CH4[Math.min(k,5)].n,kart:kartCount(),kartN:KART4.length,mon:caughtC4(),monN:SP4.length,medal:S.c4.medal,wer:t?t.npc:''}};
+})();
+`;
+export async function kernLaden(){
+ A.neu=!lies('stoffmon3d-kern')?.c4?.arrived;const frag=window.prompt;window.prompt=()=>'';                                     // nach dem Namen fragt die neue Stadt selbst (begruessung)
+ try{({B,core}=await loadCore(4,ZUSATZ,FENSTER))}finally{window.prompt=frag}
+ A.B=B;A.core=core;core.style.visibility='hidden';                                                                              // erst nach dem Anflug zu sehen
+ B.onTon=n=>Ton.spiel(n);B.onStimme=leiser;B.onFx=k=>A.fx(k);B.ton(Ton.an);
+ B.onTravel=w=>{teamZurueck(B.S().team);spiel.merken();O.blende.style.opacity=1;setTimeout(()=>{location.href=w===1?'../kolbenhausen.html':w===2?'../salzhafen.html':'../welt.html?w='+w},450)};
 }
+O.kern=()=>frei&&B.busy();                                                                                                      // gerade ist ein Gespraech oder Fenster des Kerns offen
+// ---------- Jedes Bild: oeffnet oder schliesst sich im Kern etwas? ----------
+A.takt=()=>{
+ if(!B)return;const b=O.kern();if(b===war)return;war=b;core.style.pointerEvents=b?'auto':'none';
+ if(b){O.hud.classList.remove('an');return}
+ window.focus();teamZurueck(B.S().team);stand();for(const f of fertig.splice(0))f();if(!O.offen()&&!spiel.fahrt)O.hud.classList.add('an');
+};
+const ruhe=()=>B.busy()?new Promise(r=>fertig.push(r)):0;
+A.taste=e=>{const k=e.key.toLowerCase();if(e.repeat)return;if(B.rede()){if([' ','enter','e'].includes(k)){e.preventDefault();B.a()}}else if(k==='escape')core.contentDocument.getElementById('win-close')?.click();else core.contentWindow.focus()};
+// ---------- Wohin zeigt der goldene Stern, wer hat ein Ausrufezeichen? ----------
+const weitWeg=d=>Math.hypot(d.pos.x-spiel.held.pos.x,d.pos.z-spiel.held.pos.z);
+A.wartet=d=>d.auf&&d!==z;
+export const ziel=()=>z;
 export function stand(){
- z=plan();zt=W.t;auftrag(z.t,z.x);O.labor.classList.toggle('neu',!!z.lab);O.labor.hidden=!MISS.some(m=>SP.c2.m[m.id]);
- fortschrittZeigen([['auftrag',c2Done()+'/7','Aufträge erledigt'],['mon',caughtC2()+'/4','Stoffmon gefangen'],['beutel',beutel(0),'Futterbeutel']],N.siegel.length&&!N.truhe?FOLGE.map(k=>[k,N.siegel.includes(k),STATIONEN[k].siegel]):null);
+ if(!B)return;const g=A.g=B.glut(),m=B.marks(),n=Object.keys(funde()).length;for(const d of spiel.dinge){d.auf=m.some(f=>f.x===d.fx&&f.y===d.fy);if(d.selten)d.f.sicht=!(d.weg=!B.inTeam(d.id))}
+ const l=spiel.dinge.filter(d=>d.auf);z=l.find(d=>d.id===g.wer)||l.sort((a,b)=>weitWeg(a)-weitWeg(b))[0]||null;
+ if(g.medal)auftrag('Brandmeister',n<ALLTAG.length?'Finde die letzten Alltagsfunde oder fahr mit Bodo weiter.':'Fahr mit Bodo weiter oder erkunde Glutheim.');else auftrag(`Kapitel ${Math.min(g.kap,5)} · ${g.titel}`,B.next());
+ fortschrittZeigen([['karte',g.kart+'/'+g.kartN,'Stoffkartei'],['mon',g.mon+'/'+g.monN,'Stoffmon gefangen'],['fund',n+'/'+ALLTAG.length,'Alltagsfunde'],['beutel',B.beutel(),'Futterbeutel']]);
+ O.labor.hidden=!B.labLabel();stadtbild(g.kap);
 }
-export function ziel(){if(!z)return null;if(W.t-zt>4&&!O.offen()){zt=W.t;const n=plan();if(n.d!==z.d&&weitWeg(n.d)<weitWeg(z.d)*.45)stand()}return z.d}
+// Die Stadt aendert sich mit jedem geschafften Kapitel (kap = laufendes Kapitel 1 bis 5, 6 = alles geschafft)
+function stadtbild(kap){for(let k=1;k<=5;k++)wechselSetzen('k'+k,kap>k);U.k1.value=+(kap>1);U.k2.value=+(kap>2);for(const b of stadt.ballons)b.visible=kap>3;U.schale.value=+(kap>5)}
+A.fx=()=>{};
 // ---------- Etwas ansprechen ----------
 A.tu=async d=>{
- if(d.art==='leute')return sprich(d);if(d.art==='mon')return begegnung(d);if(d.art==='tafel')return lies(d);if(d.art==='truhe')return truhe(d);
- P.done.add('d_lab');sichern();return A.insLabor();
+ if(d.art==='alltag')return fund(d);if(d.art==='mon')return stoffmon(d);if(d.art==='truhe')return truhe(d);
+ if(d.f){spiel.S.redet=d.f;d.f.spiele('Explain')}else if(d.art==='schild')nahSehen(d);
+ try{B.interact(d.fx,d.fy);await ruhe()}finally{if(d.art==='schild')schau(null)}
 };
-async function sprich(d){
- const f=d.f,l=f.l;spiel.S.redet=f;f.spiele('Explain');P.leute.add(d.id);P.done.add(d.id);sichern();
- if(d.id==='bus'){
-  const mit=!!SP.c2.medal,w=weiteste(),k=await rede(l.n,[mit?BODO.mit:BODO.ohne],{wahl:[['Nach Kolbenhausen fahren','../kolbenhausen.html'],...(mit?[['Nach Funkenstadt fahren','../welt.html?w=3']]:[]),...(mit&&w>3?[['Nach '+WELTEN[w]+' fahren','../welt.html?w='+w]]:[]),['Hierbleiben','']]});
-  if(k){Ton.spiel('travel');spiel.merken();O.blende.style.opacity=1;setTimeout(()=>{location.href=k},500);await new Promise(()=>{})}
-  return}
- if(d.id==='hanne'&&!P.metHanne){await rede(l.n,HANNE_START);P.metHanne=true;sichern();return}
- const war=st(d.id),L=gespraech(d.id);if(war===2&&l.wissen)L.push(...l.wissen);await rede(l.n,L);
-}
-async function lies(d){
- const s=d.s,[a,b]=s.d,q=-b,r=a;schau({p:V(d.pos.x+a*2.35+q*.5,d.pos.y+1.5,d.pos.z+b*2.35+r*.5),z:V(d.pos.x,d.pos.y+1.02,d.pos.z),fov:48,ohneHeld:1});P.done.add(d.id);
- try{const da=N.siegel.includes(d.id);if(da)await rede(s.n,[...s.t,s.a[0][1]]);else{await rede(s.n,s.t,{frage:{f:s.f,a:s.a}});N.siegel.push(d.id);sichern();funken(V(d.pos.x+a*.5,d.pos.y+1.3,d.pos.z+b*.5));Ton.spiel('item');melden(N.siegel.length<3?`${s.siegel} erhalten (${N.siegel.length} von 3)`:'Alle drei Siegel! Öffne die alte Salztruhe am Hafenamt.',s.siegel&&d.id)}}
- finally{schau(null)}
+A.insLabor=async()=>{B.lab();await ruhe()};
+async function stoffmon(d){
+ const m=d.mon,f=d.f;f.fest=true;f.spiele(d.gruss||'Idle');spiel.S.redet=f;
+ try{await rede(d.name,[d.selten?`${m.n} gehört zu deinem Team und wartet hier auf dich.`:`Lebensraum: ${m.hab}. ${B.inTeam(m.sp)?'Es ist schon in deinem Team.':'Wenn du durch das hohe Gras läufst, kann es dir begegnen.'}`],{unter:`Typ: ${m.typ}${m.rare?' · '+m.rare:''}`})}finally{f.fest=false}
 }
 async function truhe(d){
- schau({p:V(TRUHE.x-2.9,3.2,TRUHE.z+.45),z:V(TRUHE.x,1.8,TRUHE.z-.05),fov:46,ohneHeld:1});
+ nahSehen(d);try{Ton.spiel('tuer');d.oeffnen();await warte(650);funken(V(d.pos.x,d.pos.y+.7,d.pos.z));B.chest(d.nr);await ruhe();d.weg=true}finally{schau(null)}
+}
+// ---------- Alltagsfunde: Gegenstand ansehen, Frage beantworten, sammeln ----------
+async function fund(d){
+ const it=d.it,da=funde()[it.id];nahSehen(d);
  try{
-  if(N.truhe)return void await rede('Alte Salztruhe',['Die Truhe ist offen. Du kennst den Weg des Salzes: verdunsten, konzentrieren, eindampfen.']);
-  if(N.siegel.length<3)return void await rede('Alte Salztruhe',['Die Truhe ist mit drei Siegeln verschlossen: Sonne, Wind und Feuer.','Du bekommst sie auf dem „Weg des Salzes“. Lies dafür die Schautafeln an der Saline, am Gradierwerk und am Siedehaus.']);
-  N.truhe=1;const n=beutel(1);sichern();Ton.spiel('fanfare');for(let i=0;i<3;i++)setTimeout(()=>funken(TRUHE,i?1.5:1),i*420);await new Promise(r=>setTimeout(r,1500));
-  const t=tafel(`<h2 class="titelschrift">Salzmeister</h2><div>Die Truhe ist offen. Du hast den Weg des Salzes geschafft!</div><ol><li><i>${zeichen('saline')}</i><span><b>Verdunsten</b>Sonne und Wind nehmen das Wasser mit.</span></li><li><i>${zeichen('gradier')}</i><span><b>Konzentrieren</b>Im Gradierwerk wird die Sole immer salziger.</span></li><li><i>${zeichen('siede')}</i><span><b>Eindampfen</b>In der Pfanne bleibt festes Salz zurück.</span></li></ol><div>In der Truhe liegt 1 Futterbeutel für dich. Du hast jetzt ${n}.</div><button class="voll">Weiter erkunden</button>`);
-  await new Promise(r=>{t.querySelector('.voll').onclick=r;O.zuMachen=r});tafelZu();
+  if(da)return void await rede('✓ '+it.n,[it.why],{unter:`Gesammelt (${da} Punkte) · ${it.ort}`});
+  const frage={f:it.q,a:it.a,falsch:`Das stimmt leider nicht. Lies dir die Frage noch einmal genau durch. Tipp: ${TIPP} Wenn du’s jetzt richtig hast, gibt es noch 5 Punkte.`,richtig:n=>`Richtig! +${n?5:10} Punkte`,klang:n=>Ton.spiel(n)};
+  await rede(it.n,[it.text],{unter:it.ort,frage,bleibt:1});fundDazu(it.id,frage.fehler?5:10);d.kugel=false;funken(V(d.pos.x,d.pos.y+.5,d.pos.z));Ton.spiel('item');stand();
+  const n=Object.keys(funde()).length,L=[it.why];let t=`„${it.n}“ ist jetzt in deinen Funden (${n} von ${ALLTAG.length}, ${punkte()} Punkte).`;if(urne()){B.gift(1);t+=' Glück gehabt: 1 Futterbeutel!'}if(n===ALLTAG.length){B.gift(1);t+=' Bonus: 1 Futterbeutel! Du hast alle Alltagsgegenstände dieser Welt gefunden. Stark!'}
+  if(await rede(it.n,[...L,t],{unter:it.ort,wahl:[['Weiter',''],['Alle Funde','liste']]}))await fundListe();
  }finally{schau(null)}
 }
-// ---------- Trennlabor betreten und danach zeigen, was sich im Hafen veraendert hat ----------
-const geloest=()=>MISS.filter(m=>SP.c2.m[m.id]===2).map(m=>m.id);
-A.insLabor=async()=>{const vor=geloest();let neu=[];spiel.merken();await labor.betreten(async()=>{neu=geloest().filter(k=>!vor.includes(k));if(neu.length)await stellen(neu[0])});for(const k of neu)await zeigen(k,k===neu[0]);stand();spiel.merken()};
-const BILD={ // Kamera, Blickpunkt, Ort der Funken
- m1:()=>[V(7.9,3.5,-8.6),V(12.1,2.45,-11.7),V(12.7,2.6,-12.6)],m2:()=>[auf(.4,50.7,1.9),auf(3.2,54.0,.75),auf(3.9,53.5,1.3)],m3:()=>[V(7.6,3.5,11.0),V(11.3,2.55,12.8),V(11.4,3.3,12.2)],
- m4:()=>[V(-17.0,3.6,11.0),V(-12.7,2.35,10.2),V(-11.8,2.7,11.1)],m5:()=>[V(-41.3,4.4,12.5),V(-48.2,1.0,9.4),V(-46.3,2.6,8.7)],m6:()=>[auf(37.2,-3.3,2.95),auf(33.0,-5.8,.95),auf(32.4,-6.2,1.3)],
- m7:()=>[V(15.2,steh(15.2,56.6)+1.8,56.6),auf(19.2,54.0,.8),auf(18.1,53.4,1.2)],fin:()=>[V(8.9,3.7,-37.6),V(13.7,2.75,-41.0),V(12.6,3.0,-41.7)],
+export function fundListe(){
+ const w=funde(),t=tafel(`<h2 class="titelschrift">Alltagsfunde</h2><p>Hier findest du ${THEMA} im Alltag. Goldene Kugeln zeigen, wo noch etwas zu entdecken ist. Manchmal gibt es dafür auch einen Futterbeutel.</p><h3>Gefunden <span>${Object.keys(w).length} von ${ALLTAG.length} · ${punkte()} Punkte</span></h3>
+ <ol class="zwei">${ALLTAG.map(i=>w[i.id]?punkt(zeichen('haken'),i.n,`${i.ort}<small>${w[i.id]} Punkte</small>`):punkt(zeichen('stern'),'noch nicht gefunden',i.ort,1)).join('')}</ol><button class="voll">Weiter spielen</button>`,{gross:1,zu:1});
+ return new Promise(r=>{const zu=()=>{tafelZu();r()};t.querySelector('.voll').onclick=zu;O.zuMachen=zu});
+}
+// ---------- Hohes Gras: dort koennen wilde Stoffmon auftauchen. Der Kern zaehlt Schritte auf einem ruhigen Feld derselben Grasart ----------
+A.schritt=(x,z)=>{
+ if(!frei||O.offen())return;
+ if(!feld){const m=B.map(),at=(i,j)=>m.M[j]?.[i],voll=new Set([...m.N,...m.SG,...m.chests].map(o=>o.x+','+o.y));feld={};for(const c of ['v','k','.','p']){let b=-1;for(let j=1;j<m.MH-1;j++)for(let i=1;i<m.MW-1;i++){if(at(i,j)!==c||voll.has(i+','+j))continue;let n=0;for(let v=-1;v<2;v++)for(let u=-1;u<2;u++)n+=at(i+u,j+v)===c;if(n>b){b=n;feld[c]=[i,j]}}}}
+ const art=Object.keys(HOCHGRAS).find(k=>HOCHGRAS[k].some(([a,b,r])=>Math.hypot(x-a,z-b)<r)),f=feld[art]||feld.p||feld['.'];B.step(...f);
 };
-// im Dunkeln umbauen: der Hafen sieht jetzt anders aus, die Kamera steht schon bei der Person
-async function stellen(id){
- const m=MISS_BY[id],f=ding(m.npc).f,[p,b]=BILD[id]();wechselSetzen(id,true);if(id==='m5')wasser.oel.value=0;if(id==='fin'){vorFest=W.zeit;await zeitSetzen('nacht',W.szene)}
- schau({p,z:b,fov:50,ohneHeld:1},true);O.hud.classList.remove('an');f.schaut=p;f.dreh=Math.atan2(p.x-f.pos.x,p.z-f.pos.z);f.spiele('Greet');await new Promise(r=>setTimeout(r,250));
-}
-async function zeigen(id,steht){
- const m=MISS_BY[id],f=ding(m.npc).f,o=BILD[id]()[2];if(!steht)await blende(()=>stellen(id));
- funken(o,1.3);setTimeout(()=>f.spiele('Explain'),2300);
- if(id==='fin'){                                                                               // Hafenfest: Blick ueber das Wasser, dort steigen die Raketen
-  feuerwerk(900);await rede(f.l.n,[m.thanks]);await blende(()=>{schau({p:V(9,6.5,38),z:V(-38,17,-4),fov:50,ohneHeld:1},true)});
-  await rede(f.l.n,['Heute Abend feiern wir das Hafenfest! Die Farben im Feuerwerk kommen übrigens von Salzen: Natriumsalze leuchten gelb, Kupfersalze grün bis blau.']);await warte(5000);await medaille();feuerwerk(0);
+// ---------- Nach dem Anflug: beim ersten Mal nach dem Namen fragen, dann beginnt das 2D-Spiel zu sprechen ----------
+A.begruessung=async()=>{
+ if(!B)return;
+ if(A.neu&&B.S().name==='Forscher'){
+  const t=tafel(`<h2 class="titelschrift">Glutheim</h2><p>Wie heißt du?</p><input id="wername" maxlength="24" autocomplete="off" enterkeyhint="done" placeholder="Dein Name"><button class="voll">Los geht’s!</button>`),i=t.querySelector('input');
+  O.hud.classList.remove('an');await new Promise(r=>{O.zuMachen=r;t.querySelector('.voll').onclick=r;i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')r()};if(matchMedia('(hover:hover)').matches)i.focus()});
+  B.S().name=i.value.trim().slice(0,24)||'Forscher';B.save();tafelZu();
  }
- else await rede(f.l.n,[m.thanks,...(f.l.wissen||[]).slice(0,1)]);
- await blende(async()=>{f.spiele('Idle');f.schaut=null;if(id==='fin'&&vorFest)await zeitSetzen(vorFest,W.szene);schau(null,true)});
-}
-let vorFest=null;
-async function medaille(){
- Ton.spiel('win');const t=tafel(`<svg width="132" height="132" viewBox="0 0 120 120" aria-hidden="true"><path d="M36 4 60 44 84 4H70L60 24 50 4Z" fill="#c8573a"/><circle cx="60" cy="74" r="41" fill="#d9923f"/><circle cx="60" cy="74" r="37" fill="#ffd98f"/><circle cx="60" cy="74" r="29" fill="none" stroke="#b9742a" stroke-width="2"/><path d="M52 56h16M55 56v13L43 89a3 3 0 0 0 3 5h28a3 3 0 0 0 3-5L65 69V56M49 82h22" fill="none" stroke="#7a4310" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg><h2 class="titelschrift">Trennmeister!</h2><p><b>Du hast den Hafenschlamm getrennt und bist jetzt Trennmeister von Salzhafen!</b></p><p>Du kennst jetzt Gemenge, Suspensionen, Emulsionen und Lösungen – und weißt, welches Trennverfahren welche Eigenschaft der Stoffe ausnutzt.</p><button class="voll" id="c2end-on">Weiter erkunden</button>`);
- await new Promise(r=>{t.querySelector('.voll').onclick=r;O.zuMachen=r});tafelZu();
-}
-// Beim ersten Mal nach dem Anflug: kurze Hilfe
-A.begruessung=()=>{if(spiel.neu){spiel.neu=false;hilfe(true)}};
+ frei=true;core.style.visibility='';stand();if(A.neu){A.neu=false;A.takt();await ruhe();hilfe(true)}else if(!O.offen())O.hud.classList.add('an');
+};
+Object.assign(A,{ruhe,stadtbild});

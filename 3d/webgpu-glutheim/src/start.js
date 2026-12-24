@@ -17,7 +17,7 @@ import {effekteBau,effekte,funken} from './effekte.js';
 import {bildBau,stimmung,B} from './bild.js';
 import {figuren} from './figuren.js';
 import {spielBau,spiel,fahrt,titel} from './spiel.js';
-import {labor} from './labor.js';
+import {kernLaden,A} from './ablauf.js';
 import {Ton} from './ton.js';
 import {oberflaeche,O,ladeStand,ladeText,ladeWeg,hinweis} from './oberflaeche.js';
 import {gueteSetzen,gueteTakt,guete} from './guete.js';
@@ -36,17 +36,17 @@ async function start(){
  const szene=W.szene=new T.Scene(),kam=W.kamera=new T.PerspectiveCamera(52,innerWidth/innerHeight,.12,4000);
  const sonne=W.sonne=new SunLight(0xffffff,1);sonne.castShadow=true;sonne.shadow.camera.far=+q.get('sf')||150;sonne.shadow.camera.near=.5;sonne.shadow.mapSize.setScalar(+q.get('sm')||2048);sonne.shadow.normalBias=.04;sonne.shadow.radius=1.6;szene.add(sonne);
  sonne.shadow.autoUpdate=false;let nr=0;W.schattenTakt=1;W.takt.push(()=>{if(nr++%W.schattenTakt===0)sonne.shadow.needsUpdate=true});
- rauschBild();ladeText('Dorf, Berge und Himmel werden geladen …');
- await Promise.all([himmelBau(szene,R),schichtenLaden()]);await Promise.all([gelaendeBau(szene),schattenLaden()]);sonne.shadow._cameras.forEach(c=>c.layers.enable(1));const ohne=(q.get('ohne')||'').split(','),mit=(n,f)=>ohne.includes(n)?0:f(szene);   // ?ohne=stadt,baum,... laesst zum Pruefen Teile weg
- await Promise.all([mit('wasser',wasserBau),mit('stadt',stadtBau),mit('scan',scanBau),mit('baum',baumBau)]);mit('gras',grasBau);mit('pfuetzen',pfuetzenBau);mit('effekte',effekteBau);await mit('spiel',spielBau);
+ rauschBild();ladeText('Stadt, Berge und Himmel werden geladen …');const ohne=(q.get('ohne')||'').split(','),mit=(n,f,x)=>ohne.includes(n)?0:f(szene,x),kern=mit('spiel',kernLaden);   // ?ohne=stadt,baum,... laesst zum Pruefen Teile weg
+ await Promise.all([himmelBau(szene,R),schichtenLaden()]);await Promise.all([gelaendeBau(szene),schattenLaden()]);sonne.shadow._cameras.forEach(c=>c.layers.enable(1));
+ await Promise.all([mit('wasser',wasserBau),mit('stadt',stadtBau),mit('scan',scanBau),mit('baum',baumBau)]);mit('gras',grasBau);mit('pfuetzen',pfuetzenBau);mit('effekte',effekteBau);await mit('spiel',spielBau,kern);
  szene.fogNode=nebelKnoten();
  bildBau(R,szene,kam);W.zeitGesetzt=z=>{stimmung(z);B.neustart();figuren.leucht.value=(W.zeit==='nacht'?1.1:.8)/z.belichtung};
  const zeit=[q.get('zeit'),N.zeit].find(z=>ZEITEN[z])||'abend';await zeitSetzen(zeit,szene);
  spiel.frei=q.has('kam')||q.has('test')&&!q.has('spiel');if(q.has('kam')){const K=q.get('kam').split(',').map(Number);kam.position.set(K[0],K[1],K[2]);kam.lookAt(K[3],K[4],K[5])}
  let t=performance.now();
- const bild=W.bild=dt=>{W.dt=dt;W.t+=dt;U.zeit.value=W.t;U.dt.value=dt;for(const f of (W.raum||W).takt)f(dt);B.kette.render()};   // W.raum = Trennlabor, wenn man gerade drin ist
+ const bild=W.bild=dt=>{W.dt=dt;W.t+=dt;U.zeit.value=W.t;U.dt.value=dt;for(const f of (W.raum||W).takt)f(dt);B.kette.render()};   // W.raum = Brennlabor, wenn man gerade drin ist
  if(q.has('s'))B.pass.setResolutionScale(+q.get('s'));
- Object.assign(window,{ZEITEN,W,T,B,U,G,zeitSetzen,wasser,stadt,scan,gras,baum,pfuetzen,effekte,figuren,spiel,guete,funken,O,labor,Ton});
+ Object.assign(window,{ZEITEN,W,T,B,U,G,zeitSetzen,wasser,stadt,scan,gras,baum,pfuetzen,effekte,figuren,spiel,guete,funken,O,A,Ton});
  if(q.has('test')){O.lade.remove();R.info.autoReset=false;window.lauf=async n=>{const z=[];for(let i=0;i<n;i++){const a=performance.now();R.info.reset();bild(1/30);await R.backend.device.queue.onSubmittedWorkDone();z.push(Math.round(performance.now()-a))}return z};window.BEREIT=1;return}
  gueteSetzen(q.has('stufe')?+q.get('stufe'):guete.stufe);if(q.has('stufe'))guete.auto=false;
  addEventListener('resize',()=>{kam.aspect=innerWidth/innerHeight;kam.updateProjectionMatrix();gueteSetzen(guete.stufe)});
@@ -58,10 +58,9 @@ async function start(){
   await R.backend.device.queue.onSubmittedWorkDone();ladeStand(.9+.025*(i+1));await new Promise(r=>setTimeout(r,20))}
  ladeStand(1);ladeWeg();if(spiel.fahrt)titel();t=performance.now();
  R.setAnimationLoop(()=>{const n=performance.now(),ms=n-t,dt=Math.min(.05,ms/1000);t=n;bild(dt);if(!W.raum)gueteTakt(ms)});
- setTimeout(labor.vorladen,q.has('test')?0:9000);
 }
 oberflaeche();
 fortschritt((a,b)=>ladeStand(.9*a/Math.max(24,b)));
 start().catch(e=>{console.error(e);window.FEHLER=String(e&&e.stack||e);
- if(e.art==='gpu')hinweis('Neuere Software nötig','Das neue Glutheim nutzt die Grafiktechnik WebGPU. Auf dem iPad geht das ab iPadOS 26 in Safari, am Computer in einem aktuellen Chrome oder Edge. Bis dahin kannst du im normalen Glutheim spielen: Dein Spielstand ist derselbe.','Einstellungen → Allgemein → Softwareupdate');
+ if(e.art==='gpu')hinweis('Neuere Software nötig','Das neue Glutheim nutzt die Grafiktechnik WebGPU. Auf dem iPad geht das ab iPadOS 26 in Safari, am Computer in einem aktuellen Chrome oder Edge. Bis dahin kannst du im bisherigen Glutheim spielen: Dein Spielstand ist derselbe.','Einstellungen → Allgemein → Softwareupdate');
  else hinweis('Das hat nicht geklappt','Beim Laden ist etwas schiefgegangen. Lade die Seite bitte noch einmal neu.',String(e&&e.message||e).slice(0,140))});
