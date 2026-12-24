@@ -1,48 +1,56 @@
-# Lageplan der Probewelt "Salzhafen im Abendlicht" (Meter; x = Osten, z = Sueden, y = oben, Meer liegt im Westen)
+# Lageplan "Funkenstadt zur blauen Stunde" (Meter; x = Osten, z = Sueden, y = oben). Die Mitte ist der Funkenturm auf dem Marktplatz
 import math
-KAI=1.8                          # Hoehe Kaikante ueber dem Wasser
-KAI_Z=(-48.,44.);KAI_X1=17.      # Kai von x=0 bis zur Hausfront
-PIER=dict(x0=0.,x1=-46.,z=10.,b=3.6,h=1.75)
-SCHIFF=dict(x=-23.,z=2.9)
-# Haeuser: typ, z0, z1 (Front an x), Tiefe, Hoehe Traufe, Farbe ...
+BODEN=3.0                        # Hoehe der Stadt
+WASSER=1.55                      # Wasserspiegel in Kanal und Teich
+TURM=(0.,1.)
+KANAL=dict(x0=-40.,x1=-32.,z0=-131.,z1=24.,zw=46.)      # senkrechte Ufermauern; die Westmauer reicht am Teich weiter bis zw
+TEICH=[(-40,20),(-32,20),(-31.5,24),(-27,28),(-20.5,34),(-17,43),(-18.5,53),(-26,60),(-34,60.5),(-39.5,56),(-40,47)]
+BRUECKE=dict(z0=-3.,z1=5.);STEG=dict(z0=24.6,z1=27.2)    # Hauptbruecke in der Achse der Voltastrasse, Eisensteg am Teich
+MARKT=(-32.,25.,-20.,22.)
+VIADUKT=dict(z0=-62.,z1=-57.,h=8.6,teil=10.4)            # Bahnviadukt am Nordrand
+# Haeuser: Mitte der Front (cx,cz), Blickrichtung g (0 = Westen, 90 = Sueden, 180 = Osten, 270 = Norden), Breite b, Tiefe t
 HAEUSER=[
- dict(n='hafenamt',typ='speicher',x=17,z0=-44.0,z1=-35.6,t=13,tr=7.6,gi=6.4,st='ziegel',giebel='treppe',uhr=1),
- dict(n='speicher1',typ='speicher',x=17,z0=-35.6,z1=-28.4,t=15,tr=8.6,gi=6.0,st='ziegel2',giebel='treppe'),
- dict(n='speicher2',typ='speicher',x=17,z0=-28.4,z1=-20.4,t=15,tr=9.8,gi=6.8,st='ziegel',giebel='volute'),
- dict(n='speicher3',typ='speicher',x=17,z0=-20.4,z1=-13.2,t=14,tr=8.2,gi=6.0,st='ziegel2',giebel='treppe'),
- dict(n='fach1',typ='fachwerk',x=17,z0=-8.6,z1=-0.4,t=12,tr=6.6,gi=5.4,st='putz',farbe=(.86,.76,.56)),
- dict(n='putz1',typ='speicher',x=17,z0=-0.4,z1=6.8,t=13,tr=7.8,gi=5.6,st='putz',giebel='volute',farbe=(.80,.60,.50),schild=1,dachton=(1.75,.86,.42)),   # das Trennlabor: Haus mit dem orangen Dach
- dict(n='speicher4',typ='speicher',x=17,z0=6.8,z1=15.0,t=15,tr=9.2,gi=6.6,st='ziegel',giebel='treppe'),
- dict(n='fach2',typ='fachwerk',x=17,z0=15.0,z1=22.4,t=12,tr=6.2,gi=5.0,st='putz',farbe=(.88,.85,.76)),
- dict(n='kate1',typ='kate',x=20,z0=29.6,z1=41.0,t=8.5,tr=2.7,gi=4.9,st='putz',farbe=(.92,.90,.84)),
+ dict(n='labor',typ='labor',cx=-16.,cz=-20.,g=90,b=18.,t=13.),
+ dict(n='rathaus',typ='rathaus',cx=11.,cz=-20.,g=90,b=24.,t=15.),
+ dict(n='baeckerei',typ='baeckerei',cx=-47.,cz=-26.5,g=180,b=13.,t=12.),
+ dict(n='kueche',typ='kueche',cx=-47.,cz=-40.5,g=180,b=11.,t=9.),
+ dict(n='schmiede',typ='schmiede',cx=-47.,cz=14.,g=180,b=14.,t=12.),
+ dict(n='eisdiele',typ='eisdiele',cx=-47.,cz=38.,g=180,b=12.,t=9.),
+ dict(n='batterie',typ='batterie',cx=53.,cz=-6.,g=90,b=22.,t=14.),
+ dict(n='feuerwerk',typ='feuerwerk',cx=46.,cz=39.,g=0,b=18.,t=13.),
+ dict(n='kino',typ='kino',cx=25.,cz=13.,g=0,b=12.,t=14.),
+ dict(n='ne1',typ='stadthaus',cx=25.,cz=-16.,g=0,b=8.,t=12.),
+ dict(n='ne2',typ='stadthaus',cx=25.,cz=-8.5,g=0,b=7.,t=12.),
+ dict(n='s1',typ='stadthaus',cx=-20.,cz=22.,g=270,b=8.,t=11.),
+ dict(n='s2',typ='stadthaus',cx=-12.,cz=22.,g=270,b=8.,t=11.),
+ dict(n='s3',typ='stadthaus',cx=13.5,cz=22.,g=270,b=11.,t=11.),
+ dict(n='w1',typ='stadthaus',cx=-47.,cz=-10.5,g=180,b=11.,t=11.),
+ dict(n='w2',typ='stadthaus',cx=-47.,cz=25.5,g=180,b=8.,t=11.),
+ dict(n='e1',typ='stadthaus',cx=50.,cz=7.5,g=270,b=13.,t=11.),
 ]
-HINTEN=[ # zweite Reihe: Mitte, Drehung (Front zeigt nach -x bei 0)
- dict(n='h1',typ='fachwerk',cx=46,cz=-34,dreh=8,b=8,t=11,tr=6.2,gi=5.0,farbe=(.80,.66,.44)),
- dict(n='h2',typ='speicher',cx=47,cz=-20,dreh=-4,b=8,t=12,tr=7.2,gi=5.4,st='ziegel2',giebel='treppe'),
- dict(n='h3',typ='kate',cx=45,cz=-2,dreh=5,b=11,t=8.5,tr=2.8,gi=4.8,farbe=(.86,.84,.80)),
- dict(n='h4',typ='fachwerk',cx=47,cz=13,dreh=-9,b=8.5,t=11,tr=6.0,gi=5.0,farbe=(.84,.80,.70)),
- dict(n='h5',typ='kate',cx=44,cz=29,dreh=12,b=11,t=8.5,tr=2.7,gi=4.8,farbe=(.72,.80,.84)),
+def rechteck(q,r=0.):                            # Grundriss als (x0,x1,z0,z1)
+    s,c=round(math.sin(math.radians(q['g']))),round(math.cos(math.radians(q['g'])));w=(-c,s);x,z=q['cx'],q['cz'];b,t=q['b']/2,q['t']
+    xs=(x-t*w[0],x) if w[0] else (x-b,x+b);zs=(z-t*w[1],z) if w[1] else (z-b,z+b);return min(xs)-r,max(xs)+r,min(zs)-r,max(zs)+r
+HAUS={q['n']:q for q in HAEUSER}
+PARK=dict(x0=-15.,x1=30.,z0=35.,z1=72.);PAVILLON=(0.,54.)
+GRILL=(37.,53.);SPORT=dict(x0=-14.,x1=28.,z0=78.,z1=106.);TESTFELD=dict(x0=66.,x1=106.,z0=34.,z1=68.)
+GARTEN=dict(x0=-96.,x1=-68.,z0=-32.,z1=-8.);UMSPANN=dict(x0=67.,x1=81.,z0=-21.,z1=-7.);PARKPLATZ=dict(x0=74.,x1=98.,z0=10.5,z1=27.)
+HALTE=dict(x=61.5,z=8.6);BUS=dict(x=58.5,z=4.6)
+HOHES_GRAS=[(64.,93.,30.,21.),(-88.,40.,24.,25.)]        # zwei Gebiete fuer die Stoffmon: Funkenfeld und Morgenwiese (Mitte, Halbachsen)
+KRAFTWERK=(470.,-6.)
+# Wege: Art, Mittellinie, halbe Breite
+WEGE=[
+ ('kies',[(0,33),(0,47)],2.1),('kies',[(7.6*math.cos(a*math.pi/12),54+7.6*math.sin(a*math.pi/12)) for a in range(25)],1.5),('kies',[(0,61.5),(-.5,70),(0,78)],1.8),
+ ('kies',[(7.6,54),(17,52.5),(27,52.5),(37,53)],1.4),('kies',[(37,53),(42,50.5),(44,47)],1.4),
+ ('kies',[(-5.6,49),(-11,46),(-13.6,50),(-13.4,58),(-20,64.6),(-30,65.6),(-40,62),(-44.5,54),(-44.5,45)],1.3),
+ ('kies',[(1,38),(14,37),(24,34)],1.3),
+ ('weg',[(0,74),(18,74.5),(32,76),(40,82),(52,88)],1.2),('weg',[(52,88),(66,90),(82,96)],.8),
+ ('weg',[(-59,1),(-66,4),(-72,14),(-78,26)],1.5),('weg',[(-78,26),(-86,40),(-96,52)],.8),('kies',[(-66,3),(-70,-4),(-74,-10),(-82,-19.5)],1.3),
+ ('weg',[(-44.5,47),(-54,50),(-66,49),(-76,44)],1.1),
+ ('weg',[(59,50),(66,51.5),(74,52)],1.3),
 ]
-SIEDEREI=dict(x0=22.,x1=38.,z0=50.,z1=60.)
-KRAN=dict(x=7.2,z=-14.)
-KIRCHE=dict(x=72.,z=-26.,front=57.5)            # Portal zeigt nach Westen
-LEUCHTTURM=dict(x=-30.,z=-97.)
-GRADIER=dict(x=94.,z0=56.,z1=100.)
-SALINE=dict(x0=36.,z0=66.,nx=4,nz=4,bx=12.0,bz=9.4,damm=1.5,h=1.55)
-# Ausbau zum vollstaendigen Spiel
-HERD=(11.4,12.2);BRUNNEN=(32.4,-6.2);BUS=dict(x=26.1,z=27.35);ANKER=(15.4,85.6)
-TAFELN=[(34.4,71.6,-90,'SALINE','sonne'),(87.0,67.4,-45,'GRADIERWERK','wind'),(21.25,58.4,0,'SIEDEHAUS','feuer')]
-KAP=[(4,-48),(-6,-56),(-20,-64),(-38,-72),(-52,-84),(-58,-98),(-54,-114),(-44,-131)]  # Kante der Landzunge
-def entlang(X,Z):                                # je Punkt: Meter entlang der Kante (KAP) und Abstand davon, zum Meer hin positiv
-    import numpy as np
-    d=np.full(X.shape,1e9);m=np.zeros(X.shape);s=0.
-    for (ax,az),(bx,bz) in zip(KAP,KAP[1:]):
-        l=np.hypot(bx-ax,bz-az);u,w=(bx-ax)/l,(bz-az)/l;t=np.clip((X-ax)*u+(Z-az)*w,0,l);e=np.hypot(X-ax-t*u,Z-az-t*w);n=e<abs(d);d=np.where(n,e*np.where((X-ax)*w-(Z-az)*u>0,1,-1),d);m=np.where(n,s+t,m);s+=l
-    return m,d
-WEGE=[ # Mittellinie, halbe Breite
- ([(17,-10.9),(26,-10.9),(36,-11),(38,-4),(37.5,12),(37,26),(30,46),(30,62),(33.5,66)],1.9),
- ([(17,26),(26,27),(37,26)],2.2),
- ([(33.5,62),(33.5,104)],1.3),([(33.5,64.6),(90,64.6)],1.4),([(88.5,56),(88.5,103)],1.9),
- ([(10,-46),(11,-54),(4,-62),(-4,-70),(-12,-80),(-22,-90),(-30,-97)],1.7),
- ([(36,-11),(47,-12.5),(52,-25),(57,-26)],1.6),([(8,44),(6,52),(2,64),(-4,80)],1.6),
+STRASSEN=[                                       # Reihenpflaster (4) und Asphalt (3)
+ ('strasse',[(-43.6,-56),(-43.6,46)],3.7),('strasse',[(-64,1),(-40,1)],4.2),('strasse',[(23.4,20),(24.5,27),(31,34),(44,39)],3.1),('strasse',[(-4,-20),(-4,-48)],3.0),
+ ('strasse',[(-31,-47.5),(40,-47.5)],5.5),('strasse',[(39.6,-50),(39.6,40)],2.6),
+ ('asphalt',[(25,1),(131,1)],4.0),
 ]

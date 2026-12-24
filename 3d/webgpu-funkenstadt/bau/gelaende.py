@@ -1,4 +1,4 @@
-# Gelaende: Hoehen (513x513, 0,5 m), Bodenmischung (1024x1024, 0,25 m), Grasdichte; dazu Vorschau
+# Gelaende: Hoehen (513x513, 0,5 m), Bodenmischung (1024x1024, 0,25 m), Grasdichte, fernes Land; dazu Vorschau vor/_karte.png
 import numpy as np,cv2,json,os,sys
 from scipy.ndimage import gaussian_filter as weich,distance_transform_edt as edt
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from plan import *
@@ -21,114 +21,95 @@ def linie(p):
     return d
 def recht(a,b,c,d):
     u=np.maximum(a-X,X-b);v=np.maximum(c-ZZ,ZZ-d);return np.hypot(np.maximum(u,0),np.maximum(v,0))+np.minimum(np.maximum(u,v),0)
-# --- Kuestenlinie als Landmaske
-strand=[(0,44),(1.5,49),(-1,58),(-7,72),(-15,88),(-26,106),(-40,131)]
-land=maske([(0,-48)]+[(0,44)]+strand[1:]+[(131,131),(131,-131)]+KAP[::-1]);dl=sdf(land)   # <0 = Land
-# --- Meeresboden, Strand
-see=-1.1-np.clip(dl,0,200)*.055-ss(8,60,dl)*3.;see=np.maximum(see,-9.)
-hafen=ss(-1,.6,dl)*ss(-58,-47,ZZ)*(1-ss(40,56,ZZ))*ss(-90,-50,X);see=mix(see,-4.2,hafen)
-ein=np.clip(-dl,0,400)
-uf=np.where(dl>0,-.0-np.clip(dl,0,14)*.085,ein*.085)                       # flacher Strand 1:12
-strandh=np.where(dl>0,np.maximum(uf,see)if False else np.where(dl<14,uf,np.maximum(see,-9.)),np.minimum(ein*.085,1.55))
-strandh=np.where(dl>0,mix(uf,see,ss(5,22,dl)),strandh)
-strandh=np.where(dl>0,mix(strandh,see,ss(-52,-47.5,ZZ)*(1-ss(43.5,49,ZZ))),strandh)   # vor der Kaimauer gleich tief
-# --- Land hinter dem Strand: Duenen, Ebene, Huegel im Osten
-fd=fbm(9,3,20);dune=ss(11,20,ein)*(1-ss(34,52,ein))*ss(50,64,ZZ)*(1-ss(22,34,X));duh=dune*(2.1+1.5*fd+.9*rausch(4,31))
-eb=1.7+ss(30,70,X)*1.5+ss(60,128,X)*3.+fbm(26,3,40)*.35*ss(18,40,X)
-hue=ss(66,128,X)*(11+7*fbm(38,4,60))+ss(96,128,X)*6;hue*=1-ss(30,62,ZZ)*.72
-h=np.where(ZZ>44,np.minimum(strandh,9),np.where(dl<0,eb,see))
-h=np.where(dl<0,mix(np.minimum(strandh,eb),eb,ss(12,22,ein)),strandh);h=h+np.where(dl<0,hue+duh,0)
-# Stadt eben, unter dem Kai abgesenkt (Kai ist ein eigenes Bauteil)
-st=ss(-56,-46,ZZ)*(1-ss(42,50,ZZ))*(1-ss(40,64,X));h=np.where(dl<0,mix(h,KAI,st),h)
-kai=(X>-.5)&(X<KAI_X1-.4)&(ZZ>KAI_Z[0])&(ZZ<KAI_Z[1]);h=np.where(kai,np.where(X<3.5,-4.2,1.2),h)
-# --- Landzunge mit Steilkueste
-pl=9.6+ss(0,-50,X)*1.6+fbm(17,3,80)*.8+fbm(4,2,90)*.12
-rand=rausch(5,95)*1.1+rausch(2.2,96)*.5
-ab=ss(.4,-2.3,dl+rand*.45)                                   # 1 = oben auf der Landzunge
-innen=ss(-46,-92,ZZ-ss(4,60,X)*10)                            # nach Sueden sanft zur Stadt auslaufen
-nord=ZZ<-46;kh=mix(see,KAI+(pl-KAI)*innen+hue*innen*.6+np.where(ZZ<-46,hue*(1-innen),0),ab)
-t=ss(-45,-57,ZZ);h=np.where(nord,mix(np.where(dl<0,h,see),np.where(dl<9,kh,see),np.where(dl<-2,t,1)),h)
-fuss=nord&(dl>-1)&(dl<9);h=np.where(fuss,np.maximum(h,mix(.35,-2.6,ss(0,9,dl))+fbm(2.4,3,99)*.55),h)       # Geroellfuss
-# Oben bis an die Felskante der Klippen fuehren (gemessen mit kante.py) und dort auf ihre Hoehe ansteigen, sonst klafft dahinter ein Graben
-KA=json.load(open(os.path.dirname(os.path.abspath(__file__))+'/kante.json'));km,ka=entlang(X,ZZ);kw,ko,kn=(np.interp(km,KA['s'],KA[k]) for k in ('weit','hoch','nah'))
-kp=KAI+(pl-KAI)*innen+hue*innen*.6+hue*(1-innen);kp=mix(kp,ko,ss(kn-4.2,kn-.2,ka))-ss(kn+.2,np.maximum(kn+.9,kw-.9),ka)*.22
-h0=h;h=np.where(nord&(kw>-5)&(ka>kn-4.2)&(ka<8),np.maximum(h,mix(-3,kp,1-ss(kw-.85,kw-.3,ka))),h);zusatz=h-h0
+def kasten(d,r=0):return recht(d['x0']-r,d['x1']+r,d['z0']-r,d['z1']+r)
+# --- Hoehen: die Stadt ist eben, draussen sanfte Wellen
+stadt=recht(-58,108,-131,30);aus=ss(4,44,stadt)              # 0 in der Stadt, 1 draussen
+welle_=fbm(34,3,40)*1.1+fbm(12,2,44)*.35
+h=BODEN+aus*(welle_*.8+ss(20,70,stadt)*.6)
+h+=ss(-70,-128,X)*4.5+ss(92,128,ZZ)*2.5*(1-ss(60,110,X)*.5)                      # Huegel im Westen und Sueden beginnen in der Karte
+eb=lambda d,ho,a,b:mix(h,ho,1-ss(a,b,d))
+h=eb(kasten(PARK),BODEN+.05+fbm(16,2,70)*.16,0,8);h=eb(kasten(SPORT),BODEN-.05,1,9);h=eb(kasten(TESTFELD),BODEN-.15,0,10);h=eb(kasten(GARTEN),BODEN+.25,1,10);h=eb(kasten(PARKPLATZ),BODEN,1,6)
+h=eb(np.abs(ZZ-1)*1.+ss(60,40,X)*99,BODEN+ss(112,128,X)*.6,6,16)                  # Voltastrasse bis zum Kartenrand
+# Erdwall um das Testfeld (Schutz)
+T=TESTFELD;wall=np.where((X>T['x0']+6),1-ss(1.2,3.8,np.abs(kasten(T)-1.5)),0)*(1-ss(-3,2,T['z0']+5-ZZ));h+=wall*1.7
+# --- Kanal und Teich
+K=KANAL;teich=sdf(maske(TEICH));kan=(X>=K['x0'])&(X<=K['x1'])&(ZZ<=K['z1']);dt=np.where(X<K['x0'],99,teich)
+ufer=np.where(dt<0,WASSER-.02-np.clip(-dt*.42,0,1.25),WASSER-.02+(h-WASSER)*ss(-1.5,6.2,dt));west=(X>=K['x0'])&(ZZ>K['z1']-6)&(ZZ<66)
+h=np.where((dt<6.2)&west&~((X>K['x1'])&(ZZ<K['z1']-.2)),np.minimum(h,ufer),h);h=np.where((X>=K['x0'])&(X<K['x0']+1.2)&(ZZ<K['zw'])&(ZZ>K['z1']-2),WASSER-1.2,h)
+s=ss(K['zw'],K['zw']+9,ZZ);we=(X<K['x0'])&(X>K['x0']-7)&(ZZ>K['zw']);d2=K['x0']-X;h=np.where(we&(ZZ<58),mix(h,np.minimum(h,WASSER+(BODEN-WASSER)*ss(-1.0,6.,d2+ (ZZ-52)*.0)),s*(1-ss(56,64,ZZ))),h)
+h=np.where(kan,WASSER-1.35,h)
 # --- Wege einebnen
 wm=np.zeros((N,N))
-for p,b in WEGE:
-    d=linie(p);s=weich(h,7);t=1-ss(b*.7,b*2.4,d);t=np.where((ZZ>-47)&(ZZ<43)&(X<17.2),0,t);h=mix(h,np.where(ZZ<-46,weich(h,10),s),t*.85);wm=np.maximum(wm,1-ss(b*.62,b*1.18,d+rausch(1.2,120)*.35))
-# --- Saline
-S=SALINE;x1=S['x0']+S['nx']*S['bx']+S['damm'];z1=S['z0']+S['nz']*S['bz']+S['damm']
-gx,gz=S['x0'],S['z0'];pf=recht(gx,x1,gz,z1);h=mix(h,S['h'],1-ss(.5,9,pf))
-u=(X-gx)%S['bx'];w=(ZZ-gz)%S['bz'];dm=S['damm'];becken=np.minimum(np.minimum(u-dm,S['bx']-u),np.minimum(w-dm,S['bz']-w));imf=(X>gx)&(X<x1)&(ZZ>gz)&(ZZ<z1)&(X<x1-dm*.0)
-bt=np.where(imf,ss(-.12,.42,becken+rausch(.8,130)*.05),0);bt[(X>x1-dm)|(ZZ>z1-dm)]=0;h=h-bt*.36
-G=GRADIER;gd=recht(G['x']-7,G['x']+7,G['z0']-3,G['z1']+3);gh=2.0;h=mix(h,gh,1-ss(0,10,gd))
-sd=SIEDEREI;q=recht(sd['x0'],sd['x1'],sd['z0'],sd['z1']);h=mix(h,KAI,1-ss(1,8,q))
-for (cx,cz,r,hh) in [(LEUCHTTURM['x'],LEUCHTTURM['z'],6.5,None)]+[(b['cx'],b['cz'],8,None) for b in HINTEN]:
-    d=np.hypot(X-cx,ZZ-cz);m=d<r*.6;hh=float(h[m].mean());h=mix(h,hh,1-ss(r*.8,r*1.7,d))
-    print('Platz',cx,cz,'Hoehe',round(hh,2))
-kq=recht(KIRCHE['front']-2,KIRCHE['front']+31,KIRCHE['z']-8,KIRCHE['z']+8);hh=float(h[(kq<0)&(X<KIRCHE['front']+8)].mean());h=mix(h,hh,1-ss(1,11,kq));print('Kirche',round(hh,2))
-# --- Bodenmischung (0 pflaster 1 wiese 2 sand 3 rippel 4 fels 5 weg 6 kiesel 7 salz)
+for a,p,b in WEGE:
+    d=linie(p);t=1-ss(b*.7,b*2.4,d);h=np.where(dt>4,mix(h,weich(h,9),t*.85),h)
 hz,hx=np.gradient(h,.25);stei=np.hypot(hx,hz)
-oben=np.where(ZZ<-50,ss(-.7,-1.5,dl),0);stei2=stei*(1-oben*.75)   # Kante der Landzunge: Gras bis an die Klippe
-b=np.zeros((8,N,N),np.float32);n1=fbm(3,3,140);n2=fbm(11,3,150);n3=rausch(1,160)
-b[1]=1
+# --- Bodenmischung: 0 pflaster 1 wiese 2 platten 3 asphalt 4 strasse 5 weg 6 kies 7 erde
+b=np.zeros((8,N,N),np.float32);n1=fbm(3,3,140);n2=fbm(11,3,150);n3=rausch(1,160);b[1]=1
 def leg(i,t):
     t=np.clip(t,0,1)
     for k in range(8):b[k]*=1-t
     b[i]+=t
-su=ZZ>40;leg(3,np.where(su&(dl<0),(1-ss(1.6,2.9,h+n1*.45))*(1-ss(17,30,ein+n2*4)),0)*(1-ss(18,34,X)))
-leg(3,dune*ss(-.1,.5,n2+.15)*.75);leg(2,np.where(ZZ>43,1-ss(.55,1.05,h+n1*.12),0));leg(6,np.where(ZZ>43,(1-ss(.15,.45,h+n1*.2))*ss(.0,.45,n2+n3*.3),0)*(h>-1.2))
-leg(6,np.where((ZZ<-46)&(dl>-4),ss(1.6,.6,h),0));leg(4,ss(.62,.95,stei2+n1*.12)*(ZZ<-46));leg(4,ss(.55,.85,n1+n2*.4)*ss(-9,-3,dl)*(ZZ<-58)*(dl<2)*.8)
-leg(2,(h<-1.0)*1.);leg(5,ss(.42,.8,fbm(6,3,170))*.55*(ein>30));leg(5,wm*.97)
-leg(5,(1-ss(.0,2.2,pf+n1*.5))*np.where(imf,1,1)*.95);leg(2,np.where(pf<7,(1-ss(1.5,7,pf+n1*1.6))*(.45+.35*ss(-.2,.5,n2)),0));leg(7,np.where(imf,ss(.05,.5,bt),0));leg(7,np.where(pf<3,ss(.28,.6,n1+n3*.35)*(1-ss(0,3,pf))*.6,0))
-leg(5,(1-ss(-1.5,2.5,kq+n1*1.5))*.9);leg(5,(1-ss(0,3,gd+n1))*.9);leg(5,(1-ss(.3,2.6,q+n1*.8))*.9);tor=recht(13.5,22.5,53.2,56.8);leg(5,(1-ss(0,2.2,tor+n1*.6))*.9)
-stadt=(X>14)&(X<39.5)&(ZZ>-46)&(ZZ<43);leg(5,stadt*ss(.0,.5,n1+.4)*.7);leg(0,((ZZ>-13.2)&(ZZ<-8.6)&(X>14)&(X<36))|((ZZ>22.4)&(ZZ<29.6)&(X>14)&(X<34)))
-leg(0,(X>-1)&(X<17.6)&(ZZ>KAI_Z[0]-.5)&(ZZ<KAI_Z[1]+.5))
+scharf=lambda d,w=.22:1-ss(-w,w,d)                          # scharfe Kante (Randstein liegt darauf)
+leg(5,ss(.5,.85,fbm(6,3,170))*.5*aus);leg(5,ss(.3,.7,n1+.3)*.55*(1-ss(0,9,recht(-66,-58,-52,30))))
+# festes Pflaster der Stadt: Platten bis an die Haeuser, darauf Strassen und der Markt
+fest=np.minimum.reduce([recht(-66,25.5,-52,-46),recht(-47.6,-40,-56,46.5),recht(-66,-46,-5,7),recht(-32,-25,-56,28),recht(-32,46,-56,-34.5),recht(-8,0,-40,-19),recht(-32,25.5,-20.2,24),recht(24,83,-6.2,7.8),recht(36,44,-56,40),recht(-8.2,8.2,20,34),recht(18.5,28,18,34),recht(42.5,47,28.5,49.5),linie([(24,24),(31,34),(44,39)])-4.6,recht(56,73,6,10.6)])
+leg(2,scharf(fest));leg(2,scharf(recht(-62,-46.5,-51,-45.4)))
+hof=np.minimum(recht(-66,-46,-52,-16),recht(41,82,-56,-5));leg(6,scharf(np.maximum(hof,-fest),.5)*(.55+.45*ss(-.3,.3,n1)));leg(5,np.where((hof<0)&(fest>0),ss(.05,.5,n1+n2*.4)*.8,0))
+for a,p,w in STRASSEN:leg({'strasse':4,'asphalt':3}[a],scharf(linie(p)-w))
+leg(3,scharf(recht(80,131,-3,5)));leg(3,scharf(kasten(PARKPLATZ,-.5)));leg(3,scharf(recht(76,82,4,12)))
+markt=np.minimum(recht(-24.4,22.4,-16.4,18.4),recht(-31.9,-24,-3,5));leg(0,scharf(markt));leg(4,scharf(np.maximum(np.abs(np.hypot(X-TURM[0],ZZ-TURM[1])-9.2)-.55,-9)));leg(2,scharf(np.hypot(X-TURM[0],ZZ-TURM[1])-6.6))
+for a,p,w in WEGE:d=linie(p)+rausch(1.2,120)*(.10 if a=='kies' else .3);leg({'kies':6,'weg':5}[a],np.where(fest>.4,(1-ss(w*.78,w*1.12,d))*.97,0));wm=np.maximum(wm,1-ss(w*.8,w*1.3,d))
+gx,gz=GRILL;leg(6,1-ss(4.6,5.6,np.hypot(X-gx,ZZ-gz)+n1*.5));wm=np.maximum(wm,1-ss(4.8,6,np.hypot(X-gx,ZZ-gz)))
+px,pz=PAVILLON;leg(6,1-ss(5.8,6.4,np.hypot(X-px,ZZ-pz)));wm=np.maximum(wm,1-ss(6,7,np.hypot(X-px,ZZ-pz)))
+# Sportplatz: Rasen mit roter Laufbahn (Kies), Testfeld: verbrannte Erde und Kies
+S=SPORT;sd=kasten(S,-5);mx,mz=(S['x0']+S['x1'])/2,(S['z0']+S['z1'])/2;bahn=np.abs(sd-2.4)-1.9;leg(6,scharf(bahn));wm=np.maximum(wm,scharf(bahn,.3));rasen=(sd<.5)
+td=kasten(T);leg(7,(1-ss(-3,.5,td+n1*1.5))*(.35+.65*ss(-.5,.3,n2+n1*.5)));leg(6,(1-ss(-9,-4,td+n1*2))*ss(-.1,.5,n2-.1)*.8);wm=np.maximum(wm,(1-ss(-6,0,td)))
+G=GARTEN;gd=kasten(G);leg(6,(1-ss(-1,.6,gd))*.8);beete=[]
+for i in range(4):
+    for j in range(2):bx,bz=G['x0']+3.2+i*6.2,G['z0']+3.4+j*8.2;q=recht(bx,bx+4.4,bz,bz+5.4);leg(7,scharf(q,.2));beete.append((bx,bx+4.4,bz,bz+5.4));h=np.where(q<0,h+.12*ss(0,-.5,q),h)
+wm=np.maximum(wm,1-ss(-1,.6,gd))
+leg(7,np.where((dt<3.2)&west,1-ss(.2,1.4,dt+n1*.6),0)*.9);leg(7,(h<WASSER-.1)*1.);leg(2,(kan)*1.)
 b/=b.sum(0)
-# --- Grasdichte: wo Wiese ist, ueber Wasser, nicht auf Wegen; Strandhafer auf den Duenen
-gras=b[1]*(1-ss(.75,1.1,stei2))*(h>.9);hafer=dune*ss(-.35,.4,n1+.1)*(1-wm)*(h>2.0)
-for c in [(b_['cx'],b_['cz'],max(b_['b'],b_['t'])*.62) for b_ in HINTEN]+[(LEUCHTTURM['x'],LEUCHTTURM['z'],5.)]:
-    d=np.hypot(X-c[0],ZZ-c[1]);gras*=ss(c[2]-.6,c[2]+.8,d)
-gras*=ss(0,1.5,kq);gras*=ss(.0,.6,q);hafer=hafer*ss(.0,.6,q)*ss(.2,1.8,tor);gras*=ss(.2,1.8,tor);hoch=ss(-.2,.6,fbm(7,3,180))                                  # Halmhoehe
-np.save(f'{Z}/h.npy',h.astype(np.float32))
-np.save(f'{Z}/h_ohne.npy',(h-zusatz).astype(np.float32))                    # ohne diesen Anstieg: danach richtet stadt.py die Klippen aus
-h5=h[::2,::2];mn,mx=float(h5.min()),float(h5.max());hu=np.round((h5-mn)/(mx-mn)*65535).astype(np.uint16);hu.tofile(f'{Z}/hoehe.bin')
+# --- Gras: r Wiese, g hohes Gras (Stoffmon), b Halmhoehe
+gras=b[1]*(1-ss(.8,1.2,stei))*(h>WASSER+.10)*(1-wm*.9);gras*=ss(0,1.2,np.maximum(fest,-99))
+hoch=ss(-.2,.6,fbm(7,3,180));hoch=np.where(kasten(PARK,3)<0,hoch*.35,hoch);hoch=np.where(rasen,0,hoch);gras=np.where(rasen,gras*.8,gras)
+hohes=np.zeros((N,N))
+for cx,cz,rx,rz in HOHES_GRAS:hohes=np.maximum(hohes,1-ss(.72,1.0,np.hypot((X-cx)/rx,(ZZ-cz)/rz)+fbm(9,2,190)*.22))
+hohes*=(1-ss(.1,.6,wm))*(kasten(T)>4)*(sd>6);schilf=np.where(west,ss(-.9,-.2,dt)*(1-ss(.6,1.6,dt)),0)*ss(.0,.45,n2+.25)*(ZZ>30)
+hohes=np.maximum(hohes,schilf);gras*=1-hohes*.55
+np.save(f'{Z}/h.npy',h.astype(np.float32));np.save(f'{Z}/h_ohne.npy',h.astype(np.float32))
+h5=h[::2,::2];mn,mx_=float(h5.min()),float(h5.max());hu=np.round((h5-mn)/(mx_-mn)*65535).astype(np.uint16);hu.tofile(f'{Z}/hoehe.bin')
 k=lambda a:cv2.resize(a.astype(np.float32),(1024,1024),interpolation=cv2.INTER_AREA)
 B=np.stack([k(x) for x in b]);B/=B.sum(0);U=np.round(B*255).astype(np.uint8)
 cv2.imwrite(f'{Z}/misch0.png',np.dstack([U[2],U[1],U[0]]));cv2.imwrite(f'{Z}/misch1.png',np.dstack([U[5],U[4],U[3]]));cv2.imwrite(f'{Z}/misch2.png',np.dstack([np.zeros_like(U[0]),U[7],U[6]]))
-cv2.imwrite(f'{Z}/gras.png',np.dstack([k(hoch)*255,k(hafer)*255,k(gras)*255]).clip(0,255).astype(np.uint8))
-json.dump(dict(min=mn,max=mx,n=513,h=H),open(f'{Z}/hoehe.json','w'))
-print('Hoehe',round(mn,2),round(mx,2),'steil max',round(float(stei.max()),1))
-# --- Fernes Land: Ring bis 1500 m, am Innenrand an die feinen Hoehen angeschlossen
+cv2.imwrite(f'{Z}/gras.png',np.dstack([k(hoch)*255,k(hohes)*255,k(gras)*255]).clip(0,255).astype(np.uint8))
+json.dump(dict(min=mn,max=mx_,n=513,h=H),open(f'{Z}/hoehe.json','w'));json.dump(beete,open(f'{Z}/beete.json','w'))
+print('Hoehe',round(mn,2),round(mx_,2),'steil max',round(float(stei.max()),1),'hohes Gras m2',round(float((hohes>.5).sum()/16)))
+# --- Fernes Land: Ring bis 1500 m, am Innenrand an die feinen Hoehen angeschlossen; im Osten eine Ebene fuer das Kraftwerk
 R=np.concatenate([-np.geomspace(1500,122,40),np.linspace(-114,114,20),np.geomspace(122,1500,40)]);FX,FZ=np.meshgrid(R,R)
-def fr(x,z,w,k):q=np.random.default_rng(k);s=0
 def welle(x,z,w,k):                              # Summe weniger Sinuswellen als ruhiges Rauschen fuer beliebige Punkte
     q=np.random.default_rng(k);s=0
     for i in range(14):
         a=q.random()*6.283;f=6.283/w*q.uniform(.6,2.2);s=s+np.sin((np.cos(a)*x+np.sin(a)*z)*f+q.random()*6.283)/(.6+f*w/6.283)
     return s/3.2
 ix=np.clip(((FX+H)*4).round().astype(int),0,N-1);iz=np.clip(((FZ+H)*4).round().astype(int),0,N-1);rand0=h[iz,ix]
-aus=np.maximum(np.abs(FX),np.abs(FZ))-H
-kx=np.where(FZ<0,-44+np.clip(-FZ-131,0,900)*.30+welle(FZ,FX*0,260,5)*40*ss(140,300,-FZ),-40-np.clip(FZ-131,0,260)*1.05-np.clip(FZ-391,0,900)*.1+welle(FZ,FX*0,300,6)*45*ss(140,300,FZ))
-ld=FX-kx                                         # >0 Land
-berg=ss(60,520,ld)*(34+46*ss(200,900,FX))*(1+.55*welle(FX,FZ,420,7))+welle(FX,FZ,130,8)*9*ss(20,160,ld)+3+ss(0,60,ld)*np.where(FZ<0,11,4)
-fern=np.where(ld>0,berg*ss(-2,45,ld),-9);t=ss(0,150,aus);fh=np.where(aus<=0,rand0-ss(-2,-6,aus)*0,mix(rand0,fern,t))
-Fi=[];n_=len(R)
+aus_=np.maximum(np.abs(FX),np.abs(FZ))-H;r_=np.hypot(FX,FZ);ost=ss(-.15,.45,FX/np.maximum(r_,1)-np.abs(FZ)/np.maximum(r_,1)*.55)
+berg=ss(150,760,r_)*(48+44*ss(500,1300,r_))*(1+.6*welle(FX,FZ,420,7))+welle(FX,FZ,130,8)*7*ss(140,320,r_)
+eben=ss(760,1400,r_)*(60+30*welle(FX,FZ,380,9))+welle(FX,FZ,160,12)*1.2;nord=ss(-.2,.35,-FZ/np.maximum(r_,1))*(1-ss(330,560,r_))
+fern=3+mix(berg,eben,np.maximum(ost,nord*.92));t=ss(0,120,aus_);fh=np.where(aus_<=0,rand0,mix(rand0,fern,t))
+kx,kz=KRAFTWERK;fh=mix(fh,3.,(1-ss(170,330,np.hypot(FX-kx,FZ-kz)))*(aus_>0));fh=np.where((FX>120)&(np.abs(FZ-1)<26)&(FX<700),mix(fh,3.1,.96),fh)
+kn=(np.abs(FX+36)<7)&(FZ<-128);Fi=[];n_=len(R)
 for i in range(n_-1):
     for j in range(n_-1):
         if max(abs(R[j]),abs(R[j+1]))<=123 and max(abs(R[i]),abs(R[i+1]))<=123:continue
-        if fh[i:i+2,j:j+2].max()<-5:continue
         a,b_,c_,d_=i*n_+j,i*n_+j+1,(i+1)*n_+j,(i+1)*n_+j+1;Fi+=[a,c_,b_,b_,c_,d_]
 u=np.unique(Fi);um=np.full(n_*n_,-1);um[u]=np.arange(len(u));V=np.stack([FX.ravel(),fh.ravel(),FZ.ravel()],1)[u].astype(np.float32);V.tofile(f'{Z}/fern_v.bin');um[np.array(Fi)].astype(np.uint16).tofile(f'{Z}/fern_i.bin');print('fern',len(V),len(Fi)//3,'max',round(float(fh.max())))
 # --- Vorschau: Relief mit Farben
-F=np.array([[.45,.43,.42],[.20,.33,.10],[.62,.53,.38],[.78,.68,.50],[.38,.36,.33],[.42,.35,.24],[.5,.47,.43],[.95,.95,.93]]);c=np.einsum('khw,kc->hwc',b,F)
-nn=np.dstack([-hx,np.ones_like(h),-hz]);nn/=np.linalg.norm(nn,axis=2,keepdims=True);l=np.clip(nn@np.array([-.62,.62,.48]),0,1)*.9+.25;c=c*l[...,None]
-wa=h<0;c=np.where(wa[...,None],np.array([.10,.28,.34])*np.clip(1.35+h[...,None]*.12,.3,1.4)*.8+c*.25,c)
-im=(np.clip(c,0,1)**.8*255).astype(np.uint8)[...,::-1].copy()
-px=lambda x,z:(int((x+H)*4),int((z+H)*4))
-for a in HAEUSER:cv2.rectangle(im,px(a['x'],a['z0']),px(a['x']+a['t'],a['z1']),(60,60,170),-1)
-for a in HINTEN:cv2.polylines(im,[cv2.boxPoints((px(a['cx'],a['cz']),(a['t']*4,a['b']*4),-a['dreh'])).astype(np.int32)],True,(40,40,200),2)
-cv2.rectangle(im,px(sd['x0'],sd['z0']),px(sd['x1'],sd['z1']),(60,120,170),-1);cv2.rectangle(im,px(G['x']-3,G['z0']),px(G['x']+3,G['z1']),(40,90,120),-1);cv2.rectangle(im,px(PIER['x1'],PIER['z']-1.8),px(0,PIER['z']+1.8),(60,90,130),-1)
-cv2.ellipse(im,px(SCHIFF['x'],SCHIFF['z']),(68,17),0,0,360,(40,60,90),-1);cv2.circle(im,px(KRAN['x'],KRAN['z']),14,(60,140,90),-1);cv2.circle(im,px(LEUCHTTURM['x'],LEUCHTTURM['z']),12,(240,240,250),-1);cv2.circle(im,px(KIRCHE['x'],KIRCHE['z']),20,(60,60,220),3)
+F=np.array([[.50,.47,.45],[.20,.33,.10],[.62,.60,.56],[.26,.26,.28],[.42,.36,.34],[.42,.35,.24],[.70,.66,.58],[.28,.20,.13]]);c=np.einsum('khw,kc->hwc',b,F)
+nn=np.dstack([-hx,np.ones_like(h),-hz]);nn/=np.linalg.norm(nn,axis=2,keepdims=True);l=np.clip(nn@np.array([-.62,.62,.48]),0,1)*.9+.25;c=c*l[...,None];c=c*(1-hohes[...,None]*.6)+np.array([.10,.42,.16])*hohes[...,None]*.6
+wa=h<WASSER;c=np.where(wa[...,None],np.array([.10,.28,.34])+c*.15,c);im=(np.clip(c,0,1)**.8*255).astype(np.uint8)[...,::-1].copy();px=lambda x,z:(int((x+H)*4),int((z+H)*4))
+for q in HAEUSER:
+    x0,x1,z0,z1=rechteck(q);cv2.rectangle(im,px(x0,z0),px(x1,z1),(70,70,190) if q['typ']=='stadthaus' else (40,140,240),-1);cv2.putText(im,q['n'],px(x0+.5,(z0+z1)/2+1),0,.42,(255,255,255),1,cv2.LINE_AA);w=(-math.cos(math.radians(q['g'])),math.sin(math.radians(q['g'])));cv2.line(im,px(q['cx'],q['cz']),px(q['cx']+w[0]*2,q['cz']+w[1]*2),(0,255,255),3)
+cv2.rectangle(im,px(-128,VIADUKT['z0']),px(128,VIADUKT['z1']),(80,60,110),-1);cv2.rectangle(im,px(-41,BRUECKE['z0']),px(-31,BRUECKE['z1']),(120,120,120),-1);cv2.rectangle(im,px(-41,STEG['z0']),px(-30,STEG['z1']),(90,140,170),-1);cv2.circle(im,px(*TURM),24,(200,120,30),-1);cv2.circle(im,px(*PAVILLON),16,(120,190,120),3);cv2.rectangle(im,px(BUS['x'],BUS['z']-1.1),px(BUS['x']+7,BUS['z']+1.1),(200,200,60),-1)
+for d in (UMSPANN,GARTEN,TESTFELD,SPORT,PARKPLATZ):cv2.rectangle(im,px(d['x0'],d['z0']),px(d['x1'],d['z1']),(255,255,255),1)
 cv2.imwrite('vor/_karte.png',im)

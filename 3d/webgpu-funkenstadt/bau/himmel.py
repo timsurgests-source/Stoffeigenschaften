@@ -1,14 +1,17 @@
 # Himmel aus CC0-HDRIs: obere Halbkugel als grobes HDR-Bild (float16, 256 breit) x feine Zeichnung (WebP, log-kodiert +-2.5 Blenden)
 import cv2,numpy as np,json,os,sys
 Z=os.environ.get('ZIEL','fertig/himmel');os.makedirs(Z,exist_ok=True);RES=os.environ.get('RES','8k');B=6144
-L=dict(abend='kloppenheim_06_puresky',abendrot='belfast_sunset_puresky',mittag='kloofendal_48d_partly_cloudy_puresky',nacht='kloppenheim_02_puresky')
+L=dict(abend='qwantani_dusk_2_puresky',nacht='qwantani_night_puresky')   # mittag und abendrot sind mit dem Salzhafen gemeinsam (../webgpu/assets/himmel)
 UNTEN=-3.;ST=2.5                        # Grad unter dem Horizont im Bild; Blenden der Feinzeichnung
 nur=sys.argv[1:] or list(L);p=f'{Z}/himmel.json';info=json.load(open(p)) if os.path.exists(p) else {}
 for n in nur:
     k=L[n];im=cv2.imread(f'ph/{k}/{k}_{RES}.hdr',cv2.IMREAD_UNCHANGED)[...,::-1].astype(np.float32)
     im=cv2.resize(im,(B,B//2),interpolation=cv2.INTER_AREA) if im.shape[1]!=B else im;h,w,_=im.shape
     lat=90-(np.arange(h)+.5)/h*180;m=lat>0
-    lum=im@np.array([.2126,.7152,.0722],np.float32);u=lum.copy();u[~m]=0;gl=cv2.GaussianBlur(u,(0,0),4);y,x=np.unravel_index(gl.argmax(),gl.shape)
+    lum=im@np.array([.2126,.7152,.0722],np.float32)
+    if n=='nacht':                          # Lichterschein einer Siedlung am Horizont stark daempfen, Sterne behalten
+        gl=cv2.GaussianBlur(lum,(0,0),40);md=float(np.median(lum[m]));im=im*(np.minimum(1,(md*1.15/np.maximum(gl,1e-6))**.86))[...,None];g=im@np.array([.2126,.7152,.0722],np.float32);im=np.clip(im-md*.42,md*.02,None);im=im*np.array([.80,.98,1.32],np.float32);lum=im@np.array([.2126,.7152,.0722],np.float32)
+    u=lum.copy();u[~m]=0;gl=cv2.GaussianBlur(u,(0,0),4);y,x=np.unravel_index(gl.argmax(),gl.shape)
     cw=np.cos(np.radians(lat))[:,None];sw=np.sin(np.radians(np.clip(lat,0,90)))[:,None]
     q=np.percentile(lum[m],99.95);im=np.minimum(1,q/np.maximum(lum,1e-9))[...,None]*im      # Sonnenscheibe selbst kappen, Hof bleibt
     dA=(np.pi/h)*(2*np.pi/w)*cw;E=(im*(dA*sw)[...,None])[m].sum((0,1))
