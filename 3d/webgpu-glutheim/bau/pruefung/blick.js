@@ -1,0 +1,10 @@
+// node blick.js B H 'name:x,y,z,zx,zy,zz[,fov]' ...   freie Kamera, mehrere Blicke in einem Ladevorgang -> bl_<name>.png
+// Env: Q (Zusatz fuer die Adresse, z. B. '&zeit=mittag&ohne=stadt,baum'), S (Aufloesung), N (Bilder je Blick, damit die Kantenglaettung ruhig wird), J (Javascript vor dem ersten Blick)
+const srv=require('./srv'),fs=require('fs'),{chromium}=require('playwright');const [,,B_,H_,...l]=process.argv;
+(async()=>{const b=await chromium.launch({channel:'chromium',args:['--enable-unsafe-webgpu','--use-webgpu-adapter=swiftshader','--use-vulkan=swiftshader','--enable-features=Vulkan','--use-angle=vulkan']});
+ const p=await (await b.newContext({viewport:{width:+B_,height:+H_}})).newPage();let k=0;p.on('console',m=>{if(k++<30&&!/404|favicon|"normal" not found/.test(m.text()))console.log('K',m.type(),m.text().slice(0,+process.env.L_||700))});p.on('pageerror',e=>console.log('FEHLER',e.stack.slice(0,900)));const t0=Date.now();
+ await p.goto(await srv()+'/3d/webgpu-glutheim/index.html?test=1&px=1&s='+(process.env.S||'.6')+'&kam=0,14,40,0,12,0'+(process.env.Q||''));await p.waitForFunction(()=>window.BEREIT||window.FEHLER,null,{timeout:90000});const f=await p.evaluate(()=>window.FEHLER);if(f){console.log('START-FEHLER',f);process.exit(1)}
+ if(process.env.J){const r=await p.evaluate(async j=>{const r=await (0,eval)('(async()=>{'+j+'})()');return r===undefined?null:r},process.env.J);if(r!==null)console.log(JSON.stringify(r))}
+ for(const a of l){const [n,c]=a.split(':'),K=c.split(',').map(Number);const r=await p.evaluate(async([K,N])=>{const k=W.kamera;k.position.set(K[0],K[1],K[2]);k.fov=K[6]||52;k.updateProjectionMatrix();k.lookAt(K[3],K[4],K[5]);k.updateMatrixWorld();B.neustart?.();const z=await lauf(N);W.dt=0;B.kette.render();return [z.at(-1),W.R.domElement.toDataURL('image/png'),W.R.info.render.triangles,W.R.info.render.drawCalls]},[K,+process.env.N||6]);
+  fs.writeFileSync('bl_'+n+'.png',Buffer.from(r[1].split(',')[1],'base64'));console.log(n,r[0]+' ms je Bild,',r[2],'Dreiecke,',r[3],'Aufrufe',((Date.now()-t0)/1000).toFixed(0)+' s')}
+ await b.close()})().catch(e=>{console.log('ABBRUCH',e.message.slice(0,600));process.exit(1)});

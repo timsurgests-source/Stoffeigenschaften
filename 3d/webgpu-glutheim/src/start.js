@@ -8,7 +8,6 @@ import {himmelBau,zeitSetzen,nebelKnoten} from './himmel.js';
 import {schichtenLaden,rauschBild} from './schichten.js';
 import {gelaendeBau,hoehe,G} from './gelaende.js';
 import {wasserBau,wasser} from './wasser.js';
-import {wellen} from './wellen.js';
 import {stadtBau,stadt} from './stadt.js';
 import {scanBau,scan,schattenLaden} from './scan.js';
 import {grasBau,gras} from './gras.js';
@@ -37,8 +36,9 @@ async function start(){
  const szene=W.szene=new T.Scene(),kam=W.kamera=new T.PerspectiveCamera(52,innerWidth/innerHeight,.12,4000);
  const sonne=W.sonne=new SunLight(0xffffff,1);sonne.castShadow=true;sonne.shadow.camera.far=+q.get('sf')||150;sonne.shadow.camera.near=.5;sonne.shadow.mapSize.setScalar(+q.get('sm')||2048);sonne.shadow.normalBias=.04;sonne.shadow.radius=1.6;szene.add(sonne);
  sonne.shadow.autoUpdate=false;let nr=0;W.schattenTakt=1;W.takt.push(()=>{if(nr++%W.schattenTakt===0)sonne.shadow.needsUpdate=true});
- rauschBild();ladeText('Hafen, Häuser und Himmel werden geladen …');
- await Promise.all([himmelBau(szene,R),schichtenLaden()]);await Promise.all([gelaendeBau(szene),schattenLaden()]);sonne.shadow._cameras.forEach(c=>c.layers.enable(1));await Promise.all([wasserBau(szene),stadtBau(szene),scanBau(szene),baumBau(szene)]);grasBau(szene);pfuetzenBau(szene);effekteBau(szene);await spielBau(szene);
+ rauschBild();ladeText('Dorf, Berge und Himmel werden geladen …');
+ await Promise.all([himmelBau(szene,R),schichtenLaden()]);await Promise.all([gelaendeBau(szene),schattenLaden()]);sonne.shadow._cameras.forEach(c=>c.layers.enable(1));const ohne=(q.get('ohne')||'').split(','),mit=(n,f)=>ohne.includes(n)?0:f(szene);   // ?ohne=stadt,baum,... laesst zum Pruefen Teile weg
+ await Promise.all([mit('wasser',wasserBau),mit('stadt',stadtBau),mit('scan',scanBau),mit('baum',baumBau)]);mit('gras',grasBau);mit('pfuetzen',pfuetzenBau);mit('effekte',effekteBau);await mit('spiel',spielBau);
  szene.fogNode=nebelKnoten();
  bildBau(R,szene,kam);W.zeitGesetzt=z=>{stimmung(z);B.neustart();figuren.leucht.value=(W.zeit==='nacht'?1.1:.8)/z.belichtung};
  const zeit=[q.get('zeit'),N.zeit].find(z=>ZEITEN[z])||'abend';await zeitSetzen(zeit,szene);
@@ -46,7 +46,7 @@ async function start(){
  let t=performance.now();
  const bild=W.bild=dt=>{W.dt=dt;W.t+=dt;U.zeit.value=W.t;U.dt.value=dt;for(const f of (W.raum||W).takt)f(dt);B.kette.render()};   // W.raum = Trennlabor, wenn man gerade drin ist
  if(q.has('s'))B.pass.setResolutionScale(+q.get('s'));
- Object.assign(window,{ZEITEN,W,T,B,U,G,zeitSetzen,wellen,wasser,stadt,scan,gras,baum,pfuetzen,effekte,figuren,spiel,guete,funken,O,labor,Ton});
+ Object.assign(window,{ZEITEN,W,T,B,U,G,zeitSetzen,wasser,stadt,scan,gras,baum,pfuetzen,effekte,figuren,spiel,guete,funken,O,labor,Ton});
  if(q.has('test')){O.lade.remove();R.info.autoReset=false;window.lauf=async n=>{const z=[];for(let i=0;i<n;i++){const a=performance.now();R.info.reset();bild(1/30);await R.backend.device.queue.onSubmittedWorkDone();z.push(Math.round(performance.now()-a))}return z};window.BEREIT=1;return}
  gueteSetzen(q.has('stufe')?+q.get('stufe'):guete.stufe);if(q.has('stufe'))guete.auto=false;
  addEventListener('resize',()=>{kam.aspect=innerWidth/innerHeight;kam.updateProjectionMatrix();gueteSetzen(guete.stufe)});
@@ -63,5 +63,5 @@ async function start(){
 oberflaeche();
 fortschritt((a,b)=>ladeStand(.9*a/Math.max(24,b)));
 start().catch(e=>{console.error(e);window.FEHLER=String(e&&e.stack||e);
- if(e.art==='gpu')hinweis('Neuere Software nötig','Der neue Salzhafen nutzt die Grafiktechnik WebGPU. Auf dem iPad geht das ab iPadOS 26 in Safari, am Computer in einem aktuellen Chrome oder Edge. Bis dahin kannst du im normalen Salzhafen spielen: Dein Spielstand ist derselbe.','Einstellungen → Allgemein → Softwareupdate');
+ if(e.art==='gpu')hinweis('Neuere Software nötig','Das neue Glutheim nutzt die Grafiktechnik WebGPU. Auf dem iPad geht das ab iPadOS 26 in Safari, am Computer in einem aktuellen Chrome oder Edge. Bis dahin kannst du im normalen Glutheim spielen: Dein Spielstand ist derselbe.','Einstellungen → Allgemein → Softwareupdate');
  else hinweis('Das hat nicht geklappt','Beim Laden ist etwas schiefgegangen. Lade die Seite bitte noch einmal neu.',String(e&&e.message||e).slice(0,140))});

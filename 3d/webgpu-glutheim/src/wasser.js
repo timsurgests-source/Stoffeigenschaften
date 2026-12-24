@@ -1,14 +1,12 @@
-// Meer: Flaechennetz um die Kamera, Wellen aus wellen.js, Brechung, Spiegelung (Himmel + Bildschirm), Schaum, Sonnenglitzern
+// Bergbach: fliessendes Wasser (Band aus bau/bach.py), Wasserfall mit Gischt; dazu die Bildschirm-Spiegelung fuer Bach und Pfuetzen
 import * as T from 'three/webgpu';
-import {Fn,If,Loop,Break,vec2,vec3,vec4,float,int,texture,uniform,mix,max,min,dot,smoothstep,clamp,exp,pow,normalize,reflect,length,abs,fract,sin,positionLocal,positionWorld,positionView,positionPrevious,cameraPosition,cameraViewMatrix,cameraProjectionMatrix,cameraNear,cameraFar,screenUV,screenSize,screenCoordinate,interleavedGradientNoise,viewportTexture,viewportDepthTexture,varying,struct,saturate,select,mrt,velocity,output} from 'three/tsl';
-import {depthToViewZ} from 'three/tsl';
-import {W,U,lade} from './welt.js';
-import {STUFEN,wellen,wellenBau} from './wellen.js';
+import {Fn,If,Loop,Break,vec2,vec3,vec4,float,texture,uniform,mix,max,min,dot,smoothstep,clamp,exp,pow,normalize,reflect,length,abs,fract,sin,positionLocal,positionWorld,positionView,positionPrevious,cameraPosition,cameraViewMatrix,cameraProjectionMatrix,cameraNear,cameraFar,screenUV,screenSize,screenCoordinate,interleavedGradientNoise,viewportTexture,viewportDepthTexture,varying,struct,select,attribute,depthToViewZ} from 'three/tsl';
+import {W,U,lade,entpacke} from './welt.js';
 import {himmelGrob,himmelFarbe,nebelFarbe} from './himmel.js';
-import {G} from './gelaende.js';
+import {G,LAMPE,bodenSchatten} from './gelaende.js';
 import {S} from './schichten.js';
-const Erg=struct({licht:'vec3',n:'vec3',r:'float',schaum:'float'},'Wasser');
-export const wasser={oel:uniform(0)};
+const Erg=struct({licht:'vec3',n:'vec3',r:'float'},'Wasser');
+export const wasser={hell:uniform(1)};
 const tt=new T.DepthTexture(1,1);tt.type=T.FloatType;tt.name='Tiefe hinter dem Wasser';
 export const SZ=viewportTexture(screenUV,null,new T.FramebufferTexture()),TZ=viewportDepthTexture(screenUV,null,tt);
 export const tiefeZu=d=>depthToViewZ(d,cameraNear,cameraFar,W.kamera);
@@ -31,58 +29,44 @@ export const spiegelung=(P,Rv,rausch,schritte=16,weit=1.42)=>{
  });
  return erg;
 };
+// kachelbares Wellenbild: Neigung (rg) und Hoehe (b) aus vielen kleinen Sinuswellen
+function kraeusel(n=256){
+ const h=new Float32Array(n*n),gx=new Float32Array(n*n),gy=new Float32Array(n*n);let s=5;const r=()=>(s=Math.imul(s^s>>>15,2246822519)+0x9E3779B9|0,((s^s>>>13)>>>0)/4294967296),P=Math.PI*2/n,sinT=Float32Array.from({length:n*4},(_,i)=>Math.sin(i*P/4)),L=n*4-1;
+ for(let k=0;k<54;k++){const f=2+Math.pow(r(),1.6)*20,w=r()*Math.PI*2,a=Math.round(Math.cos(w)*f),b=Math.round(Math.sin(w)*f*.72),l=Math.hypot(a,b)||1,am=1/Math.pow(l,1.15),ph=r()*n*4|0;for(let y=0;y<n;y++)for(let x=0,i=y*n;x<n;x++,i++){const p=(a*x+b*y)*4+ph&L;h[i]+=am*sinT[p];const c=am*sinT[p+n&L];gx[i]+=c*a;gy[i]+=c*b}}
+ const d=new Uint8Array(n*n*4),q=v=>Math.max(0,Math.min(255,(v*.5+.5)*255));let m=0,mh=0;for(let i=0;i<n*n;i++){m+=gx[i]**2+gy[i]**2;mh+=h[i]**2}m=2.6*Math.sqrt(m/(2*n*n));mh=2.6*Math.sqrt(mh/(n*n));for(let i=0;i<n*n;i++){d[i*4]=q(gx[i]/m);d[i*4+1]=q(gy[i]/m);d[i*4+2]=q(h[i]/mh);d[i*4+3]=255}
+ const t=new T.DataTexture(d,n,n);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return texture(t)}
 export async function wasserBau(szene){
- wellenBau();
- const sb=await createImageBitmap(await lade('schaum.webp','blob'),{colorSpaceConversion:'none',premultiplyAlpha:'none'}),st=new T.Texture(sb);st.flipY=false;st.wrapS=st.wrapT=T.RepeatWrapping;st.minFilter=T.LinearMipmapLinearFilter;st.magFilter=T.LinearFilter;st.generateMipmaps=true;st.anisotropy=4;st.needsUpdate=true;const schaumT=texture(st);
- // Strahlennetz: innen dicht, aussen weit
- const ringe=190,seg=168,p=[],ix=[];for(let r=0;r<=ringe;r++){const d=r===0?0:.6*Math.pow(3300/.6,(r-1)/(ringe-1));for(let s=0;s<seg;s++){const a=(s+(r&1)*.5)/seg*Math.PI*2;p.push(Math.cos(a)*d,0,Math.sin(a)*d)}}
- for(let r=0;r<ringe;r++)for(let s=0;s<seg;s++){const a=r*seg+s,b=r*seg+(s+1)%seg,c=a+seg,d=b+seg;if(r&1)ix.push(a,b,c,b,d,c);else ix.push(a,d,c,a,b,d)}
- const ge=new T.BufferGeometry();ge.setAttribute('position',new T.Float32BufferAttribute(p,3));ge.setIndex(ix);
- const m=new T.MeshPhysicalNodeMaterial({metalness:0,ior:1.333,transparent:true,depthWrite:true});m.blending=T.NoBlending;m.color.setRGB(0,0,0);m.envMapIntensity=0;m.specularIntensity=1;
- const mitte=uniform(new T.Vector2()),mitteVor=uniform(new T.Vector2()),L0=wellen.disp.map(t=>texture(t)),NE=wellen.stei.map(t=>texture(t));
- const grund=xz=>G.hoeheT.sample(xz.add(128.25).div(256.5)).level(0).r;
- const lage=(xz)=>{const d=length(xz.sub(mitte)),w0=smoothstep(420,120,d),w1=smoothstep(60,14,d),tief=grund(xz).negate(),fl=smoothstep(-.1,1.6,tief).mul(.8).add(.2);
-  const inn=max(abs(xz.x),abs(xz.y)).lessThan(127).select(fl,float(1));
-  return L0[0].sample(wellen.uv(xz,0)).level(0).xyz.mul(w0).add(L0[1].sample(wellen.uv(xz,1)).level(0).xyz.mul(w1)).mul(inn)};
- wasser.lage=lage;const flach=varying(vec2(0),'vWasserXZ');
- m.positionNode=Fn(()=>{const xz=positionLocal.xz.add(mitte).toVar(),v=lage(xz).toVar();flach.assign(xz);const q=vec3(xz.x,0,xz.y).add(v);positionPrevious.assign(q);return q})();
+ const [inf,bb,sb]=await Promise.all([lade('bach.json','json'),entpacke('bach.bin'),lade('schaum.webp','blob').then(b=>createImageBitmap(b,{colorSpaceConversion:'none',premultiplyAlpha:'none'}))]);
+ const st=new T.Texture(sb);st.flipY=false;st.wrapS=st.wrapT=T.RepeatWrapping;st.minFilter=T.LinearMipmapLinearFilter;st.magFilter=T.LinearFilter;st.generateMipmaps=true;st.anisotropy=4;st.needsUpdate=true;const schaumT=texture(st),KR=wasser.kr=kraeusel();wasser.schaumT=schaumT;wasser.inf=inf;
+ const [nv,ni]=inf.band,[fv,fi]=inf.fall,v=new Float32Array(bb,0,nv*10+fv*6);let o=(nv*10+fv*6)*4;
+ const netz=(ab,n,k,teile,anz)=>{const ge=new T.BufferGeometry(),p=new T.InterleavedBuffer(v.slice(ab,ab+n*k),k);let q=0;for(const [na,w] of teile){ge.setAttribute(na,new T.InterleavedBufferAttribute(p,w,q));q+=w}ge.setIndex(new T.BufferAttribute(new Uint16Array(bb.slice(o,o+anz*2)),1));o+=anz*2;ge.computeBoundingSphere();return ge};
+ const ge=netz(0,nv,10,[['position',3],['fluss',4],['art',3]],ni),gf=netz(nv*10,fv,6,[['position',3],['fall',3]],fi);
+ const m=new T.MeshPhysicalNodeMaterial({metalness:0,ior:1.333,transparent:true,depthWrite:true});m.blending=T.NoBlending;m.color.setRGB(0,0,0);m.envMapIntensity=0;
+ const vF=varying(attribute('fluss','vec4'),'vFluss'),vA=varying(attribute('art','vec3'),'vFlussArt'),grund=xz=>G.hoeheT.sample(xz.add(128.25).div(256.5)).level(0).r;
+ const bild=(t,s,dv,takt)=>{const a=fract(U.zeit.div(takt)),b=fract(a.add(.5)),w=abs(a.mul(2).sub(1)),q=k=>t.sample(s.sub(vec2(0,dv.mul(k.sub(.5)).mul(takt))));return mix(q(a),q(b).add(0),w)};    // zwei versetzte Phasen: das Muster fliesst, ohne sich zu verzerren
  const e=Fn(()=>{
-  const xz=flach,P=positionWorld,V=normalize(P.sub(cameraPosition)).toVar(),dist=length(P.sub(cameraPosition)).toVar(),gn=grund(xz).toVar(),drin=max(abs(xz.x),abs(xz.y)).lessThan(127).select(float(1),float(0)),tief=mix(float(6),P.y.sub(gn).max(0),drin).toVar();
-  const ruhe=mix(1,smoothstep(0,1.5,tief).mul(.75).add(.25),drin);
-  const a=NE[0].sample(wellen.uv(xz,0)).toVar(),b=NE[1].sample(wellen.uv(xz,1)).toVar(),c=NE[2].sample(wellen.uv(xz,2)).toVar();
-  const boe=S.r.sample(xz.mul(1/210).add(vec2(U.zeit.mul(.0045),0))).r.mul(1.1).add(.42).toVar(); // Boen: glatte und rauhe Flecken
-  const sl=a.xy.add(b.xy.mul(boe)).add(c.xy.mul(boe)).mul(ruhe).toVar();
-  const varianz=a.z.sub(dot(a.xy,a.xy)).max(0).add(b.z.sub(dot(b.xy,b.xy)).max(0).mul(boe)).add(c.z.sub(dot(c.xy,c.xy)).max(0).mul(boe)).mul(ruhe).toVar();
-  const N=normalize(vec3(sl.x.negate(),1,sl.y.negate())).toVar(),rauh=clamp(pow(varianz.mul(2).add(.0009),.25),.05,.6).toVar();
-  // Spiegelrichtung; unter den Horizont zeigende Strahlen flach nach oben klappen
-  const Rf=reflect(V,normalize(mix(N,vec3(0,1,0),smoothstep(20,400,dist).mul(.35)))).toVar();Rf.y.assign(abs(Rf.y).add(rauh.mul(.10)));Rf.assign(normalize(Rf));
-  const co=clamp(dot(N,V.negate()),.02,1),F=float(.02).add(float(.98).mul(pow(float(1).sub(co),5.0)).mul(mix(1,.55,smoothstep(.12,.5,rauh)))).toVar();
-  const him=mix(himmelFarbe(Rf),himmelGrob(normalize(Rf.add(vec3(0,.12,0)))),smoothstep(.10,.34,rauh)).toVar();
-  const ign=interleavedGradientNoise(screenCoordinate.add(fract(U.zeit.mul(3.77)).mul(131))).toVar();
-  const ss=vec4(0).toVar();If(dist.lessThan(260),()=>{ss.assign(spiegelung(positionView,normalize(cameraViewMatrix.mul(vec4(Rf,0)).xyz),ign))});
-  him.assign(mix(him,ss.rgb,ss.a.mul(smoothstep(260,180,dist))));
-  // Brechung: was liegt unter der Oberflaeche
-  const schub=vec2(dot(N.xz,cameraViewMatrix.mul(vec4(1,0,0,0)).xz.normalize()),dot(N.xz,vec2(V.x,V.z).negate().normalize())).mul(vec2(1,1)).mul(clamp(tief,0,1)).mul(.55).div(dist.max(1.2)).mul(vec2(screenSize.y.div(screenSize.x),1));
-  const uv0=screenUV,z0=tiefeZu(TZ.sample(uv0).level(0).r).toVar(),u1=clamp(uv0.add(schub),.002,.998).toVar(),z1=tiefeZu(TZ.sample(u1).level(0).r).toVar();
-  const ok=z1.lessThan(positionView.z.sub(.02)),uB=select(ok,u1,uv0),zB=select(ok,z1,z0),weg=positionView.z.sub(zB).max(0).mul(dist.div(positionView.z.negate().max(.1))).min(60).toVar();
-  const unten=SZ.sample(uB).level(0).rgb,sig=vec3(.62,.155,.115),dl=exp(sig.mul(weg).negate()).toVar();
-  const so=U.sonne,licht=U.sonneFarbe.mul(so.y.max(0).mul(.5).add(.05)).add(himmelGrob(vec3(0,1,0)).mul(2.2)),streu=U.see.mul(licht).mul(mix(1,1.5,smoothstep(3,.3,tief))).toVar();
-  const kamm=P.y.mul(4).add(.35).clamp(0,1).mul(pow(max(dot(V,so),0),3)).mul(pow(float(1).sub(co),2));streu.addAssign(U.see.mul(U.sonneFarbe).mul(kamm).mul(2.2));
-  const koerper=unten.mul(dl).add(streu.mul(float(1).sub(dl))).toVar();
-  // Schaum: Brandungssaum am Strand, Saum an Koerpern, einzelne Kaemme
-  const fu=xz.mul(.21),f1=schaumT.sample(fu.add(sl.mul(.10)).add(vec2(U.zeit.mul(.012),U.zeit.mul(.006)))).r,f2=schaumT.sample(fu.mul(2.3).sub(vec2(U.zeit.mul(.021),0))).g,ff=f1.mul(.62).add(f2.mul(.38)).toVar();
-  const ns=S.r.sample(xz.mul(1/17)).r,wo=fract(tief.mul(1.15).add(ns.mul(1.3)).add(U.zeit.mul(.085))).toVar(),saum=smoothstep(.0,.10,wo).mul(smoothstep(1,.30,wo)).mul(smoothstep(.95,.05,tief)).mul(drin);
-  const kante=smoothstep(.16,.0,tief).mul(drin),koerperNah=smoothstep(.42,.0,weg.mul(max(V.y.negate(),.12))).mul(.55).mul(smoothstep(90,30,dist));
-  const kaemme=smoothstep(.30,.62,a.w.mul(-1).add(b.w.mul(-.25))).mul(boe).mul(.4);
-  const sm=clamp(saum.mul(1.05).add(kante).add(koerperNah).add(kaemme),0,1).toVar(),schaum=smoothstep(float(1).sub(sm).mul(.92).add(.06),float(1).sub(sm).mul(.92).add(.36),ff).mul(smoothstep(0,.12,sm)).toVar();
-  const l=mix(koerper.mul(float(1).sub(F)).add(him.mul(F)),licht.mul(.24),schaum.mul(.88)).toVar();
-  // Oelfilm (Auftrag von Ole): duenne Schicht, die je nach Dicke und Blickwinkel in Regenbogenfarben schillert
-  If(wasser.oel.greaterThan(.01).and(length(xz.sub(vec2(-50.5,8.6))).lessThan(9)),()=>{const zi=U.zeit,o=xz.add(sl.mul(.25)),n1=S.r.sample(o.mul(.043).add(vec2(zi.mul(.0021),zi.mul(-.0016)))).toVar(),n2=S.r.sample(o.mul(.16).add(n1.rg.mul(.35)).add(vec2(zi.mul(-.004),0))).toVar(),r_=length(xz.sub(vec2(-50.5,8.6)).mul(vec2(1,.82)));
-   const fl=smoothstep(.40,.56,n1.r.mul(.62).add(n2.g.mul(.38)).add(smoothstep(7.5,1.5,r_).mul(.34)).sub(.17)).mul(smoothstep(8.2,5.5,r_)).mul(wasser.oel).mul(float(1).sub(schaum)).toVar(),dick=n2.r.mul(2.1).add(n1.b.mul(1.7)).add(fl.mul(.9)).mul(mix(1,.72,pow(float(1).sub(co),2))).mul(6.283).toVar(),far=vec3(sin(dick),sin(dick.add(2.1)),sin(dick.add(4.2))).mul(.5).add(.5);
-   l.assign(mix(l,mix(koerper.mul(vec3(.62,.56,.46)),him,clamp(F.mul(1.7).add(.05),0,1)).add(him.add(licht.mul(.05)).mul(far.sub(.32)).mul(.34)).max(0),fl))});
-  return Erg(l,N,mix(rauh,.8,schaum),schaum);
+  const P=positionWorld,xz=P.xz,V=normalize(P.sub(cameraPosition)).toVar(),dist=length(P.sub(cameraPosition)).toVar(),t=normalize(vF.xy).toVar(),s=vec2(vF.z,vF.w),v=vA.x,tief=P.y.sub(grund(xz)).max(0).toVar();
+  const a=bild(KR,s.mul(1/3.4),v.mul(1/3.4),2.6).toVar(),b=bild(KR,s.mul(vec2(1.35,.9)).mul(1/1.15).add(.3),v.mul(1.25/1.15),1.4).toVar(),ruhig=smoothstep(.12,.8,v).mul(.8).add(.2),k=ruhig.mul(smoothstep(0,.35,tief).mul(.6).add(.4)).toVar(),nn=a.xy.sub(.5).mul(.46).add(b.xy.sub(.5).mul(.40)).mul(k).toVar();
+  const sl=vec2(t.y.negate(),t.x).mul(nn.x).add(t.mul(nn.y)).toVar(),N=normalize(vec3(sl.x.negate(),1,sl.y.negate())).toVar(),rauh=clamp(k.mul(.10).add(smoothstep(12,70,dist).mul(.16)).add(.05),.05,.4).toVar();
+  const Rf=reflect(V,N).toVar();Rf.y.assign(abs(Rf.y).add(.02));Rf.assign(normalize(Rf));const co=clamp(dot(N,V.negate()),.02,1),F=float(.02).add(float(.98).mul(pow(float(1).sub(co),5))).toVar();
+  const him=mix(himmelFarbe(Rf),himmelGrob(normalize(Rf.add(vec3(0,.12,0)))),smoothstep(.10,.34,rauh)).toVar(),ign=interleavedGradientNoise(screenCoordinate.add(fract(U.zeit.mul(3.77)).mul(131))).toVar(),ss=vec4(0).toVar();
+  If(dist.lessThan(90),()=>{ss.assign(spiegelung(positionView,normalize(cameraViewMatrix.mul(vec4(Rf,0)).xyz),ign))});him.assign(mix(him,ss.rgb,ss.a.mul(smoothstep(90,60,dist))));
+  const schub=vec2(dot(N.xz,cameraViewMatrix.mul(vec4(1,0,0,0)).xz.normalize()),dot(N.xz,vec2(V.x,V.z).negate().normalize())).mul(clamp(tief,0,1)).mul(.42).div(dist.max(1.2)).mul(vec2(screenSize.y.div(screenSize.x),1));
+  const z0=tiefeZu(TZ.sample(screenUV).level(0).r).toVar(),u1=clamp(screenUV.add(schub),.002,.998).toVar(),z1=tiefeZu(TZ.sample(u1).level(0).r).toVar(),ok=z1.lessThan(positionView.z.sub(.02)),uB=select(ok,u1,screenUV),zB=select(ok,z1,z0),weg=positionView.z.sub(zB).max(0).mul(dist.div(positionView.z.negate().max(.1))).min(12).toVar();
+  const unten=SZ.sample(uB).level(0).rgb,dl=exp(vec3(.95,.42,.36).mul(weg).negate()).toVar(),so=U.sonne,licht=U.sonneFarbe.mul(so.y.max(0).mul(.35).add(.03)).add(himmelGrob(vec3(0,1,0)).mul(2.2)).toVar(),la=bodenSchatten(P).g.toVar();licht.addAssign(LAMPE.mul(la.mul(la)).mul(U.lampen).mul(1.4));
+  const streu=vec3(.012,.030,.030).mul(licht),koerper=unten.mul(dl).add(streu.mul(float(1).sub(dl))).toVar();
+  const f1=bild(schaumT,s.mul(vec2(1,.62)).mul(.42),v.mul(.62*.42),2.2).toVar(),f2=bild(schaumT,s.mul(vec2(1.3,.8)).mul(1.15).add(.4),v.mul(.92),1.1).toVar(),ff=f1.r.mul(.6).add(f2.g.mul(.4)).toVar();
+  const kante=smoothstep(.30,.0,weg).mul(.62).mul(smoothstep(.2,1.,v).mul(.8).add(.2)),strom=smoothstep(.55,.95,a.z.mul(.6).add(b.z.mul(.4))).mul(smoothstep(.7,1.9,v)).mul(.5),sm=clamp(vA.y.add(kante).add(strom),0,1).toVar(),sch=smoothstep(float(1).sub(sm).mul(.92).add(.06),float(1).sub(sm).mul(.92).add(.40),ff).mul(smoothstep(0,.15,sm)).toVar();
+  return Erg(mix(koerper.mul(float(1).sub(F)).add(him.mul(F)),licht.mul(.22),sch.mul(.86)).mul(wasser.hell),N,mix(rauh,.8,sch));
  })().toVar();
  m.emissiveNode=e.get('licht');m.normalNode=normalize(cameraViewMatrix.mul(vec4(e.get('n'),0)).xyz);m.roughnessNode=e.get('r');m.colorNode=vec3(0);
- const me=new T.Mesh(ge,m);me.name='Meer';me.frustumCulled=false;me.receiveShadow=true;me.renderOrder=20;szene.add(me);wasser.mesh=me;
- W.takt.push(()=>{mitteVor.value.copy(mitte.value);mitte.value.set(W.kamera.position.x,W.kamera.position.z)});
+ const me=new T.Mesh(ge,m);me.name='Bach';me.frustumCulled=false;me.receiveShadow=true;me.renderOrder=20;szene.add(me);wasser.mesh=me;
+ // Wasserfall: fallende Straehnen
+ const mf=new T.MeshStandardNodeMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,roughness:.5,metalness:0}),vS=varying(attribute('fall','vec3'),'vFall');
+ mf.positionNode=Fn(()=>{const f=attribute('fall','vec3'),p=positionLocal.toVar(),w=sin(U.zeit.mul(5).add(f.x.mul(9)).add(f.y.mul(14)).add(f.z.mul(2))).mul(.05).mul(f.y);p.z.addAssign(w);p.x.addAssign(w.mul(.6));positionPrevious.assign(p);return p})();
+ const q=Fn(()=>{const u=vS.x,t=vS.y,k=vS.z,lauf=U.zeit.mul(.92),y=pow(t.add(.02),.62),a=schaumT.sample(vec2(u.mul(.95).add(k.mul(.37)),y.mul(.62).sub(lauf.mul(.55)))).r,b=schaumT.sample(vec2(u.mul(2.4).add(k.mul(.7)),y.mul(.95).sub(lauf.mul(.9)))).g,c=S.r.sample(vec2(u.mul(1.3).add(k.mul(.21)),y.mul(.10).sub(lauf.mul(.07)))).b;
+  const f=a.mul(.5).add(b.mul(.5)),rand=smoothstep(1,.80,abs(u).add(c.sub(.5).mul(.35))),al=smoothstep(.18,.62,f.mul(.75).add(c.mul(.45)).add(t.mul(.22)).sub(k.mul(.10))).mul(rand).mul(smoothstep(0,.06,t)).mul(.93);
+  return vec4(mix(vec3(.10,.15,.165),vec3(.50,.55,.57),smoothstep(.30,.85,f.add(t.mul(.22)))),al)})().toVar();
+ mf.colorNode=q.rgb;mf.opacityNode=q.a;mf.normalNode=normalize(cameraViewMatrix.mul(vec4(normalize(vec3(vS.x.mul(.3),.55,1)),0)).xyz);
+ const mw=new T.Mesh(gf,mf);mw.name='Wasserfall';mw.renderOrder=21;mw.receiveShadow=true;szene.add(mw);wasser.fall=mw;
 }
