@@ -8,7 +8,7 @@ import {SZ,TZ,tiefeZu} from './wasser.js';
 import {spiegel,kasten,raumFarben as L} from './laborraum.js';
 export const V=(x,y,z)=>new T.Vector3(x,y,z);const PI=Math.PI,MITTE=vec3(1.6,1.22,0);
 const objekt=(v,k)=>uniform(v).onObjectUpdate(({object})=>object.userData[k]);
-export const FARBE={eisen:[.070,.074,.084],schwefel:[.58,.42,.03],kies:[.33,.29,.25],sand:[.47,.34,.20],salz:[.60,.60,.62]};
+export const FARBE={eisen:[.070,.074,.084],schwefel:[.52,.375,.028],kies:[.33,.29,.25],sand:[.47,.34,.20],salz:[.60,.60,.62]};
 // ---------- Formen ----------
 // Drehkoerper aus einem Umriss [[Radius,Hoehe],…]; Knicke ueber 40 Grad bleiben scharf
 export function dreh(pr,n=44){
@@ -90,7 +90,7 @@ let _korn;export function korn(){if(_korn)return _korn;const m=_korn=new T.MeshS
   const mittel=k1.xyz.mul(k1.w).add(k2.xyz.mul(k2.w.sub(k1.w))).add(k3.xyz.mul(float(1).sub(k2.w))).mul(.86);c.assign(mix(mix(mittel,c,.45),c,nah));c.mulAssign(mix(1,.55,kg.y));
   return KornErg(c,vo.mul(nah),me)})().toVar();
  const me=e.get('me'),vx=e.get('n').x,vy=e.get('n').y;
- m.colorNode=e.get('c');m.metalnessNode=me.mul(.22);m.roughnessNode=mix(mix(float(.88),float(.56),me),float(.22),kg.y.mul(.7)).sub(kg.w.mul(.35)).max(.12);
+ m.colorNode=e.get('c');m.metalnessNode=me.mul(.12);m.roughnessNode=mix(mix(float(.88),float(.82),me),float(.22),kg.y.mul(.7)).sub(kg.w.mul(.35)).max(.12);
  m.normalNode=normalize(cameraViewMatrix.mul(vec4(normalize(normalWorldGeometry.mul(faceDirection).add(vec3(vx,vy.mul(.4),vy).mul(-.85))),0)).xyz);return m}
 // ---------- Schatten und Lichtfleck unter einem Gefaess ----------
 let _fuss;function fuss(){if(_fuss)return _fuss;const m=_fuss=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false,premultipliedAlpha:true}),f=objekt(new T.Vector4(),'fuss');   // Farbe des Lichtflecks + Staerke
@@ -165,8 +165,8 @@ export class Kristalle{
  setze(w){let n=0;for(const k of this.l){const s=k.s*klemm((w*1.35-k.t*.35)*1.6,0,1);if(s<1e-4)continue;_m.compose(k.p,_q.setFromEuler(_e.set(...k.d)),_s.setScalar(s));this.m.setMatrixAt(n++,_m)}this.m.count=n;this.m.visible=n>0;this.m.instanceMatrix.needsUpdate=true}
 }
 // Fliegende Koerner: f(i) liefert [x,y,z,Groesse] oder null
-export class Koerner{
- constructor(n,farben){this.n=n;this.fl=farben;const m=new T.MeshStandardNodeMaterial({roughness:.6,metalness:0});this.m=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),m,n);this.m.castShadow=true;this.m.frustumCulled=false;const r=zufall(31);this.r=[...Array(n)].map(()=>[r(),r(),r(),r()]);this.r.forEach((w,i)=>{const f=farben[i%farben.length],k=.75+w[3]*.5;this.m.setColorAt(i,_c.setRGB(f[0]*k,f[1]*k,f[2]*k))})}
+let koernerM=null;export class Koerner{
+ constructor(n,farben){this.n=n;this.fl=farben;const m=koernerM||=new T.MeshStandardNodeMaterial({roughness:.6,metalness:0});this.m=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),m,n);this.m.castShadow=true;this.m.frustumCulled=false;const r=zufall(31);this.r=[...Array(n)].map(()=>[r(),r(),r(),r()]);this.r.forEach((w,i)=>{const f=farben[i%farben.length],k=.75+w[3]*.5;this.m.setColorAt(i,_c.setRGB(f[0]*k,f[1]*k,f[2]*k))})}
  setze(f){let n=0;for(let i=0;i<this.n;i++){const q=f(i,this.r[i]);if(!q)continue;_m.compose(_p.set(q[0],q[1],q[2]),_q.setFromEuler(_e.set(this.r[i][0]*9+q[1]*40,this.r[i][1]*9,0)),q[4]?_s.set(q[3]*.5,q[3]*2.6,q[3]*.5):_s.setScalar(q[3]));this.m.setMatrixAt(n,_m);this.m.instanceColor&&this.m.setColorAt(n,_c.setRGB(...this.fa(i)));n++}this.m.count=n;this.m.visible=n>0;this.m.instanceMatrix.needsUpdate=true;if(this.m.instanceColor)this.m.instanceColor.needsUpdate=true}
  farben(l){this.fl=l;return this}
  fa(i){const f=this.fl[i%this.fl.length],k=.75+this.r[i][3]*.5;return[f[0]*k,f[1]*k,f[2]*k]}
@@ -185,10 +185,10 @@ export class Tropfen{
  setze(f){let n=0;for(let i=0;i<this.n;i++){const q=f(i);if(!q)continue;const s=q[3]||this.r;_m.compose(_p.set(q[0],q[1],q[2]),_q.identity(),_s.set(s,s*1.12,s));this.m.setMatrixAt(n++,_m)}this.m.count=n;this.m.visible=n>0;this.m.instanceMatrix.needsUpdate=true}
 }
 // Dampf: weiche Woelkchen, die aufsteigen und sich aufloesen
-export class Dampf{
- constructor(n=26){this.n=n;this.o=new Float32Array(n*4);this.a=new Float32Array(n*2);const g=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(1,1));this.oA=new T.InstancedBufferAttribute(this.o,4);this.aA=new T.InstancedBufferAttribute(this.a,2);g.setAttribute('ort',this.oA);g.setAttribute('al',this.aA);g.instanceCount=n;const o=attribute('ort','vec4'),al=varying(attribute('al','vec2'),'vDampf'),m=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false,premultipliedAlpha:true});
+let dampfM=null;export class Dampf{
+ constructor(n=26){this.n=n;this.o=new Float32Array(n*4);this.a=new Float32Array(n*2);const g=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(1,1));this.oA=new T.InstancedBufferAttribute(this.o,4);this.aA=new T.InstancedBufferAttribute(this.a,2);g.setAttribute('ort',this.oA);g.setAttribute('al',this.aA);g.instanceCount=n;const o=attribute('ort','vec4'),al=varying(attribute('al','vec2'),'vDampf'),neu=!dampfM,m=dampfM||=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false,premultipliedAlpha:true});if(neu){
   m.vertexNode=Fn(()=>{const c=cameraViewMatrix.mul(vec4(o.xyz,1)).toVar();c.xy.addAssign(attribute('position','vec3').xy.mul(o.w));return cameraProjectionMatrix.mul(c)})();
-  m.outputNode=Fn(()=>{const q=uv().sub(.5).mul(2),n=S.r.sample(uv().mul(.45).add(al.y.mul(7.3)).add(vec2(0,U.zeit.mul(-.03)))).toVar(),d=length(q).add(n.g.sub(.5).mul(.9)),a=smoothstep(.95,.05,d).mul(smoothstep(1,.7,length(q))).mul(al.x).toVar();return vec4(L.streu.mul(.80).add(L.sonne.mul(.030)).mul(a),a)})();
+  m.outputNode=Fn(()=>{const q=uv().sub(.5).mul(2),n=S.r.sample(uv().mul(.45).add(al.y.mul(7.3)).add(vec2(0,U.zeit.mul(-.03)))).toVar(),d=length(q).add(n.g.sub(.5).mul(.9)),a=smoothstep(.95,.05,d).mul(smoothstep(1,.7,length(q))).mul(al.x).toVar();return vec4(L.streu.mul(.80).add(L.sonne.mul(.030)).mul(a),a)})()}
   this.m=new T.Mesh(g,m);this.m.frustumCulled=false;this.m.renderOrder=32;this.m.visible=false;const r=zufall(3);this.w=[...Array(n)].map(()=>[r(),r(),r(),r()])}
  // entlang einer Bahn f(t,w) (Weltpunkte), Groesse gr
  bahn(f,st,gr,tempo=.35){this.m.visible=st>.01;if(!this.m.visible)return;for(let i=0;i<this.n;i++){const w=this.w[i],t=(W.t*tempo*(.8+w[0]*.4)+w[1])%1,p=f(t,w);this.o.set([p.x,p.y,p.z,gr*(.8+w[2]*.5)],i*4);this.a.set([st*.34*Math.min(1,t*5)*Math.min(1,(1-t)*4),w[3]],i*2)}this.oA.needsUpdate=this.aA.needsUpdate=true}
@@ -196,10 +196,10 @@ export class Dampf{
  setze(quelle,st,h=.34,breit=1){this.m.visible=st>.01;if(!this.m.visible)return;for(let i=0;i<this.n;i++){const w=this.w[i],t=(W.t*(.20+w[0]*.07)+w[1])%1,p=quelle(w);this.o.set([p.x+Math.sin(W.t*.7+w[2]*9)*.03*t+(w[2]-.5)*.05*t,p.y+t*h,p.z+Math.cos(W.t*.6+w[3]*9)*.03*t,(.045+t*.15)*breit],i*4);this.a.set([st*.55*Math.min(1,t*7)*(1-t)**1.4,w[3]],i*2)}this.oA.needsUpdate=this.aA.needsUpdate=true}
 }
 // Brennerflamme: blauer Mantel mit hellem Innenkegel
-export function flamme(h=.074){
- const g=dreh([[.0065,0],[.0085,.10*h],[.0105,.30*h],[.0100,.52*h],[.0072,.76*h],[.0030,.93*h],[0,h]],24),m=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false,premultipliedAlpha:true,side:T.DoubleSide}),st=uniform(0),lok=varying(positionLocal,'vFlamme');
- m.positionNode=Fn(()=>{const y=positionLocal.y.div(h),t=U.zeit,q=sin(t.mul(17).add(y.mul(6))).mul(.5).add(sin(t.mul(29).add(y.mul(11))).mul(.5)).mul(y.mul(y)).mul(.0022);return vec3(positionLocal.x.mul(mix(.7,1,st)).add(q),positionLocal.y.mul(st.mul(.85).add(.15)),positionLocal.z.mul(mix(.7,1,st)).add(q.mul(.6)))})();
+let flammeM=null;export function flamme(h=.074){
+ const g=dreh([[.0065,0],[.0085,.10*h],[.0105,.30*h],[.0100,.52*h],[.0072,.76*h],[.0030,.93*h],[0,h]],24),neu=!flammeM,m=flammeM||=Object.assign(new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false,premultipliedAlpha:true,side:T.DoubleSide}),{staerke:uniform(0)}),st=m.staerke,lok=varying(positionLocal,'vFlamme');
+ st.value=0;if(neu){m.positionNode=Fn(()=>{const y=positionLocal.y.div(h),t=U.zeit,q=sin(t.mul(17).add(y.mul(6))).mul(.5).add(sin(t.mul(29).add(y.mul(11))).mul(.5)).mul(y.mul(y)).mul(.0022);return vec3(positionLocal.x.mul(mix(.7,1,st)).add(q),positionLocal.y.mul(st.mul(.85).add(.15)),positionLocal.z.mul(mix(.7,1,st)).add(q.mul(.6)))})();
  m.outputNode=Fn(()=>{const N=normalize(normalWorldGeometry),d=normalize(positionWorld.sub(cameraPosition)),c=abs(dot(N,d)).toVar(),y=lok.y.div(h).toVar(),rand=pow(float(1).sub(c),1.4),kern=smoothstep(.52,.36,y).mul(smoothstep(.10,.9,c)),aus=smoothstep(1.02,.45,y);
-  const f=vec3(.05,.16,1.0).mul(rand.mul(.85).add(.20)).mul(aus).add(vec3(.10,.55,1.15).mul(kern.mul(.55))).add(vec3(.9,.30,.10).mul(smoothstep(.6,1,y)).mul(.07));return vec4(f.mul(st).mul(.75),rand.mul(.5).add(.22).mul(aus).mul(st).mul(.55))})();
+  const f=vec3(.05,.16,1.0).mul(rand.mul(.85).add(.20)).mul(aus).add(vec3(.10,.55,1.15).mul(kern.mul(.55))).add(vec3(.9,.30,.10).mul(smoothstep(.6,1,y)).mul(.07));return vec4(f.mul(st).mul(.75),rand.mul(.5).add(.22).mul(aus).mul(st).mul(.55))})()}
  const x=new T.Mesh(g,m);x.renderOrder=33;x.frustumCulled=false;x.staerke=st;return x;
 }

@@ -9,6 +9,7 @@ import {O,zeichen,auftrag,fortschrittZeigen,blende,tafel,tafelZu,rede,melden} fr
 import {hilfe} from './buch.js';
 import {spiel,ding,schau,TRUHE} from './spiel.js';
 import {wechselSetzen} from './stadt.js';
+import {zeitSetzen} from './himmel.js';
 import {wasser} from './wasser.js';
 import {funken,feuerwerk} from './effekte.js';
 import {begegnung} from './fang.js';
@@ -67,19 +68,28 @@ async function truhe(d){
 }
 // ---------- Trennlabor betreten und danach zeigen, was sich im Hafen veraendert hat ----------
 const geloest=()=>MISS.filter(m=>SP.c2.m[m.id]===2).map(m=>m.id);
-A.insLabor=async()=>{const vor=geloest();spiel.merken();await labor.betreten();const neu=geloest().filter(k=>!vor.includes(k));for(const k of neu)await zeigen(k);stand();spiel.merken()};
+A.insLabor=async()=>{const vor=geloest();let neu=[];spiel.merken();await labor.betreten(async()=>{neu=geloest().filter(k=>!vor.includes(k));if(neu.length)await stellen(neu[0])});for(const k of neu)await zeigen(k,k===neu[0]);stand();spiel.merken()};
 const BILD={ // Kamera, Blickpunkt, Ort der Funken
  m1:()=>[V(7.9,3.5,-8.6),V(12.1,2.45,-11.7),V(12.7,2.6,-12.6)],m2:()=>[auf(.4,50.7,1.9),auf(3.2,54.0,.75),auf(3.9,53.5,1.3)],m3:()=>[V(7.6,3.5,11.0),V(11.3,2.55,12.8),V(11.4,3.3,12.2)],
  m4:()=>[V(-17.0,3.6,11.0),V(-12.7,2.35,10.2),V(-11.8,2.7,11.1)],m5:()=>[V(-41.3,4.4,12.5),V(-48.2,1.0,9.4),V(-46.3,2.6,8.7)],m6:()=>[auf(37.3,-3.2,1.95),auf(33.2,-5.7,.9),auf(32.4,-6.2,1.3)],
  m7:()=>[V(15.2,steh(15.2,56.6)+1.8,56.6),auf(19.2,54.0,.8),auf(18.1,53.4,1.2)],fin:()=>[V(8.9,3.7,-37.6),V(13.7,2.75,-41.0),V(12.6,3.0,-41.7)],
 };
-async function zeigen(id){
- const m=MISS_BY[id],f=ding(m.npc).f,[p,b,o]=BILD[id]();
- await blende(async()=>{wechselSetzen(id,true);if(id==='m5')wasser.oel.value=0;schau({p,z:b,fov:50,ohneHeld:1},true);O.hud.classList.remove('an');f.spiele('Greet');await new Promise(r=>setTimeout(r,250))});
+// im Dunkeln umbauen: der Hafen sieht jetzt anders aus, die Kamera steht schon bei der Person
+async function stellen(id){
+ const m=MISS_BY[id],f=ding(m.npc).f,[p,b]=BILD[id]();wechselSetzen(id,true);if(id==='m5')wasser.oel.value=0;if(id==='fin'){vorFest=W.zeit;await zeitSetzen('nacht',W.szene)}
+ schau({p,z:b,fov:50,ohneHeld:1},true);O.hud.classList.remove('an');f.spiele('Greet');await new Promise(r=>setTimeout(r,250));
+}
+async function zeigen(id,steht){
+ const m=MISS_BY[id],f=ding(m.npc).f,o=BILD[id]()[2];if(!steht)await blende(()=>stellen(id));
  funken(o,1.3);setTimeout(()=>f.spiele('Explain'),2300);
- if(id==='fin'){feuerwerk();await rede(f.l.n,[m.thanks,'Heute Abend feiern wir das Hafenfest! Die Farben im Feuerwerk kommen übrigens von Salzen: Natriumsalze leuchten gelb, Kupfersalze grün bis blau.'])}
+ if(id==='fin'){feuerwerk();await rede(f.l.n,[m.thanks,'Heute Abend feiern wir das Hafenfest! Die Farben im Feuerwerk kommen übrigens von Salzen: Natriumsalze leuchten gelb, Kupfersalze grün bis blau.']);await medaille()}
  else await rede(f.l.n,[m.thanks,...(f.l.wissen||[]).slice(0,1)]);
- await blende(async()=>{f.spiele('Idle');schau(null,true)});
+ await blende(async()=>{f.spiele('Idle');if(id==='fin'&&vorFest)await zeitSetzen(vorFest,W.szene);schau(null,true)});
+}
+let vorFest=null;
+async function medaille(){
+ Ton.spiel('win');const t=tafel(`<svg width="132" height="132" viewBox="0 0 120 120" aria-hidden="true"><path d="M36 4 60 44 84 4H70L60 24 50 4Z" fill="#c8573a"/><circle cx="60" cy="74" r="41" fill="#d9923f"/><circle cx="60" cy="74" r="37" fill="#ffd98f"/><circle cx="60" cy="74" r="29" fill="none" stroke="#b9742a" stroke-width="2"/><path d="M52 56h16M55 56v13L43 89a3 3 0 0 0 3 5h28a3 3 0 0 0 3-5L65 69V56M49 82h22" fill="none" stroke="#7a4310" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg><h2 class="titelschrift">Trennmeister!</h2><p><b>Du hast den Hafenschlamm getrennt und bist jetzt Trennmeister von Salzhafen!</b></p><p>Du kennst jetzt Gemenge, Suspensionen, Emulsionen und Lösungen – und weißt, welches Trennverfahren welche Eigenschaft der Stoffe ausnutzt.</p><button class="voll" id="c2end-on">Weiter erkunden</button>`);
+ await new Promise(r=>{t.querySelector('.voll').onclick=r;O.zuMachen=r});tafelZu();
 }
 // Beim ersten Mal nach dem Anflug: kurze Hilfe
 A.begruessung=()=>{if(spiel.neu){spiel.neu=false;hilfe(true)}};

@@ -18,6 +18,7 @@ import {effekteBau,effekte,funken} from './effekte.js';
 import {bildBau,stimmung,B} from './bild.js';
 import {figuren} from './figuren.js';
 import {spielBau,spiel,fahrt,titel} from './spiel.js';
+import {labor} from './labor.js';
 import {oberflaeche,O,ladeStand,ladeText,ladeWeg,hinweis} from './oberflaeche.js';
 import {gueteSetzen,gueteTakt,guete} from './guete.js';
 const q=W.q;
@@ -42,9 +43,9 @@ async function start(){
  const zeit=[q.get('zeit'),N.zeit].find(z=>ZEITEN[z])||'abend';await zeitSetzen(zeit,szene);
  spiel.frei=q.has('kam')||q.has('test')&&!q.has('spiel');if(q.has('kam')){const K=q.get('kam').split(',').map(Number);kam.position.set(K[0],K[1],K[2]);kam.lookAt(K[3],K[4],K[5])}
  let t=performance.now();
- const bild=dt=>{W.dt=dt;W.t+=dt;U.zeit.value=W.t;U.dt.value=dt;for(const f of W.takt)f(dt);B.kette.render()};
+ const bild=W.bild=dt=>{W.dt=dt;W.t+=dt;U.zeit.value=W.t;U.dt.value=dt;for(const f of (W.raum||W).takt)f(dt);B.kette.render()};   // W.raum = Trennlabor, wenn man gerade drin ist
  if(q.has('s'))B.pass.setResolutionScale(+q.get('s'));
- Object.assign(window,{ZEITEN,W,T,B,U,G,zeitSetzen,wellen,wasser,stadt,scan,gras,baum,pfuetzen,effekte,figuren,spiel,guete,funken,O});
+ Object.assign(window,{ZEITEN,W,T,B,U,G,zeitSetzen,wellen,wasser,stadt,scan,gras,baum,pfuetzen,effekte,figuren,spiel,guete,funken,O,labor});
  if(q.has('test')){O.lade.remove();R.info.autoReset=false;window.lauf=async n=>{const z=[];for(let i=0;i<n;i++){const a=performance.now();R.info.reset();bild(1/30);await R.backend.device.queue.onSubmittedWorkDone();z.push(Math.round(performance.now()-a))}return z};window.BEREIT=1;return}
  gueteSetzen(q.has('stufe')?+q.get('stufe'):guete.stufe);if(q.has('stufe'))guete.auto=false;
  addEventListener('resize',()=>{kam.aspect=innerWidth/innerHeight;kam.updateProjectionMatrix();gueteSetzen(guete.stufe)});
@@ -55,7 +56,8 @@ async function start(){
   const m=[];if(i===0){for(const f of W.takt)f(1/60);sonne.shadow.needsUpdate=true;szene.traverse(o=>{m.push([o,o.visible,o.frustumCulled]);o.visible=true;o.frustumCulled=false});B.kette.render()}else bild(1/60);for(const [o,v,f] of m){o.visible=v;o.frustumCulled=f}
   await R.backend.device.queue.onSubmittedWorkDone();ladeStand(.9+.025*(i+1));await new Promise(r=>setTimeout(r,20))}
  ladeStand(1);ladeWeg();if(spiel.fahrt)titel();t=performance.now();
- R.setAnimationLoop(()=>{const n=performance.now(),ms=n-t,dt=Math.min(.05,ms/1000);t=n;bild(dt);gueteTakt(ms)});
+ R.setAnimationLoop(()=>{const n=performance.now(),ms=n-t,dt=Math.min(.05,ms/1000);t=n;bild(dt);if(!W.raum)gueteTakt(ms)});
+ setTimeout(labor.vorladen,q.has('test')?0:9000);
 }
 oberflaeche();
 fortschritt((a,b)=>ladeStand(.9*a/Math.max(24,b)));

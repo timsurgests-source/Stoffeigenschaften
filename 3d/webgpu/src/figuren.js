@@ -39,6 +39,7 @@ export class Figur{
   for(const c of d.clips){const spur=c.k.map(q=>q.p==='r'?new T.QuaternionKeyframeTrack(this.kn[q.b].name+'.quaternion',q.t,q.v):new T.VectorKeyframeTrack(this.kn[q.b].name+(q.p==='s'?'.scale':'.position'),q.t,q.v)),a=this.misch.clipAction(new T.AnimationClip(c.n,-1,spur));a.play();a.setEffectiveWeight(c.n==='Idle'?1:0);this.akt[c.n]=a}
   this.misch.update((o.ph??Math.random())*3);this.gew={};this.ziel='Idle';this.tempo=1;this.augen=this.kn.filter(b=>b.name.startsWith('Eye'));this.blink=Math.random()*5;this.pos=new T.Vector3();this.dreh=o.dreh||0;this.fern=o.fern||75;figuren.liste.push(this);this.neu=true;
  }
+ umzug(s){this.szene=s;s.add(this.netz,this.grob);this.neu=true}                                   // in einen anderen Raum wechseln
  spiele(n){if(n!==this.ziel&&this.akt[n]){this.ziel=n;this.akt[n].reset().play()}}
  takt(dt){
   if(this.szene!==(figuren.szene||W.szene)){this.da=false;this.neu=true;return}
@@ -56,7 +57,7 @@ export async function figurenLaden(szene){
  [N,D]=await Promise.all([netzLaden('figuren.netz',1),lade('figuren.json','json')]);JB=new Float32Array(PLATZ*16);VB=new Float32Array(PLATZ*16);jetzt=new T.StorageBufferAttribute(JB,16);vorher=new T.StorageBufferAttribute(VB,16);mat=material();
  // weicher Schattenfleck unter den Fuessen
  const g=new T.PlaneGeometry(1,1);g.rotateX(-Math.PI/2);const fm=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false});fm.colorNode=vec3(0);fm.opacityNode=Fn(()=>{const d=length(uv().sub(.5)).mul(2);return pow(max(float(1).sub(d),0),1.5).mul(.62)})();
- flecken=new T.InstancedMesh(g,fm,40);flecken.count=0;flecken.frustumCulled=false;flecken.renderOrder=17;flecken.name='Schattenflecken';szene.add(flecken);
+ flecken=new T.InstancedMesh(g,fm,40);flecken.count=0;flecken.frustumCulled=false;flecken.renderOrder=17;flecken.name='Schattenflecken';szene.add(flecken);figuren.flecken=flecken;
 }
 // entwickelte Formen der Kuesten-Stoffmon: nur laden, wenn jemand eine im Team hat
 export async function grosseLaden(){const [a,b]=await Promise.all([netzLaden('figuren_gross.netz',.4),lade('figuren_gross.json','json')]);Object.assign(N,a);Object.assign(D,b)}

@@ -55,7 +55,7 @@ function eingabe(){
  addEventListener('pagehide',merken);document.addEventListener('visibilitychange',()=>{if(document.hidden)merken()});
 }
 export function foto(an){spiel.foto=an;halt();document.body.classList.toggle('foto',an);O.foto.hidden=!an;if(!an)S.weit=Math.min(S.weit,5)}
-const merken=()=>{if(held&&!spiel.fahrt){N.ort=[+held.pos.x.toFixed(2),+held.pos.z.toFixed(2),+winkel(held.dreh).toFixed(2)];sichern()}};
+const merken=()=>{if(held&&!spiel.fahrt&&!spiel.drin){N.ort=[+held.pos.x.toFixed(2),+held.pos.z.toFixed(2),+winkel(held.dreh).toFixed(2)];sichern()}};
 let wechselt=false;export async function zeitWechsel(n){if(wechselt||n===W.zeit)return;wechselt=true;try{await blende(async()=>{await zeitSetzen(n,W.szene);await new Promise(r=>setTimeout(r,300))});N.zeit=n;sichern();ort(ZEITEN[n].name,2600)}finally{wechselt=false}}
 // ---------- Antippen und Hinlaufen ----------
 function antippen(x,y){let b=null,bl=64;for(const d of dinge){const l=held.pos.distanceTo(d.pos);if(l>70)continue;const q=bildort(_w.copy(d.pos).setY(d.pos.y+d.hoehe*.55));if(q.hinter)continue;const r=Math.hypot(q.x-x,q.y-y)-Math.min(60,innerHeight*.5*d.hoehe/Math.max(1,W.kamera.position.distanceTo(d.pos)));if(r<bl&&r<26){bl=r;b=d}}if(b)hin(b)}

@@ -67,6 +67,7 @@ const I={ // eigene Strichzeichen
  abendrot:'<path d="M2 15h20M4.5 18.5h15M8 22h8M7.4 15a4.6 4.6 0 0 1 9.2 0M12 2.5v5M9.6 5.4 12 7.8l2.4-2.4"/>',
  nacht:'<path d="M20.2 14.6A8.8 8.8 0 0 1 9.4 3.8a8.8 8.8 0 1 0 10.8 10.8Z"/>',
  foto:'<path d="M3 7.6h4l1.7-2.6h6.6L17 7.6h4v11.6H3Z"/><circle cx="12" cy="13" r="3.7"/>',
+ zurueck:'<path d="M14.5 5 7.5 12l7 7"/>',
  zu:'<path d="M5 5l14 14M19 5 5 19"/>',regler:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
  saline:'<circle cx="12" cy="12" r="4.4" fill="currentColor"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2 2M16.7 16.7l2 2M5.3 18.7l2-2M16.7 7.3l2-2"/>',
  gradier:'<path d="M2.5 9h11a3 3 0 1 0-3-3M2.5 14h16a3 3 0 1 1-3 3M2.5 19h7"/>',

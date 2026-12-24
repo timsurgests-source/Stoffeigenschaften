@@ -12,7 +12,7 @@ export const raum={szene:null,takt:[],an:false,brenner:null,info:null,umgebung:u
 export const LICHT={
  abend:{hoehe:14,sonne:[8.2,5.2,2.6],him:[4.6,3.7,3.0],lampe:.80,draussen:.42,strahl:.6,belichtung:1.4,grad:{kontrast:1.08,satt:1.08,warm:[1.02,1,.97],schatten:[.98,1,1.03]}},
  abendrot:{hoehe:8,sonne:[6.4,2.4,.9],him:[2.8,1.9,1.8],lampe:.95,draussen:.50,strahl:.6,belichtung:1.4,grad:{kontrast:1.06,satt:1.08,warm:[1.02,1,.97],schatten:[1,.99,1.03]}},
- mittag:{hoehe:34,sonne:[8.0,7.6,6.8],him:[5.4,6.0,6.8],lampe:.45,draussen:.50,strahl:.4,belichtung:1.2,grad:{kontrast:1.06,satt:1.12,warm:[1.01,1,.99],schatten:[.99,1,1.02]}},
+ mittag:{hoehe:34,sonne:[8.0,7.6,6.8],him:[7.4,8.2,9.2],lampe:.45,draussen:.50,strahl:.4,belichtung:1.45,grad:{kontrast:1.06,satt:1.12,warm:[1.01,1,.99],schatten:[.99,1,1.02]}},
  nacht:{hoehe:26,sonne:[.60,.80,1.15],him:[.16,.22,.34],lampe:1.05,draussen:1.8,strahl:1,belichtung:1.4,grad:{kontrast:1.05,satt:1.05,warm:[1.02,1,.97],schatten:[.97,1,1.04]}},
 };
 const L={him:uniform(new T.Color()),sonne:uniform(new T.Color()),lampe:uniform(new T.Color()),richtung:uniform(V(-1,.2,.3)),strahl:uniform(1),draussen:uniform(1),streu:uniform(new T.Color())};raum.L=L;   // streu = Licht, das ein weisses Ding mitten auf dem Tisch zurueckwirft
@@ -62,8 +62,8 @@ export const fensterMaske=(z,y,w)=>{let s=float(0);for(const [m,b] of raum.info.
  const q=smoothstep(w,w.negate(),abs(d).sub(b/2-.05)).mul(smoothstep(w.negate(),w,y.sub(br+.05))).mul(smoothstep(w,w.negate(),length(vec2(d,y.sub(my))).sub(r-.05)));
  s=s.add(q.mul(smoothstep(w.negate(),w,abs(d).sub(.03))).mul(smoothstep(w.negate(),w,abs(y.sub(br+1.217)).sub(.03))))}return s};
 // ---------- Aufbau ----------
-export async function raumBau(){
- if(raum.szene)return raum;
+let bau=null;export const raumBau=()=>bau||=bauen().catch(e=>{bau=null;throw e});
+async function bauen(){
  const nr=i=>String(i).padStart(2,'0'),alle=e=>Promise.all([...Array(11).keys()].map(i=>ktxBild(`labor/${nr(i)}_${e}.ktx2`,.3)));
  const [N,inf,a,n]=await Promise.all([netzLaden('labor.netz',1),lade('labor.json','json'),alle('a'),alle('n')]);raum.info=inf;skala=vec3(...inf.skala);
  const s=raum.szene=new T.Scene();s.name='Trennlabor';s.background=new T.Color(0);
