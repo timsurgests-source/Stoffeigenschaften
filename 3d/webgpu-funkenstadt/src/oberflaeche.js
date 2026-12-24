@@ -36,7 +36,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 #ort{position:fixed;inset:auto 0 17%;z-index:15;text-align:center;pointer-events:none;opacity:0;transition:opacity 1.4s;text-shadow:0 2px 22px rgba(0,0,0,.65)}#ort.an{opacity:1}#ort h1{margin:0;font-size:clamp(36px,7.4vw,80px);text-indent:.22em}#ort h2{margin:.35em 0 0;font-size:clamp(13px,1.9vw,19px);letter-spacing:.34em;text-indent:.34em;color:var(--gold)}
 #tippen{position:fixed;z-index:15;right:26px;bottom:24px;opacity:0;transition:opacity .8s;font-size:15px;text-shadow:0 1px 6px #000;pointer-events:none}#tippen.an{opacity:.85}
 #blende{position:fixed;inset:0;z-index:30;background:#0b0e13;opacity:0;pointer-events:none;transition:opacity .38s}
-#tafel{position:fixed;inset:0;z-index:40;display:none;place-items:center;background:rgba(6,9,13,.55);padding:20px}#tafel.an{display:grid}#tafel>div{position:relative;width:min(560px,100%);max-height:min(88vh,88dvh);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:26px 28px;border-radius:24px;background:#131c26;border:1px solid var(--rand);text-align:center}#tafel h2{margin:0 0 6px;color:#ffeed4;font-size:26px;letter-spacing:.14em}
+#tafel{position:fixed;inset:0;z-index:40;display:none;place-items:center;background:rgba(6,9,13,.55);padding:20px}#tafel.an{display:grid}#tafel>div{position:relative;width:min(560px,100%);max-height:min(88vh,88dvh);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:26px 28px;border-radius:24px;background:#131c26;border:1px solid var(--rand);text-align:center}#tafel.seite{place-items:center end;background:linear-gradient(90deg,transparent 40%,rgba(6,9,13,.5))}#tafel.seite>div{width:min(470px,46vw)}@media(orientation:portrait){#tafel.seite{place-items:end center;background:linear-gradient(180deg,transparent 40%,rgba(6,9,13,.5))}#tafel.seite>div{width:100%;max-height:54dvh}}#tafel h2{margin:0 0 6px;color:#ffeed4;font-size:26px;letter-spacing:.14em}
 #tafel>div.gross{width:min(860px,100%);text-align:left}#tafel>div.gross h2{text-align:left;padding-right:60px}#tafel .x{position:sticky;top:0;float:right;z-index:2;width:46px;height:46px;margin:-8px -10px 0 0;padding:0;border-radius:50%;background:#22303d;display:grid;place-items:center}#tafel .x svg{width:22px;height:22px}
 #tafel p{margin:.5em 0;line-height:1.5}#tafel .leise{color:#d8c9b0}
 #tafel .reihe{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:16px 0}#tafel button{padding:14px;border-radius:14px;font-weight:600;background:rgba(255,240,214,.08)}#tafel button small{display:block;font-weight:400;opacity:.75}#tafel button.an{background:var(--gold);color:#2b1a08}#tafel button.voll{width:100%;background:var(--gold);color:#2b1a08}#tafel div+button.voll{margin-top:14px}
@@ -47,6 +47,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 #tafel input{width:100%;margin:6px 0 14px;padding:13px 16px;border-radius:12px;border:1px solid var(--rand);background:#0b1118;color:#fff7ea;font:inherit;-webkit-user-select:text;user-select:text;touch-action:auto}
 .voll{padding:14px 20px;border-radius:14px;border-color:transparent;font-weight:650;background:var(--gold);color:#2b1a08}
 #meldung{position:fixed;z-index:25;left:50%;top:calc(20px + env(safe-area-inset-top));transform:translate(-50%,-14px);max-width:min(560px,88vw);display:flex;align-items:center;gap:12px;padding:13px 22px;border-radius:26px;background:rgba(12,18,26,.9);border:1px solid var(--gold);opacity:0;pointer-events:none;transition:.4s}#meldung.an{opacity:1;transform:translate(-50%,0)}#meldung svg{flex:none;width:26px;height:26px;color:var(--gold)}
+#blitz{position:fixed;inset:0;z-index:35;background:#fffdf4;pointer-events:none;animation:blitz .55s ease-out forwards}@keyframes blitz{from{opacity:.62}to{opacity:0}}
 #mess{position:absolute;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);font:600 12px ui-monospace,Menlo,monospace;color:#ffe9c8;text-shadow:0 1px 3px #000;opacity:.8}
 #tech{position:fixed;z-index:60;left:50%;bottom:calc(6px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:64vw;padding:6px 12px;border-radius:10px;background:rgba(11,16,22,.82);color:#ffd9b0;font:500 11px/1.35 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
 .kern #hud{opacity:0!important}.kern #hud *{pointer-events:none!important}#hud.still #pad,#hud.still #tat,#hud.still #links,#hud.still #leiste,#hud.still .marke,#hud.still #name,#hud.still #zeichen{opacity:0;pointer-events:none!important}
@@ -101,12 +102,13 @@ export function ort(unter,ms=5200){O.ort.querySelector('h2').textContent=unter;O
 export const warte=ms=>new Promise(r=>setTimeout(r,ms));
 export async function blende(f){O.blende.style.opacity=1;await warte(400);try{await f()}finally{O.blende.style.opacity=0}}
 // ---------- Fenster ----------
-export function tafel(html,o={}){O.tafel.innerHTML=`<div role="dialog" aria-modal="true" class="${o.gross?'gross':''}">${o.zu?`<button class="x" aria-label="Schließen">${zeichen('zu')}</button>`:''}${html}</div>`;O.tafel.classList.add('an');O.zuMachen=tafelZu;const x=O.tafel.querySelector('.x');if(x)x.onclick=()=>O.schliessen();return O.tafel}
+export function tafel(html,o={}){O.tafel.classList.toggle('seite',!!o.seite);O.tafel.innerHTML=`<div role="dialog" aria-modal="true" class="${o.gross?'gross':''}">${o.zu?`<button class="x" aria-label="Schließen">${zeichen('zu')}</button>`:''}${html}</div>`;O.tafel.classList.add('an');O.zuMachen=tafelZu;const x=O.tafel.querySelector('.x');if(x)x.onclick=()=>O.schliessen();return O.tafel}
 export const tafelZu=()=>{O.tafel.classList.remove('an');O.zuMachen=null};
 const an=k=>!!O[k]?.classList.contains('an');
 O.fremd=()=>an('tafel')||document.body.classList.contains('kern');                                            // etwas liegt ueber der Welt: Ziehen dreht dann nicht die Kamera
 O.offen=()=>an('rede')||O.fremd();
 O.schliessen=()=>{if(O.zuMachen)O.zuMachen();else if(an('tafel'))tafelZu();else redeWeiter()};
+O.blitz=()=>{el('div','blitz').addEventListener('animationend',e=>e.target.remove())};                                  // Fotoblitz, einmal und weich
 O.marke=()=>{const b=el('button','','',O.hud);b.className='marke';return b};
 const MARKEN={auf:['!','Hier geht es weiter',''],foto:['kamera','Foto-Ort','foto'],fund:['','Alltagsfund','fund'],mon:['mon','Stoffmon','mon']};
 O.markeArt=(b,a)=>{const [z,n,k]=MARKEN[a];b.className='marke '+k;b.innerHTML=I[z]?zeichen(z):z;b.setAttribute('aria-label',n)};
@@ -115,7 +117,7 @@ export function fortschrittZeigen(l,n){O.auftrag.querySelector('#fort').innerHTM
 // ---------- Kurze Szene mit Erzaehler: Saetze nacheinander, weiter durch Antippen oder Taste ----------
 let weiter=null;export const redeWeiter=()=>weiter&&weiter();
 export async function rede(name,saetze){
- const r=O.rede,p=r.querySelector('p');r.querySelector('header b').textContent=name;r.classList.add('an');O.hud.classList.remove('an');
+ const r=O.rede,p=r.querySelector('p'),vorher=O.hud.classList.contains('an');r.querySelector('header b').textContent=name;r.classList.add('an');O.hud.classList.remove('an');
  try{for(const t of saetze){p.textContent=t;await new Promise(o=>{const t0=performance.now();weiter=()=>{if(performance.now()-t0<220)return;weiter=null;r.onclick=null;o()};r.onclick=weiter})}}
- finally{r.classList.remove('an');O.hud.classList.add('an')}
+ finally{r.classList.remove('an');O.hud.classList.toggle('an',vorher)}
 }

@@ -57,6 +57,8 @@ export function boden(p,basisN,opt={}){
  // grosse Farbflecken gegen sichtbare Wiederholung
  c.mulAssign(mix(vec3(.72,.74,.78),vec3(1.26,1.22,1.14),gross.r.mul(.65).add(gross.g.mul(.35))));
  c.assign(mix(c,c.mul(vec3(1.45,1.18,.62)),wiese.mul(smoothstep(.45,.85,gross.b)).mul(.55)));c.mulAssign(mix(vec3(1),vec3(1.55,1.50,1.15),wiese));
+ // Kies etwas dunkler, Laufbahn auf dem Sportplatz aus roter Asche
+ const kies=ist(6).toVar();c.mulAssign(mix(1,.74,kies));c.assign(mix(c,c.mul(vec3(1.55,.60,.40)),kies.mul(step(abs(xz.x.sub(7)),23)).mul(step(abs(xz.y.sub(92)),15.6))));
  // in der Ferne stehen die Halme lichter: dort bekommt der Boden die mittlere Farbe der Halme, sonst wirkt das Gras gepunktet
  const gm=G.gras.sample(uv).rgb,weit=smoothstep(12,48,length(xz.sub(cameraPosition.xz)));
  c.assign(mix(c,mix(vec3(.096,.121,.028),vec3(.157,.136,.056),smoothstep(.45,.85,gross.b).mul(.55).add(.07)),weit.mul(gm.r).mul(.85)));

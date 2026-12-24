@@ -261,6 +261,7 @@ FO['h_obst'][:3]=[float(p[0]),.6,float(p[2])]
 stell('fussball',3.2,88.4,0,teil_='p',mitte=None);stell('erstehilfe',-7.4 +1.4,77.3,270,teil_='p',hh=.0);stell('fass_rot',87.6,62.6,0,teil_='o');stell('fass_rot',88.3,62.9,0,teil_='o');stell('kiste1',70.6,54.6 -.5,0,teil_='o');stell('kiste1',72.6,48.4,80,teil_='o');stell('kiste2',74.4,63.2,20,teil_='o')
 for x,z in SL:g=math.degrees(math.atan2(tz-z,-(tx-x)));stell('strahler',x,z,g,teil_='vor_k5s');stell('strahler_glas',x,z,g,teil_='vor_k5s',hell=1)
 stell('generator',GE[0],GE[1],140,teil_='vor_k5s');[stell('feuertonne',x,z,0,teil_='vor_k3s') for x,z in FT];stell('werkzeugwagen',11.9,-5.0,200,teil_='vor_k5s')
+for i,(x,z,g) in orte.TRUHEN.items():truhe(teil(f'vor_t{i}',90+i),x,boden(x,z),z,g);truhe(teil(f'nach_t{i}',90+i),x,boden(x,z),z,g,True)
 M=teil('zug',50);zug(M,(0,0,0))
 # ---------- Alles zusammen ----------
 FREI=('zug',);wechsel=lambda k:k.replace('s:','').rstrip('s') if 'vor_' in k or 'nach_' in k else '';D={k:m.daten() for k,m in T.items()}
@@ -301,5 +302,5 @@ if __name__=='__main__':
     np.savez_compressed('welt_roh/bodenlicht.npz',sA=sA,sL=sL);pk.bodenbild()
     pk.schreib('welt_roh/stadt',[dict(name=k,**d) for k,d in D.items() if k[:2]!='s:']);pk.schreib('welt_roh/scan',[dict(name=k[2:],**d) for k,d in D.items() if k[:2]=='s:'])
     json.dump(dict(sitze=[R3(q) for q in an.SITZE],lampen=[R3(l[:5])+l[5:] for l in LAMPEN],**INFO),open('fertig/stadt.json','w'))
-    json.dump(dict(leute=orte.LEUTE,foto={k:R3(v) for k,v in FO.items()},alltag={k:R3(v) for k,v in OA.items()},truhen=orte.TRUHEN,schilder=orte.SCHILDER,tueren=orte.TUEREN,start=orte.START),open('fertig/orte.json','w'))
+    json.dump(dict(leute=orte.LEUTE,foto={k:R3(v) for k,v in FO.items()},alltag={k:R3(v) for k,v in OA.items()},truhen=orte.TRUHEN,schilder=orte.SCHILDER,tueren=orte.TUEREN,start=orte.START,gras=[[*q,a] for q,a in zip(HOHES_GRAS,'v,')]),open('fertig/orte.json','w'))
     print('fertig',round(time.time()-t0,1),'s; Boden',len(bp),'AO',round(float(ao.min()),2),round(float(ao.mean()),2),'Licht max',la.max(1).round(2))

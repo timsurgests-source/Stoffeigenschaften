@@ -90,17 +90,17 @@ table.dex td.nm{font-weight:650;color:#ffeed4}
 .dialog p{max-width:none;min-height:2.84em;padding-bottom:4px}
 .dialog .more{position:absolute;right:22px;bottom:12px;font-size:0;animation:none}.dialog .more::after{content:"Weiter ▸";font-size:16px;font-weight:600;color:#ffd596}
 .dialog{padding-bottom:38px!important}
-/* Begegnung: Das Stoffmon ist in der 3D-Welt zu sehen, das Fenster rueckt zur Seite */
+/* Begegnung und Foto: Stoffmon oder Motiv sind in der 3D-Welt zu sehen, das Fenster rueckt zur Seite */
 .flash{background:radial-gradient(circle,#fff3d6,#ffbf6b);animation:weich .62s ease-out forwards}@keyframes weich{0%{opacity:0}35%{opacity:.7}100%{opacity:0}}
-body[data-s=enc] .screen{background:linear-gradient(90deg,transparent 40%,rgba(6,10,18,.45));place-items:center end}
-body[data-s=enc] .win{width:min(470px,46vw)}
+body:is([data-s=enc],[data-s=hot]) .screen{background:linear-gradient(90deg,transparent 40%,rgba(6,10,18,.45));place-items:center end}
+body:is([data-s=enc],[data-s=hot]) .win{width:min(470px,46vw)}
 .enc{display:block;margin:-18px -24px -24px}
 .scene{min-height:0;display:block;background:none!important;border:0!important;padding:14px 24px 0}.scene .mon,.scene .jar,.scene .ground{display:none}
 .scene .plate{position:static;background:none;border:0;padding:0;flex-direction:row;align-items:center;justify-content:space-between;font-weight:600;font-size:18px}.scene .bubble{margin:12px 0 0!important}
 .hearts svg{width:24px;height:24px}
 .encp{padding:14px 24px 22px}.encp .stoffs{grid-template-columns:1fr}
 .bubble{border:0;border-radius:16px;background:rgba(255,236,206,.10)!important;color:var(--ink);font-weight:500;padding:14px 17px;line-height:1.45}.bubble b{background:none;color:#ffd596;padding:0}
-@media (orientation:portrait){body[data-s=enc] .screen{place-items:end center;background:linear-gradient(180deg,transparent 40%,rgba(6,10,18,.45))}body[data-s=enc] .win{width:100%;max-height:52dvh}}
+@media (orientation:portrait){body:is([data-s=enc],[data-s=hot]) .screen{place-items:end center;background:linear-gradient(180deg,transparent 40%,rgba(6,10,18,.45))}body:is([data-s=enc],[data-s=hot]) .win{width:100%;max-height:52dvh}}
 /* Liga-Kampf */
 .bfield{border-bottom:1px solid var(--line);background:linear-gradient(#33405f 0,#6b5a72 46%,#4a4150 50%,#2b2836 100%)}
 .hpcard{background:rgba(12,18,26,.86);border:1px solid var(--line);border-radius:14px;font-weight:600;padding:8px 13px 10px}.hpbar{border:0;background:rgba(0,0,0,.45);height:9px}

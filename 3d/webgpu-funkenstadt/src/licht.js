@@ -1,6 +1,6 @@
 // Tageszeiten: Sonnenstand (Welt: x Osten, z Sueden), Lichtfarben, Nebel, Belichtung, Farbstimmung
 export const ZEITEN={
- abend:{name:'Blaue Stunde',az:187,hoehe:11,sonne:[.80,.45,.40],himmel:.125,himmelTon:[.81,.93,1.19],umgebung:.21,belichtung:1.05,
+ abend:{name:'Blaue Stunde',az:187,hoehe:11,sonne:[.80,.45,.40],himmel:.14,himmelTon:[.81,.93,1.19],umgebung:.34,belichtung:1.05,
   nebel:{dichte:.0019,hoehe:26,farbe:[.058,.057,.088],sonne:[.10,.04,.025]},strahlen:.6,nass:.52,lampen:.52,strom:.56,fenster:1,see:[.004,.009,.013],scheibe:0,
   grad:{kontrast:1.10,satt:1.12,warm:[1.03,1.0,.97],schatten:[.95,.985,1.07]}},
  abendrot:{name:'Sonnenuntergang',az:190,hoehe:5,sonne:[7.5,2.9,1.0],himmel:.42,himmelTon:[1.09,.78,.64],hub:.45,umgebung:1.05,belichtung:.60,

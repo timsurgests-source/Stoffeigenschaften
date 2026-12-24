@@ -1,7 +1,7 @@
 #!/bin/bash
 # Baut einen Teil neu, uebernimmt ihn ins Spiel und buendelt:  bau/neu.sh <Arbeitsordner> gelaende|stadt|baeume|labor|figuren|tiere|seite     (PY = Python des Arbeitsordners)
 set -e; B=$(cd -P "$(dirname "$0")" && pwd); cd "${1:?Arbeitsordner fehlt}"; A=$PWD; PY=${PY:-python3}; cp "$B"/*.mjs .
-stadt(){ $PY bau/stadt.py | tail -n 1; (node packen.mjs welt_roh/stadt fertig/stadt.netz & node packen.mjs welt_roh/scan fertig/scan.netz & (node schattennetz.mjs | tail -n 1; node packen.mjs welt_roh/schatten fertig/schatten.netz) & wait); $PY bau/karte.py | tail -n 1; }
+stadt(){ $PY bau/stadt.py | tail -n 1; (node packen.mjs welt_roh/stadt fertig/stadt.netz & node packen.mjs welt_roh/scan fertig/scan.netz & (node schattennetz.mjs | tail -n 1; node packen.mjs welt_roh/schatten fertig/schatten.netz) & wait); $PY bau/karte.py | tail -n 1; $PY bau/blick.py; }
 L1="buerg lena berta kommissar ferda volta flora rita"; L2="eddi inert paula jo bodo_hafen tr_f1 tr_f2 tr_f3"; S="funki gluehli kuehli blaeschi rostel zuendel akkuli karamello fenix energeon"
 G="funkaro glueharon kuehlaron blaeschaton rostodon zuendaron akkuron karamelion feuerfenix energeonis"; M="$B/../../models"; mit(){ for f in $1; do echo $f:$2; done; }
 case "$2" in

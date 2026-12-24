@@ -20,6 +20,7 @@ class Netz:
         s.P.append(P);s.N.append(N);s.UV.append(np.asarray(UV,float));s.L.append(np.full(k,ID[layer] if isinstance(layer,str) else layer));s.T.append(np.broadcast_to(np.asarray(tint,float),(k,3)));s.X.append(np.full(k,extra) if np.isscalar(extra) else extra);s.I.append(np.asarray(I).reshape(-1,3)+s.n);s.n+=k
     def quad(s,a,b,c,d,layer,tint=(1,1,1),uv=None,extra=0,teil=0,off=None): # a unten links, b unten rechts, c oben rechts, d oben links (von aussen)
         a,b,c,d=map(lambda q:np.asarray(q,float),(a,b,c,d));n=np.cross(b-a,d-a);n=ein(n if np.linalg.norm(n)>1e-9 else np.cross(c-b,a-b))
+        if n@n<.5:return                       # Flaeche ohne Ausdehnung
         lu=np.linalg.norm(b-a);lv=np.linalg.norm(d-a);ox,oy=s.off if off is None else off
         if uv is None:uv=[(ox,oy),(ox+lu,oy),(ox+lu,oy-lv),(ox,oy-lv)]
         if teil and max(lu,lv)>teil*1.3:
@@ -137,6 +138,9 @@ class Netz:
             for j in range(n):a=i*(n+1)+j;I+=[a,a+n+1,a+1,a+1,a+n+1,a+n+2]
         s.add(P,N,UV,I,layer,tint,extra)
     def daten(s):
+        for i,n in enumerate(s.N):               # Punkte ohne Richtung (entartete Dreiecke) zeigen nach oben
+            m=(n*n).sum(1)<.25
+            if m.any():n=n.copy();n[m]=(0,1,0);s.N[i]=n
         return dict(P=np.concatenate(s.P).astype(np.float32),N=np.concatenate(s.N).astype(np.float32),UV=np.concatenate(s.UV).astype(np.float32),L=np.concatenate(s.L).astype(np.uint8),T=np.concatenate(s.T).astype(np.float32),X=np.concatenate(s.X).astype(np.uint8),I=np.concatenate(s.I).astype(np.uint32))
 def bogen(u,v0,b,h,stich=None,n=8):    # Oeffnung mit Segment- oder Rundbogen: Mitte u, Unterkante v0, Breite b, Gesamthoehe h
     if not stich:return Polygon([(u-b/2,v0),(u+b/2,v0),(u+b/2,v0+h),(u-b/2,v0+h)])

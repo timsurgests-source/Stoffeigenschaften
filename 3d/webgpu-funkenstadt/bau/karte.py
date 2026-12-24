@@ -13,7 +13,7 @@ def roh(f):
 _b=json.load(open('fertig/baum.json'));STAEMME=[(o[1],o[3],(.32 if _b['arten'][o[0]][:2] in ('li','ki') else .45 if _b['arten'][o[0]]!='bluete' else .3)*o[4]) for o in _b['orte']]
 st=roh('stadt');sc=roh('scan')
 h=np.load('welt_roh/h.npy');g=(np.arange(1024)+.5)/4-128;X,Z=np.meshgrid(g,g);H=cv2.remap(h.astype(np.float32),((X+128)*4).astype(np.float32),((Z+128)*4).astype(np.float32),cv2.INTER_LINEAR)
-OHNE=('zug','nach_k1','nach_k2','nach_k4','kraftwerk','strom');fest=[v for k,v in st.items() if k not in OHNE]+list(sc.values());s=pk.szene(fest)
+OHNE=('zug','nach_k1','nach_k2','nach_k4','nach_t6','nach_t7','nach_t8','kraftwerk','strom');fest=[v for k,v in st.items() if k not in OHNE]+list(sc.values());s=pk.szene(fest)
 def strahl(o,d):
     r=s.run(o.astype(np.float32),np.broadcast_to(np.asarray(d,np.float32),o.shape).copy(),output=True);return np.where(r['primID']<0,1e9,r['tfar'])
 # Standflaeche: hoechstens 55 cm ueber dem Boden (Stufen, Schwellen); an Treppen, Pavillon und Turm hoeher, auf den Bruecken von oben

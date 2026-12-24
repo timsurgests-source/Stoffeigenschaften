@@ -30,6 +30,8 @@ const K={
  catch(){folge([523,659,784,659,784,1047,1319],.09,.9,.10)},fanfare(){folge([523,659,784],.11,.8,.10);for(const f of [523,784,1047])ton(f,.40,1.5,.08,'weich')},
  win(){folge([392,523,659,784,1047],.12,.9,.10);for(const f of [523,659,784,1047])ton(f,.68,2.2,.07,'weich')},lose(){folge([392,330,262],.2,.7,.10,'weich')},
  spark(){folge([1320,1760,2093],.05,.5,.05)},travel(){zisch(0,1.1,120,.8,.22,700);folge([196,262],.18,.6,.08,'weich')},
+ klopfen(){for(const t of [0,.19,.38]){ton(148,t,.16,.20,'holz');zisch(t,.05,900,1.4,.07)}},foto(){zisch(0,.035,3200,1.6,.16);zisch(.075,.05,2100,1.6,.13);zisch(.13,.30,5200,.9,.018)},
+ strom(){zisch(0,.9,90,2.2,.20,240);for(const f of [50,100,150])ton(f,0,1.7,.07,'weich');for(let i=0;i<7;i++)zisch(.1+Math.random()*.9,.03+Math.random()*.05,2600+Math.random()*2600,3,.07);folge([392,523,659,784],.13,1.2,.06,'weich')},
  tuer(){if(probe)stueck('tuer',{v:.55,ziel:aus,h:.15});else{zisch(0,.22,320,3,.20,160);ton(130,.16,.25,.18,'holz')}},glas(){if(probe)stueck('klirren',{v:.7,ziel:aus,k:.95+Math.random()*.12});else K.tick()},
 };
 // ---------- Waehrend im Kern jemand spricht, werden Musik und Geraeusche leiser ----------

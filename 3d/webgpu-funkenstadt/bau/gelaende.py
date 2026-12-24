@@ -77,6 +77,7 @@ hohes=np.zeros((N,N))
 for cx,cz,rx,rz in HOHES_GRAS:hohes=np.maximum(hohes,1-ss(.72,1.0,np.hypot((X-cx)/rx,(ZZ-cz)/rz)+fbm(9,2,190)*.22))
 hohes*=(1-ss(.1,.6,wm))*(kasten(T)>4)*(sd>6);schilf=np.where(west,ss(-.9,-.2,dt)*(1-ss(.6,1.6,dt)),0)*ss(.0,.45,n2+.25)*(ZZ>30)
 hohes=np.maximum(hohes,schilf);gras*=1-hohes*.55
+for q in HAEUSER+NEBEN:q_=ss(-.15,.25,recht(*rechteck(q)));gras*=q_;hohes*=q_          # in Haeusern waechst kein Gras (Schmiede und Lehrkueche sind offen)
 np.save(f'{Z}/h.npy',h.astype(np.float32));np.save(f'{Z}/h_ohne.npy',h.astype(np.float32))
 h5=h[::2,::2];mn,mx_=float(h5.min()),float(h5.max());hu=np.round((h5-mn)/(mx_-mn)*65535).astype(np.uint16);hu.tofile(f'{Z}/hoehe.bin')
 k=lambda a:cv2.resize(a.astype(np.float32),(1024,1024),interpolation=cv2.INTER_AREA)

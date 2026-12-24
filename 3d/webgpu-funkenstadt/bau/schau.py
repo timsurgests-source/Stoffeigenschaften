@@ -3,7 +3,7 @@ import numpy as np,cv2,os,math
 import packen as pk
 from netz import ID
 C=dict(pflaster=(.15,.147,.148),wiese=(.06,.078,.022),platten=(.205,.197,.185),asphalt=(.062,.063,.068),strasse=(.135,.124,.118),weg=(.17,.135,.085),kies=(.33,.30,.255),erde=(.085,.058,.036),ziegel=(.215,.09,.054),ziegel2=(.175,.068,.036),putz_alt=(.52,.50,.45),putz=(.60,.58,.53),pfannen=(.235,.105,.062),schiefer=(.08,.088,.102),wellblech=(.30,.31,.31),balken=(.105,.08,.058),planken=(.105,.066,.044),planken_grau=(.155,.14,.12),lack=(.42,.42,.42),quader=(.255,.215,.15),feldstein=(.175,.168,.155),eisen=(.085,.058,.043),kupfer=(.22,.28,.13),riffel=(.15,.152,.158))
-F_=np.zeros((32,3))
+F_=np.full((64,3),.5)
 for k,i in ID.items():F_[i]=C.get(k,(.5,.5,.5))
 def szene(netze,boden=None):
     D=[n.daten() if hasattr(n,'daten') else n for n in netze];P=[];I=[];q={k:[] for k in 'NTLX'};o=0

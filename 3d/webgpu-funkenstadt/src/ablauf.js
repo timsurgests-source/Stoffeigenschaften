@@ -24,7 +24,7 @@ const altPunkte=()=>Object.values(altW()).reduce((s,p)=>s+(+p||0),0),altZahl=()=
 function ziehen(){const o=altAll();let u=o.u3;if(!Array.isArray(u)||!(u[0]>0))u=[12,4];const treffer=Math.random()*u[0]<u[1];u=[u[0]-1,u[1]-(treffer?1:0)];o.u3=u[0]<=0?[12,4]:u;altSichern(o);return treffer}
 const versuche={};
 function fund(d){return new Promise(fertig=>{
- const q=d.q,zu=()=>{tafelZu();fertig()},los=(h,k)=>{const t=tafel(h,{zu:1});O.zuMachen=zu;t.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>k(b.dataset.k));t.querySelector('button:not(.x)')?.focus({preventScroll:true})};
+ const q=d.q,zu=()=>{tafelZu();fertig()},los=(h,k)=>{const t=tafel(h,{zu:1,seite:1});O.zuMachen=zu;t.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>k(b.dataset.k));t.querySelector('button:not(.x)')?.focus({preventScroll:true})};
  const frage=()=>{const da=altW()[q.id];if(da)return los(`<h2>${esc(q.n)}</h2><p class="leise">${esc(q.ort)}</p><p><b>Gesammelt</b> (${da} Punkte)</p><p>${esc(q.why)}</p><button class="voll" data-k="zu">Schließen</button>`,zu);
   const r=[0,1,2].sort(()=>Math.random()-.5);los(`<h2>${esc(q.n)}</h2><p class="leise">${esc(q.ort)}</p><p>${esc(q.text)}</p><p><b>${esc(q.q)}</b></p><div class="antworten">${r.map(i=>`<button data-k="${i}">${esc(q.a[i])}</button>`).join('')}</div>`,k=>antwort(+k))};
  const antwort=k=>{
@@ -63,20 +63,24 @@ export function stand(){
 }
 export function ziel(){if(!z)return null;if(z.art==='foto'&&W.t-zt>4&&!O.offen()){zt=W.t;const n=plan();if(n&&n!==z&&weitWeg(n)<weitWeg(z)*.6)z=n}return z}
 // ---------- Etwas ansprechen ----------
-A.tu=async d=>{const f={leute:sprich,tuer,schild,foto:fotografiere,truhe,alltag:fund,mon:treffen}[d.art];if(f)await f(d);await neues()};
+A.tu=async d=>{const f={leute:sprich,tuer,schild,foto:fotografiere,truhe,alltag:ansehen,mon:treffen}[d.art];if(f)await f(d);await neues()};
 async function kern(d){if(!K.da)return;K.B.interact(...d.feld);await warte(40);await kernFrei()}
 async function sprich(d){spiel.S.redet=d.f;d.f.spiele('Explain');await kern(d)}
 async function tuer(d){if(d.haus==='reaktionslabor')return A.insLabor();Ton.spiel('klopfen');await kern(d)}
 async function schild(d){await kern(d)}
+// Nahaufnahme von einem vorher berechneten freien Standpunkt (bau/blick.py); seite: Platz fuer das Fenster lassen (quer rechts, hoch unten)
+function nahBild(d,seite){
+ const b=orte.blick[d.id],p=V(b[0],b[1],b[2]),m=b.length>3?V(b[3],b[4],b[5]):V(d.pos.x,d.pos.y+(d.art==='truhe'?.45:d.hoehe),d.pos.z),l=p.distanceTo(m),w=Math.atan2(p.x-m.x,p.z-m.z);
+ if(seite){if(innerWidth<innerHeight)m.y-=l*.24;else{m.x+=Math.cos(w)*l*.24;m.z-=Math.sin(w)*l*.24}}schau({p,z:m,fov:46,ohneHeld:1,tief:l<8&&d.art!=='truhe'?l:0});
+}
 // Foto-Ort: die Kamera geht an das Motiv heran, es blitzt, dann fragt der Kern
 async function fotografiere(d){
- const h=spiel.held.pos,m=V(d.pos.x,d.pos.y+d.hoehe,d.pos.z),a=Math.atan2(h.x-m.x,h.z-m.z),l=Math.min(4.2,Math.max(2.5,Math.hypot(h.x-m.x,h.z-m.z)+.4)),hoch=d.hoehe>4;
- schau(hoch?{p:V(h.x+Math.sin(a)*2,h.y+1.7,h.z+Math.cos(a)*2),z:m,fov:44,ohneHeld:1}:{p:V(m.x+Math.sin(a)*l,Math.max(steh(h.x,h.z)+1.35,m.y+.35),m.z+Math.cos(a)*l),z:m,fov:46,ohneHeld:1});
- try{await warte(850);if(!fotoDa(d)){Ton.spiel('foto');O.blitz()}await warte(260);await kern(d)}finally{schau(null)}
+ nahBild(d);try{await warte(950);if(!fotoDa(d)){Ton.spiel('foto');O.blitz()}await warte(260);nahBild(d,1);await kern(d)}finally{schau(null)}
 }
+async function ansehen(d){nahBild(d,1);try{await warte(750);await fund(d)}finally{schau(null)}}
 async function truhe(d){
- if(!K.da)return;const w=Math.PI/2-d.g*Math.PI/180+Math.PI,p=V(d.pos.x+Math.sin(w)*2.4,d.pos.y+1.75,d.pos.z+Math.cos(w)*2.4);schau({p,z:V(d.pos.x,d.pos.y+.45,d.pos.z),fov:46,ohneHeld:1});
- try{await warte(700);wechselSetzen('t'+d.nr,true);d.weg=true;for(let i=0;i<3;i++)setTimeout(()=>funken(V(d.pos.x,d.pos.y+.6,d.pos.z),i?1.2:.9),i*380);await warte(500);K.B.chest(d.nr);await warte(40);await kernFrei()}finally{schau(null)}
+ if(!K.da)return;nahBild(d);
+ try{await warte(850);wechselSetzen('t'+d.nr,true);d.weg=true;Ton.spiel('item');for(let i=0;i<3;i++)setTimeout(()=>funken(V(d.pos.x,d.pos.y+.6,d.pos.z),i?1.2:.9),i*380);await warte(700);K.B.chest(d.nr);await warte(40);await kernFrei()}finally{schau(null)}
 }
 A.insLabor=()=>{if(!K.da)return;spiel.merken();K.B.lab();return kernFrei()};
 // ---------- Neues Kapitel: erst zeigen, was sich in der Stadt aendert, dann spricht der Kern weiter ----------

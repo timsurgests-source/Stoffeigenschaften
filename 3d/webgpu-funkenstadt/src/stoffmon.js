@@ -22,7 +22,7 @@ export async function monBau(szene,dinge){
   m.d={id:'m_'+sp,art:'mon',m,pos:V(p[0],steh(p[0],p[1]),p[1]),hoehe:1,r:3.3,name:m.n,tun:art?'Anlocken':'Streicheln'};mon.liste.push(m);dinge.push(m.d);figur(m,sp)}
  held=()=>spiel.held;monStand();
 }
-function figur(m,datei){const alt=m.f,f=m.f=new Figur(datei,{s:.86,dreh:alt?alt.dreh:Math.random()*6});f.pos=alt?alt.pos:m.d.pos;m.d.pos=f.pos;m.d.f=null;m.d.hoehe=f.hoehe;f.m=m;m.datei=datei;if(alt)alt.sicht=false}
+function figur(m,datei){const alt=m.f,f=m.f=new Figur(datei,{s:.86,dreh:alt?alt.dreh:Math.random()*6});f.hub=-f.fuss;f.pos=alt?alt.pos:m.d.pos;m.d.pos=f.pos;m.d.f=null;m.d.hoehe=f.hoehe;f.m=m;m.datei=datei;if(alt)alt.sicht=false}
 // Nach jedem Fenster: Wer ist im Team, wer hat sich entwickelt, wer hat Hunger auf etwas, das man schon kennt?
 export async function monStand(){
  if(!K.da){for(const m of mon.liste)if(!m.art){m.f.sicht=false;m.d.weg=true}return}

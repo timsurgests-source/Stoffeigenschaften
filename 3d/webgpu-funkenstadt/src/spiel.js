@@ -25,7 +25,7 @@ export async function spielBau(szene){
  held=spiel.held=new Figur('forscher',{s:1,dreh:s[2],fern:200,ph:0});held.nah=60;held.pos.set(s[0],steh(s[0],s[1]),s[1]);held.schnell=11;S.gier=held.dreh+Math.PI;
  const kn=K.da?K.karte.N:[];
  for(const id in o.leute){const [x,z,g]=o.leute[id],n=kn.find(q=>q.id===id),f=new Figur(id==='bus3'?'bodo_hafen':id,{s:1,dreh:blick2(g)});f.pos.set(x,steh(x,z),z);f.grund=f.dreh;f.id=id;leute.push(f);dinge.push({id,art:'leute',f,pos:f.pos,hoehe:f.hoehe,r:2.9,name:n?.name||id,feld:n&&[n.x,n.y],tun:'Sprechen'});if(!frei(x,z))console.warn('Platz gesperrt:',id)}
- A.dinge(dinge);monBau(szene,dinge);tiereBau(held);eingabe();stand();spiel.kapitel=A.kapitel();W.takt.unshift(takt);
+ A.dinge(dinge);if(K.da)A.hoeren();monBau(szene,dinge);tiereBau(held);eingabe();stand();spiel.kapitel=A.kapitel();W.takt.unshift(takt);
 }
 export const ding=id=>dinge.find(d=>d.id===id);
 // ---------- Eingabe ----------

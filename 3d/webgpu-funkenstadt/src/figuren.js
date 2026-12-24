@@ -29,7 +29,7 @@ function material(){
 }
 export class Figur{
  constructor(name,o={}){
-  const d=D[name];this.name=name;this.szene=o.szene||W.szene;this.hoehe=d.hoehe*(o.s||1);this.wurzel=new T.Group();this.wurzel.scale.setScalar(o.s||1);
+  const d=D[name];this.name=name;this.szene=o.szene||W.szene;this.hoehe=d.hoehe*(o.s||1);this.fuss=d.fuss*(o.s||1);this.hub=0;this.wurzel=new T.Group();this.wurzel.scale.setScalar(o.s||1);
   this.kn=d.knoten.map(k=>{const b=new T.Object3D();b.name=k.n;b.position.fromArray(k.t);if(k.r)b.quaternion.fromArray(k.r);if(k.s)b.scale.fromArray(k.s);return b});this.kn.forEach((b,i)=>(d.knoten[i].e<0?this.wurzel:this.kn[d.knoten[i].e]).add(b));
   this.ab=naechst;naechst+=this.kn.length;if(naechst>PLATZ)throw Error('zu viele Knochen');
   const g=N[name],k=g.userData;this.ent=new T.Matrix4().compose(new T.Vector3(...k.mi),new T.Quaternion(),new T.Vector3(k.s,k.s,k.s));
@@ -45,7 +45,7 @@ export class Figur{
  takt(dt){
   if(this.szene!==(figuren.szene||W.szene)){this.da=false;this.neu=true;return}
   const w=this.wurzel,k=W.kamera.position,weit=k.distanceTo(this.pos),da=weit<this.fern&&this.sicht;this.da=da;const nah=weit<(this.nah||15);this.netz.visible=da&&nah;this.grob.visible=da;if(nah)this.grob.layers.disable(0);else this.grob.layers.enable(0);if(!da&&!this.neu)return;
-  w.position.copy(this.pos);w.rotation.y=this.dreh;if(this.see)this.seeOrt.set(this.pos.x,this.pos.z,1);
+  w.position.copy(this.pos);w.position.y+=this.hub;w.rotation.y=this.dreh;if(this.see)this.seeOrt.set(this.pos.x,this.pos.z,1);
   let s=0;for(const n in this.akt){const z=n===this.ziel?1:0,g=this.gew[n]=(this.gew[n]??(n==='Idle'?1:0))+((z-(this.gew[n]??(n==='Idle'?1:0)))*(1-Math.exp(-dt*(this.schnell||8))));this.akt[n].setEffectiveWeight(g);s+=g}
   if(this.akt[this.ziel])this.akt[this.ziel].timeScale=this.tempo;this.misch.update(dt);
   this.blink-=dt;const b=this.blink<.12?Math.max(.06,Math.abs(this.blink-.06)/.06):1;if(this.blink<0)this.blink=2+Math.random()*4;for(const a of this.augen)a.scale.y=b;

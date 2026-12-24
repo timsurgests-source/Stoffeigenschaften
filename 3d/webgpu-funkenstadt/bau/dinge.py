@@ -534,3 +534,43 @@ def kahn(M,x,y,z,l=9.,b=2.6):                                     # Lastkahn lae
     r=M.rng
     for i in range(3):
         for j in range(2+(i<2)):q=rahmen(x-.45+.9*(i%2),y+.18+j*.14,z-1.9+i*.55,90);[M.kasten(q,-.28+k*.15,-.16+k*.15,0,.12,-.22,.22,'lack',KUPFER,fase=.015,extra=BLANK) for k in range(4)]
+def truhe(M,x,y,z,g,offen=False):                                 # Schatztruhe mit Messingbaendern; offen: Deckel aufgeklappt, innen leuchtet es golden
+    f=rahmen(x,y,z,g);B,T_,H,bo=.48,.31,.46,.25;HO=(1.05,.70,.48);ME=(1.55,.98,.30);D_=(.42,.26,.18);wi=math.radians(104) if offen else 0.;co,si=math.cos(wi),math.sin(wi)
+    M.kasten(f,-B+.03,B-.03,.05,.09,-T_+.03,T_-.03,'planken',D_)
+    for i in range(3):
+        v0,v1=.055+i*(H-.055)/3,.055+(i+1)*(H-.055)/3-.006;t=A_(*HO)*(1,.90,1.08)[i]
+        for w0,w1 in ((T_-.035,T_),(-T_,-T_+.035)):M.kasten(f,-B,B,v0,v1,w0,w1,'planken',t,fase=.007)
+        for u0,u1 in ((-B,-B+.035),(B-.035,B)):M.kasten(f,u0+(.001 if u0<0 else 0),u1-(.001 if u0>0 else 0),v0,v1,-T_+.02,T_-.02,'planken',t*.92,fase=.007)
+    for u in (-.36,.36):
+        for w0,w1 in ((T_,T_+.012),(-T_-.012,-T_)):M.kasten(f,u-.038,u+.038,.03,H,w0,w1,'lack',ME,fase=.004,extra=BLANK)
+        for v in (.12,.38):
+            kugel(M,f.p(u,v,T_+.012),.011,ME,'lack',BLANK,5)
+    for su in (-1,1):
+        for sw in (-1,1):M.kasten(f,min(su*B,su*(B+.012))-.0,max(su*B,su*(B+.012)),.02,H,min(sw*T_,sw*(T_-.07)),max(sw*T_,sw*(T_-.07)),'lack',ME,fase=.004,extra=BLANK);M.kasten(f,su*B-.045,su*B+.045,.0,.05,sw*T_-.045,sw*T_+.045,'lack',A_(*ME)*.8,fase=.006,extra=BLANK)
+        q=[f.p(su*(B+.014),.30,-.10),f.p(su*(B+.050),.27,-.085),f.p(su*(B+.054),.255,0),f.p(su*(B+.050),.27,.085),f.p(su*(B+.014),.30,.10)];M.rohr(q,.013,'lack',ME,n=6,extra=BLANK)
+    for w0,w1 in ((T_-.045,T_+.010),(-T_-.010,-T_+.045)):M.kasten(f,-B-.01,B+.01,H-.012,H+.004,w0,w1,'lack',ME,fase=.003,extra=BLANK)
+    for u0,u1 in ((-B-.01,-B+.045),(B-.045,B+.01)):M.kasten(f,u0,u1,H-.012,H+.0035,-T_+.045,T_-.045,'lack',ME,fase=.003,extra=BLANK)
+    # Deckel: Halbbogen, dreht sich um die hintere Kante
+    def L(u,w,v):a,b=w+T_,v;return f.p(u,H+.006+a*si+b*co,-T_+a*co-b*si)
+    n=12;bog=lambda r,k,u:L(u,(T_+r)*math.cos(math.pi*k/n),max((bo+r)*math.sin(math.pi*k/n),0.));mi=L(0,0,.02)
+    haut(M,[[bog(0,k,u) for k in range(n+1)] for u in np.linspace(-B,B,7)],'planken',HO,mitte=mi)
+    if offen:haut(M,[[bog(-.02,k,u) for k in range(n+1)] for u in np.linspace(-B,B,7)],'planken',A_(*D_)*1.7,mitte=mi,_um=True)
+    for u in (-.36,.36):
+        haut(M,[[bog(.012,k,q) for k in range(n+1)] for q in (u-.038,u+.038)],'lack',ME,BLANK,mitte=mi)
+        for q,d in ((u-.038,-1),(u+.038,1)):haut(M,[[bog(r,k,q) for k in range(n+1)] for r in (-.002,.012)],'lack',ME,BLANK,mitte=L(u,0,.1))
+    for su in (-1,1):
+        q=F(L(su*B,-T_ if su<0 else T_,0),ein(L(0,1,0)-L(0,0,0))*(-su),ein(L(0,0,1)-L(0,0,0)));pg=Polygon([(T_-T_*math.cos(math.pi*k/n),bo*math.sin(math.pi*k/n)) for k in range(n+1)]);M.flaeche(q,pg,'planken',A_(*HO)*.85,raster=.4)
+        if offen:M.flaeche(q,pg,'planken',A_(*D_)*1.6,raster=.4,w=-.016,rueck=True)
+        M.rohr([bog(.004,k,su*(B-.004)) for k in range(n+1)],.014,'lack',ME,n=6,extra=BLANK)
+    q=F(L(0,0,0),f.u,ein(L(0,0,1)-L(0,0,0)))
+    for w0,w1 in ((T_-.040,T_+.009),(-T_-.009,-T_+.040)):M.kasten(q,-B-.009,B+.009,.0,.016,w0,w1,'lack',ME,fase=.003,extra=BLANK)
+    for u0,u1 in ((-B-.009,-B+.040),(B-.040,B+.009)):M.kasten(q,u0,u1,.0,.0155,-T_+.040,T_-.040,'lack',ME,fase=.003,extra=BLANK)
+    # Schloss
+    q=F(L(-.065,T_,-.0) if offen else f.p(-.065,H+.006,T_),f.u,ein(L(0,0,1)-L(0,0,0)));M.kasten(q,0,.13,-.0,.075,.006,.026,'lack',ME,fase=.005,extra=BLANK);M.kasten(f,-.075,.075,H-.15,H-.004,T_+.004,T_+.026,'lack',ME,fase=.006,extra=BLANK);M.kasten(f,-.010,.010,H-.115,H-.055,T_+.026,T_+.0275,'lack',(.05,.04,.03))
+    if not offen:M.kasten(f,-B+.04,B-.04,H+.001,H+.006,T_-.002,T_+.003,'putz',(2.2,1.35,.38),extra=LEUCHT);return f
+    GO=(2.3,1.45,.42);G=[[f.p(-B+.04+(2*B-.08)*i/8,.30+.075*math.sin(math.pi*i/8)**.6*math.sin(math.pi*j/5)**.6+.018*math.sin(i*2.7+j*3.9),-T_+.04+(2*T_-.08)*j/5) for j in range(6)] for i in range(9)];haut(M,G,'putz',GO,LEUCHT,mitte=f.p(0,-1,0))
+    r=np.random.default_rng(4)
+    for i in range(16):p=f.p(r.uniform(-.38,.38),.385,r.uniform(-.2,.2));M.dreh(p,[(.030,0),(.030,.007),(0,.008)],9,'lack',ME,extra=BLANK)
+    p=f.p(.20,.40,.02);kugel(M,p+v3(0,.045,0),.062,(.30,1.7,2.1),'putz',LEUCHT,9);M.dreh(p+v3(0,.09,0),[(.026,0),(.022,.055),(.027,.062),(.0,.062)],9,'lack',(1.5,1.5,1.4),extra=BLANK)
+    p=f.p(-.17,.40,.0);kugel(M,p+v3(0,.05,0),.088,(1.35,.92,.55),'putz',0,10,(1,.85,1));M.dreh(p+v3(0,.115,0),[(.035,0),(.024,.022),(.052,.062),(.0,.050)],10,'putz',(1.35,.92,.55));M.dreh(p+v3(0,.132,0),[(.030,-.006),(.030,.006),(.0,.007)],9,'putz',(1.4,.30,.20))
+    return f

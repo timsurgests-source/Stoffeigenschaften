@@ -11,4 +11,7 @@ ALLTAG=dict(brause=(-51.4,.95,-41.3),apfel=(-51.4,.95,-39.8),toast=(-55.0,1.1,-4
 TRUHEN={6:(-60.5,-51.2,90),7:(-101.,52.,200),8:(101.,63.4,300)}
 SCHILDER=dict(wegweiser=(3.5,12.6),bus=(61.5,8.9))
 TUEREN=dict(reaktionslabor=(-16.,-19.2),rathaus=(11.,-18.6),baeckerei=(-46.2,-26.5),schmiede=(-46.4,17.1),eisdiele=(-46.2,38.),batterie=(53.,-5.2),feuerwerk=(45.2,39.))
+# Kamera bei Fotos: bevorzugte Seite (g wie oben) und abweichender Blickpunkt (sonst sucht blick.py frei)
+SEITE=dict(h_waermer=0,h_kissen=270,h_sport=90,h_milch=180,h_batt=270,h_brot=180,h_dach=90)
+ZIEL=dict(h_dach=(11.,12.6,-13.2))
 START=(56.5,3.2,0.)                              # x, z, Blick nach Westen auf den Funkenturm
