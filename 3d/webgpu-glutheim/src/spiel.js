@@ -31,7 +31,7 @@ export async function spielBau(szene,kern){
  TRUHEN.forEach((h,i)=>{const c=K.chests[i],w=Math.atan2(h.d[0],h.d[1]),g=new T.Group(),deckel=new T.Group();g.position.copy(auf(h.x,h.z));g.rotation.y=w;deckel.position.set(0,.505,-.26);g.add(stadt.mesh('truhe_unten'),deckel);deckel.add(stadt.mesh('truhe_deckel'));szene.add(g);const s=[h.x+Math.sin(w)*1.2,h.z+Math.cos(w)*1.2];pruef('Truhe '+i,...s);
   const d=dazu({id:'truhe'+i,art:'truhe',nr:c.i,pos:g.position,hoehe:.8,r:2,stand:s,name:'Alte Truhe',tun:'Öffnen',auge:.9,offen:0,soll:0,oeffnen(){this.soll=1}});d.deckel=deckel;if(A.B.chestOpen(c.i)){d.weg=true;d.offen=d.soll=1}});
  for(const m of MON){const i=A.B.mons().find(q=>q.sp===m.sp),g=gross(m.sp),f=new Figur(g?GROSS[m.sp]:m.sp,{s:m.s*(g?.82:1)});f.pos.copy(auf(m.x,m.z));Object.assign(f,{m,t:Math.random()*4,schatten:m.art==='schweb'?.7:.9});f.dreh=f.grund=Math.random()*6.28;tiere.push(f);dazu({id:m.sp,art:'mon',f,mon:i,selten:m.selten,pos:f.pos,hoehe:f.hoehe,r:m.selten?1.7:3.2,name:g?i.evo:i.n,tun:'Ansehen'});pruef(m.sp,m.x,m.z)}
- for(const it of ALLTAG){const p=it.p(stadt.info);dazu({id:it.id,art:'alltag',it,pos:V(...p),hoehe:.55,r:it.r||2.2,name:it.n,tun:'Ansehen',auge:.45,kugel:!funde()[it.id]})}
+ for(const it of ALLTAG){const p=it.p(stadt.info);dazu({id:'fund_'+it.id,art:'alltag',it,pos:V(...p),hoehe:.55,r:it.r||2.2,name:it.n,tun:'Ansehen',auge:.45,kugel:!funde()[it.id]})}
  kugelnBau(szene);tiereBau(held);eingabe();stand();W.takt.unshift(takt);
 }
 // Goldene Kugeln ueber Alltagsdingen, die noch nicht gefunden sind
