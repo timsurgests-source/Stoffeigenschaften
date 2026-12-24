@@ -46,7 +46,7 @@ for w in WG:
         if abs(p[0])<=128 and abs(p[1])<=128:ST.append((p[0],p[1],p[2]))
 P=np.array(ST,float);_,i=np.unique(np.round(P[:,:2]),axis=0,return_index=True);P=P[i]
 gg=np.linspace(-H,H,129);GX,GZ=np.meshgrid(gg,gg);r=RBFInterpolator(P[:,:2],P[:,2],kernel='thin_plate_spline',smoothing=2.)(np.stack([GX.ravel(),GZ.ravel()],1)).reshape(129,129)
-h=cv2.remap(r.astype(np.float32),((X+H)/2).astype(np.float32),((ZZ+H)/2).astype(np.float32),cv2.INTER_CUBIC).astype(np.float64);h=weich(h,4)
+h=cv2.remap(r.astype(np.float32),((X+H)/2).astype(np.float32),((ZZ+H)/2).astype(np.float32),cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE).astype(np.float64);h=weich(h,4)
 # --- Bachlauf
 bo,bu=glatt(BACH_OBEN,10),glatt(BACH,10)
 do,yo=linie(bo,bo[:,2]);_,ho_=linie(bo,bo[:,3]);du,yu=linie(bu,bu[:,2]);_,hu_=linie(bu,bu[:,3])
@@ -74,6 +74,9 @@ md=recht(*MARKT);h=np.where((ZZ>TERRASSE[3]+.35)|(X<TERRASSE[0]-.2)|(X>TERRASSE[
 sw=ss(.35,.9,np.maximum(MARKT[0]-X,ZZ-MARKT[3]))*ss(-19.5,-21.5,X)*(ZZ>11.3)*(ZZ<31);sued=ss(23.35,23.9,ZZ)*(X>-21)*(X<-4.6)*(ZZ<34)
 tief=8.55+.35*ss(30,24,ZZ)*0-ss(-22,-34,X)*.5-ss(26,40,ZZ)*.3;h=mix(h,np.minimum(h,tief),np.maximum(sw*ss(-34,-26,X),sued*ss(33.6,31,ZZ)))
 kante=(X>TERRASSE[0]-.6)&(X<TERRASSE[1]+.2)&(ZZ>TERRASSE[3]+.35)&(ZZ<-10);h=np.where(kante&(X>MARKT[0])&(X<27.4),mix(Y_MARKT+.3*ss(20,30,X),h,ss(25.2,27.4,X)),h)
+for w in WG[1:3]:                               # Ostgasse und Auffahrt schneiden in den Rand der Terrasse ein (dort steht eine Stuetzmauer)
+    d,y=linie(w['k'],w['k'][:,2]);h=np.where((X>24.9)&((ZZ>-17.2)|(X>27.7)),mix(h,y,1-ss(w['b']*.95,w['b']+2.4,d)),h)
+h=np.where((X>24.4)&(X<=27.7)&(ZZ<=-17.2)&(ZZ>-26),Y_TERR,h)
 T_=TREPPE;tr=(X>T_['x0']-.2)&(X<T_['x1']+.2)&(ZZ>T_['z0']-.4)&(ZZ<T_['z1']);h=np.where(tr,np.minimum(h,mix(Y_MARKT,Y_TERR,ss(0,1,(T_['z1']-ZZ)/(T_['z1']-T_['z0'])))-.55),h)
 # --- Bach einschneiden: Bett, Ufer; auf der Dorfseite steht spaeter eine Mauer
 bett=by-.12-.62*np.sqrt(np.clip(1-(bd/np.maximum(bh,1e-3))**2,0,1))-rausch(1.6,72)*.10;ufer=by-.12+np.clip(am,0,40)*(.46+.18*fbm(8,2,73))+ss(0,1.2,am)*.12

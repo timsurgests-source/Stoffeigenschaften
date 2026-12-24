@@ -5,7 +5,7 @@ MARKT=(-20.,20.,-11.5,23.)                                   # x0,x1,z0,z1
 TERRASSE=(-21.,25.,-37.,-17.6)                               # Feuerwehrplatz, 2,6 m hoeher
 TREPPE=dict(x0=-5.5,x1=5.5,z0=-17.6,z1=-11.2,n=16)           # vom Markt zur Feuerwache
 SCHALE=(0.,4.)                                               # Feuerschale
-SCHAUWAAGE=(9.6,-4.4);KERZEN=(8.6,15.6);STAHLWOLLE=(-9.0,-5.6)   # grosse Schauwaage, Kerzenstand, Tisch mit Balkenwaage
+SCHAUWAAGE=(13.4,10.9);KERZEN=(9.6,18.6);STAHLWOLLE=(-11.6,-6.2)   # grosse Schauwaage, Kerzenstand, Tisch mit Balkenwaage
 # Haeuser: Mitte der Front (fx,fz), Drehung g der Front (0 = Blick nach Westen, 90 Sueden, 180 Osten, 270 Norden), Breite b, Tiefe t
 HAEUSER=[
  dict(n='brennlabor',fx=20.,fz=-5.,g=0,b=13.,t=16.,y=10.),
@@ -23,8 +23,8 @@ HAEUSER=[
  dict(n='gg2',fx=47.,fz=-10.2,g=270,b=9.4,t=10.),
  dict(n='gg3',fx=60.,fz=-6.8,g=270,b=9.,t=9.),
  dict(n='hg1',fx=42.,fz=9.2,g=0,b=9.,t=10.),
- dict(n='uebung',fx=49.,fz=32.,g=0,b=11.,t=14.),
- dict(n='muehle',fx=-35.,fz=20.,g=180,b=10.,t=9.),
+ dict(n='uebung',fx=49.,fz=32.,g=0,b=13.,t=6.6),
+ dict(n='muehle',fx=-36.6,fz=20.,g=180,b=10.,t=9.),
  dict(n='wg1',fx=-37.,fz=4.4,g=90,b=8.6,t=9.),
  dict(n='wasserwerk',fx=-43.,fz=-50.,g=90,b=12.,t=10.,y=14.8),
  dict(n='bl1',fx=-38.6,fz=-19.4,g=0,b=9.,t=9.),
@@ -59,7 +59,7 @@ WEGE=[
  dict(p=[(-31.5,9,9.85),(-29.6,20,9.0),(-29,34,8.2),(-29,46,7.6)],b=1.35,art=5),
  dict(p=[(72,-8.6,12.05),(82,-6,12.3),(92,-5,12.5),(104,-5,12.5)],b=2.3,art=5),
 ]
-BRUECKE=dict(a=(-44.2,5.7),b=(-52.6,4.4),y=9.95,br=3.0)      # Steinbogen ueber den Bach
+BRUECKE=dict(a=(-43.0,5.9),b=(-54.2,4.15),y=9.95,br=3.0)      # Steinbogen ueber den Bach
 # Bach: x, z, Wasserhoehe, halbe Breite. Zwischen "krone" und "fuss" faellt er als Wasserfall ueber die Staumauer
 BACH_OBEN=[(-76,-134,27.2,1.7),(-73,-118,25.6,1.7),(-67,-104,23.6,2.1),(-62,-93,22.5,4.5),(-60,-84,22.3,7.0),(-59,-76,22.3,6.2),(-58.4,-70.4,22.3,3.6)]
 BACH=[(-58.2,-68.6,14.2,3.6),(-57.6,-62,14.0,5.2),(-55.6,-54,13.7,3.6),(-53.0,-44,12.8,2.3),(-51.0,-28,11.2,2.2),(-50.2,-10,9.6,2.2),(-48.6,5,8.45,2.4),(-49.2,14,7.9,2.5),(-49.4,24,7.35,2.7),(-52,35,6.8,2.4),(-60.5,50,6.0,2.5),(-75,67,5.1,2.7),(-97,88,4.0,3.0),(-134,120,2.6,3.4)]

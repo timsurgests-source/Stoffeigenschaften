@@ -192,9 +192,10 @@ def haus(M,B,b,t,eg=3.05,og=2.65,ng=1,gi=4.4,first='w',unten='basalt',uton=(1,1,
                 if an:fachwand(M,f,w,v0,v1,farbe,holz,laden=laden if f is C and r.random()<.7 else None,fein=f is C,kreuz=an and w<13,licht=licht if f is C else None)
                 else:M.flaeche(f,Box(0,v0,w,v1),'putz',farbe,raster=2.2,off=M.off)
             else:
-                n=max(2,round(w/2.35));q=[dict(u=w*(i+.5)/n,v=v0+.75,b=.92,h=1.35,s=.13) for i in range(n)] if an else [];mauer_wand(M,f,w,v0,v1,q,oben,farbe if oben in('putz','putz_alt') else uton,raster=1.1 if an else 2.2)
+                ho=oben=='planken';n=max(2,round(w/2.35));q=[dict(u=w*(i+.5)/n,v=v0+.75,b=.92,h=1.35,s=.13) for i in range(n)] if an else [];mauer_wand(M,f,w,v0,v1,q,oben,farbe if oben in('putz','putz_alt') else (1.,.86,.75) if ho else uton,raster=1.1 if an else 2.2,einf=not ho)
                 for o in q:fenster(M,f,o['u'],o['v'],o['b'],o['h'],o['s'],spr=(2,3),laden=laden if oben!='ziegel' else None)
-                if an:ecken(M,f,w,v0,v1,fein=f is C)
+                if an and not ho:ecken(M,f,w,v0,v1,fein=f is C)
+                if an and ho:[M.balken(f.p(x,v0,.0),f.p(x,v1,.0),.2,.12,tint=holz) for x in (.08,w-.08)];[M.balken(f.p(o['u']+k*(o['b']/2+.05),o['v']-.06,.01),f.p(o['u']+k*(o['b']/2+.05),o['v']+o['h'],.01),.10,.09,tint=holz) for o in q for k in (-1,1)];M.balken(f.p(0,v1-.1,.0),f.p(w,v1-.1,.0),.2,.12,tint=holz)
     if first=='w':gw=((C,b,1),(R,b,frei[2]));a,c,L,Q=-C.w,C.u,T,b
     else:gw=((N_,T,frei[0]),(S,T,frei[1]));a,c,L,Q=C.u,-C.w,b,T
     for (f,w,an),wa in zip(gw,walm):giebelwand(M,f,w,tr,gi,wa,giebel,farbe,holz,an)

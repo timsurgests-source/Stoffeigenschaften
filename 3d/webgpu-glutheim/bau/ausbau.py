@@ -72,6 +72,24 @@ def aufsteller(M,x,y,z,g,text,h=.13,b=1.0,farbe=(.18,.34,.36)):   # Klapptafel
         for u in (.03,b-.03):M.balken(q.p(u,0,-.01),q.p(u,1.10,-.01),.05,.045,tint=(.95,.85,.75))
         for i,t_ in enumerate(text):schrift(M,q,t_,b/2,.78-i*.24,h,'putz',(1.5,1.45,1.3),w=.012,d=.003)
 # ---------- Bus der Linie 7 (Haubenbus) ----------
+def vorbau(M,f,pe,cr,W=1.08):                    # Haube, Kuehlergrill, Kotfluegel, Raeder, Lampen, Stossstangen (Bus und Feuerwehrauto)
+    ch,sw=FARBE['chrom'],FARBE['schwarz'];P=lambda u,v,w:f.p(u,v,w)
+    # Haube, Kuehlergrill
+    hs_=[(5.05,.60,1.42),(5.35,.585,1.40),(5.7,.55,1.37),(6.05,.505,1.33),(6.35,.465,1.29),(6.52,.45,1.265)];hq=lambda W_,D_,n=17,e=3.2:[(-W_*math.copysign(abs(math.cos(t))**(2/e),math.cos(t)),.62+(D_-.62)*abs(math.sin(t))**(2/e)) for t in np.linspace(0,math.pi,n)]
+    haut(M,[[P(u,v,w) for w,v in hq(W_,D_)] for u,W_,D_ in hs_],'putz',pe,LACK,mitte=P(5.8,.8,0));u,W_,D_=hs_[-1];q=F(P(u,0,0),-f.w,f.v);p=Polygon(hq(W_,D_));platte(M,q,p.buffer(.012).difference(p.buffer(-.055)),-.02,.05,'eisen',ch,extra=BLANK,rueck=False);M.flaeche(q,p,'putz',sw,raster=9,w=.002,extra=LACK)
+    for i in range(-5,6):x=i*.066;h_=max(v for w,v in hq(W_-.05,D_-.05) if abs(w)>=abs(x)-.03);M.rohr([q.p(x,.66,.03),q.p(x,h_-.01,.03)],.011,'eisen',ch,n=5)
+    M.dreh(P(6.58,1.30,0),[(.0,0),(.03,.0),(.022,.03),(.03,.06),(.0,.09)],10,'eisen',ch,extra=BLANK)
+    for s in (-1,1):
+        for i in range(6):M.kasten(F(P(5.45+i*.10,1.0,s*(.572-i*.012)),f.u*s,f.v),-.02*s if s>0 else -.03,.03 if s>0 else .02,-.13,.13,0,.012,'putz',np.array(pe)*.7,extra=LACK,ohne='w')
+        # Kotfluegel vorn und hinten
+        haut(M,[[P(5.95+math.cos(a)*(R+d),.43+math.sin(a)*(R+d),s*w) for w,d in ((.42,.00),(.58,.03),(.76,.035),(.93,.02),(1.05,-.03),(1.10,-.11))] for a,R in zip(np.linspace(-.12,math.pi*.98,17),np.linspace(.56,.60,17))],'putz',pe,LACK,mitte=P(5.95,.43,s*.7))
+        haut(M,[[P(1.35+math.cos(a)*(R+d),.43+math.sin(a)*(R+d),s*w) for w,d in ((1.04,.04),(1.12,.04),(1.19,.01),(1.22,-.08))] for a,R in zip(np.linspace(-.05,math.pi*1.02,17),np.full(17,.56))],'putz',pe,LACK,mitte=P(1.35,.43,s*1.0))
+        q=F(P(1.35,.43,s*(W*1.012+.004)),f.u*s,f.v);M.flaeche(q,Polygon([(.53*math.cos(t),max(.12,.53*math.sin(t))) for t in np.linspace(0,math.pi,18)]+[(-.53,.09),(.53,.09)]).buffer(0),'putz',sw,raster=9,w=.008)
+        for u in (1.35,5.95):
+            o=P(u,.43,s*(.90 if u<3 else .84));ax=f.w*s;M.dreh(o,[(.0,-.02),(.36,-.02),(.42,.0),(.435,.04),(.435,.16),(.42,.20),(.36,.215),(.27,.20),(.262,.17)],26,'putz',sw,achse=ax);M.dreh(o,[(.265,.165),(.25,.15),(.20,.135),(.13,.17),(.125,.19),(.10,.215),(.0,.225)],22,'putz',cr,achse=ax,extra=LACK);M.dreh(o,[(.10,.214),(.09,.235),(.05,.25),(0,.255)],14,'eisen',ch,achse=ax,extra=BLANK)
+        o=P(6.36,1.02,s*.74);M.dreh(o,[(.0,-.24),(.06,-.22),(.12,-.13),(.152,.0),(.158,.03),(.145,.04)],18,'eisen',ch,achse=f.u,extra=BLANK);M.dreh(o,[(.146,.03),(.11,.052),(.06,.064),(0,.068)],16,'putz',(1.2,1.1,.85),achse=f.u,extra=LAMPE);M.rohr([P(6.28,.96,s*.74),P(6.24,.78,s*.74)],.022,'eisen',ch,n=6)
+        M.rohr([P(4.98,1.70,s*.86),P(5.10,1.76,s*1.18)],.010,'eisen',ch,n=5);M.dreh(P(5.12,1.74,s*1.20),[(0,-.015),(.075,-.01),(.08,.01),(.0,.012)],12,'eisen',ch,achse=-f.u,extra=BLANK)
+    M.rohr([P(6.42,.55,-1.12),P(6.70,.55,-1.0),P(6.78,.55,-.6),P(6.80,.55,0),P(6.78,.55,.6),P(6.70,.55,1.0),P(6.42,.55,1.12)],.045,'eisen',(.9,.9,.92),n=8);M.rohr([P(.02,.55,-.95),P(-.10,.55,-.6),P(-.12,.55,.6),P(.02,.55,.95)],.045,'eisen',(.9,.9,.92),n=8)
 def bus(M,f):                                  # f: u nach vorn, v hoch, w nach rechts; Ursprung hinten auf dem Boden
     pe,cr,ch,sw=(FARBE[k] for k in ('petrol','creme','chrom','schwarz'));W=1.08;BO,GU,DA=.52,1.40,2.62;P=lambda u,v,w:f.p(u,v,w)
     st=[(.92-.92*math.sin(a),W-.40*(1-math.cos(a)),DA-.50*(1-math.cos(a))) for a in np.linspace(1.5,0,9)]+[(u,W,DA) for u in np.linspace(1.3,4.6,8)]+[(4.68+.46*math.sin(a),W-.26*(1-math.cos(a)),DA-.24*(1-math.cos(a))) for a in np.linspace(.0,1.5,8)]
@@ -97,22 +115,7 @@ def bus(M,f):                                  # f: u nach vorn, v hoch, w nach 
     M.kasten(q,-.62,.62,2.14,2.38,-.02,.05,'putz',sw,fase=.012,extra=LACK,ohne='w');M.flaeche(q,Box(-.57,2.175,.57,2.345),'putz',(1.0,.80,.42),raster=9,w=.052,extra=LEUCHT);schrift(M,q,'LINIE 7',0,2.26,.105,'putz',(.03,.03,.03),w=.052,d=.004,font='LiberationSans-Bold',weit=.10)
     q=F(P(st[0][0]-.004,0,0),f.w,f.v);scheibe(q,Box(-.46,1.55,.46,1.92),.08)
     for s in (-1,1):M.dreh(P(.10,1.12,s*.52),[(0,.05),(.05,.045),(.06,0)][::-1],12,'putz',(1.3,.10,.05),achse=-f.u,extra=LEUCHT)
-    # Haube, Kuehlergrill
-    hs_=[(5.05,.60,1.42),(5.35,.585,1.40),(5.7,.55,1.37),(6.05,.505,1.33),(6.35,.465,1.29),(6.52,.45,1.265)];hq=lambda W_,D_,n=17,e=3.2:[(-W_*math.copysign(abs(math.cos(t))**(2/e),math.cos(t)),.62+(D_-.62)*abs(math.sin(t))**(2/e)) for t in np.linspace(0,math.pi,n)]
-    haut(M,[[P(u,v,w) for w,v in hq(W_,D_)] for u,W_,D_ in hs_],'putz',pe,LACK,mitte=P(5.8,.8,0));u,W_,D_=hs_[-1];q=F(P(u,0,0),-f.w,f.v);p=Polygon(hq(W_,D_));platte(M,q,p.buffer(.012).difference(p.buffer(-.055)),-.02,.05,'eisen',ch,extra=BLANK,rueck=False);M.flaeche(q,p,'putz',sw,raster=9,w=.002,extra=LACK)
-    for i in range(-5,6):x=i*.066;h_=max(v for w,v in hq(W_-.05,D_-.05) if abs(w)>=abs(x)-.03);M.rohr([q.p(x,.66,.03),q.p(x,h_-.01,.03)],.011,'eisen',ch,n=5)
-    M.dreh(P(6.58,1.30,0),[(.0,0),(.03,.0),(.022,.03),(.03,.06),(.0,.09)],10,'eisen',ch,extra=BLANK)
-    for s in (-1,1):
-        for i in range(6):M.kasten(F(P(5.45+i*.10,1.0,s*(.572-i*.012)),f.u*s,f.v),-.02*s if s>0 else -.03,.03 if s>0 else .02,-.13,.13,0,.012,'putz',np.array(pe)*.7,extra=LACK,ohne='w')
-        # Kotfluegel vorn und hinten
-        haut(M,[[P(5.95+math.cos(a)*(R+d),.43+math.sin(a)*(R+d),s*w) for w,d in ((.42,.00),(.58,.03),(.76,.035),(.93,.02),(1.05,-.03),(1.10,-.11))] for a,R in zip(np.linspace(-.12,math.pi*.98,17),np.linspace(.56,.60,17))],'putz',pe,LACK,mitte=P(5.95,.43,s*.7))
-        haut(M,[[P(1.35+math.cos(a)*(R+d),.43+math.sin(a)*(R+d),s*w) for w,d in ((1.04,.04),(1.12,.04),(1.19,.01),(1.22,-.08))] for a,R in zip(np.linspace(-.05,math.pi*1.02,17),np.full(17,.56))],'putz',pe,LACK,mitte=P(1.35,.43,s*1.0))
-        q=F(P(1.35,.43,s*(W*1.012+.004)),f.u*s,f.v);M.flaeche(q,Polygon([(.53*math.cos(t),max(.12,.53*math.sin(t))) for t in np.linspace(0,math.pi,18)]+[(-.53,.09),(.53,.09)]).buffer(0),'putz',sw,raster=9,w=.008)
-        for u in (1.35,5.95):
-            o=P(u,.43,s*(.90 if u<3 else .84));ax=f.w*s;M.dreh(o,[(.0,-.02),(.36,-.02),(.42,.0),(.435,.04),(.435,.16),(.42,.20),(.36,.215),(.27,.20),(.262,.17)],26,'putz',sw,achse=ax);M.dreh(o,[(.265,.165),(.25,.15),(.20,.135),(.13,.17),(.125,.19),(.10,.215),(.0,.225)],22,'putz',cr,achse=ax,extra=LACK);M.dreh(o,[(.10,.214),(.09,.235),(.05,.25),(0,.255)],14,'eisen',ch,achse=ax,extra=BLANK)
-        o=P(6.36,1.02,s*.74);M.dreh(o,[(.0,-.24),(.06,-.22),(.12,-.13),(.152,.0),(.158,.03),(.145,.04)],18,'eisen',ch,achse=f.u,extra=BLANK);M.dreh(o,[(.146,.03),(.11,.052),(.06,.064),(0,.068)],16,'putz',(1.2,1.1,.85),achse=f.u,extra=LAMPE);M.rohr([P(6.28,.96,s*.74),P(6.24,.78,s*.74)],.022,'eisen',ch,n=6)
-        M.rohr([P(4.98,1.70,s*.86),P(5.10,1.76,s*1.18)],.010,'eisen',ch,n=5);M.dreh(P(5.12,1.74,s*1.20),[(0,-.015),(.075,-.01),(.08,.01),(.0,.012)],12,'eisen',ch,achse=-f.u,extra=BLANK)
-    M.rohr([P(6.42,.55,-1.12),P(6.70,.55,-1.0),P(6.78,.55,-.6),P(6.80,.55,0),P(6.78,.55,.6),P(6.70,.55,1.0),P(6.42,.55,1.12)],.045,'eisen',(.9,.9,.92),n=8);M.rohr([P(.02,.55,-.95),P(-.10,.55,-.6),P(-.12,.55,.6),P(.02,.55,.95)],.045,'eisen',(.9,.9,.92),n=8)
+    vorbau(M,f,pe,cr)
     # Dachgepaeck
     for s in (-1,1):M.rohr([P(1.0,DA+.12,s*.62),P(3.9,DA+.12,s*.62)],.014,'eisen',ch,n=5)
     for u in (1.0,1.97,2.93,3.9):M.rohr([P(u,DA-.04,-.62),P(u,DA+.12,-.62)],.012,'eisen',ch,n=5);M.rohr([P(u,DA-.04,.62),P(u,DA+.12,.62)],.012,'eisen',ch,n=5);M.balken(P(u,DA+.02,-.66),P(u,DA+.02,.66),.05,.04,tint=(1,.9,.8))

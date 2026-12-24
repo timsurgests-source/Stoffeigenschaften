@@ -58,7 +58,7 @@ def feuerwache(M,B,b=22.,t=12.5):
     f=fl[0];sl=math.hypot(T/2,gi);[gaube(M,f,x,sl*.22,b=1.5,h=1.3,gh=.7,layer='schiefer',farbe=CREME,holz=holz) for x in (4.2,8.6,17.4,20.6)]
     # Zwerchhaus ueber dem mittleren Tor: Notruf 112
     fe=[(1.,.55,.95,1.25),(2.5,.55,1.0,1.25),(4.,.55,.95,1.25)];zwerchhaus(M,f,13.,5.,2.15,2.5,'schiefer',(1,.98,.98),CREME,holz,fe);g=F(C.p(13.,tr+2.15+.98,.03),C.u,UP);platte(M,g,kreis(0,0,.66),0,.07,'lack',ROTL,rueck=False);platte(M,g,kreis(0,0,.70).difference(kreis(0,0,.62)),.0,.10,'kupfer',MESS,extra=BLANK,rueck=False);schrift(M,g,'112',0,0,.44,'putz',(1.5,1.45,1.3),w=.07,d=.03,font='LiberationSans-Bold',weit=.05)
-    schild(M,C,'FEUERWACHE',13.,eg+.47,5.4,.74,(.42,.05,.035),(1.45,1.32,1.0),gr=.60)
+    schild(M,C,'FEUERWACHE',13.,eg+.47,6.4,.76,(.42,.05,.035),(1.45,1.32,1.0),gr=.56)
     schornstein(M,fl[1].p(fl[1].sg*4.,sl*.72,-.1),2.4);schornstein(M,fl[1].p(fl[1].sg*17.,sl*.72,-.1),2.4)
     return C
 def zwerchhaus(M,f,s,b,h,gh,layer,ton,farbe,holz,fen,og=.42,ue=.40,w=.02):   # grosser Giebel auf der Traufe
@@ -98,7 +98,7 @@ def schlauchturm(M,x0,x1,z1,y,h1=12.4):       # Turm zum Trocknen der Schlaeuche
     # Glocke und haengende Schlaeuche
     o=C.p(b2/2,v2-.35,-b2/2);M.dreh(o+v3(0,-1.25,0),[(.62,0),(.60,.06),(.46,.30),(.40,.72),(.30,.92),(.0,1.02)],20,'kupfer',(.70,.52,.26),extra=BLANK);M.balken(C.p(0,v2-.3,-b2/2),C.p(b2,v2-.3,-b2/2),.2,.22,tint=holz)
     SCH=[]
-    for i,(u,l,tn) in enumerate(((1.35,9.4,(1.10,1.02,.82)),(1.75,8.6,(1.02,.20,.12)),(2.15,9.9,(1.12,1.04,.86)),(4.35,9.1,(1.06,.98,.80)),(4.75,9.7,(1.02,.20,.12)))):
+    for i,(u,l,tn) in enumerate(((.62,9.4,(1.10,1.02,.82)),(1.02,8.6,(1.02,.20,.12)),(1.46,9.9,(1.12,1.04,.86)),(4.98,9.1,(1.06,.98,.80)),(5.42,9.7,(1.02,.20,.12)))):
         w=k*0+.16;p0=C.p(u,v2-.5,w);M.rohr([C.p(u,v2-.45,-.3),p0+v3(0,.10,-.06),p0]+[C.p(u+.03*math.sin(d*1.7+i),v2-.5-l*d/9,w+.02*math.cos(d*2+i)) for d in range(1,10)],.055,'putz',tn,n=7);M.dreh(C.p(u+.03*math.sin(9*1.7+i),v2-.5-l-.20,w+.02*math.cos(18+i)),[(.0,0),(.075,0),(.085,.05),(.07,.10),(.075,.2),(.05,.22)],10,'kupfer',MESS,extra=BLANK)
     return [round(float(v),3) for v in c+v3(0,hr+2.0,0)],[round(float(v),3) for v in o]
 # ---------- Backsteinhalle: Brennlabor (Front nach Westen) ----------
@@ -142,8 +142,8 @@ def rundschlot(M,c,h,r=1.05,r1=.72,ton=(1.,.92,.90)):        # hoher runder Scho
     for k in (.12,.32,.52,.72,.9):R=r+(r1-r)*k;M.dreh(c,[(R+.012,5.2+(h-6.4)*k-.07),(R+.03,5.2+(h-6.4)*k-.05),(R+.03,5.2+(h-6.4)*k+.05),(R+.012,5.2+(h-6.4)*k+.07)],20,'eisen',(.45,.42,.42))
     for i in range(int((h-5)/.45)):y=4.9+i*.45;R=r+(r1-r)*min(1,(y-5.2)/(h-6.4)) if y>5.2 else r*1.05;M.rohr([c+v3(-.16,y,R-.02),c+v3(-.16,y,R+.14),c+v3(.16,y,R+.14),c+v3(.16,y,R-.02)],.012,'eisen',(.5,.45,.42),n=4)
     SCHLOTE.append([round(float(v),2) for v in (*(c+v3(0,h+.2,0)),1.5)])
-def brennlabor(M,B,b=13.,t=16.):
-    K=halle(M,B,b,t,7.2,4.7,[dict(u=2.75,v=1.35,b=1.75,h=4.3,s=.87),dict(u=6.5,v=.03,b=2.9,h=3.9,s=1.45,art='tor',ton=(.075,.20,.20)),dict(u=10.25,v=1.35,b=1.75,h=4.3,s=.87)],(1,1,1),rund=None,laterne_=(3.,12.4,2.3,1.0))
+def brennlabor(M,B,b=13.,t=16.,licht=None):
+    K=halle(M,B,b,t,7.2,4.7,[dict(u=2.75,v=1.35,b=1.75,h=4.3,s=.87),dict(u=6.5,v=.03,b=2.9,h=3.9,s=1.45,art='tor',ton=(.075,.20,.20)),dict(u=10.25,v=1.35,b=1.75,h=4.3,s=.87)],(1,1,1),rund=None,laterne_=(3.,12.4,2.3,1.0),licht=licht)
     f=B;c=(b/2,8.75);M.dreh(f.p(*c,0),[(1.18,0),(1.18,.16),(1.0,.18),(.98,.05)],32,'quader',TUFF,achse=f.w);M.flaeche(f,kreis(*c,.99),'lack',(.10,.12,.13),raster=9,w=.03);flammenzeichen(M,f,c[0],c[1]-.72,1.25,.04);schild(M,f.ab(0,0,.13),'BRENNLABOR',b/2,5.35,4.9,.80,(.075,.17,.17))
     for u in (4.95,8.05):M.dreh(f.p(u,1.35,.42),[(.0,0),(.05,.0),(.09,.45),(.20,.55),(.20,.62),(.0,.60)],10,'eisen',EIS);M.rohr([f.p(u,1.5,.13),f.p(u,1.42,.32),f.p(u,1.40,.42)],.025,'eisen',EIS,n=6)
     rundschlot(M,B.p(b-2.2,0,-t+2.4),21.5);return K
@@ -173,17 +173,21 @@ def apotheke(M,B,K,b=10.):
     for u in (b*.17,b*.83):
         for i in range(6):flasche(M,B.p(u-.75+i*.30,.925,-.09),r.uniform(.055,.075),r.uniform(.22,.40),((.05,.18,.75),(.75,.30,.03),(.04,.42,.16),(1.1,.95,.6),(.55,.05,.25),(.05,.40,.50))[(i+int(u))%6])
 # ---------- Mauern, Treppen, Gelaender ----------
-def stuetzmauer(M,a,b,y0,y1,layer='saeulen',ton=(1,1,1),kopf=True,neig=.05,dick=.5):   # a,b = (x,z) von links nach rechts gesehen (von der Talseite), y0/y1 = Fuss (Zahl oder zwei Werte) und Krone
-    A,C=v3(a[0],0,a[1]),v3(b[0],0,b[1]);L=np.linalg.norm(C-A);f=F(A,C-A,UP);n=max(1,round(L/1.2));u0,u1=(y0 if hasattr(y0,'__len__') else (y0,y0));q=M.rng.random(2)*4;Y0=lambda s:u0+(u1-u0)*s
-    m=max(1,round((y1-min(u0,u1))/1.1));P=[];U=[];I=[]
+def stuetzmauer(M,a,b,y0,y1,layer='saeulen',ton=(1,1,1),kopf=True,neig=.05,dick=.5):   # a,b = (x,z) von links nach rechts gesehen (von der Talseite), y0/y1 = Fuss und Krone (Zahl oder zwei Werte)
+    A,C=v3(a[0],0,a[1]),v3(b[0],0,b[1]);L=np.linalg.norm(C-A);f=F(A,C-A,UP);n=max(1,round(L/1.2));zw=lambda q:q if hasattr(q,'__len__') else (q,q);u0,u1=zw(y0);o0,o1=zw(y1);q=M.rng.random(2)*4;Y0=lambda s:u0+(u1-u0)*s;Y1=lambda s:o0+(o1-o0)*s
+    m=max(1,round((max(o0,o1)-min(u0,u1))/1.1));P=[];U=[];I=[]
     for j in range(m+1):
-        for i in range(n+1):s=i/n;y=Y0(s)-.5+(y1-Y0(s)+.5)*j/m;P.append(f.p(L*s,y,(y1-y)*neig));U.append((q[0]+L*s,q[1]-y))
+        for i in range(n+1):s=i/n;y=Y0(s)-.5+(Y1(s)-Y0(s)+.5)*j/m;P.append(f.p(L*s,y,(Y1(s)-y)*neig));U.append((q[0]+L*s,q[1]-y))
     for j in range(m):
         for i in range(n):k=j*(n+1)+i;I+=[k,k+1,k+n+2,k,k+n+2,k+n+1]
     M.add(P,ein(f.w+UP*neig),U,I,layer,ton)
     if kopf:
         x=0
-        while x<L-.05:l=min(L-x,M.rng.uniform(1.0,1.6));l=L-x if L-x-l<.5 else l;M.kasten(f,x+.006,x+l-.006,y1-.12,y1+.06+M.rng.uniform(-.006,.008),-dick,.10,'quader',TUFF*M.rng.uniform(.84,1.04),fase=.022,teil=.9);x+=l
+        while x<L-.05:
+            l=min(L-x,M.rng.uniform(1.0,1.6));l=L-x if L-x-l<.5 else l;t=TUFF*M.rng.uniform(.84,1.04)
+            if o0==o1:M.kasten(f,x+.006,x+l-.006,o0-.12,o0+.06+M.rng.uniform(-.006,.008),-dick,.10,'quader',t,fase=.022,teil=.9)
+            else:M.balken(f.p(x+.006,Y1(x/L)-.03,(.10-dick)/2),f.p(x+l-.006,Y1((x+l)/L)-.03,(.10-dick)/2),dick+.10,.18,layer='quader',tint=t,fase=.022)
+            x+=l
 def balustrade(M,a,b,y,h=.95,pf=2.4,eisen=True):        # Pfeiler aus Tuff mit eisernem Gelaender
     A,C=v3(a[0],y,a[1]),v3(b[0],y,b[1]);L=np.linalg.norm(C-A);f=F(A,C-A,UP);n=max(1,round(L/pf))
     for i in range(n+1):
@@ -214,14 +218,14 @@ def ventilrad(M,f,u,v,w,r=.16,c=ROTL):      # Handrad (Achse f.w)
 def gaszeichen(M,q):
     for x,y,r,c in ((-.09,.05,.15,(1.5,1.35,1.0)),(.13,-.04,.11,(.35,1.0,1.5)),(.02,-.20,.075,(1.5,.75,.25)),(.17,.19,.06,(1.5,1.35,1.0))):M.flaeche(q,kreis(x,y,r,20).difference(kreis(x,y,r-.026,20)),'putz',c,raster=9,w=.016)
 def gasstelle(M,B,b=13.,t=10.):
-    K=haus(M,B,b,t,eg=3.9,og=2.7,gi=4.4,first='u',unten='putz_alt',uton=(1.05,1.02,.94),farbe=(1.18,1.12,.96),frei=(1,1,1),gauben=(3,0),tuer_u=.5,fenster_eg=(.10,.26,.74,.90),vor=0,laden=(.20,.42,.46),schlote=1);schild(M,K['C'],'GASPR\u00dcFSTELLE',b/2,4.32,5.4,.60,(.08,.19,.22));rundschild(M,ausleger(M,B,b*.5+1.2,3.35,.95),.40,(.07,.20,.24),lambda q:gaszeichen(M,q));g=(.95,.62,.12)
+    K=haus(M,B,b,t,eg=3.9,og=2.7,gi=4.4,first='u',unten='putz_alt',uton=(1.05,1.02,.94),farbe=(1.18,1.12,.96),frei=(1,1,1),gauben=(3,0),tuer_u=.5,fenster_eg=(.10,.26,.74,.90),vor=0,laden=(.20,.42,.46),schlote=1);schild(M,K['C'],'GASPR\u00dcFSTELLE',b/2,4.32,5.4,.60,(.08,.19,.22));rundschild(M,ausleger(M,B,b-.9,3.35,.95),.40,(.07,.20,.24),lambda q:gaszeichen(M,q));g=(.95,.62,.12)
     for v,w in ((.55,.16),):M.rohr([B.p(b+.02,v,w),B.p(b*.62,v,w)],.06,'lack',g,n=8);M.rohr([B.p(b*.38,v,w),B.p(-.2,v,w),B.p(-.5,v,w-.3),B.p(-.5,v,-t)],.06,'lack',g,n=8)
     for u in (b*.70,b*.18,b*.32,b*.82):M.dreh(B.p(u,.55,.16)-B.u*.07,[(.0,0),(.095,0),(.095,.14),(0,.14)],10,'eisen',EIS,achse=B.u);ventilrad(M,B,u,.80,.30,.13);M.rohr([B.p(u,.55,.16),B.p(u,.80,.16)],.03,'eisen',EIS,n=6)
     return K
 GASE=(((.25,.85,1.6),'Sauerstoff'),((1.55,.95,.35),'Wasserstoff'),((1.35,.25,.18),'Kohlenstoffdioxid'),((.55,1.45,.55),'Stickstoff'),((1.2,.45,1.5),'Edelgas'))
-def glasroehren(M,f,u0,dx,v0=.95,h=2.35,an=True):   # hohe Glasroehren mit leuchtendem Gas
-    for i,(c,_) in enumerate(GASE):
-        u=u0+i*dx;o=f.p(u,v0,.42);[M.dreh(o+UP*(-.10 if k==0 else h),[(.0,0),(.17,.0),(.17,.05),(.14,.10),(0,.10)],14,'kupfer',MESS,extra=BLANK) for k in (0,1)];M.dreh(o,[(.125,0),(.125,h)],14,'putz',c if an else (.10,.12,.13),extra=LEUCHT if an else LACK,umf=1.)
+def glasroehren(M,f,us,v0=.95,h=2.35,an=True):   # hohe Glasroehren mit leuchtendem Gas, je Gas ein Ort laengs der Wand
+    for u,(c,_) in zip(us,GASE):
+        o=f.p(u,v0,.42);[M.dreh(o+UP*(-.10 if k==0 else h),[(.0,0),(.17,.0),(.17,.05),(.14,.10),(0,.10)],14,'kupfer',MESS,extra=BLANK) for k in (0,1)];M.dreh(o,[(.125,0),(.125,h)],14,'putz',c if an else (.10,.12,.13),extra=LEUCHT if an else LACK,umf=1.);M.kasten(f,u-.22,u+.22,-.3,v0-.10,.12,.70,'basalt',(.95,.95,.98),fase=.02,ohne='v',teil=.8)
         for v in (.25,h-.25):M.rohr([f.p(u,v0+v,.02),f.p(u,v0+v,.30)],.02,'eisen',EIS,n=5);M.dreh(o+UP*(v-.03),[(.135,0),(.145,.0),(.145,.06),(.135,.06)],14,'eisen',EIS)
 def gasometer(M,x,z,r,y):
     c=v3(x,y,z);n=36;M.dreh(c,[(r+.25,-1.5),(r+.25,.75),(r+.05,.90),(r-.35,.90),(r-.35,.35)],n,'basalt',(1,1,1),umf=2*math.pi*r);g=np.array((.36,.44,.40));R=r-.55;H=4.7;M.dreh(c,[(R,.3),(R,H)],n,'lack',g,umf=2*math.pi*r);M.dreh(c,[(R+.10,H-.10),(R+.12,H),(R+.02,H+.08),(R*.75,H+.55),(R*.4,H+.86),(0,H+.95)],n,'lack',g*1.05,umf=20);M.dreh(c+UP*(H+.9),[(.35,0),(.35,.12),(.12,.18),(.12,.42),(0,.45)],12,'eisen',EIS)
@@ -280,7 +284,7 @@ def muehlrad(M,r=2.35,w=1.25,n=14):           # Achse = x, Mitte im Ursprung
     for k in range(n):t=2*math.pi*(k+.5)/n;d=v3(0,math.cos(t),math.sin(t));q=v3(0,-math.sin(t),math.cos(t));M.kasten(F(d*(r-.46)-A*w/2,A,ein(d+q*.42)),.05,w-.05,0,.58,-.02,.02,'planken_grau',h,fase=.006,teil=.8)
     M.dreh(v3(-w/2-.9,0,0),[(0,0),(.17,.0),(.17,w+1.8),(0,w+1.8)],12,'balken',h*.8,achse=A);[M.dreh(v3(x,0,0),[(.17,0),(.22,.0),(.22,.10),(.17,.10)],12,'eisen',EIS,achse=A) for x in (-w/2-.25,w/2+.15)]
 def warnschild(M,f,u,v,zeichen,text=None,s=.62):   # gelbes Warndreieck
-    p=Polygon([(u-s/2,v),(u+s/2,v),(u,v+s*.88)]).buffer(.03,quad_segs=3);platte(M,f,p,.0,.022,'putz',(.03,.03,.03),rueck=False);M.flaeche(f,p.buffer(-.045,join_style=2),'putz',FARBE['gelb'],raster=9,w=.026,extra=LACK);zeichen(f.ab(u,v+s*.10,.028))
+    p=Polygon([(u-s/2,v),(u+s/2,v),(u,v+s*.88)]).buffer(.03,quad_segs=3);platte(M,f,p,.0,.022,'putz',(.03,.03,.03),rueck=False);M.flaeche(f,p.buffer(-.045,join_style=2),'putz',FARBE['gelb'],raster=9,w=.026,extra=LACK);zeichen(M,f.ab(u,v+s*.10,.028))
     if text:M.kasten(f,u-s*.75,u+s*.75,v-.34,v-.08,.0,.02,'putz',FARBE['gelb'],extra=LACK,ohne='w');[schrift(M,f,z,u,v-.16-i*.10 if len(text)>1 else v-.21,.070,'putz',(.03,.03,.03),w=.02,d=.003,font='LiberationSans-Bold') for i,z in enumerate(text)]
 # ---------- Stadttor ----------
 def stadttor(M,T_,y):

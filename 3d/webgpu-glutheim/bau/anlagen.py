@@ -55,7 +55,7 @@ def tauwerk(M,x,y,z,r=.36,w=4):
     p=[];
     for i in range(int(w*22)):t=i/22*2*math.pi;k=i/(w*22);p.append((x+math.cos(t)*(r-.05*math.sin(k*9)),y+.03+k*w*.055,z+math.sin(t)*(r-.05*math.sin(k*9))))
     M.rohr(p,.028,'putz',SEIL,n=6)
-def marktstand(M,x,y,z,g,farbe):
+def marktstand(M,x,y,z,g,farbe,waren=None):   # waren(M,f): eigene Auslage statt der Koerbe
     f=F((x,y,z),(math.sin(math.radians(g)),0,math.cos(math.radians(g))),(0,1,0));b,t=2.6,1.5
     for u in (0,b):
         for w,h in ((0,2.25),(-t,2.6)):M.balken(f.p(u,0,w),f.p(u,h,w),.08,.08)
@@ -65,6 +65,7 @@ def marktstand(M,x,y,z,g,farbe):
         for q in range(4):
             p0,p1=q/4,(q+1)/4;H=lambda k:2.68-.55*k+sa(k);W=lambda k:-t-.1+(t+.65)*k;P=[f.p(a,H(p1),W(p1)),f.p(c,H(p1),W(p1)),f.p(c,H(p0),W(p0)),f.p(a,H(p0),W(p0))];M.quad(*P,'putz',np.array(t_)*.8);M.quad(*P[::-1],'putz',np.array(t_)*.5)
         P=[f.p(a,1.9,.55),f.p((a+c)/2,1.84,.55),f.p(c,1.9,.55),f.p(c,2.13,.55),f.p(a,2.13,.55)];M.add(P,f.w,[(0,0)]*5,[0,1,2,0,2,3,0,3,4],'putz',np.array(t_)*.8);M.add(P,-f.w,[(0,0)]*5,[0,2,1,0,3,2,0,4,3],'putz',np.array(t_)*.5)
+    if waren:waren(M,f);return f
     for i in range(7):c=f.p(.25+i*.35,.88,-.25);M.dreh(c,[(.13,0),(.155,.12),(.14,.13),(0,.10+.10)],10,'putz_alt' if i%2 else 'balken',(1.1,.95,.75))
 def karre(M,x,y,z,g):
     f=F((x,y,z),(math.sin(math.radians(g)),0,math.cos(math.radians(g))),(0,1,0));t=(1.05,.95,.85)
