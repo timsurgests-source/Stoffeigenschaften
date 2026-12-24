@@ -1,6 +1,6 @@
-// Trennlabor: wie Glas, Fluessigkeiten, Koerner, Dampf und Flamme aussehen. Dazu Gefaesse, die ihren Inhalt selbst richtig hoch fuellen
+// Reaktionslabor: wie Glas, Fluessigkeiten, Koerner, Dampf, Glut und Flammen aussehen. Dazu Gefaesse, die ihren Inhalt selbst richtig hoch fuellen
 import * as T from 'three/webgpu';
-import {Fn,If,Loop,vec2,vec3,vec4,float,attribute,varying,uv,mix,max,min,dot,smoothstep,clamp,normalize,cameraViewMatrix,cameraProjectionMatrix,cameraPosition,positionWorld,positionLocal,positionView,normalWorldGeometry,normalLocal,faceDirection,pow,select,uniform,reflect,refract,length,abs,exp,sin,cos,fract,floor,hash,screenUV,atan,sqrt,step,vertexColor,dFdx,dFdy,struct} from 'three/tsl';
+import {Fn,If,Loop,vec2,vec3,vec4,float,attribute,varying,uv,mix,max,min,dot,smoothstep,clamp,normalize,cameraViewMatrix,cameraProjectionMatrix,cameraPosition,positionWorld,positionLocal,positionView,normalWorldGeometry,normalLocal,modelWorldMatrix,faceDirection,pow,select,uniform,reflect,refract,length,abs,exp,sin,cos,fract,floor,hash,screenUV,atan,sqrt,step,vertexColor,dFdx,dFdy,struct} from 'three/tsl';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {W,U,klemm,zufall} from './welt.js';
 import {S} from './schichten.js';
@@ -104,6 +104,7 @@ const FORM={ // innen = Hohlraum, aussen = sichtbare Wand
  schale:{innen:[[0,.005],[.079,.005],[.084,.010],[.085,.056]],aussen:[[0,0],[.081,0],[.0865,.004],[.0875,.012],[.0878,.055],[.0900,.0575],[.0892,.059],[.0852,.056],[.0845,.010],[.079,.0052],[0,.0052]]},
  porzellan:{innen:[[0,.0115],[.02,.0130],[.04,.0195],[.056,.0305],[.068,.045],[.0745,.056]],fest:[[.17,.215,.26],.14],aussen:[[0,.006],[.028,.006],[.030,.0],[.033,.0],[.036,.0085],[.052,.019],[.066,.034],[.0755,.050],[.079,.0575],[.0775,.0595],[.0745,.0565],[.068,.0455],[.056,.031],[.04,.0200],[.02,.0135],[0,.0120]],tuelle:1},
  schuessel:{innen:[[0,.008],[.066,.009],[.096,.022],[.116,.048],[.124,.076]],fest:[[.30,.37,.40],.26],aussen:[[0,.004],[.055,.004],[.058,0],[.066,0],[.070,.005],[.100,.018],[.120,.045],[.129,.076],[.133,.079],[.131,.082],[.1245,.077],[.116,.0485],[.096,.0225],[.066,.0095],[0,.0085]]},
+ reagenz:{innen:[...kreis(.0164,.0182,0,PI/2,9),[.0164,.199]],aussen:[...kreis(.0180,.0180,0,PI/2,12),[.0180,.198],[.0203,.2022],[.0203,.2040],[.0165,.2042]]},
  kolben:{innen:[...kreis(.057,.060,0,PI*.905,18),[.0165,.122],[.0165,.186]],aussen:[...kreis(.060,.060,0,PI*.90,20),[.0190,.124],[.0188,.186],[.0215,.189],[.0210,.191],[.0168,.187]]},
  scheide:{innen:[[0,0],[.0045,.0005],[.009,.018],[.026,.050],[.048,.090],[.0605,.130],[.0605,.156],[.049,.182],[.028,.200],[.016,.212],[.0155,.236]],aussen:[[.0045,-.012],[.0070,-.001],[.0115,.017],[.0285,.049],[.0505,.089],[.0632,.130],[.0632,.157],[.0512,.184],[.030,.2025],[.0185,.214],[.0180,.236],[.0205,.239],[.0155,.238]]},
  trichter:{innen:[[0,.0005],[.003,.002],[.0555,.080]],aussen:[[.0045,-.100],[.0050,-.0995],[.0062,-.012],[.0085,-.002],[.0655,.088],[.0675,.0885],[.0670,.0905],[.0635,.0885]]},
@@ -122,7 +123,7 @@ export class Gefaess{
   const f=FORM[art];this.art=art;this.f=f;this.g=new T.Group();this.g.userData.gef=this;this.teiler=o.teiler||1;const pr=f.innen,ymax=this.ymax=pr.at(-1)[1],y0=this.y0=pr[0][1];
   // Rauminhalt bis zur Hoehe y, dazu gleichmaessig verteilte Punkte fuer den schraeg gehaltenen Zustand
   const n=this.n=80;this.vol=[0];for(let i=1;i<=n;i++){const r=rad(pr,y0+(ymax-y0)*(i-.5)/n);this.vol.push(this.vol[i-1]+PI*r*r*(ymax-y0)/n)}
-  if(f.aussen){const g=dreh(f.aussen,56);if(f.tuelle){const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),r=Math.hypot(x,z),a=Math.atan2(z,x),k=Math.exp(-((a/.30)**2))*klemm((y-ymax+.022)/.022,0,1);if(r>.03&&k>.001){p.setXYZ(i,x+k*.0095,y-k*.002,z*(1-.25*k))}}g.computeVertexNormals&&0}
+  if(f.aussen){const g=dreh(f.aussen,56);if(art==='reagenz'){const p=g.attributes.position,d=g.attributes.dick;for(let i=0;i<d.count;i++)if(p.getY(i)<.197)d.setX(i,0)}if(f.tuelle){const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),r=Math.hypot(x,z),a=Math.atan2(z,x),k=Math.exp(-((a/.30)**2))*klemm((y-ymax+.022)/.022,0,1);if(r>.03&&k>.001){p.setXYZ(i,x+k*.0095,y-k*.002,z*(1-.25*k))}}g.computeVertexNormals&&0}
    if(f.fest){const b=new Bau();b.add(g,f.fest[0],f.fest[1],0);this.wand=b.netz()}else{this.wand=new T.Mesh(g,glas());this.wand.renderOrder=26}this.g.add(this.wand)}
   const fg=dreh(pr.map(([r,y])=>[Math.max(0,r-.0006),y+.0002]),48);this.fl=new T.Mesh(fg,fluessig());this.fl.renderOrder=24;this.fl.userData={peg:new T.Vector4(),a1:new T.Vector4(),a2:new T.Vector4(),tr:new T.Vector4(),ex:new T.Vector4()};this.fl.visible=false;this.g.add(this.fl);
   // Schuettgut: Seitenringe + Deckel, Hoehe wird bei Bedarf neu gesetzt
@@ -151,6 +152,7 @@ export class Gefaess{
    const g=this.g,wy=g.getWorldPosition(_p).y,v=fluss+vk*(z.kies||vf?.75:0),hv=kipp?this.kippPegel(v,kipp):this.hoehe(v),hw=z.oel&&z.wasser?this.hoehe(z.wasser+vk*.75):z.oel?-9:99;this.pegel=wy+hv;
    T_.peg.set(wy+hv,z.oel&&z.wasser?wy+hw:z.oel?-9:99,z.kocht||0,0);const alle=FEST.reduce((a,k)=>a+(k==='salz'?0:z[k]||0),0),st=alle*(z.klar!==undefined?.9:sw),tb=st/fluss*150,f=[0,0,0];if(alle>.001)for(const k of FEST)if(k!=='salz'&&z[k])FARBE[k].forEach((c,i)=>{f[i]+=c*z[k]/alle});
    const sch=this.sch,ga=tb+sch,mi=i=>(f[i]*.85*tb+[.34,.62,.80][i]*sch)/ga;T_.a1.set(5.5,1.9,.9,ga);T_.a2.set(1.1,4.2,26,tb);T_.tr.set(mi(0),mi(1),mi(2),z.klar!==undefined?wy+this.y0+(hv+.03-this.y0)*(1-z.klar):99);T_.ex.set(z.em||0,z.wirbel||0,z.schlieren||0,this.art==='kolben'?1:0);
+   if(z.saft){const q=z.saft;T_.a1.set(...q.a,q.trueb||0);T_.a2.copy(T_.a1);T_.tr.set(...(q.tr||[.6,.6,.6]),99)}                                        // eigene Farbe: Schluckvermoegen, Truebung und deren Farbe
    if(this.fu)this.fu.userData.fuss.set(...(z.oel?[1,.72,.22]:[.92,.98,1]),Math.max(0,1-st*.8-(z.em||0)))}
   else if(this.fu)this.fu.userData.fuss.set(1,1,1,this.f.fest?0:.35);
  }
@@ -186,10 +188,10 @@ export class Tropfen{
 }
 // Dampf: weiche Woelkchen, die aufsteigen und sich aufloesen
 let dampfM=null;export class Dampf{
- constructor(n=26){this.n=n;this.o=new Float32Array(n*4);this.a=new Float32Array(n*2);const g=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(1,1));this.oA=new T.InstancedBufferAttribute(this.o,4);this.aA=new T.InstancedBufferAttribute(this.a,2);g.setAttribute('ort',this.oA);g.setAttribute('al',this.aA);g.instanceCount=n;const o=attribute('ort','vec4'),al=varying(attribute('al','vec2'),'vDampf'),neu=!dampfM,m=dampfM||=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false,premultipliedAlpha:true});if(neu){
+ constructor(n=26){this.n=n;this.o=new Float32Array(n*4);this.a=new Float32Array(n*2);const g=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(1,1));this.oA=new T.InstancedBufferAttribute(this.o,4);this.aA=new T.InstancedBufferAttribute(this.a,2);g.setAttribute('ort',this.oA);g.setAttribute('al',this.aA);g.instanceCount=n;const o=attribute('ort','vec4'),ton=objekt(new T.Vector3(1,1,1),'ton'),al=varying(attribute('al','vec2'),'vDampf'),neu=!dampfM,m=dampfM||=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false,premultipliedAlpha:true});if(neu){
   m.vertexNode=Fn(()=>{const c=cameraViewMatrix.mul(vec4(o.xyz,1)).toVar();c.xy.addAssign(attribute('position','vec3').xy.mul(o.w));return cameraProjectionMatrix.mul(c)})();
-  m.outputNode=Fn(()=>{const q=uv().sub(.5).mul(2),n=S.r.sample(uv().mul(.45).add(al.y.mul(7.3)).add(vec2(0,U.zeit.mul(-.03)))).toVar(),d=length(q).add(n.g.sub(.5).mul(.9)),a=smoothstep(.95,.05,d).mul(smoothstep(1,.7,length(q))).mul(al.x).toVar();return vec4(L.streu.mul(.80).add(L.sonne.mul(.030)).mul(a),a)})()}
-  this.m=new T.Mesh(g,m);this.m.frustumCulled=false;this.m.renderOrder=32;this.m.visible=false;const r=zufall(3);this.w=[...Array(n)].map(()=>[r(),r(),r(),r()])}
+  m.outputNode=Fn(()=>{const q=uv().sub(.5).mul(2),n=S.r.sample(uv().mul(.45).add(al.y.mul(7.3)).add(vec2(0,U.zeit.mul(-.03)))).toVar(),d=length(q).add(n.g.sub(.5).mul(.9)),a=smoothstep(.95,.05,d).mul(smoothstep(1,.7,length(q))).mul(al.x).toVar();return vec4(L.streu.mul(.80).add(L.sonne.mul(.030)).mul(ton).mul(a),a)})()}
+  this.m=new T.Mesh(g,m);this.m.userData={ton:new T.Vector3(1,1,1)};this.m.frustumCulled=false;this.m.renderOrder=32;this.m.visible=false;const r=zufall(3);this.w=[...Array(n)].map(()=>[r(),r(),r(),r()])}
  // entlang einer Bahn f(t,w) (Weltpunkte), Groesse gr
  bahn(f,st,gr,tempo=.35){this.m.visible=st>.01;if(!this.m.visible)return;for(let i=0;i<this.n;i++){const w=this.w[i],t=(W.t*tempo*(.8+w[0]*.4)+w[1])%1,p=f(t,w);this.o.set([p.x,p.y,p.z,gr*(.8+w[2]*.5)],i*4);this.a.set([st*.34*Math.min(1,t*5)*Math.min(1,(1-t)*4),w[3]],i*2)}this.oA.needsUpdate=this.aA.needsUpdate=true}
  // quelle(i) liefert Weltpunkt; st = Staerke, h = Steighoehe
@@ -202,4 +204,63 @@ let flammeM=null;export function flamme(h=.074){
  m.outputNode=Fn(()=>{const N=normalize(normalWorldGeometry),d=normalize(positionWorld.sub(cameraPosition)),c=abs(dot(N,d)).toVar(),y=lok.y.div(h).toVar(),rand=pow(float(1).sub(c),1.4),kern=smoothstep(.52,.36,y).mul(smoothstep(.10,.9,c)),aus=smoothstep(1.02,.45,y);
   const f=vec3(.05,.16,1.0).mul(rand.mul(.85).add(.20)).mul(aus).add(vec3(.10,.55,1.15).mul(kern.mul(.55))).add(vec3(.9,.30,.10).mul(smoothstep(.6,1,y)).mul(.07));return vec4(f.mul(st).mul(.75),rand.mul(.5).add(.22).mul(aus).mul(st).mul(.55))})()}
  const x=new T.Mesh(g,m);x.renderOrder=33;x.frustumCulled=false;x.staerke=st;return x;
+}
+
+// ---------- Feste Fuellung, die reagiert: bis zu drei Kornsorten, eine Reaktionsfront, darunter der neue Stoff, an der Front Glut ----------
+const MasseErg=struct({c:'vec3',n:'vec3',r:'float',e:'vec3',me:'float'},'Masse');
+let _masse;export function masse(){if(_masse)return _masse;const m=_masse=new T.MeshStandardNodeMaterial({side:T.DoubleSide}),v4=()=>new T.Vector4(),k1=objekt(v4(),'k1'),k2=objekt(v4(),'k2'),k3=objekt(v4(),'k3'),vor=objekt(v4(),'vor'),neu=objekt(v4(),'neu'),nach=objekt(v4(),'nach'),front=objekt(v4(),'front'),glut=objekt(v4(),'glut'),lok=varying(positionLocal,'vMaLok'),ln=varying(normalLocal,'vMaN');
+ // k = Farbe + aufsummierter Anteil | vor/nach = Korngroesse, Koernigkeit, Metall, Rauheit bzw. Bewegung | neu = Farbe + Rauheit danach | front = Hoehe, Breite, Schweif, Umkehr | glut = Farbe + Staerke
+ const e=Fn(()=>{const N=normalize(ln).toVar(),R=length(lok.xz).toVar(),oben=abs(N.y).greaterThan(.62),q0=select(oben,lok.xz,vec2(atan(lok.x,lok.z).mul(R),lok.y)).toVar(),ra=S.r.sample(q0.mul(34)).toVar(),y=lok.y.add(ra.r.sub(.5).mul(front.y).mul(1.8)).toVar(),d=y.sub(front.x).mul(front.w).toVar(),ab=smoothstep(front.y,front.y.negate(),d).toVar();
+  const zelle=(g,s)=>{const q=q0.div(g).add(vec2(0,s)).toVar(),i0=floor(q).toVar(),f=fract(q).toVar(),best=float(9).toVar(),id=float(0).toVar(),vo=vec2(0).toVar();for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++){const g_=vec2(x,y),h=hash(i0.add(g_).add(vec2(300)).dot(vec2(1,661))),o=g_.add(vec2(fract(h.mul(13.7)),fract(h.mul(57.3)))).sub(f),w=dot(o,o),b=w.lessThan(best);best.assign(select(b,w,best));id.assign(select(b,h,id));vo.assign(select(b,o,vo))}return{best,id,vo,nah:smoothstep(1.5,.3,length(dFdx(q)).add(length(dFdy(q)))).toVar()}};
+  const a=zelle(vor.x,float(0)),b=zelle(nach.x,U.zeit.mul(nach.w).negate()),w=fract(a.id.mul(7.77)),h=fract(a.id.mul(31.3)),ist1=w.lessThan(k1.w).toVar(),gr=x=>smoothstep(1.0,.2,x.best.sqrt()).mul(.5).add(.5);
+  const misch=k1.xyz.mul(k1.w).add(k2.xyz.mul(k2.w.sub(k1.w))).add(k3.xyz.mul(float(1).sub(k2.w))).toVar(),c1=select(ist1,k1.xyz,select(w.lessThan(k2.w),k2.xyz,k3.xyz)).mul(mix(.72,1.25,h)).mul(gr(a)).toVar();c1.assign(mix(misch,mix(misch,c1,a.nah.mul(.75).add(.25)),vor.y));
+  const c2=neu.xyz.mul(mix(float(1),mix(.55,1.35,fract(b.id.mul(31.3))).mul(gr(b)),nach.y)).mul(mix(.8,1.15,ra.b)).toVar();
+  const t=select(d.greaterThan(0),exp(d.div(front.y).mul(d.div(front.y)).mul(-1.6)),exp(d.div(front.z))).mul(mix(.35,1.35,ra.g)).mul(glut.w).toVar(),em=vec3(1,.085,.006).mul(t.mul(t.sqrt()).mul(1.6)).add(glut.xyz.mul(t.mul(t).mul(t).mul(7))).toVar();
+  const vx=mix(a.vo.mul(a.nah).mul(vor.y),b.vo.mul(b.nah).mul(nach.y),ab),n=normalize(normalWorldGeometry.mul(faceDirection).add(vec3(vx.x,vx.y.mul(.4),vx.y).mul(-.85)));
+  return MasseErg(mix(c1,c2,ab),n,mix(vor.w,neu.w,ab),em,mix(select(ist1,vor.z,float(0)),nach.z,ab))})().toVar();
+ m.colorNode=e.get('c');m.roughnessNode=e.get('r').clamp(.05,1);m.metalnessNode=e.get('me');m.emissiveNode=e.get('e');m.normalNode=normalize(cameraViewMatrix.mul(vec4(e.get('n'),0)).xyz);return m}
+const masseDaten=()=>({k1:new T.Vector4(.5,.5,.5,1),k2:new T.Vector4(.5,.5,.5,1),k3:new T.Vector4(.5,.5,.5,1),vor:new T.Vector4(.002,1,0,.85),neu:new T.Vector4(.1,.1,.1,.8),nach:new T.Vector4(.002,1,0,0),front:new T.Vector4(-9,.004,.02,1),glut:new T.Vector4(1,.5,.12,0)});
+// stoffe = [[Farbe,Anteil],…]
+export function masseSetzen(m,o){const D=m.userData;if(o.stoffe){let s=0;const l=o.stoffe.map(([f,a])=>[...f,s+=a]);while(l.length<3)l.push([...l.at(-1)]);l[2][3]=1;if(o.stoffe.length<3)l[1][3]=1;D.k1.set(...l[0]);D.k2.set(...l[1]);D.k3.set(...l[2])}for(const k of ['vor','neu','nach','front','glut'])if(o[k])D[k].set(...o[k]);return m}
+export const mitMasse=(g,o)=>{const m=new T.Mesh(g,masse());m.userData=masseDaten();m.castShadow=m.receiveShadow=true;return masseSetzen(m,o)};
+// Fuellung eines Gefaesses bis zur Hoehe h (m ueber dem Gefaessboden), hu = Haufen in der Mitte, kl = Klumpen an der Oberflaeche
+export class Fuellung{
+ constructor(art,o={}){this.pr=FORM[art].innen;const S_=40,R_=24,p=new Float32Array((S_+1)*R_*3),ix=[];for(let r=0;r<R_-1;r++)for(let s=0;s<S_;s++){const a=r*(S_+1)+s,b=a+1,c=a+S_+1,d=c+1;ix.push(a,b,c,b,d,c)}const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.BufferAttribute(new Float32Array(p.length),3));g.setIndex(ix);this.m=mitMasse(g,o);this.m.frustumCulled=false;const q=zufall(o.saat||4);this.w=[...Array(8)].map(()=>q()*6.3)}
+ setze(h,{hu=.12,kl=0,unten=0}={}){this.m.visible=h>.0006;const k=h+hu*7+kl*31+unten*3;if(!this.m.visible||Math.abs(k-(this.k??-9))<2e-5)return this;this.k=k;const p=this.m.geometry.attributes.position,S_=40,R_=24,pr=this.pr,y0=pr[0][1]+unten,h1=y0+h,R=rad(pr,h1)-.0004,w=this.w;
+  for(let r=0;r<R_;r++){const seite=r<13,t=seite?r/12:(r-12)/11,y=seite?y0+h*t*t:h1,rr=seite?rad(pr,y)-.0004:R*(1-t),q=1-t;for(let s=0;s<=S_;s++){const a=s/S_*PI*2,b=seite?0:hu*R*(1-q*q)*(1+.12*Math.sin(a*2+w[0]))+kl*R*Math.min(1,t*3)*(Math.sin(a*3+w[1]+q*7)*q+Math.sin(a*5+w[2]-q*9)*.6*q+Math.sin(q*8+w[3])*.5);p.setXYZ(r*(S_+1)+s,rr*Math.sin(a),y+b,rr*Math.cos(a))}}
+  p.needsUpdate=true;this.m.geometry.computeVertexNormals();const no=this.m.geometry.attributes.normal;for(let s=0;s<=S_;s++)no.setXYZ((R_-1)*(S_+1)+s,0,1,0);return this}
+}
+// ---------- Leuchtende Flamme (Kerze, Streichholz): immer zur Kamera gedreht, unten blau, innen dunkel, aussen hell ----------
+let kerzM=null;export function kerzenflamme(h=.034,b=.0125){
+ const neu=!kerzM,m=kerzM||=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false,premultipliedAlpha:true,side:T.DoubleSide}),g=new T.PlaneGeometry(1,1);g.translate(0,.5,0);
+ if(neu){const st=objekt(new T.Vector4(),'fl');                                                       // Hoehe, Breite, Staerke, Phase
+  m.vertexNode=Fn(()=>{const p=attribute('position','vec3'),c=cameraViewMatrix.mul(modelWorldMatrix.mul(vec4(0,0,0,1))).toVar(),o=cameraViewMatrix.mul(vec4(0,1,0,0)).xyz;c.xyz.addAssign(o.mul(p.y.mul(st.x)));c.x.addAssign(p.x.mul(st.y).mul(2.6));return cameraProjectionMatrix.mul(c)})();
+  m.outputNode=Fn(()=>{const u=uv(),y=u.y.toVar(),t=U.zeit.add(st.w.mul(7)),wa=sin(t.mul(7.1).add(y.mul(3.4))).mul(.55).add(sin(t.mul(12.7).add(y.mul(6.1))).mul(.3)).mul(y.mul(y)).mul(.11),x=u.x.sub(.5).mul(2.6).add(wa).toVar(),b=pow(y.max(.0001),.46).mul(pow(float(1).sub(y).max(0),.72)).mul(.98).max(.0001),d=abs(x).div(b).toVar(),k=smoothstep(1.02,.50,d).mul(smoothstep(0,.03,y)).toVar();
+   const hell=smoothstep(.16,.46,y).mul(smoothstep(1.0,.80,y)).toVar(),kern=smoothstep(.95,.15,d),dunkel=smoothstep(.40,.12,y).mul(smoothstep(.9,.2,d)).toVar(),blau=smoothstep(.34,.02,y).mul(smoothstep(.25,.95,d)).mul(smoothstep(1.12,.92,d));
+   const c=mix(vec3(3.4,1.15,.16),vec3(9.5,6.2,2.5),kern.mul(hell)).mul(k).mul(hell.mul(.92).add(.08)).toVar();c.addAssign(vec3(.10,.28,1.35).mul(blau).mul(.9));c.addAssign(vec3(.8,.26,.05).mul(dunkel).mul(.35));const a=k.mul(mix(.42,.93,hell));return vec4(c.mul(st.z),a.mul(st.z).clamp(0,1))})()}
+ const x=new T.Mesh(g,m);x.userData={fl:new T.Vector4(h,b,0,Math.random())};x.frustumCulled=false;x.renderOrder=34;x.visible=false;
+ x.setze=(s,gr=1)=>{x.visible=s>.01;const w=1+.05*Math.sin(W.t*9.3+x.userData.fl.w*9)+.04*Math.sin(W.t*15.1);x.userData.fl.set(h*gr*w*(.35+.65*Math.min(1,s)),b*gr*(.6+.4*Math.min(1,s)),Math.min(1,s),x.userData.fl.w)};return x;
+}
+// ---------- Gasblasen in einer Fluessigkeit: kleine silbrige Kugeln (von der Fluessigkeit gebrochen gezeichnet) ----------
+let blasenM=null;export class Blasen{
+ constructor(n){blasenM||=new T.MeshStandardNodeMaterial({metalness:1,roughness:.16,color:0xe8f4ff});this.n=n;const r=zufall(41);this.r=[...Array(n)].map(()=>[r(),r(),r(),r()]);this.m=new T.InstancedMesh(new T.SphereGeometry(1,10,8),blasenM,n);this.m.frustumCulled=false;this.m.visible=false}
+ setze(f){let n=0;for(let i=0;i<this.n;i++){const q=f(i,this.r[i]);if(!q)continue;_m.compose(_p.set(q[0],q[1],q[2]),_q.identity(),_s.set(q[3],q[3]*.86,q[3]));this.m.setMatrixAt(n++,_m)}this.m.count=n;this.m.visible=n>0;this.m.instanceMatrix.needsUpdate=true}
+}
+// ---------- Leuchtpunkte: Funken, Lichtschein um Lampe und Glut ----------
+let glimmM=null;export class Glimmer{
+ constructor(n){this.n=n;this.o=new Float32Array(n*4);this.f=new Float32Array(n*4);const g=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(1,1));this.oA=new T.InstancedBufferAttribute(this.o,4);this.fA=new T.InstancedBufferAttribute(this.f,4);g.setAttribute('ort',this.oA);g.setAttribute('schein',this.fA);const o=attribute('ort','vec4'),c=varying(attribute('schein','vec4'),'vSchein'),neu=!glimmM,m=glimmM||=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false,blending:T.AdditiveBlending});
+  if(neu){m.vertexNode=Fn(()=>{const q=cameraViewMatrix.mul(vec4(o.xyz,1)).toVar();q.xy.addAssign(attribute('position','vec3').xy.mul(o.w));return cameraProjectionMatrix.mul(q)})();m.colorNode=Fn(()=>{const d=length(uv().sub(.5)).mul(2).toVar();return vec4(c.rgb.mul(mix(exp(d.mul(d).mul(-16)),pow(smoothstep(1,0,d),3).mul(.8),c.a)),1)})()}      // a = 0: scharfer Funke, 1: weicher Schein
+  this.m=new T.Mesh(g,m);this.m.frustumCulled=false;this.m.renderOrder=35;this.m.visible=false;const r=zufall(13);this.r=[...Array(n)].map(()=>[r(),r(),r(),r()])}
+ setze(f){let n=0;for(let i=0;i<this.n;i++){const q=f(i,this.r[i]);if(!q)continue;this.o.set(q[0].toArray(),n*4);this.o[n*4+3]=q[1];this.f.set([...q[2],q[3]||0],n*4);n++}this.m.geometry.instanceCount=n;this.m.visible=n>0;this.oA.needsUpdate=this.fA.needsUpdate=true}
+}
+// ---------- Stahlwolle: viele duenne gekraeuselte Draehte; rost 0…1 ----------
+let wolleM=null;export function stahlwolle(n=250,gr=[.041,.025,.036]){
+ const r=zufall(23),P=[],N=[],Z=[],I=[],v=V(0,0,0),d=V(0,0,0),ax=V(0,0,0),a=V(0,0,0),b=V(0,0,0);
+ for(let i=0;i<n;i++){const u=r()*PI*2,w=Math.acos(2*r()-1),q=Math.cbrt(.15+.85*r());v.set(Math.sin(w)*Math.cos(u)*gr[0]*q,Math.cos(w)*gr[1]*q,Math.sin(w)*Math.sin(u)*gr[2]*q);d.set(r()-.5,(r()-.5)*.6,r()-.5).normalize();ax.set(r()-.5,r()-.5,r()-.5).normalize();const dreh=.10+.24*r(),dk=.00036+.00034*r()*r(),zu=r(),o=P.length/3,L_=30;
+  for(let k=0;k<=L_;k++){a.set(0,1,0).cross(d);if(a.lengthSq()<1e-4)a.set(1,0,0);a.normalize();b.crossVectors(d,a);for(let j=0;j<3;j++){const c=Math.cos(j*2.094),s=Math.sin(j*2.094),x=a.x*c+b.x*s,y=a.y*c+b.y*s,z=a.z*c+b.z*s;P.push(v.x+x*dk,v.y+y*dk,v.z+z*dk);N.push(x,y,z);Z.push(zu*.55+.45*r())}
+   if(k<L_)for(let j=0;j<3;j++){const e=o+k*3+j,f=o+k*3+(j+1)%3;I.push(e,e+3,f,f,e+3,f+3)}
+   v.addScaledVector(d,.0036);d.applyAxisAngle(ax,dreh);const l=(v.x/gr[0])**2+(v.y/gr[1])**2+(v.z/gr[2])**2;if(l>1)d.addScaledVector(v,-14*(l-.9)).normalize();ax.x+=(r()-.5)*.5;ax.y+=(r()-.5)*.5;ax.normalize()}}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('zeit',new T.Float32BufferAttribute(Z,1));g.setIndex(I);
+ if(!wolleM){const m=wolleM=new T.MeshStandardNodeMaterial(),ro=objekt(0,'rost'),z=varying(attribute('zeit','float'),'vZeit'),q=smoothstep(z.mul(.8),z.mul(.8).add(.28),ro.mul(1.15)),f=S.r.sample(positionLocal.xz.mul(23).add(positionLocal.y.mul(17)));m.colorNode=mix(vec3(.46,.51,.58),mix(vec3(.27,.075,.017),vec3(.13,.034,.012),f.r),q);m.metalnessNode=float(1).sub(q);m.roughnessNode=mix(float(.34),float(.95),q)}
+ const m=new T.Mesh(g,wolleM);m.userData={rost:0};m.castShadow=m.receiveShadow=true;return m;
 }

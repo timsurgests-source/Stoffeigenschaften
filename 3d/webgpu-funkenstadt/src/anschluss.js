@@ -12,8 +12,8 @@ const ZUSATZ=`
 say=function(){if(halt){spaet.push(arguments);return}return say0.apply(null,arguments)};
 Object.assign(B,{los(){halt=false;const l=spaet.shift();spaet.length=0;if(l)say0.apply(null,l)},ui:()=>UI,exps:()=>EXPS3,akt:ACT,kap:()=>c3Ch(),kapName:n=>CH3[Math.min(n,5)].n,offen:()=>TASKS3.filter(t=>t.ch===c3Ch()&&!c3Done(t.id)).map(t=>t.id),
 wer:id=>TASK_NPC3[id]||'',buch:()=>[bookChem(),NRC],fotos:()=>S.c3.fotos,wild:()=>[SP3_WILD.filter(sp=>S.caught[sp]).length,SP3_WILD.length],
-mag:sp=>Object.keys(ENC).some(c=>encTable(c).some(e=>e[0]===sp)),triff(sp){const ch=Object.keys(ENC).find(c=>ENC[c].some(e=>e[0]===sp));if(ch)startEncounter(ch,[[sp,1]])},ton(an){if(SFX.on!==an){SFX.toggle();updateSndBtn()}},kachel:(x,y)=>M[y]&&M[y][x]});
-const zeig0=renderScreen;renderScreen=function(){document.body.dataset.s=UI.screen||'';document.body.dataset.p=UI.screen==='lab3'&&UI.l3?UI.l3.phase:UI.screen==='enc'&&UI.enc?UI.enc.phase:'';return zeig0.apply(null,arguments)};
+mag:sp=>Object.keys(ENC).some(c=>encTable(c).some(e=>e[0]===sp)),triff(sp){const ch=Object.keys(ENC).find(c=>ENC[c].some(e=>e[0]===sp));if(ch)startEncounter(ch,[[sp,1]])},ton(an){if(SFX.on!==an){SFX.toggle();updateSndBtn()}},kachel:(x,y)=>M[y]&&M[y][x],schema:r=>SCHEMA3[r]?schemaText(r):'',erledigt:id=>!!S.c3.ex[id]});
+const zeig0=renderScreen;renderScreen=function(){const d=document.body.dataset,s=UI.screen||'',p=s==='lab3'&&UI.l3?UI.l3.phase:s==='enc'&&UI.enc?UI.enc.phase:'';d.neu=s!==d.s||s==='lab3'&&p!==d.p?1:0;d.s=s;d.p=p;return zeig0.apply(null,arguments)};
 let gefeiert=false;const auf0=openScreen;openScreen=function(n){if(n==='c3end'&&B.onFinale&&!gefeiert){gefeiert=true;UI.screen=null;renderScreen();B.onFinale(()=>auf0(n));return}auf0(n);if(B.onScreen)B.onScreen(n)};
 const neu0=c3Flush;c3Flush=function(){if(WORLD!==3||DLG||UI.screen||!S.c3.news.length||!B.onNeu)return neu0();B.onNeu(neu0)};
 const tts0=TTS.speak,aus0=TTS.stop;TTS.speak=t=>{if(B.onRede)B.onRede(true);return tts0(t)};TTS.stop=()=>{if(B.onRede)B.onRede(false);return aus0()};}

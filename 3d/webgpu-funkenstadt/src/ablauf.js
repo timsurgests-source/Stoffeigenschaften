@@ -82,7 +82,7 @@ async function truhe(d){
  if(!K.da)return;nahBild(d);
  try{await warte(850);wechselSetzen('t'+d.nr,true);d.weg=true;Ton.spiel('item');for(let i=0;i<3;i++)setTimeout(()=>funken(V(d.pos.x,d.pos.y+.6,d.pos.z),i?1.2:.9),i*380);await warte(700);K.B.chest(d.nr);await warte(40);await kernFrei()}finally{schau(null)}
 }
-A.insLabor=()=>{if(!K.da)return;spiel.merken();K.B.lab();return kernFrei()};
+A.insLabor=async()=>{if(!K.da)return;spiel.merken();K.B.lab();await kernFrei();await labor.fertig()};
 // ---------- Neues Kapitel: erst zeigen, was sich in der Stadt aendert, dann spricht der Kern weiter ----------
 let laeuft=false;
 async function neues(){if(!K.da||laeuft||K.B.busy())return;const n=A.kapitel();if(n<=spiel.kapitel)return;laeuft=true;try{for(let k=spiel.kapitel+1;k<=n;k++){spiel.kapitel=k;await(k<5?kapitelSzene(k):finale())}}finally{laeuft=false}stand()}

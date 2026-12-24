@@ -216,7 +216,9 @@ for x,z,s in ((4.75,-ZW,1),(4.75,ZW,-1)):wandlicht((x,2.35,z),(0,0,s))
 # ---------- Licht einrechnen ----------
 def farben(D):                                                         # mittlere Rueckstrahlung je Punkt
     if not _a:
-        for i in range(24):b=cv2.imread(f'roh_tex/{i:02d}_a.png',cv2.IMREAD_UNCHANGED)[...,:3];_a[i]=((b/255.)**2.2).mean((0,1))[::-1]
+        import schau                                                   # gemessene Mittelwerte der 24 Stadtoberflaechen
+        for k,i in netz.ID.items():
+            if k in schau.C:_a[i]=np.array(schau.C[k])
     a=np.zeros((len(D['P']),3))
     for l in np.unique(D['L']):
         m=D['L']==l

@@ -8,7 +8,7 @@ body{color:var(--ink);font-size:17px}
 :focus-visible{outline:2px solid #ffd596;outline-offset:2px}
 .screen{background:rgba(6,10,18,.5);z-index:20}.screen.solid{background:rgba(6,10,18,.6)}
 #screen:has(.wname){background:rgba(6,10,18,.5)}
-.win{background:rgba(15,22,34,.955);border:1px solid var(--line);border-radius:24px;box-shadow:0 24px 80px rgba(0,0,0,.5);width:min(980px,100%);scrollbar-width:thin;scrollbar-color:rgba(255,226,184,.35) transparent;animation:auf .22s ease-out}
+.win{background:rgba(15,22,34,.955);border:1px solid var(--line);border-radius:24px;box-shadow:0 24px 80px rgba(0,0,0,.5);width:min(980px,100%);scrollbar-width:thin;scrollbar-color:rgba(255,226,184,.35) transparent}body[data-neu="1"] .win{animation:auf .22s ease-out}
 @keyframes auf{from{opacity:0;transform:translateY(10px)}}
 .win.narrow{width:min(660px,100%)}
 .win-head{background:rgba(15,22,34,.97)!important;border-bottom:1px solid var(--line);padding:14px 16px 12px 24px;color:#ffeed4;border-radius:24px 24px 0 0}
@@ -92,15 +92,20 @@ table.dex td.nm{font-weight:650;color:#ffeed4}
 .dialog{padding-bottom:38px!important}
 /* Begegnung und Foto: Stoffmon oder Motiv sind in der 3D-Welt zu sehen, das Fenster rueckt zur Seite */
 .flash{background:radial-gradient(circle,#fff3d6,#ffbf6b);animation:weich .62s ease-out forwards}@keyframes weich{0%{opacity:0}35%{opacity:.7}100%{opacity:0}}
-body:is([data-s=enc],[data-s=hot]) .screen{background:linear-gradient(90deg,transparent 40%,rgba(6,10,18,.45));place-items:center end}
-body:is([data-s=enc],[data-s=hot]) .win{width:min(470px,46vw)}
+body:is([data-s=enc],[data-s=hot],[data-raum][data-s=lab3]) #screen{background:linear-gradient(90deg,transparent 40%,rgba(6,10,18,.45));place-items:center end}
+body:is([data-s=enc],[data-s=hot],[data-raum][data-s=lab3]) .win{width:min(470px,46vw)}
 .enc{display:block;margin:-18px -24px -24px}
 .scene{min-height:0;display:block;background:none!important;border:0!important;padding:14px 24px 0}.scene .mon,.scene .jar,.scene .ground{display:none}
 .scene .plate{position:static;background:none;border:0;padding:0;flex-direction:row;align-items:center;justify-content:space-between;font-weight:600;font-size:18px}.scene .bubble{margin:12px 0 0!important}
 .hearts svg{width:24px;height:24px}
 .encp{padding:14px 24px 22px}.encp .stoffs{grid-template-columns:1fr}
 .bubble{border:0;border-radius:16px;background:rgba(255,236,206,.10)!important;color:var(--ink);font-weight:500;padding:14px 17px;line-height:1.45}.bubble b{background:none;color:#ffd596;padding:0}
-@media (orientation:portrait){body:is([data-s=enc],[data-s=hot]) .screen{place-items:end center;background:linear-gradient(180deg,transparent 40%,rgba(6,10,18,.45))}body:is([data-s=enc],[data-s=hot]) .win{width:100%;max-height:52dvh}}
+@media (orientation:portrait){body:is([data-s=enc],[data-s=hot],[data-raum][data-s=lab3]) #screen{place-items:end center;background:linear-gradient(180deg,transparent 40%,rgba(6,10,18,.45))}body:is([data-s=enc],[data-s=hot],[data-raum][data-s=lab3]) .win{width:100%;max-height:52dvh}}
+/* Reaktionslabor: Der Versuch steht in 3D auf dem Tisch, die Zeichnung faellt weg. Waehrend er laeuft, ist das Fenster ganz weg */
+body[data-raum] .screen{touch-action:none}body[data-raum] .win{touch-action:pan-y;overscroll-behavior:contain}body[data-raum][data-s=lab3] #screen{background:none}
+body[data-raum][data-s=lab3] .stage{display:none}body[data-raum][data-s=lab3][data-p=run] .win{animation:hinaus .32s ease-in forwards;pointer-events:none}@keyframes hinaus{to{opacity:0;transform:translateX(12%)}}
+body[data-raum][data-s=lab3] table.dex.wrap th{font-size:11px;letter-spacing:0;padding:8px 7px;hyphens:none;overflow-wrap:normal}body[data-raum][data-s=lab3] .stoffs{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+@media (orientation:portrait){@keyframes hinaus{to{opacity:0;transform:translateY(20%)}}}
 /* Liga-Kampf */
 .bfield{border-bottom:1px solid var(--line);background:linear-gradient(#33405f 0,#6b5a72 46%,#4a4150 50%,#2b2836 100%)}
 .hpcard{background:rgba(12,18,26,.86);border:1px solid var(--line);border-radius:14px;font-weight:600;padding:8px 13px 10px}.hpbar{border:0;background:rgba(0,0,0,.45);height:9px}
@@ -108,5 +113,5 @@ body:is([data-s=enc],[data-s=hot]) .win{width:min(470px,46vw)}
 .evline{border:1px solid rgba(255,213,150,.5);background:rgba(255,201,125,.16);font-weight:600;border-radius:14px}
 @media (max-width:640px){.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}.tab{flex:none}ol.stp{gap:5px}ol.stp li{font-size:12.5px;padding:3px 9px}table.dex.wrap th{font-size:11px;letter-spacing:0;padding:8px 7px}.win-head{padding:10px 12px 9px 18px}.win-head h2{font-size:20px}.win-body{padding:14px 16px 18px}.enc{margin:-14px -16px -18px}.scene{padding:12px 16px 0}.encp{padding:12px 16px 16px}.screen{padding:10px}.stoffs{grid-template-columns:1fr}.dialog,body.touch .dialog{padding:13px 16px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:calc(100% - 20px);font-size:17px}.dialog p{min-height:4.2em}.card3{padding:18px;font-size:19px}}
 @media (max-height:460px){.win-head{padding:6px 10px 6px 18px}.win-head .x,#win-tts{width:40px;height:40px}.screen{padding:6px 12px}.dialog p{min-height:0}}
-@media (prefers-reduced-motion:reduce){.win{animation:none}}
+@media (prefers-reduced-motion:reduce){body .win{animation:none!important}}
 `;
