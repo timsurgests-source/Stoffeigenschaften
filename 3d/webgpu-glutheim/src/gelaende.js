@@ -54,7 +54,8 @@ export function boden(p,basisN,opt={}){
  const ist=k=>mix(i0.equal(k).toFloat(),i1.equal(k).toFloat(),t);
  const pfl=ist(0).add(ist(7)).toVar(),wiese=ist(1).toVar(),asche=ist(2).toVar(),kiesel=ist(6).toVar(),weg=ist(5).toVar(),wald=ist(3).toVar();
  const c=A.rgb.toVar(),r=mix(A.a,.95,asche.mul(.8)).toVar(),stark=float(1).toVar();
- // grosse Farbflecken gegen sichtbare Wiederholung
+ // Naturboden: fleckweise dasselbe Bild gedreht und verschoben, dazu grosse Farbflecken; beides gegen sichtbare Wiederholung
+ const dr=v=>vec2(v.y,v.x.negate()).mul(s0.mul(.83));c.assign(mix(c,S.a.sample(dr(xz).add(.37)).depth(i0).grad(dr(dx),dr(dy)).rgb,smoothstep(.42,.58,gross.g.mul(.45).add(fein.b.mul(.55))).mul(t.oneMinus()).mul(min(wiese.add(asche).add(wald).add(ist(4)),1))));
  c.mulAssign(mix(vec3(.72,.74,.78),vec3(1.26,1.22,1.14),gross.r.mul(.65).add(gross.g.mul(.35))));
  c.assign(mix(c,c.mul(vec3(1.45,1.18,.62)),wiese.mul(smoothstep(.45,.85,gross.b)).mul(.55)));c.mulAssign(mix(vec3(1),vec3(1.55,1.50,1.15),wiese));
  // in der Ferne stehen die Halme lichter: dort bekommt der Boden die mittlere Farbe der Halme, sonst wirkt das Gras gepunktet

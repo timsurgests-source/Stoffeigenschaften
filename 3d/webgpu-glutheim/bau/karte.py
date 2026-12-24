@@ -26,6 +26,7 @@ nah=cv2.dilate(nah,np.ones((25,25),np.uint8))>0
 z=np.zeros(X.shape,bool);zi,xi=np.where(nah&~nass)
 for hh in (.45,.8,1.25,1.65):
     for w in np.arange(8)*np.pi/4:o=np.stack([X[zi,xi],Y[zi,xi]+hh,Z[zi,xi]],1);t=strahl(o,np.broadcast_to(np.array([np.cos(w),0,np.sin(w)]),o.shape));z[zi[t<.30],xi[t<.30]]=True
+np.save('welt_roh/platz.npy',~(nass|z)&~brue&~trep)          # freier Boden ohne Baeume (fuer baeume.py)
 if os.path.exists('welt_roh/staemme.json'):
     for x,zz,r in json.load(open('welt_roh/staemme.json')):i,j=int((x+128)*4),int((zz+128)*4);f=np.s_[max(0,j-9):j+10,max(0,i-9):i+10];z[f]|=(X[f]-x)**2+(Z[f]-zz)**2<(r+.28)**2
 gx,gz=np.gradient(cv2.GaussianBlur(Y.astype(np.float32),(0,0),1.2),.25);steil=(np.hypot(gx,gz)>1.15)&~brue&~trep
