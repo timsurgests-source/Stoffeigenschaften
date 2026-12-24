@@ -185,7 +185,7 @@ def karte(O,frei):
     for o in O:cv2.circle(m,(q(o[1]),q(o[3])),int((3.3 if o[0][:4]=='lind' else 2.4 if o[0][:4]=='kief' else 1)*o[4]*4),{'l':(60,170,60),'k':(60,100,30),'b':(120,190,160)}[o[0][0]] if o[0]!='bluete' else (200,90,220),-1 if o[0][0]!='k' else 3)
     cv2.imwrite('bl2.png',m)
 if __name__=='__main__':
-    O,frei=standorte();json.dump(dict(arten=list(ARTEN),orte=[[list(ARTEN).index(o[0]),*o[1:]] for o in O]),open('fertig/baum.json','w'),separators=(',',':'));karte(O,frei);from collections import Counter;print(Counter(o[0] for o in O))
+    O,frei=standorte();json.dump(dict(arten=list(ARTEN),orte=[[list(ARTEN).index(o[0]),*o[1:]] for o in O]),open('fertig/baum.json','w'),separators=(',',':'));karte(O,frei);pk.bodenbild();from collections import Counter;print(Counter(o[0] for o in O))
 # --- Bilder: Rinde und ferne Baeume (flache Tafeln)
 def rinde():
     import cv2

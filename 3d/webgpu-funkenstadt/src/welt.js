@@ -10,7 +10,7 @@ export const U={ // Werte, die alle Shader teilen
  nass:uniform(.5),lampen:uniform(0),fenster:uniform(0),fensterHell:uniform(1),see:uniform(new T.Color()),scheibe:uniform(0),zeit:uniform(0),dt:uniform(.016),
  strom:uniform(0),wind:uniform(new T.Vector3(.86,0,-.32)),windStaerke:uniform(1),held:uniform(new T.Vector3(0,-99,0)),druck:uniform(1),umgebung:uniform(1),
 };
-export const GLUT=[0,1,2,3].map(()=>({p:uniform(new T.Vector3(0,-99,0)),f:uniform(new T.Color(0,0,0)),e:uniform(new T.Vector4(0,0,99,9))}));   // Feuer und Funkenkugel ohne eigenen Schatten: Ort, Farbe x Staerke, Halbebene (nx, nz, Abstand) und Reichweite
+export const GLUT=[0,1,2,3,4,5].map(()=>({p:uniform(new T.Vector3(0,-99,0)),f:uniform(new T.Color(0,0,0)),e:uniform(new T.Vector4(0,0,99,9))}));   // Feuer und Funkenkugel ohne eigenen Schatten: Ort, Farbe x Staerke, Halbebene (nx, nz, Abstand) und Reichweite
 let offen=0,fertig=0;const hoerer=[];
 export function fortschritt(f){hoerer.push(f)}
 function melde(){for(const f of hoerer)f(fertig,offen)}

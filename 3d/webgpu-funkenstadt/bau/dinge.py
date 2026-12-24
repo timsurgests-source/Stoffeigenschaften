@@ -160,9 +160,8 @@ def backofen(M,x,y,z,g):                                          # gemauerter H
     for i in range(11):M.dreh(k.p(b/2-.5+(i%5)*.23+(i//5)*.09,.19+(i//5)*.17,-.62),[(0,0),(.078,0),(.078,.52),(0,.52)],8,'balken',A_(1.2,1.,.85)*r.uniform(.8,1.1),achse=f.w,glatt=False)
     for i,(u,c) in enumerate(((-.22,(1.25,.62,.22)),(.24,(1.35,.75,.30)))):o=k.p(b/2+u,1.08,-.34-.1*i);M.dreh(o,[(.10,0),(.145,.10),(.14,.10)],14,'eisen',(.5,.5,.55));M.dreh(o,[(.14,.085),(.15,.13),(.12,.19),(.06,.215),(0,.22)],14,'putz',c)
     o=k.p(b+.05,0,.35);M.rohr([o,k.p(b-.10,2.3,.10)],.018,'balken',(1.3,1.05,.8),n=6);q=F(k.p(b-.10,2.3,.10),f.u,f.v);platte(M,q,Box(-.13,-.02,.13,.34).buffer(.03),-.008,.008,'planken',(1.4,1.2,.95));return k.p(b/2,1.34,-.35)
-def ofenfeuer(M,p,f):                                             # Flammen in der Muendung (ab Kapitel 1)
+def ofenfeuer(M,p,f):                                             # Glut in der Muendung (ab Kapitel 1)
     r=M.rng
-    for i in range(9):c=p+f.u*(-.40+i*.10)-f.w*(.42+.10*(i%3))-v3(0,.26,0);h=r.uniform(.16,.40);M.dreh(c,[(.02,0),(.055,h*.25),(.045,h*.55),(.012,h*.9),(0,h)],7,'putz',(1.9,.95,.25),extra=FEUER)
     for i in range(14):c=p+f.u*r.uniform(-.42,.42)-f.w*r.uniform(.35,.80)-v3(0,.25,0);kugel(M,c,r.uniform(.03,.055),(1.9,.55,.12),extra=FEUER,n=5)
 def brotregal(M,x,y,z,g):
     f=rahmen(x,y,z,g);b,t=1.75,.52;r=M.rng
@@ -210,7 +209,6 @@ def grill(M,x,y,z,g):                                            # gemauerter Ho
     for w in (-t/2+.05,t/2-.05):M.rohr([f.p(-.6,1.0,w),f.p(.6,1.0,w)],.012,'eisen',(.8,.8,.85),n=5)
     for i in range(7):a=r.uniform(-.5,.5);c=f.p(r.uniform(-.35,.35),.72+.05*(i%2),r.uniform(-.2,.2));d=f.u*math.cos(a)+f.w*math.sin(a);M.dreh(c-d*.22,[(0,0),(.04,0),(.042,.44),(0,.44)],7,'balken',(.35,.28,.24),achse=d)
     for i in range(16):kugel(M,f.p(r.uniform(-.42,.42),.71,r.uniform(-.28,.28)),r.uniform(.03,.05),(1.9,.50,.10),extra=FEUER,n=5)
-    for i in range(6):c=f.p(-.35+i*.14,.74,r.uniform(-.12,.12));h=r.uniform(.12,.22);M.dreh(c,[(.02,0),(.045,h*.3),(.03,h*.65),(0,h)],6,'putz',(1.9,.95,.25),extra=FEUER)
     for i in range(6):c=f.p(-.42+i*.14,1.025,-.05);ei_(M,c,.17,.022,(.95,.34,.14),f.w+f.u*.2,extra=LACK,n=6,hoch=1.)
     for i in range(3):c=f.p(.40,1.025,-.15+i*.13);ei_(M,c,.13,.05,(1.3,.78,.30),f.u,extra=LACK,n=6,hoch=.5)
     return f.p(0,.80,0)

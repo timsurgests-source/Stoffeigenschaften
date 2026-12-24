@@ -34,6 +34,11 @@ def lampenlicht(s,P,N,L,reich=15.):                # Beleuchtungsstaerke durch L
         d=np.sqrt(d2[m]);r=v[m]/d[:,None];t=s.run((P[m]+N[m]*.02+r*.01).astype(np.float32),r.astype(np.float32),query='DISTANCE');t=np.where(t<0,1e9,t);frei=t>d-.42
         E[m]+=l[3]*frei*c[m]/(d2[m]+.25)*np.clip(1-(d/reich)**4,0,1)
     return E
+def bodenbild():                                  # Bodenlicht (bau/stadt.py) x Schatten der Baeume (bau/baeume.py) -> schatten.webp: R Himmel, G Gaslicht, B Strom (Wurzel)
+    import cv2,os
+    if not os.path.exists('welt_roh/bodenlicht.npz'):return
+    q=np.load('welt_roh/bodenlicht.npz');sA,sL=q['sA'],q['sL'];b='welt_roh/baumschatten.npy';sA=sA*(np.load(b) if os.path.exists(b) else 1);w=lambda a:np.sqrt(np.clip(a,0,1));os.makedirs('fertig/gelaende',exist_ok=True)
+    cv2.imwrite('fertig/gelaende/schatten.webp',(np.dstack([w(sL[1]),w(sL[0]),np.clip(sA,0,1)])*255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,90])
 def innen(P,I,grenze=.16):                        # Messpunkte etwas zur Flaechenmitte ziehen (gegen schwarze Ecken)
     t=I.reshape(-1,3);c=P[t].mean(1);S=np.zeros_like(P);k=np.zeros(len(P))
     for j in range(3):np.add.at(S,t[:,j],c);np.add.at(k,t[:,j],1)

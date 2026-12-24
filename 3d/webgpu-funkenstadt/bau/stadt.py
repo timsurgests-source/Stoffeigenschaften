@@ -4,14 +4,16 @@ import numpy as np,json,os,sys,time,math,cv2
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from netz import *;from plan import *;import haeuser as hs,anlagen as an,ausbau as au,packen as pk,orte
 from bauten import *;from werke import *;from dinge import *
-from scan_tex import ebene
+from scan_tex import ebene,G as SG_,K as SK_
+from plan import WASSER                             # nicht die gleichnamige Materialart aus netz.py
 from multiprocessing import Pool
 t0=time.time();h=np.load('welt_roh/h.npy');SCHNELL=os.environ.get('SCHNELL')
 def boden(x,z,h=h):
     u,v=np.clip((x+128)*4,0,1023.99),np.clip((z+128)*4,0,1023.99);i,j=int(u),int(v);a,b=u-i,v-j;return float((h[j,i]*(1-a)+h[j,i+1]*a)*(1-b)+(h[j+1,i]*(1-a)+h[j+1,i+1]*a)*b)
-T={};LAMPEN=[];INFO=dict(rauch={});R3=lambda p:[round(float(q),3) for q in p]
+T={};LAMPEN=[];INFO=dict(rauch={},flammen=[],scans=dict(g=SG_,k=SK_));R3=lambda p:[round(float(q),3) for q in p]
 def teil(n,seed):T[n]=Netz();T[n].rng=np.random.default_rng(seed);T[n].off=(0,0);return T[n]
-def licht(p,st=1.,g=0):LAMPEN.append([*R3(p),st,g])
+def licht(p,st=1.,g=0,k=None):LAMPEN.append([*R3(p),st,g]+([k] if k else []))           # k: Lampe verschwindet nach diesem Kapitel
+def feuer(p,b,hh,k='immer'):INFO['flammen'].append([*R3(p),b,hh,k])                     # Flammen zeichnet src/effekte.js: Fuss, Breite, Hoehe, ab wann (-k3 = bis Kapitel 3)
 def gas(M,x,z,st=1.):licht(an.laterne(M,x,boden(x,z),z),st)
 def arm(M,p,w,st=.7):licht(an.laterne(M,*[float(q) for q in p],arm=tuple(float(q) for q in w)),st)
 # ---------- Haeuser ----------
@@ -105,7 +107,7 @@ for s in (-1,1):
             c=kr.p(KW/2+s*.30+d,1.0,w_);M.dreh(c,[(.055,0),(.055,.018),(.03,.03),(0,.03)],12,'eisen',(.35,.35,.38))
             for k in range(4):a=k*math.pi/2+.4;M.rohr([c+v3(math.cos(a)*.10,.0,math.sin(a)*.10),c+v3(math.cos(a)*.10,.058,math.sin(a)*.10),c+v3(math.cos(a)*.02,.058,math.sin(a)*.02)],.006,'eisen',(.3,.3,.32),n=4)
 hc=kr.p(KW/2-.30-.125,1.02,.47);flamme(M,hc);flamme(M,kr.p(KW/2+.30+.125,1.02,.22));o=hc+v3(0,.045,0);M.dreh(o,[(0,.0),(.12,.0),(.13,.02),(.13,.16),(.138,.165),(.138,.172),(.122,.17),(.12,.13),(0,.13)],18,'lack',KUPFER,extra=BLANK);M.dreh(o,[(.119,.135),(0,.137)][::1],14,'putz',(1.2,.55,.25),extra=LACK);[M.rohr([o+v3(0,.14,s*.13),o+v3(0,.15,s*.18),o+v3(.04,.14,s*.18)],.008,'lack',GOLD,n=5,extra=BLANK) for s in (-1,1)]
-FO={k:list(v) for k,v in orte.FOTO.items()};FO['h_herd'][:3]=[hc[0],hc[1]-BODEN,hc[2]]
+FO={k:list(v) for k,v in orte.FOTO.items()};FO['h_herd'][:3]=[hc[0],hc[1]-BODEN,hc[2]];INFO['topf']=R3(o+v3(0,.16,0))
 hf=kr.ab(KW/2,2.05,0);P0=[hf.p(s*1.0*q,0,w_) for s,q,w_ in ((-1,1,.75),(1,1,.75),(1,1,0),(-1,1,0))];P1=[hf.p(s*.28,.95,w_) for s,w_ in ((-1,.42),(1,.42),(1,0),(-1,0))]
 for a,c in ((0,1),(1,2),(3,0)):M.quad(P0[a],P0[c],P1[c],P1[a],'lack',KUPFER,extra=BLANK,teil=.7)
 M.kasten(hf,-1.04,1.04,-.09,.0,.0,.80,'lack',GOLD,extra=BLANK,fase=.01);M.kasten(hf,-.28,.28,.95,1.42,0,.42,'lack',KUPFER,extra=BLANK,ohne='wvV');M.quad(P0[3],P0[2],P0[1],P0[0],'eisen',(.3,.3,.3))
@@ -122,11 +124,11 @@ an.sack(M,*kr.p(2.95,.10+.13,.45).tolist(),.3)
 # ---------- Baeckerei draussen: Holzbackofen, Brotregal, Kuchenstand ----------
 ofen=backofen(M,-49.6,BODEN,-18.,180);INFO['ofen']=R3(ofen);brotregal(M,-46.55,boden(-46.5,-30.4),-30.4,180);f,T_=stand(M,-45.5,boden(-45.5,-34.),-34.,180,((1.5,.75,.2),(1.7,1.62,1.5)),text='KUCHEN');kst=f
 p=f.p(.55,T_,.34);backpulver(M,p,180,1.35);backpulver(M,f.p(.75,T_,.22),195,1.2);OA['backpulver']=p.tolist();licht(f.p(0,2.0,.2),.3);schirm(M,f.p(0,2.05,.2),.13,(.9,.35,.1))
-M2=teil('nach_k1',40);ofenfeuer(M2,ofen,rahmen(0,0,0,180))
+M2=teil('nach_k1',40);ofenfeuer(M2,ofen,rahmen(0,0,0,180));[feuer(ofen+v3(*q),b,hh,'k1') for q,b,hh in (((-.50,-.25,-.18),.20,.42),((-.56,-.25,.08),.24,.52),((-.46,-.25,.28),.17,.36))]
 # ---------- Schmiede: Feuer, gluehendes Eisen (ab Kapitel 2) ----------
 M=teil('nach_k2',41);r2=M.rng
 for i in range(26):a,q=r2.uniform(0,6.28),r2.uniform(0,.48);kugel(M,esse+v3(math.cos(a)*q,.02+.06*(1-q/.5),math.sin(a)*q),r2.uniform(.04,.07),(1.9,.5,.1),extra=FEUER,n=5)
-for i in range(13):a,q=r2.uniform(0,6.28),r2.uniform(0,.38);hh=r2.uniform(.22,.62)*(1.1-q);M.dreh(esse+v3(math.cos(a)*q,.02,math.sin(a)*q),[(.03,0),(.085,hh*.25),(.06,hh*.55),(.018,hh*.88),(0,hh)],7,'putz',(1.9,.95,.25),extra=FEUER)
+for a,q,b,hh in ((0,0,.30,.86),(.6,.24,.22,.60),(2.7,.24,.22,.66),(4.4,.24,.20,.52)):feuer(esse+v3(math.cos(a)*q,.04,math.sin(a)*q),b,hh,'k2')
 f=rahmen(*(amb+v3(0,.012,0)),180);M.kasten(f,-.02,.42,0,.03,-.022,.022,'eisen',(.5,.5,.55),fase=.004);M.kasten(f,-.24,-.02,0,.03,-.022,.022,'putz',(2.,.62,.10),fase=.004,extra=LEUCHT)
 M=teil('vor_k2',42);[kugel(M,esse+v3(r2.uniform(-.4,.4),.03,r2.uniform(-.4,.4)),r2.uniform(.05,.08),(.06,.055,.055),layer='erde',n=5) for _ in range(20)]
 # ---------- Eisdiele: Eisstaender, Milchkanne ----------
@@ -153,7 +155,7 @@ for z_,s_ in ((-3.,1),(5.,1)):
 # ---------- Park ----------
 M=teil('park',25);px,pz=PAVILLON;py=boden(px,pz);li=pavillon(M,px,py,pz);licht(li,1.6,1)
 for a0,a1 in ((.42,1.12),(2.0,2.72),(3.55,4.28),(5.12,5.9)):blumenbeet(M,px,py,pz,9.7,11.1,a0,a1,saat=int(a0*10),dichte=15,boden=boden)
-gx,gz=GRILL;glut=grill(M,39.9,boden(39.9,52.3),52.3,0);INFO['glut']=R3(glut);licht(glut+v3(-.2,.35,0),.55);FO['h_grill'][:3]=[39.7,1.,52.3];holzstapel(M,40.4,boden(40.4,54.8),54.9,0,7,4,.62);zaun(M,[(-46.3,56.),(-41.6,63.6),(-30.,68.6),(-19.4,67.2)],h=.8,boden=boden,art='pfosten',tint=(1.0,.9,.8))
+gx,gz=GRILL;glut=grill(M,39.9,boden(39.9,52.3),52.3,0);INFO['glut']=R3(glut);[feuer(glut+v3(a,-.08,w_),b,hh) for a,w_,b,hh in ((-.36,.04,.15,.34),(-.05,-.05,.17,.40),(.24,.05,.13,.30))];FO['h_grill'][:3]=[39.7,1.,52.3];holzstapel(M,40.4,boden(40.4,54.8),54.9,0,7,4,.62);zaun(M,[(-46.3,56.),(-41.6,63.6),(-30.,68.6),(-19.4,67.2)],h=.8,boden=boden,art='pfosten',tint=(1.0,.9,.8))
 p=v3(37.5,boden(37.5,57.)+.46,57.);FO['h_grill'][3]=4.8;streich=p;streichholz(M,p+v3(-.35,0,0),90);OA['streichholz']=(p+v3(-.35,.02,0)).tolist()
 # ---------- Sportplatz ----------
 M=teil('sport',26);S_=SPORT
@@ -199,11 +201,10 @@ M=teil('vor_k5',43)
 for a in (20,65,110,155,205,250,290,335):x,z=tx+5.9*math.cos(math.radians(a)),tz+5.9*math.sin(math.radians(a));bake(M,x,z,180-a)
 SL=[(8.6,-5.4),(-7.9,7.2)];GE=(10.6,-6.6)
 for x,z in SL:M.rohr([(x,BODEN+.03,z),((x+GE[0])/2+.8,BODEN+.02,(z+GE[1])/2-.6),(GE[0],BODEN+.08,GE[1])],.014,'putz',(.05,.05,.055),n=4)
-for x,z in SL:d=ein(v3(tx-x,0,tz-z));licht(v3(x,BODEN+1.62,z)+d*.25,3.6)
+for x,z in SL:d=ein(v3(tx-x,0,tz-z));licht(v3(x,BODEN+1.62,z)+d*.25,3.6,0,'k5')
 FT=[(-19.2,-2.6),(3.4,-10.2)];M=teil('vor_k3',44);r=M.rng
 for x,z in FT:
-    o_=v3(x,boden(x,z)+.62,z);licht(o_+v3(0,.75,0),.7)
-    for i in range(9):a,q=r.uniform(0,6.28),r.uniform(0,.17);hh=r.uniform(.30,.62);M.dreh(o_+v3(math.cos(a)*q,0,math.sin(a)*q),[(.03,0),(.075,hh*.25),(.055,hh*.55),(.016,hh*.88),(0,hh)],7,'putz',(1.9,.95,.25),extra=FEUER)
+    o_=v3(x,boden(x,z)+.62,z);feuer(o_,.24,.92,'-k3');feuer(o_+v3(.09,0,.07),.17,.62,'-k3')
     for i in range(10):a,q=r.uniform(0,6.28),r.uniform(0,.2);kugel(M,o_+v3(math.cos(a)*q,0,math.sin(a)*q),r.uniform(.04,.06),(1.9,.5,.1),extra=FEUER,n=5)
 # ---------- Lichterketten vom Turm zu den Haeusern (ab Kapitel 4) ----------
 M=teil('nach_k4',45);BUNT=((2.,1.35,.45),(2.,.45,.25),(.35,1.6,.55),(.35,.9,2.),(1.9,.6,1.6))
@@ -297,9 +298,8 @@ if __name__=='__main__':
         if 'G' in d:d['A']=pk.fuellen(d['I'],d['A'],d.pop('G'));d['Z']=np.sqrt(np.clip(d['Z'],0,1))
         if k[:2]=='s:':m=np.asarray(d['X'])==2;d.setdefault('E',np.zeros(len(m),np.float32))[m]=1.;d['X']=np.zeros(len(m))
     sA=np.ones((1024,1024),np.float32);sL=np.zeros((2,1024,1024),np.float32);sA[zi,xi]=ao;sL[:,zi,xi]=la;sA=cv2.GaussianBlur(sA,(3,3),.7)
-    if os.path.exists('welt_roh/baumschatten.npy'):sA*=np.load('welt_roh/baumschatten.npy')
-    os.makedirs('fertig/gelaende',exist_ok=True);w_=lambda a:np.sqrt(np.clip(a,0,1));cv2.imwrite('fertig/gelaende/schatten.webp',(np.dstack([w_(sL[1]),w_(sL[0]),np.clip(sA,0,1)])*255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,90])
+    np.savez_compressed('welt_roh/bodenlicht.npz',sA=sA,sL=sL);pk.bodenbild()
     pk.schreib('welt_roh/stadt',[dict(name=k,**d) for k,d in D.items() if k[:2]!='s:']);pk.schreib('welt_roh/scan',[dict(name=k[2:],**d) for k,d in D.items() if k[:2]=='s:'])
-    json.dump(dict(sitze=[R3(q) for q in an.SITZE],lampen=[R3(l) for l in LAMPEN],**INFO),open('fertig/stadt.json','w'))
+    json.dump(dict(sitze=[R3(q) for q in an.SITZE],lampen=[R3(l[:5])+l[5:] for l in LAMPEN],**INFO),open('fertig/stadt.json','w'))
     json.dump(dict(leute=orte.LEUTE,foto={k:R3(v) for k,v in FO.items()},alltag={k:R3(v) for k,v in OA.items()},truhen=orte.TRUHEN,schilder=orte.SCHILDER,tueren=orte.TUEREN,start=orte.START),open('fertig/orte.json','w'))
     print('fertig',round(time.time()-t0,1),'s; Boden',len(bp),'AO',round(float(ao.min()),2),round(float(ao.mean()),2),'Licht max',la.max(1).round(2))
