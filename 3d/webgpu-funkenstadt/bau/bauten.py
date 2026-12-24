@@ -65,12 +65,11 @@ def markise(M,f,u0,u1,v,aus=1.35,fall=.72,farben=((1.5,.16,.10),(1.7,1.62,1.5)),
         for q in range(k):
             p0,p1=q/k,(q+1)/k;H=lambda s:v-fall*s+sa(s);P=[f.p(a,H(p1),w+aus*p1),f.p(c,H(p1),w+aus*p1),f.p(c,H(p0),w+aus*p0),f.p(a,H(p0),w+aus*p0)];M.quad(*P,'putz',t*.62);M.quad(*P[::-1],'putz',t*.40)
         y=v-fall;P=[f.p(a,y-.22,w+aus),f.p((a+c)/2,y-.30,w+aus),f.p(c,y-.22,w+aus),f.p(c,y,w+aus),f.p(a,y,w+aus)];U=[(0,0)]*5;M.add(P,f.w,U,[0,1,2,0,2,3,0,3,4],'putz',t*.62);M.add(P,-f.w,U,[0,2,1,0,3,2,0,4,3],'putz',t*.40)
-    for u in (u0+.05,u1-.05):M.rohr([f.p(u,v-fall-.02,w+aus-.02),f.p(u,v-fall-.10,w)],.018,'eisen',EIS,n=5);M.quad(f.p(u,v-fall-.2,w),f.p(u,v-fall-.0,w+aus),f.p(u,v-fall+.02,w+aus),f.p(u,v,w),'putz',np.array(farben[0])*.5)
+    for u in (u0+.05,u1-.05):M.rohr([f.p(u,v-fall-.02,w+aus-.02),f.p(u,v-fall-.10,w)],.018,'eisen',EIS,n=5);q=[f.p(u,v-fall-.2,w),f.p(u,v-fall-.0,w+aus),f.p(u,v-fall+.02,w+aus),f.p(u,v,w)];q=q if u<(u0+u1)/2 else q[::-1];M.quad(*q,'putz',np.array(farben[0])*.5);M.quad(*q[::-1],'putz',np.array(farben[0])*.34)
 def leuchtschrift(M,f,text,u,v,h,farbe,w=.10,extra=STROM,font='LiberationSans-Bold',weit=.16,platte_=None):   # Neonbuchstaben auf Abstandshaltern: dunkler Koerper, leuchtende Roehre vorn
     if platte_ is not None:
         from ausbau import glyphe;br=sum(glyphe(c,font)[1]+weit for c in text)*h;M.kasten(f,u-br/2-.18,u+br/2+.18,v-h*.78,v+h*.78,w-.10,w-.02,'lack',platte_,fase=.02)
     schrift(M,f,text,u,v,h,'lack',(.10,.10,.12),w=w,d=.05,font=font,weit=weit);schrift(M,f,text,u,v,h*.97,'putz',farbe,w=w+.05,d=.006,extra=extra,font=font,weit=weit+.026)
-def zeitlampe(M,f,u,v,g=EIS):pass
 # ---------- Stadthaus der Gruenderzeit ----------
 def stadthaus(M,B,b,t,og=2,ton=None,farbe=None,frei=(0,0),laden=None,ladenfarbe=(.16,.34,.30),dachton=(1,1,1),tuer_=None,erker=False,putzig=False,schlote=(1,1),markise_=None,licht=None):
     r=M.rng;st='ziegel' if not putzig else 'putz';tw=np.array(ton if ton is not None else (1,1,1))*r.uniform(.94,1.06);rf=WEISS if farbe is None else farbe;M.off=tuple(r.random(2)*4);S,N_,R=seiten(B,b,t);eg,hg=4.05,3.25;tr=eg+og*hg+.30;n=max(2,round((b-.9)/2.25));X=[.75+(b-1.5)*(i+.5)/n for i in range(n)]

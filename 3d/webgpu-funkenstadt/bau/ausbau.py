@@ -6,13 +6,14 @@ LEUCHT,LACK,BLANK=5,6,7                         # Sonderwerte: Leuchtfarbe, Auto
 SPAN,KORN=8,10                                  # Gemische: mit Eisenspaenen, mit Sandkoernern gesprenkelt
 FARBE=dict(petrol=(.075,.21,.235),creme=(.80,.70,.50),rot=(.55,.055,.035),gelb=(.80,.50,.05),chrom=(.80,.80,.80),kupfer=(.92,.50,.30),messing=(.85,.62,.28),schwarz=(.022,.023,.026))
 def rahmen(x,y,z,g):return F((x,y,z),(math.sin(math.radians(g)),0,math.cos(math.radians(g))),(0,1,0))   # g=0: Front schaut nach Westen, 90: nach Sueden
-def haut(M,G,layer,tint=(1,1,1),extra=0,uvs=1.,mitte=None):    # glatte Flaeche aus einem Punktgitter [Reihe][Punkt]; mitte = Punkt auf der Innenseite
-    G=np.asarray(G,float);a,b=G.shape[:2];du=np.gradient(G,axis=0);dv=np.gradient(G,axis=1);n=np.cross(du,dv);n/=np.maximum(np.linalg.norm(n,axis=2,keepdims=True),1e-9);um=mitte is not None and (n*(G-np.asarray(mitte,float))).sum()<0;n=-n if um else n
+def haut(M,G,layer,tint=(1,1,1),extra=0,uvs=1.,mitte=None,rueck=0,_um=False):    # glatte Flaeche aus einem Punktgitter [Reihe][Punkt]; mitte = Punkt auf der Innenseite; rueck: Innenseite dazu (Helligkeit)
+    G=np.asarray(G,float);a,b=G.shape[:2];du=np.gradient(G,axis=0);dv=np.gradient(G,axis=1);n=np.cross(du,dv);n/=np.maximum(np.linalg.norm(n,axis=2,keepdims=True),1e-9);um=mitte is not None and (n*(G-np.asarray(mitte,float))).sum()<0;um=um!=_um;n=-n if um else n
     lu=np.concatenate([[0],np.cumsum(np.linalg.norm(np.diff(G[:,b//2],axis=0),axis=1))]);lv=np.concatenate([[0],np.cumsum(np.linalg.norm(np.diff(G[a//2],axis=0),axis=1))])
     U=np.stack(np.meshgrid(lv,lu),-1)*uvs;I=[]
     for i in range(a-1):
         for j in range(b-1):q=i*b+j;I+=[q,q+b,q+1,q+1,q+b,q+b+1] if not um else [q,q+1,q+b,q+1,q+b+1,q+b]
     M.add(G.reshape(-1,3),n.reshape(-1,3),U.reshape(-1,2),I,layer,tint,extra)
+    if rueck:haut(M,G,layer,np.asarray(tint)*rueck,extra,uvs,mitte,0,True)
 _GL={}
 def glyphe(c,font):
     if (c,font) in _GL:return _GL[c,font]

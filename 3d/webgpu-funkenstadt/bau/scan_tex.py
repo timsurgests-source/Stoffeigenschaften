@@ -1,15 +1,24 @@
 # Texturen der Scans zusammenfassen: Farbe x Verschattung + Rauheit im Alpha, Normale als x (RGB) / y (Alpha); schreibt auch den Auftrag fuer ktx.mjs
+# G = Stapel mit 1024 Bildpunkten, K = Stapel mit 512; ALIAS: Scans, die sich ein Bild teilen
 import cv2,numpy as np,json,os
-K=['gross_takel','gross_segel','mittel_rumpf','mittel_takel','mittel_segel','fels5','fels2','fels3','fass1','fass2','kiste1','kiste2','eimer','truhe','boje','ring','kanone'];G=['gross_rumpf','klippe']
-Q=dict(gross_takel='dutch_ship_large_01/*dutch_ship_large_01_rigging',gross_segel='dutch_ship_large_01/*dutch_ship_large_01_sails',gross_rumpf='dutch_ship_large_01/*dutch_ship_large_01_hull',mittel_rumpf='dutch_ship_medium/*dutch_ship_medium_hull',mittel_takel='dutch_ship_medium/*dutch_ship_medium_rigging',mittel_segel='dutch_ship_medium/*dutch_ship_medium_sails',fels5='coast_rocks_05',fels2='coast_land_rocks_02',fels3='coast_land_rocks_03',klippe='coastal_cliff_02',fass1='wooden_barrels_01/*wooden_barrels_01_barrel01',fass2='wooden_barrels_01/*wooden_barrels_01_barrel02',kiste1='wooden_crate_01',kiste2='wooden_crate_02',eimer='wooden_bucket_01',truhe='treasure_chest',boje='ocean_buoy',ring='lifebuoy',kanone='cannon_01')
+G=['auto','herd','generator','kasten1','kasten2','hydrant','feuertonne','erdsack','zwerg','fass_rot','pflanzkasten','strahler','werkzeugwagen','tonne']
+K=['stuhl','tisch','bank_holz','bank_fuss','bank_lehne','picknick_u','picknick_o','giesskanne','sackkarre','fass_blau','kiste_gelb','erstehilfe','fussball','erdbeertorte','kuchen','croissant','apfel','katzenstatue','schraubstock','hammer','gasflasche','karton','kiste1','kiste2','fass1']
+ALIAS=dict(strahler_glas='strahler');M_='modular_street_seating/*modular_street_seating_';O_='outdoor_table_chair_set_01/*outdoor_table_chair_set_01_';P_='wooden_picnic_table/*wooden_picnic_table_'
+Q=dict(auto='covered_car',herd='electric_stove',generator='portable_generator',kasten1='utility_box_01',kasten2='utility_box_02',hydrant='fire_hydrant',feuertonne='barrel_stove',erdsack='compost_bags',zwerg='garden_gnome',fass_rot='Barrel_01/*Barrel_01_explosive',pflanzkasten='planter_box_01',strahler='flood_lights',werkzeugwagen='tool_cart',tonne='metal_trash_can',
+ stuhl=O_+'chair',tisch=O_+'table',bank_holz=M_+'timber',bank_fuss=M_+'supports',bank_lehne=M_+'armrests',picknick_u=P_+'bottom',picknick_o=P_+'top',giesskanne='watering_can_metal_01',sackkarre='hand_truck',fass_blau='barrel_03',kiste_gelb='plastic_crate_02',erstehilfe='medical_box',fussball='football',erdbeertorte='strawberry_chocolate_cake',kuchen='carrot_cake',croissant='croissant',apfel='food_apple_01',katzenstatue='concrete_cat_statue',schraubstock='bench_vice_01',hammer='cross_pein_hammer',gasflasche='propane_tank',karton='cardboard_box_01',kiste1='wooden_crate_01',kiste2='wooden_crate_02',fass1='wooden_barrels_01/*wooden_barrels_01_barrel01')
+def ebene(n):n=ALIAS.get(n,n);return G.index(n) if n in G else K.index(n)+128      # ab 128: kleiner Stapel
 if __name__=='__main__':
     os.makedirs('roh_scan',exist_ok=True);J=[]
-    for art,l,res in (('k',K,1024),('g',G,2048)):
-        for i,n in enumerate(l):
-            q=Q[n];d,p=q.split('/*') if '/*' in q else (q,q);r='2k' if res==2048 else '1k';le=lambda s:cv2.imread(f'ph/{d}/textures/{p}_{s}_{r}.jpg',cv2.IMREAD_UNCHANGED)
-            c=cv2.resize(le('diff'),(res,res),interpolation=cv2.INTER_AREA).astype(np.float32);a=cv2.resize(le('arm'),(res,res),interpolation=cv2.INTER_AREA).astype(np.float32)/255;ao=a[...,2:3];c=c[...,:3]*(ao**.45*.75+.25)
-            if n.endswith('rumpf'):c*=1-.6*a[...,0:1]                       # Eisenbolzen: ohne Spiegelung wirkt helles Metall wie weisse Farbe
-            b=f'scan_roh/{n}_n.png';no=cv2.imread(b) if os.path.exists(b) else cv2.resize(le('nor_gl'),(res,res),interpolation=cv2.INTER_AREA);x,y=no[...,2],no[...,1]
-            cv2.imwrite(f'roh_scan/{art}{i:02d}_a.png',np.dstack([c.clip(0,255).astype(np.uint8),(a[...,1]*255).astype(np.uint8)]));cv2.imwrite(f'roh_scan/{art}{i:02d}_n.png',np.dstack([x,x,x,y]))
-            for e,t in (('a','farbe'),('n','normal')):J.append(dict(ein=f'roh_scan/{art}{i:02d}_{e}.png',aus=f'ktx/scan/{art}{i:02d}_{e}.ktx2',art=t,q=(150 if e=='a' else 130) if art=='k' else (190 if e=='a' else 175)))
-    J.sort(key=lambda j:'/g' not in j['ein']);json.dump(J,open('auftrag_scan.json','w'));print(len(J),'Auftraege')
+    for l,res in ((G,1024),(K,512)):
+        for n in l:
+            q=Q[n];d,p=q.split('/*') if '/*' in q else (q,q)
+            def le(s):
+                f=f'ph/{d}/textures/{p}_{s}_1k.jpg';b=cv2.imread(f,cv2.IMREAD_COLOR) if os.path.exists(f) else None
+                return None if b is None else cv2.resize(b,(res,res),interpolation=cv2.INTER_AREA).astype(np.float32)
+            c=le('diff');a=le('arm')
+            if a is None:ro=le('rough');a=np.dstack([np.zeros((res,res)),ro[...,1] if ro is not None else np.full((res,res),180.),np.full((res,res),255.)]).astype(np.float32)
+            a/=255;c=c*(a[...,2:3]**.45*.75+.25)
+            if n in('feuertonne','sackkarre','schraubstock','strahler','giesskanne'):c*=1-.35*a[...,0:1]     # blankes Metall ohne Spiegelung wirkt sonst wie weisse Farbe
+            no=le('nor_gl');x,y=no[...,2],no[...,1];cv2.imwrite(f'roh_scan/{n}_a.png',np.dstack([c.clip(0,255),a[...,1]*255]).astype(np.uint8));cv2.imwrite(f'roh_scan/{n}_n.png',np.dstack([x,x,x,y]).astype(np.uint8))
+            for e,t in (('a','farbe'),('n','normal')):J.append(dict(ein=f'roh_scan/{n}_{e}.png',aus=f'ktx/scan/{n}_{e}.ktx2',art=t,q=165 if e=='a' else 140))
+    json.dump(J,open('auftrag_scan.json','w'));print(len(J),'Auftraege')

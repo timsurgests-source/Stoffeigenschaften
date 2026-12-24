@@ -98,6 +98,12 @@ class Netz:
                     if ('V' if vv==v1 else 'v') in ohne:continue
                     q=[(uu,bb,d1),(uu,bb,d0),(aa,vv,d0),(aa,vv,d1)];e.append(q if (uu==u1)==(vv==v1) else q[::-1])
             for q in e:s.quad(*[f.p(*x) for x in q],layer,np.asarray(tint)*1.06,extra=extra)
+            if c>=.02:                             # Ecken schliessen, sonst schaut man durch kleine Loecher
+                for uu,aa,su in ((u1,a1,1),(u0,a0,-1)):
+                    for vv,bb,sv in ((v1,b1,1),(v0,b0,-1)):
+                        for ww,dd,sw in ((w1,d1,1),(w0,d0,-1)):
+                            if ('U' if su>0 else 'u') in ohne or ('V' if sv>0 else 'v') in ohne or ('W' if sw>0 else 'w') in ohne:continue
+                            t=[f.p(uu,bb,dd),f.p(aa,vv,dd),f.p(aa,bb,ww)];t=t if su*sv*sw>0 else t[::-1];s.add(t,ein(f.u*su+f.v*sv+f.w*sw),[(0,0),(c,0),(0,c)],[0,1,2],layer,np.asarray(tint)*1.06,extra)
     def balken(s,a,b,br,ho,hoch=(0,1,0),layer='balken',tint=None,fase=.012,ohne=''): # Balken von a nach b, Maserung laengs
         a=np.asarray(a,float);b=np.asarray(b,float);d=b-a;L=np.linalg.norm(d);d/=max(L,1e-9);h=np.asarray(hoch,float)
         if abs(d@h)>.98:h=v3(1,0,0)

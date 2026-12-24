@@ -31,12 +31,12 @@ eb=lambda d,ho,a,b:mix(h,ho,1-ss(a,b,d))
 h=eb(kasten(PARK),BODEN+.05+fbm(16,2,70)*.16,0,8);h=eb(kasten(SPORT),BODEN-.05,1,9);h=eb(kasten(TESTFELD),BODEN-.15,0,10);h=eb(kasten(GARTEN),BODEN+.25,1,10);h=eb(kasten(PARKPLATZ),BODEN,1,6)
 h=eb(np.abs(ZZ-1)*1.+ss(60,40,X)*99,BODEN+ss(112,128,X)*.6,6,16)                  # Voltastrasse bis zum Kartenrand
 # Erdwall um das Testfeld (Schutz)
-T=TESTFELD;wall=np.where((X>T['x0']+6),1-ss(1.2,3.8,np.abs(kasten(T)-1.5)),0)*(1-ss(-3,2,T['z0']+5-ZZ));h+=wall*1.7
+T=TESTFELD;wall=ss(T['x0']+3,T['x0']+11,X)*(1-ss(1.2,3.8,np.abs(kasten(T)-1.5)))*(1-ss(-3,2,T['z0']+5-ZZ));h+=wall*1.7
 # --- Kanal und Teich
 K=KANAL;teich=sdf(maske(TEICH));kan=(X>=K['x0'])&(X<=K['x1'])&(ZZ<=K['z1']);dt=np.where(X<K['x0'],99,teich)
 ufer=np.where(dt<0,WASSER-.02-np.clip(-dt*.42,0,1.25),WASSER-.02+(h-WASSER)*ss(-1.5,6.2,dt));west=(X>=K['x0'])&(ZZ>K['z1']-6)&(ZZ<66)
 h=np.where((dt<6.2)&west&~((X>K['x1'])&(ZZ<K['z1']-.2)),np.minimum(h,ufer),h);h=np.where((X>=K['x0'])&(X<K['x0']+1.2)&(ZZ<K['zw'])&(ZZ>K['z1']-2),WASSER-1.2,h)
-s=ss(K['zw'],K['zw']+9,ZZ);we=(X<K['x0'])&(X>K['x0']-7)&(ZZ>K['zw']);d2=K['x0']-X;h=np.where(we&(ZZ<58),mix(h,np.minimum(h,WASSER+(BODEN-WASSER)*ss(-1.0,6.,d2+ (ZZ-52)*.0)),s*(1-ss(56,64,ZZ))),h)
+d2=K['x0']-X;we=np.where((X<K['x0'])&(ZZ>K['zw']),ss(K['zw'],K['zw']+8,ZZ)*(1-ss(57,68,ZZ)),0);h=mix(h,np.minimum(h,np.maximum(h-9*(1-ss(4.5,8.,d2)),WASSER+(BODEN-WASSER)*ss(-1.0,6.,d2))),we*(1-ss(5.,8.,d2)))
 h=np.where(kan,WASSER-1.35,h)
 # --- Wege einebnen
 wm=np.zeros((N,N))
@@ -52,9 +52,9 @@ def leg(i,t):
 scharf=lambda d,w=.22:1-ss(-w,w,d)                          # scharfe Kante (Randstein liegt darauf)
 leg(5,ss(.5,.85,fbm(6,3,170))*.5*aus);leg(5,ss(.3,.7,n1+.3)*.55*(1-ss(0,9,recht(-66,-58,-52,30))))
 # festes Pflaster der Stadt: Platten bis an die Haeuser, darauf Strassen und der Markt
-fest=np.minimum.reduce([recht(-66,25.5,-52,-46),recht(-47.6,-40,-56,46.5),recht(-66,-46,-5,7),recht(-32,-25,-56,28),recht(-32,46,-56,-34.5),recht(-8,0,-40,-19),recht(-32,25.5,-20.2,24),recht(24,83,-6.2,7.8),recht(36,44,-56,40),recht(-8.2,8.2,20,34),recht(18.5,28,18,34),recht(42.5,47,28.5,49.5),linie([(24,24),(31,34),(44,39)])-4.6,recht(56,73,6,10.6)])
+fest=np.minimum.reduce([recht(-66,25.5,-52,-46),recht(-47.6,-40,-56,46.5),recht(-66,-46,-5,7),recht(-32,-25,-56,28),recht(-32,46,-56,-34.5),recht(-8,0,-40,-19),recht(-32,25.5,-20.2,24),recht(24,83,-6.2,7.8),recht(36,44,-56,40),recht(-8.2,8.2,20,34),recht(18.5,28,18,34),recht(42.5,47,28.5,49.5),linie([(24,24),(31,34),(44,39)])-4.6,recht(56,73,6,13.),recht(80,131,-6.4,-2),recht(98,131,4,8.4),recht(-66.4,-46,-49,-46),recht(-67,-62,-49,-33),recht(25,37,-36,-34)])
 leg(2,scharf(fest));leg(2,scharf(recht(-62,-46.5,-51,-45.4)))
-hof=np.minimum(recht(-66,-46,-52,-16),recht(41,82,-56,-5));leg(6,scharf(np.maximum(hof,-fest),.5)*(.55+.45*ss(-.3,.3,n1)));leg(5,np.where((hof<0)&(fest>0),ss(.05,.5,n1+n2*.4)*.8,0))
+hof=np.minimum.reduce([recht(-66,-46,-52,-16),recht(41,82,-56,-5),recht(82,98,-24,-16)]);leg(6,scharf(np.maximum(hof,-fest),.5)*(.55+.45*ss(-.3,.3,n1)));leg(5,np.where((hof<0)&(fest>0),ss(.05,.5,n1+n2*.4)*.8,0))
 for a,p,w in STRASSEN:leg({'strasse':4,'asphalt':3}[a],scharf(linie(p)-w))
 leg(3,scharf(recht(80,131,-3,5)));leg(3,scharf(kasten(PARKPLATZ,-.5)));leg(3,scharf(recht(76,82,4,12)))
 markt=np.minimum(recht(-24.4,22.4,-16.4,18.4),recht(-31.9,-24,-3,5));leg(0,scharf(markt));leg(4,scharf(np.maximum(np.abs(np.hypot(X-TURM[0],ZZ-TURM[1])-9.2)-.55,-9)));leg(2,scharf(np.hypot(X-TURM[0],ZZ-TURM[1])-6.6))
@@ -108,7 +108,7 @@ u=np.unique(Fi);um=np.full(n_*n_,-1);um[u]=np.arange(len(u));V=np.stack([FX.rave
 F=np.array([[.50,.47,.45],[.20,.33,.10],[.62,.60,.56],[.26,.26,.28],[.42,.36,.34],[.42,.35,.24],[.70,.66,.58],[.28,.20,.13]]);c=np.einsum('khw,kc->hwc',b,F)
 nn=np.dstack([-hx,np.ones_like(h),-hz]);nn/=np.linalg.norm(nn,axis=2,keepdims=True);l=np.clip(nn@np.array([-.62,.62,.48]),0,1)*.9+.25;c=c*l[...,None];c=c*(1-hohes[...,None]*.6)+np.array([.10,.42,.16])*hohes[...,None]*.6
 wa=h<WASSER;c=np.where(wa[...,None],np.array([.10,.28,.34])+c*.15,c);im=(np.clip(c,0,1)**.8*255).astype(np.uint8)[...,::-1].copy();px=lambda x,z:(int((x+H)*4),int((z+H)*4))
-for q in HAEUSER:
+for q in HAEUSER+NEBEN:
     x0,x1,z0,z1=rechteck(q);cv2.rectangle(im,px(x0,z0),px(x1,z1),(70,70,190) if q['typ']=='stadthaus' else (40,140,240),-1);cv2.putText(im,q['n'],px(x0+.5,(z0+z1)/2+1),0,.42,(255,255,255),1,cv2.LINE_AA);w=(-math.cos(math.radians(q['g'])),math.sin(math.radians(q['g'])));cv2.line(im,px(q['cx'],q['cz']),px(q['cx']+w[0]*2,q['cz']+w[1]*2),(0,255,255),3)
 cv2.rectangle(im,px(-128,VIADUKT['z0']),px(128,VIADUKT['z1']),(80,60,110),-1);cv2.rectangle(im,px(-41,BRUECKE['z0']),px(-31,BRUECKE['z1']),(120,120,120),-1);cv2.rectangle(im,px(-41,STEG['z0']),px(-30,STEG['z1']),(90,140,170),-1);cv2.circle(im,px(*TURM),24,(200,120,30),-1);cv2.circle(im,px(*PAVILLON),16,(120,190,120),3);cv2.rectangle(im,px(BUS['x'],BUS['z']-1.1),px(BUS['x']+7,BUS['z']+1.1),(200,200,60),-1)
 for d in (UMSPANN,GARTEN,TESTFELD,SPORT,PARKPLATZ):cv2.rectangle(im,px(d['x0'],d['z0']),px(d['x1'],d['z1']),(255,255,255),1)

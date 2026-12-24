@@ -28,16 +28,21 @@ HAEUSER=[
  dict(n='w2',typ='stadthaus',cx=-47.,cz=25.5,g=180,b=8.,t=11.),
  dict(n='e1',typ='stadthaus',cx=50.,cz=7.5,g=270,b=13.,t=11.),
 ]
+NEBEN=[                                          # Nachbarhaeuser ohne Aufgabe: machen aus der Mitte eine Stadt
+ dict(n='o1',typ='stadthaus',cx=91.,cz=-6.2,g=90,b=12.,t=11.),dict(n='o2',typ='stadthaus',cx=103.5,cz=-6.2,g=90,b=13.,t=11.),dict(n='o3',typ='stadthaus',cx=116.,cz=-6.2,g=90,b=12.,t=11.),
+ dict(n='o4',typ='stadthaus',cx=107.,cz=8.2,g=270,b=13.,t=11.),dict(n='o5',typ='stadthaus',cx=119.5,cz=8.2,g=270,b=12.,t=11.),
+ dict(n='nw1',typ='stadthaus',cx=-66.,cz=-40.5,g=180,b=13.,t=11.),dict(n='n1',typ='stadthaus',cx=31.,cz=-34.5,g=270,b=11.,t=11.),
+]
 def rechteck(q,r=0.):                            # Grundriss als (x0,x1,z0,z1)
     s,c=round(math.sin(math.radians(q['g']))),round(math.cos(math.radians(q['g'])));w=(-c,s);x,z=q['cx'],q['cz'];b,t=q['b']/2,q['t']
     xs=(x-t*w[0],x) if w[0] else (x-b,x+b);zs=(z-t*w[1],z) if w[1] else (z-b,z+b);return min(xs)-r,max(xs)+r,min(zs)-r,max(zs)+r
-HAUS={q['n']:q for q in HAEUSER}
+HAUS={q['n']:q for q in HAEUSER+NEBEN}
 PARK=dict(x0=-15.,x1=30.,z0=35.,z1=72.);PAVILLON=(0.,54.)
 GRILL=(37.,53.);SPORT=dict(x0=-14.,x1=28.,z0=78.,z1=106.);TESTFELD=dict(x0=66.,x1=106.,z0=34.,z1=68.)
 GARTEN=dict(x0=-96.,x1=-68.,z0=-32.,z1=-8.);UMSPANN=dict(x0=67.,x1=81.,z0=-21.,z1=-7.);PARKPLATZ=dict(x0=74.,x1=98.,z0=10.5,z1=27.)
 HALTE=dict(x=61.5,z=8.6);BUS=dict(x=58.5,z=4.6)
 HOHES_GRAS=[(64.,93.,30.,21.),(-88.,40.,24.,25.)]        # zwei Gebiete fuer die Stoffmon: Funkenfeld und Morgenwiese (Mitte, Halbachsen)
-KRAFTWERK=(470.,-6.)
+KRAFTWERK=(470.,-6.);GUETERHOF=dict(x0=46.,x1=80.,z0=-53.,z1=-25.)
 # Wege: Art, Mittellinie, halbe Breite
 WEGE=[
  ('kies',[(0,33),(0,47)],2.1),('kies',[(7.6*math.cos(a*math.pi/12),54+7.6*math.sin(a*math.pi/12)) for a in range(25)],1.5),('kies',[(0,61.5),(-.5,70),(0,78)],1.8),
