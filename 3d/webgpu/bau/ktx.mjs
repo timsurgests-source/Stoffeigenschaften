@@ -1,9 +1,9 @@
 // Packt Bilder als KTX2 (Basis ETC1S/UASTC). Aufruf: node ktx.mjs auftrag.json [teil/anzahl]
-// Auftrag: [{ein, aus, art:'farbe'|'normal'|'daten', q, groesse, lin}]  - vorhandene, neuere Dateien werden uebersprungen
+// Auftrag: [{ein, aus, art:'farbe'|'normal'|'daten', q, groesse, lin}]  - vorhandene, neuere Dateien und fehlende Quellbilder werden uebersprungen
 import {encodeToKTX2} from 'ktx2-encoder';import sharp from 'sharp';import fs from 'fs';import path from 'path';
 const log=console.log;console.log=()=>{};
 const J=JSON.parse(fs.readFileSync(process.argv[2])),[t,n]=(process.argv[3]||'0/1').split('/').map(Number);
-for(let i=t;i<J.length;i+=n){const a=J[i];if(fs.existsSync(a.aus)&&fs.statSync(a.aus).mtimeMs>fs.statSync(a.ein).mtimeMs)continue;
+for(let i=t;i<J.length;i+=n){const a=J[i];if(!fs.existsSync(a.ein)){log('fehlt, uebersprungen:',a.ein);continue}if(fs.existsSync(a.aus)&&fs.statSync(a.aus).mtimeMs>fs.statSync(a.ein).mtimeMs)continue;
  fs.mkdirSync(path.dirname(a.aus),{recursive:true});
  let s=sharp(a.ein);if(a.groesse)s=s.resize(a.groesse,a.groesse,{fit:'fill',kernel:'lanczos3'});
  const {data,info}=await s.ensureAlpha().raw().toBuffer({resolveWithObject:true});
