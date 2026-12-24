@@ -1,7 +1,7 @@
 // Trennlabor: der Raum im Obergeschoss. Eigene Szene mit eingerechnetem Licht (bau/labor.py), echter Sonne durch die Fenster, Tischlampe und Spiegelungen
 // Koordinaten: x vom Fenster in den Raum, y hoch, z nach Sueden; Dielen y=0, Tischplatte y=0,90
 import * as T from 'three/webgpu';
-import {Fn,If,Loop,vec2,vec3,vec4,float,int,attribute,varying,uv,mix,max,min,dot,smoothstep,clamp,normalize,cameraViewMatrix,cameraPosition,positionWorld,positionView,normalWorldGeometry,struct,step,pow,select,texture,uniform,uniformArray,reflect,length,abs,pmremTexture,exp,sin,fract,screenCoordinate,screenUV,interleavedGradientNoise,mat3,luminance} from 'three/tsl';
+import {Fn,If,Loop,vec2,vec3,vec4,float,int,attribute,varying,uv,mix,max,min,dot,smoothstep,clamp,normalize,cameraViewMatrix,cameraPosition,positionWorld,positionView,normalWorldGeometry,struct,step,pow,select,texture,uniform,uniformArray,reflect,length,abs,cubeTexture,exp,sin,fract,screenCoordinate,screenUV,interleavedGradientNoise,mat3,luminance} from 'three/tsl';
 import {W,U,lade} from './welt.js';
 import {S,nPack,ktxBild,stapel,METER} from './schichten.js';
 import {netzLaden,netzSetzen,tangenten} from './netze.js';
@@ -15,9 +15,12 @@ export const LICHT={
  mittag:{hoehe:34,sonne:[8.0,7.6,6.8],him:[5.4,6.0,6.8],lampe:.45,draussen:.50,strahl:.4,belichtung:1.2,grad:{kontrast:1.06,satt:1.12,warm:[1.01,1,.99],schatten:[.99,1,1.02]}},
  nacht:{hoehe:26,sonne:[.60,.80,1.15],him:[.16,.22,.34],lampe:1.05,draussen:1.8,strahl:1,belichtung:1.4,grad:{kontrast:1.05,satt:1.05,warm:[1.02,1,.97],schatten:[.97,1,1.04]}},
 };
-const L={him:uniform(new T.Color()),sonne:uniform(new T.Color()),lampe:uniform(new T.Color()),richtung:uniform(V(-1,.2,.3)),strahl:uniform(1),draussen:uniform(1),glas:uniform(0)};raum.L=L;
+const L={him:uniform(new T.Color()),sonne:uniform(new T.Color()),lampe:uniform(new T.Color()),richtung:uniform(V(-1,.2,.3)),strahl:uniform(1),draussen:uniform(1),streu:uniform(new T.Color())};raum.L=L;   // streu = Licht, das ein weisses Ding mitten auf dem Tisch zurueckwirft
 const LAMPE=new T.Color(1,.63,.33);
-const pmT=texture(new T.DataTexture(new Uint8Array([20,16,12,255]),1,1));let skala,spiegelTex;
+let skala;
+// Wuerfelbild des Raums (von der Tischmitte aus): d = Richtung von dort, r = Rauheit
+const leer=new T.CubeTexture();leer.isRenderTargetTexture=true;const KT=cubeTexture(leer),kLod=uniform(5);
+export const spiegel=(d,r)=>{const q=float(r).clamp(0,1);return KT.sample(d).level(kLod.mul(q).mul(float(2).sub(q))).rgb};
 class Glanz extends T.LightingNode{static get type(){return 'LaborGlanz'}constructor(n){super();this.n=n}setup(b){b.context.radiance.addAssign(this.n)}}
 // Strahl im Raum bis zur Wand verfolgen: so sitzen die Spiegelungen an der richtigen Stelle
 const MITTE=V(1.6,1.22,0);
@@ -49,7 +52,7 @@ function wandMaterial(A_,N_,tafelT){
   const hi=vT.a.mul(vT.a).mul(sk.x).mul(fein(lf)),so=vI.w.mul(vI.w).mul(sk.y),la=vI.z.mul(vI.z).mul(sk.z).mul(fein(ll)),li=L.him.mul(hi).add(L.sonne.mul(so)).add(L.lampe.mul(la)).toVar();
   // Spiegelung aus dem Wuerfelbild vom Tisch aus, in dunklen Ecken schwaecher
   const R=reflect(V_,n).toVar(),hell=luminance(li).div(luminance(L.him).mul(.045).add(luminance(L.lampe).mul(.12)).add(.001));
-  const sp=pmremTexture(pmT,kasten(P,normalize(mix(R,n,pow(r,4)))),r).mul(clamp(hell,.12,1.15)).toVar();
+  const sp=spiegel(kasten(P,normalize(mix(R,n,pow(r,4)))),r).mul(clamp(hell,.12,1.15)).toVar();
   return Erg(max(c,0),clamp(r,.06,1),n,em,me,li.mul(Math.PI),sp);
  })().toVar();
  m.colorNode=e.get('c');m.roughnessNode=e.get('r');m.metalnessNode=e.get('me');m.normalNode=normalize(cameraViewMatrix.mul(vec4(e.get('n'),0)).xyz);m.emissiveNode=e.get('e');m.lightMapNode=e.get('li');m.setupEnvironment=()=>new Glanz(e.get('sp'));return m;
@@ -65,7 +68,7 @@ export async function raumBau(){
  const [N,inf,a,n]=await Promise.all([netzLaden('labor.netz',1),lade('labor.json','json'),alle('a'),alle('n')]);raum.info=inf;skala=vec3(...inf.skala);
  const s=raum.szene=new T.Scene();s.name='Trennlabor';s.background=new T.Color(0);
  raum.kreide=kreideTafel();const mat=wandMaterial(texture(stapel(a,T.SRGBColorSpace)),texture(stapel(n,T.NoColorSpace)),texture(raum.kreide.t));
- const m=netzSetzen(new T.Mesh(N.raum,mat));m.castShadow=m.receiveShadow=true;m.matrixAutoUpdate=false;m.name='Laborraum';s.add(m);raum.netz=m;
+ const m=netzSetzen(new T.Mesh(N.raum,mat));m.castShadow=m.receiveShadow=true;m.matrixAutoUpdate=false;m.name='Laborraum';s.add(m);raum.netz=m;raum.tischLicht=tischLicht(m,inf.skala);
  // Sonne durch die Fenster, Tischlampe, Brennerflamme
  const so=raum.sonne=new T.DirectionalLight(0xffffff,1);so.castShadow=true;so.shadow.mapSize.setScalar(2048);so.shadow.radius=2.2;so.shadow.normalBias=.012;so.shadow.bias=-.0004;Object.assign(so.shadow.camera,{left:-3.1,right:3.1,top:2.6,bottom:-2.6,near:.5,far:14});so.target.position.set(1.9,1.0,0);s.add(so,so.target);
  const sp=raum.lampe=new T.SpotLight(LAMPE,1,4,62*GRAD,.75,2);sp.position.set(1.6,1.93,0);sp.target.position.set(1.6,0,0);sp.castShadow=true;sp.shadow.mapSize.setScalar(1024);sp.shadow.radius=3;sp.shadow.normalBias=.008;sp.shadow.camera.near=.12;sp.shadow.camera.far=3;s.add(sp,sp.target);
@@ -83,6 +86,8 @@ export async function raumBau(){
  const lb=new T.Mesh(new T.BoxGeometry(6.4,3.1,5.2),lm);lb.position.set(3.2,1.55,0);lb.renderOrder=40;lb.name='Lichtstrahlen';s.add(lb);raum.strahlen=lb;
  staub(s);return raum;
 }
+// eingerechnetes Licht mitten auf der Tischplatte: Himmel, zurueckgeworfene Sonne, Lampen
+function tischLicht(m,k){const {position:p,ton:t,info:i}=m.geometry.attributes,s=[0,0,0],v=V(0,0,0);m.updateMatrixWorld();let n=0;for(let j=0;j<p.count;j++){v.fromBufferAttribute(p,j).applyMatrix4(m.matrixWorld);if(Math.abs(v.y-.90)<.006&&Math.abs(v.x-1.6)<.45&&Math.abs(v.z)<.7){s[0]+=t.getW(j)**2*k[0];s[1]+=i.getW(j)**2*k[1];s[2]+=i.getZ(j)**2*k[2];n++}}return s.map(q=>q/(n||1))}
 // Staubkoernchen, die nur im Sonnenlicht aufleuchten
 function staub(s){
  const n=170,p=new Float32Array(n*4);for(let i=0;i<n;i++)p.set([Math.random()*4.2,.5+Math.random()*2.1,(Math.random()-.5)*4.6,Math.random()],i*4);
@@ -106,11 +111,13 @@ export function raumLicht(n){
  const z=raum.z=LICHT[n]||LICHT.abend,h=z.hoehe*GRAD,az=161*GRAD,d=L.richtung.value.set(Math.cos(az)*Math.cos(h),Math.sin(h),Math.sin(az)*Math.cos(h));
  raum.sonne.position.copy(raum.sonne.target.position).addScaledVector(d,7);const s=Math.max(...z.sonne);raum.sonne.color.setRGB(...z.sonne.map(v=>v/s));raum.sonne.intensity=s;L.sonne.value.setRGB(...z.sonne);L.him.value.setRGB(...z.him);
  L.lampe.value.copy(LAMPE).multiplyScalar(z.lampe*2.4);raum.lampe.intensity=3.2*z.lampe*2.4;L.strahl.value=z.strahl;L.draussen.value=z.draussen;
+ const [a,b,c]=raum.tischLicht;for(const q of ['r','g','b'])L.streu.value[q]=L.him.value[q]*a+L.sonne.value[q]*(b+.05)+L.lampe.value[q]*c;
 }
 // Wuerfelbild vom Tisch aus: Spiegelungen fuer Glas, Metall und Tischplatte
 let pm=null,rt=null;
 export function raumSpiegel(weg=[]){
- pm||=new T.PMREMGenerator(W.R);const v=[raum.strahlen,...weg].map(o=>[o,o.visible]);v.forEach(([o])=>{o.visible=false});raum.sonne.shadow.needsUpdate=raum.lampe.shadow.needsUpdate=true;
- rt=pm.fromScene(raum.szene,0,.05,30,{size:256,position:MITTE,renderTarget:rt});v.forEach(([o,s])=>{o.visible=s});pmT.value=rt.texture;raum.szene.environment=rt.texture;return rt.texture;
+ if(!rt){pm=new T.PMREMGenerator(W.R);const l=new T.Scene();l.background=new T.Color(.03,.024,.018);rt=pm.fromScene(l,0,.05,1,{size:256});KT.value=rt.texture;kLod.value=rt.texture.mipmaps.length-1}
+ const v=[raum.strahlen,...weg].map(o=>[o,o.visible]);v.forEach(([o])=>{o.visible=false});raum.sonne.shadow.needsUpdate=raum.lampe.shadow.needsUpdate=true;
+ pm.fromScene(raum.szene,0,.05,30,{size:256,position:MITTE,renderTarget:rt});v.forEach(([o,s])=>{o.visible=s});raum.szene.environment=rt.texture;
 }
-export {pmT,L as raumFarben};
+export {L as raumFarben};
