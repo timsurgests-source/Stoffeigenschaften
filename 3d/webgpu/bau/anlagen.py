@@ -196,6 +196,7 @@ def karre(M,x,y,z,g):
 def treppe(M,x,y,z,b=3.4,n=7,hh=.175,tt=.36): # Stufen vom Kai (y) nach Sueden hinunter
     for i in range(n):M.kasten(F((x-b/2,y-(i+1)*hh-.5,z+i*tt),(1,0,0),(0,1,0)),0,b,0,.5,-.1,tt+.04,'quader',(np.array(STEIN)*M.rng.uniform(.86,1.05)),fase=.02,ohne='v')
     for s in (-1,1):M.kasten(F((x+s*(b/2+.22)-.22,y-1.9,z),(1,0,0),(0,1,0)),0,.44,0,1.95,-.1,n*tt*.55,'quader',STEIN,fase=.03,ohne='v',teil=1.)
+SITZE=[]                                                    # Spitzen der Pfaehle: Sitzplaetze fuer Moewen
 def pier(M,P,see=-4.6):
     r=M.rng;x0,x1,z,b,h=P['x0'],P['x1'],P['z'],P['b'],P['h'];t=np.array((1.02,.98,.92));x=x0+.3
     kopf=dict(x0=x1-1.2,x1=x1+7.2,z0=z-b/2-3.4,z1=z+b/2)                       # breiter Kopf am Ende
@@ -211,7 +212,8 @@ def pier(M,P,see=-4.6):
         weit=x<kopf['x1'];rei=[z-b/2-.02,z+b/2+.02] if not weit else [kopf['z0']-.02,z-b/2+.4,z+b/2+.02];M.balken((x,h-.42,rei[0]-.35),(x,h-.42,rei[-1]+.35),.24,.26,tint=(.7,.65,.6))
         for i,zz in enumerate(rei):
             hoch=(h+r.uniform(.75,1.0)) if i!=1 or len(rei)==2 else h-.3;ra=r.uniform(.135,.17);dx=r.uniform(-.06,.06);aus=.12 if i else -.12
-            M.dreh((x+dx,see,zz+aus),[(ra*1.08,0),(ra,1.8-see-1.8),(ra*.97,hoch-see-.05),(ra*.7,hoch-see),(0,hoch-see)],10,'balken',np.array((.66,.62,.56))*r.uniform(.85,1.15),umf=.95,achse=(r.uniform(-.012,.012),1,r.uniform(-.012,.012)))
+            tf=np.array((.66,.62,.56))*r.uniform(.85,1.15);ac=(r.uniform(-.012,.012),1,r.uniform(-.012,.012));M.dreh((x+dx,see,zz+aus),[(ra*1.08,0),(ra,1.8-see-1.8),(ra*.97,hoch-see-.05),(ra*.7,hoch-see),(0,hoch-see)],10,'balken',tf,umf=.95,achse=ac)
+            if hoch>h+.4:SITZE.append([x+dx+ac[0]*(hoch-see),hoch,zz+aus+ac[2]*(hoch-see)])
             if hoch>h+.4:M.dreh((x+dx,h+.48,zz+aus),[(ra+.022,0),(ra+.03,.03),(ra+.022,.06),(ra+.03,.09),(ra+.022,.12)],10,'reet',(1.6,1.35,.95))
         k+=1
         if k%2:

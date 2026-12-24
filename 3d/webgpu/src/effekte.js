@@ -1,9 +1,10 @@
-// Lebendige Kleinigkeiten: Rauch und Dampf, Moewen, Leuchtfeuer, schwebender Staub (nachts Gluehwuermchen)
+// Lebendige Kleinigkeiten: Rauch und Dampf, Moewen, Schmetterlinge, Spritzer, Leuchtfeuer, schwebender Staub (nachts Gluehwuermchen), Funken, Futter, Feuerwerk
 import * as T from 'three/webgpu';
-import {Fn,vec2,vec3,vec4,float,attribute,varying,positionLocal,positionPrevious,positionView,positionWorld,normalLocal,cameraPosition,cameraViewMatrix,cameraProjectionMatrix,screenUV,mix,max,min,abs,sin,cos,fract,floor,smoothstep,pow,length,dot,normalize,clamp,hash,instanceIndex,step,select,uniform,mod} from 'three/tsl';
+import {Fn,vec2,vec3,vec4,float,attribute,varying,positionLocal,positionPrevious,positionView,positionWorld,normalLocal,cameraPosition,cameraViewMatrix,cameraProjectionMatrix,screenUV,mix,max,min,abs,sin,cos,fract,floor,smoothstep,pow,length,dot,normalize,clamp,hash,instanceIndex,step,select,uniform,uniformArray,mod,int} from 'three/tsl';
 import {W,U,zufall} from './welt.js';
 import {S} from './schichten.js';
-import {TZ,tiefeZu} from './wasser.js';
+import {TZ,tiefeZu,wasser} from './wasser.js';
+import {G} from './gelaende.js';
 import {himmelGrob,nebelFarbe,nebelMenge} from './himmel.js';
 import {stadt} from './stadt.js';
 export const effekte={nacht:uniform(0)};
@@ -15,10 +16,11 @@ function rauch(szene){
  const Q=[],r=zufall(3),inf=stadt.info,an=(p,art,s)=>{const n=art===2?9:art?16:11;for(let i=0;i<n;i++)Q.push(p[0],p[1],p[2],s,(i+r()*.6)/n,art,r(),r())};
  (inf.schlote||[]).forEach((p,i)=>{const gross=p[3]>.9;if(gross)an(p,1,1.25);else if(i%2===0)an(p,0,p[3])});
  for(const p of [[30,11.0,52.6],[30,11.0,56.8]])an(p,1,1.0);for(const p of [[30.2,3.0,53.8],[32.0,3.0,56.2]])an(p,2,.62);   // Schwaden aus dem Dach der Siederei
+ an([11.4,2.95,12.2],1,-.72);   // Lottes Suppenkessel (Groesse < 0: kleine Dampffahne)
  const n=Q.length/8,g=tafel(n),a=[],b=[];for(let i=0;i<n;i++){a.push(...Q.slice(i*8,i*8+4));b.push(...Q.slice(i*8+4,i*8+8))}inst(g,'quelle',a,4);inst(g,'art',b,4);
  const m=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false}),q=attribute('quelle','vec4'),k=attribute('art','vec4'),vU=varying(vec2(0),'vRauchU'),vA=varying(vec4(0),'vRauchA'),vP=varying(vec3(0),'vRauchP'),vT=varying(float(0),'vRauchT');
  m.vertexNode=Fn(()=>{
-  const innen=k.y.sub(1).max(0),kd=k.y.min(1),dauer=mix(9,13,kd),l=fract(U.zeit.div(dauer).add(k.x)).toVar(),w=U.wind.xz,h=l.mul(mix(4.2,8.5,kd)).mul(float(1).sub(l.mul(.35))),zug=l.mul(l).mul(mix(6.5,8,kd)).add(l.mul(1.0)).mul(innen.mul(.93).oneMinus()),wb=vec2(sin(l.mul(7).add(k.z.mul(40)).add(U.zeit.mul(.6))),cos(l.mul(6).add(k.w.mul(40)).add(U.zeit.mul(.5)))).mul(l.mul(.75));
+  const innen=k.y.sub(1).max(0),kd=k.y.min(1),dauer=mix(9,13,kd),l=fract(U.zeit.div(dauer).add(k.x)).toVar(),w=U.wind.xz,kl=select(q.w.lessThan(0),float(.34),float(1)),h=l.mul(mix(4.2,8.5,kd)).mul(float(1).sub(l.mul(.35))).mul(kl),zug=l.mul(l).mul(mix(6.5,8,kd)).add(l.mul(1.0)).mul(innen.mul(.93).oneMinus()).mul(kl),wb=vec2(sin(l.mul(7).add(k.z.mul(40)).add(U.zeit.mul(.6))),cos(l.mul(6).add(k.w.mul(40)).add(U.zeit.mul(.5)))).mul(l.mul(.75)).mul(kl);
   const c=vec3(q.x.add(w.x.mul(zug)).add(wb.x),q.y.add(h),q.z.add(w.y.mul(zug)).add(wb.y)).toVar(),gr=mix(.26,1.95,pow(l,.75)).mul(mix(1,1.7,kd)).mul(q.w.mul(.5).add(.6)),wi=k.z.mul(6.28).add(l.mul(k.w.sub(.5)).mul(2.6)),co=cos(wi),si=sin(wi),e=positionLocal.xy,ec=vec2(e.x.mul(co).sub(e.y.mul(si)),e.x.mul(si).add(e.y.mul(co))).mul(gr),v=zurKamera(c,ec).toVar();
   vU.assign(positionLocal.xy);vA.assign(vec4(l,k.y,k.z,k.w));vP.assign(c);vT.assign(v.z);return cameraProjectionMatrix.mul(v)})();
  const e=Fn(()=>{
@@ -64,6 +66,37 @@ function staub(szene){
  m.colorNode=Fn(()=>{const l=length(vU),a=mix(smoothstep(1,.1,l),pow(max(float(1).sub(l),0),3),effekte.nacht);return vec4(mix(U.sonneFarbe.mul(.24),vec3(.85,1.3,.22),effekte.nacht).mul(a).mul(vH),1)})();
  const me=new T.Mesh(g,m);me.name='Staub';me.frustumCulled=false;me.renderOrder=29;szene.add(me);effekte.staub=me;
 }
+// Schmetterlinge: 18 Stueck in einem Feld von 30 m um die Kamera, sichtbar nur ueber der Wiese und bei Tag
+function falter(szene){
+ const p=[],f=[],ix=[],t=(l,c)=>{const o=p.length/3;l.forEach(v=>p.push(...v));f.push(...c);for(let i=1;i<l.length-1;i++)ix.push(o,o+i,o+i+1)};
+ for(const s of [-1,1]){t([[0,0,.06],[s*.42,0,.66],[s*.86,0,.80],[s*1.0,0,.58],[s*.80,0,.10],[s*.30,0,-.08]],[.15,.75,1,1,.85,.3]);t([[0,0,.0],[s*.62,0,-.02],[s*.82,0,-.30],[s*.70,0,-.66],[s*.40,0,-.76],[s*.08,0,-.38]],[.15,.7,1,1,1,.5])}
+ t([[-.05,.03,-.42],[.05,.03,-.42],[.06,.05,.0],[-.06,.05,.0]],[2,2,2,2]);t([[-.06,.05,.0],[.06,.05,.0],[.04,.04,.34],[-.04,.04,.34]],[2,2,2,2]);
+ const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('rand',new T.Float32BufferAttribute(f,1));g.setIndex(ix);g.instanceCount=18;
+ const m=new T.MeshStandardNodeMaterial({roughness:.75,metalness:0,side:T.DoubleSide}),vR=varying(attribute('rand','float'),'vFalterR'),vF=varying(vec3(0),'vFalterF'),K=30;
+ m.positionNode=Fn(()=>{
+  const i=instanceIndex,h1=hash(i.add(5)),h2=hash(i.add(311)),h3=hash(i.add(1777)),h4=hash(i.add(4099)),t=U.zeit.add(h4.mul(90)).toVar(),a1=t.mul(.34).add(h1.mul(50)),a2=t.mul(.93).add(h2.mul(40)),b1=t.mul(.29).add(h3.mul(60)),b2=t.mul(.81).add(h1.mul(30));
+  const wo=vec2(h1,h2).mul(K).add(vec2(sin(a1).mul(1.7).add(sin(a2).mul(.75)),cos(b1).mul(1.7).add(sin(b2).mul(.75)))),rel=mod(wo.sub(cameraPosition.xz),K).sub(K/2).toVar(),xz=cameraPosition.xz.add(rel).toVar(),v=normalize(vec2(cos(a1).mul(.58).add(cos(a2).mul(.70)),sin(b1).mul(-.49).add(cos(b2).mul(.61))).add(1e-4)).toVar();
+  const wiese=smoothstep(.22,.5,G.gras.sample(xz.add(128).div(256)).level(0).r),da=wiese.mul(smoothstep(K/2,K/2-3,length(rel))).mul(effekte.nacht.oneMinus()),gr=mix(.050,.078,h4).mul(da).toVar(),y=G.hoeheT.sample(xz.add(128.25).div(256.5)).level(0).r.add(.42).add(sin(t.mul(.8).add(h3.mul(20))).mul(.28)).add(sin(t.mul(7.3)).mul(.05));
+  const schlag=sin(t.mul(mix(36,48,h2))).mul(.5).add(.5).mul(smoothstep(-.75,-.35,sin(t.mul(1.1).add(h2.mul(9))))),w=mix(.12,1.32,schlag).toVar(),q=positionLocal.toVar(),x=q.x.mul(cos(w)),h=q.y.add(abs(q.x).mul(sin(w)));
+  const P=vec3(xz.x.add(v.y.mul(x).add(v.x.mul(q.z)).mul(gr)),y.add(h.mul(gr)),xz.y.add(v.x.negate().mul(x).add(v.y.mul(q.z)).mul(gr))).toVar();
+  vF.assign(select(h3.lessThan(.34),vec3(1,.80,.16),select(h3.lessThan(.60),vec3(.95,.95,.90),select(h3.lessThan(.82),vec3(.22,.42,.95),vec3(.92,.30,.07)))));normalLocal.assign(vec3(0,1,0));positionPrevious.assign(P);return P})();
+ const c=mix(mix(vF.mul(vF).mul(.62),vec3(.035,.025,.02),smoothstep(.72,.90,vR)),vec3(.03,.025,.02),step(1.5,vR));m.colorNode=c;m.emissiveNode=c.mul(U.sonneFarbe).mul(.02);
+ const me=new T.Mesh(g,m);me.name='Schmetterlinge';me.frustumCulled=false;szene.add(me);effekte.falter=me;W.takt.push(()=>{me.visible=W.zeit!=='nacht'});
+}
+// Spritzer und Wellenringe, wenn ein Fisch springt
+const SP=2,TR=26,sp=uniformArray([...Array(SP)].map(()=>new T.Vector4(0,0,-99,1)),'vec4');let spNr=0;
+export function platsch(x,z,s=1){sp.array[spNr++%SP].set(x,z,W.t,s);effekte.spritzer.visible=true}
+function spritzerBau(szene){
+ const gr=new T.Group();gr.name='Spritzer';gr.visible=false;szene.add(gr);effekte.spritzer=gr;W.takt.push(()=>{if(gr.visible&&sp.array.every(v=>W.t-v.z>2.6))gr.visible=false});
+ const licht=()=>himmelGrob(vec3(0,1,0)).mul(1.1).add(U.sonneFarbe.mul(.16));
+ {const g=tafel(SP*TR),m=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false}),vU=varying(vec2(0),'vSpU');
+  m.vertexNode=Fn(()=>{const j=instanceIndex.toInt(),q=sp.element(j.div(TR)).toVar(),i=instanceIndex,h1=hash(i.add(3)).mul(6.283),h2=hash(i.add(97)),h3=hash(i.add(1291)),t=U.zeit.sub(q.z).toVar(),r=mix(.15,.95,h2).mul(q.w),h=mix(2.7,1.1,h2).mul(mix(.6,1.15,h3)).mul(q.w.mul(.5).add(.5)),y=h.mul(t).sub(t.mul(t).mul(4.9)),da=step(0,t).mul(step(-.05,y)).mul(step(t,1.2)),c=vec3(q.x.add(cos(h1).mul(r).mul(t)),y,q.y.add(sin(h1).mul(r).mul(t)));vU.assign(positionLocal.xy);return cameraProjectionMatrix.mul(zurKamera(c,positionLocal.xy.mul(mix(.010,.026,h3)).mul(da)))})();
+  m.colorNode=licht();m.opacityNode=smoothstep(1,.35,length(vU)).mul(.8);const me=new T.Mesh(g,m);me.frustumCulled=false;me.renderOrder=28;gr.add(me)}
+ {const n=26,pl=new T.PlaneGeometry(2,2,n,n).rotateX(-Math.PI/2),g=new T.InstancedBufferGeometry();g.setAttribute('position',pl.attributes.position);g.setIndex(pl.index);g.instanceCount=SP;const m=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false,side:T.DoubleSide}),vU=varying(vec4(0),'vRing');
+  m.positionNode=Fn(()=>{const q=sp.element(instanceIndex.toInt()).toVar(),t=U.zeit.sub(q.z).toVar(),R=t.mul(.62).add(.22).mul(q.w.mul(.4).add(.6)).toVar(),xz=q.xy.add(positionLocal.xz.mul(R)).toVar(),w=wasser.lage(xz);vU.assign(vec4(positionLocal.xz,t,R));return vec3(xz.x,.012,xz.y).add(w)})();
+  m.colorNode=licht();m.opacityNode=Fn(()=>{const n=S.r.sample(positionWorld.xz.mul(.55)),l=length(vU.xy).mul(vU.w).add(n.r.sub(.5).mul(.09)),t=vU.z,ring=(r,b)=>smoothstep(b,0,abs(l.sub(r))),b=t.mul(.022).add(.022);return ring(vU.w.sub(.09),b).add(ring(vU.w.mul(.58),b).mul(.55)).mul(smoothstep(.30,.70,n.g.mul(.6).add(n.b.mul(.4)))).mul(smoothstep(2.1,.1,t)).mul(step(0,t)).mul(.30).min(1)})();
+  const me=new T.Mesh(g,m);me.frustumCulled=false;me.renderOrder=22;gr.add(me)}
+}
 // Goldene Funken fuer Siegel und Truhe
 const FN=90,fo=uniform(new T.Vector3()),ft=uniform(-99),fs=uniform(1);
 export function funken(p,s=1){fo.value.copy(p);ft.value=W.t;fs.value=s;effekte.funken.visible=true}
@@ -73,4 +106,32 @@ function funkenBau(szene){
  m.colorNode=Fn(()=>{const u=abs(vU),st=max(float(1).sub(length(vU)),0),k=smoothstep(.16,0,min(u.x,u.y)).mul(st);return vec4(vec3(1,.62,.20).mul(pow(st,3).mul(3).add(k.mul(1.5))).mul(vA).mul(U.sonneFarbe.r.mul(.18).add(.45)),1)})();
  const me=new T.Mesh(g,m);me.name='Funken';me.frustumCulled=false;me.renderOrder=31;me.visible=false;szene.add(me);effekte.funken=me;W.takt.push(()=>{if(me.visible&&W.t-ft.value>3.4)me.visible=false});
 }
-export function effekteBau(szene){rauch(szene);moewen(szene);leuchtfeuer(szene);staub(szene);funkenBau(szene);W.takt.push(()=>{effekte.nacht.value=W.zeit==='nacht'?1:0})}
+// Futter fliegt im Bogen vom Forscher zum Stoffmon
+let futter=null;const _m4=new T.Matrix4(),_v3=new T.Vector3(),_q4=new T.Quaternion(),_e3=new T.Euler(),_s3=new T.Vector3();
+export function futterFlug(von,nach,farbe){futter.t=0;futter.von.copy(von);futter.nach.copy(nach);futter.mesh.material.color.set(farbe);futter.mesh.visible=true}
+function futterBau(szene){
+ const n=26,m=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshStandardNodeMaterial({roughness:.55,flatShading:true}),n);m.frustumCulled=false;m.visible=false;m.name='Futter';m.castShadow=true;szene.add(m);futter={mesh:m,t:0,von:new T.Vector3(),nach:new T.Vector3()};const r=zufall(5),K=[...Array(n)].map(()=>[r()*.22,(r()-.5)*.17,(r()-.5)*.17,(r()-.5)*.17,.016+r()*.020,r()*9,r()*9]);
+ W.takt.push(dt=>{const f=futter;if(!m.visible)return;f.t+=dt;if(f.t>1.5){m.visible=false;return}K.forEach((k,i)=>{const u=klemm_((f.t-k[0])/.62),w=1-Math.pow(1-u,1.4),h=Math.sin(u*Math.PI)*.42;_v3.lerpVectors(f.von,f.nach,w);_v3.x+=k[1]*u;_v3.y+=h+k[2]*u-Math.max(0,f.t-k[0]-.62)**2*4;_v3.z+=k[3]*u;const s=k[4]*(u<=0?0:1)*(f.t-k[0]>.62?Math.max(0,1-(f.t-k[0]-.62)*2.2):1);_q4.setFromEuler(_e3.set(k[5]*f.t*3,k[6]*f.t*2,0));m.setMatrixAt(i,_m4.compose(_v3,_q4,_s3.setScalar(Math.max(s,1e-5))))});m.instanceMatrix.needsUpdate=true});
+}
+const klemm_=v=>v<0?0:v>1?1:v;
+// Feuerwerk zum Hafenfest: Farben wie echte Salze (Natrium gelb, Kupfer gruenblau, Strontium rot, Calcium orange, Barium gruen). Jede Rakete auch als Spiegelung auf dem Wasser
+const RAK=9,JE=132,fw={m:uniformArray([...Array(RAK)].map(()=>new T.Vector4(0,-500,0,-99)),'vec4'),f:uniformArray([...Array(RAK)].map(()=>new T.Vector3(1,1,1)),'vec3'),bis:0,naechste:0,nr:0};
+const SALZ=[[1,.62,.10],[.12,.85,.55],[1,.13,.07],[1,.36,.08],[.30,1,.22],[.16,.42,1]];
+export function feuerwerk(dauer=34){fw.bis=W.t+dauer;fw.naechste=W.t+.4;fw.mesh.visible=true}
+function feuerwerkBau(szene){
+ const n=RAK*JE,g=tafel(n*2),m=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false,blending:T.AdditiveBlending}),vU=varying(vec2(0),'vFwU'),vF=varying(vec3(0),'vFwF');
+ m.vertexNode=Fn(()=>{
+  const j=instanceIndex.toInt().toVar(),sp=select(j.greaterThanEqual(n),float(1),float(0)).toVar(),i=j.mod(n).toVar(),r=i.div(JE).toVar(),k=i.sub(r.mul(JE)).toFloat().toVar(),M=fw.m.element(r).toVar(),t=U.zeit.sub(M.w).toVar(),h1=hash(i.add(17)),h2=hash(i.add(4711)),h3=hash(i.add(977));
+  const steig=step(t,0).mul(step(k,11.5)).toVar(),u0=t.add(1.15).sub(k.mul(.018)).div(1.15).clamp(0,1),auf=vec3(M.x.add(sin(u0.mul(9)).mul(.25)),M.y.mul(float(1).sub(pow(float(1).sub(u0),1.8))),M.z);
+  const co=h1.mul(2).sub(1).toVar(),si=float(1).sub(co.mul(co)).max(0).sqrt(),w=h2.mul(6.283),ri=vec3(si.mul(cos(w)),co,si.mul(sin(w))),R=mix(10,13,h3).mul(M.y.mul(.0045).add(.85)),tp=t.max(0).toVar(),bu=M.xyz.add(ri.mul(R).mul(float(1).sub(exp_(tp.mul(-2.1))))).sub(vec3(0,tp.mul(tp).mul(.85),0));
+  const P=mix(bu,auf,steig).toVar(),le=smoothstep(mix(1.7,2.7,h3),mix(.6,1.2,h3),tp),fl=sin(U.zeit.mul(mix(19,31,h1)).add(h2.mul(50))).mul(.45).add(.55),hell=select(steig.greaterThan(.5),float(.55).mul(step(.001,u0)).mul(float(1).sub(k.div(12))),step(0,t).mul(le).mul(mix(1,fl,smoothstep(.5,1.4,tp)))).toVar();
+  // Spiegelbild: Punkt auf dem Wasser, an dem man die Rakete gespiegelt sieht
+  const C=cameraPosition,q=C.y.div(C.y.add(P.y).max(.1)),S_=vec3(mix(C.x,P.x,q),.16,mix(C.z,P.z,q)),Z=mix(P,S_,sp).toVar(),gr=mix(.40,.26,smoothstep(0,2,tp)).mul(select(sp.greaterThan(.5),q.mul(2.2),float(1)));
+  vU.assign(positionLocal.xy);vF.assign(mix(mix(fw.f.element(r),vec3(1,.92,.8),exp_(tp.mul(-7))),vec3(1,.55,.2),steig).mul(hell).mul(mix(1,.20,sp)));
+  return cameraProjectionMatrix.mul(zurKamera(Z,positionLocal.xy.mul(gr).mul(vec2(1,select(sp.greaterThan(.5),float(3.4),float(1))))))})();
+ m.colorNode=Fn(()=>{const l=length(vU),a=pow(max(float(1).sub(l),0),2.2);return vec4(vF.mul(a).mul(4.2).div(max(U.himmel.r,.12).mul(.8).add(.35)),1)})();
+ const me=new T.Mesh(g,m);me.name='Feuerwerk';me.frustumCulled=false;me.renderOrder=32;me.visible=false;szene.add(me);fw.mesh=me;
+ const r=zufall(29);W.takt.push(()=>{if(!me.visible)return;if(W.t>fw.bis+4){me.visible=false;return}if(W.t>fw.naechste&&W.t<fw.bis){const K=W.kamera,i=fw.nr++%RAK,f=SALZ[fw.nr%SALZ.length];K.getWorldDirection(_v3);const h=K.fov*Math.PI/360,w=Math.atan2(_v3.x,_v3.z)+(r()*2-1)*Math.atan(Math.tan(h)*K.aspect)*.82,d=58+r()*44;
+  fw.m.array[i].set(K.position.x+Math.sin(w)*d,K.position.y+d*Math.tan(Math.asin(_v3.y)+h*(.12+r()*.6)),K.position.z+Math.cos(w)*d,W.t+1.15);fw.f.array[i].set(...f);fw.naechste=W.t+.26+r()*.5;effekte.rakete?.(W.kamera.position.distanceTo(_v3.set(fw.m.array[i].x,fw.m.array[i].y,fw.m.array[i].z)))}});
+}
+export function effekteBau(szene){rauch(szene);moewen(szene);falter(szene);spritzerBau(szene);leuchtfeuer(szene);staub(szene);funkenBau(szene);futterBau(szene);feuerwerkBau(szene);effekte.feuerwerk=feuerwerk;W.takt.push(()=>{effekte.nacht.value=W.zeit==='nacht'?1:0})}

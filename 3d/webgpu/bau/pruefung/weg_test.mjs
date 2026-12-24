@@ -1,0 +1,13 @@
+// Wegsuche ohne Browser pruefen: Laufkarte + Hoehen laden, Wege zwischen allen Zielen suchen, Punkte pruefen
+import fs from 'fs';import os from 'os';import zlib from 'zlib';
+const Q=new URL('../../',import.meta.url).pathname,karte=zlib.gunzipSync(fs.readFileSync(Q+'assets/karte.gz')),v=new Uint8Array(karte.buffer,karte.byteOffset,1<<20);
+const inf=JSON.parse(fs.readFileSync(Q+'assets/gelaende/gelaende.json')),hb=zlib.gunzipSync(fs.readFileSync(Q+'assets/gelaende/hoehe.bin.gz')),N=inf.n,H=new Float32Array(N*N);for(let j=0;j<N;j++){let w=0;for(let i=0;i<N;i++){const q=j*N+i;w=(w+hb[q]+(hb[N*N+q]<<8))&65535;H[q]=inf.min+w/65535*(inf.max-inf.min)}}
+const hoehe=(x,z)=>{let u=(x+128)*2,w=(z+128)*2;u=u<0?0:u>N-1.001?N-1.001:u;w=w<0?0:w>N-1.001?N-1.001:w;const i=u|0,j=w|0,a=u-i,b=w-j,q=j*N+i;return(H[q]*(1-a)+H[q+1]*a)*(1-b)+(H[q+N]*(1-a)+H[q+N+1]*a)*b};
+let k=fs.readFileSync(Q+'src/karte.js','utf8').replace(/import .*\n/g,'').replace("export async function karteLaden(){const a=new Uint8Array(await entpacke('karte',.3));karte.v=a.subarray(0,1<<20);karte.d=a.subarray(1<<20)}",'');
+const T=fs.mkdtempSync(os.tmpdir()+'/weg-');fs.writeFileSync(T+'/_karte.mjs','export let hoehe;export const setz=(f,v)=>{hoehe=f;karte.v=v};'+k);
+fs.writeFileSync(T+'/_weg.mjs',fs.readFileSync(Q+'src/weg.js','utf8').replace("'./karte.js'","'./_karte.mjs'"));
+const K=await import('file://'+T+'/_karte.mjs');K.setz(hoehe,v);const {weg}=await import('file://'+T+'/_weg.mjs');
+const O={start:[5.3,20.2],hanne:[14.2,-40.2],finn:[11.6,-10.9],tuer:[16.2,3.2],lotte:[11.2,13.75],jorge:[-13.6,9.6],ole:[-45.6,10.4],mia:[34.3,-4.9],bodo:[17.6,25.9],kira:[1.4,55.2],sami:[20.2,55],salzling:[47.6,66.3],destillo:[23.6,57.6],sandkrab:[-2.6,61.6],ferrox:[13.4,84],t_saline:[34.4,70.4],t_gradier:[86.2,66.6],t_siede:[20,58.4],truhe:[15.8,-42.2]};
+const L=Object.entries(O);let schlecht=0,mx=0;for(const [a,p] of L)for(const [b,q] of L){if(a===b)continue;const t=performance.now(),w=weg(p[0],p[1],q[0],q[1],1.7),ms=performance.now()-t;mx=Math.max(mx,ms);const e=w&&w.at(-1),r=w?Math.hypot(e[0]-q[0],e[1]-q[1]):99;if(!w||r>2.3){schlecht++;console.log(a,'->',b,w?'endet '+r.toFixed(1)+' m davor':'kein Weg')}}
+console.log('Wege',L.length*(L.length-1),'schlecht',schlecht,'laengste Suche',mx.toFixed(0)+' ms');
+for(const [a,b] of [['start','hanne'],['hanne','ferrox'],['tuer','mia'],['ole','t_gradier']]){const w=weg(...O[a],...O[b],1.7);let l=0;for(let i=1;i<w.length;i++)l+=Math.hypot(w[i][0]-w[i-1][0],w[i][1]-w[i-1][1]);console.log(a,b,w.length+' Punkte',l.toFixed(0)+' m',w.map(p=>p.map(v=>v.toFixed(0)).join()).join(' ').slice(0,200))}

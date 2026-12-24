@@ -4,7 +4,7 @@ import {hoehe} from './gelaende.js';
 export const karte={v:null,d:null};
 export async function karteLaden(){const a=new Uint8Array(await entpacke('karte',.3));karte.v=a.subarray(0,1<<20);karte.d=a.subarray(1<<20)}
 const zelle=(x,z)=>{const i=(x+128)*4|0,j=(z+128)*4|0;return x>-128&&z>-128&&i<1024&&j<1024?karte.v[j*1024+i]:0};
-export const frei=(x,z)=>zelle(x,z)>0;
+export const frei=(x,z)=>zelle(x,z)>0,gebaut=(x,z)=>zelle(x,z)>=100;   // gebaut: Kai, Pier, Treppen
 export function steh(x,z){ // Hoehe der Standflaeche, zwischen den Zellen gemittelt
  const u=(x+128)*4-.5,w=(z+128)*4-.5,i=Math.floor(u),j=Math.floor(w),a=u-i,b=w-j;let s=0,g=0;
  for(const [p,q,k] of [[i,j,(1-a)*(1-b)],[i+1,j,a*(1-b)],[i,j+1,(1-a)*b],[i+1,j+1,a*b]]){const v=p>=0&&q>=0&&p<1024&&q<1024?karte.v[q*1024+p]:0;if(!v||k<1e-4)continue;s+=k*(v>=100?(v-100)/60:hoehe(x,z)+(v-1)*.01);g+=k}

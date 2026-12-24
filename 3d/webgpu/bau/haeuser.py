@@ -53,7 +53,7 @@ def schornstein(M,p,h,b=.62,t=.62,layer='ziegel2',tint=(.9,.85,.85)):
     SCHLOTE.append([round(float(v),2) for v in (*(np.asarray(p,float)+np.array([0,h+.4,0])),b)])
     f=F(p,(0,0,1),(0,1,0));M.kasten(f,-b/2,b/2,-1.4,h,-t/2,t/2,layer,tint,teil=1.);M.kasten(f,-b/2-.07,b/2+.07,h-.32,h-.14,-t/2-.07,t/2+.07,layer,tint,fase=.015);M.kasten(f,-b/2-.04,b/2+.04,h,h+.07,-t/2-.04,t/2+.04,'quader',(.7,.7,.7),fase=.015)
     for s in (-.15,.15):M.dreh(f.p(s,h+.06),[(.1,0),(.085,.34)],10,'pfannen',(1,.9,.85))
-def speicher(M,B,b,t,tr,gi,st='ziegel',giebel='treppe',farbe=None,uhr=0,frei=(0,0),laden=None,**k):
+def speicher(M,B,b,t,tr,gi,st='ziegel',giebel='treppe',farbe=None,uhr=0,frei=(0,0),laden=None,schild=0,dachton=None,**k):
     r=M.rng;tw=np.array(farbe if farbe else (1,1,1))*(1.0 if farbe else r.uniform(.92,1.08));M.off=(r.random()*5,r.random()*5);steinf=(1.02,1.0,.96)
     um,kap=(treppengiebel if giebel=='treppe' else volutengiebel)(b,tr,gi);S,N_,R=seiten(B,b,t);auf=[];fe=[];eg=3.55
     put=st=='putz';laden=laden if laden is not None else [GRUEN,BLAU,ROT,DUNKEL][int(r.integers(4))];rf=WEISS
@@ -63,7 +63,8 @@ def speicher(M,B,b,t,tr,gi,st='ziegel',giebel='treppe',farbe=None,uhr=0,frei=(0,
     while v+2.1<tr+.4:
         c=[.16,.335,.665,.84] if b>7.5 else [.18,.82];
         for q in c:fe.append((b*q,v+.55,.88 if b>7.5 else 1.0,1.38,.17,(2,3)))
-        auf.append(dict(u=b/2,v0=v+.28,b=1.12,h=1.75,s=.2,luke=1));v+=2.45;ge+=1
+        if not (schild and ge==0):auf.append(dict(u=b/2,v0=v+.28,b=1.12,h=1.75,s=.2,luke=1))   # Platz fuer das Schriftbrett
+        v+=2.45;ge+=1
     # Giebelfelder: Fenster in der Mitte, Blendnischen aussen
     nis=[]
     y=tr+.55;auf.append(dict(u=b/2,v0=y,b=1.02,h=1.55,s=.2,luke=1))
@@ -113,6 +114,7 @@ def speicher(M,B,b,t,tr,gi,st='ziegel',giebel='treppe',farbe=None,uhr=0,frei=(0,
     for x in rf_:
         if rp.contains(bogen(*x)):fenster(M,R,*x,spr=(2,3));M.leibung(R,bogen(*x),0,-.3,st,tw*.95)
     dl='pfannen' if r.random()<.6 else 'pfannen2';dt=np.array([1,1,1])*r.uniform(.85,1.12);sl=math.hypot(b/2,rid);ue=.14
+    if dachton:dl,dt='pfannen',np.array(dachton)
     a=b/2/sl;h_=rid/sl
     for f,u_ in ((N_,1),(S,-1)):
         vv=B.u*u_*a+B.v*h_;o=(B.p(0,tr,-t-ue) if u_>0 else B.p(b,tr,-.4))-vv*.12+np.cross(f.u,vv)*.07;g=dach(M,o,f.u,vv,Box(0,0,t+ue-.4,sl+.12),dl,dt)

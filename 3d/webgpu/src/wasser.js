@@ -8,7 +8,7 @@ import {himmelGrob,himmelFarbe,nebelFarbe} from './himmel.js';
 import {G} from './gelaende.js';
 import {S} from './schichten.js';
 const Erg=struct({licht:'vec3',n:'vec3',r:'float',schaum:'float'},'Wasser');
-export const wasser={};
+export const wasser={oel:uniform(0)};
 const tt=new T.DepthTexture(1,1);tt.type=T.FloatType;tt.name='Tiefe hinter dem Wasser';
 export const SZ=viewportTexture(screenUV,null,new T.FramebufferTexture()),TZ=viewportDepthTexture(screenUV,null,tt);
 export const tiefeZu=d=>depthToViewZ(d,cameraNear,cameraFar,W.kamera);
@@ -44,7 +44,7 @@ export async function wasserBau(szene){
  const lage=(xz)=>{const d=length(xz.sub(mitte)),w0=smoothstep(420,120,d),w1=smoothstep(60,14,d),tief=grund(xz).negate(),fl=smoothstep(-.1,1.6,tief).mul(.8).add(.2);
   const inn=max(abs(xz.x),abs(xz.y)).lessThan(127).select(fl,float(1));
   return L0[0].sample(wellen.uv(xz,0)).level(0).xyz.mul(w0).add(L0[1].sample(wellen.uv(xz,1)).level(0).xyz.mul(w1)).mul(inn)};
- const flach=varying(vec2(0),'vWasserXZ');
+ wasser.lage=lage;const flach=varying(vec2(0),'vWasserXZ');
  m.positionNode=Fn(()=>{const xz=positionLocal.xz.add(mitte).toVar(),v=lage(xz).toVar();flach.assign(xz);const q=vec3(xz.x,0,xz.y).add(v);positionPrevious.assign(q);return q})();
  const e=Fn(()=>{
   const xz=flach,P=positionWorld,V=normalize(P.sub(cameraPosition)).toVar(),dist=length(P.sub(cameraPosition)).toVar(),gn=grund(xz).toVar(),drin=max(abs(xz.x),abs(xz.y)).lessThan(127).select(float(1),float(0)),tief=mix(float(6),P.y.sub(gn).max(0),drin).toVar();
@@ -75,7 +75,11 @@ export async function wasserBau(szene){
   const kante=smoothstep(.16,.0,tief).mul(drin),koerperNah=smoothstep(.42,.0,weg.mul(max(V.y.negate(),.12))).mul(.55).mul(smoothstep(90,30,dist));
   const kaemme=smoothstep(.30,.62,a.w.mul(-1).add(b.w.mul(-.25))).mul(boe).mul(.4);
   const sm=clamp(saum.mul(1.05).add(kante).add(koerperNah).add(kaemme),0,1).toVar(),schaum=smoothstep(float(1).sub(sm).mul(.92).add(.06),float(1).sub(sm).mul(.92).add(.36),ff).mul(smoothstep(0,.12,sm)).toVar();
-  const l=mix(koerper.mul(float(1).sub(F)).add(him.mul(F)),licht.mul(.24),schaum.mul(.88));
+  const l=mix(koerper.mul(float(1).sub(F)).add(him.mul(F)),licht.mul(.24),schaum.mul(.88)).toVar();
+  // Oelfilm (Auftrag von Ole): duenne Schicht, die je nach Dicke und Blickwinkel in Regenbogenfarben schillert
+  If(wasser.oel.greaterThan(.01).and(length(xz.sub(vec2(-50.5,8.6))).lessThan(9)),()=>{const zi=U.zeit,o=xz.add(sl.mul(.25)),n1=S.r.sample(o.mul(.043).add(vec2(zi.mul(.0021),zi.mul(-.0016)))).toVar(),n2=S.r.sample(o.mul(.16).add(n1.rg.mul(.35)).add(vec2(zi.mul(-.004),0))).toVar(),r_=length(xz.sub(vec2(-50.5,8.6)).mul(vec2(1,.82)));
+   const fl=smoothstep(.40,.56,n1.r.mul(.62).add(n2.g.mul(.38)).add(smoothstep(7.5,1.5,r_).mul(.34)).sub(.17)).mul(smoothstep(8.2,5.5,r_)).mul(wasser.oel).mul(float(1).sub(schaum)).toVar(),dick=n2.r.mul(2.1).add(n1.b.mul(1.7)).add(fl.mul(.9)).mul(mix(1,.72,pow(float(1).sub(co),2))).mul(6.283).toVar(),far=vec3(sin(dick),sin(dick.add(2.1)),sin(dick.add(4.2))).mul(.5).add(.5);
+   l.assign(mix(l,mix(koerper.mul(vec3(.62,.56,.46)),him,clamp(F.mul(1.7).add(.05),0,1)).add(him.add(licht.mul(.05)).mul(far.sub(.32)).mul(.34)).max(0),fl))});
   return Erg(l,N,mix(rauh,.8,schaum),schaum);
  })().toVar();
  m.emissiveNode=e.get('licht');m.normalNode=normalize(cameraViewMatrix.mul(vec4(e.get('n'),0)).xyz);m.roughnessNode=e.get('r');m.colorNode=vec3(0);

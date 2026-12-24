@@ -5,6 +5,7 @@ import {W,U,lade} from './welt.js';
 import {S,nPack,ktxBild,stapel,NAMEN} from './schichten.js';
 import {netzLaden,netzSetzen,tangenten} from './netze.js';
 import {LAMPE} from './gelaende.js';
+import {wechselDazu} from './stadt.js';
 export const scan={pix:uniform(.0014)};const Erg=struct({c:'vec3',r:'float',n:'vec3',e:'vec3',ao:'float'},'Scan'),FELS=NAMEN.indexOf('fels');
 function material(A_,N_,opt={}){
  const m=new T.MeshStandardNodeMaterial({metalness:0,side:opt.stoff||opt.seil?T.DoubleSide:T.FrontSide}),P=positionWorld,vT=varying(attribute('ton','vec4'),'vTon'),vI=varying(attribute('info','vec4'),'vInfo');
@@ -49,9 +50,9 @@ export async function scanBau(szene){W.takt.push(()=>{const h=W.R.getDrawingBuff
  const [N,TA,ka,kn,ga,gn]=await Promise.all([netzLaden('scan.netz',3),lade('taue.json','json'),alle('k','a',17),alle('k','n',17),alle('g','a',2),alle('g','n',2)]);
 const [kA,gA]=[ka,ga].map(l=>texture(stapel(l,T.SRGBColorSpace))),[kN,gN]=[kn,gn].map(l=>texture(stapel(l,T.NoColorSpace)));
  const stoff=material(kA,kN,{stoff:1}),holz=material(kA,kN,{}),fe=material(kA,kN,{fels:.35}),M={gross_rumpf:material(gA,gN,{schiff:1}),klippen:material(gA,gN,{fels:1}),gross_oben:material(kA,kN,{seil:.55}),gross_segel:stoff,mittel:material(kA,kN,{schiff:1,seil:.4}),felsen_n:fe,felsen_s:fe,kram:holz,boje:holz};
- const mesh=n=>{const x=netzSetzen(new T.Mesh(N[n],M[n]));x.name='Scan '+n;x.castShadow=x.receiveShadow=true;return x};scan.teile={};
+ const mesh=n=>{const x=netzSetzen(new T.Mesh(N[n],M[n]||holz));x.name='Scan '+n;x.castShadow=x.receiveShadow=true;return x};scan.teile={};
  for(const n in N)scan.teile[n]=mesh(n);
- for(const n of ['klippen','felsen_n','felsen_s','kram']){scan.teile[n].matrixAutoUpdate=false;szene.add(scan.teile[n]);schattenDazu(scan.teile[n],n)}
+ for(const n in N)if(!M[n]||['klippen','felsen_n','felsen_s','kram'].includes(n)){const x=scan.teile[n];x.matrixAutoUpdate=false;szene.add(x);const s=schattenDazu(x,n);wechselDazu(n,x,s===x?null:s)}
  // Schiffe wiegen sich leicht um ihre Schwimmlage
  const wiege=(l,x,z,a,ph)=>{const g=new T.Group(),i=new T.Group();g.position.set(x,0,z);i.position.set(-x,0,-z);l.forEach(n=>{i.add(scan.teile[n]);schattenDazu(scan.teile[n],n)});g.add(i);szene.add(g);W.takt.push(()=>{const t=W.t*.55+ph;g.position.y=Math.sin(t)*.045*a;g.rotation.set(Math.sin(t*.83+1)*.0085*a,0,Math.sin(t*.61)*.004*a)});return g};
  scan.schiff=wiege(['gross_rumpf','gross_oben','gross_segel'],-23,2.9,1,0);scan.fern=wiege(['mittel'],-66,-31,2.2,2);scan.schiff.children[0].add(taue(TA.schiff));scan.fern.children[0].add(taue(TA.fern));
