@@ -3,12 +3,12 @@
 Nur nötig, wenn an Gelände, Häusern, Labor, Bildern oder Klängen etwas geändert wird. Zum Spielen reichen `index.html`, `probe.js`, `lib/` und `assets/`.
 Wer nur Texte, Abläufe oder die Bedienung ändert (Ordner `src/`), braucht nur den letzten Schritt (`neu.sh … seite`).
 
-**Arbeitsordner** (außerhalb des Projekts, einige GB): enthält `ph/` (Vorlagen von Poly Haven, siehe `../LIZENZEN.md`), `bau/` (Verknüpfung auf diesen Ordner),
-ein Python 3.13 mit `bpy numpy scipy opencv-python shapely mapbox_earcut embreex pillow scikit-image` und ein `node_modules` mit
-`three@0.188 @gltf-transform/core @gltf-transform/extensions meshoptimizer esbuild ktx2-encoder sharp qrcode-generator@2.0.4`.
+**Arbeitsordner** (außerhalb des Projekts, etwa 2 GB): `bau/einrichten.sh <Arbeitsordner>` legt ihn an, mit Python 3.13 samt Blender (`bpy`), three.js r188 und den übrigen Werkzeugen in `node_modules`,
+den Verknüpfungen `bau/` und `src/` und einer Startfüllung aus den fertigen Dateien. So läuft jeder Bauschritt für sich allein. Vorlagen von Poly Haven kommen mit `bau/hole.py` nach `ph/` (Aufruf steht oben in der Datei).
 Alle Befehle laufen im Arbeitsordner. Die `.mjs`-Dateien dafür dorthin kopieren (`neu.sh` macht das selbst).
 
 ## Einmalig: Bilder und Vorlagen
+Vorlagen vorher laden: `python3 -I bau/hole.py schichten scans labor himmel baeume` (oder nur, was gebraucht wird; zusammen etwa 2 GB).
 1. Bilder: `python bau/schichten.py`, `python bau/dornen.py`, `python bau/scan_tex.py`, `python bau/labor_tex.py`, `python bau/zweige.py tafel`, `python bau/baeume.py bilder`,
    dann `node ktx.mjs` mit `bau/auftrag_bilder.json`, `auftrag_scan.json`, `auftrag_labor.json` und `auftrag_baum.json`; Himmel: `python bau/himmel.py`; Schaum: `python bau/schaum.py`
 2. Scans vereinfachen: `node scans.mjs` (Taue der Schiffe kommen als Mittellinien in eigene Dateien, `scan.js` zeichnet sie als Bänder), fürs Labor `LISTE=bau/labor_scans.json node scans.mjs`
@@ -22,7 +22,7 @@ Alle Befehle laufen im Arbeitsordner. Die `.mjs`-Dateien dafür dorthin kopieren
 |---|---|---|
 | `gelaende` | Höhen, Wege, Wiese, Strand | `plan.py`, `gelaende.py` (danach läuft die Stadt mit) |
 | `stadt` | Häuser, Schiffe, Laternen, Brunnen, Bus, Tafeln, Kleinkram, Laufkarte | `stadt.py`, `haeuser.py`, `anlagen.py`, `ausbau.py`, `karte.py` |
-| `labor` | Raum und Möbel des Trennlabors | `labor.py` |
+| `labor` | Raum und Möbel des Trennlabors (vorher einmal `labor_tex.py` und die Labor-Scans, siehe oben) | `labor.py` |
 | `figuren` | Forscher, Leute, Stoffmon aus `3d/models/` | `figuren.mjs`, `figuren.py` |
 | `tiere` | Möwe, Taube, Enten, Katzen, Hase, Fisch (Form, Farbe, Bewegungen) | `tiere.py`, `figuren.mjs`, `figuren.py` |
 | `seite` | nur `src/` neu bündeln | `buendeln.mjs` |
@@ -32,6 +32,10 @@ Alle Befehle laufen im Arbeitsordner. Die `.mjs`-Dateien dafür dorthin kopieren
 - Wie sich die Tiere verhalten (wo sie sitzen, wann sie wegfliegen), steht in `src/tiere.js`. Die Sitzplätze der Möwen legt `stadt` fest (`sitze` in `stadt.json`).
 - Die Geräte der acht Trennverfahren stehen in `src/geraete.js`, sie brauchen keinen Bauschritt.
 
+## Weitere Städte
+Auftrag für die nächsten Städte: `../AUFTRAG_NEUE_STADT.md`. Dafür gibt es hier `neue_stadt.py` (legt das Gerüst einer neuen Stadt an), `kern.mjs` (Brücke zum 2D-Spiel als `src/kern.js`) und
+`inventar.mjs` (listet Aufträge, Versuche, Leute, Stoffmon und Gegenstände einer Welt aus dem bisherigen Spiel auf).
+
 ## Prüfen
 - `node bau/vergleich.mjs`: Trennregeln und Texte sind Wort für Wort gleich mit dem bisherigen Salzhafen (`3d/salzhafen.html`).
 - `node bau/pruefung/weg_test.mjs`: Findet der Forscher zu jedem Ziel einen Weg?
@@ -39,6 +43,7 @@ Alle Befehle laufen im Arbeitsordner. Die `.mjs`-Dateien dafür dorthin kopieren
   spielt beide Salzhäfen mit denselben Klicks ganz durch und vergleicht nach jedem Schritt den Spielstand.
 - `node bau/pruefung/stueck.js …`: einzelne Szenen mit einem Spielstand aus `pruefung/staende/` laden und Bilder machen; Bausteine dafür in `pruefung/helfer.sh`.
   Braucht Playwright mit Chromium. Ohne Grafikkarte dauert ein Bild einige Sekunden.
+- `node bau/pruefung/echt.js Breite Höhe '?stufe=0' 45000`: startet die echte Seite ohne Testzusatz und zeigt Fehlermeldungen (Bild `echt.png`).
 - `node bau/pruefung/tierschau.mjs …`: Bild der Tiere aus der Nähe, ohne das Spiel zu starten.
 
 **Zusätze in der Adresse:** `?zeit=nacht` (mittag, abend, abendrot, nacht), `?stufe=0` bis `3` (feste Grafikstufe),
