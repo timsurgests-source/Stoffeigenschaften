@@ -1,21 +1,42 @@
-# So wird die Probewelt gebaut
+# So wird der neue Salzhafen gebaut
 
-Nur nötig, wenn an Gelände, Häusern oder Bildern etwas geändert wird. Zum Spielen reichen `index.html`, `probe.js`, `lib/` und `assets/`.
+Nur nötig, wenn an Gelände, Häusern, Labor, Bildern oder Klängen etwas geändert wird. Zum Spielen reichen `index.html`, `probe.js`, `lib/` und `assets/`.
+Wer nur Texte, Abläufe oder die Bedienung ändert (Ordner `src/`), braucht nur den letzten Schritt (`neu.sh … seite`).
 
 **Arbeitsordner** (außerhalb des Projekts, einige GB): enthält `ph/` (Vorlagen von Poly Haven, siehe `../LIZENZEN.md`), `bau/` (Verknüpfung auf diesen Ordner),
-ein Python 3.13 mit `bpy numpy scipy opencv-python shapely mapbox_earcut embreex` und ein `node_modules` mit
-`three@0.188 @gltf-transform/core @gltf-transform/extensions meshoptimizer esbuild ktx2-encoder sharp`.
-Alle Befehle laufen im Arbeitsordner. Die `.mjs`-Dateien dafür dorthin kopieren.
+ein Python 3.13 mit `bpy numpy scipy opencv-python shapely mapbox_earcut embreex pillow` und ein `node_modules` mit
+`three@0.188 @gltf-transform/core @gltf-transform/extensions meshoptimizer esbuild ktx2-encoder sharp qrcode-generator@2.0.4`.
+Alle Befehle laufen im Arbeitsordner. Die `.mjs`-Dateien dafür dorthin kopieren (`neu.sh` macht das selbst).
 
-1. Bilder: `python bau/schichten.py`, `python bau/dornen.py`, `python bau/scan_tex.py`, `python bau/zweige.py tafel`, `python bau/baeume.py bilder`,
-   dann `node ktx.mjs bau/auftrag_bilder.json` und `node ktx.mjs auftrag_scan.json`; Himmel: `python bau/himmel.py`; Schaum: `python bau/schaum.py`
-2. Scans vereinfachen: `node scans.mjs` (Taue der Schiffe kommen als Mittellinien in eigene Dateien, `scan.js` zeichnet sie als Bänder)
-3. Gelände: `python bau/gelaende.py`, `node gelaende_netz.mjs`, `python bau/gelaende_webp.py`
-4. Bäume: `python bau/baeume.py`, `node packen.mjs welt_roh/baum fertig/baum.netz`
-5. Stadt: `python bau/stadt.py`, `node schattennetz.mjs`, dann `packen.mjs` für `stadt`, `scan` und `schatten`
-6. Laufkarte: `python bau/karte.py`
-7. Figuren: `node figuren.mjs ../3d/models name:dreiecke:dreiecke_fern …`, `python bau/figuren.py name …`, `node packen.mjs welt_roh/figuren fertig/figuren.netz`
-8. Übernehmen und bündeln: `bau/uebernehmen.sh <Arbeitsordner>`, dann `NODE_ORT=<Arbeitsordner> node bau/buendeln.mjs`
+## Einmalig: Bilder und Vorlagen
+1. Bilder: `python bau/schichten.py`, `python bau/dornen.py`, `python bau/scan_tex.py`, `python bau/labor_tex.py`, `python bau/zweige.py tafel`, `python bau/baeume.py bilder`,
+   dann `node ktx.mjs` mit `bau/auftrag_bilder.json`, `auftrag_scan.json`, `auftrag_labor.json` und `auftrag_baum.json`; Himmel: `python bau/himmel.py`; Schaum: `python bau/schaum.py`
+2. Scans vereinfachen: `node scans.mjs` (Taue der Schiffe kommen als Mittellinien in eigene Dateien, `scan.js` zeichnet sie als Bänder), fürs Labor `LISTE=bau/labor_scans.json node scans.mjs`
+3. Bäume: `python bau/baeume.py`, `node packen.mjs welt_roh/baum fertig/baum.netz`
+4. Klänge: `python3 -I bau/klang.py hol ROH`, `python bau/klang.py bau ROH ZIEL`, die zwei Dateien aus ZIEL nach `../assets/klang/`
 
-**Zum Testen** kennt die Seite Zusätze in der Adresse: `?zeit=nacht` (mittag, abend, abendrot, nacht), `?stufe=0` bis `3` (feste Grafikstufe),
+## Nach Änderungen
+`PY=<Python des Arbeitsordners> bau/neu.sh <Arbeitsordner> …` baut den Teil neu, übernimmt ihn nach `../assets` und bündelt `../probe.js`:
+
+| Teil | wofür | Programme |
+|---|---|---|
+| `gelaende` | Höhen, Wege, Wiese, Strand | `plan.py`, `gelaende.py` (danach läuft die Stadt mit) |
+| `stadt` | Häuser, Schiffe, Laternen, Brunnen, Bus, Tafeln, Kleinkram, Laufkarte | `stadt.py`, `haeuser.py`, `anlagen.py`, `ausbau.py`, `karte.py` |
+| `labor` | Raum und Möbel des Trennlabors | `labor.py` |
+| `figuren` | Forscher, Leute, Stoffmon aus `3d/models/` | `figuren.mjs`, `figuren.py` |
+| `seite` | nur `src/` neu bündeln | `buendeln.mjs` |
+
+- Das Licht der Laternen ist fest eingerechnet. Neue Laterne: in `stadt.py` mit `lampe(…)` setzen, dann `stadt`.
+- Werden die Klippen in `stadt.py` anders gesetzt: `stadt`, dann `python bau/kante.py` (misst die Felskante), dann `gelaende`.
+- Die Geräte der acht Trennverfahren stehen in `src/geraete.js`, sie brauchen keinen Bauschritt.
+
+## Prüfen
+- `node bau/vergleich.mjs`: Trennregeln und Texte sind Wort für Wort gleich mit dem bisherigen Salzhafen (`3d/salzhafen.html`).
+- `node bau/pruefung/weg_test.mjs`: Findet der Forscher zu jedem Ziel einen Weg?
+- `node bau/pruefung/durch.js alt` und `… neu 360 270 0-12` (dann `12-24`, `24-40`), danach `python3 bau/pruefung/durch_vergleich.py`:
+  spielt beide Salzhäfen mit denselben Klicks ganz durch und vergleicht nach jedem Schritt den Spielstand.
+- `node bau/pruefung/stueck.js …`: einzelne Szenen mit einem Spielstand aus `pruefung/staende/` laden und Bilder machen; Bausteine dafür in `pruefung/helfer.sh`.
+  Braucht Playwright mit Chromium. Ohne Grafikkarte dauert ein Bild einige Sekunden.
+
+**Zusätze in der Adresse:** `?zeit=nacht` (mittag, abend, abendrot, nacht), `?stufe=0` bis `3` (feste Grafikstufe),
 `?kam=x,y,z,zx,zy,zz` (feste Kamera), `?test` (Bilder nur auf Befehl `lauf(n)`), `?test&spiel` (dazu die Spielkamera).

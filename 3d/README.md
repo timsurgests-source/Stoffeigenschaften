@@ -370,3 +370,18 @@ Wo das Gras wächst:
 
 Läuft das Spiel nach 4 Sekunden im Schnitt unter 45 Bildern pro Sekunde, schaltet es von selbst eine Stufe herunter.
 Zum Vergleichen gibt es `?gfx=0`, `gfx=1` und `gfx=2` (feste Stufe).
+
+## Neuer Salzhafen mit WebGPU (`3d/webgpu/`, Dezember 2026)
+
+Die Küstenwelt noch einmal ganz neu, mit der Grafiktechnik WebGPU: https://timsurgests-source.github.io/Stoffeigenschaften/3d/webgpu/
+Sie steht **neben** dem bisherigen Salzhafen (`3d/salzhafen.html`) und ist im Spiel noch nicht verlinkt.
+
+- **Inhalt wie bisher:** alle 7 Aufträge, Hannes große Prüfung mit Hafenfest, Trennlabor mit allen 8 Trennverfahren, 4 Küsten-Stoffmon
+  zum Füttern und Fangen, Salztruhe, Schautafeln, Forscherbuch, Ergebnis als QR-Code, Bodos Linie 7.
+- **Gleicher Spielstand:** Beide Salzhäfen lesen und schreiben `stoffmon3d-salzhafen`. Nur der neue schreibt zusätzlich
+  `stoffmon3d-salzhafen-neu` (Truhe, Ort, Tageszeit). Trennregeln und Texte sind Wort für Wort gleich (`src/regeln.js`).
+- **Neu:** Das Trennlabor ist ein echter Raum, jeder Versuch läuft als kleine Filmszene. Nach jedem Auftrag ändert sich etwas im Hafen
+  (Ölteppich weg, Brunnen klar …). Vier Tageszeiten, eigene Geräusche für Hafen, Schritte und Labor.
+- **Voraussetzung:** ein Browser mit WebGPU (Safari ab iOS/iPadOS 26, Chrome, Edge). Sonst zeigt die Seite einen Hinweis mit dem Weg zum bisherigen Salzhafen.
+- **Größe:** etwa 49 MB, beim zweiten Besuch meist schon gespeichert. Die Grafikstufe stellt sich von selbst ein (Menü → Grafik).
+- Bauen und Prüfen: `3d/webgpu/bau/LIESMICH.md`, Herkunft der Vorlagen: `3d/webgpu/LIZENZEN.md`.
