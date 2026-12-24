@@ -44,7 +44,7 @@ function material(){
     const gard=smoothstep(.0,.25,abs(fract(q.x.mul(5.3).add(sin(q.y.mul(1.7)).mul(.12))).sub(.5))).mul(.35).add(.65),vor=step(.45,vT.g);
     const innen=mix(zimmer(vec2(q.x,q.y.negate()),vt,z,an.mul(6.5).mul(U.fensterHell)),vec3(.78,.60,.40).mul(gard).mul(an.mul(1.6).mul(U.fensterHell).add(.05)),vor.mul(.55)).mul(vec3(1.35,.86,.44));
     const him=mix(vec3(.10,.085,.07).mul(U.sonneFarbe.g.mul(.22).add(.02)),himmelFarbe(normalize(vec3(R.x,max(R.y,.004),R.z))),smoothstep(-.03,.05,R.y)).mul(mix(.35,1,smoothstep(.12,.55,ao)));
-    em.assign(innen.mul(float(1).sub(F)).add(him.mul(F)));c.assign(vec3(.01));r.assign(.09);ao.assign(0)});
+    em.assign(innen.mul(float(1).sub(F)).add(him.mul(F)));em.addAssign(vec3(.92,1,1.22).mul(step(.975,z)).mul(step(10,P.x)).mul(U.laborblitz).mul(gard).mul(7));c.assign(vec3(.01));r.assign(.09);ao.assign(0)});
    If(art.equal(2),()=>{em.assign(vec3(1.0,.60,.26).mul(U.lampen.mul(U.lampen).mul(11).mul(U.fensterHell.mul(.8).add(.2)).add(.06)));c.assign(vec3(.3,.28,.24));r.assign(.3)});
    If(art.equal(3),()=>{ // Feuer: ziehende Flammen, unten hell, oben dunkler Rauch, Glut am Boden
     const t=U.zeit,h=clamp(q.y.negate().sub(.1),0,1).toVar(),z=S.r.sample(vec2(q.x.mul(.21),q.y.mul(.17).add(t.mul(.21)))).rg.sub(.5).mul(.55),k=S.r.sample(vec2(q.x.mul(.62),q.y.mul(.34).add(t.mul(.62))).add(z)).r.mul(.62).add(S.r.sample(vec2(q.x.mul(1.35).add(.3),q.y.mul(.72).add(t.mul(1.02))).add(z)).g.mul(.38)).toVar();
@@ -69,15 +69,22 @@ function material(){
  })().toVar();
  m.colorNode=e.get('c');m.roughnessNode=e.get('r');m.normalNode=normalize(cameraViewMatrix.mul(vec4(e.get('n'),0)).xyz);m.emissiveNode=e.get('e');m.aoNode=e.get('ao');return m;
 }
+// Dr. Phlogos Plakate: verbrennen mit gluehendem Rand, sobald U.plakat von 0 nach 1 laeuft (Kapitel 4)
+function plakate(){const m=material(),n=Fn(()=>{const q=vec2(positionWorld.x.add(positionWorld.z),positionWorld.y);return S.r.sample(q.mul(.55)).r.mul(.65).add(S.r.sample(q.mul(1.9)).g.mul(.35)).sub(U.plakat.mul(1.1)).add(.02)})();m.maskNode=n.greaterThan(0);m.emissiveNode=m.emissiveNode.add(vec3(6,1.5,.15).mul(smoothstep(.055,.0,n)).mul(step(.001,U.plakat)));return m}
 export async function stadtBau(szene){
  const [N,inf]=await Promise.all([netzLaden('stadt.netz',3),lade('stadt.json','json')]);stadt.info=inf;const m=material();stadt.mat=m;
- const mesh=n=>{const x=netzSetzen(new T.Mesh(N[n],m));x.name='Stadt '+n;x.castShadow=x.receiveShadow=true;return x},LOSE=['windrad','becher','wetterfahne','muehlrad','ballons','truhe_unten','truhe_deckel'];stadt.mesh=mesh;
- for(const n in N)if(!LOSE.includes(n)){const x=mesh(n);x.matrixAutoUpdate=false;szene.add(x);const s=schattenDazu(x,n);wechselDazu(n,x,s===x?null:s)}
+ const mesh=n=>{const x=netzSetzen(new T.Mesh(N[n],m));x.name='Stadt '+n;x.castShadow=x.receiveShadow=true;return x},LOSE=['windrad','becher','wetterfahne','muehlrad','ballons','truhe_unten','truhe_deckel','waagbalken','waagschale','wolle','gluehwolle','brunnenwasser'];stadt.mesh=mesh;
+ for(const n in N)if(!LOSE.includes(n)){const x=mesh(n);if(n==='vor_k4')x.material=plakate();x.matrixAutoUpdate=false;szene.add(x);const s=schattenDazu(x,n);wechselDazu(n,x,s===x?null:s)}
  const lose=(n,p)=>{const g=new T.Group(),x=mesh(n);g.add(x);schattenDazu(x,n);g.position.set(...p);szene.add(g);return g},w=inf.wetter;
  // Muehlrad laeuft immer, Windrad, Windmesser und Wetterfahne erst, wenn die Wetterstation arbeitet (Kapitel 1)
  const mr=lose('muehlrad',inf.muehlrad),wr=lose('windrad',w.windrad),be=lose('becher',w.becher),wf=lose('wetterfahne',w.fahne),bs=inf.ballons.map(p=>lose('ballons',p));
  stadt.ballons=bs;W.takt.push(dt=>{const k=U.k1.value,t=W.t;mr.rotation.x-=dt*.42;wr.rotation.x+=dt*2.1*k*(.8+.2*Math.sin(t*.37));be.rotation.y+=dt*5.5*k*(.75+.25*Math.sin(t*.61+1));wf.rotation.y=.36+k*(Math.sin(t*.43)*.22+Math.sin(t*1.7)*.05);
   bs.forEach((b,i)=>b.rotation.set(Math.sin(t*.7+i*2)*.05,Math.sin(t*.23+i)*.3,Math.cos(t*.9+i)*.05))});
+ // Schauwaage: Balken kippt wie eine echte Waage mit leichtem Nachschwingen, die Schalen haengen immer senkrecht. waage.soll = Neigung (Bogenmass), waage.verbrannt = rechte Seite ist verbrannte Eisenwolle
+ const wa=stadt.waage={soll:0,ist:0,v:0,verbrannt:false},wo=inf.schauwaage,wb=lose('waagbalken',wo),se=[-1,1].map(()=>lose('waagschale',wo)),ro=[lose('wolle',wo),lose('wolle',wo),lose('gluehwolle',wo)];
+ W.takt.push(dt=>{const h=Math.min(dt,.05);wa.v+=((wa.soll-wa.ist)*7-wa.v*1.5)*h;wa.ist+=wa.v*h;const a=wa.ist+(wa.soll?0:Math.sin(W.t*.6)*.006),y=-Math.sin(a)*1.72,z=Math.cos(a)*1.72;wb.rotation.x=a;[[se[0],-1],[se[1],1],[ro[0],-1],[ro[1],1],[ro[2],1]].forEach(([g,s])=>g.position.set(wo[0],wo[1]+s*y,wo[2]+s*z));ro[1].visible=!wa.verbrannt;ro[2].visible=wa.verbrannt});
+ // Brunnen auf dem Markt: Wasserspiegel steigt mit U.brunnen (Kapitel 5)
+ const bw=lose('brunnenwasser',inf.brunnen),by=inf.brunnen[1];W.takt.push(()=>{const k=U.brunnen.value;bw.visible=k>.01;bw.position.y=by+.44+.44*k});
  fahnen(szene,w.fahnen);
  // Lichtschein um die Laternen
  const L_=inf.lampen,p=[],e=[],ix=[];L_.forEach((l,i)=>{for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]]){p.push(l[0],l[1],l[2]);e.push(a,b,l[3],i)}const o=i*4;ix.push(o,o+1,o+2,o,o+2,o+3)});

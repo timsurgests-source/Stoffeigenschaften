@@ -75,9 +75,10 @@ export function boden(p,basisN,opt={}){
 }
 export function basisNormale(p){const n=G.normale.sample(p.xz.add(HW+.25).div(HW*2+.5)).rg.mul(2).sub(1);return vec3(n.x,n.x.mul(n.x).add(n.y.mul(n.y)).oneMinus().max(.0025).sqrt(),n.y)}
 export const LAMPE=vec3(30,16.5,6.6);           // Farbe x Staerke des Laternenlichts
-export const schalenLicht=(em,c,n,P,ao)=>If(U.schale.greaterThan(.005),()=>{   // Feuerschein der grossen Schale auf dem Markt, flackert
+export const schalenLicht=(em,c,n,P,ao)=>{If(U.blitz.w.greaterThan(.005),()=>{const l=U.blitz.xyz.sub(P).toVar(),d2=dot(l,l);em.addAssign(c.mul(U.blitzFarbe).mul(max(dot(n,l).div(d2.sqrt().add(.01)),0).mul(.9).add(.1)).div(d2.add(2)).mul(U.blitz.w).mul(ao))});   // kurzes helles Licht: Magnesium, Knallgas
+ If(U.schale.greaterThan(.005),()=>{   // Feuerschein der grossen Schale auf dem Markt, flackert
  const l=U.schaleOrt.sub(P).toVar(),d2=dot(l,l),t=U.zeit,fl=sin(t.mul(7.3)).mul(.07).add(sin(t.mul(12.7).add(1)).mul(.05)).add(sin(t.mul(3.1)).mul(.06)).add(1);
- em.addAssign(c.mul(vec3(1,.36,.09)).mul(max(dot(n,l).div(d2.sqrt().add(.01)),0).mul(.85).add(.15)).div(d2.add(3)).mul(U.schale.mul(95).mul(fl)).mul(ao))});
+ em.addAssign(c.mul(vec3(1,.36,.09)).mul(max(dot(n,l).div(d2.sqrt().add(.01)),0).mul(.85).add(.15)).div(d2.add(3)).mul(U.schale.mul(95).mul(fl)).mul(ao))})};
 export function bodenSchatten(p){return G.schatten?G.schatten.sample(p.xz.add(HW).div(HW*2)):vec4(1,0,0,1)}
 function bodenMaterial(){
  const m=new T.MeshStandardNodeMaterial({metalness:0}),p=positionWorld;

@@ -4,7 +4,7 @@ import {Fn,attribute,varying,vec3,vec4,float,mat3,storage,uniform,positionLocal,
 import {W,U,lade} from './welt.js';
 import {S} from './schichten.js';
 import {netzLaden} from './netze.js';
-import {LAMPE} from './gelaende.js';
+import {LAMPE,schalenLicht} from './gelaende.js';
 import {himmelFarbe,himmelGrob} from './himmel.js';
 import {stadt} from './stadt.js';
 export const figuren={liste:[],leucht:uniform(1),szene:null};   // szene = gerade gezeichneter Raum (Stadt oder Brennlabor)
@@ -23,7 +23,7 @@ function material(){
   e.addAssign(c.mul(vec3(1,.30,.16)).mul(him.mul(.10).add(U.sonneFarbe.mul(smoothstep(-.35,.5,dot(NW,U.sonne)).mul(.018)))).mul(ist(1)).mul(vT.a));              // Haut
   const R=reflect(V,NW).toVar();R.y.assign(abs(R.y));e.addAssign(himmelFarbe(R).mul(float(.04).add(pow(float(1).sub(nv),5).mul(.9))).mul(ist(5)));e.addAssign(c.mul(himmelGrob(NW.negate().add(vec3(0,.6,0)))).mul(.75).mul(ist(5)));
   e.addAssign(c.mul(ist(6)).mul(figuren.leucht));e.addAssign(c.mul(ist(7)).mul(figuren.leucht).mul(.22));
-  e.addAssign(c.mul(max(dot(NW,lam.xyz),0).mul(.85).add(.15)).mul(lam.w).mul(LAMPE).mul(U.lampen).mul(vT.a));return e})();
+  e.addAssign(c.mul(max(dot(NW,lam.xyz),0).mul(.85).add(.15)).mul(lam.w).mul(LAMPE).mul(U.lampen).mul(vT.a));schalenLicht(e,c,NW,positionWorld,vT.a);return e})();
  return m;
 }
 export class Figur{

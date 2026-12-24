@@ -8,7 +8,9 @@ import {gebaut} from './karte.js';
 import {stadt} from './stadt.js';
 import {GERAEUSCHE} from './orte.js';
 let c=null,aus=null,hall=null,musik=null,umw=null,haus=null,tisch=null,an=true;try{an=localStorage.getItem('stoffmon-ton')!=='0'}catch{}
-export const Ton={get an(){return an},get bereit(){return !!probe},grund,spiel(n){if(an&&ac()&&K[n])try{K[n]()}catch{}},schritt,raum,geraete,tier};
+export const Ton={get an(){return an},get bereit(){return !!probe},grund,spiel(n){if(an&&ac()&&K[n])try{K[n]()}catch{}},schritt,raum,geraete,tier,zisch(...a){if(an&&ac())zisch(...a)},probe(n,o){if(an&&probe)stueck(n,{ziel:aus,h:.15,...o})},
+ // Knall, der dreimal leiser und dumpfer vom Glutberg zurueckkommt
+ knall(v=1){if(!an||!ac())return;if(!berg){berg=c.createBiquadFilter();berg.type='lowpass';berg.frequency.value=720;berg.connect(aus);berg.connect(gain(.8,hall))}if(!probe)return zisch(0,.6,160,.7,.5*v,50,'lowpass');stueck('knall',{v:.9*v,h:.25,ziel:aus});[[.95,.42],[1.75,.22],[2.8,.11]].forEach(([t,a],i)=>stueck('knall',{v:a*v,k:.94-.05*i,pan:i%2?.5:-.5,t,ziel:berg}))}};let berg=null;
 // ---------- Grundgeruest ----------
 function ac(){
  if(!c){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;try{c=new A()}catch{return null}

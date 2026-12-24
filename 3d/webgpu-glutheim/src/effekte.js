@@ -115,6 +115,30 @@ function funkenBau(szene){
  m.colorNode=Fn(()=>{const u=abs(vU),st=max(float(1).sub(length(vU)),0),k=smoothstep(.16,0,min(u.x,u.y)).mul(st);return vec4(vec3(1,.62,.20).mul(pow(st,3).mul(3).add(k.mul(1.5))).mul(vA).mul(U.sonneFarbe.r.mul(.18).add(.45)),1)})();
  const me=new T.Mesh(g,m);me.name='Funken';me.frustumCulled=false;me.renderOrder=31;me.visible=false;szene.add(me);effekte.funken=me;W.takt.push(()=>{if(me.visible&&W.t-ft.value>3.4)me.visible=false});
 }
+// Kurzer Feuerball oder Lichtblitz: knall(Ort, Groesse in m, Farbe, Dauer). Das Licht auf Haeusern und Leuten macht U.blitz
+const KN=6,kn={o:uniformArray([...Array(KN)].map(()=>new T.Vector4(0,-500,0,-99)),'vec4'),f:uniformArray([...Array(KN)].map(()=>new T.Vector4(1,1,1,1)),'vec4'),nr:0,licht:0,d:1,h:0};
+export function blitzLicht(p,farbe,d,h){kn.licht=W.t;kn.d=d;kn.h=h;U.blitz.value.set(p.x,p.y,p.z,0);U.blitzFarbe.value.set(...farbe)}
+export function knall(p,r=1,farbe=[1,.45,.10],d=.7,licht=60){const i=kn.nr++%KN;kn.o.array[i].set(p.x,p.y,p.z,W.t);kn.f.array[i].set(...farbe,Math.round(r*10)*100+Math.min(d,9)*10);blitzLicht(p,farbe,d,licht);kn.mesh.visible=true;kn.an=W.t}
+function knallBau(szene){
+ const g=tafel(KN),m=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false,blending:T.AdditiveBlending}),vU=varying(vec2(0),'vKnU'),vF=varying(vec4(0),'vKnF');
+ m.vertexNode=Fn(()=>{const i=instanceIndex.toInt(),M=kn.o.element(i).toVar(),F=kn.f.element(i).toVar(),a=F.w.div(100).floor(),r=a.div(10),re=F.w.sub(a.mul(100)).div(10),t=U.zeit.sub(M.w).div(re).toVar();vU.assign(positionLocal.xy);vF.assign(vec4(F.xyz,t));return cameraProjectionMatrix.mul(zurKamera(M.xyz,positionLocal.xy.mul(r.mul(1.5)).mul(step(0,t)).mul(step(t,1))))})();
+ m.colorNode=Fn(()=>{const t=vF.w.toVar(),l=length(vU).toVar(),n=S.r.sample(vU.mul(.21).add(t.mul(.05))).r.sub(.5).mul(.65).add(S.r.sample(vU.mul(.6).sub(t.mul(.09))).g.sub(.5).mul(.4)),R=float(1).sub(exp_(t.mul(-9))).mul(.62),ball=smoothstep(R,R.mul(.25),l.add(n.mul(.55))).mul(pow(max(float(1).sub(t),0),1.6)),kern=exp_(l.mul(-4.5)).mul(exp_(t.mul(-7))),rand=smoothstep(1,.7,l);
+  return vec4(mix(vF.xyz,vec3(1,.93,.80),kern.mul(1.2).clamp(0,1)).mul(ball.mul(2.6).add(kern.mul(7))).mul(rand),1)})();
+ const me=kn.mesh=new T.Mesh(g,m);me.name='Knall';me.frustumCulled=false;me.renderOrder=33;me.visible=false;szene.add(me);
+ W.takt.push(()=>{const t=(W.t-kn.licht)/kn.d;U.blitz.value.w=t<1?kn.h*Math.pow(1-t,2.2)*(.85+.15*Math.sin(W.t*61)):0;if(me.visible&&W.t-kn.an>9)me.visible=false});
+}
+// Marktbrunnen: vier Wasserstrahlen und Ringe im Becken, wachsen mit U.brunnen
+function brunnenBau(szene){
+ const [cx,cy,cz,...L]=stadt.info.brunnen,P=[],E=[],I=[],n=12,k=7,v0=1.35,t1=.315;
+ L.forEach(([x,y,z,dx,dy,dz],j)=>{const s=P.length/3;for(let i=0;i<=n;i++){const t=i/n*t1,r=.017+.010*i/n;for(let a=0;a<=k;a++){const w=a/k*6.283;P.push(x+dx*v0*t-dz*Math.cos(w)*r,y-4.905*t*t+Math.sin(w)*r,z+dz*v0*t+dx*Math.cos(w)*r);E.push(a/k,i/n,j,0)}}for(let i=0;i<n;i++)for(let a=0;a<k;a++){const q=s+i*(k+1)+a;I.push(q,q+1,q+k+1,q+1,q+k+2,q+k+1)}
+  const q=P.length/3,lx=x+dx*v0*t1,lz=z+dz*v0*t1;for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]]){P.push(lx+a*.42,cy+.892,lz+b*.42);E.push(a,b,j,1)}I.push(q,q+2,q+1,q,q+3,q+2)});
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('ecke',new T.Float32BufferAttribute(E,4));g.setIndex(I);
+ const m=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,side:T.DoubleSide}),q=varying(attribute('ecke','vec4'),'vBrE');
+ m.colorNode=Fn(()=>{const t=U.zeit,hell=himmelGrob(vec3(0,1,0)).mul(.9).add(U.sonneFarbe.mul(.05)).add(vec3(1,.55,.25).mul(U.lampen).mul(.05)).toVar(),st=S.r.sample(vec2(q.x.mul(.35).add(q.z.mul(.3)),q.y.mul(.22).sub(t.mul(.55)))).r,strahl=smoothstep(.25,.75,st).mul(.55).add(.25).mul(smoothstep(U.brunnen.mul(1.3),U.brunnen.mul(1.3).sub(.2),q.y));
+  const l=length(q.xy).toVar(),ring=sin(l.mul(24).sub(t.mul(10)).add(q.z.mul(2))).mul(.5).add(.5).mul(smoothstep(1,.35,l)).mul(.34).add(smoothstep(.30,.05,l.add(S.r.sample(q.xy.mul(.7).add(t.mul(.4))).r.sub(.5).mul(.35))).mul(.75)).mul(smoothstep(.75,1,U.brunnen));
+  return vec4(hell.mul(mix(1.25,1.0,q.w)),mix(strahl,ring,q.w))})();
+ const me=new T.Mesh(g,m);me.name='Brunnenstrahlen';me.renderOrder=12;szene.add(me);W.takt.push(()=>{me.visible=U.brunnen.value>.01});
+}
 // Futter fliegt im Bogen vom Forscher zum Stoffmon
 let futter=null;const _m4=new T.Matrix4(),_v3=new T.Vector3(),_q4=new T.Quaternion(),_e3=new T.Euler(),_s3=new T.Vector3();
 export function futterFlug(von,nach,farbe){futter.t=0;futter.von.copy(von);futter.nach.copy(nach);futter.mesh.material.color.set(farbe);futter.mesh.visible=true}
@@ -141,4 +165,4 @@ function feuerwerkBau(szene){
  const r=zufall(29);W.takt.push(()=>{if(!me.visible)return;if(W.t>fw.bis+4){me.visible=false;return}if(W.t>fw.naechste&&W.t<fw.bis){const K=W.kamera,i=fw.nr++%RAK,f=SALZ[fw.nr%SALZ.length];K.getWorldDirection(_v3);const h=K.fov*Math.PI/360,w=Math.atan2(_v3.x,_v3.z)+(r()*2-1)*Math.atan(Math.tan(h)*K.aspect)*.82,d=58+r()*44;
   fw.m.array[i].set(K.position.x+Math.sin(w)*d,K.position.y+d*Math.tan(Math.asin(_v3.y)+h*(.12+r()*.6)),K.position.z+Math.cos(w)*d,W.t+1.15);fw.f.array[i].set(...f);fw.naechste=W.t+.26+r()*.5;effekte.rakete?.(W.kamera.position.distanceTo(_v3.set(fw.m.array[i].x,fw.m.array[i].y,fw.m.array[i].z)))}});
 }
-export function effekteBau(szene){rauch(szene);flammen(szene);glutflug(szene);dohlen(szene);falter(szene);staub(szene);funkenBau(szene);futterBau(szene);feuerwerkBau(szene);W.takt.push(()=>{effekte.nacht.value=W.zeit==='nacht'?1:0})}
+export function effekteBau(szene){rauch(szene);flammen(szene);glutflug(szene);dohlen(szene);falter(szene);staub(szene);funkenBau(szene);knallBau(szene);brunnenBau(szene);futterBau(szene);feuerwerkBau(szene);W.takt.push(()=>{effekte.nacht.value=W.zeit==='nacht'?1:0})}

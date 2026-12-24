@@ -90,7 +90,7 @@ function kameraZiel(dt){
 }
 // Stoffmon: huepfen in ihrer Gegend umher oder gleiten durch die Luft, dazwischen zeigen sie ihr Kunststueck
 function monTakt(f,dt){
- const m=f.m,p=f.pos;f.t-=dt;if(!f.sicht)return;
+ const m=f.m,p=f.pos;f.t-=dt;if(!f.sicht||f.regie)return;
  if(f.fest){f.dreh+=winkel(Math.atan2(held.pos.x-p.x,held.pos.z-p.z)-f.dreh)*(1-Math.exp(-dt*5));f.nach=null}
  else if(f.nach){const n=f.nach,u=Math.min(1,(n.u+=dt/n.dauer)),x=misch(n.a[0],n.b[0],u),z=misch(n.a[1],n.b[1],u);if(!frei(x,z)||Math.hypot(held.pos.x-x,held.pos.z-z)<.8)f.nach=null;else{p.x=x;p.z=z;f.hub=Math.abs(Math.sin(u*Math.PI*n.n))*.17}f.dreh+=winkel(Math.atan2(n.b[0]-n.a[0],n.b[1]-n.a[1])-f.dreh)*(1-Math.exp(-dt*6));if(u>=1)f.nach=null;if(!f.nach){f.hub=0;f.t=1+Math.random()*3}}
  else if(f.t<0){const k=Object.keys(f.akt).filter(n=>n!=='Idle');if(f.ziel==='Idle'&&Math.random()<.5){const n=k[Math.random()*k.length|0];f.spiele(n);f.t=f.akt[n].getClip().duration}
@@ -139,4 +139,4 @@ function anzeige(){
  let n=0;for(const e of dinge){if(e===z||e===nah||!A.wartet(e))continue;const d=held.pos.distanceTo(e.pos);if(d>42)continue;const q=bildort(_w.copy(e.pos).setY(e.pos.y+e.hoehe+.35));if(q.hinter||q.x<-20||q.x>innerWidth+20)continue;const m=marken[n]||(marken[n]=O.marke());n++;m.ding=e;m.onclick=()=>hin(m.ding);m.style.display='';m.style.opacity=klemm((42-d)/8,0,1)*.95;m.style.transform=`translate(-50%,-100%) translate(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px) scale(${klemm(1.25-d/60,.7,1.15).toFixed(2)})`}
  for(;n<marken.length;n++)marken[n].style.display='none';
 }
-Object.assign(spiel,{S,leute,tiere,dinge,joy,tat,tu,hin,takt,merken,frei_:frei,steh});
+spiel.auge=()=>{augeDa=false};Object.assign(spiel,{S,leute,tiere,dinge,joy,tat,tu,hin,takt,merken,frei_:frei,steh});

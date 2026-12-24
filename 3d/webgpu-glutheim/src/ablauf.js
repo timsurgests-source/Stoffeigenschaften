@@ -4,16 +4,17 @@ import * as T from 'three/webgpu';
 import {W,U} from './welt.js';
 import {loadCore} from './kern.js';
 import {FENSTER} from './fenster.js';
-import {lies,funde,punkte,fundDazu,urne,teamZurueck} from './stand.js';
+import {N,sichern,lies,funde,punkte,fundDazu,urne,teamZurueck} from './stand.js';
 import {ALLTAG,TIPP,THEMA,HOCHGRAS} from './orte.js';
 import {O,auftrag,fortschrittZeigen,tafel,tafelZu,rede,melden,warte,punkt,zeichen} from './oberflaeche.js';
 import {hilfe} from './buch.js';
 import {spiel,schau,nahSehen} from './spiel.js';
 import {stadt,wechselSetzen} from './stadt.js';
+import {kapitelSzene,szenenTakt} from './szenen.js';
 import {funken} from './effekte.js';
 import {Ton,leiser} from './ton.js';
 export const A={B:null,g:null,neu:false};const V=(x,y,z)=>new T.Vector3(x,y,z);
-let B=null,core=null,frei=false,war=false,z=null,fertig=[],feld=null;
+let B=null,core=null,frei=false,war=false,z=null,fertig=[],feld=null,gesehen=0,szene=false;   // gesehen = Kapitel, das die Stadt gerade zeigt
 // Laeuft im Innern des 2D-Spiels: Stand der Welt 4 herausgeben, Toene und Stimmen nach draussen melden (das 2D-Spiel selbst bleibt unveraendert)
 const ZUSATZ=`(function(){
 const B=window.B3D,ruf=(n,v)=>{try{B[n]&&B[n](v)}catch(e){console.warn(e)}};
@@ -21,6 +22,8 @@ window.AudioContext=window.webkitAudioContext=undefined;
 SFX.play=n=>{if(n==='catch')ruf('onFx','fang');if(SFX.on)ruf('onTon',n)};
 B.ton=v=>{if(SFX.on!==v)SFX.toggle();if(!v)TTS.stop()};
 const p0=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){if(!this.gemeldet){this.gemeldet=1;this.addEventListener('playing',()=>ruf('onStimme',true));for(const e of['pause','ended','error'])this.addEventListener(e,()=>ruf('onStimme',false))}return p0.apply(this,arguments)};
+const f0=c4Flush;c4Flush=()=>{if(!(B.halt&&B.halt()))f0()};B.flush=()=>f0();B.urkunde=()=>openScreen('c4end');   // neues Kapitel erst ansagen, wenn die 3D-Szene gelaufen ist
+ACT.phEnd=()=>{UI.screen=null;renderScreen();if(!(B.halt&&B.halt()))openScreen('c4end');return 'keep'};
 B.rede=()=>DLG;B.fenster=()=>UI.screen;B.ui=()=>UI;B.versuche=()=>EXPS4;
 B.glut=()=>{const k=c4Ch(),t=TASKS4.find(t=>t.ch===k&&!c4Done(t.id));return{kap:k,titel:CH4[Math.min(k,5)].n,kart:kartCount(),kartN:KART4.length,mon:caughtC4(),monN:SP4.length,medal:S.c4.medal,wer:t?t.npc:''}};
 })();
@@ -29,16 +32,21 @@ export async function kernLaden(){
  A.neu=!lies('stoffmon3d-kern')?.c4?.arrived;const frag=window.prompt;window.prompt=()=>'';                                     // nach dem Namen fragt die neue Stadt selbst (begruessung)
  try{({B,core}=await loadCore(4,ZUSATZ,FENSTER))}finally{window.prompt=frag}
  A.B=B;A.core=core;core.style.visibility='hidden';                                                                              // erst nach dem Anflug zu sehen
- B.onTon=n=>Ton.spiel(n);B.onStimme=leiser;B.onFx=k=>A.fx(k);B.ton(Ton.an);
+ B.halt=()=>frei&&gesehen&&B.glut().kap>gesehen;B.onTon=n=>Ton.spiel(n);B.onStimme=leiser;B.onFx=k=>A.fx(k);B.ton(Ton.an);
  B.onTravel=w=>{teamZurueck(B.S().team);spiel.merken();O.blende.style.opacity=1;setTimeout(()=>{location.href=w===1?'../kolbenhausen.html':w===2?'../salzhafen.html':'../welt.html?w='+w},450)};
 }
 O.kern=()=>frei&&B.busy();                                                                                                      // gerade ist ein Gespraech oder Fenster des Kerns offen
 // ---------- Jedes Bild: oeffnet oder schliesst sich im Kern etwas? ----------
 A.takt=()=>{
- if(!B)return;const b=O.kern();if(b===war)return;war=b;core.style.pointerEvents=b?'auto':'none';
+ if(!B)return;szenenTakt(W.dt);if(frei&&!szene&&A.g.kap>gesehen&&!O.offen()&&!spiel.S.redet&&!spiel.fahrt&&!spiel.foto&&!W.raum)neuesKapitel();
+ const b=O.kern();if(b===war)return;war=b;core.style.pointerEvents=b?'auto':'none';
  if(b){O.hud.classList.remove('an');return}
- window.focus();teamZurueck(B.S().team);stand();for(const f of fertig.splice(0))f();if(!O.offen()&&!spiel.fahrt)O.hud.classList.add('an');
+ window.focus();teamZurueck(B.S().team);stand();for(const f of fertig.splice(0))f();if(!O.offen()&&!spiel.fahrt&&!szene)O.hud.classList.add('an');
 };
+// Ein Kapitel ist geschafft: erst zeigt eine kurze Szene, was sich in der Stadt getan hat, dann spricht das 2D-Spiel weiter
+async function neuesKapitel(){
+ szene=true;const k=A.g.kap;try{await kapitelSzene(k-1,B.S().name,()=>{gesehen=N.kap=k;sichern();stand()})}catch(e){console.warn(e)}finally{gesehen=k;szene=false;if(k>5)B.urkunde();else B.flush();if(B.busy())A.takt();else O.hud.classList.add('an')}
+}
 const ruhe=()=>B.busy()?new Promise(r=>fertig.push(r)):0;
 A.taste=e=>{const k=e.key.toLowerCase();if(e.repeat)return;if(B.rede()){if([' ','enter','e'].includes(k)){e.preventDefault();B.a()}}else if(k==='escape')core.contentDocument.getElementById('win-close')?.click();else core.contentWindow.focus()};
 // ---------- Wohin zeigt der goldene Stern, wer hat ein Ausrufezeichen? ----------
@@ -48,12 +56,16 @@ export const ziel=()=>z;
 export function stand(){
  if(!B)return;const g=A.g=B.glut(),m=B.marks(),n=Object.keys(funde()).length;for(const d of spiel.dinge){d.auf=m.some(f=>f.x===d.fx&&f.y===d.fy);if(d.selten)d.f.sicht=!(d.weg=!B.inTeam(d.id))}
  const l=spiel.dinge.filter(d=>d.auf);z=l.find(d=>d.id===g.wer)||l.sort((a,b)=>weitWeg(a)-weitWeg(b))[0]||null;
- if(g.medal)auftrag('Brandmeister',n<ALLTAG.length?'Finde die letzten Alltagsfunde oder fahr mit Bodo weiter.':'Fahr mit Bodo weiter oder erkunde Glutheim.');else auftrag(`Kapitel ${Math.min(g.kap,5)} · ${g.titel}`,B.next());
+ if(g.medal)auftrag('Brandmeister:in von Glutheim',n<ALLTAG.length?'Finde die letzten Alltagsfunde oder fahr mit Bodo weiter.':'Fahr mit Bodo weiter oder erkunde Glutheim.');else auftrag(`Kapitel ${Math.min(g.kap,5)} · ${g.titel}`,B.next());
  fortschrittZeigen([['karte',g.kart+'/'+g.kartN,'Stoffkartei'],['mon',g.mon+'/'+g.monN,'Stoffmon gefangen'],['fund',n+'/'+ALLTAG.length,'Alltagsfunde'],['beutel',B.beutel(),'Futterbeutel']]);
- O.labor.hidden=!B.labLabel();stadtbild(g.kap);
+ O.labor.hidden=!B.labLabel();gesehen||=N.kap&&N.kap<g.kap?N.kap:g.kap;if(!szene||gesehen===g.kap)stadtbild(gesehen);
 }
 // Die Stadt aendert sich mit jedem geschafften Kapitel (kap = laufendes Kapitel 1 bis 5, 6 = alles geschafft)
-function stadtbild(kap){for(let k=1;k<=5;k++)wechselSetzen('k'+k,kap>k);U.k1.value=+(kap>1);U.k2.value=+(kap>2);for(const b of stadt.ballons)b.visible=kap>3;U.schale.value=+(kap>5)}
+function stadtbild(kap){
+ const w=stadt.waage,p=spiel.dinge.find(d=>d.id==='phlogo').f;stadt.info.kap=kap;for(let k=1;k<=5;k++)wechselSetzen('k'+k,kap>k);U.k1.value=+(kap>1);U.k2.value=+(kap>2);for(const b of stadt.ballons)b.visible=kap>3;
+ w.verbrannt=kap>4;w.soll=kap>4?.19:0;if(!w.an){w.an=1;w.ist=w.soll}U.plakat.value=0;U.schale.value=U.brunnen.value=+(kap>5);
+ if(kap>5&&!p.fertig){p.fertig=1;p.pos.set(10.4,spiel.steh(10.4,13.4),13.4);p.dreh=p.grund=1.2;p.neu=true}                          // Dr. Phlogo steht jetzt staunend vor der Schauwaage
+}
 A.fx=()=>{};
 // ---------- Etwas ansprechen ----------
 A.tu=async d=>{
@@ -102,4 +114,4 @@ A.begruessung=async()=>{
  }
  frei=true;core.style.visibility='';stand();if(A.neu){A.neu=false;A.takt();await ruhe();hilfe(true)}else if(!O.offen())O.hud.classList.add('an');
 };
-Object.assign(A,{ruhe,stadtbild});
+Object.assign(A,{ruhe,zeige(k){gesehen=k;stadtbild(k)}});   // zeige: Stadt eines Kapitels ohne Szene (zum Pruefen)

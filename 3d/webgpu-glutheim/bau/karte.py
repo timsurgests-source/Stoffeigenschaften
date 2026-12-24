@@ -8,7 +8,7 @@ def roh(f):
     K=json.load(open(f'welt_roh/{f}.json'));b=open(f'welt_roh/{f}.roh','rb').read();o=0;aus={}
     for k in K:n=k['nv'];V=np.frombuffer(b,np.float32,n*16,o).reshape(n,16);o+=n*64;I=np.frombuffer(b,np.uint32,k['ni'],o).reshape(-1,3);o+=k['ni']*4;aus[k['name']]=(V[:,:3].copy(),I.copy())
     return aus
-st=roh('stadt');sc=roh('scan');INFO=json.load(open('fertig/stadt.json'));LOSE=('windrad','becher','wetterfahne','muehlrad','ballons','truhe_unten','truhe_deckel')
+st=roh('stadt');sc=roh('scan');INFO=json.load(open('fertig/stadt.json'));LOSE=('windrad','becher','wetterfahne','muehlrad','ballons','truhe_unten','truhe_deckel','waagbalken','waagschale','wolle','gluehwolle','brunnenwasser')
 h=np.load('welt_roh/h.npy');g=(np.arange(1024)+.5)/4-128;X,Z=np.meshgrid(g,g);an=((X+128)*4).astype(np.float32),((Z+128)*4).astype(np.float32);H=cv2.remap(h.astype(np.float32),*an,cv2.INTER_LINEAR);ufer=cv2.remap(np.load('welt_roh/ufer.npy').astype(np.float32),*an,cv2.INTER_LINEAR)
 fest=[v for k,v in st.items() if k not in LOSE]+[v for k,v in sc.items()];s=pk.szene(fest)
 def strahl(o,d):

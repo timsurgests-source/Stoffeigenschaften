@@ -100,24 +100,24 @@ M=teil('auto',22);f=F((-5.2,yT-.01,-34.9),(0,0,1),UP);ot.feuerwehrauto(M,f);[LAM
 def tafel(M,f,u,v,text,ton):q=f.ab(u,v,.03);M.rohr([q.p(-.22,.12,0),q.p(0,.30,0),q.p(.22,.12,0)],.006,'putz',(.74,.60,.40),n=4);M.kasten(q,-.36,.36,-.13,.13,-.01,.015,'lack',ton,fase=.01);schrift(M,q,text,0,0,.085,'putz',(1.6,1.5,1.3),w=.015,d=.004,font='LiberationSans-Bold')
 for n,text,ton in (('vor_k2','GESCHLOSSEN',(.45,.07,.05)),('nach_k2','GE\u00d6FFNET',(.08,.34,.16))):M=teil(n,30);tafel(M,AP.ab(0,0,-.24),5.,1.72,text,ton);tafel(M,BL.ab(0,0,-.26),7.25,1.9,text,ton)
 for n,an_ in (('vor_k3',False),('nach_k3',True)):glasroehren(teil(n,31),GS,(3.95+.35,4.95,7.95,8.6,9.25-.03),an=an_)
-M=teil('vor_k4',32);eisen=lambda c:[M.dreh(c+v3(math.cos(a)*r,.02+h_,math.sin(a)*r),[(0,0),(.12,.0),(.15,.06),(.10,.13),(0,.15)],8,'eisen',(.55,.56,.6),extra=BLANK) for a,r,h_ in ((0,.0,.0),(1.,.26,0),(2.6,.27,0),(4.2,.25,0),(5.4,.28,0))]
+M=teil('vor_k4',32)
 def wollen(c):[ot.wolle(M,c+v3(math.cos(a)*r,.13,math.sin(a)*r),.17,k) for k,(a,r) in enumerate(((0,.0),(1.2,.29),(3.2,.30),(5.1,.28)))]
 def gluehwolle(c):
     q=np.random.default_rng(4);[ot.kugel(M,c+v3(math.cos(a)*r,.10,math.sin(a)*r),.14,'asche',(.42,.40,.46),n=7,flach=.75) for a,r in ((0,.0),(1.2,.29),(3.2,.30),(5.1,.28))]
     for i in range(16):a,r=q.uniform(0,6.28),.42*math.sqrt(q.random());M.kasten(F(c+v3(math.cos(a)*r,.18,math.sin(a)*r),(math.cos(i),.2,math.sin(i)),UP),-.035,.035,-.02,.02,-.03,.03,'putz',(1.5,.32,.04),extra=LEUCHT,fase=.008)
-waagbalken(M,WF,0.,wollen,wollen);PO=[]
+PO=[]
 for x,z in ((-14.6,-9.2),(4.95,21.2)):PO+=[(F(v3(x+math.sin(a)*.615,Y_MARKT+1.35,z+math.cos(a)*.615),v3(math.cos(a),0,-math.sin(a)),UP),0,0) for a in np.arange(4)*math.pi/2+.4]
 S_,N_,R_=seiten(TB,TOR['b'],TOR['z1']-TOR['z0']);PO+=[(TB,1.3,1.75),(TB,TOR['b']-1.3,1.75),(R_,1.3,1.75)];PO+=[(seiten(KH,10.,10.)[0],2.5,1.62),(seiten(KH,10.,10.)[0],7.5,1.62),(SW,2.55,1.6),(F((-9.4,10.,w+.12),(1,0,0),UP),0,1.5),(F((9.8,10.,w+.12),(1,0,0),UP),0,1.5),(front('gg1')[0],7.6,1.6)]
 for i,(f,u,v) in enumerate(PO):plakat(M,f,u,v,1.0,i)
-M=teil('nach_k4',33);waagbalken(M,WF,11.,wollen,gluehwolle)
 M=teil('vor_k5',34);f=rahmen(2.8,Y_MARKT,19.,64);M.kasten(f,-.44,.44,.03,.34,-.34,.34,'planken',(.95,.78,.62),fase=.01,ohne='v',teil=.5);[M.kasten(f,s*.40-.05,s*.40+.05,0,.36,-.36,.36,'planken',(.70,.52,.40),fase=.008,ohne='v') for s in (-1,1)];schrift(M,f,'SEIFE',0,.18,.12,'putz',(1.3,1.12,.80),w=.34,d=.003,font='LiberationSans-Bold')   # Dr. Phlogos Seifenkiste
 scheite(M,SCHALE[0],Y_MARKT+1.48,SCHALE[1],1.12,17,3)
 M=teil('nach_k5',35);scheite(M,SCHALE[0],Y_MARKT+1.48,SCHALE[1],1.12,17,3,kohle=True);q=np.random.default_rng(8)
 for i in range(70):a,r=q.uniform(0,6.28),1.45*math.sqrt(q.random());s=q.uniform(.04,.085);M.kasten(F((math.cos(a)*r+SCHALE[0],Y_MARKT+1.44+.17*r,math.sin(a)*r+SCHALE[1]),(math.cos(i),.1,math.sin(i)),UP),-s,s,0,s*1.2,-s,s,'putz',(1.6,.34,.04) if i%3 else (.05,.045,.045),extra=LEUCHT if i%3 else 0,fase=s*.3,ohne='v')
 for a,b,d in (((-19.6,15.4,-10.8),(-6.3,15.2,w),1.2),((19.8,16.2,-11.),(6.3,15.2,w),1.2),((4.9,14.8,25.),(-4.2,13.4,24.6),.8),((14.8,14.6,23.7),(17.4,13.3,19.8),.5),((-8.6,13.5,-10.4),(8.6,13.5,-10.4),.7),((-16.6,13.4,9.6),(-15.2,13.4,22.2),.9),((5.,14.,36.),(-4.9,14.,35.),.9)):au.wimpel(M,a,b,d)
 # ---------- bewegte Einzelteile (im Ursprung gebaut) ----------
-an.rotor(teil('windrad',40));ot.schalenkreuz(teil('becher',41));ot.wetterfahne(teil('wetterfahne',42));muehlrad(teil('muehlrad',43));ot.ballons(teil('ballons',44));ot.truhe(teil('truhe_unten',45));ot.truhe(teil('truhe_deckel',46),'oben')
-FREI=('windrad','becher','wetterfahne','muehlrad','ballons','truhe_unten','truhe_deckel');INFO['ballons']=[ru(GS.p(5.6,1.15,.75)),ru(v3(16.9,Y_MARKT+.9,3.4))]
+an.rotor(teil('windrad',40));ot.schalenkreuz(teil('becher',41));ot.wetterfahne(teil('wetterfahne',42));muehlrad(teil('muehlrad',43));ot.ballons(teil('ballons',44));ot.truhe(teil('truhe_unten',45));ot.truhe(teil('truhe_deckel',46),'oben');waagbalken(teil('waagbalken',47));waagschale(teil('waagschale',48));M=teil('wolle',49);wollen(v3(0,-1.57,0));M=teil('gluehwolle',50);gluehwolle(v3(0,-1.57,0))
+M=teil('brunnenwasser',51);kr=[(math.cos(a)*1.71,math.sin(a)*1.71) for a in np.linspace(0,2*math.pi,28,endpoint=False)];M.add([(0,0,0)]+[(x,0,z) for x,z in kr],(0,1,0),[(0,0)]+kr,sum([[0,(i+1)%28+1,i+1] for i in range(28)],[]),'kiesel',(.40,.47,.47),extra=WASSER)   # Wasserspiegel des Marktbrunnens (Kapitel 5)
+FREI=('windrad','becher','wetterfahne','muehlrad','ballons','truhe_unten','truhe_deckel','waagbalken','waagschale','wolle','gluehwolle','brunnenwasser');INFO['ballons']=[ru(GS.p(2.7,1.15,.75)),ru(v3(16.9,Y_MARKT+.9,3.4))]
 # ---------- gescannte Modelle (scan_roh/, Texturen in scan_tex.py): S = Teile fuer scan.netz ----------
 S={}
 if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)),'kulisse.py')):from kulisse import kulisse;kulisse(S,boden,h)
