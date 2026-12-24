@@ -9,6 +9,7 @@ export const U={ // Werte, die alle Shader teilen
  nebelDichte:uniform(.002),nebelHoehe:uniform(25),nebelFarbe:uniform(new T.Color()),nebelSonne:uniform(new T.Color()),
  nass:uniform(.5),lampen:uniform(0),fenster:uniform(0),fensterHell:uniform(1),see:uniform(new T.Color()),scheibe:uniform(0),zeit:uniform(0),dt:uniform(.016),
  wind:uniform(new T.Vector3(.86,0,-.32)),windStaerke:uniform(1),held:uniform(new T.Vector3(0,-99,0)),druck:uniform(1),umgebung:uniform(1),glut:uniform(1),
+ k1:uniform(0),k2:uniform(0),schale:uniform(0),schaleOrt:uniform(new T.Vector3(0,12,4)),   // Kapitel 1: Wind an der Wetterstation, Kapitel 2: Licht in Apotheke und Brennlabor, Feuerschale auf dem Markt
 };
 let offen=0,fertig=0;const hoerer=[];
 export function fortschritt(f){hoerer.push(f)}

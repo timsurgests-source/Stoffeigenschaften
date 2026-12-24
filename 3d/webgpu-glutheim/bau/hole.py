@@ -42,7 +42,8 @@ if __name__=='__main__':
     elif a[0]=='schau':
         import numpy as np,cv2
         def bild(n):
-            im=cv2.imdecode(np.frombuffer(get(f'https://cdn.polyhaven.com/asset_img/thumbs/{n}.png?width=300&height=300',True),np.uint8),cv2.IMREAD_UNCHANGED)
+            try:im=cv2.imdecode(np.frombuffer(get(f'https://cdn.polyhaven.com/asset_img/thumbs/{n}.png?width=300&height=300',True),np.uint8),cv2.IMREAD_UNCHANGED)
+            except Exception:print('gibt es nicht:',n);im=np.zeros((240,240,3),np.uint8)
             if im.shape[2]==4:d=im[...,3:]/255.;im=(im[...,:3]*d+90*(1-d)).astype(np.uint8)
             im=cv2.resize(im,(240,240));cv2.rectangle(im,(0,0),(240,16),(0,0,0),-1);cv2.putText(im,n,(3,12),cv2.FONT_HERSHEY_SIMPLEX,.38,(255,255,255),1);return im
         with cf.ThreadPoolExecutor(8) as ex:t=list(ex.map(bild,a[1:]))

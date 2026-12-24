@@ -6,7 +6,7 @@ TUFF=np.array((1.10,1.0,.88));HOLZ=np.array((.50,.41,.35));CREME=(1.12,1.0,.80);
 def seiten(B,b,t):                     # Rahmen fuer Sued-, Nord-, Rueckseite zum Frontrahmen B
     return F(B.p(b,0,0),-B.w,B.v),F(B.p(0,0,-t),B.w,B.v),F(B.p(b,0,-t),-B.u,B.v)
 def fenster(M,f,u,v0,b,h,stich=None,tiefe=.17,farbe=WEISS,spr=(2,3),bank='quader',laden=None,licht=None,rahm=.065):
-    o=bogen(u,v0,b,h,stich);i=o.buffer(-rahm,join_style=2);k=int(M.rng.integers(20,250)) if licht is None else licht
+    o=bogen(u,v0,b,h,stich);i=o.buffer(-rahm,join_style=2);k=int(M.rng.integers(20,245)) if licht is None else licht
     ring=o.difference(i);M.flaeche(f,ring,'lack',farbe,raster=3,w=-tiefe+.045);M.leibung(f,i,-tiefe+.045,-tiefe,'lack',np.array(farbe)*.8,teil=9)
     M.flaeche(f,i,'putz',(k/128.,M.rng.random()*2,M.rng.random()*2),raster=3,w=-tiefe,extra=GLAS)
     x0,y0,x1,y1=i.bounds

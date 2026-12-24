@@ -1,6 +1,6 @@
 // Vereinfachte Netze nur fuer den Schattenwurf: welt_roh/{stadt,scan} -> welt_roh/schatten.{json,roh} (danach packen.mjs)
 import {MeshoptSimplifier as Q} from 'meshoptimizer';import fs from 'fs';await Q.ready;
-const FEHLER={kirche:.03,turm:.03,klippen:.10,felsen_n:.07,felsen_s:.05,kram:.03,gross_rumpf:.04,gross_oben:.03,gross_segel:.03,mittel:.08,boje:.04,rotor:.02,saline:.02,gradier:.03},AUS=new Set(['kai']);const kopf=[],roh=[];let v0=0,n0=0;
+const FEHLER={bruch:.10,koehler:.03,klein:.035,mauern:.03,laternen:.015,terrasse:.03,wald:.03,oben:.03,windrad:.02,becher:.004,wetterfahne:.004,truhe_unten:.01,truhe_deckel:.01,felsen:.05,klippen:.10,kram:.02},AUS=new Set();const kopf=[],roh=[];let v0=0,n0=0;
 for(const f of ['stadt','scan']){const K=JSON.parse(fs.readFileSync(`welt_roh/${f}.json`)),b=fs.readFileSync(`welt_roh/${f}.roh`),ab=b.buffer.slice(b.byteOffset,b.byteOffset+b.length);let o=0;
  for(const k of K){const a=new Float32Array(ab,o,k.nv*16);o+=k.nv*64;const I=new Uint32Array(ab,o,k.ni);o+=k.ni*4;if(AUS.has(k.name))continue;
   const map=new Map(),re=new Uint32Array(k.nv),P=[];for(let i=0;i<k.nv;i++){const p=[a[i*16],a[i*16+1],a[i*16+2]],h=p.map(v=>Math.round(v*2000)).join();let v=map.get(h);if(v===undefined){v=P.length/3;map.set(h,v);P.push(...p)}re[i]=v}

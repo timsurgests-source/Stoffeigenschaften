@@ -92,7 +92,7 @@ zunge=np.zeros((N,N))
 for q,br in (([(-34,-131),(-30,-118),(-33,-104),(-25,-95),(-27,-86)],3.4),([(34,-131),(30,-119),(33,-108),(27,-98),(30,-88),(25,-81)],3.0),([(6,-131),(3,-122),(7,-114)],3.2)):
     d=linie(glatt(q,8))+rausch(2.4,81)*.8;zunge=np.maximum(zunge,ss(br,br-1.1,d))
 zunge*=ss(.6,2.,wegd);h+=zunge*(1.15+np.abs(rausch(1.9,82))*.9)
-hz,hx=np.gradient(h,.25);stei=np.hypot(hx,hz)
+hz,hx=np.gradient(h,.25);stei=np.hypot(hx,hz);np.save(f'{Z}/ufer.npy',am.astype(np.float16))
 # --- Bodenmischung (0 pflaster 1 wiese 2 asche 3 wald 4 fels 5 weg 6 kiesel 7 platten)
 b=np.zeros((8,N,N),np.float32);n1=fbm(3,3,140);n2=fbm(11,3,150);n3=rausch(1,160);b[1]=1
 def leg(i,t):
