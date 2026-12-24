@@ -33,6 +33,12 @@ SALINE=dict(x0=36.,z0=66.,nx=4,nz=4,bx=12.0,bz=9.4,damm=1.5,h=1.55)
 HERD=(11.4,12.2);BRUNNEN=(32.4,-6.2);BUS=dict(x=26.1,z=27.35);ANKER=(15.4,85.6)
 TAFELN=[(34.4,71.6,-90,'SALINE','sonne'),(87.0,67.4,-45,'GRADIERWERK','wind'),(21.25,58.4,0,'SIEDEHAUS','feuer')]
 KAP=[(4,-48),(-6,-56),(-20,-64),(-38,-72),(-52,-84),(-58,-98),(-54,-114),(-44,-131)]  # Kante der Landzunge
+def entlang(X,Z):                                # je Punkt: Meter entlang der Kante (KAP) und Abstand davon, zum Meer hin positiv
+    import numpy as np
+    d=np.full(X.shape,1e9);m=np.zeros(X.shape);s=0.
+    for (ax,az),(bx,bz) in zip(KAP,KAP[1:]):
+        l=np.hypot(bx-ax,bz-az);u,w=(bx-ax)/l,(bz-az)/l;t=np.clip((X-ax)*u+(Z-az)*w,0,l);e=np.hypot(X-ax-t*u,Z-az-t*w);n=e<abs(d);d=np.where(n,e*np.where((X-ax)*w-(Z-az)*u>0,1,-1),d);m=np.where(n,s+t,m);s+=l
+    return m,d
 WEGE=[ # Mittellinie, halbe Breite
  ([(17,-10.9),(26,-10.9),(36,-11),(38,-4),(37.5,12),(37,26),(30,46),(30,62),(33.5,66)],1.9),
  ([(17,26),(26,27),(37,26)],2.2),

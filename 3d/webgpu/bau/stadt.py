@@ -4,7 +4,7 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from netz import *;from plan import *;import haeuser as hs,anlagen as an,ausbau as au,packen as pk
 from multiprocessing import Pool
 t0=time.time();h=np.load('welt_roh/h.npy')
-def boden(x,z):
+def boden(x,z,h=h):
     u,v=np.clip((x+128)*4,0,1023.99),np.clip((z+128)*4,0,1023.99);i,j=int(u),int(v);a,b=u-i,v-j;return float((h[j,i]*(1-a)+h[j,i+1]*a)*(1-b)+(h[j+1,i]*(1-a)+h[j+1,i+1]*a)*b)
 def y(x,z):return KAI if -.1<x<17.1 and KAI_Z[0]<z<KAI_Z[1] else boden(x,z)
 T={};LAMPEN=[];INFO={}
@@ -40,7 +40,7 @@ lampe(M,PIER['x1']+.2,PIER['h'],PIER['z']-4.6,st=1.2)
 M=teil('kai',12);an.kai(M,KAI,*KAI_Z);an.treppe(M,8,KAI+.02,44);INFO['haken']=an.kran(M,KRAN['x'],KRAN['z'],KAI)
 for z in (-44,-36,-28,-20.5,-6.5,2.5,17.5,25,33,41):an.poller(M,.72,KAI+.03,z)
 for z in (-41,-27.5,-4.6,5.2,20.6,34.5):lampe(M,2.7,KAI,z,st=1.15)
-for x,z in ((14.9,-10.9),(26,-8.9),(15.2,28.7),(33.6,24.4),(34.9,-8.3)):lampe(M,x,y(x,z),z,st=1.)
+for x,z in ((14.9,-10.9),(26,-8.9),(15.2,28.7),(33.6,24.4),(34.9,-8.3),(31.8,70.2),(58,62.7),(85.9,66.6),(8.2,52.6),(-2.1,-71.5),(-23.5,-94.3)):lampe(M,x,y(x,z),z,st=1.)
 M=teil('klein',13)
 for x,z,g in ((3.3,-33.5,180),(3.3,13.6,180),(3.3,28.2,180),(14.6,33.4,0)):an.bank_(M,x,KAI,z+1,g) if 0 else an.bank_(M,x,KAI,z,g)
 an.marktstand(M,11.2,KAI,17.2,200,(.95,.28,.20));an.marktstand(M,10.6,KAI,22.2,170,(.30,.52,.72));an.karre(M,8.4,KAI,-22.6,72);an.karre(M,18.6,KAI+.0,57.6,20)
@@ -88,18 +88,19 @@ json.dump(dict(schiff=taue('gross_takel',sx,.05,sz,180),fern=taue('mittel_takel'
 # Klippen entlang der Landzunge
 kp=[np.array(p,float) for p in KAP];kl=np.cumsum([0]+[np.linalg.norm(b-a) for a,b in zip(kp,kp[1:])])
 def kap(s_):i=int(np.clip(np.searchsorted(kl,s_)-1,0,len(kp)-2));t=(s_-kl[i])/(kl[i+1]-kl[i]);return kp[i]*(1-t)+kp[i+1]*t
+KH=np.load('welt_roh/h_ohne.npy')                                  # Gelaende ohne den Anstieg zur Felskante (gelaende.py)
 for (a,b,aus,sp) in ((9,43,.9,True),(40,77,2.2,False),(74,118.5,2.6,True)):
     A_,B2=kap(a),kap(b);sehne=np.linalg.norm(B2-A_);u=(A_-B2)/sehne;o=np.array([-u[1],u[0]]);sc=sehne/38.5;M_=(A_+B2)/2;w=max((kap(q)-M_)@o for q in np.linspace(a,b,9));c=M_+o*(w*.55+aus-1.4*sc)
-    ha,hb=(boden(*(kap(q)-o*4.5)) for q in (a+4,b-4));neig=math.degrees(math.atan2(ha-hb,sehne-8));sy=max(sc*.8,(max(ha,hb)+1.1)/7.8);y0=(ha+hb)/2-7.8*sy-.15;setz('klippen','klippe',c[0],y0,c[1],math.degrees(math.atan2(-u[1],u[0])),(sc,sy,sc),az=neig,ton=(1.42,1.28,1.08),spiegel=sp)
+    ha,hb=(boden(*(kap(q)-o*4.5),KH) for q in (a+4,b-4));neig=math.degrees(math.atan2(ha-hb,sehne-8));sy=max(sc*.8,(max(ha,hb)+1.1)/7.8);y0=(ha+hb)/2-7.8*sy-.15;setz('klippen','klippe',c[0],y0,c[1],math.degrees(math.atan2(-u[1],u[0])),(sc,sy,sc),az=neig,ton=(1.42,1.28,1.08),spiegel=sp)
     print('Klippe',np.round(c,1),'Mass',round(sc,2),'Hoehe',round(ha,1),round(hb,1),'y0',round(y0,1))
 def kappen(q):                                                     # Klippen nie hoeher als die Kante der Landzunge
     P=np.concatenate(q['P']);N=np.concatenate(q['N']);ss_=np.linspace(0,118,473);K=np.array([kap(a) for a in ss_]);E=[]
     for a in ss_:
-        d=kap(min(a+1,118))-kap(max(a-1,0));d/=np.linalg.norm(d);o=np.array([d[1],-d[0]]);E.append(np.mean([boden(*(kap(a)-o*i)) for i in (3.2,4.5,6.)]))
+        d=kap(min(a+1,118))-kap(max(a-1,0));d/=np.linalg.norm(d);o=np.array([d[1],-d[0]]);E.append(np.mean([boden(*(kap(a)-o*i),KH) for i in (3.2,4.5,6.)]))
     E=np.convolve(np.pad(E,12,mode='edge'),np.ones(25)/25,'valid');j=np.concatenate([np.argmin(((p[:,None,[0,2]]-K[None])**2).sum(2),1) for p in np.array_split(P,40)]);g=E[j]-.35;u=np.maximum(P[:,1]-g,0);P[:,1]=np.where(u>0,g+.45*(1-np.exp(-u/.45)),P[:,1]);k=np.clip(u/.9,0,1)[:,None];N=N*(1-k)+np.array([0,1,0])*k;q['N']=[N/np.maximum(np.linalg.norm(N,axis=1,keepdims=True),1e-6)];q['P']=[P]
 kappen(S['klippen'])
 for s_ in np.arange(1.5,118,3.4):
-    p=kap(s_);q=kap(min(s_+1,118));d_=(q-p)/max(1e-6,np.linalg.norm(q-p));o=np.array([d_[1],-d_[0]]);a=rs.uniform(1.6,5.2) if s_>9 else rs.uniform(.6,2.4);c=p+o*a;n=['fels5','fels5','fels2','fels3'][int(rs.integers(4))];g_=rs.uniform(.65,1.25)*(1 if n=='fels5' else .62);setz('felsen_n',n,c[0],max(boden(*c),-1.5)-.32*g_,c[1],rs.uniform(0,360),(g_,g_*rs.uniform(.95,1.5),g_),ton=np.array((1.25,1.18,1.05))*rs.uniform(.85,1.1))
+    p=kap(s_);q=kap(min(s_+1,118));d_=(q-p)/max(1e-6,np.linalg.norm(q-p));o=np.array([d_[1],-d_[0]]);a=rs.uniform(1.6,5.2) if s_>9 else rs.uniform(.6,2.4);c=p+o*a;n=['fels5','fels5','fels2','fels3'][int(rs.integers(4))];g_=rs.uniform(.65,1.25)*(1 if n=='fels5' else .62);setz('felsen_n',n,c[0],min(max(boden(*c),-1.5),.7)-.32*g_,c[1],rs.uniform(0,360),(g_,g_*rs.uniform(.95,1.5),g_),ton=np.array((1.25,1.18,1.05))*rs.uniform(.85,1.1))
 for x,z,n,g_ in ((-6,49.5,'fels5',.9),(-9.5,55.,'fels5',1.2),(-12,57.,'fels3',.7),(-19,83,'fels5',1.1),(-22,87,'fels2',.7),(3.2,47.2,'fels5',.7),(-34.5,-90.5,'fels5',.8),(-25.,-103.,'fels3',.6),(-38.,-101.,'fels5',1.),(12.,-60.,'fels5',.8),(20.,-70.,'fels3',.7),(-4,-76,'fels5',.9),(33.,-61.,'fels2',.6),(78,34,'fels3',.7),(61,42,'fels5',.9)):setz('felsen_n' if z<0 else 'felsen_s',n,x,boden(x,z)-(.17 if n=='fels5' else .13)*g_,z,rs.uniform(0,360),g_,ton=(1.2,1.14,1.02),folgt=True)
 # Fracht und Kleinkram
 def stand(n,x,z,g=None,s=1.,h_=0.,**k):setz('kram',n,x,(PIER['h'] if x<-.4 and 6<z<13 else y(x,z))+h_,z,rs.uniform(0,360) if g is None else g,s,**k)
@@ -122,7 +123,7 @@ leine((sx-14.5,3.9,sz+1.0),(PIER['x1']+4.6,PIER['h']+.35,8.05),.5);leine((sx+11.
 M=teil('ausbau',30);au.laborschild(M,F((17,KAI,HAEUSER[5]['z0']),(0,0,1),(0,1,0)),HAEUSER[5]['z1']-HAEUSER[5]['z0'])
 hx,hz=HERD;kessel=au.herd(M,hx,KAI,hz,0);LAMPEN.append([hx-.95,KAI+.42,hz,.55]);au.aufsteller(M,9.2,KAI,10.6,14,['HEUTE','SUPPE']);tf=au.rahmen(11.3,KAI,10.55,0);au.tisch(M,tf,1.25,.70,.80)
 for i in range(9):M.dreh((12.55+(i%3)*.17+(i//3%2)*.08,KAI+.09+i//3*.155,hz-.42),[(.0,0),(.085,0),(.085,.62),(.0,.62)],9,'balken',np.array((1.1,1.,.9))*M.rng.uniform(.8,1.1),achse=(0,0,1),glatt=False)
-bx,bz=BRUNNEN;by=boden(bx,bz);au.brunnen(M,bx,by+.02,bz,35);bq=au.rahmen(bx,by+.02,bz,35);lampe(M,*bq.p(.96,2.02,0),arm=tuple(bq.u*.45),st=.85);au.anker_gross(M,ANKER[0],boden(*ANKER)-.02,ANKER[1],200,s=1.12);au.haltestelle(M,18.5,y(18.5,24.7),24.7,0)
+bx,bz=BRUNNEN;by=boden(bx,bz);au.brunnen(M,bx,by+.02,bz,35);bq=au.rahmen(bx,by+.02,bz,35);lampe(M,*bq.p(.96,2.02,0),arm=tuple(bq.u*.45),st=.36);au.anker_gross(M,ANKER[0],boden(*ANKER)-.02,ANKER[1],200,s=1.12);au.haltestelle(M,18.5,y(18.5,24.7),24.7,0)
 for x,z,g,t_,a_ in TAFELN:au.schautafel(M,x,boden(x,z),z,g,t_,a_)
 B7=teil('bus',31);p0,p1=v3(BUS['x'],boden(BUS['x'],BUS['z']),BUS['z']),v3(BUS['x']-6.8,boden(BUS['x']-6.8,BUS['z']),BUS['z']);bf=F(p0,p1-p0,(0,1,0));bf=F(p0,bf.u,np.cross(np.cross(bf.u,v3(0,1,0)),bf.u));au.bus(B7,bf)
 for s_ in (-1,1):LAMPEN.append([*bf.p(6.62,1.0,s_*.74).tolist(),.32])

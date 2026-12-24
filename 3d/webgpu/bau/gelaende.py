@@ -49,6 +49,10 @@ innen=ss(-46,-92,ZZ-ss(4,60,X)*10)                            # nach Sueden sanf
 nord=ZZ<-46;kh=mix(see,KAI+(pl-KAI)*innen+hue*innen*.6+np.where(ZZ<-46,hue*(1-innen),0),ab)
 t=ss(-45,-57,ZZ);h=np.where(nord,mix(np.where(dl<0,h,see),np.where(dl<9,kh,see),np.where(dl<-2,t,1)),h)
 fuss=nord&(dl>-1)&(dl<9);h=np.where(fuss,np.maximum(h,mix(.35,-2.6,ss(0,9,dl))+fbm(2.4,3,99)*.55),h)       # Geroellfuss
+# Oben bis an die Felskante der Klippen fuehren (gemessen mit kante.py) und dort auf ihre Hoehe ansteigen, sonst klafft dahinter ein Graben
+KA=json.load(open(os.path.dirname(os.path.abspath(__file__))+'/kante.json'));km,ka=entlang(X,ZZ);kw,ko,kn=(np.interp(km,KA['s'],KA[k]) for k in ('weit','hoch','nah'))
+kp=KAI+(pl-KAI)*innen+hue*innen*.6+hue*(1-innen);kp=mix(kp,ko,ss(kn-4.2,kn-.2,ka))-ss(kn+.2,np.maximum(kn+.9,kw-.9),ka)*.22
+h0=h;h=np.where(nord&(kw>-5)&(ka>kn-4.2)&(ka<8),np.maximum(h,mix(-3,kp,1-ss(kw-.85,kw-.3,ka))),h);zusatz=h-h0
 # --- Wege einebnen
 wm=np.zeros((N,N))
 for p,b in WEGE:
@@ -88,6 +92,7 @@ for c in [(b_['cx'],b_['cz'],max(b_['b'],b_['t'])*.62) for b_ in HINTEN]+[(LEUCH
     d=np.hypot(X-c[0],ZZ-c[1]);gras*=ss(c[2]-.6,c[2]+.8,d)
 gras*=ss(0,1.5,kq);gras*=ss(.0,.6,q);hafer=hafer*ss(.0,.6,q)*ss(.2,1.8,tor);gras*=ss(.2,1.8,tor);hoch=ss(-.2,.6,fbm(7,3,180))                                  # Halmhoehe
 np.save(f'{Z}/h.npy',h.astype(np.float32))
+np.save(f'{Z}/h_ohne.npy',(h-zusatz).astype(np.float32))                    # ohne diesen Anstieg: danach richtet stadt.py die Klippen aus
 h5=h[::2,::2];mn,mx=float(h5.min()),float(h5.max());hu=np.round((h5-mn)/(mx-mn)*65535).astype(np.uint16);hu.tofile(f'{Z}/hoehe.bin')
 k=lambda a:cv2.resize(a.astype(np.float32),(1024,1024),interpolation=cv2.INTER_AREA)
 B=np.stack([k(x) for x in b]);B/=B.sum(0);U=np.round(B*255).astype(np.uint8)
