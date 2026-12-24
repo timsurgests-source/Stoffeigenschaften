@@ -102,7 +102,7 @@ def brunnen(M,x,y,z,g):
     # Welle mit Kurbel und Seil
     ax=f.u;M.dreh(f.p(-.80,1.52,0),[(.05,0),(.075,.02),(.075,1.58),(.05,1.60)],12,'balken',(1.05,.95,.85),achse=ax);M.rohr([f.p(.80,1.52,0),f.p(1.06,1.52,0),f.p(1.06,1.26,.10),f.p(1.24,1.26,.10)],.020,'eisen',(.35,.36,.40),n=7);M.dreh(f.p(1.10,1.26,.10),[(.0,0),(.028,.0),(.028,.16),(0,.16)],8,'balken',achse=ax)
     M.rohr([f.p(-.24+i/60*.44,1.52+math.sin(i*.9)*.093,math.cos(i*.9)*.093) for i in range(61)],.016,'reet',(1.6,1.4,1.05),n=5);M.rohr([f.p(.20,1.52,.095),f.p(.20,1.30,.115),f.p(.12,1.18,.62),f.p(.06,1.21,.78)],.015,'reet',(1.6,1.4,1.05),n=5)
-def brunnenwasser(M,x,y,z,tint):n=20;c=v3(x,y-.42,z);M.add([c]+[c+v3(math.cos(a)*.73,0,math.sin(a)*.73) for a in np.linspace(0,2*math.pi,n,endpoint=False)],(0,1,0),[(0,0)]*(n+1),sum([[0,(i+1)%n+1,i+1] for i in range(n)],[]),'putz',tint,extra=WASSER)
+def brunnenwasser(M,x,y,z,tint,extra=WASSER):n=20;c=v3(x,y+.62,z);M.add([c]+[c+v3(math.cos(a)*.73,0,math.sin(a)*.73) for a in np.linspace(0,2*math.pi,n,endpoint=False)],(0,1,0),[(0,0)]*(n+1),sum([[0,(i+1)%n+1,i+1] for i in range(n)],[]),'putz',tint,extra=extra)
 # ---------- Bus der Linie 7 (Haubenbus) ----------
 def bus(M,f):                                  # f: u nach vorn, v hoch, w nach rechts; Ursprung hinten auf dem Boden
     pe,cr,ch,sw=(FARBE[k] for k in ('petrol','creme','chrom','schwarz'));W=1.08;BO,GU,DA=.52,1.40,2.62;P=lambda u,v,w:f.p(u,v,w)

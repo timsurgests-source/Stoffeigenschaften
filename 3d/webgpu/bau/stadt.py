@@ -65,6 +65,7 @@ S={}
 def setz(teil_,n,x,y_,z,dreh=0.,s=1.,ax=0.,az=0.,ton=(1,1,1),spiegel=False,mitte=None,folgt=False): # dreh um y (Grad), ax/az = Kippung um x/z vor dem Drehen
     F_,I,k=scan(n);P,N=F_[:,:3].astype(float).copy(),F_[:,3:6].astype(float).copy()
     if n=='klippe':P[:,1]=np.where(P[:,1]>7.6,7.6+(P[:,1]-7.6)*.3,P[:,1])                    # Buckel am Rand abflachen
+    if n[:4]=='fass':P-=np.array([(P[:,0].min()+P[:,0].max())/2,0,(P[:,2].min()+P[:,2].max())/2])          # die beiden Faesser stehen im Scan neben dem Nullpunkt
     if mitte is not None:P-=np.array(mitte)
     if spiegel:P[:,0]*=-1;N[:,0]*=-1;I=I[:,::-1]
     def rot(a,i,j,V):c,q=math.cos(math.radians(a)),math.sin(math.radians(a));V=V.copy();a_,b_=V[:,i].copy(),V[:,j].copy();V[:,i]=c*a_-q*b_;V[:,j]=q*a_+c*b_;return V
@@ -121,7 +122,7 @@ leine((sx-14.5,3.9,sz+1.0),(PIER['x1']+4.6,PIER['h']+.35,8.05),.5);leine((sx+11.
 M=teil('ausbau',30);au.laborschild(M,F((17,KAI,HAEUSER[5]['z0']),(0,0,1),(0,1,0)),HAEUSER[5]['z1']-HAEUSER[5]['z0'])
 hx,hz=HERD;kessel=au.herd(M,hx,KAI,hz,0);LAMPEN.append([hx-.95,KAI+.42,hz,.55]);au.aufsteller(M,9.2,KAI,10.6,14,['HEUTE','SUPPE']);tf=au.rahmen(11.3,KAI,10.55,0);au.tisch(M,tf,1.25,.70,.80)
 for i in range(9):M.dreh((12.55+(i%3)*.17+(i//3%2)*.08,KAI+.09+i//3*.155,hz-.42),[(.0,0),(.085,0),(.085,.62),(.0,.62)],9,'balken',np.array((1.1,1.,.9))*M.rng.uniform(.8,1.1),achse=(0,0,1),glatt=False)
-bx,bz=BRUNNEN;by=boden(bx,bz);au.brunnen(M,bx,by+.02,bz,35);au.anker_gross(M,ANKER[0],boden(*ANKER)-.02,ANKER[1],200,s=1.12);au.haltestelle(M,18.5,y(18.5,24.7),24.7,0)
+bx,bz=BRUNNEN;by=boden(bx,bz);au.brunnen(M,bx,by+.02,bz,35);bq=au.rahmen(bx,by+.02,bz,35);lampe(M,*bq.p(.96,2.02,0),arm=tuple(bq.u*.45),st=.85);au.anker_gross(M,ANKER[0],boden(*ANKER)-.02,ANKER[1],200,s=1.12);au.haltestelle(M,18.5,y(18.5,24.7),24.7,0)
 for x,z,g,t_,a_ in TAFELN:au.schautafel(M,x,boden(x,z),z,g,t_,a_)
 B7=teil('bus',31);p0,p1=v3(BUS['x'],boden(BUS['x'],BUS['z']),BUS['z']),v3(BUS['x']-6.8,boden(BUS['x']-6.8,BUS['z']),BUS['z']);bf=F(p0,p1-p0,(0,1,0));bf=F(p0,bf.u,np.cross(np.cross(bf.u,v3(0,1,0)),bf.u));au.bus(B7,bf)
 for s_ in (-1,1):LAMPEN.append([*bf.p(6.62,1.0,s_*.74).tolist(),.32])
@@ -139,7 +140,7 @@ M=teil('vor_m5',46);px,ph,pz=-46.4,PIER['h'],8.6;M.add([v3(px,ph+.27,pz)]+[v3(px
 M=teil('nach_m5',47)
 for dx,dz,s_ in ((0,0,1.),(.30,.12,.8)):M.dreh((px+dx,ph,pz+dz),[(.0,.0),(.12*s_,.0),(.135*s_,.05),(.135*s_,.26*s_),(.06*s_,.35*s_),(.045*s_,.42*s_),(.055*s_,.44*s_),(0,.44*s_)],16,'putz',(.85,.50,.05),extra=au.LACK);M.dreh((px+dx,ph+.43*s_,pz+dz),[(.04*s_,0),(.045*s_,.05),(0,.06)],8,'balken',(1.3,1.,.8))
 ox,oz=33.75,-7.35
-M=teil('vor_m6',48);au.brunnenwasser(M,bx,by,bz,(.62,.40,.17));au.haufen(M,31.2,boden(31.2,-5.2)-.02,-5.2,.62,.24,'sand',(.80,.70,.52),12);au.haufen(M,ox,boden(ox,oz)-.02,oz,.40,.14,'sand',(.74,.64,.48),13)
+M=teil('vor_m6',48);au.brunnenwasser(M,bx,by,bz,(.50,.32,.13),0);au.haufen(M,31.2,boden(31.2,-5.2)-.02,-5.2,.62,.24,'sand',(.80,.70,.52),12);au.haufen(M,ox,boden(ox,oz)-.02,oz,.40,.14,'sand',(.74,.64,.48),13)
 M=teil('nach_m6',49);au.brunnenwasser(M,bx,by,bz,(.16,.62,.78))
 M=teil('vor_m7',50);au.haufen(M,*neben(18.1,53.4),1.15,.72,'salz',(1.16,1.14,1.10),15,extra=au.KORN)
 M=teil('nach_m7',51);au.haufen(M,*neben(18.1,53.4),1.10,.80,'salz',(1.22,1.22,1.24),15);au.haufen(M,*neben(17.1,54.5),.42,.18,'sand',(1.,.9,.7),16)
@@ -154,7 +155,7 @@ for n_,x_,z_,g_ in (('vor_m4s',-12.2,9.2,70),('vor_m4s',-14.5,10.9,10)):setz(n_,
 setz('nach_m4s','eimer',-12.2,PIER['h'],9.3,20)
 for x_ in (-12.1,-11.35):setz('nach_m4s','fass1',x_,PIER['h'],11.15,40*x_,ton=(1.1,1.2,1.35))
 setz('vor_m5s','eimer',px,PIER['h'],pz,30);setz('vor_m6s','eimer',34.55,boden(34.55,-6.35),-6.35,30);setz('nach_m6s','eimer',34.55,boden(34.55,-6.35),-6.35,30)
-for n_,c_,a_ in (('vor_m6',(.62,.40,.17),au.WASSER),('nach_m6',(.16,.62,.78),au.WASSER)):M=T[n_];c0=v3(34.55,boden(34.55,-6.35)+.25,-6.35);M.add([c0]+[c0+v3(math.cos(a)*.145,0,math.sin(a)*.145) for a in np.linspace(0,2*math.pi,14,endpoint=False)],(0,1,0),[(0,0)]*15,sum([[0,(i+1)%14+1,i+1] for i in range(14)],[]),'putz',c_,extra=a_)
+for n_,c_,a_ in (('vor_m6',(.50,.32,.13),0),('nach_m6',(.16,.62,.78),au.WASSER)):M=T[n_];c0=v3(34.55,boden(34.55,-6.35)+.25,-6.35);M.add([c0]+[c0+v3(math.cos(a)*.145,0,math.sin(a)*.145) for a in np.linspace(0,2*math.pi,14,endpoint=False)],(0,1,0),[(0,0)]*15,sum([[0,(i+1)%14+1,i+1] for i in range(14)],[]),'putz',c_,extra=a_)
 FREI=('rotor','boot','boot2','s:boje');wechsel=lambda k:'vor' if 'vor_' in k else 'nach' if 'nach_' in k else '';D={k:m.daten() for k,m in T.items()}
 for k,q in S.items():D['s:'+k]=dict(P=np.concatenate(q['P']).astype(np.float32),N=np.concatenate(q['N']).astype(np.float32),UV=np.concatenate(q['UV']).astype(np.float32),T=np.concatenate(q['T']).astype(np.float32),L=np.concatenate(q['L']),X=np.zeros(q['n']),I=np.concatenate(q['I']))
 print('gebaut',round(time.time()-t0,1),'s; Dreiecke',{k:len(d['I']) for k,d in D.items()},'Laternen',len(LAMPEN))

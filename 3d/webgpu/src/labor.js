@@ -9,7 +9,7 @@ import {aufbau,reihe,einrahmen} from './geraete.js';
 import {Lab,K2,GTYP,GT_ORDER,VERF,VERF_ORDER,EIG,EIG_ORDER,MISS,C,C2_SP,c2Items,compText} from './regeln.js';
 import {S as SP} from './stand.js';
 import {LEUTE} from './texte.js';
-import {O,zeichen,glas,blende,melden} from './oberflaeche.js';
+import {O,zeichen,glas,blende,melden,trenn} from './oberflaeche.js';
 import {verfZeichen} from './buch.js';
 import {figuren,figurenTakt} from './figuren.js';
 import {spiel,schau} from './spiel.js';
@@ -29,9 +29,8 @@ const CSS=`
 #lab .antwort{display:grid;gap:9px;margin-top:12px}#lab .antwort button{padding:13px 17px;border-radius:14px;text-align:left;font-size:17px;font-weight:600;background:rgba(255,240,214,.09)}#lab .antwort small{font-weight:400;opacity:.75}
 #lab .gefaesse{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;margin-top:9px}#lab .gefaesse button{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;text-align:left;font-size:15.5px;line-height:1.2;background:rgba(255,240,214,.09)}#lab .gefaesse svg{flex:none;width:30px;height:37px}#lab .gefaesse small{display:block;font-size:12.5px;opacity:.78;margin-top:2px}
 #lab .verfahren{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px}#lab .verfahren button{display:flex;align-items:center;gap:10px;min-height:56px;padding:7px 10px 7px 8px;border-radius:15px;text-align:left;font-size:15.5px;font-weight:600;line-height:1.14;background:rgba(255,240,214,.09)}#lab .verfahren small{display:block;margin-top:2px;font-size:12px;font-weight:400;color:var(--gold)}
-.vz{flex:none;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#fffaf0,#e9dcc2);display:grid;place-items:center}.vz svg{width:26px;height:26px}
 #lab button.an{background:rgba(255,205,130,.24);border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}#lab button:active{transform:scale(.98)}
-#lab footer{padding:12px 18px 16px;border-top:1px solid rgba(255,232,196,.13)}#lab footer:empty{display:none}#lab footer .voll{display:block;width:100%;font-size:19px;padding:15px 20px}#lab footer .voll small{display:block;font-size:13.5px;font-weight:500;opacity:.8}#lab .knopf{display:block;width:100%;margin-top:9px;padding:12px 16px;border-radius:14px;font-size:16px;font-weight:600;background:rgba(255,240,214,.09)}
+#lab footer{padding:12px 18px 16px;border-top:1px solid rgba(255,232,196,.13)}#lab footer:empty{display:none}@media(orientation:landscape){#lab.leer #lab-tafel{bottom:auto}}@media(orientation:portrait){#lab.leer #lab-tafel{height:auto!important}}#lab footer .voll{display:block;width:100%;font-size:19px;padding:15px 20px}#lab footer .voll small{display:block;font-size:13.5px;font-weight:500;opacity:.8}#lab .knopf{display:block;width:100%;margin-top:9px;padding:12px 16px;border-radius:14px;font-size:16px;font-weight:600;background:rgba(255,240,214,.09)}
 #lab .regal{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 #lab-lauf{position:absolute;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,24px);opacity:0;width:max-content;max-width:calc(100vw - 32px);padding:12px 24px;border-radius:26px;background:rgba(12,18,26,.80);border:1px solid var(--rand);text-align:center;font-size:18px}#lab-lauf span{display:block;font-size:13.5px;opacity:.75}#lab.lauf #lab-lauf{opacity:1;transform:translate(-50%,0)}
 #lab.lauf #lab-tafel{transform:translateX(108%);opacity:0;pointer-events:none}#lab.lauf #lab-zu{opacity:0;pointer-events:none}
@@ -51,7 +50,7 @@ function anzeigeBau(){
 }
 // ---------- Was die Knoepfe tun ----------
 const TUN={
- liste(){liste=!liste},auftrag(id){liste=halten=false;ergebnis=null;Lab.nimm(id);kreide()},typ(g){Lab.einordnen(g)},gefaess(i){if(Lab.phase==='prop')return;halten=false;Lab.gefaess(i)},verfahren(v){if(Lab.phase==='prop')return;halten=false;Lab.verfahren(v)},
+ liste(){liste=!liste},auftrag(id){liste=halten=false;ergebnis=null;Lab.nimm(id);kreide()},typ(g){Lab.einordnen(g)},gefaess(i){if(Lab.phase==='prop')return;halten=false;Lab.gefaess(i);Ton.spiel('glas')},verfahren(v){if(Lab.phase==='prop')return;halten=false;Lab.verfahren(v)},
  neu(){halten=false;ergebnis=null;Lab.neu()},los(){Lab.trenne();starten()},nochmal(){starten()},eigenschaft(e){if(Lab.eigenschaft(e))geschafft()},hinaus(){hinaus()},
 };
 let resAlt=null;const fazit=r=>({ok:r.ok,verf:r.verf||Lab.verf,stay:r.view.stay,move:r.view.move,neu:r.fr?.[0]});
@@ -67,7 +66,7 @@ function malen(){
  const m=Lab.auftrag(),l=MISS.filter(x=>SP.c2.m[x.id]),fertig=m&&Lab.fertig(),st=m&&!fertig&&Lab.stand(),i=st?klemm(Lab.ves,0,st.ves.length-1):0,rein=c2Items().filter(x=>!x.g),ziele=m?m.targets.map(k=>K2[k].n):[],fokus=document.activeElement?.id,box=$('.inhalt'),y=box.scrollTop,ph=[Lab.mid,Lab.phase,st?.kl,liste].join();
  $('header').innerHTML=`<div>${m?`<small>Auftrag von ${wer(m.npc)}</small><b>${m.g}</b><div class="ziel">${m.targets.map(k=>{const da=fertig||st?.ves.some(v=>v.length===1&&v[0].k===k&&v[0].ph!=='gelöst');return`<i class="${da?'da':''}">${da?'✓ ':'Ziel: '}${K2[k].n}</i>`}).join('')}</div>`:'<small>Salzhafen</small><b>Trennlabor</b>'}</div>${l.length?knopf('lab-liste','liste','',liste?'Zurück':'Aufträge','klein',`aria-expanded="${liste}"`):''}`;
  let h='',f='';
- if(liste)h=`<h3>Aufträge</h3><div class="regal">${l.map(x=>knopf('l2m-'+x.id,'auftrag',x.id,glas(farben(x.comps()),1)+`<span>${x.g}<small>${SP.c2.m[x.id]===2?'✓ erledigt':'für '+wer(x.npc)}</small></span>`,x.id===Lab.mid?'an':'')).join('')}</div><h3>Reinstoffe</h3>${rein.length?`<div class="regal">${rein.map(x=>`<div>${glas([K2[x.k].col])}<span>${x.n}</span></div>`).join('')}</div>`:'<p class="leise">Noch keine. Jeder erledigte Auftrag bringt dir Reinstoffe.</p>'}`;
+ if(liste)h=`<h3>Aufträge</h3><div class="regal">${l.map(x=>knopf('l2m-'+x.id,'auftrag',x.id,glas(farben(x.comps()),1)+`<span>${trenn(x.g)}<small>${SP.c2.m[x.id]===2?'✓ erledigt für ':'für '}${wer(x.npc)}</small></span>`,x.id===Lab.mid?'an':'')).join('')}</div><h3>Reinstoffe</h3>${rein.length?`<div class="regal">${rein.map(x=>`<div>${glas([K2[x.k].col])}<span>${x.n}</span></div>`).join('')}</div>`:'<p class="leise">Noch keine. Jeder erledigte Auftrag bringt dir Reinstoffe.</p>'}`;
  else if(!m){h='<p>Hier trennst du Gemische in ihre Bestandteile. Hol dir zuerst einen Auftrag von den Leuten im Hafen.</p>';f=knopf('lab-weg','hinaus','','Zum Hafen','voll')}
  else if(fertig){const o=l.find(x=>SP.c2.m[x.id]===1);h=Lab.msgs.length?meldungen():`<p class="melde ok">Auftrag erledigt! ${m.thanks}</p>`;if(halten&&A)h+=knopf('lab-nochmal','nochmal','','Versuch noch einmal ansehen','knopf');if(o)h+=knopf('l2m-'+o.id,'auftrag',o.id,`Nächster Auftrag: ${o.g}`,'knopf');f=knopf('lab-weg','hinaus','',m.id==='fin'?'Zum Hafenfest!':`Zum Hafen<small>${wer(m.npc)} wartet auf dich</small>`,'voll')}
  else if(!st.kl)h=`${meldungen()}<h3>Schritt 1: Einordnen</h3><p>Was für ein Gemisch ist „${m.g}“? <span class="leise">Bestandteile: ${compText(st.ves[0])}</span></p><div class="antwort">${GT_ORDER.map(g=>knopf('gt-'+g,'typ',g,`${GTYP[g].n} <small>(${GTYP[g].h})</small>`)).join('')}</div>`;
@@ -76,8 +75,8 @@ function malen(){
   const wahl=st.ves.map((v,k)=>knopf('ves-'+k,'gefaess',k,glas(farben(v),v.length>1)+`<span>${compText(v)}<small>Gefäß ${k+1} · ${v.length===1?'Reinstoff ✓':'Gemisch'}</small></span>`,k===i?'an':'',`aria-pressed="${k===i}"`)).join('');
   h=`${meldungen()}${Lab.phase==='res'?knopf('lab-nochmal','nochmal','','Versuch noch einmal ansehen','knopf'):''}<h3>${st.ves.length>1?'Welches Gefäß?':'Dein Gefäß'}</h3><div class="gefaesse">${wahl}</div><h3>Welches Trennverfahren?</h3><div class="verfahren" role="group" aria-label="Trennverfahren">${VERF_ORDER.map(v=>knopf('vf-'+v,'verfahren',v,`<span class="vz">${verfZeichen(v)}</span><span>${VERF[v].n}${SP.c2.pa[v]?`<small>${kurz(VERF[v].prop)}</small>`:''}</span>`,Lab.verf===v?'an':'',`aria-pressed="${Lab.verf===v}"`)).join('')}</div><button id="l2-reset" data-t="neu" class="leise">Auftrag neu beginnen</button>`;
   if(Lab.verf&&Lab.phase==='pick')f=knopf('l2-run','los','',`Trennen!<small>${VERF[Lab.verf].n}: ${compText(st.ves[i])}</small>`,'voll')}
- box.innerHTML=h;$('footer').innerHTML=f;box.scrollTop=malen.ph===ph?y:0;malen.ph=ph;O.lab.classList.toggle('lauf',laeuft);
- if(laeuft)$('#lab-lauf b').textContent=`${VERF[A.verf].n}: Beobachte genau!`;const k=$('#lab-marke');if(ergebnis){k.textContent=ergebnis.ok?'✓ getrennt':'✗ keine Trennung';k.classList.toggle('bad',!ergebnis.ok)}k.classList.toggle('an',!!ergebnis&&!laeuft);if(ergebnis&&!laeuft){const [a,b]=frei(),z=$('#lab-zu');k.style.left=Math.max((a+b)/2*innerWidth,z.offsetLeft+z.offsetWidth+10+k.offsetWidth/2)+'px'}
+ box.innerHTML=h;$('footer').innerHTML=f;box.scrollTop=malen.ph===ph?y:0;malen.ph=ph;O.lab.classList.toggle('lauf',laeuft);O.lab.classList.toggle('leer',!m&&!liste);
+ if(laeuft)$('#lab-lauf b').textContent=`${VERF[A.verf].n}: Beobachte genau!`;const k=$('#lab-marke');if(ergebnis){k.textContent=ergebnis.ok?(A.verf==='loesen'?'✓ gelöst':'✓ getrennt'):'✗ keine Trennung';k.classList.toggle('bad',!ergebnis.ok)}k.classList.toggle('an',!!ergebnis&&!laeuft);if(ergebnis&&!laeuft){const [a,b]=frei(),z=$('#lab-zu');k.style.left=Math.max((a+b)/2*innerWidth,z.offsetLeft+z.offsetWidth+10+k.offsetWidth/2)+'px'}
  if(fokus&&!laeuft)document.getElementById(fokus)?.focus({preventScroll:true});schilderNeu();
 }
 // Kreidetafel an der Wand: Auftrag und was man schon ueber die Verfahren weiss
@@ -122,14 +121,14 @@ function finger(){
  const c=W.R.domElement,z=new Map();let kneif=0,tipp=null;const nurHier=f=>e=>{if(labor.an&&O.lab.classList.contains('da'))f(e)};
  c.addEventListener('pointerdown',nurHier(e=>{z.set(e.pointerId,[e.clientX,e.clientY]);kneif=0;tipp=z.size===1?[e.clientX,e.clientY,performance.now()]:null}));
  c.addEventListener('pointermove',nurHier(e=>{const q=z.get(e.pointerId);if(!q||tipp&&Math.hypot(e.clientX-tipp[0],e.clientY-tipp[1])<9)return;tipp=null;const dx=e.clientX-q[0],dy=e.clientY-q[1];q[0]=e.clientX;q[1]=e.clientY;if(z.size===1){zieh.g=klemm(zieh.g-dx*.0052,-.75,.75);zieh.n=klemm(zieh.n+dy*.0040,-.45,.60)}else{const [a,b]=[...z.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(kneif)zieh.z=klemm(zieh.z*kneif/d,.5,1.5);kneif=d}}));
- c.addEventListener('pointerup',nurHier(e=>{if(!tipp||performance.now()-tipp[2]>350)return;if(laeuft){gelaufen();return}if(A?.gef_&&!Lab.fertig()){let b=-1,bl=innerHeight*.12;A.gef_.forEach(({q},i)=>{_v.set(0,.05,0);q.g.localToWorld(_v).project(W.kamera);const d=Math.hypot((_v.x*.5+.5)*innerWidth-e.clientX,(.5-_v.y*.5)*innerHeight-e.clientY);if(d<bl){bl=d;b=i}});if(b>=0&&Lab.eingeordnet()){TUN.gefaess(b);Ton.spiel('tick');buehne();malen()}}}));
+ c.addEventListener('pointerup',nurHier(e=>{if(!tipp||performance.now()-tipp[2]>350)return;if(laeuft){gelaufen();return}if(A?.gef_&&!Lab.fertig()){let b=-1,bl=innerHeight*.12;A.gef_.forEach(({q},i)=>{_v.set(0,.05,0);q.g.localToWorld(_v).project(W.kamera);const d=Math.hypot((_v.x*.5+.5)*innerWidth-e.clientX,(.5-_v.y*.5)*innerHeight-e.clientY);if(d<bl){bl=d;b=i}});if(b>=0&&Lab.eingeordnet()){TUN.gefaess(b);buehne();malen()}}}));
  for(const n of ['pointerup','pointercancel','lostpointercapture'])c.addEventListener(n,e=>{z.delete(e.pointerId);kneif=0;if(n!=='pointerup')tipp=null});
  c.addEventListener('wheel',nurHier(e=>{zieh.z=klemm(zieh.z*(1+Math.sign(e.deltaY)*.08),.5,1.5)}),{passive:true});
 }
 // ---------- Takt ----------
 function takt(dt){
  if(laeuft){p=Math.min(1,p+dt/A.dauer);if(p>=1)gelaufen()}
- if(A)A.takt(p);const an=new Set;if(laeuft)for(const [n,a,b] of A.klang)if(p>=a&&p<=b)an.add(n);Ton.geraete?.(an,p);
+ if(A)A.takt(p);const an=new Set;if(laeuft)for(const [n,a,b] of A.klang)if(p>=a&&p<=b)an.add(n);Ton.geraete(an,p);
  kamera(dt);figurenTakt(dt);schilderTakt();
 }
 // ---------- Hinein und hinaus ----------
@@ -166,7 +165,7 @@ async function rein(){
  if(!labor.warm){vorwaermen();labor.warm=true}B.neustart();bilder(3);await W.R.backend.device.queue.onSubmittedWorkDone();kameraStart();
 }
 function raus(){
- Ton.geraete?.(new Set,0);Ton.raum('hafen');A?.weg();A=null;schluessel='';O.lab.classList.remove('an','da');for(const k of LICHTER){const v=merk[k];if(v.copy)U[k].value.copy(v);else U[k].value=v}
+ Ton.geraete(new Set,0);Ton.raum('hafen');A?.weg();A=null;schluessel='';O.lab.classList.remove('an','da');for(const k of LICHTER){const v=merk[k];if(v.copy)U[k].value.copy(v);else U[k].value=v}
  umzug(false);W.raum=null;B.pass.scene=W.szene;W.zeitGesetzt(W.z);spiel.drin=false;schau(null,true);
 }
 function hinaus(){if(!wegDamit)return;if(laeuft)gelaufen();const f=wegDamit;wegDamit=null;f()}

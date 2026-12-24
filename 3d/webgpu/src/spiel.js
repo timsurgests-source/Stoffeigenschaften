@@ -30,7 +30,7 @@ export async function spielBau(szene){
  held=spiel.held=new Figur('forscher',{s:1,dreh:N.ort?.[2]??Math.PI,fern:200,ph:0});held.nah=60;held.pos.set(o[0],steh(o[0],o[1]),o[1]);held.schnell=11;if(N.ort)S.gier=held.dreh+Math.PI;
  for(const l of LEUTE){const f=new Figur(l.figur||l.id,{s:1,dreh:Math.atan2(l.d[0],l.d[1])});f.pos.set(l.x,steh(l.x,l.z),l.z);f.l=l;f.grund=f.dreh;leute.push(f);dinge.push({id:l.id,art:'leute',f,pos:f.pos,hoehe:f.hoehe,r:2.9,name:l.n,tun:'Sprechen'});if(!frei(l.x,l.z))console.warn('Platz gesperrt:',l.id)}
  const tier=(n,x,z,s,o)=>{const [name,,evo]=STOFFMON[n]||[n],g=gross.includes(n),f=new Figur(g?{salzling:'salzkristor',destillo:'destillaris',sandkrab:'duenkrab',ferrox:'ferrodon'}[n]:n,{s});f.pos.set(x,steh(x,z),z);Object.assign(f,{x0:x,z0:z,t:Math.random()*9,sp:n},o);f.grund=f.dreh;tiere.push(f);if(STOFFMON[n])dinge.push({id:n,art:'mon',f,pos:f.pos,hoehe:f.hoehe,r:3.3,name:g?evo:name,tun:'Anfüttern'});return f};
- tier('salzling',47.6,66.3,.85,{art:'huepf',r:1.6});tier('salzling',34.9,79.0,.7,{art:'huepf',r:1.1});tier('destillo',23.6,57.6,.9,{art:'steht',dreh:-1.2});tier('sandkrab',-2.6,61.6,.8,{art:'seit',r:2.6,dreh:-2.3});tier('ferrox',13.2,84.1,.95,{art:'sucht',dreh:-2.2});tier('tropfi',-9.5,17.5,.8,{art:'schwimmt',r:3.4,schatten:0});
+ tier('salzling',47.6,66.3,.85,{art:'huepf',r:1.6});tier('salzling',34.9,79.0,.7,{art:'huepf',r:1.1});tier('destillo',23.6,57.6,.9,{art:'steht',dreh:-1.2});tier('sandkrab',-2.6,61.6,.8,{art:'seit',r:-1.9,dreh:-2.3});tier('ferrox',13.2,84.1,.95,{art:'sucht',dreh:-2.2});tier('tropfi',-9.5,17.5,.8,{art:'schwimmt',r:3.4,schatten:0});
  for(const k of FOLGE){const s=STATIONEN[k];dinge.push({id:k,art:'tafel',pos:V(s.x,steh(s.x+s.d[0]*1.4,s.z+s.d[1]*1.4),s.z),hoehe:1.75,r:2.9,name:'Schautafel: '+s.n,tun:'Lesen',s})}
  dinge.push({id:'truhe',art:'truhe',pos:V(TRUHE.x,1.8,TRUHE.z),hoehe:1.1,r:2.3,name:'Alte Salztruhe',tun:'Öffnen'},{id:'labor',art:'tuer',pos:TUER,hoehe:2.5,r:2.3,name:'Trennlabor',tun:'Eintreten'});
  for(const m of MISS)wechselSetzen(m.id,SP.c2.m[m.id]===2);wasser.oel.value=SP.c2.m.m5===2?0:1;
@@ -45,7 +45,7 @@ function eingabe(){
  const c=W.R.domElement,zeig=new Map();let kneif=0,tipp=null;
  c.addEventListener('pointerdown',e=>{if(spiel.fahrt){spiel.fahrt.ende();return}zeig.set(e.pointerId,[e.clientX,e.clientY]);tipp=zeig.size===1?{x:e.clientX,y:e.clientY,t:performance.now()}:null;c.setPointerCapture(e.pointerId);kneif=0});
  c.addEventListener('pointermove',e=>{const p=zeig.get(e.pointerId);if(!p||O.fremd())return;const dx=e.clientX-p[0],dy=e.clientY-p[1];if(tipp&&Math.hypot(e.clientX-tipp.x,e.clientY-tipp.y)<9)return;tipp=null;p[0]=e.clientX;p[1]=e.clientY;if(zeig.size===1){const k=e.pointerType==='touch'?.0056:.0042;S.gier-=dx*k;S.nick=klemm(S.nick+dy*k*.72,-.42,1.25);S.ruhe=1.4}else{const [a,b]=[...zeig.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(kneif)S.weit=klemm(S.weit*kneif/d,2.1,spiel.foto?16:8);kneif=d}});
- c.addEventListener('pointerup',e=>{if(tipp&&performance.now()-tipp.t<350){if(O.rede.classList.contains('an'))redeWeiter();else if(!O.offen()&&!spiel.foto)antippen(e.clientX,e.clientY)}tipp=null});
+ c.addEventListener('pointerup',e=>{if(tipp&&performance.now()-tipp.t<350){if(O.rede.classList.contains('an'))redeWeiter();else if(!O.offen()&&!spiel.foto&&!blick)antippen(e.clientX,e.clientY)}tipp=null});
  for(const n of ['pointerup','pointercancel','lostpointercapture'])c.addEventListener(n,e=>{zeig.delete(e.pointerId);kneif=0});
  c.addEventListener('wheel',e=>{e.preventDefault();if(!O.fremd())S.weit=klemm(S.weit*(1+Math.sign(e.deltaY)*.09),2.1,spiel.foto?16:8)},{passive:false});
  addEventListener('keydown',e=>{if(spiel.fahrt){spiel.fahrt.ende();return}const k=e.key.toLowerCase();if(k==='escape'){O.schliessen();return}if(O.rede.classList.contains('an')){if([' ','enter','e'].includes(k)&&!document.activeElement?.closest?.('.wahl'))redeWeiter();return}if(O.offen())return;if(k==='e'||k===' '||k==='enter'){if(!e.repeat&&document.activeElement?.tagName!=='BUTTON'){e.preventDefault();tat()}}else{tasten.add(k);if(/^(w|a|s|d|arrow)/.test(k))halt()}});
@@ -85,7 +85,7 @@ function kameraZiel(dt){
  const r=V(Math.cos(S.gier),0,-Math.sin(S.gier)),hoch=misch(1.42,1.62,sanft(2,5,S.ist)),z=auge.clone();z.y+=hoch;if(s){z.lerp(s.pos.clone().setY(s.pos.y+s.hoehe*.8),.5*S.zeig);z.y-=.42*S.zeig}z.addScaledVector(r,.30*(1-(S.zeig||0)));
  const d=V(Math.sin(S.gier)*Math.cos(S.nick),Math.sin(S.nick),Math.cos(S.gier)*Math.cos(S.nick)),w=misch(S.weit,3.1,S.zeig||0),l=sicht(z,d,w);S.ist+=(l-S.ist)*(1-Math.exp(-dt*(l<S.ist?18:3.2)));const p=z.clone().addScaledVector(d,S.ist);p.y=Math.max(p.y,hoehe(p.x,p.z)+.28,.32);return {p,z};
 }
-let schrittWeg=0,merkZeit=0;
+let fuss=-1,merkZeit=0;
 function takt(dt){
  if(spiel.drin){merkZeit=0;return}                                                                // im Trennlabor steht die Welt draussen still
  // laufen
@@ -98,20 +98,22 @@ function takt(dt){
  if(m){const w=zielw??S.gier+Math.atan2(x,y);const dr=winkel(w-held.dreh);held.dreh+=dr*(1-Math.exp(-dt*11));if(zielw!==null){if(!S.ruhe){S.gier+=winkel(held.dreh+Math.PI-S.gier)*(1-Math.exp(-dt*1.5));S.nick+=(.17-S.nick)*(1-Math.exp(-dt*.8))}}else if(!S.ruhe&&y<.35)S.gier+=Math.sin(winkel(held.dreh+Math.PI-S.gier))*dt*.95*Math.abs(x)}
  if(S.tempo>.05){const w=S.tempo*dt,p=held.pos;let ok=false;for(const a of [0,.35,-.35,.75,-.75,1.15,-1.15]){const c=Math.cos(a),nx=p.x+Math.sin(held.dreh+a)*w*c,nz=p.z+Math.cos(held.dreh+a)*w*c;if(frei(nx,nz)&&!voll(nx,nz)&&steh(nx,nz)-p.y<.62){p.x=nx;p.z=nz;ok=true;break}}if(!ok)S.tempo*=.5}
  const hh=steh(held.pos.x,held.pos.z);held.pos.y+=(hh-held.pos.y)*(1-Math.exp(-dt*16));held.spiele(S.tempo>.45?'Run':'Idle');held.tempo=S.tempo>.45?klemm(S.tempo/5.0,.45,1.15):1;
- if(S.tempo>.45){schrittWeg+=S.tempo*dt;if(schrittWeg>1.42){schrittWeg=0;Ton.schritt(held.pos.x,held.pos.z,S.tempo)}}
+ {const r=held.akt.Run,n=S.tempo>.45?r.time/r.getClip().duration*2|0:-1;if(n!==fuss){fuss=n;if(n>=0)Ton.schritt(held.pos.x,held.pos.z,S.tempo,n?-1:1)}}   // Schritt genau dann, wenn ein Fuss aufsetzt
  U.held.value.copy(held.pos);held.neig=0;if((merkZeit+=dt)>6&&S.tempo<.1&&!still){merkZeit=0;merken()}
  // Leute
  nah=null;let best=9;for(const f of leute){const dx=held.pos.x-f.pos.x,dz=held.pos.z-f.pos.z,d=Math.hypot(dx,dz);
-  const z=d<5.5||S.redet===f?Math.atan2(dx,dz):f.grund;f.dreh+=klemm(winkel(z-f.dreh)*4,-2.4,2.4)*dt;if(d<5&&!f.gruss&&!S.redet&&!spiel.fahrt&&!blick){f.gruss=2.25;f.spiele('Greet')}if(f.gruss>0){f.gruss-=dt;if(f.gruss<=0){f.gruss=-1;if(S.redet!==f)f.spiele('Idle')}}if(d>16)f.gruss=0}
+  const z=f.schaut?Math.atan2(f.schaut.x-f.pos.x,f.schaut.z-f.pos.z):d<5.5||S.redet===f?Math.atan2(dx,dz):f.grund;f.dreh+=klemm(winkel(z-f.dreh)*4,-2.4,2.4)*dt;if(d<5&&!f.gruss&&!S.redet&&!spiel.fahrt&&!blick){f.gruss=2.25;f.spiele('Greet')}if(f.gruss>0){f.gruss-=dt;if(f.gruss<=0){f.gruss=-1;if(S.redet!==f)f.spiele('Idle')}}if(d>16)f.gruss=0}
  if(!spiel.fahrt)for(const e of dinge){const d=Math.hypot(held.pos.x-e.pos.x,held.pos.z-e.pos.z)/e.r;if(d<1&&d<best&&Math.abs(held.pos.y-e.pos.y)<2.2){best=d;nah=e}}
  S.zeig=(S.zeig||0)+((S.redet?1:0)-(S.zeig||0))*(1-Math.exp(-dt*3.4));if(S.redet){const f=S.redet,a=Math.atan2(f.pos.x-held.pos.x,f.pos.z-held.pos.z);held.dreh+=winkel(a-held.dreh)*(1-Math.exp(-dt*7));if(!S.ruhe){const q=winkel(a+Math.PI+.62-S.gier);S.gier+=q*(1-Math.exp(-dt*2.2));S.nick+=(.10-S.nick)*(1-Math.exp(-dt*2))}}
  // Stoffmon
- for(const f of tiere){f.t+=dt;if(f.fest){const a=Math.atan2(held.pos.x-f.pos.x,held.pos.z-f.pos.z);f.dreh+=winkel(a-f.dreh)*(1-Math.exp(-dt*5));f.pos.y=steh(f.pos.x,f.pos.z)+(f.hopp?Math.abs(Math.sin(W.t*7))*.22:0);continue}
+ for(const f of tiere){if(f.rest){f.pos.x-=f.rest.x;f.pos.z-=f.rest.z}   // nach einer Flucht laeuft es in seine Bahn zurueck
+  if(!f.fest)f.t+=dt;if(f.fest){const s=f.schaut||held.pos,a=Math.atan2(s.x-f.pos.x,s.z-f.pos.z);f.dreh+=winkel(a-f.dreh)*(1-Math.exp(-dt*5));f.pos.y=steh(f.pos.x,f.pos.z)+(f.hopp?Math.abs(Math.sin(W.t*7))*.22:0);continue}
   if(f.art==='huepf'){const a=Math.floor(f.t/3.6),u=f.t%3.6,zi=q=>{const w=Math.sin(q*127.1+f.x0)*43758.5,v=Math.sin(q*311.7+f.z0)*24634.6;return[f.x0+(w-Math.floor(w)-.5)*2*f.r,f.z0+(v-Math.floor(v)-.5)*2*f.r]},p=zi(a),q=zi(a+1),h=u<1.8;f.spiele(h?'Hop':a%3===0?'Sparkle':'Idle');const w=sanft(0,1,klemm(u/1.8,0,1)),nx=misch(p[0],q[0],w),nz=misch(p[1],q[1],w);if(frei(nx,nz)){f.pos.x=nx;f.pos.z=nz}if(h)f.dreh+=winkel(Math.atan2(q[0]-p[0],q[1]-p[1])-f.dreh)*(1-Math.exp(-dt*6));f.pos.y=steh(f.pos.x,f.pos.z)}
   else if(f.art==='seit'){const u=f.t%7,s=u<1.8?sanft(0,1,u/1.8):u<3.5?1:u<5.3?1-sanft(0,1,(u-3.5)/1.8):0,w=f.dreh+Math.PI/2;f.pos.x=f.x0+Math.sin(w)*s*f.r;f.pos.z=f.z0+Math.cos(w)*s*f.r;f.pos.y=steh(f.pos.x,f.pos.z);f.spiele(u<1.8||u>3.5&&u<5.3?'Sidestep':u>5.3?'Snap':'Idle')}
   else if(f.art==='steht'){const u=f.t%11;f.spiele(u<2.1?'Swirl':u>6&&u<7.8?'Condense':'Idle')}
   else if(f.art==='sucht'){const u=f.t%12.4,k=Math.floor(f.t/12.4),r=q=>{const w=Math.sin(q*91.7+3)*31415.9;return(w-Math.floor(w)-.5)*2.4};f.spiele(u<4.2?'Sniff':u>7.4&&u<9.2?'Bristle':'Idle');const nx=misch(f.x0+r(k),f.x0+r(k+1),sanft(9.6,12.2,u)),nz=misch(f.z0+r(k+50),f.z0+r(k+51),sanft(9.6,12.2,u));if(frei(nx,nz)){if(u>9.6)f.dreh+=winkel(Math.atan2(nx-f.pos.x||1e-6,nz-f.pos.z)-f.dreh)*(1-Math.exp(-dt*4))*(Math.hypot(nx-f.pos.x,nz-f.pos.z)>.0005?1:0);f.pos.x=nx;f.pos.z=nz}f.pos.y=steh(f.pos.x,f.pos.z)}
-  else if(f.art==='schwimmt'){const a=f.t*.42;f.pos.set(f.x0+Math.cos(a)*f.r,-.42+Math.sin(f.t*1.7)*.05,f.z0+Math.sin(a)*f.r*.6);f.dreh=Math.atan2(-Math.sin(a),Math.cos(a)*.6);f.spiele(Math.sin(f.t*.23)>.86?'Joy':'Swim')}}
+  else if(f.art==='schwimmt'){const a=f.t*.42;f.pos.set(f.x0+Math.cos(a)*f.r,-.42+Math.sin(f.t*1.7)*.05,f.z0+Math.sin(a)*f.r*.6);f.dreh=Math.atan2(-Math.sin(a),Math.cos(a)*.6);f.spiele(Math.sin(f.t*.23)>.86?'Joy':'Swim')}
+  if(f.rest){const k=Math.exp(-dt*1.5);f.rest.x*=k;f.rest.z*=k;f.pos.x+=f.rest.x;f.pos.z+=f.rest.z;if(Math.hypot(f.rest.x,f.rest.z)<.01)f.rest=null}}
  // Kamera
  let fz=(innerWidth<innerHeight?66:52)+sanft(3,5.6,S.tempo)*4;
  if(spiel.fahrt)spiel.fahrt.takt(dt);else if(!spiel.frei){const q=kameraZiel(dt);bw+=((blick?1:0)-bw)*(1-Math.exp(-dt*3.2));if(bw<.002&&!blick)bw=0;if(blick){const k=1-Math.exp(-dt*4);_bp.lerp(blick.p,k);_bz.lerp(blick.z,k)}if(bw){const w=sanft(0,1,bw);q.p.lerp(_bp,w);q.z.lerp(_bz,w);if(blick?.fov)fz=misch(fz,blick.fov*(innerWidth<innerHeight?1.25:1),w)}W.kamera.position.copy(q.p);W.kamera.lookAt(q.z);W.kamera.fov+=(fz-W.kamera.fov)*(blick&&bw===1?1:1-Math.exp(-dt*3));W.kamera.updateProjectionMatrix()}

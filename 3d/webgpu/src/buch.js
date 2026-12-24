@@ -11,7 +11,7 @@ import {A} from './ablauf.js';
 import {foto,zeitWechsel} from './spiel.js';
 import {tonWechsel,tonZeigen} from './ton.js';
 qrcode.stringToBytes=s=>Array.from(new TextEncoder().encode(s));   // Umlaute im QR-Code
-const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),wer=id=>LEUTE.find(l=>l.id===id),punkt=(z,b,t,zu)=>`<li class="${zu?'zu':''}"><i>${z}</i><span><b>${b}</b>${t}</span></li>`;
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),wer=id=>LEUTE.find(l=>l.id===id),punkt=(z,b,t,zu,k='')=>`<li class="${zu?'zu':''}"><i class="${k}">${z}</i><span><b>${b}</b>${t}</span></li>`;
 export const verfZeichen=v=>`<svg viewBox="0 0 24 24" aria-hidden="true">${VERF_ZEICHEN[v]}</svg>`;
 export function buch(){
  const auf=MISS.filter(m=>S.c2.m[m.id]),offen=C2_MAIN.filter(m=>!S.c2.m[m.id]).length,rein=c2Items().filter(i=>!i.g),gross=sp=>team().find(m=>m.sp===sp&&m.lvl>=3),k=VERF_ORDER.filter(v=>S.c2.pa[v]).length;
@@ -19,7 +19,7 @@ export function buch(){
  <h3>Aufträge <span>${c2Done()} von 7</span></h3><ol class="zwei">${auf.map(m=>punkt(zeichen(S.c2.m[m.id]===2?'haken':'kolben'),esc(wer(m.npc).n),`„${esc(m.g)}“ → ${m.targets.map(x=>K2[x].n).join(', ')}${S.c2.m[m.id]===2?'':'<small>wartet im Trennlabor</small>'}`)).join('')}</ol>${offen?`<p class="leise">${auf.length?'':'Du hast noch keinen Auftrag angenommen. '}${offen===1?'Noch eine Person im Hafen braucht':`Noch ${offen} Leute im Hafen brauchen`} deine Hilfe.</p>`:''}
  <h3>Küsten-Stoffmon <span>${caughtC2()} von 4</span></h3><ol class="zwei">${C2_SP.map(sp=>{const [n,,evo,wo]=STOFFMON[sp],da=S.caught[sp],ge=P.seen.has(sp);return punkt(da?zeichen('haken'):zeichen('mon'),ge?(gross(sp)?evo:n):'???',(ge?'frisst nur '+COND2[sp].t:'Lebt '+wo+'.')+(da?'<small>gefangen</small>':''),!da)}).join('')}</ol>
  <h3>Reinstoffe im Rucksack <span>${rein.length}</span></h3>${rein.length?`<div class="regal">${rein.map(i=>`<div>${glas([K2[i.k].col])}<span>${esc(i.n)}<small>${k2Trait(i.k).split(': ')[1]}</small></span></div>`).join('')}</div>`:'<p class="leise">Noch keine. Jeder erledigte Auftrag bringt dir Reinstoffe.</p>'}
- <h3>Trennverfahren verstanden <span>${k} von 8</span></h3><ol class="zwei">${VERF_ORDER.map(v=>punkt(verfZeichen(v),VERF[v].n,S.c2.pa[v]?`nutzt: ${EIG[VERF[v].prop]}<small>${VERF[v].how}</small>`:'<small>noch nicht erforscht</small>',!S.c2.pa[v])).join('')}</ol>
+ <h3>Trennverfahren verstanden <span>${k} von 8</span></h3><ol class="zwei">${VERF_ORDER.map(v=>punkt(verfZeichen(v),VERF[v].n,S.c2.pa[v]?`nutzt: ${EIG[VERF[v].prop]}<small>${VERF[v].how}</small>`:'<small>noch nicht erforscht</small>',!S.c2.pa[v],'vz')).join('')}</ol>
  <h3>Leute <span>${P.leute.size} von 9</span></h3><p>${LEUTE.filter(l=>P.leute.has(l.id)).map(l=>esc(l.n)).join(', ')||'<span class="leise">Du hast noch niemanden getroffen.</span>'}</p>
  <div class="reihe"><button data-q="1">Ergebnis als QR-Code<small>für deine Lehrkraft</small></button><button class="voll">Weiter spielen</button></div>`,{gross:1,zu:1});
  t.querySelector('.voll').onclick=tafelZu;t.querySelector('[data-q]').onclick=ergebnis;

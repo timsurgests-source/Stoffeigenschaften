@@ -19,10 +19,11 @@ import {bildBau,stimmung,B} from './bild.js';
 import {figuren} from './figuren.js';
 import {spielBau,spiel,fahrt,titel} from './spiel.js';
 import {labor} from './labor.js';
+import {Ton} from './ton.js';
 import {oberflaeche,O,ladeStand,ladeText,ladeWeg,hinweis} from './oberflaeche.js';
 import {gueteSetzen,gueteTakt,guete} from './guete.js';
 const q=W.q;
-// Probelauf: Grafikfehler merken und klein anzeigen, damit man sie vom iPad als Bildschirmfoto weitergeben kann
+// Grafikfehler merken und klein anzeigen, damit man sie vom iPad als Bildschirmfoto weitergeben kann
 const laut=console.error;console.error=(...a)=>{laut(...a);W.fehler.push(a.map(x=>x&&x.message||x).join(' '));if(O.tech){O.tech.textContent='Grafikmeldung: '+W.fehler[0].slice(0,220);O.tech.hidden=false}};
 async function start(){
  if(!navigator.gpu)throw Object.assign(new Error('kein WebGPU'),{art:'gpu'});
@@ -45,7 +46,7 @@ async function start(){
  let t=performance.now();
  const bild=W.bild=dt=>{W.dt=dt;W.t+=dt;U.zeit.value=W.t;U.dt.value=dt;for(const f of (W.raum||W).takt)f(dt);B.kette.render()};   // W.raum = Trennlabor, wenn man gerade drin ist
  if(q.has('s'))B.pass.setResolutionScale(+q.get('s'));
- Object.assign(window,{ZEITEN,W,T,B,U,G,zeitSetzen,wellen,wasser,stadt,scan,gras,baum,pfuetzen,effekte,figuren,spiel,guete,funken,O,labor});
+ Object.assign(window,{ZEITEN,W,T,B,U,G,zeitSetzen,wellen,wasser,stadt,scan,gras,baum,pfuetzen,effekte,figuren,spiel,guete,funken,O,labor,Ton});
  if(q.has('test')){O.lade.remove();R.info.autoReset=false;window.lauf=async n=>{const z=[];for(let i=0;i<n;i++){const a=performance.now();R.info.reset();bild(1/30);await R.backend.device.queue.onSubmittedWorkDone();z.push(Math.round(performance.now()-a))}return z};window.BEREIT=1;return}
  gueteSetzen(q.has('stufe')?+q.get('stufe'):guete.stufe);if(q.has('stufe'))guete.auto=false;
  addEventListener('resize',()=>{kam.aspect=innerWidth/innerHeight;kam.updateProjectionMatrix();gueteSetzen(guete.stufe)});
@@ -62,5 +63,5 @@ async function start(){
 oberflaeche();
 fortschritt((a,b)=>ladeStand(.9*a/Math.max(24,b)));
 start().catch(e=>{console.error(e);window.FEHLER=String(e&&e.stack||e);
- if(e.art==='gpu')hinweis('Neuere Software nötig','Diese Probewelt nutzt die neue Grafiktechnik WebGPU. Auf dem iPad geht das ab iPadOS 26 in Safari, am Computer in einem aktuellen Chrome oder Edge.','Einstellungen → Allgemein → Softwareupdate');
+ if(e.art==='gpu')hinweis('Neuere Software nötig','Der neue Salzhafen nutzt die Grafiktechnik WebGPU. Auf dem iPad geht das ab iPadOS 26 in Safari, am Computer in einem aktuellen Chrome oder Edge. Bis dahin kannst du im normalen Salzhafen spielen: Dein Spielstand ist derselbe.','Einstellungen → Allgemein → Softwareupdate');
  else hinweis('Das hat nicht geklappt','Beim Laden ist etwas schiefgegangen. Lade die Seite bitte noch einmal neu.',String(e&&e.message||e).slice(0,140))});

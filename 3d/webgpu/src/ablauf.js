@@ -5,7 +5,7 @@ import {steh} from './karte.js';
 import {S as SP,P,N,sichern,beutel,weiteste} from './stand.js';
 import {MISS,MISS_BY,C2_MAIN,FINAL_AT,C2_SP,COND2,c2Done,caughtC2,c2Items,gespraech} from './regeln.js';
 import {HANNE_START,BODO,WELTEN,STATIONEN,FOLGE} from './texte.js';
-import {O,zeichen,auftrag,fortschrittZeigen,blende,tafel,tafelZu,rede,melden} from './oberflaeche.js';
+import {O,zeichen,auftrag,fortschrittZeigen,blende,tafel,tafelZu,rede,melden,warte} from './oberflaeche.js';
 import {hilfe} from './buch.js';
 import {spiel,ding,schau,TRUHE} from './spiel.js';
 import {wechselSetzen} from './stadt.js';
@@ -57,7 +57,7 @@ async function lies(d){
  finally{schau(null)}
 }
 async function truhe(d){
- schau({p:V(TRUHE.x-2.5,3.35,TRUHE.z+1.5),z:V(TRUHE.x,2.0,TRUHE.z-.05),fov:46,ohneHeld:1});
+ schau({p:V(TRUHE.x-2.9,3.2,TRUHE.z+.45),z:V(TRUHE.x,1.8,TRUHE.z-.05),fov:46,ohneHeld:1});
  try{
   if(N.truhe)return void await rede('Alte Salztruhe',['Die Truhe ist offen. Du kennst den Weg des Salzes: verdunsten, konzentrieren, eindampfen.']);
   if(N.siegel.length<3)return void await rede('Alte Salztruhe',['Die Truhe ist mit drei Siegeln verschlossen: Sonne, Wind und Feuer.','Du bekommst sie auf dem „Weg des Salzes“. Lies dafür die Schautafeln an der Saline, am Gradierwerk und am Siedehaus.']);
@@ -71,20 +71,23 @@ const geloest=()=>MISS.filter(m=>SP.c2.m[m.id]===2).map(m=>m.id);
 A.insLabor=async()=>{const vor=geloest();let neu=[];spiel.merken();await labor.betreten(async()=>{neu=geloest().filter(k=>!vor.includes(k));if(neu.length)await stellen(neu[0])});for(const k of neu)await zeigen(k,k===neu[0]);stand();spiel.merken()};
 const BILD={ // Kamera, Blickpunkt, Ort der Funken
  m1:()=>[V(7.9,3.5,-8.6),V(12.1,2.45,-11.7),V(12.7,2.6,-12.6)],m2:()=>[auf(.4,50.7,1.9),auf(3.2,54.0,.75),auf(3.9,53.5,1.3)],m3:()=>[V(7.6,3.5,11.0),V(11.3,2.55,12.8),V(11.4,3.3,12.2)],
- m4:()=>[V(-17.0,3.6,11.0),V(-12.7,2.35,10.2),V(-11.8,2.7,11.1)],m5:()=>[V(-41.3,4.4,12.5),V(-48.2,1.0,9.4),V(-46.3,2.6,8.7)],m6:()=>[auf(37.3,-3.2,1.95),auf(33.2,-5.7,.9),auf(32.4,-6.2,1.3)],
+ m4:()=>[V(-17.0,3.6,11.0),V(-12.7,2.35,10.2),V(-11.8,2.7,11.1)],m5:()=>[V(-41.3,4.4,12.5),V(-48.2,1.0,9.4),V(-46.3,2.6,8.7)],m6:()=>[auf(37.2,-3.3,2.95),auf(33.0,-5.8,.95),auf(32.4,-6.2,1.3)],
  m7:()=>[V(15.2,steh(15.2,56.6)+1.8,56.6),auf(19.2,54.0,.8),auf(18.1,53.4,1.2)],fin:()=>[V(8.9,3.7,-37.6),V(13.7,2.75,-41.0),V(12.6,3.0,-41.7)],
 };
 // im Dunkeln umbauen: der Hafen sieht jetzt anders aus, die Kamera steht schon bei der Person
 async function stellen(id){
  const m=MISS_BY[id],f=ding(m.npc).f,[p,b]=BILD[id]();wechselSetzen(id,true);if(id==='m5')wasser.oel.value=0;if(id==='fin'){vorFest=W.zeit;await zeitSetzen('nacht',W.szene)}
- schau({p,z:b,fov:50,ohneHeld:1},true);O.hud.classList.remove('an');f.spiele('Greet');await new Promise(r=>setTimeout(r,250));
+ schau({p,z:b,fov:50,ohneHeld:1},true);O.hud.classList.remove('an');f.schaut=p;f.dreh=Math.atan2(p.x-f.pos.x,p.z-f.pos.z);f.spiele('Greet');await new Promise(r=>setTimeout(r,250));
 }
 async function zeigen(id,steht){
  const m=MISS_BY[id],f=ding(m.npc).f,o=BILD[id]()[2];if(!steht)await blende(()=>stellen(id));
  funken(o,1.3);setTimeout(()=>f.spiele('Explain'),2300);
- if(id==='fin'){feuerwerk();await rede(f.l.n,[m.thanks,'Heute Abend feiern wir das Hafenfest! Die Farben im Feuerwerk kommen übrigens von Salzen: Natriumsalze leuchten gelb, Kupfersalze grün bis blau.']);await medaille()}
+ if(id==='fin'){                                                                               // Hafenfest: Blick ueber das Wasser, dort steigen die Raketen
+  feuerwerk(900);await rede(f.l.n,[m.thanks]);await blende(()=>{schau({p:V(9,6.5,38),z:V(-38,17,-4),fov:50,ohneHeld:1},true)});
+  await rede(f.l.n,['Heute Abend feiern wir das Hafenfest! Die Farben im Feuerwerk kommen übrigens von Salzen: Natriumsalze leuchten gelb, Kupfersalze grün bis blau.']);await warte(5000);await medaille();feuerwerk(0);
+ }
  else await rede(f.l.n,[m.thanks,...(f.l.wissen||[]).slice(0,1)]);
- await blende(async()=>{f.spiele('Idle');if(id==='fin'&&vorFest)await zeitSetzen(vorFest,W.szene);schau(null,true)});
+ await blende(async()=>{f.spiele('Idle');f.schaut=null;if(id==='fin'&&vorFest)await zeitSetzen(vorFest,W.szene);schau(null,true)});
 }
 let vorFest=null;
 async function medaille(){
