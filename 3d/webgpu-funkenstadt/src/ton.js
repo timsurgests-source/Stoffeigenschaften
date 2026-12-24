@@ -1,7 +1,7 @@
 // Ton: Stimmen (vorhandene Aufnahmen), weiche Klaenge und leise Melodie (im Browser erzeugt), Hafengeraeusche (freie Aufnahmen, siehe LIZENZEN.md)
 import {W,BASIS,lade,klemm} from './welt.js';
-import {H} from './regeln.js';
-import {O,Stimme,zeichen} from './oberflaeche.js';
+import {O,zeichen} from './oberflaeche.js';
+import {K as Kern} from './anschluss.js';
 import {effekte} from './effekte.js';
 import {G,hoehe} from './gelaende.js';
 import {frei,gebaut} from './karte.js';
@@ -32,45 +32,9 @@ const K={
  spark(){folge([1320,1760,2093],.05,.5,.05)},travel(){zisch(0,1.1,120,.8,.22,700);folge([196,262],.18,.6,.08,'weich')},
  tuer(){if(probe)stueck('tuer',{v:.55,ziel:aus,h:.15});else{zisch(0,.22,320,3,.20,160);ton(130,.16,.25,.18,'holz')}},glas(){if(probe)stueck('klirren',{v:.7,ziel:aus,k:.95+Math.random()*.12});else K.tick()},
 };
-// ---------- Stimmen: ein einziges Audio-Element, weil iPads nur ein freigeschaltetes weiterspielen lassen ----------
-const VO={
- "Ahoi! Beim Sturm ist ein Sack Eisenspäne in meinen Schwefel gekippt.":"finn_1",
- "Ich brauche den Schwefel wieder sauber. Kannst du das im Trennlabor trennen?":"finn_2",
- "Danke! Mit sauberem Schwefel kann ich weiterarbeiten.":"finn_3",
- "Ich baue eine Sandburg für das Hafenfest – aber im Sand sind lauter Kieselsteine!":"kira_1",
- "Ich brauche feinen Sand ohne Kies.":"kira_2",
- "Perfekter Sand! Das wird die schönste Sandburg im Hafen.":"kira_3",
- "Ich koche Fischsuppe, aber das Salz ist ausgegangen.":"lotte_1",
- "Im Meerwasser ist doch Salz! Kannst du mir daraus Salz gewinnen?":"lotte_2",
- "Hmm, lecker – mit echtem Meersalz!":"lotte_3",
- "Mein Trinkwasser ist alle, und ich muss bald auslaufen.":"jorge_1",
- "Meerwasser kann man nicht trinken – viel zu salzig. Ich brauche reines Wasser daraus!":"jorge_2",
- "Reines Wasser! Jetzt kann ich in See stechen.":"jorge_3",
- "Aus einem Boot ist Öl ins Hafenbecken gelaufen. Die Wellen haben alles durchgeschüttelt.":"ole_1",
- "Hier ist ein Eimer davon. Hol das Öl aus dem Wasser, bevor es den Stoffmon schadet!":"ole_2",
- "Super, das Öl ist raus! Die Stoffmon im Hafen sind dir dankbar.":"ole_3",
- "Der Sturm hat Sand in unseren Brunnen gespült. Das Wasser ist ganz trüb!":"mia_1",
- "Wie bekomme ich das Wasser wieder klar?":"mia_2",
- "Klares Wasser! Vielen Dank.":"mia_3",
- "Ich bin Salzsieder. In mein Salzlager ist Sand geweht.":"sami_1",
- "Salz und Sand sehen ähnlich aus und sind beide fein – Sieben klappt nicht. Kannst du das Salz trotzdem zurückgewinnen? Tipp: Das geht in mehreren Schritten.":"sami_2",
- "Mein Salz ist wieder rein. Du bist ein echter Trennprofi!":"sami_3",
- "Jetzt kommt meine große Prüfung: der Hafenschlamm!":"hanne_6",
- "Darin stecken Eisenspäne, Sand und gelöstes Salz in Wasser. Gewinne Eisen, Sand und Salz zurück – jeden Stoff rein!":"hanne_7",
- "Hervorragend! Du bist offiziell Trennmeister von Salzhafen!":"hanne_8",
- "Willkommen in Salzhafen! Ich bin Hanne, die Hafenmeisterin.":"hanne_1",
- "Der Sturm hat alles durcheinandergewirbelt: Sand im Salz, Öl im Wasser, Eisen im Schwefel … lauter Gemische!":"hanne_2",
- "Unsere Küsten-Stoffmon fressen nur Reinstoffe. Ein Gemisch rühren sie nicht an.":"hanne_3",
- "Sprich mit den Leuten im Hafen. Ihre Gemische kannst du im Trennlabor trennen – oben im Haus mit dem orangen Dach.":"hanne_4",
- "Wenn du 5 Leuten geholfen hast, wartet meine große Prüfung auf dich.":"hanne_5",
- "Moin, Trennmeister! Linie 7 fährt zurück nach Kolbenhausen – und für dich jetzt auch weiter nach Funkenstadt. Dort geht es um chemische Reaktionen.":"bus_4",
- "Moin! Linie 7 fährt zurück nach Kolbenhausen. Nach Funkenstadt nehme ich nur Trennmeister mit – besteh zuerst Hannes große Prüfung.":"bus_5",
-};
-const stimme=new Audio();stimme.preload='auto';stimme.onended=()=>leiser(false);
+// ---------- Waehrend im Kern jemand spricht, werden Musik und Geraeusche leiser ----------
 const leiser=d=>{if(c){musik?.gain.setTargetAtTime(d?.10:.42,c.currentTime,.25);umw?.gain.setTargetAtTime(d?.45:1,c.currentTime,.25)}};
-Stimme.still=()=>{stimme.pause();leiser(false)};
-Stimme.sprich=t=>{Stimme.still();const n=VO[t];if(!n||!an)return;leiser(true);stimme.src=new URL('../../audio/'+n+'.mp3',BASIS).href;stimme.play().catch(()=>leiser(false))};
-Stimme.klang=H.klang=n=>Ton.spiel(n);
+Kern.laut=leiser;
 // ---------- Melodie: Akkorde und Zupfmuster aus dem alten Salzhafen, hier weich gezupft und mit Pausen ----------
 const hz=n=>440*2**((n-69)/12),TAKTE=[[48,[64,67,72,67,76,72,67,72]],[45,[64,69,72,69,76,72,69,72]],[41,[65,69,72,69,77,72,69,72]],[43,[62,67,71,67,74,71,67,74]],[48,[72,76,79,76,72,67,64,67]],[45,[72,76,81,76,72,69,64,69]],[41,[69,72,77,72,69,65,60,65]],[43,[67,71,74,71,79,74,71,67]]];
 let dann=0,takt=0;function melodie(){
@@ -150,6 +114,6 @@ function los(){
 effekte.rakete=l=>{if(!an||!c)return;const t=1.15+l/340,v=klemm(60/l,.2,1),pan=Math.random()*1.2-.6;zisch(.05,1,500,2.5,.018*v,2600);
  if(probe){stueck('knall',{v:.95*v,k:.85+Math.random()*.3,pan,t,h:.5});stueck('prasseln',{v:.55*v,k:.9+Math.random()*.25,pan,t:t+.30,h:.12})}else{zisch(t,.9,150,.7,.5*v,50,'lowpass');zisch(t+.35,.9,3400,.6,.05*v,1800)}};
 export const tonZeigen=()=>{O.ton.innerHTML=zeichen(an?'ton':'stumm');O.ton.setAttribute('aria-pressed',an);O.ton.title=an?'Ton ist an':'Ton ist aus';O.ton.style.opacity=an?1:.6};
-export function tonWechsel(){an=!an;try{localStorage.setItem('stoffmon-ton',an?'1':'0')}catch{}if(an){los();Ton.spiel('ok')}else{Stimme.still();c?.suspend()}tonZeigen()}
+export function tonWechsel(){an=!an;try{localStorage.setItem('stoffmon-ton',an?'1':'0')}catch{}if(an){los();Ton.spiel('ok')}else c?.suspend();Kern.B?.ton(an);tonZeigen()}
 for(const e of ['pointerup','keydown','touchend'])addEventListener(e,()=>{if(an)los()},{passive:true});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){stimme.pause();c?.suspend()}else if(an)c?.resume()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)c?.suspend();else if(an)c?.resume()});

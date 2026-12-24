@@ -9,7 +9,7 @@ import {schattenDazu} from './scan.js';
 import {lampenlicht,glutLicht} from './gelaende.js';
 const Erg=struct({c:'vec3',r:'float',n:'vec3',e:'vec3',ao:'float'},'Stadt'),L=n=>NAMEN.indexOf(n);
 export const stadt={wechsel:{},neon:uniform(0),kolben:uniform(1)};   // wechsel[kapitel]={vor:[…],nach:[…]}: Dinge, die sich nach einem geschafften Kapitel aendern; neon = 0..1 Strom fuer Schilder und Birnen
-export function wechselDazu(n,...l){const t=/^(vor|nach)_(k\d)s?$/.exec(n);if(t)((stadt.wechsel[t[2]]??={vor:[],nach:[]})[t[1]]).push(...l.filter(Boolean))}
+export function wechselDazu(n,...l){const t=/^(vor|nach)_([kt]\d)s?$/.exec(n);if(t)((stadt.wechsel[t[2]]??={vor:[],nach:[]})[t[1]]).push(...l.filter(Boolean))}
 export function wechselSetzen(id,fertig){const w=stadt.wechsel[id];if(w){for(const m of w.vor)m.visible=!fertig;for(const m of w.nach)m.visible=fertig}}
 // Zimmer hinter der Scheibe: Strahl gegen eine Kiste, einfache Waende, warmes Licht von oben
 const zimmer=Fn(([q,vt,z,an])=>{ // q = Ort auf der Fassade (m), vt = Blick im Fensterraum (x rechts, y hoch, z hinein)

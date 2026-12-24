@@ -79,7 +79,7 @@ export function bodenSchatten(p){return G.schatten?G.schatten.sample(p.xz.add(HW
 function bodenMaterial(){
  const m=new T.MeshStandardNodeMaterial({metalness:0}),p=positionWorld;
  const e=Fn(()=>{const b=boden(p,basisNormale(p));return Erg(b.c,b.r,b.n,b.pfuetze,b.wiese)})().toVar(),sl=bodenSchatten(p).toVar();
- m.colorNode=e.get('c');m.roughnessNode=e.get('r');m.normalNode=normalize(cameraViewMatrix.mul(vec4(e.get('n'),0)).xyz);m.aoNode=sl.r;m.emissiveNode=e.get('c').mul(lampenlicht(sl.g,sl.b).add(glutLicht(p,e.get('n')).mul(sl.r)));
+ m.colorNode=e.get('c');m.roughnessNode=e.get('r');m.normalNode=normalize(cameraViewMatrix.mul(vec4(e.get('n'),0)).xyz);m.aoNode=sl.r;m.emissiveNode=e.get('c').mul(lampenlicht(sl.g,sl.b).add(Fn(()=>glutLicht(p,e.get('n')))().mul(sl.r)));
  m.setupSpecular=()=>{const g=mix(1,.22,e.get('w'));specularColor.assign(vec3(.04).mul(g));specularColorBlended.assign(vec3(.04).mul(g));specularF90.assign(g)};   // Wiese glaenzt nicht wie eine glatte Flaeche
  return m;
 }

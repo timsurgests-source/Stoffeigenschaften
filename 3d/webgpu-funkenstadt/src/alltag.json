@@ -1,0 +1,132 @@
+[
+ {
+  "id": "brause",
+  "n": "Brausetablette",
+  "ort": "Lehrküche",
+  "text": "Auf der Arbeitsplatte steht ein Glas Wasser. Jemand wirft eine Brausetablette hinein. Es zischt und sprudelt.",
+  "q": "Woran erkennst du, dass hier eine chemische Reaktion abläuft?",
+  "a": [
+   "Es entsteht ein neuer Stoff: Gasbläschen aus Kohlenstoffdioxid",
+   "Die Tablette löst sich nur auf wie Zucker",
+   "Das Wasser wird nur bewegt, mehr nicht"
+  ],
+  "why": "In der Tablette stecken eine Säure und Natron. Im Wasser reagieren sie miteinander. Dabei entsteht ein neuer Stoff: das Gas Kohlenstoffdioxid. Neue Stoffe sind das wichtigste Kennzeichen einer chemischen Reaktion."
+ },
+ {
+  "id": "apfel",
+  "n": "Angeschnittener Apfel",
+  "ort": "Lehrküche",
+  "text": "Ein Apfel wurde vor einer Stunde aufgeschnitten. Die Schnittfläche ist braun geworden.",
+  "q": "Warum wird der Apfel an der Schnittfläche braun?",
+  "a": [
+   "Stoffe aus dem Apfel reagieren mit dem Sauerstoff der Luft",
+   "Er trocknet nur aus",
+   "Das Licht färbt ihn wie einen Sonnenbrand"
+  ],
+  "why": "Beim Schneiden kommen Stoffe aus den Zellen mit dem Sauerstoff der Luft in Kontakt. Sie reagieren zu braunen Stoffen. Ein paar Tropfen Zitronensaft bremsen diese Reaktion."
+ },
+ {
+  "id": "toast",
+  "n": "Toast",
+  "ort": "Lehrküche",
+  "text": "Aus dem Toaster springt eine Scheibe Brot. Sie ist braun und riecht ganz anders als vorher.",
+  "q": "Was ist beim Toasten mit dem Brot passiert?",
+  "a": [
+   "Beim Erhitzen sind neue Stoffe mit neuer Farbe und neuem Geruch entstanden",
+   "Das Brot ist nur trockener geworden",
+   "Der Toaster hat das Brot braun angemalt"
+  ],
+  "why": "Beim starken Erhitzen reagieren Zucker und Eiweiß im Brot miteinander. Es entstehen neue braune Stoffe, die lecker riechen. Das ist eine chemische Reaktion, man kann sie nicht rückgängig machen."
+ },
+ {
+  "id": "schoko",
+  "n": "Schokolade im Wasserbad",
+  "ort": "Lehrküche",
+  "text": "In einer Schüssel im warmen Wasserbad schmilzt Schokolade. Nach dem Abkühlen wird sie wieder fest.",
+  "q": "Ist das Schmelzen der Schokolade eine chemische Reaktion?",
+  "a": [
+   "Nein, nur der Zustand ändert sich, es bleibt Schokolade",
+   "Ja, weil es warm wird",
+   "Ja, weil sie flüssig wird"
+  ],
+  "why": "Beim Schmelzen ändert sich nur der Aggregatzustand: fest wird flüssig. Es entsteht kein neuer Stoff. Darum kann die Schokolade wieder fest werden. Das ist ein physikalischer Vorgang, keine chemische Reaktion."
+ },
+ {
+  "id": "backpulver",
+  "n": "Backpulver",
+  "ort": "Stand vor der Bäckerei",
+  "text": "Vor der Bäckerei verkauft Berta Rührkuchen. Daneben liegt ein Tütchen Backpulver.",
+  "q": "Warum wird der Kuchen beim Backen schön locker?",
+  "a": [
+   "Backpulver bildet beim Erhitzen das Gas Kohlenstoffdioxid",
+   "Die heiße Luft im Ofen bläst ihn auf",
+   "Mehl dehnt sich beim Erhitzen aus wie ein Ballon"
+  ],
+  "why": "Backpulver enthält Natron und eine Säure. Mit Feuchtigkeit und Wärme reagieren sie. Dabei entsteht Kohlenstoffdioxid. Die Gasbläschen machen den Teig locker."
+ },
+ {
+  "id": "streichholz",
+  "n": "Streichhölzer",
+  "ort": "Grillplatz",
+  "text": "Auf der Bank am Grillplatz liegt eine Schachtel Streichhölzer.",
+  "q": "Warum brennt ein Streichholz erst, wenn du es an der Schachtel reibst?",
+  "a": [
+   "Die Reibung liefert die Energie, die die Reaktion zum Starten braucht",
+   "Reiben macht das Holz trocken",
+   "Beim Reiben entsteht Sauerstoff"
+  ],
+  "why": "Viele Reaktionen brauchen einen Anstoß, die Aktivierungsenergie. Beim Streichholz liefert das Reiben genug Wärme. Danach läuft die Verbrennung von allein weiter und gibt selbst Energie ab."
+ },
+ {
+  "id": "kuehlpack",
+  "n": "Sofort-Kühlpack",
+  "ort": "Erste-Hilfe-Kasten am Sportplatz",
+  "text": "Ein Spieler hat sich das Knie gestoßen. Die Trainerin knickt ein Sofort-Kühlpack. Es wird eiskalt.",
+  "q": "Was passiert im Kühlpack mit der Energie?",
+  "a": [
+   "Der Vorgang nimmt Wärme aus der Umgebung auf",
+   "Der Vorgang gibt Wärme an die Umgebung ab",
+   "Im Beutel war Kälte gespeichert, die jetzt herauskommt"
+  ],
+  "why": "Im Kühlpack löst sich beim Knicken ein Salz in Wasser. Dieser Vorgang nimmt Wärme aus der Umgebung auf, darum wird es kalt. Man sagt: Er ist endotherm. Gibt ein Vorgang Wärme ab, heißt er exotherm."
+ },
+ {
+  "id": "rost",
+  "n": "Rostiges Fahrrad",
+  "ort": "Fahrradständer",
+  "text": "Am Fahrradständer lehnt ein altes Fahrrad. Es stand den ganzen Winter draußen und ist voller Rost.",
+  "q": "Was ist Rost?",
+  "a": [
+   "Ein neuer Stoff, entstanden aus Eisen, Sauerstoff und Wasser",
+   "Schmutz, der sich auf das Eisen gelegt hat",
+   "Eisen, das nur seine Farbe gewechselt hat"
+  ],
+  "why": "Eisen reagiert langsam mit Sauerstoff und Wasser. Dabei entsteht Rost, ein neuer Stoff mit anderen Eigenschaften: braun, bröselig und nicht mehr fest wie Eisen."
+ },
+ {
+  "id": "katalysator",
+  "n": "Auto mit Katalysator",
+  "ort": "Parkplatz",
+  "text": "Auf dem Parkplatz steht ein Auto. Unter dem Auto sitzt im Auspuffrohr ein Katalysator.",
+  "q": "Was macht der Katalysator im Auto?",
+  "a": [
+   "Er beschleunigt Reaktionen, die giftige Abgase umwandeln, und wird dabei nicht verbraucht",
+   "Er filtert die Abgase wie ein Sieb",
+   "Er kühlt den Motor"
+  ],
+  "why": "Ein Katalysator beschleunigt chemische Reaktionen, ohne selbst verbraucht zu werden. Im Auto wandelt er giftige Abgase wie Kohlenstoffmonooxid in weniger schädliche Stoffe um, zum Beispiel Kohlenstoffdioxid."
+ },
+ {
+  "id": "kompost",
+  "n": "Komposthaufen",
+  "ort": "Gemeinschaftsgarten",
+  "text": "Im Garten dampft an kalten Morgen der Komposthaufen. Steckt man die Hand hinein, ist es innen richtig warm.",
+  "q": "Warum ist es im Komposthaufen warm?",
+  "a": [
+   "Kleinstlebewesen zersetzen Pflanzenreste, dabei wird Energie frei",
+   "Die Sonne hat ihn aufgeheizt",
+   "Er ist dunkel und speichert die Wärme vom Sommer"
+  ],
+  "why": "Bakterien und Pilze zersetzen Laub und Essensreste. Diese Reaktionen geben Wärme ab, sie sind exotherm. Innen kann ein Komposthaufen über 60 °C warm werden."
+ }
+]

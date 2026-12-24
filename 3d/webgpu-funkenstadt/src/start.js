@@ -17,6 +17,8 @@ import {bildBau,stimmung,B} from './bild.js';
 import {figuren} from './figuren.js';
 import {spielBau,spiel,fahrt,titel} from './spiel.js';
 import {stromSetzen,stadtSetzen,geschichteBau,geschichte} from './geschichte.js';
+import {A} from './ablauf.js';
+import {K} from './anschluss.js';
 import {labor} from './labor.js';
 import {Ton} from './ton.js';
 import {oberflaeche,O,ladeStand,ladeText,ladeWeg,hinweis} from './oberflaeche.js';
@@ -46,7 +48,7 @@ async function start(){
  let t=performance.now();
  const bild=W.bild=dt=>{W.dt=dt;W.t+=dt;U.zeit.value=W.t;U.dt.value=dt;for(const f of (W.raum||W).takt)f(dt);B.kette.render()};   // W.raum = Reaktionslabor, wenn man gerade drin ist
  if(q.has('s'))B.pass.setResolutionScale(+q.get('s'));
- Object.assign(window,{geschichte,stadtSetzen,ZEITEN,W,T,B,U,G,zeitSetzen,wasser,stadt,scan,gras,baum,pfuetzen,effekte,figuren,spiel,guete,funken,O,labor,Ton});
+ Object.assign(window,{A,K,geschichte,stadtSetzen,ZEITEN,W,T,B,U,G,zeitSetzen,wasser,stadt,scan,gras,baum,pfuetzen,effekte,figuren,spiel,guete,funken,O,labor,Ton});
  if(q.has('test')){O.lade.remove();R.info.autoReset=false;window.lauf=async n=>{const z=[];for(let i=0;i<n;i++){const a=performance.now();R.info.reset();bild(1/30);await R.backend.device.queue.onSubmittedWorkDone();z.push(Math.round(performance.now()-a))}return z};window.BEREIT=1;return}
  gueteSetzen(q.has('stufe')?+q.get('stufe'):guete.stufe);if(q.has('stufe'))guete.auto=false;
  addEventListener('resize',()=>{kam.aspect=innerWidth/innerHeight;kam.updateProjectionMatrix();gueteSetzen(guete.stufe)});

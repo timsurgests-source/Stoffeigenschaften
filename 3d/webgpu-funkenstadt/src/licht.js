@@ -1,7 +1,7 @@
 // Tageszeiten: Sonnenstand (Welt: x Osten, z Sueden), Lichtfarben, Nebel, Belichtung, Farbstimmung
 export const ZEITEN={
- abend:{name:'Blaue Stunde',az:187,hoehe:11,sonne:[1.7,.86,.62],himmel:1,umgebung:1.25,belichtung:.92,
-  nebel:{dichte:.0019,hoehe:26,farbe:[.40,.38,.54],sonne:[.62,.24,.14]},strahlen:.6,nass:.64,lampen:.52,strom:.56,fenster:1,see:[.010,.022,.030],scheibe:0,
+ abend:{name:'Blaue Stunde',az:187,hoehe:11,sonne:[.80,.45,.40],himmel:.125,himmelTon:[.81,.93,1.19],umgebung:.21,belichtung:1.05,
+  nebel:{dichte:.0019,hoehe:26,farbe:[.058,.057,.088],sonne:[.10,.04,.025]},strahlen:.6,nass:.52,lampen:.52,strom:.56,fenster:1,see:[.004,.009,.013],scheibe:0,
   grad:{kontrast:1.10,satt:1.12,warm:[1.03,1.0,.97],schatten:[.95,.985,1.07]}},
  abendrot:{name:'Sonnenuntergang',az:190,hoehe:5,sonne:[7.5,2.9,1.0],himmel:.42,himmelTon:[1.09,.78,.64],hub:.45,umgebung:1.05,belichtung:.60,
   nebel:{dichte:.0022,hoehe:24,farbe:[.75,.40,.32],sonne:[.85,.27,.07]},strahlen:.7,nass:.6,lampen:.62,strom:.60,fenster:.9,see:[.012,.022,.030],scheibe:0,

@@ -1,98 +1,123 @@
-// Spielablauf draussen: wer braucht was, wohin zeigt der Stern, Gespraeche, Schautafeln, Truhe, Bodos Linie 7, kurze Szenen nach geloesten Auftraegen
+// Was beim Antippen passiert (Leute, Tueren, Schilder, Fotos, Truhen, Alltagsfunde), wohin der Stern zeigt, Knoepfe und Menue. Inhalte und Wertung kommen aus dem 2D-Spiel
 import * as T from 'three/webgpu';
-import {W,U} from './welt.js';
-import {steh} from './karte.js';
-import {S as SP,P,N,sichern,beutel,weiteste} from './stand.js';
-import {MISS,MISS_BY,C2_MAIN,FINAL_AT,C2_SP,COND2,c2Done,caughtC2,c2Items,gespraech} from './regeln.js';
-import {HANNE_START,BODO,WELTEN,STATIONEN,FOLGE} from './texte.js';
-import {O,zeichen,auftrag,fortschrittZeigen,blende,tafel,tafelZu,rede,melden,warte} from './oberflaeche.js';
-import {hilfe} from './buch.js';
-import {spiel,ding,schau,TRUHE} from './spiel.js';
+import ALLTAG from './alltag.json';
+import {W,U,sanft} from './welt.js';
+import {steh,frei} from './karte.js';
+import {ZEITEN,REIHE} from './licht.js';
+import {K,kernFrei,kernZeigen,merke} from './anschluss.js';
+import {O,zeichen,auftrag,fortschrittZeigen,tafel,tafelZu,melden,warte} from './oberflaeche.js';
+import {spiel,orte,schau,foto,zeitWechsel} from './spiel.js';
+import {gueteTafel} from './guete.js';
 import {wechselSetzen} from './stadt.js';
-import {zeitSetzen} from './himmel.js';
-import {wasser} from './wasser.js';
-import {funken,feuerwerk} from './effekte.js';
-import {begegnung} from './fang.js';
+import {funken} from './effekte.js';
+import {kapitelSzene,finale} from './szenen.js';
+import {treffen} from './stoffmon.js';
 import {labor} from './labor.js';
-import {Ton} from './ton.js';
-export const A={};const V=(x,y,z)=>new T.Vector3(x,y,z),auf=(x,z,h)=>V(x,steh(x,z)+h,z);
-const st=id=>{const m=MISS_BY['npc:'+id];return m?SP.c2.m[m.id]||0:0},pruefung=()=>c2Done()>=FINAL_AT&&!SP.c2.m.fin,futter=sp=>c2Items().some(COND2[sp].f);
-// Wer hat ein Ausrufezeichen?
-A.wartet=d=>P.metHanne&&(d.art==='leute'&&(d.id==='hanne'?pruefung():d.id!=='bus'&&!st(d.id))||d.art==='mon'&&!SP.caught[d.id]&&futter(d.id));
-// ---------- Wohin zeigt der goldene Stern? ----------
-let z=null,zt=0;
-const weitWeg=d=>{const p=spiel.held.pos;return Math.hypot(d.pos.x-p.x,d.pos.z-p.z)},naechstes=l=>l.sort((a,b)=>weitWeg(a)-weitWeg(b))[0];
+import {Ton,tonWechsel,tonZeigen} from './ton.js';
+export const A={};
+const V=(x,y,z)=>new T.Vector3(x,y,z),esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+A.kapitel=()=>K.da?K.B.kap()-1:0;                                                                   // geschaffte Kapitel 0 bis 5
+// ---------- Alltagsfunde: gleiche Regeln und gleicher Speicher wie in der bisherigen Welt ----------
+const AK='stoffmon3d-alltag',altAll=()=>{let o=null;try{o=JSON.parse(localStorage.getItem(AK))}catch{}return o&&typeof o==='object'?o:{}},altW=()=>altAll().w3||{},altSichern=o=>{try{localStorage.setItem(AK,JSON.stringify(o))}catch{}};
+const altPunkte=()=>Object.values(altW()).reduce((s,p)=>s+(+p||0),0),altZahl=()=>ALLTAG.filter(q=>altW()[q.id]).length;
+// Futterbeutel wie aus einer Urne ohne Zuruecklegen: 12 Kugeln, davon 4 Treffer; leer wird sie neu gefuellt
+function ziehen(){const o=altAll();let u=o.u3;if(!Array.isArray(u)||!(u[0]>0))u=[12,4];const treffer=Math.random()*u[0]<u[1];u=[u[0]-1,u[1]-(treffer?1:0)];o.u3=u[0]<=0?[12,4]:u;altSichern(o);return treffer}
+const versuche={};
+function fund(d){return new Promise(fertig=>{
+ const q=d.q,zu=()=>{tafelZu();fertig()},los=(h,k)=>{const t=tafel(h,{zu:1});O.zuMachen=zu;t.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>k(b.dataset.k));t.querySelector('button:not(.x)')?.focus({preventScroll:true})};
+ const frage=()=>{const da=altW()[q.id];if(da)return los(`<h2>${esc(q.n)}</h2><p class="leise">${esc(q.ort)}</p><p><b>Gesammelt</b> (${da} Punkte)</p><p>${esc(q.why)}</p><button class="voll" data-k="zu">Schließen</button>`,zu);
+  const r=[0,1,2].sort(()=>Math.random()-.5);los(`<h2>${esc(q.n)}</h2><p class="leise">${esc(q.ort)}</p><p>${esc(q.text)}</p><p><b>${esc(q.q)}</b></p><div class="antworten">${r.map(i=>`<button data-k="${i}">${esc(q.a[i])}</button>`).join('')}</div>`,k=>antwort(+k))};
+ const antwort=k=>{
+  if(k!==0){versuche[q.id]=1;Ton.spiel('bad');return los('<h2>Nicht ganz</h2><p>Das stimmt leider nicht. Lies dir die Frage noch einmal genau durch. Tipp: Denk an neue Stoffe und an Energie.</p><p>Wenn du’s jetzt richtig hast, gibt es noch 5 Punkte.</p><div class="antworten"><button class="voll" data-k="n">Noch einmal</button><button data-k="s">Später</button></div>',w=>w==='n'?frage():zu())}
+  const p=versuche[q.id]?5:10,o=altAll();(o.w3||(o.w3={}))[q.id]=p;altSichern(o);d.da=true;Ton.spiel('item');funken(d.pos.clone().setY(d.pos.y+d.hoehe));const n=altZahl();let mehr='';
+  if(ziehen()){K.B?.gift(1);mehr='<p><b>Glück gehabt: 1 Futterbeutel!</b></p>'}if(n===ALLTAG.length){K.B?.gift(1);mehr+='<p><b>Bonus: 1 Futterbeutel!</b> Du hast alle Alltagsgegenstände dieser Welt gefunden. Stark!</p>'}
+  los(`<h2>Richtig! +${p} Punkte</h2><p>${esc(q.why)}</p><p>${esc(q.n)} ist jetzt in deinen Funden (${n} von ${ALLTAG.length}, ${altPunkte()} Punkte).</p>${mehr}<div class="antworten"><button class="voll" data-k="zu">Weiter</button><button data-k="l">Alle Funde</button></div>`,k=>{if(k==='l'){fertig();funde()}else zu()})};
+ frage()})}
+function funde(){
+ const w=altW(),t=tafel(`<h2 class="titelschrift">Alltagsfunde</h2><p>Hier findest du chemische Reaktionen im Alltag. Goldene Lichter zeigen, wo noch etwas zu entdecken ist. Manchmal gibt es dafür auch einen Futterbeutel.</p><h3>Gefunden <span>${altZahl()} von ${ALLTAG.length} · ${altPunkte()} Punkte</span></h3><ul class="funde">${ALLTAG.map(q=>`<li class="${w[q.id]?'':'zu'}"><i>${zeichen(w[q.id]?'haken':'fund')}</i><span><b>${w[q.id]?esc(q.n):'Noch nicht gefunden'}</b>${esc(q.ort)}${w[q.id]?` · ${w[q.id]} Punkte`:''}</span></li>`).join('')}</ul><button class="voll">Weiter spielen</button>`,{gross:1,zu:1});t.querySelector('.voll').onclick=tafelZu;
+}
+// ---------- Alle Dinge in der Stadt ----------
+const TUER={reaktionslabor:'Reaktionslabor',rathaus:'Rathaus',baeckerei:'Bäckerei',schmiede:'Schmiede',eisdiele:'Eisdiele',batterie:'Batteriewerkstatt',feuerwerk:'Feuerwerksfabrik'};
+A.dinge=l=>{
+ const o=orte,k=K.karte,p=(x,z)=>V(x,steh(x,z),z);
+ for(const id in o.tueren){const [x,z]=o.tueren[id],b=k?.B.find(b=>b.id===id);l.push({id:'t_'+id,art:'tuer',haus:id,pos:p(x,z),hoehe:2.3,r:2.4,name:TUER[id],tun:id==='reaktionslabor'?'Eintreten':'Anklopfen',feld:b&&[b.door.x,b.door.y]})}
+ ['wegweiser','bus'].forEach((id,i)=>{const [x,z]=o.schilder[id],s=k?.SG[i];l.push({id:'s_'+id,art:'schild',pos:p(x,z),hoehe:2.5,r:2.8,name:i?'Haltestelle':'Wegweiser',tun:'Lesen',feld:s&&[s.x,s.y]})});
+ for(const i in o.truhen){const [x,z,g]=o.truhen[i],da=!!K.da&&K.B.chestOpen(+i);wechselSetzen('t'+i,da);l.push({id:'c'+i,art:'truhe',nr:+i,g,pos:p(x,z),hoehe:.8,r:2.2,name:'Truhe',tun:'Öffnen',weg:da})}
+ for(const id in o.foto){const [x,h,z,r]=o.foto[id],q=k?.hots.find(q=>q.id===id);l.push({id,art:'foto',pos:p(x,z),hoehe:h,r,name:q?.n||id,tun:'Foto',feld:q&&[q.x,q.y]})}
+ for(const q of ALLTAG){const [x,y,z]=o.alltag[q.id];l.push({id:'a_'+q.id,art:'alltag',q,pos:V(x,y-1,z),hoehe:1,r:2.3,name:q.n,tun:'Ansehen',da:!!altW()[q.id]})}
+};
+// ---------- Wohin geht es weiter? ----------
+let z=null,zt=0,marken=[];
+const weitWeg=d=>{const p=spiel.held.pos;return Math.hypot(d.pos.x-p.x,d.pos.z-p.z)},naechstes=l=>l.sort((a,b)=>weitWeg(a)-weitWeg(b))[0],ding=id=>spiel.dinge.find(d=>d.id===id),hier=(d,l)=>!!d.feld&&l.some(m=>m.x===d.feld[0]&&m.y===d.feld[1]);
+const fotoDa=d=>!!K.B?.fotos()[d.id];
+A.marke=d=>d===z?null:(d.art==='leute'||d.art==='tuer')&&hier(d,marken)?'auf':d.art==='foto'&&!fotoDa(d)?'foto':d.art==='alltag'&&!d.da?'fund':d.art==='mon'&&d.hungrig?'mon':null;
 function plan(){
- if(!P.metHanne)return{d:ding('hanne'),t:'Willkommen!',x:'Sprich mit Hafenmeisterin Hanne.'};
- const o=MISS.find(m=>SP.c2.m[m.id]===1);if(o)return{d:ding('labor'),t:o.id==='fin'?'Große Prüfung':'Auftrag für '+ding(o.npc).f.l.k,x:`Trenne „${o.g}“ im Trennlabor.`,lab:1};
- if(pruefung())return{d:ding('hanne'),t:'Große Prüfung',x:'Geh zu Hafenmeisterin Hanne am Hafenamt.'};
- const mon=spiel.dinge.filter(d=>d.art==='mon'&&!SP.caught[d.id]&&futter(d.id)),leute=C2_MAIN.filter(m=>!SP.c2.m[m.id]).map(m=>ding(m.npc)),d=SP.c2.medal&&mon.length?naechstes(mon):naechstes([...mon,...leute]);
- if(d)return d.art==='mon'?{d,t:'Hungriges Stoffmon',x:`Biete ${d.name} den passenden Reinstoff an.`}:{d,t:'Hilf im Hafen',x:`Sprich mit ${d.name}.`};
- const s=FOLGE.find(k=>!N.siegel.includes(k));if(s)return{d:ding(s),t:'Weg des Salzes',x:{saline:'Lies die Schautafel an der Saline.',gradier:'Lies die Schautafel am Gradierwerk.',siede:'Lies die Schautafel am Siedehaus.'}[s]};
- if(!N.truhe)return{d:ding('truhe'),t:'Weg des Salzes',x:'Öffne die alte Salztruhe am Hafenamt.'};
- return{d:ding('bus'),t:'Geschafft!',x:'Fahr mit Bodo weiter oder erkunde den Hafen.'};
+ if(!K.da)return null;const B=K.B,t=B.offen()[0];if(!B.S().c3.arrived||!(B.S().c3.p.met&1))return ding('buerg');
+ if(!t)return B.S().c4.arrived?null:ding('bus3');if(t==='k5_fotos')return naechstes(spiel.dinge.filter(d=>d.art==='foto'&&!fotoDa(d)))||null;return ding(B.wer(t))||null;
 }
 export function stand(){
- z=plan();zt=W.t;auftrag(z.t,z.x);O.labor.classList.toggle('neu',!!z.lab);O.labor.hidden=!MISS.some(m=>SP.c2.m[m.id]);
- fortschrittZeigen([['auftrag',c2Done()+'/7','Aufträge erledigt'],['mon',caughtC2()+'/4','Stoffmon gefangen'],['beutel',beutel(0),'Futterbeutel']],N.siegel.length&&!N.truhe?FOLGE.map(k=>[k,N.siegel.includes(k),STATIONEN[k].siegel]):null);
+ zt=W.t;if(!K.da){z=null;auftrag('Funkenstadt','');return}
+ const B=K.B,n=A.kapitel(),w=B.wild(),b=B.buch();marken=B.marks();z=plan();auftrag(n>=5?'Geschafft!':`Kapitel ${n+1} · ${B.kapName(n+1)}`,B.next()||'Das Ewige Licht brennt wieder. Fahr mit Bodo weiter oder erkunde die Stadt.');
+ fortschrittZeigen([['buch',b[0]+'/'+b[1],'Reaktionen im Reaktionsbuch'],['mon',w[0]+'/'+w[1],'Stoffmon gefangen'],['beutel',B.beutel(),'Futterbeutel'],['fund',altZahl()+'/'+ALLTAG.length,'Alltagsfunde']],n);
+ O.labor.hidden=!B.labLabel();O.labor.classList.toggle('neu',B.wer(B.offen()[0])==='lena');for(const d of spiel.dinge)if(d.art==='truhe')d.weg=B.chestOpen(d.nr);
 }
-export function ziel(){if(!z)return null;if(W.t-zt>4&&!O.offen()){zt=W.t;const n=plan();if(n.d!==z.d&&weitWeg(n.d)<weitWeg(z.d)*.45)stand()}return z.d}
+export function ziel(){if(!z)return null;if(z.art==='foto'&&W.t-zt>4&&!O.offen()){zt=W.t;const n=plan();if(n&&n!==z&&weitWeg(n)<weitWeg(z)*.6)z=n}return z}
 // ---------- Etwas ansprechen ----------
-A.tu=async d=>{
- if(d.art==='leute')return sprich(d);if(d.art==='mon')return begegnung(d);if(d.art==='tafel')return lies(d);if(d.art==='truhe')return truhe(d);
- P.done.add('d_lab');sichern();return A.insLabor();
-};
-async function sprich(d){
- const f=d.f,l=f.l;spiel.S.redet=f;f.spiele('Explain');P.leute.add(d.id);P.done.add(d.id);sichern();
- if(d.id==='bus'){
-  const mit=!!SP.c2.medal,w=weiteste(),k=await rede(l.n,[mit?BODO.mit:BODO.ohne],{wahl:[['Nach Kolbenhausen fahren','../kolbenhausen.html'],...(mit?[['Nach Funkenstadt fahren','../welt.html?w=3']]:[]),...(mit&&w>3?[['Nach '+WELTEN[w]+' fahren','../welt.html?w='+w]]:[]),['Hierbleiben','']]});
-  if(k){Ton.spiel('travel');spiel.merken();O.blende.style.opacity=1;setTimeout(()=>{location.href=k},500);await new Promise(()=>{})}
-  return}
- if(d.id==='hanne'&&!P.metHanne){await rede(l.n,HANNE_START);P.metHanne=true;sichern();return}
- const war=st(d.id),L=gespraech(d.id);if(war===2&&l.wissen)L.push(...l.wissen);await rede(l.n,L);
-}
-async function lies(d){
- const s=d.s,[a,b]=s.d,q=-b,r=a;schau({p:V(d.pos.x+a*2.35+q*.5,d.pos.y+1.5,d.pos.z+b*2.35+r*.5),z:V(d.pos.x,d.pos.y+1.02,d.pos.z),fov:48,ohneHeld:1});P.done.add(d.id);
- try{const da=N.siegel.includes(d.id);if(da)await rede(s.n,[...s.t,s.a[0][1]]);else{await rede(s.n,s.t,{frage:{f:s.f,a:s.a}});N.siegel.push(d.id);sichern();funken(V(d.pos.x+a*.5,d.pos.y+1.3,d.pos.z+b*.5));Ton.spiel('item');melden(N.siegel.length<3?`${s.siegel} erhalten (${N.siegel.length} von 3)`:'Alle drei Siegel! Öffne die alte Salztruhe am Hafenamt.',s.siegel&&d.id)}}
- finally{schau(null)}
+A.tu=async d=>{const f={leute:sprich,tuer,schild,foto:fotografiere,truhe,alltag:fund,mon:treffen}[d.art];if(f)await f(d);await neues()};
+async function kern(d){if(!K.da)return;K.B.interact(...d.feld);await warte(40);await kernFrei()}
+async function sprich(d){spiel.S.redet=d.f;d.f.spiele('Explain');await kern(d)}
+async function tuer(d){if(d.haus==='reaktionslabor')return A.insLabor();Ton.spiel('klopfen');await kern(d)}
+async function schild(d){await kern(d)}
+// Foto-Ort: die Kamera geht an das Motiv heran, es blitzt, dann fragt der Kern
+async function fotografiere(d){
+ const h=spiel.held.pos,m=V(d.pos.x,d.pos.y+d.hoehe,d.pos.z),a=Math.atan2(h.x-m.x,h.z-m.z),l=Math.min(4.2,Math.max(2.5,Math.hypot(h.x-m.x,h.z-m.z)+.4)),hoch=d.hoehe>4;
+ schau(hoch?{p:V(h.x+Math.sin(a)*2,h.y+1.7,h.z+Math.cos(a)*2),z:m,fov:44,ohneHeld:1}:{p:V(m.x+Math.sin(a)*l,Math.max(steh(h.x,h.z)+1.35,m.y+.35),m.z+Math.cos(a)*l),z:m,fov:46,ohneHeld:1});
+ try{await warte(850);if(!fotoDa(d)){Ton.spiel('foto');O.blitz()}await warte(260);await kern(d)}finally{schau(null)}
 }
 async function truhe(d){
- schau({p:V(TRUHE.x-2.9,3.2,TRUHE.z+.45),z:V(TRUHE.x,1.8,TRUHE.z-.05),fov:46,ohneHeld:1});
- try{
-  if(N.truhe)return void await rede('Alte Salztruhe',['Die Truhe ist offen. Du kennst den Weg des Salzes: verdunsten, konzentrieren, eindampfen.']);
-  if(N.siegel.length<3)return void await rede('Alte Salztruhe',['Die Truhe ist mit drei Siegeln verschlossen: Sonne, Wind und Feuer.','Du bekommst sie auf dem „Weg des Salzes“. Lies dafür die Schautafeln an der Saline, am Gradierwerk und am Siedehaus.']);
-  N.truhe=1;const n=beutel(1);sichern();Ton.spiel('fanfare');for(let i=0;i<3;i++)setTimeout(()=>funken(TRUHE,i?1.5:1),i*420);await new Promise(r=>setTimeout(r,1500));
-  const t=tafel(`<h2 class="titelschrift">Salzmeister</h2><div>Die Truhe ist offen. Du hast den Weg des Salzes geschafft!</div><ol><li><i>${zeichen('saline')}</i><span><b>Verdunsten</b>Sonne und Wind nehmen das Wasser mit.</span></li><li><i>${zeichen('gradier')}</i><span><b>Konzentrieren</b>Im Gradierwerk wird die Sole immer salziger.</span></li><li><i>${zeichen('siede')}</i><span><b>Eindampfen</b>In der Pfanne bleibt festes Salz zurück.</span></li></ol><div>In der Truhe liegt 1 Futterbeutel für dich. Du hast jetzt ${n}.</div><button class="voll">Weiter erkunden</button>`);
-  await new Promise(r=>{t.querySelector('.voll').onclick=r;O.zuMachen=r});tafelZu();
- }finally{schau(null)}
+ if(!K.da)return;const w=Math.PI/2-d.g*Math.PI/180+Math.PI,p=V(d.pos.x+Math.sin(w)*2.4,d.pos.y+1.75,d.pos.z+Math.cos(w)*2.4);schau({p,z:V(d.pos.x,d.pos.y+.45,d.pos.z),fov:46,ohneHeld:1});
+ try{await warte(700);wechselSetzen('t'+d.nr,true);d.weg=true;for(let i=0;i<3;i++)setTimeout(()=>funken(V(d.pos.x,d.pos.y+.6,d.pos.z),i?1.2:.9),i*380);await warte(500);K.B.chest(d.nr);await warte(40);await kernFrei()}finally{schau(null)}
 }
-// ---------- Trennlabor betreten und danach zeigen, was sich im Hafen veraendert hat ----------
-const geloest=()=>MISS.filter(m=>SP.c2.m[m.id]===2).map(m=>m.id);
-A.insLabor=async()=>{const vor=geloest();let neu=[];spiel.merken();await labor.betreten(async()=>{neu=geloest().filter(k=>!vor.includes(k));if(neu.length)await stellen(neu[0])});for(const k of neu)await zeigen(k,k===neu[0]);stand();spiel.merken()};
-const BILD={ // Kamera, Blickpunkt, Ort der Funken
- m1:()=>[V(7.9,3.5,-8.6),V(12.1,2.45,-11.7),V(12.7,2.6,-12.6)],m2:()=>[auf(.4,50.7,1.9),auf(3.2,54.0,.75),auf(3.9,53.5,1.3)],m3:()=>[V(7.6,3.5,11.0),V(11.3,2.55,12.8),V(11.4,3.3,12.2)],
- m4:()=>[V(-17.0,3.6,11.0),V(-12.7,2.35,10.2),V(-11.8,2.7,11.1)],m5:()=>[V(-41.3,4.4,12.5),V(-48.2,1.0,9.4),V(-46.3,2.6,8.7)],m6:()=>[auf(37.2,-3.3,2.95),auf(33.0,-5.8,.95),auf(32.4,-6.2,1.3)],
- m7:()=>[V(15.2,steh(15.2,56.6)+1.8,56.6),auf(19.2,54.0,.8),auf(18.1,53.4,1.2)],fin:()=>[V(8.9,3.7,-37.6),V(13.7,2.75,-41.0),V(12.6,3.0,-41.7)],
+A.insLabor=()=>{if(!K.da)return;spiel.merken();K.B.lab();return kernFrei()};
+// ---------- Neues Kapitel: erst zeigen, was sich in der Stadt aendert, dann spricht der Kern weiter ----------
+let laeuft=false;
+async function neues(){if(!K.da||laeuft||K.B.busy())return;const n=A.kapitel();if(n<=spiel.kapitel)return;laeuft=true;try{for(let k=spiel.kapitel+1;k<=n;k++){spiel.kapitel=k;await(k<5?kapitelSzene(k):finale())}}finally{laeuft=false}stand()}
+A.hoeren=()=>{
+ const B=K.B;B.onNeu=async weiter=>{await neues();weiter()};
+ B.onFinale=async weiter=>{laeuft=true;try{spiel.kapitel=5;await finale()}finally{laeuft=false}weiter()};
+ B.onScreen=n=>{if(n==='lab3'&&!spiel.drin)labor.betreten();if(n==='enc')treffen(null)};K.reise=async w=>{Ton.spiel('travel');spiel.merken();O.blende.style.opacity=1;await warte(500);location.href=w};
 };
-// im Dunkeln umbauen: der Hafen sieht jetzt anders aus, die Kamera steht schon bei der Person
-async function stellen(id){
- const m=MISS_BY[id],f=ding(m.npc).f,[p,b]=BILD[id]();wechselSetzen(id,true);if(id==='m5')wasser.oel.value=0;if(id==='fin'){vorFest=W.zeit;await zeitSetzen('nacht',W.szene)}
- schau({p,z:b,fov:50,ohneHeld:1},true);O.hud.classList.remove('an');f.schaut=p;f.dreh=Math.atan2(p.x-f.pos.x,p.z-f.pos.z);f.spiele('Greet');await new Promise(r=>setTimeout(r,250));
+// Nach dem Anflug: beim ersten Mal Name und Hilfe, dann duerfen die Fenster des Kerns kommen
+A.begruessung=async()=>{if(!K.da)return;if(spiel.neu){spiel.neu=false;if(K.neu)await name();await hilfe(true)}kernZeigen();stand()};
+function name(){return new Promise(r=>{
+ const t=tafel('<h2 class="titelschrift">Willkommen</h2><p>Du steigst gerade in Funkenstadt aus dem Bus. Wie heißt du?</p><input id="wername" maxlength="24" autocomplete="off" aria-label="Dein Name" placeholder="Dein Name"><button class="voll">Los geht’s</button>'),i=t.querySelector('input'),ok=()=>{const n=i.value.trim().slice(0,24);if(n){K.B.S().name=n;K.B.save()}tafelZu();r()};
+ O.zuMachen=ok;t.querySelector('.voll').onclick=ok;i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')ok()}})}
+// ---------- Knoepfe, Menue, Hilfe ----------
+const punkt=(z,b,t)=>`<li><i>${zeichen(z)}</i><span><b>${b}</b>${t}</span></li>`;
+export function hilfe(erst){return new Promise(r=>{
+ const t=tafel(`<h2 class="titelschrift">${erst?'So spielst du':'Hilfe'}</h2><ol>${[
+  ['laufen','Laufen','Steuerkreis links unten. Am Computer: W A S D oder die Pfeiltasten.'],
+  ['schauen','Umsehen','Zieh mit einem Finger über das Bild. Mit zwei Fingern kommst du näher heran.'],
+  ['auftrag','Hinlaufen','Tippe auf das goldene Zeichen, auf Leute oder auf Stoffmon. Dann läufst du von allein hin.'],
+  ['kolben','Reaktionslabor','Hier machst du Versuche. Danach stehen die Reaktionen in deinem Reaktionsbuch.'],
+  ['kamera','Fotos und Funde','Kameras und goldene Lichter zeigen dir Reaktionen im Alltag.'],
+  ['mon','Stoffmon','Sie leben im hohen Gras. Biete ihnen eine Reaktion an, die sie mögen.']].map(([z,b,x])=>punkt(z,b,x)).join('')}</ol><p class="leise">Dein Spielstand wird in diesem Browser gespeichert.</p><button class="voll">Los geht’s!</button>`),zu=()=>{tafelZu();r()};O.zuMachen=zu;t.querySelector('.voll').onclick=zu})}
+function menue(){
+ const t=tafel(`<h2 class="titelschrift">Menü</h2><h3>Tageszeit</h3><div class="reihe zeiten">${REIHE.map(z=>`<button data-z="${z}" class="${W.zeit===z?'an':''}">${zeichen(z,'width="26" height="26"')}<small>${ZEITEN[z].name}</small></button>`).join('')}</div>
+ <div class="reihe"><button data-a="team">Team und Aufträge<small>Reaktionsbuch, Abzeichen, Abgabe</small></button><button data-a="funde">Alltagsfunde<small>${altZahl()} von ${ALLTAG.length} gefunden</small></button><button data-a="foto">Foto-Modus<small>ohne Knöpfe umsehen</small></button><button data-a="grafik">Grafik<small>Schönheit oder Tempo</small></button><button data-a="hilfe">Hilfe<small>So spielst du</small></button><button data-a="alt">Bisheriges Funkenstadt<small>gleicher Spielstand</small></button></div><button class="voll">Weiter spielen</button>`,{zu:1});
+ t.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{tafelZu();zeitWechsel(b.dataset.z)});t.querySelector('.voll').onclick=tafelZu;
+ const wahl={team(){tafelZu();kernMenue()},funde,foto(){tafelZu();foto(true)},grafik:gueteTafel,hilfe:()=>hilfe(),alt(){K.reise?.('../welt.html?w=3')}};t.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>wahl[b.dataset.a]());
 }
-async function zeigen(id,steht){
- const m=MISS_BY[id],f=ding(m.npc).f,o=BILD[id]()[2];if(!steht)await blende(()=>stellen(id));
- funken(o,1.3);setTimeout(()=>f.spiele('Explain'),2300);
- if(id==='fin'){                                                                               // Hafenfest: Blick ueber das Wasser, dort steigen die Raketen
-  feuerwerk(900);await rede(f.l.n,[m.thanks]);await blende(()=>{schau({p:V(9,6.5,38),z:V(-38,17,-4),fov:50,ohneHeld:1},true)});
-  await rede(f.l.n,['Heute Abend feiern wir das Hafenfest! Die Farben im Feuerwerk kommen übrigens von Salzen: Natriumsalze leuchten gelb, Kupfersalze grün bis blau.']);await warte(5000);await medaille();feuerwerk(0);
- }
- else await rede(f.l.n,[m.thanks,...(f.l.wissen||[]).slice(0,1)]);
- await blende(async()=>{f.spiele('Idle');f.schaut=null;if(id==='fin'&&vorFest)await zeitSetzen(vorFest,W.szene);schau(null,true)});
-}
-let vorFest=null;
-async function medaille(){
- Ton.spiel('win');const t=tafel(`<svg width="132" height="132" viewBox="0 0 120 120" aria-hidden="true"><path d="M36 4 60 44 84 4H70L60 24 50 4Z" fill="#c8573a"/><circle cx="60" cy="74" r="41" fill="#d9923f"/><circle cx="60" cy="74" r="37" fill="#ffd98f"/><circle cx="60" cy="74" r="29" fill="none" stroke="#b9742a" stroke-width="2"/><path d="M52 56h16M55 56v13L43 89a3 3 0 0 0 3 5h28a3 3 0 0 0 3-5L65 69V56M49 82h22" fill="none" stroke="#7a4310" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg><h2 class="titelschrift">Trennmeister!</h2><p><b>Du hast den Hafenschlamm getrennt und bist jetzt Trennmeister von Salzhafen!</b></p><p>Du kennst jetzt Gemenge, Suspensionen, Emulsionen und Lösungen – und weißt, welches Trennverfahren welche Eigenschaft der Stoffe ausnutzt.</p><button class="voll" id="c2end-on">Weiter erkunden</button>`);
- await new Promise(r=>{t.querySelector('.voll').onclick=r;O.zuMachen=r});tafelZu();
-}
-// Beim ersten Mal nach dem Anflug: kurze Hilfe
-A.begruessung=()=>{if(spiel.neu){spiel.neu=false;hilfe(true)}};
+const kernMenue=async()=>{if(!K.da)return;K.B.menu();await warte(40);await kernFrei();stand();await neues()};
+A.knoepfe=()=>{const ok=f=>()=>{if(!O.offen())f()};O.buch.onclick=ok(kernMenue);O.funde.onclick=ok(funde);O.menue.onclick=ok(menue);O.ton.onclick=tonWechsel;O.labor.onclick=ok(async()=>{await A.insLabor();stand();await neues()});tonZeigen()};
+// ---------- Hohes Gras: alle 1,5 m ein Schritt im 2D-Spiel, dann entstehen dort Begegnungen ----------
+let ruhig={},weg=0,letzt=null;
+function feld(art){                                                                               // ruhiges Feld derselben Art wie in 3d/karten.js: rundherum moeglichst viel vom Gleichen, nichts Besonderes darauf
+ if(ruhig[art])return ruhig[art];const k=K.karte,voll=(x,y)=>[k.N,k.SG,k.chests,k.hots].some(l=>l.some(n=>n.x===x&&n.y===y));let best=null,bn=-1;
+ for(let y=1;y<k.MH-1;y++)for(let x=1;x<k.MW-1;x++){if(k.M[y][x]!==art||voll(x,y))continue;let n=0;for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++)if(k.M[y+v][x+u]===art&&!voll(x+u,y+v))n++;if(n>bn){bn=n;best=[x,y]}}
+ return ruhig[art]=best||(art==='p'?feld('.'):art==='.'?[k.N[0].x,k.N[0].y+1]:feld('p'))}
+export const grasart=(x,z)=>{for(const [a,b,rx,rz,art] of orte.gras||[])if(Math.hypot((x-a)/rx,(z-b)/rz)<.88)return art;return null};
+A.takt=(dt,held,S)=>{
+ if(!K.da||K.busy||spiel.fahrt)return;if(!letzt)letzt=held.pos.clone();weg+=Math.hypot(held.pos.x-letzt.x,held.pos.z-letzt.z);letzt.copy(held.pos);
+ if(weg>1.5){weg=0;if(S.tempo>.5)K.B.step(...feld(grasart(held.pos.x,held.pos.z)||'p'))}
+};

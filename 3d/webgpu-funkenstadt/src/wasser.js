@@ -1,11 +1,11 @@
 // Kanal und Teich: ruhiges Wasser mit kleinen Wellen aus dem Rauschbild, Brechung, Spiegelung (Himmel + Bildschirm). Dazu die Bildschirm-Spiegelung, die auch die Pfuetzen nutzen
 import * as T from 'three/webgpu';
-import {Fn,If,Loop,Break,vec2,vec3,vec4,float,mix,max,dot,smoothstep,clamp,exp,pow,normalize,reflect,length,abs,fract,positionWorld,positionView,cameraPosition,cameraViewMatrix,cameraProjectionMatrix,cameraNear,cameraFar,screenUV,screenSize,screenCoordinate,interleavedGradientNoise,viewportTexture,viewportDepthTexture,struct,select,depthToViewZ} from 'three/tsl';
+import {Fn,If,Loop,Break,vec2,vec3,vec4,float,mix,max,dot,sin,smoothstep,clamp,exp,pow,normalize,reflect,length,abs,fract,positionWorld,positionView,cameraPosition,cameraViewMatrix,cameraProjectionMatrix,cameraNear,cameraFar,screenUV,screenSize,screenCoordinate,interleavedGradientNoise,viewportTexture,viewportDepthTexture,struct,select,depthToViewZ} from 'three/tsl';
 import {W,U} from './welt.js';
 import {himmelGrob,himmelFarbe,nebelFarbe,nebelMenge} from './himmel.js';
 import {G,lampenlicht} from './gelaende.js';
 import {S} from './schichten.js';
-export const wasser={y:1.55};
+export const wasser={y:1.55,lage:p=>vec3(0,sin(p.x.mul(1.7).add(U.zeit.mul(1.5))).add(sin(p.y.mul(2.3).sub(U.zeit.mul(1.1)))).mul(.007),0)};   // lage: sanftes Schaukeln fuer Enten
 const tt=new T.DepthTexture(1,1);tt.type=T.FloatType;tt.name='Tiefe hinter dem Wasser';
 export const SZ=viewportTexture(screenUV,null,new T.FramebufferTexture()),TZ=viewportDepthTexture(screenUV,null,tt);
 export const tiefeZu=d=>depthToViewZ(d,cameraNear,cameraFar,W.kamera);
