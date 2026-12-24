@@ -91,6 +91,8 @@ for n,u0,u1,s in (('kerzen',.8,3.,'S'),('sued_ost',1.2,4.,'R'),('gg2',1.4,4.4,'S
 for x,z,g in ((-14.,-26.,90),(14.,-26.,90),(-9.5,-18.6,270),(9.5,-18.6,270),(-41.4,10.,40),(66.5,-11.4,270),(58.6,-59.,220),(10.8,-54.6,90)):an.bank_(M,x,boden(x,z),z,g)
 INFO['loescher']=ru(ot.feuerloescher(M,-9.0,yT-.02,-35.2,90))
 au.haltestelle(M,10.6,boden(10.6,53.3),53.3,0);an.bank_(M,13.,boden(13.,53.1),53.1,270);yl=lambda x,z:boden(x,z)
+wegweiser(M,-3.6,boden(-3.6,26.),26.,'GLUTHEIM','FEUERWACHE \u00b7 ASCHEFELD',(('BRENNLABOR',20,-5),('ATOM-WERKSTATT',20,12.6),('GASPR\u00dcFSTELLE',64,-19),('WETTERSTATION',64,-72),('STEINBRUCH',100,-5),('APOTHEKE',-20,-6.5),('WASSERWERK',-41.7,-50),('M\u00dcHLE',-36.6,20.6)))
+for x,z,g,t in ((3.,-76.,90,'ASCHEFELD'),(83.6,-10.4,14,'STEINBRUCH')):gebietstafel(M,rahmen(x,boden(x,z),z,g),t,('Vorsicht! Hier leben','wilde Stoffmon.'))
 # ---------- Fahrzeuge ----------
 M=teil('bus',21);bz=BUS['z']+.2;p0,p1=v3(BUS['x']+3.4,boden(BUS['x']+3.4,bz),bz),v3(BUS['x']-3.4,boden(BUS['x']-3.4,bz),bz);f=F(p0,p1-p0,UP);f=F(p0,f.u,np.cross(np.cross(f.u,UP),f.u));au.bus(M,f);[LAMPEN.append([*f.p(6.62,1.0,s*.74).tolist(),.3]) for s in (-1,1)]
 M=teil('auto',22);f=F((-5.2,yT-.01,-34.9),(0,0,1),UP);ot.feuerwehrauto(M,f);[LAMPEN.append([*f.p(6.62,1.0,s*.74).tolist(),.3]) for s in (-1,1)]
@@ -108,7 +110,8 @@ for x,z in ((-14.6,-9.2),(4.95,21.2)):PO+=[(F(v3(x+math.sin(a)*.615,Y_MARKT+1.35
 S_,N_,R_=seiten(TB,TOR['b'],TOR['z1']-TOR['z0']);PO+=[(TB,1.3,1.75),(TB,TOR['b']-1.3,1.75),(R_,1.3,1.75)];PO+=[(seiten(KH,10.,10.)[0],2.5,1.62),(seiten(KH,10.,10.)[0],7.5,1.62),(SW,2.55,1.6),(F((-9.4,10.,w+.12),(1,0,0),UP),0,1.5),(F((9.8,10.,w+.12),(1,0,0),UP),0,1.5),(front('gg1')[0],7.6,1.6)]
 for i,(f,u,v) in enumerate(PO):plakat(M,f,u,v,1.0,i)
 M=teil('nach_k4',33);waagbalken(M,WF,11.,wollen,gluehwolle)
-M=teil('vor_k5',34);scheite(M,SCHALE[0],Y_MARKT+1.48,SCHALE[1],1.12,17,3)
+M=teil('vor_k5',34);f=rahmen(2.8,Y_MARKT,19.,64);M.kasten(f,-.44,.44,.03,.34,-.34,.34,'planken',(.95,.78,.62),fase=.01,ohne='v',teil=.5);[M.kasten(f,s*.40-.05,s*.40+.05,0,.36,-.36,.36,'planken',(.70,.52,.40),fase=.008,ohne='v') for s in (-1,1)];schrift(M,f,'SEIFE',0,.18,.12,'putz',(1.3,1.12,.80),w=.34,d=.003,font='LiberationSans-Bold')   # Dr. Phlogos Seifenkiste
+scheite(M,SCHALE[0],Y_MARKT+1.48,SCHALE[1],1.12,17,3)
 M=teil('nach_k5',35);scheite(M,SCHALE[0],Y_MARKT+1.48,SCHALE[1],1.12,17,3,kohle=True);q=np.random.default_rng(8)
 for i in range(70):a,r=q.uniform(0,6.28),1.45*math.sqrt(q.random());s=q.uniform(.04,.085);M.kasten(F((math.cos(a)*r+SCHALE[0],Y_MARKT+1.44+.17*r,math.sin(a)*r+SCHALE[1]),(math.cos(i),.1,math.sin(i)),UP),-s,s,0,s*1.2,-s,s,'putz',(1.6,.34,.04) if i%3 else (.05,.045,.045),extra=LEUCHT if i%3 else 0,fase=s*.3,ohne='v')
 for a,b,d in (((-19.6,15.4,-10.8),(-6.3,15.2,w),1.2),((19.8,16.2,-11.),(6.3,15.2,w),1.2),((4.9,14.8,25.),(-4.2,13.4,24.6),.8),((14.8,14.6,23.7),(17.4,13.3,19.8),.5),((-8.6,13.5,-10.4),(8.6,13.5,-10.4),.7),((-16.6,13.4,9.6),(-15.2,13.4,22.2),.9),((5.,14.,36.),(-4.9,14.,35.),.9)):au.wimpel(M,a,b,d)

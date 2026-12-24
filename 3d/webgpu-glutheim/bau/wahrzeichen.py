@@ -144,7 +144,7 @@ def rundschlot(M,c,h,r=1.05,r1=.72,ton=(1.,.92,.90)):        # hoher runder Scho
     SCHLOTE.append([round(float(v),2) for v in (*(c+v3(0,h+.2,0)),1.5)])
 def brennlabor(M,B,b=13.,t=16.,licht=None):
     K=halle(M,B,b,t,7.2,4.7,[dict(u=2.75,v=1.35,b=1.75,h=4.3,s=.87),dict(u=6.5,v=.03,b=2.9,h=3.9,s=1.45,art='tor',ton=(.075,.20,.20)),dict(u=10.25,v=1.35,b=1.75,h=4.3,s=.87)],(1,1,1),rund=None,laterne_=(3.,12.4,2.3,1.0),licht=licht)
-    f=B;c=(b/2,8.75);M.dreh(f.p(*c,0),[(1.18,0),(1.18,.16),(1.0,.18),(.98,.05)],32,'quader',TUFF,achse=f.w);M.flaeche(f,kreis(*c,.99),'lack',(.10,.12,.13),raster=9,w=.03);flammenzeichen(M,f,c[0],c[1]-.72,1.25,.04);schild(M,f.ab(0,0,.13),'BRENNLABOR',b/2,5.35,4.9,.80,(.075,.17,.17))
+    f=B;c=(b/2,8.75);M.dreh(f.p(*c,0),[(1.18,0),(1.18,.16),(1.0,.18),(.98,.05)],32,'quader',TUFF,achse=f.w);M.flaeche(f,kreis(*c,.99),'lack',(.10,.12,.13),raster=9,w=.03);flammenzeichen(M,f,c[0],c[1]-.72,1.25,.04);schild(M,f.ab(0,0,.13),'BRENNLABOR',b/2,5.35,4.3,.70,(.075,.17,.17),gr=.50)
     for u in (4.95,8.05):M.dreh(f.p(u,1.35,.42),[(.0,0),(.05,.0),(.09,.45),(.20,.55),(.20,.62),(.0,.60)],10,'eisen',EIS);M.rohr([f.p(u,1.5,.13),f.p(u,1.42,.32),f.p(u,1.40,.42)],.025,'eisen',EIS,n=6)
     rundschlot(M,B.p(b-2.2,0,-t+2.4),21.5);return K
 def atomzeichen(M,f,u,v,r):                   # drei Bahnen, Kern und Elektronen
@@ -155,7 +155,7 @@ def atomzeichen(M,f,u,v,r):                   # drei Bahnen, Kern und Elektronen
     for i,(x,y,z) in enumerate(((0,.13,.0),(.13,-.02,.02),(-.12,.02,.02),(.02,-.13,.02),(0,0,.15),(.10,.10,.10),(-.09,-.09,.10))):s=.115*r/1.6;M.dreh(c+(f.u*x+f.v*y)*r/1.6+f.w*(.20+z)-UP*s,[(s*math.sin(t),s*(1-math.cos(t))) for t in np.linspace(0,math.pi,8)],12,'putz',((1.45,.28,.10),(1.5,1.1,.4))[i%2],extra=LEUCHT)
 def atomwerk(M,B,b=12.4,t=14.):
     K=halle(M,B,b,t,6.3,6.0,[dict(u=2.35,v=1.25,b=2.5,h=2.9,s=.5,spr=(5,5)),dict(u=6.2,v=.03,b=2.7,h=3.5,s=.75,art='tor',ton=(.30,.19,.10)),dict(u=10.05,v=1.25,b=2.5,h=2.9,s=.5,spr=(5,5))],(0,1,1),(.86,.80,.80),'pfannen',(1.,.95,.92),n=4,fb=1.9,fh=3.0,fv=1.6)
-    atomzeichen(M,B,b/2,8.15,1.62);schild(M,B.ab(0,0,.13),'ATOM-WERKSTATT',b/2,5.05,6.4,.74,(.055,.13,.16));schornstein(M,K['fl'][1].p(K['fl'][1].sg*5.,4.6,-.1),2.3,b=.8,t=.8);return K
+    atomzeichen(M,B,b/2,8.15,1.62);schild(M,B.ab(0,0,.13),'ATOM-WERKSTATT',b/2,5.05,5.1,.60,(.055,.13,.16),gr=.50);schornstein(M,K['fl'][1].p(K['fl'][1].sg*5.,4.6,-.1),2.3,b=.8,t=.8);return K
 # ---------- Apotheke (Front nach Osten) ----------
 def erker(M,f,u,v0,b,h,tief,farbe,holz,layer='pfannen',ton=(1,1,1)):  # Kastenerker auf Konsolen
     q=f.ab(u-b/2,v0,tief);S,N_,_=seiten(q,b,tief);n=3;fachwand(M,q,b,0,h,farbe,holz,fe=[0,1,2],n=3,spr=(2,3));[fachwand(M,g,tief,0,h,farbe,holz,fe=[],n=1) for g in (S,N_)];M.quad(q.p(0,0,-tief),q.p(b,0,-tief),q.p(b,0,0),q.p(0,0,0),'planken',(.5,.43,.38))
@@ -286,6 +286,19 @@ def muehlrad(M,r=2.35,w=1.25,n=14):           # Achse = x, Mitte im Ursprung
 def warnschild(M,f,u,v,zeichen,text=None,s=.62):   # gelbes Warndreieck
     p=Polygon([(u-s/2,v),(u+s/2,v),(u,v+s*.88)]).buffer(.03,quad_segs=3);platte(M,f,p,.0,.022,'putz',(.03,.03,.03),rueck=False);M.flaeche(f,p.buffer(-.045,join_style=2),'putz',FARBE['gelb'],raster=9,w=.026,extra=LACK);zeichen(M,f.ab(u,v+s*.10,.028))
     if text:M.kasten(f,u-s*.75,u+s*.75,v-.34,v-.08,.0,.02,'putz',FARBE['gelb'],extra=LACK,ohne='w');[schrift(M,f,z,u,v-.16-i*.10 if len(text)>1 else v-.21,.070,'putz',(.03,.03,.03),w=.02,d=.003,font='LiberationSans-Bold') for i,z in enumerate(text)]
+def wegweiser(M,x,y,z,titel,geradeaus,ziele):  # Pfosten mit Ortstafel (zeigt nach Sueden) und Pfeilbrettern: (Text, Zielort x, z). Bretter hoechstens 35 Grad aus der Tafelebene gedreht, damit man sie von vorn lesen kann
+    cr=(1.5,1.38,1.08);ho=(.80,.62,.48);M.dreh((x,y,z),[(.34,-.2),(.34,.10),(.24,.22),(.15,.27)],10,'basalt',(1,1,1));M.balken((x,y+.2,z),(x,y+3.02,z),.16,.16,tint=ho);M.dreh((x,y+3.0,z),[(.15,0),(.15,.05),(.05,.16),(.045,.20),(.0,.26)],10,'kupfer',KUPF)
+    f=rahmen(x,y,z,90);M.kasten(f,-.98,.98,2.36,2.92,.09,.14,'planken',(.42,.24,.17),fase=.012);p=Box(-.94,2.40,.94,2.88);platte(M,f,p.difference(p.buffer(-.022,join_style=2)),.14,.15,'kupfer',MESS,extra=BLANK,rueck=False);schrift(M,f,titel,0,2.72,.17,'putz',MESS,w=.14,d=.014,extra=BLANK,weit=.14)
+    q=min(.095,1.52/breite(geradeaus));br=breite(geradeaus)*q/2;schrift(M,f,geradeaus,.07,2.50,q,'putz',cr,w=.14,d=.006);M.flaeche(f,Polygon([(-br-.05,2.44),(-br-.02,2.44),(-br-.02,2.52),(-br+.03,2.52),(-br-.035,2.575),(-br-.10,2.52),(-br-.05,2.52)]),'putz',cr,raster=9,w=.146)
+    hoch={1:2.16,-1:2.16}
+    for t,zx,zz in ziele:
+        a=math.atan2(zz-z,zx-x);s=1 if math.cos(a)>0 else -1;a=max(-.61,min(.61,math.atan2(zz-z,abs(zx-x))));d=v3(math.cos(a)*s,0,math.sin(a));v=hoch[s];hoch[s]-=.27;g=F(v3(x,y+v,z),d,UP);l=breite(t)*.095+.36;b_=Polygon([(.02,-.105),(l-.16,-.105),(l,0),(l-.16,.105),(.02,.105)]);w=.09 if s>0 else -.09
+        platte(M,g,b_,w-.02,w+.02,'planken',(.42,.24,.17) if s>0 else (.24,.30,.22),raster=.6);schrift(M,F(g.o+g.w*(w+.02),g.u,UP),t,(l-.02)/2,0,.095,'putz',cr,w=0,d=.005);schrift(M,F(g.o+g.w*(w-.02),-g.u,UP),t,-(l-.02)/2,0,.095,'putz',cr,w=0,d=.005)
+def gebietstafel(M,f,titel,zeile,b=1.95):      # Holztafel zwischen zwei Pfosten mit Warndreieck: hier leben wilde Stoffmon
+    cr=(1.5,1.38,1.08);ho=(.80,.62,.48);[(M.balken(f.p(s*(b/2+.07),-.3,0),f.p(s*(b/2+.07),2.06,0),.13,.13,tint=ho),M.dreh(f.p(s*(b/2+.07),-.05,0),[(.20,0),(.16,.12),(.07,.17)],9,'basalt',(1,1,1))) for s in (-1,1)]
+    M.kasten(f,-b/2,b/2,.98,1.86,-.03,.03,'planken',(.46,.33,.25),fase=.008,teil=.7);[M.balken(f.p(-b/2-.2,v,0),f.p(b/2+.2,v,0),.075,.09,tint=ho) for v in (.95,1.89)]
+    warnschild(M,f.ab(0,0,.03),-b/2+.39,1.20,lambda M,q:(M.flaeche(q,Polygon([(-.030,.13),(.030,.13),(.042,.36),(-.042,.36)]),'putz',(.03,.03,.03),raster=9,w=.004),M.flaeche(q,kreis(0,.065,.038),'putz',(.03,.03,.03),raster=9,w=.004)),s=.52);u=.30
+    schrift(M,f,titel,u,1.61,min(.165,1.18/breite(titel,weit=.10)),'putz',MESS,w=.03,d=.012,extra=BLANK,weit=.10);[schrift(M,f,t,u,1.36-i*.17,.088,'putz',cr,w=.03,d=.005) for i,t in enumerate(zeile)]
 # ---------- Stadttor ----------
 def stadttor(M,T_,y):
     b,t=T_['b'],T_['z1']-T_['z0'];B=F((T_['x']-b/2,y,T_['z1']),(1,0,0),UP);M.off=(1,1);H=6.4;oh=5.0;ob=4.5;S,N_,R=seiten(B,b,t);holz=HOLZ*.95

@@ -8,8 +8,8 @@ export const LEUTE=[
  {id:'tr_g1',x:47.6,z:41.2,d:[-1,0]},{id:'tr_g2',x:-92.2,z:-8,d:[1,.2]},{id:'tr_g3',x:71.4,z:-12.2,d:[-1,.3]},
 ];
 export const HAEUSER={feuerwache:'Feuerwache',brennlabor:'Brennlabor',apotheke:'Apotheke',wetter:'Wetterstation',gasstelle:'Gasprüfstelle',atomwerk:'Atom-Werkstatt',wasserwerk:'Wasserwerk',muehle:'Alte Mühle'};
-// Schilder in der Reihenfolge des 2D-Spiels: Wegweiser am Markt, Haltestelle, Warnschild am Aschefeld
-export const SCHILDER=[{n:'Wegweiser',x:-3.6,z:26,d:[0,1],h:2.5},{n:'Bushaltestelle',x:10.6,z:53.3,d:[-.7,.7],h:2.2},{n:'Warnschild am Aschefeld',x:3,z:-76,d:[0,1],h:1.6}];
+// Schilder in der Reihenfolge des 2D-Spiels (t = eigener Text, weil Glutheim hier anders liegt als auf der 2D-Karte): Wegweiser am Markt, Haltestelle, Warnschild am Aschefeld
+export const SCHILDER=[{n:'Wegweiser',x:-3.6,z:26,d:[0,1],h:2.5,t:['Geradeaus: Feuerwache, dahinter das Aschefeld.','Rechts: Brennlabor, Atom-Werkstatt, Gasprüfstelle, Wetterstation und Steinbruch.','Links: Apotheke, Wasserwerk und Mühle.']},{n:'Bushaltestelle',x:10.6,z:53.3,d:[-.7,.7],h:2.2},{n:'Warnschild am Aschefeld',x:3,z:-76,d:[0,1],h:1.6}];
 export const TRUHEN=[{x:30,z:-112,d:[-.8,1]},{x:-47.6,z:-66,d:[.6,1]},{x:96.4,z:-10.6,d:[-1,.2]}];
 // Stoffmon: wo sie leben und wie sie sich bewegen (huepf = kleine Spruenge, schweb = gleitet in der Luft, roll = rollt)
 export const MON=[

@@ -92,6 +92,7 @@ details.heft{border:1px solid var(--rand);border-radius:16px;background:var(--fe
 .toast{top:calc(20px + env(safe-area-inset-top,0px));padding:13px 22px;border:1px solid var(--gold);border-radius:26px;background:rgba(12,18,26,.92);color:var(--ink);font-weight:550;box-shadow:0 10px 40px rgba(0,0,0,.4)}
 .confetti i{border:0;border-radius:2px}
 .flash{background:#ffe9c4;animation-duration:.45s}
+.bubble{background:var(--feld2)!important;color:var(--ink)!important;border-color:var(--rand)!important}
 /* schmale Bildschirme */
 @media(max-width:700px),(max-height:520px){.dialog,body.touch .dialog{padding:13px 16px 11px;bottom:calc(12px + env(safe-area-inset-bottom,0px));font-size:16.5px}.dialog .who{font-size:17px}.dialog .more::after{font-size:15px}
  .screen,#screen:has(.wname){padding:calc(8px + env(safe-area-inset-top,0px)) 8px calc(8px + env(safe-area-inset-bottom,0px))}.win{border-radius:20px;font-size:16px}.win-head{padding:11px 10px 10px 17px}.win-head h2{font-size:18px;letter-spacing:.08em}.win-head .wname{display:none}.win-head .x,#win-tts{width:40px;height:40px}.win-body{padding:14px 16px 20px;gap:13px}

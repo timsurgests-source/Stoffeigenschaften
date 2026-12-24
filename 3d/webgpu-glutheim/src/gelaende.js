@@ -37,7 +37,7 @@ export async function gelaendeBau(szene){
 }
 // Wo stehen Pfuetzen, wo ist das Pflaster nass? (gemeinsam fuer Boden und Spiegelschicht)
 export function pfuetzenMaske(p,by,h,pfl,weg,gross,fein){
- const flach=smoothstep(.93,.985,by),senke=smoothstep(.55,.86,fein.r.mul(.52).add(gross.b.mul(.30)).add(gross.r.mul(.18)).add(U.nass.sub(.5).mul(.30))).mul(pfl.add(weg.mul(.55))).mul(flach).toVar();
+ const flach=smoothstep(.93,.985,by),senke=smoothstep(.60,.90,fein.r.mul(.52).add(gross.b.mul(.30)).add(gross.r.mul(.18)).add(U.nass.sub(.5).mul(.30))).mul(pfl.add(weg.mul(.55))).mul(flach).toVar();
  return {pf:smoothstep(.02,.16,senke.mul(1.15).sub(h.mul(.62)).sub(.12)).mul(pfl.add(weg)).min(1),nass:max(senke.mul(.85),pfl.mul(U.nass).mul(.55))};
 }
 // --- Boden: liefert Farbe, Rauheit, Welt-Normale fuer einen Weltpunkt

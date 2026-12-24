@@ -24,6 +24,7 @@ def glyphe(c,font):
             while j>=0:lo+=[pt(K[j])] if len(K[j])>8 else [];j=H_[0][j][0]
             L.append(Polygon(pt(k),lo).simplify(.006).buffer(0))
     _GL[c,font]=(L,b*s);return _GL[c,font]
+def breite(text,font='LiberationSerif-Bold',weit=.06):return sum(glyphe(c,font)[1]+weit for c in text)-weit   # Breite einer Zeile bei Buchstabenhoehe 1
 def schrift(M,f,text,u,v,h,layer='putz',tint=(1,1,1),w=0.,d=.02,extra=0,font='LiberationSerif-Bold',weit=.06): # Buchstaben als Koerper, Mitte bei (u,v), Hoehe der Grossbuchstaben h
     from shapely.affinity import affine_transform as af
     br=sum(glyphe(c,font)[1]+weit for c in text)-weit;x=u-br*h/2

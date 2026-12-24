@@ -58,6 +58,7 @@ A.fx=()=>{};
 // ---------- Etwas ansprechen ----------
 A.tu=async d=>{
  if(d.art==='alltag')return fund(d);if(d.art==='mon')return stoffmon(d);if(d.art==='truhe')return truhe(d);
+ if(d.text){nahSehen(d);try{await rede(d.name,d.text)}finally{schau(null)}return}
  if(d.f){spiel.S.redet=d.f;d.f.spiele('Explain')}else if(d.art==='schild')nahSehen(d);
  try{B.interact(d.fx,d.fy);await ruhe()}finally{if(d.art==='schild')schau(null)}
 };
