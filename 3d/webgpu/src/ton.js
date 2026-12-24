@@ -6,7 +6,7 @@ import {effekte} from './effekte.js';
 import {G,hoehe} from './gelaende.js';
 import {frei,gebaut} from './karte.js';
 let c=null,aus=null,hall=null,musik=null,umw=null,haus=null,tisch=null,an=true;try{an=localStorage.getItem('stoffmon-ton')!=='0'}catch{}
-export const Ton={get an(){return an},get bereit(){return !!probe},grund,spiel(n){if(an&&ac()&&K[n])try{K[n]()}catch{}},schritt,raum,geraete};
+export const Ton={get an(){return an},get bereit(){return !!probe},grund,spiel(n){if(an&&ac()&&K[n])try{K[n]()}catch{}},schritt,raum,geraete,tier};
 // ---------- Grundgeruest ----------
 function ac(){
  if(!c){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;try{c=new A()}catch{return null}
@@ -122,6 +122,13 @@ function grund(x,z){
  const i=((klemm(z+128,0,255)|0)*256+(klemm(x+128,0,255)|0))*4,w=[0,1,2,3,4,5,6,7].map(k=>bodenBild[k/3|0][i+k%3]);return BODEN[w.indexOf(Math.max(...w))];
 }
 function schritt(x,z,tempo,fuss){if(!an||!probe)return;const n=grund(x,z);stueck(n,{v:{stein:.42,holz:.25,gras:.36,kies:.36}[n]*(.55+.45*tempo/5.6)*(.85+.3*Math.random()),k:.95+.1*Math.random(),pan:fuss*.14})}
+// Tiere: Fluegelschlagen (schnelle, helle Grasschritte), Platschen, Moewenruf vom Pfahl
+function tier(n,x,z){
+ if(!an||!probe||W.raum||!W.kamera)return;const p=W.kamera.position,d=Math.hypot(x-p.x,z-p.z),v=1/(1+(d/6)**2),pan=seite(x-p.x,z-p.z)*klemm(d/4,0,.8);if(v<.03)return;
+ if(n==='flattern')for(let i=0;i<8;i++)stueck('gras',{v:.42*v*(1-i*.1),k:1.9+Math.random()*.3,pan,t:i*.09+Math.random()*.02});
+ else if(n==='platsch'){stueck('tropfen',{v:.8*v,k:.55+Math.random()*.1,pan,h:.05});stueck('gras',{v:.3*v,k:1.4,pan,t:.02})}
+ else stueck('moewe',{v:.42*v,k:.98+Math.random()*.1,pan,h:.10});
+}
 // ---------- Trennlabor: der Hafen klingt nur noch gedaempft durch das Fenster ----------
 const GERAET={giessen:[.42,1],kochen:[.34,1.3],flamme:[.26,1.2],schuetteln:[.40,1],rieseln:[.36,1],klicken:[.55,1],ruehren:[.50,1]};let bisher=new Set,seit={},naechsterTropfen=0;
 function raum(n){

@@ -2,7 +2,8 @@
 
 ## Eigene Teile
 Gelände, Häuser, Kirche, Kran, Pier, Leuchtturm, Siedehaus, Saline, Gradierwerk, Boote, Marktstände, Laternen, Brunnen, Bus,
-Sandburg und das Trennlabor mit allen Glasgeräten sind für diese Welt selbst gebaut (Bauprogramme in `bau/`, Geräte in `src/geraete.js`).
+Sandburg, das Trennlabor mit allen Glasgeräten und die Tiere (Möwe, Taube, Enten, Katzen, Hase, Fisch, Schmetterlinge) sind für diese Welt
+selbst gebaut (Bauprogramme in `bau/`, Geräte in `src/geraete.js`).
 Die Figuren und Stoffmon stammen aus `3d/models/`, die Stimmen, die Melodie und die Klänge der Knöpfe aus dem bisherigen Spiel.
 
 ## Vorlagen von Poly Haven (https://polyhaven.com), Lizenz CC0 (gemeinfrei)

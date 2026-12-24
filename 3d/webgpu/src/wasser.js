@@ -44,7 +44,7 @@ export async function wasserBau(szene){
  const lage=(xz)=>{const d=length(xz.sub(mitte)),w0=smoothstep(420,120,d),w1=smoothstep(60,14,d),tief=grund(xz).negate(),fl=smoothstep(-.1,1.6,tief).mul(.8).add(.2);
   const inn=max(abs(xz.x),abs(xz.y)).lessThan(127).select(fl,float(1));
   return L0[0].sample(wellen.uv(xz,0)).level(0).xyz.mul(w0).add(L0[1].sample(wellen.uv(xz,1)).level(0).xyz.mul(w1)).mul(inn)};
- const flach=varying(vec2(0),'vWasserXZ');
+ wasser.lage=lage;const flach=varying(vec2(0),'vWasserXZ');
  m.positionNode=Fn(()=>{const xz=positionLocal.xz.add(mitte).toVar(),v=lage(xz).toVar();flach.assign(xz);const q=vec3(xz.x,0,xz.y).add(v);positionPrevious.assign(q);return q})();
  const e=Fn(()=>{
   const xz=flach,P=positionWorld,V=normalize(P.sub(cameraPosition)).toVar(),dist=length(P.sub(cameraPosition)).toVar(),gn=grund(xz).toVar(),drin=max(abs(xz.x),abs(xz.y)).lessThan(127).select(float(1),float(0)),tief=mix(float(6),P.y.sub(gn).max(0),drin).toVar();

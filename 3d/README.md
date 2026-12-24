@@ -382,6 +382,7 @@ Sie steht **neben** dem bisherigen Salzhafen (`3d/salzhafen.html`) und ist im Sp
   `stoffmon3d-salzhafen-neu` (Truhe, Ort, Tageszeit). Trennregeln und Texte sind Wort für Wort gleich (`src/regeln.js`).
 - **Neu:** Das Trennlabor ist ein echter Raum, jeder Versuch läuft als kleine Filmszene. Nach jedem Auftrag ändert sich etwas im Hafen
   (Ölteppich weg, Brunnen klar …). Vier Tageszeiten, eigene Geräusche für Hafen, Schritte und Labor.
+- **Tiere:** Möwen auf den Pfählen und Tauben auf dem Kai fliegen auf, wenn man zu nah kommt; dazu Enten, springende Fische, Katzen, Hasen und Schmetterlinge.
 - **Voraussetzung:** ein Browser mit WebGPU (Safari ab iOS/iPadOS 26, Chrome, Edge). Sonst zeigt die Seite einen Hinweis mit dem Weg zum bisherigen Salzhafen.
 - **Größe:** etwa 49 MB, beim zweiten Besuch meist schon gespeichert. Die Grafikstufe stellt sich von selbst ein (Menü → Grafik).
 - Bauen und Prüfen: `3d/webgpu/bau/LIESMICH.md`, Herkunft der Vorlagen: `3d/webgpu/LIZENZEN.md`.

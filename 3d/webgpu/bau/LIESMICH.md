@@ -4,7 +4,7 @@ Nur nötig, wenn an Gelände, Häusern, Labor, Bildern oder Klängen etwas geän
 Wer nur Texte, Abläufe oder die Bedienung ändert (Ordner `src/`), braucht nur den letzten Schritt (`neu.sh … seite`).
 
 **Arbeitsordner** (außerhalb des Projekts, einige GB): enthält `ph/` (Vorlagen von Poly Haven, siehe `../LIZENZEN.md`), `bau/` (Verknüpfung auf diesen Ordner),
-ein Python 3.13 mit `bpy numpy scipy opencv-python shapely mapbox_earcut embreex pillow` und ein `node_modules` mit
+ein Python 3.13 mit `bpy numpy scipy opencv-python shapely mapbox_earcut embreex pillow scikit-image` und ein `node_modules` mit
 `three@0.188 @gltf-transform/core @gltf-transform/extensions meshoptimizer esbuild ktx2-encoder sharp qrcode-generator@2.0.4`.
 Alle Befehle laufen im Arbeitsordner. Die `.mjs`-Dateien dafür dorthin kopieren (`neu.sh` macht das selbst).
 
@@ -24,10 +24,12 @@ Alle Befehle laufen im Arbeitsordner. Die `.mjs`-Dateien dafür dorthin kopieren
 | `stadt` | Häuser, Schiffe, Laternen, Brunnen, Bus, Tafeln, Kleinkram, Laufkarte | `stadt.py`, `haeuser.py`, `anlagen.py`, `ausbau.py`, `karte.py` |
 | `labor` | Raum und Möbel des Trennlabors | `labor.py` |
 | `figuren` | Forscher, Leute, Stoffmon aus `3d/models/` | `figuren.mjs`, `figuren.py` |
+| `tiere` | Möwe, Taube, Enten, Katzen, Hase, Fisch (Form, Farbe, Bewegungen) | `tiere.py`, `figuren.mjs`, `figuren.py` |
 | `seite` | nur `src/` neu bündeln | `buendeln.mjs` |
 
 - Das Licht der Laternen ist fest eingerechnet. Neue Laterne: in `stadt.py` mit `lampe(…)` setzen, dann `stadt`.
 - Werden die Klippen in `stadt.py` anders gesetzt: `stadt`, dann `python bau/kante.py` (misst die Felskante), dann `gelaende`.
+- Wie sich die Tiere verhalten (wo sie sitzen, wann sie wegfliegen), steht in `src/tiere.js`. Die Sitzplätze der Möwen legt `stadt` fest (`sitze` in `stadt.json`).
 - Die Geräte der acht Trennverfahren stehen in `src/geraete.js`, sie brauchen keinen Bauschritt.
 
 ## Prüfen
@@ -37,6 +39,7 @@ Alle Befehle laufen im Arbeitsordner. Die `.mjs`-Dateien dafür dorthin kopieren
   spielt beide Salzhäfen mit denselben Klicks ganz durch und vergleicht nach jedem Schritt den Spielstand.
 - `node bau/pruefung/stueck.js …`: einzelne Szenen mit einem Spielstand aus `pruefung/staende/` laden und Bilder machen; Bausteine dafür in `pruefung/helfer.sh`.
   Braucht Playwright mit Chromium. Ohne Grafikkarte dauert ein Bild einige Sekunden.
+- `node bau/pruefung/tierschau.mjs …`: Bild der Tiere aus der Nähe, ohne das Spiel zu starten.
 
 **Zusätze in der Adresse:** `?zeit=nacht` (mittag, abend, abendrot, nacht), `?stufe=0` bis `3` (feste Grafikstufe),
 `?kam=x,y,z,zx,zy,zz` (feste Kamera), `?test` (Bilder nur auf Befehl `lauf(n)`), `?test&spiel` (dazu die Spielkamera).

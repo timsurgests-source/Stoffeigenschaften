@@ -1,9 +1,10 @@
-// Lebendige Kleinigkeiten: Rauch und Dampf, Moewen, Leuchtfeuer, schwebender Staub (nachts Gluehwuermchen), Funken, Futter, Feuerwerk
+// Lebendige Kleinigkeiten: Rauch und Dampf, Moewen, Schmetterlinge, Spritzer, Leuchtfeuer, schwebender Staub (nachts Gluehwuermchen), Funken, Futter, Feuerwerk
 import * as T from 'three/webgpu';
 import {Fn,vec2,vec3,vec4,float,attribute,varying,positionLocal,positionPrevious,positionView,positionWorld,normalLocal,cameraPosition,cameraViewMatrix,cameraProjectionMatrix,screenUV,mix,max,min,abs,sin,cos,fract,floor,smoothstep,pow,length,dot,normalize,clamp,hash,instanceIndex,step,select,uniform,uniformArray,mod,int} from 'three/tsl';
 import {W,U,zufall} from './welt.js';
 import {S} from './schichten.js';
-import {TZ,tiefeZu} from './wasser.js';
+import {TZ,tiefeZu,wasser} from './wasser.js';
+import {G} from './gelaende.js';
 import {himmelGrob,nebelFarbe,nebelMenge} from './himmel.js';
 import {stadt} from './stadt.js';
 export const effekte={nacht:uniform(0)};
@@ -65,6 +66,37 @@ function staub(szene){
  m.colorNode=Fn(()=>{const l=length(vU),a=mix(smoothstep(1,.1,l),pow(max(float(1).sub(l),0),3),effekte.nacht);return vec4(mix(U.sonneFarbe.mul(.24),vec3(.85,1.3,.22),effekte.nacht).mul(a).mul(vH),1)})();
  const me=new T.Mesh(g,m);me.name='Staub';me.frustumCulled=false;me.renderOrder=29;szene.add(me);effekte.staub=me;
 }
+// Schmetterlinge: 18 Stueck in einem Feld von 30 m um die Kamera, sichtbar nur ueber der Wiese und bei Tag
+function falter(szene){
+ const p=[],f=[],ix=[],t=(l,c)=>{const o=p.length/3;l.forEach(v=>p.push(...v));f.push(...c);for(let i=1;i<l.length-1;i++)ix.push(o,o+i,o+i+1)};
+ for(const s of [-1,1]){t([[0,0,.06],[s*.42,0,.66],[s*.86,0,.80],[s*1.0,0,.58],[s*.80,0,.10],[s*.30,0,-.08]],[.15,.75,1,1,.85,.3]);t([[0,0,.0],[s*.62,0,-.02],[s*.82,0,-.30],[s*.70,0,-.66],[s*.40,0,-.76],[s*.08,0,-.38]],[.15,.7,1,1,1,.5])}
+ t([[-.05,.03,-.42],[.05,.03,-.42],[.06,.05,.0],[-.06,.05,.0]],[2,2,2,2]);t([[-.06,.05,.0],[.06,.05,.0],[.04,.04,.34],[-.04,.04,.34]],[2,2,2,2]);
+ const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('rand',new T.Float32BufferAttribute(f,1));g.setIndex(ix);g.instanceCount=18;
+ const m=new T.MeshStandardNodeMaterial({roughness:.75,metalness:0,side:T.DoubleSide}),vR=varying(attribute('rand','float'),'vFalterR'),vF=varying(vec3(0),'vFalterF'),K=30;
+ m.positionNode=Fn(()=>{
+  const i=instanceIndex,h1=hash(i.add(5)),h2=hash(i.add(311)),h3=hash(i.add(1777)),h4=hash(i.add(4099)),t=U.zeit.add(h4.mul(90)).toVar(),a1=t.mul(.34).add(h1.mul(50)),a2=t.mul(.93).add(h2.mul(40)),b1=t.mul(.29).add(h3.mul(60)),b2=t.mul(.81).add(h1.mul(30));
+  const wo=vec2(h1,h2).mul(K).add(vec2(sin(a1).mul(1.7).add(sin(a2).mul(.75)),cos(b1).mul(1.7).add(sin(b2).mul(.75)))),rel=mod(wo.sub(cameraPosition.xz),K).sub(K/2).toVar(),xz=cameraPosition.xz.add(rel).toVar(),v=normalize(vec2(cos(a1).mul(.58).add(cos(a2).mul(.70)),sin(b1).mul(-.49).add(cos(b2).mul(.61))).add(1e-4)).toVar();
+  const wiese=smoothstep(.22,.5,G.gras.sample(xz.add(128).div(256)).level(0).r),da=wiese.mul(smoothstep(K/2,K/2-3,length(rel))).mul(effekte.nacht.oneMinus()),gr=mix(.050,.078,h4).mul(da).toVar(),y=G.hoeheT.sample(xz.add(128.25).div(256.5)).level(0).r.add(.42).add(sin(t.mul(.8).add(h3.mul(20))).mul(.28)).add(sin(t.mul(7.3)).mul(.05));
+  const schlag=sin(t.mul(mix(36,48,h2))).mul(.5).add(.5).mul(smoothstep(-.75,-.35,sin(t.mul(1.1).add(h2.mul(9))))),w=mix(.12,1.32,schlag).toVar(),q=positionLocal.toVar(),x=q.x.mul(cos(w)),h=q.y.add(abs(q.x).mul(sin(w)));
+  const P=vec3(xz.x.add(v.y.mul(x).add(v.x.mul(q.z)).mul(gr)),y.add(h.mul(gr)),xz.y.add(v.x.negate().mul(x).add(v.y.mul(q.z)).mul(gr))).toVar();
+  vF.assign(select(h3.lessThan(.34),vec3(1,.80,.16),select(h3.lessThan(.60),vec3(.95,.95,.90),select(h3.lessThan(.82),vec3(.22,.42,.95),vec3(.92,.30,.07)))));normalLocal.assign(vec3(0,1,0));positionPrevious.assign(P);return P})();
+ const c=mix(mix(vF.mul(vF).mul(.62),vec3(.035,.025,.02),smoothstep(.72,.90,vR)),vec3(.03,.025,.02),step(1.5,vR));m.colorNode=c;m.emissiveNode=c.mul(U.sonneFarbe).mul(.02);
+ const me=new T.Mesh(g,m);me.name='Schmetterlinge';me.frustumCulled=false;szene.add(me);effekte.falter=me;W.takt.push(()=>{me.visible=W.zeit!=='nacht'});
+}
+// Spritzer und Wellenringe, wenn ein Fisch springt
+const SP=2,TR=26,sp=uniformArray([...Array(SP)].map(()=>new T.Vector4(0,0,-99,1)),'vec4');let spNr=0;
+export function platsch(x,z,s=1){sp.array[spNr++%SP].set(x,z,W.t,s);effekte.spritzer.visible=true}
+function spritzerBau(szene){
+ const gr=new T.Group();gr.name='Spritzer';gr.visible=false;szene.add(gr);effekte.spritzer=gr;W.takt.push(()=>{if(gr.visible&&sp.array.every(v=>W.t-v.z>2.6))gr.visible=false});
+ const licht=()=>himmelGrob(vec3(0,1,0)).mul(1.1).add(U.sonneFarbe.mul(.16));
+ {const g=tafel(SP*TR),m=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false}),vU=varying(vec2(0),'vSpU');
+  m.vertexNode=Fn(()=>{const j=instanceIndex.toInt(),q=sp.element(j.div(TR)).toVar(),i=instanceIndex,h1=hash(i.add(3)).mul(6.283),h2=hash(i.add(97)),h3=hash(i.add(1291)),t=U.zeit.sub(q.z).toVar(),r=mix(.15,.95,h2).mul(q.w),h=mix(2.7,1.1,h2).mul(mix(.6,1.15,h3)).mul(q.w.mul(.5).add(.5)),y=h.mul(t).sub(t.mul(t).mul(4.9)),da=step(0,t).mul(step(-.05,y)).mul(step(t,1.2)),c=vec3(q.x.add(cos(h1).mul(r).mul(t)),y,q.y.add(sin(h1).mul(r).mul(t)));vU.assign(positionLocal.xy);return cameraProjectionMatrix.mul(zurKamera(c,positionLocal.xy.mul(mix(.010,.026,h3)).mul(da)))})();
+  m.colorNode=licht();m.opacityNode=smoothstep(1,.35,length(vU)).mul(.8);const me=new T.Mesh(g,m);me.frustumCulled=false;me.renderOrder=28;gr.add(me)}
+ {const n=26,pl=new T.PlaneGeometry(2,2,n,n).rotateX(-Math.PI/2),g=new T.InstancedBufferGeometry();g.setAttribute('position',pl.attributes.position);g.setIndex(pl.index);g.instanceCount=SP;const m=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false,side:T.DoubleSide}),vU=varying(vec4(0),'vRing');
+  m.positionNode=Fn(()=>{const q=sp.element(instanceIndex.toInt()).toVar(),t=U.zeit.sub(q.z).toVar(),R=t.mul(.62).add(.22).mul(q.w.mul(.4).add(.6)).toVar(),xz=q.xy.add(positionLocal.xz.mul(R)).toVar(),w=wasser.lage(xz);vU.assign(vec4(positionLocal.xz,t,R));return vec3(xz.x,.012,xz.y).add(w)})();
+  m.colorNode=licht();m.opacityNode=Fn(()=>{const n=S.r.sample(positionWorld.xz.mul(.55)),l=length(vU.xy).mul(vU.w).add(n.r.sub(.5).mul(.09)),t=vU.z,ring=(r,b)=>smoothstep(b,0,abs(l.sub(r))),b=t.mul(.022).add(.022);return ring(vU.w.sub(.09),b).add(ring(vU.w.mul(.58),b).mul(.55)).mul(smoothstep(.30,.70,n.g.mul(.6).add(n.b.mul(.4)))).mul(smoothstep(2.1,.1,t)).mul(step(0,t)).mul(.30).min(1)})();
+  const me=new T.Mesh(g,m);me.frustumCulled=false;me.renderOrder=22;gr.add(me)}
+}
 // Goldene Funken fuer Siegel und Truhe
 const FN=90,fo=uniform(new T.Vector3()),ft=uniform(-99),fs=uniform(1);
 export function funken(p,s=1){fo.value.copy(p);ft.value=W.t;fs.value=s;effekte.funken.visible=true}
@@ -102,4 +134,4 @@ function feuerwerkBau(szene){
  const r=zufall(29);W.takt.push(()=>{if(!me.visible)return;if(W.t>fw.bis+4){me.visible=false;return}if(W.t>fw.naechste&&W.t<fw.bis){const K=W.kamera,i=fw.nr++%RAK,f=SALZ[fw.nr%SALZ.length];K.getWorldDirection(_v3);const h=K.fov*Math.PI/360,w=Math.atan2(_v3.x,_v3.z)+(r()*2-1)*Math.atan(Math.tan(h)*K.aspect)*.82,d=58+r()*44;
   fw.m.array[i].set(K.position.x+Math.sin(w)*d,K.position.y+d*Math.tan(Math.asin(_v3.y)+h*(.12+r()*.6)),K.position.z+Math.cos(w)*d,W.t+1.15);fw.f.array[i].set(...f);fw.naechste=W.t+.26+r()*.5;effekte.rakete?.(W.kamera.position.distanceTo(_v3.set(fw.m.array[i].x,fw.m.array[i].y,fw.m.array[i].z)))}});
 }
-export function effekteBau(szene){rauch(szene);moewen(szene);leuchtfeuer(szene);staub(szene);funkenBau(szene);futterBau(szene);feuerwerkBau(szene);effekte.feuerwerk=feuerwerk;W.takt.push(()=>{effekte.nacht.value=W.zeit==='nacht'?1:0})}
+export function effekteBau(szene){rauch(szene);moewen(szene);falter(szene);spritzerBau(szene);leuchtfeuer(szene);staub(szene);funkenBau(szene);futterBau(szene);feuerwerkBau(szene);effekte.feuerwerk=feuerwerk;W.takt.push(()=>{effekte.nacht.value=W.zeit==='nacht'?1:0})}

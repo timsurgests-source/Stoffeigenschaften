@@ -49,4 +49,4 @@ if(TEIL){const [a,b]=TEIL.split('-').map(Number);PLAN=PLAN.slice(a,b||undefined)
    }
    return{aus,lager:lager()}}},neu);
  const log=[];for(const s of PLAN){try{const r=await Promise.race([p.evaluate(s=>mach(s),s),new Promise((_,n)=>setTimeout(()=>n(Error('Schritt dauert zu lange')),80000))]);log.push({s,...r});console.log(WELT,z(),s.slice(0,2).join(' '))}catch(e){console.log(WELT,'SCHRITT-FEHLER',s.join(' '),e.message.slice(0,400));await p.screenshot({path:`durch_${WELT}_fehler.png`});log.push({s,fehler:e.message.slice(0,300)});break}finally{fs.writeFileSync(`durch_${WELT}${TEIL}.json`,JSON.stringify(log))}}
- await b.close()})().catch(e=>{console.log('ABBRUCH',e.message.slice(0,600));process.exit(1)});
+ await b.close();process.exit(0)})().catch(e=>{console.log('ABBRUCH',e.message.slice(0,600));process.exit(1)});

@@ -17,6 +17,7 @@ import {wasser} from './wasser.js';
 import {A,stand,ziel} from './ablauf.js';
 import {Ton} from './ton.js';
 import {knoepfe} from './buch.js';
+import {tiereBau,tiereTakt} from './tiere.js';
 export const spiel={an:false,fahrt:null,foto:false};
 const V=(x,y,z)=>new T.Vector3(x,y,z),tasten=new Set(),joy={x:0,y:0},leute=[],tiere=[],dinge=[];
 const S={gier:.06,nick:.15,weit:4.5,ist:4.5,ruhe:0,redet:null,tempo:0,zeig:0,geh:null};let letzt=null;let held,nah=null;
@@ -34,7 +35,7 @@ export async function spielBau(szene){
  for(const k of FOLGE){const s=STATIONEN[k];dinge.push({id:k,art:'tafel',pos:V(s.x,steh(s.x+s.d[0]*1.4,s.z+s.d[1]*1.4),s.z),hoehe:1.75,r:2.9,name:'Schautafel: '+s.n,tun:'Lesen',s})}
  dinge.push({id:'truhe',art:'truhe',pos:V(TRUHE.x,1.8,TRUHE.z),hoehe:1.1,r:2.3,name:'Alte Salztruhe',tun:'Öffnen'},{id:'labor',art:'tuer',pos:TUER,hoehe:2.5,r:2.3,name:'Trennlabor',tun:'Eintreten'});
  for(const m of MISS)wechselSetzen(m.id,SP.c2.m[m.id]===2);wasser.oel.value=SP.c2.m.m5===2?0:1;
- eingabe();stand();W.takt.unshift(takt);
+ tiereBau(held);eingabe();stand();W.takt.unshift(takt);
 }
 export const ding=id=>dinge.find(d=>d.id===id);
 // ---------- Eingabe ----------
@@ -114,6 +115,7 @@ function takt(dt){
   else if(f.art==='sucht'){const u=f.t%12.4,k=Math.floor(f.t/12.4),r=q=>{const w=Math.sin(q*91.7+3)*31415.9;return(w-Math.floor(w)-.5)*2.4};f.spiele(u<4.2?'Sniff':u>7.4&&u<9.2?'Bristle':'Idle');const nx=misch(f.x0+r(k),f.x0+r(k+1),sanft(9.6,12.2,u)),nz=misch(f.z0+r(k+50),f.z0+r(k+51),sanft(9.6,12.2,u));if(frei(nx,nz)){if(u>9.6)f.dreh+=winkel(Math.atan2(nx-f.pos.x||1e-6,nz-f.pos.z)-f.dreh)*(1-Math.exp(-dt*4))*(Math.hypot(nx-f.pos.x,nz-f.pos.z)>.0005?1:0);f.pos.x=nx;f.pos.z=nz}f.pos.y=steh(f.pos.x,f.pos.z)}
   else if(f.art==='schwimmt'){const a=f.t*.42;f.pos.set(f.x0+Math.cos(a)*f.r,-.42+Math.sin(f.t*1.7)*.05,f.z0+Math.sin(a)*f.r*.6);f.dreh=Math.atan2(-Math.sin(a),Math.cos(a)*.6);f.spiele(Math.sin(f.t*.23)>.86?'Joy':'Swim')}
   if(f.rest){const k=Math.exp(-dt*1.5);f.rest.x*=k;f.rest.z*=k;f.pos.x+=f.rest.x;f.pos.z+=f.rest.z;if(Math.hypot(f.rest.x,f.rest.z)<.01)f.rest=null}}
+ tiereTakt(dt,S.tempo);
  // Kamera
  let fz=(innerWidth<innerHeight?66:52)+sanft(3,5.6,S.tempo)*4;
  if(spiel.fahrt)spiel.fahrt.takt(dt);else if(!spiel.frei){const q=kameraZiel(dt);bw+=((blick?1:0)-bw)*(1-Math.exp(-dt*3.2));if(bw<.002&&!blick)bw=0;if(blick){const k=1-Math.exp(-dt*4);_bp.lerp(blick.p,k);_bz.lerp(blick.z,k)}if(bw){const w=sanft(0,1,bw);q.p.lerp(_bp,w);q.z.lerp(_bz,w);if(blick?.fov)fz=misch(fz,blick.fov*(innerWidth<innerHeight?1.25:1),w)}W.kamera.position.copy(q.p);W.kamera.lookAt(q.z);W.kamera.fov+=(fz-W.kamera.fov)*(blick&&bw===1?1:1-Math.exp(-dt*3));W.kamera.updateProjectionMatrix()}
