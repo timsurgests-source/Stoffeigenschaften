@@ -4,7 +4,7 @@ import {Fn,vec2,vec3,vec4,float,int,attribute,varying,uv,mix,max,min,abs,dot,cro
 import {W,U,lade,zufall,klemm} from './welt.js';
 import {S,nPack,ktxBild,stapel} from './schichten.js';
 import {netzLaden,tangenten} from './netze.js';
-import {G,LAMPE} from './gelaende.js';
+import {G,LAMPE,STROM} from './gelaende.js';
 export const baum={an:true,nah:36};
 const bildTafel=(t,farbe)=>{t.colorSpace=farbe?T.SRGBColorSpace:T.NoColorSpace;t.wrapS=t.wrapT=T.ClampToEdgeWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.anisotropy=farbe?8:4;t.needsUpdate=true;return texture(t)};
 const ort=()=>attribute('ort','vec4'),dreh=()=>attribute('dreh','vec4'),lampe=()=>attribute('lampe','vec4');
@@ -16,7 +16,7 @@ function stellung(blatt){return Fn(()=>{
  const wind=t=>{const g=S.r.sample(o.xz.mul(1/46).sub(wv.mul(t.mul(.055)))).level(0),boe=smoothstep(.25,.85,g.r.mul(.7).add(g.g.mul(.3))).mul(U.windStaerke).toVar(),wiege=wv.mul(boe.mul(.42).add(.06)).mul(sin(t.mul(1.15).add(d.w.mul(40))).mul(.3).add(.8)).mul(i.w.mul(i.w)),v=vec3(wiege.x,0,wiege.y);
   return blatt?v.add(vec3(sin(t.mul(2.3).add(ph)),sin(t.mul(3.1).add(ph.mul(2))).mul(.8),cos(t.mul(2.7).add(ph.mul(3)))).mul(boe.mul(.075).add(.014)).mul(i.w.mul(.7).add(.3))):v};
  normalLocal.assign(n);positionPrevious.assign(p.add(wind(U.zeit.sub(U.dt))));return p.add(wind(U.zeit))})()}
-const laterne=(P,N)=>{const la=varying(lampe(),'vLampe'),l=la.xyz.sub(P),d2=dot(l,l),d=d2.div(225);return la.w.mul(max(dot(N,l).div(d2.add(.01).sqrt()).mul(.65).add(.35),0)).div(d2.add(.6)).mul(clamp(float(1).sub(d.mul(d)),0,1)).mul(LAMPE).mul(U.lampen)};
+const laterne=(P,N)=>{const la=varying(lampe(),'vLampe'),l=la.xyz.sub(P),d2=dot(l,l),d=d2.div(225);return la.w.abs().mul(max(dot(N,l).div(d2.add(.01).sqrt()).mul(.65).add(.35),0)).div(d2.add(.6)).mul(clamp(float(1).sub(d.mul(d)),0,1)).mul(mix(STROM.mul(U.strom),LAMPE.mul(U.lampen),step(0,la.w)))};
 const deckung=(a,q,gr)=>{const x=dFdx(q.mul(gr)),y=dFdy(q.mul(gr)),l=max(log2(max(dot(x,x),dot(y,y))).mul(.5),0);return a.mul(l.mul(.12).add(1))}; // sonst verschwinden Blaetter in der Ferne
 function laubMaterial(A,N_){
  const m=new T.MeshSSSNodeMaterial({side:T.DoubleSide,roughness:.58,metalness:0});m.specularIntensity=.42;m.positionNode=stellung(true);

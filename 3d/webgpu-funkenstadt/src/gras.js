@@ -1,9 +1,9 @@
 // Gras: die Grafikkarte waehlt jeden Halm selbst aus (Compute-Shader: Sichtfeld, Dichte, Entfernung) und zeichnet nur die sichtbaren (indirektes Zeichnen)
 import * as T from 'three/webgpu';
-import {Fn,If,vec2,vec3,vec4,float,int,uint,ivec2,hash,floor,length,smoothstep,mix,max,min,abs,sin,cos,normalize,cross,instancedArray,instanceIndex,atomicAdd,atomicStore,atomicLoad,storageStruct,struct,uniform,positionLocal,positionPrevious,varying,cameraViewMatrix,faceDirection,step,pow,dot,select,clamp,positionWorld} from 'three/tsl';
+import {Fn,If,vec2,vec3,vec4,float,int,uint,ivec2,hash,floor,fract,length,smoothstep,mix,max,min,abs,sin,cos,normalize,cross,instancedArray,instanceIndex,atomicAdd,atomicStore,atomicLoad,storageStruct,struct,uniform,positionLocal,positionPrevious,varying,cameraViewMatrix,faceDirection,step,pow,dot,select,clamp,positionWorld} from 'three/tsl';
 import {W,U} from './welt.js';
 import {S} from './schichten.js';
-import {G,LAMPE} from './gelaende.js';
+import {G,lampenlicht} from './gelaende.js';
 export const gras={stufen:[],an:true};
 const STUFEN=[{d:.13,n:292,r:18.2,seg:3,hm:5,max:21000,b:.0105,streu:.13},{d:.25,n:400,r:49,seg:2,hm:4,max:26000,b:.021,streu:.26},{d:.58,n:400,r:115,seg:1,hm:3,max:26000,b:.062,streu:.5},{d:.21,n:190,r:19,blume:1,max:2600}];
 const vp=uniform(new T.Matrix4()),kam=uniform(new T.Vector3()),dichteU=uniform(1),HW=128;
@@ -30,7 +30,7 @@ export function grasBau(szene){
        const sch=G.schatten.sample(uv).level(0).toVar(),gr=S.r.sample(xz.mul(1/61)).level(0).toVar(),fe=bw2,r4=hash(sd.add(911)).toVar();
        const istH=step(wiese,hafer),sorte=floor(bw.b.mul(1.7).add(r4.mul(.75)).mul(3)).toVar();
        const h=mix(mix(.20,.52,m.b).mul(mix(.62,1.25,fe.r)).mul(mix(.75,1.2,r4)),mix(.60,1.0,r4),BL?0:istH).toVar();
-       D.element(q).assign(vec4(xz.x,y,xz.y,BL?h.add(sorte.mul(10)):h.add(istH.mul(10))));E.element(q).assign(vec4(sch.r,sch.g,gr.b,r1.mul(.5).add(r2.mul(.5))));
+       D.element(q).assign(vec4(xz.x,y,xz.y,BL?h.add(sorte.mul(10)):h.add(istH.mul(10))));E.element(q).assign(vec4(sch.r,sch.g.mul(.998).add(sch.b.mul(255).floor()),gr.b,r1.mul(.5).add(r2.mul(.5))));
       })})})})
   })().compute(s.n*s.n);
   if(BL){blumen(szene,g,D,E);gras.stufen.push({me:g.mesh,waehle,leeren,fertig,mitte,s,args});return}
@@ -46,7 +46,7 @@ export function grasBau(szene){
    const br=float(s.b).mul(mix(1,.72,hf)).mul(mix(.75,1.3,r)).mul(float(1).sub(pow(t,1.7).mul(.92))).toVar();
    const quer=vec3(f.y.negate(),0,f.x),p=vec3(o.x.add(aus.x),o.y.add(y).sub(.02),o.z.add(aus.y)).add(quer.mul(x.mul(br))).toVar();
    const tan=normalize(vec3(le.x.mul(t.mul(1.44).add(.28)),hoch.div(h.max(.01)),le.y.mul(t.mul(1.44).add(.28)))),n=normalize(cross(quer,tan).add(quer.mul(x.mul(.55))));
-   vN.assign(n);vF.assign(vec4(t,art,e.z,e.w));vL.assign(vec4(e.x,e.y,0,boe));if(alt){const v=alt.sub(le).mul(kr);positionPrevious.assign(p.add(vec3(v.x,0,v.y)))}else positionPrevious.assign(p);return p;
+   vN.assign(n);vF.assign(vec4(t,art,e.z,e.w));vL.assign(vec4(e.x,fract(e.y),floor(e.y).div(255),boe));if(alt){const v=alt.sub(le).mul(kr);positionPrevious.assign(p.add(vec3(v.x,0,v.y)))}else positionPrevious.assign(p);return p;
   })();
   m.receivedShadowPositionNode=positionWorld.add(U.sonne.mul([.08,.6,1.8][k]));   // sonst wirft der grobe Bodenschatten bei tiefer Sonne dunkle Tupfen auf ferne Halme
   const farbe=Fn(()=>{
@@ -56,7 +56,7 @@ export function grasBau(szene){
    return c;
   })().toVar();
   m.colorNode=farbe;const N=normalize(vN.mul(faceDirection).mul([.75,.55,.25][k]).add(vec3(0,[.62,.78,.95][k],0)));   // ferne Halme aehnlich beleuchtet wie der Bodenm.normalNode=normalize(cameraViewMatrix.mul(vec4(N,0)).xyz);
-  m.aoNode=vL.x.mul(mix([.35,.5,.85][k],1,vF.x));m.emissiveNode=farbe.mul(vL.y.mul(vL.y)).mul(LAMPE).mul(U.lampen).mul(.8);
+  m.aoNode=vL.x.mul(mix([.35,.5,.85][k],1,vF.x));m.emissiveNode=farbe.mul(lampenlicht(vL.y,vL.z)).mul(.8);
   m.thicknessColorNode=farbe.mul(vec3(1.15,1.2,.55)).mul(smoothstep(.05,.7,vF.x));m.thicknessDistortionNode=float(.25);m.thicknessAmbientNode=float(.04);m.thicknessAttenuationNode=float(.9);m.thicknessPowerNode=float(3.2);m.thicknessScaleNode=float(1.35);
   const me=new T.Mesh(g,m);me.name='Gras '+k;me.frustumCulled=false;me.receiveShadow=true;me.castShadow=false;szene.add(me);
   gras.stufen.push({me,waehle,leeren,fertig,mitte,s,args});
@@ -67,16 +67,16 @@ export function grasBau(szene){
 }
 
 function blumen(szene,g,D,E){
- const m=new T.MeshSSSNodeMaterial({side:T.DoubleSide,roughness:.7,metalness:0});m.specularIntensity=.25;const vA=varying(vec4(0),'vBlume'),vN=varying(vec3(0,1,0),'vBlumeN'),vL=varying(vec2(0),'vBlumeL');
+ const m=new T.MeshSSSNodeMaterial({side:T.DoubleSide,roughness:.7,metalness:0});m.specularIntensity=.25;const vA=varying(vec4(0),'vBlume'),vN=varying(vec3(0,1,0),'vBlumeN'),vL=varying(vec3(0),'vBlumeL');
  m.positionNode=Fn(()=>{
   const d=D.element(instanceIndex).toVar(),e=E.element(instanceIndex).toVar(),art=floor(d.w.div(10)).toVar(),h=d.w.sub(art.mul(10)).mul(1.12).add(.07).toVar(),q=positionLocal.toVar(),sd=uint(abs(d.x).mul(977)).mul(uint(7919)).add(uint(abs(d.z).mul(991))),ph=hash(sd).mul(6.2832).toVar(),r=hash(sd.add(5)).toVar();
   const wv=U.wind.xz,w=S.r.sample(d.xz.mul(1/34).sub(wv.mul(U.zeit.mul(.055)))).level(0),boe=smoothstep(.25,.85,w.r.mul(.7).add(w.g.mul(.3))).mul(U.windStaerke),le=vec2(cos(ph),sin(ph)).mul(.16).add(wv.mul(boe.mul(.42))).add(vec2(sin(U.zeit.mul(3.1).add(ph)),cos(U.zeit.mul(2.7).add(ph))).mul(.035)).toVar();
   const o=vec3(d.x.add(le.x.mul(h)),d.y.add(h),d.z.add(le.y.mul(h))).toVar(),n=normalize(vec3(le.x.mul(1.4).add(U.sonne.x.mul(.45)),1,le.y.mul(1.4).add(U.sonne.z.mul(.45)))).toVar(),a=normalize(cross(n,vec3(0,0,1))),b=cross(n,a),gr=mix(.016,.027,r).mul(select(art.equal(2),float(1.35),float(1)));
   const kopf=step(1.5,q.z),rad=length(q.xy),bl=o.add(a.mul(q.x).add(b.mul(q.y)).mul(gr)).add(n.mul(rad.mul(rad).mul(gr).mul(.35))),st=select(q.z.greaterThan(.5),o,vec3(d.x.add(q.x.mul(.0035)),d.y,d.z)),p=mix(st,bl,kopf).toVar();
-  vA.assign(vec4(q.z,art,r,rad));vN.assign(mix(vec3(0,1,0),n,kopf));vL.assign(e.xy);positionPrevious.assign(p);return p;
+  vA.assign(vec4(q.z,art,r,rad));vN.assign(mix(vec3(0,1,0),n,kopf));vL.assign(vec3(e.x,fract(e.y),floor(e.y).div(255)));positionPrevious.assign(p);return p;
  })();
  const farbe=Fn(()=>{const art=vA.y,k=step(1.5,vA.x),f=select(art.equal(0),vec3(.82,.80,.74),select(art.equal(1),vec3(.86,.58,.04),select(art.equal(2),vec3(.78,.075,.03),select(art.equal(3),vec3(.40,.20,.66),vec3(.78,.30,.46))))),mi=select(art.equal(2),vec3(.03,.02,.02),vec3(.75,.48,.05));return mix(vec3(.07,.12,.03),mix(f,mi,smoothstep(.42,.2,vA.w)),k)})().toVar();
- m.colorNode=farbe;m.normalNode=normalize(cameraViewMatrix.mul(vec4(normalize(vN.mul(faceDirection).add(vec3(0,.5,0))),0)).xyz);m.aoNode=vL.x;m.emissiveNode=farbe.mul(vL.y.mul(vL.y)).mul(LAMPE).mul(U.lampen).mul(.8);
+ m.colorNode=farbe;m.normalNode=normalize(cameraViewMatrix.mul(vec4(normalize(vN.mul(faceDirection).add(vec3(0,.5,0))),0)).xyz);m.aoNode=vL.x;m.emissiveNode=farbe.mul(lampenlicht(vL.y,vL.z)).mul(.8);
  m.thicknessColorNode=farbe;m.thicknessDistortionNode=float(.2);m.thicknessAmbientNode=float(.05);m.thicknessAttenuationNode=float(.9);m.thicknessPowerNode=float(2.5);m.thicknessScaleNode=float(1.1);
  const me=new T.Mesh(g,m);me.name='Blumen';me.frustumCulled=false;me.receiveShadow=true;szene.add(me);g.mesh=me;
 }

@@ -143,41 +143,38 @@ if __name__=='__main__':
 def standorte():
     import cv2,plan as p
     h=np.load('welt_roh/h.npy');n=h.shape[0]-1;boden=lambda x,z:float(cv2.remap(h.astype(np.float32),np.float32([[(x+128)*n/256]]),np.float32([[(z+128)*n/256]]),cv2.INTER_LINEAR)[0,0]);g=cv2.imread('welt_roh/gras.png');gs=g.shape[0];gras=lambda x,z:g[int(np.clip((z+128)/256*gs,0,gs-1)),int(np.clip((x+128)/256*gs,0,gs-1))]/255.
-    rng=np.random.default_rng(4);O=[];frei=np.ones((512,512),np.uint8);q=lambda v:int((v+128)*2)
+    rng=np.random.default_rng(4);O=[];frei=np.ones((512,512),np.uint8);q=lambda v:int((v+128)*2);L=json.load(open('fertig/stadt.json'))['lampen']
     def sperr(x0,x1,z0,z1,r=2.):cv2.rectangle(frei,(q(x0-r),q(z0-r)),(q(x1+r),q(z1+r)),0,-1)
-    for b in p.HAEUSER:sperr(b['x']-1.,b['x']+b['t'],b['z0'],b['z1'],1.)
-    for b in p.HINTEN:r=max(b['b'],b['t'])/2;sperr(b['cx']-r,b['cx']+r,b['cz']-r,b['cz']+r,.8)
-    s=p.SIEDEREI;sperr(s['x0'],s['x1'],s['z0'],s['z1']);sperr(p.KIRCHE['front']-7,p.KIRCHE['front']+33,p.KIRCHE['z']-6.5,p.KIRCHE['z']+6.5,1.);s=p.GRADIER;sperr(s['x']-7,s['x']+6,s['z0'],s['z1']);s=p.SALINE;sperr(s['x0']-3,s['x0']+s['nx']*s['bx']+3,s['z0']-3,s['z0']+s['nz']*s['bz']+3);cv2.circle(frei,(q(p.LEUCHTTURM['x']),q(p.LEUCHTTURM['z'])),18,0,-1)
-    for w,b in p.WEGE:cv2.polylines(frei,[np.int32([[q(x),q(z)] for x,z in w])],False,0,int(2*(b+1.0)*2))
+    for b in p.HAEUSER+p.NEBEN:sperr(*p.rechteck(b),1.6)
+    for d in (p.PARKPLATZ,p.GARTEN,p.UMSPANN,p.TESTFELD,p.GUETERHOF):sperr(d['x0'],d['x1'],d['z0'],d['z1'],1.5)
+    S_=p.SPORT;sperr(S_['x0'],S_['x1'],S_['z0'],S_['z1'],3.5);sperr(-128,128,p.VIADUKT['z0'],p.VIADUKT['z1'],2.);sperr(p.KANAL['x0'],p.KANAL['x1'],-128,p.KANAL['z1'],2.)
+    for x0,x1,z0,z1 in ((-27,9,-96,-76),(19,49,-101,-83),(-74,-46,-95,-78),(56,92,-116,-96),(58,97,-90,-65),(-91,-81,-89,-79),(-22,-18,-103,-99),(-6,1,-106,-100),(30,36,-109,-103),(-63,-57,-104,-98),(71,77,-124,-118)):sperr(x0,x1,z0,z1,2.)
+    cv2.circle(frei,(q(p.PAVILLON[0]),q(p.PAVILLON[1])),25,0,-1);cv2.circle(frei,(q(p.GRILL[0]),q(p.GRILL[1])),14,0,-1)
+    for a,w,b in p.WEGE+p.STRASSEN:cv2.polylines(frei,[np.int32([[q(x),q(z)] for x,z in w])],False,0,int(2*(b+1.0)*2))
+    for l in L:cv2.circle(frei,(q(l[0]),q(l[2])),3,0,-1)
     def setz(a,x,z,s=1.,dreh=None,tief=.06):O.append([a,round(x,2),round(boden(x,z)-tief,3),round(z,2),round(s,3),round(float(rng.random()*6.283 if dreh is None else dreh),3)])
     def nah(x,z,d,arten):return any((o[1]-x)**2+(o[3]-z)**2<d*d and o[0][:4] in arten for o in O)
-    # von Hand: Stadtbaeume
-    for a,x,z,s in (('linde2',12.6,36.4,1.0),('linde0',33.4,-27.5,.86),('linde1',34.6,4.2,.88),('linde1',35.2,17.5,.82),('linde0',55.4,-3.2,1.0),('linde2',57.8,8.5,.95),('linde0',59.2,24.6,1.05),('linde1',55.2,36.4,1.0),('linde2',63.0,-13.4,.92),('linde0',74.5,-13.0,1.0),('linde1',86.4,-13.6,.95),('linde0',61.2,-38.8,.95),('linde2',72.8,-39.2,1.0),('linde1',85.0,-38.6,1.05),('linde2',41.6,47.8,.95),('linde0',46.2,56.6,1.0),('linde1',17.2,-52.6,.9),('linde2',27.6,-50.4,1.05),('linde0',38.4,-47.6,.95),('linde1',56.4,-52.4,1.0),('linde0',14.6,48.8,.85)):setz(a,x,z,s)
-    # Kiefern auf der Landzunge und in den Duenen (vom Westwind nach Osten geneigt)
-    for x,z,s,k in ((-3.5,-83.6,1.0,0),(4.5,-79.5,.85,1),(1.0,-90.5,1.1,0),(-9.5,-99.0,.9,0),(-15.0,-108.5,.8,0),(9.5,-88.0,1.05,1),(14.0,-73.5,.95,0),(-20.5,-84.5,.62,0),(18.5,-83.0,1.1,1),(-3.0,-108.0,1.0,1),(22.,-66.,1.0,0),(-38.,-108.,.6,0),
-        (17.5,74.0,.8,0),(23.0,80.5,.95,1),(14.0,86.0,.72,0),(25.5,92.0,1.05,0),(18.5,99.5,.9,1),(27.0,104.5,1.0,0),(12.5,107.0,.7,0),(22.5,113.5,1.0,1),(8.5,96.0,.55,0)):setz(f'kiefer{k}',x,z,s,dreh=rng.normal()*.5)
-    # Waldstuecke am Hang: dichter nach Osten und Norden
+    # von Hand: Platz, Allee zum Park, Ufer, Strassen, Park, Teich
+    for a,x,z,s in p.BAEUME:setz(a,x,z,s)
+    # Waldrand rings um die Stadt; im Osten bleibt der Blick auf das Kraftwerk frei
     f=lambda x,z:math.sin(x*.071+1.3)*math.sin(z*.063+.4)+.6*math.sin(x*.027-z*.041);k=0
-    for _ in range(9000):
-        x,z=rng.uniform(-10,126),rng.uniform(-126,126);ost=np.clip((x-98)/22,0,1)*(1-np.clip((z-40)/20,0,1)*.6);nord=np.clip((-z-66)/30,0,1)*np.clip((x-16)/12,0,1);w=max(ost,nord)*1.05+f(x,z)*.42-.12
-        if x<96 and z>-58:continue
-        if rng.random()>w or gras(x,z)[2]<.45 or not frei[q(z)%512,q(x)%512] or boden(x,z)<3 or nah(x,z,3.6+2.0*rng.random(),('lind','kief')):continue
-        r=rng.random();setz('kiefer%d'%(r*20%2) if r<(.55 if z<-60 else .30) else 'linde%d'%(r*30%3),x,z,rng.uniform(.72,1.18));k+=1
-        if k>=120:break
-    # Straeucher: an Mauern, Haeusern, Waldraendern, Duenen
-    for x,z,s,a in ((18.6,42.4,.9,'busch0'),(30.6,41.6,1.0,'busch0'),(31.4,30.2,.8,'bluete'),(33.0,-14.6,.9,'busch0'),(30.8,-24.2,.8,'bluete'),(40.6,-25.4,.9,'busch0'),(39.2,5.4,1.1,'busch0'),(39.0,8.6,1.3,'bluete'),(41.4,-8.6,1.2,'bluete'),(38.8,20.8,1.2,'busch0'),(38.4,35.0,1.1,'busch0'),(40.6,38.0,1.4,'bluete'),(55.6,-16.4,1.1,'busch0'),(55.4,-35.8,1.1,'busch0'),(15.6,45.6,1.1,'bluete'),(20.6,48.6,1.0,'busch0'),(39.6,49.4,1.0,'busch0'),(39.4,60.6,1.1,'busch1'),(51.6,-3.4,1.2,'bluete'),(51.2,2.2,1.1,'busch0'),(52.6,-27.,.9,'busch0')):
-        if frei[q(z),q(x)] or 1:setz(a,x,z,s,tief=.10)
+    for _ in range(14000):
+        x,z=rng.uniform(-126,126,2);w=max(np.clip((-x-96)/22,0,1),np.clip((z-104)/16,0,1),np.clip((-z-104)/14,0,1)*.9,np.clip((x-108)/12,0,1)*np.clip((abs(z+6)-30)/14,0,1))*1.05+f(x,z)*.40-.14
+        if rng.random()>w or gras(x,z)[2]<.45 or gras(x,z)[1]>.35 or not frei[q(z)%512,q(x)%512] or nah(x,z,3.8+2.0*rng.random(),('lind','kief')):continue
+        r=rng.random();setz('kiefer%d'%(r*20%2) if r<(.45 if z<-60 else .22) else 'linde%d'%(r*30%3),x,z,rng.uniform(.74,1.2));k+=1
+        if k>=135:break
+    for a,x,z,s in p.BUESCHE:setz(a,x,z,s,tief=.10)
     k=0
-    for _ in range(6000):
-        x,z=rng.uniform(-46,124),rng.uniform(-122,122);gr=gras(x,z)
-        if not frei[q(z),q(x)] or max(gr[2],gr[1])<.3 or boden(x,z)<2.4:continue
-        rand=min((math.hypot(o[1]-x,o[3]-z) for o in O if o[0][:4] in ('lind','kief')),default=99);duene=x<32 and z>60 or z<-70 and x<16
-        if rng.random()>(.85 if 1.4<rand<4.5 else .10 if duene else .035) or nah(x,z,2.0,('busc','blue')):continue
-        setz('busch%d'%(rng.random()<.35),x,z,rng.uniform(.7,1.45)*(.85 if duene else 1),tief=.12);k+=1
-        if k>=170:break
-    L=json.load(open('fertig/stadt.json'))['lampen'];aus=[]
+    for _ in range(9000):
+        x,z=rng.uniform(-122,122,2);gr=gras(x,z)
+        if not frei[q(z),q(x)] or max(gr[2],gr[1])<.3 or boden(x,z)<2.2:continue
+        rand=min((math.hypot(o[1]-x,o[3]-z) for o in O if o[0][:4] in ('lind','kief')),default=99);fabrik=z<-64
+        if rng.random()>(.80 if 1.4<rand<4.5 else .10 if fabrik else .03) or nah(x,z,2.0,('busc','blue')):continue
+        setz('busch%d'%(rng.random()<.35),x,z,rng.uniform(.7,1.45),tief=.12);k+=1
+        if k>=190:break
+    aus=[]                                                     # naechste Lampe; negative Staerke = elektrisch (Gruppe 1)
     for o in O:
-        d=sorted(((l[0]-o[1])**2+(l[1]-o[2]-2.)**2+(l[2]-o[3])**2,l) for l in L)[0];aus.append(o+([*d[1][:3],d[1][3] if len(d[1])>3 else 1.] if d[0]<15*15 else [0,0,0,0]))
+        d=sorted(((l[0]-o[1])**2+(l[1]-o[2]-2.)**2+(l[2]-o[3])**2,l) for l in L if l[3]<8)[0];l=d[1];aus.append(o+([*l[:3],min(l[3],2.5)*(-1 if l[4] else 1)] if d[0]<15*15 else [0,0,0,0]))
     # weicher Schatten unter Kronen fuer den Boden
     S=np.ones((1024,1024),np.float32);gx=(np.arange(1024)+.5)/4-128
     for o in O:

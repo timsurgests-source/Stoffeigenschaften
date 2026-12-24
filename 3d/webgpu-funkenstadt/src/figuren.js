@@ -1,7 +1,7 @@
 // Figuren von Astra: je Figur ein Netz mit starren Knochen, alle teilen Material und Knochenspeicher
 import * as T from 'three/webgpu';
 import {Fn,If,attribute,varying,vec2,vec3,vec4,float,mat3,storage,uniform,positionLocal,positionPrevious,normalLocal,normalWorldGeometry,positionWorld,cameraPosition,cameraViewMatrix,normalize,dot,max,min,mix,pow,smoothstep,step,abs,clamp,reflect,length,uv} from 'three/tsl';
-import {W,U,lade} from './welt.js';
+import {W,U,GLUT,lade} from './welt.js';
 import {S} from './schichten.js';
 import {netzLaden} from './netze.js';
 import {LAMPE} from './gelaende.js';
@@ -51,7 +51,8 @@ export class Figur{
   this.blink-=dt;const b=this.blink<.12?Math.max(.06,Math.abs(this.blink-.06)/.06):1;if(this.blink<0)this.blink=2+Math.random()*4;for(const a of this.augen)a.scale.y=b;
   w.updateMatrixWorld(true);const M=new T.Matrix4();this.kn.forEach((b,i)=>{M.multiplyMatrices(b.matrixWorld,this.ent).toArray(JB,(this.ab+i)*16);M.multiplyMatrices(b.matrixWorld,this.ent1).toArray(JB,(this.ab1+i)*16)});if(this.neu){for(const q of [this.ab,this.ab1]){const a=q*16;VB.set(JB.subarray(a,a+this.kn.length*16),a)}this.neu=false}
   this.netz.boundingSphere.center.copy(this.pos).y+=this.hoehe*.5;
-  if((this.lz=(this.lz||0)-dt)<0){this.lz=.12+Math.random()*.05;const L=this.netz.userData.lampe,p=this.pos;let x=0,y=0,z=0,i=0;for(const l of stadt.info.lampen){const a=l[0]-p.x,b=l[1]-p.y-this.hoehe*.6,c=l[2]-p.z,q=a*a+b*b+c*c;if(q>180)continue;const e=l[3]/(q+.6)*(1-q/180)**2,r=Math.sqrt(q);x+=a/r*e;y+=b/r*e;z+=c/r*e;i+=e}const r=Math.hypot(x,y,z)||1;L.set(x/r,y/r,z/r,i)}
+  if((this.lz=(this.lz||0)-dt)<0){this.lz=.12+Math.random()*.05;const L=this.netz.userData.lampe,p=this.pos;let x=0,y=0,z=0,i=0;for(const l of stadt.info.lampen){const a=l[0]-p.x,b=l[1]-p.y-this.hoehe*.6,c=l[2]-p.z,q=a*a+b*b+c*c;if(q>180)continue;const e=l[3]*(l[4]?U.strom.value*1.15/Math.max(U.lampen.value,.02):1)/(q+.6)*(1-q/180)**2,r=Math.sqrt(q);x+=a/r*e;y+=b/r*e;z+=c/r*e;i+=e}
+   for(const l of GLUT){const g=l.p.value,a=g.x-p.x,b=g.y-p.y-this.hoehe*.6,c=g.z-p.z,q=a*a+b*b+c*c,R=l.e.value.w**2;if(q>R)continue;const e=l.f.value.r/30/Math.max(U.lampen.value,.02)/(q+.7)*(1-q/R)**2,r=Math.sqrt(q);x+=a/r*e;y+=b/r*e;z+=c/r*e;i+=e}const r=Math.hypot(x,y,z)||1;L.set(x/r,y/r,z/r,i)}
  }
 }
 export async function figurenLaden(szene){

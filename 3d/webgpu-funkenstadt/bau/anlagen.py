@@ -52,7 +52,7 @@ def kran(M,x,z,y):
         M.balken(P(1.25,.1,s),P(4.3,2.5,s),.2,.24,tint=(.85,.78,.7));M.balken(P(-2.2,1.0,s),P(-1.2,.2,s),.18,.2,tint=(.85,.78,.7))
     for a,h in ((-2.2,.95),(2.2,1.95),(5.0,2.85),(8.1,3.68)):M.balken(P(a,h,-.55),P(a,h,.55),.2,.2,tint=(.8,.72,.65))
     M.dreh(P(8.05,3.55,-.16),[(.05,0),(.34,0),(.34,.05),(.27,.10),(.27,.22),(.34,.27),(.34,.32),(.05,.32)],18,'eisen',(.6,.55,.5),achse=q);M.dreh(P(-2.05,.85,-.7),[(.1,0),(.24,.0),(.24,.06),(.16,.08),(.16,1.3),(.24,1.32),(.24,1.4),(.1,1.4)],12,'balken',achse=q)
-    e=P(8.38,3.5);h=v3(e[0],y+1.55,e[2]);M.rohr([P(-2.0,1.05),P(3,2.62),P(8.05,3.92),P(8.32,3.82),e,h],.028,'reet',(1.7,1.45,1.05),n=6);M.rohr([h,h+v3(0,-.12,0),h+v3(.09,-.22,0),h+v3(.05,-.34,0),h+v3(-.07,-.33,0),h+v3(-.1,-.24,0)],.026,'eisen',(.5,.5,.55),n=6)
+    e=P(8.38,3.5);h=v3(e[0],y+1.55,e[2]);M.rohr([P(-2.0,1.05),P(3,2.62),P(8.05,3.92),P(8.32,3.82),e,h],.028,'balken',(1.7,1.45,1.05),n=6);M.rohr([h,h+v3(0,-.12,0),h+v3(.09,-.22,0),h+v3(.05,-.34,0),h+v3(-.07,-.33,0),h+v3(-.1,-.24,0)],.026,'eisen',(.5,.5,.55),n=6)
     return [float(q) for q in h+v3(0,-.34,0)]
 def leuchtturm(M,x,z,y):
     c=v3(x,y,z);n=28;H=17.;r=lambda h:2.95-1.0*(h/H)**.8;B=[(0,3.4,WEISS),(3.4,6.8,(1.35,.24,.18)),(6.8,10.2,WEISS),(10.2,13.6,(1.35,.24,.18)),(13.6,H,WEISS)]
@@ -89,8 +89,8 @@ def gradierwerk(M,x,z0,z1,y):
             for i in range(nu):a=j*(nu+1)+i;I+=[a,a+1,a+nu+2,a,a+nu+2,a+nu+1]
         PP=np.array(PP);nn=np.zeros_like(PP);t=np.array(I).reshape(-1,3);fn=np.cross(PP[t[:,1]]-PP[t[:,0]],PP[t[:,2]]-PP[t[:,0]])
         for k in range(3):np.add.at(nn,t[:,k],fn)
-        M.add(PP,nn/np.linalg.norm(nn,axis=1,keepdims=True),UU,I,'dornen',(.92,.86,.78))
-    for z,sg in ((z0,-1),(z1,1)):q=[P(-1,u0,.95,z),P(1,u0,.95,z),P(1,u1+.2,7.9,z),P(-1,u1+.2,7.9,z)];q=q if sg>0 else [q[1],q[0],q[3],q[2]];M.quad(*q,'dornen',(.85,.8,.72),teil=1.)
+        M.add(PP,nn/np.linalg.norm(nn,axis=1,keepdims=True),UU,I,'balken',(.92,.86,.78))
+    for z,sg in ((z0,-1),(z1,1)):q=[P(-1,u0,.95,z),P(1,u0,.95,z),P(1,u1+.2,7.9,z),P(-1,u1+.2,7.9,z)];q=q if sg>0 else [q[1],q[0],q[3],q[2]];M.quad(*q,'balken',(.85,.8,.72),teil=1.)
     # oben: Steg, Rinnen, Gelaender; unten: Sammelbecken
     f=F(v3(x-1.75,y+H+.1,z0-.4),(0,0,1),(1,0,0),(0,-1,0));L=z1-z0+.8;M.kasten(F(v3(x-1.95,y+H+.1,z0-.4),(0,0,1),(0,1,0)),0,L,0,.07,-3.9,0,'planken_grau',(.9,.85,.8),teil=1.8,quer=False)
     for s in (-1,1):
@@ -116,7 +116,7 @@ def salzhaufen(M,x,y,z,r,h):
         for i in range(n):a=j*n+i;b=j*n+(i+1)%n;I+=[a,a+n,b,b,a+n,b+n]
     P=np.array(P);t=np.array(I).reshape(-1,3);fn=np.cross(P[t[:,1]]-P[t[:,0]],P[t[:,2]]-P[t[:,0]]);nn=np.zeros_like(P)
     for k in range(3):np.add.at(nn,t[:,k],fn)
-    M.add(P,nn/np.maximum(np.linalg.norm(nn,axis=1,keepdims=True),1e-9),U,I,'salz',(1.12,1.12,1.13))
+    M.add(P,nn/np.maximum(np.linalg.norm(nn,axis=1,keepdims=True),1e-9),U,I,'putz',(1.12,1.12,1.13))
 def saline(M,S,h,hafen):
     r=M.rng;X0,Z0=S['x0'],S['z0'];dm=S['damm']
     for i in range(S['nx']+1): # Holzkanten der Becken
@@ -167,11 +167,11 @@ def sack(M,x,y,z,g,l=.78,b=.46,h=.26):
     if (fn*(P[t[:,0]]-mi)).sum()<0:t=t[:,::-1];fn=-fn
     nn=np.zeros_like(P)
     for k in range(3):np.add.at(nn,t[:,k],fn)
-    M.add(P,nn/np.maximum(np.linalg.norm(nn,axis=1,keepdims=True),1e-9),U,t.ravel(),'rippel',(.95,.85,.68))
+    M.add(P,nn/np.maximum(np.linalg.norm(nn,axis=1,keepdims=True),1e-9),U,t.ravel(),'putz',(1.25,1.0,.70))
 def tauwerk(M,x,y,z,r=.36,w=4):
     p=[];
     for i in range(int(w*22)):t=i/22*2*math.pi;k=i/(w*22);p.append((x+math.cos(t)*(r-.05*math.sin(k*9)),y+.03+k*w*.055,z+math.sin(t)*(r-.05*math.sin(k*9))))
-    M.rohr(p,.028,'reet',(1.75,1.5,1.1),n=6)
+    M.rohr(p,.028,'balken',(1.75,1.5,1.1),n=6)
 def marktstand(M,x,y,z,g,farbe):
     f=F((x,y,z),(math.sin(math.radians(g)),0,math.cos(math.radians(g))),(0,1,0));b,t=2.6,1.5
     for u in (0,b):
@@ -182,7 +182,7 @@ def marktstand(M,x,y,z,g,farbe):
         for q in range(4):
             p0,p1=q/4,(q+1)/4;H=lambda k:2.68-.55*k+sa(k);W=lambda k:-t-.1+(t+.65)*k;P=[f.p(a,H(p1),W(p1)),f.p(c,H(p1),W(p1)),f.p(c,H(p0),W(p0)),f.p(a,H(p0),W(p0))];M.quad(*P,'putz',np.array(t_)*.8);M.quad(*P[::-1],'putz',np.array(t_)*.5)
         P=[f.p(a,1.9,.55),f.p((a+c)/2,1.84,.55),f.p(c,1.9,.55),f.p(c,2.13,.55),f.p(a,2.13,.55)];M.add(P,f.w,[(0,0)]*5,[0,1,2,0,2,3,0,3,4],'putz',np.array(t_)*.8);M.add(P,-f.w,[(0,0)]*5,[0,2,1,0,3,2,0,4,3],'putz',np.array(t_)*.5)
-    for i in range(7):c=f.p(.25+i*.35,.88,-.25);M.dreh(c,[(.13,0),(.155,.12),(.14,.13),(0,.10+.10)],10,'salz' if i%2 else 'balken',(1.1,1.1,1.1))
+    for i in range(7):c=f.p(.25+i*.35,.88,-.25);M.dreh(c,[(.13,0),(.155,.12),(.14,.13),(0,.10+.10)],10,'putz' if i%2 else 'balken',(1.1,1.1,1.1))
 def karre(M,x,y,z,g):
     f=F((x,y,z),(math.sin(math.radians(g)),0,math.cos(math.radians(g))),(0,1,0));t=(1.05,.95,.85)
     M.kasten(f,-.9,.9,.62,.68,-1.0,0,'planken_grau',t,quer=True)
@@ -214,7 +214,7 @@ def pier(M,P,see=-4.6):
             hoch=(h+r.uniform(.75,1.0)) if i!=1 or len(rei)==2 else h-.3;ra=r.uniform(.135,.17);dx=r.uniform(-.06,.06);aus=.12 if i else -.12
             tf=np.array((.66,.62,.56))*r.uniform(.85,1.15);ac=(r.uniform(-.012,.012),1,r.uniform(-.012,.012));M.dreh((x+dx,see,zz+aus),[(ra*1.08,0),(ra,1.8-see-1.8),(ra*.97,hoch-see-.05),(ra*.7,hoch-see),(0,hoch-see)],10,'balken',tf,umf=.95,achse=ac)
             if hoch>h+.4:SITZE.append([x+dx+ac[0]*(hoch-see),hoch,zz+aus+ac[2]*(hoch-see)])
-            if hoch>h+.4:M.dreh((x+dx,h+.48,zz+aus),[(ra+.022,0),(ra+.03,.03),(ra+.022,.06),(ra+.03,.09),(ra+.022,.12)],10,'reet',(1.6,1.35,.95))
+            if hoch>h+.4:M.dreh((x+dx,h+.48,zz+aus),[(ra+.022,0),(ra+.03,.03),(ra+.022,.06),(ra+.03,.09),(ra+.022,.12)],10,'balken',(1.6,1.35,.95))
         k+=1
         if k%2:
             for a,c in ((rei[0],rei[-1]),):M.balken((x+.16,-.8,a),(x+.16,h-.5,c),.09,.16,tint=(.62,.58,.52));M.balken((x-.16,-.8,c),(x-.16,h-.5,a),.09,.16,tint=(.62,.58,.52))
@@ -258,8 +258,8 @@ def netzgestell(M,x,y,z,g,l=5.2): # Trockengestell mit haengendem Fischernetz (M
     for i in range(nu):
         for j in range(nv):
             q=[P[i,j],P[i+1,j],P[i+1,j+1],P[i,j+1]]
-            for a,b in ((q[0],q[2]),(q[1],q[3])):M.rohr([a,b],.0045,'reet',(1.0,1.1,1.0),n=3)
-    M.rohr([P[i,nv] for i in range(nu+1)],.014,'reet',(1.5,1.3,1.),n=5)
+            for a,b in ((q[0],q[2]),(q[1],q[3])):M.rohr([a,b],.0045,'balken',(1.0,1.1,1.0),n=3)
+    M.rohr([P[i,nv] for i in range(nu+1)],.014,'balken',(1.5,1.3,1.),n=5)
     for i in range(1,nu,4):M.dreh(P[i,nv]-v3(0,.05,0),[(0,0),(.05,.02),(.06,.06),(.05,.1),(0,.12)],7,'lack',(1.3,.5,.2))
 def mauer(M,pkt,h=.85,d=.42):          # Feldsteinmauer entlang von Punkten, folgt dem Boden
     r=M.rng

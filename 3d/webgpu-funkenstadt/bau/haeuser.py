@@ -113,7 +113,7 @@ def speicher(M,B,b,t,tr,gi,st='ziegel',giebel='treppe',farbe=None,uhr=0,frei=(0,
     rp=Polygon([(0,-.4),(b,-.4),(b,tr),(b/2,tr+rid),(0,tr)]);lo=[l for l in lo if rp.contains(l)];M.flaeche(R,rp.difference(unary_union(lo)),st,tw,raster=1.5,off=M.off)
     for x in rf_:
         if rp.contains(bogen(*x)):fenster(M,R,*x,spr=(2,3));M.leibung(R,bogen(*x),0,-.3,st,tw*.95)
-    dl='pfannen' if r.random()<.6 else 'pfannen2';dt=np.array([1,1,1])*r.uniform(.85,1.12);sl=math.hypot(b/2,rid);ue=.14
+    dl='pfannen' if r.random()<.6 else 'pfannen';dt=np.array([1,1,1])*r.uniform(.85,1.12);sl=math.hypot(b/2,rid);ue=.14
     if dachton:dl,dt='pfannen',np.array(dachton)
     a=b/2/sl;h_=rid/sl
     for f,u_ in ((N_,1),(S,-1)):
@@ -122,7 +122,7 @@ def speicher(M,B,b,t,tr,gi,st='ziegel',giebel='treppe',farbe=None,uhr=0,frei=(0,
     M.rohr([B.p(b/2,tr+rid+.09,-.4),B.p(b/2,tr+rid+.09,-t-ue)],.14,dl,dt*.95,n=8,uvs=1)
     if r.random()<.8:schornstein(M,B.p(b*(.32 if r.random()<.5 else .68),tr+rid*.62,-t*r.uniform(.45,.8)),1.9)
     # Kranbalken mit Rolle
-    y=tr+(2.45);M.balken(B.p(b/2,y,-.3),B.p(b/2,y,1.35),.17,.2);M.dreh(B.p(b/2-.05,y-.22,1.15),[(.05,0),(.13,.0),(.13,.03),(.09,.05),(.13,.07),(.13,.1),(.05,.1)],12,'eisen',(.5,.5,.55),achse=B.u);M.rohr([B.p(b/2,y-.3,1.27),B.p(b/2,y-1.6,1.27)],.014,'reet',(1.6,1.4,1),n=5)
+    y=tr+(2.45);M.balken(B.p(b/2,y,-.3),B.p(b/2,y,1.35),.17,.2);M.dreh(B.p(b/2-.05,y-.22,1.15),[(.05,0),(.13,.0),(.13,.03),(.09,.05),(.13,.07),(.13,.1),(.05,.1)],12,'eisen',(.5,.5,.55),achse=B.u);M.rohr([B.p(b/2,y-.3,1.27),B.p(b/2,y-1.6,1.27)],.014,'balken',(1.6,1.4,1),n=5)
     if uhr:
         y=tr+gi*.48;M.dreh(B.p(b/2,y,0.0),[(.86,0),(.86,.09),(.76,.12),(.74,.06),(0,.06)],28,'kupfer',(.8,.9,.9),achse=B.w)
 def balkenwerk(M,f,b,v0,v1,fel,w,off=.0,stark=.17,streben=True,holz=(1,1,1)):
@@ -175,7 +175,7 @@ def fachwerk(M,B,b,t,tr,gi,farbe=(.9,.86,.75),frei=(0,0),holz=None,laden=None,**
     for x in X:M.balken(R.p(x,0,0),R.p(x,H(x)-.1,0),.15,.1,hoch=R.w,tint=holz)
     for y in (.1,1.5,eg,tr):M.balken(R.p(0,y,0),R.p(b,y,0),.16,.1,hoch=R.w,tint=holz)
     # Dach mit Ueberstand
-    dl='pfannen' if r.random()<.5 else 'pfannen2';dt=np.ones(3)*r.uniform(.85,1.15);sl=math.hypot(b/2,rid);a,h_=b/2/sl,rid/sl;vo=w+.42;hi=.3;us=.32 if any(frei) else .16
+    dl='pfannen' if r.random()<.5 else 'pfannen';dt=np.ones(3)*r.uniform(.85,1.15);sl=math.hypot(b/2,rid);a,h_=b/2/sl,rid/sl;vo=w+.42;hi=.3;us=.32 if any(frei) else .16
     for s_,u_ in ((N_,1),(S,-1)):
         vv=B.u*u_*a+B.v*h_;nn=np.cross(s_.u,vv);o=(B.p(0,tr,-t-hi) if u_>0 else B.p(b,tr,vo))-vv*us+nn*.10;L=t+hi+vo;g=dach(M,o,s_.u,vv,Box(0,0,L,sl+us),dl,dt)
         M.flaeche(g,Box(0,0,L,sl+us),'planken',(.7,.65,.6),raster=2.,w=-.1,rueck=True);xs=(L-.02) if u_>0 else 0;M.kasten(g,xs,xs+.045,-.02,sl+us,-.24,.035,'balken',holz*1.1,ohne='',teil=2);M.kasten(g,0,L,-.025,0,-.11,0,'balken',holz,ohne='V',quer=True)
@@ -203,17 +203,17 @@ def kate(M,B,b,t,tr,gi,farbe=(.92,.9,.84),laden=None,mini=False,**k):
     ov,og,di=.6,.5,.34;sl=math.hypot(t/2,gi);a,h_=t/2/sl,gi/sl;rt=np.array([1.0,.98,.92])*r.uniform(.95,1.35);ws=(gi-(ho-tr))/h_;ei=(ws*a)*.92
     for s_,(o,u,w) in enumerate(((B.p(0,tr,0),B.u,B.w),(B.p(b,tr,-t),-B.u,-B.w))):
         vv=-w*a+B.v*h_;nn=np.cross(u,vv);g=F(o-vv*ov+nn*di,u,vv);yh=ov+(ho-tr)/h_;yo=ov+sl
-        pl=Polygon([(-og,0),(b+og,0),(b+og,yh-.1),(b-ei,yo),(ei,yo),(-og,yh-.1)]);M.flaeche(g,pl,'reet',rt,raster=.55,off=tuple(r.random(2)*2))
+        pl=Polygon([(-og,0),(b+og,0),(b+og,yh-.1),(b-ei,yo),(ei,yo),(-og,yh-.1)]);M.flaeche(g,pl,'balken',rt,raster=.55,off=tuple(r.random(2)*2))
         nr=8;prev=None
         for i in range(3):
             ang=math.pi/2*(i+1)/3;q_=lambda x,an:g.p(x,-math.sin(an)*.13,-(1-math.cos(an))*.13)
-        M.quad(g.p(-og,-.06,-di+.02),g.p(b+og,-.06,-di+.02),g.p(b+og,0,0),g.p(-og,0,0),'reet',rt*.62,teil=.7);M.quad(g.p(b+og,.02,-di+.0),g.p(-og,.02,-di),g.p(-og,1.4,-di),g.p(b+og,1.4,-di),'reet',rt*.4)
+        M.quad(g.p(-og,-.06,-di+.02),g.p(b+og,-.06,-di+.02),g.p(b+og,0,0),g.p(-og,0,0),'balken',rt*.62,teil=.7);M.quad(g.p(b+og,.02,-di+.0),g.p(-og,.02,-di),g.p(-og,1.4,-di),g.p(b+og,1.4,-di),'balken',rt*.4)
         for x,sg in ((-og,1),(b+og,-1)):
-            P=[g.p(x,0,-di),g.p(x,0,0),g.p(x,yh-.1,0),g.p(x,yh-.1,-di)];M.quad(*(P if sg>0 else P[::-1]),'reet',rt*.62,uv=[(0,0),(di,0),(di,-yh),(0,-yh)] if sg>0 else [(0,-yh),(di,-yh),(di,0),(0,0)],teil=.8)
+            P=[g.p(x,0,-di),g.p(x,0,0),g.p(x,yh-.1,0),g.p(x,yh-.1,-di)];M.quad(*(P if sg>0 else P[::-1]),'balken',rt*.62,uv=[(0,0),(di,0),(di,-yh),(0,-yh)] if sg>0 else [(0,-yh),(di,-yh),(di,0),(0,0)],teil=.8)
     for s_,sg in ((S,1),(N_,-1)):
         x=b+og if sg>0 else -og;xi=b-ei if sg>0 else ei;e1=B.p(x,0,0);y0=tr+( (yh-.1-ov))*h_+di*a;w0=(yh-.1-ov)*a-di*h_;A=B.p(x,y0,-w0);C=B.p(x,y0,-t+w0);D=B.p(xi,tr+sl*h_+di*a+.02,-t/2)
-        q=(A,C,D) if sg>0 else (C,A,D);u=ein(q[1]-q[0]);mi=(q[0]+q[1])/2;vv=ein(q[2]-mi);L=np.linalg.norm(q[1]-q[0]);hh=np.linalg.norm(q[2]-mi);g=F(q[0],u,vv);M.flaeche(g,Polygon([(0,-.1),(L,-.1),(L/2,hh)]),'reet',rt,raster=.55,off=tuple(r.random(2)*2));M.quad(g.p(0,-.14,-di),g.p(L,-.14,-di),g.p(L,-.1,0),g.p(0,-.1,0),'reet',rt*.62,teil=.8)
-    y=tr+sl*h_+di*.55;M.rohr([B.p(ei-.15,y,-t/2),B.p(b*.33,y+.05,-t/2),B.p(b*.66,y+.04,-t/2),B.p(b-ei+.15,y,-t/2)],[.2,.27,.27,.2],'reet',rt*.55,n=10)
+        q=(A,C,D) if sg>0 else (C,A,D);u=ein(q[1]-q[0]);mi=(q[0]+q[1])/2;vv=ein(q[2]-mi);L=np.linalg.norm(q[1]-q[0]);hh=np.linalg.norm(q[2]-mi);g=F(q[0],u,vv);M.flaeche(g,Polygon([(0,-.1),(L,-.1),(L/2,hh)]),'balken',rt,raster=.55,off=tuple(r.random(2)*2));M.quad(g.p(0,-.14,-di),g.p(L,-.14,-di),g.p(L,-.1,0),g.p(0,-.1,0),'balken',rt*.62,teil=.8)
+    y=tr+sl*h_+di*.55;M.rohr([B.p(ei-.15,y,-t/2),B.p(b*.33,y+.05,-t/2),B.p(b*.66,y+.04,-t/2),B.p(b-ei+.15,y,-t/2)],[.2,.27,.27,.2],'balken',rt*.55,n=10)
     for x in np.arange(ei+.3,b-ei,.55):
         for sg in (-1,1):M.balken(B.p(x,y-.32,-t/2+sg*.42),B.p(x+.05,y+.33,-t/2-sg*.05),.05,.05,tint=(.8,.75,.7),fase=0)
     schornstein(M,B.p(b*(.34 if r.random()<.5 else .66),tr+gi*.8,-t/2-.35),1.75,b=.7,t=.7,layer='ziegel')
@@ -247,8 +247,8 @@ def kirche(M,B,**k):
         M.kasten(s_,0,t2,-1,.9,-.05,.12,'feldstein',fase=.03,ohne='wv',teil=1.6);M.kasten(s_,0,t2,tr-.35,tr,-.05,.16,'quader',fase=.03,ohne='w',teil=3)
     M.flaeche(R,Polygon([(0,-1),(b2,-1),(b2,tr),(b2/2,tr+gi),(0,tr)]),st,tw,raster=1.6);M.flaeche(g,Polygon([(0,-1),(b2,-1),(b2,tr),(b2/2,tr+gi),(0,tr)]),st,tw,raster=1.8)
     sl=math.hypot(b2/2,gi);a,h_=b2/2/sl,gi/sl
-    for s_,u_ in ((N_,1),(S,-1)):vv=g.u*u_*a+g.v*h_;o=(g.p(0,tr,-t2-.3) if u_>0 else g.p(b2,tr,.0))-vv*.45+np.cross(s_.u,vv)*.12;q=dach(M,o,s_.u,vv,Box(0,0,t2+.3,sl+.45),'pfannen2',(1.1,1.05,1.05),raster=1.5);M.kasten(q,0,t2+.3,-.03,0,-.2,0,'balken',ohne='V',quer=True)
-    M.rohr([g.p(b2/2,tr+gi+.2,0),g.p(b2/2,tr+gi+.2,-t2-.3)],.17,'pfannen2')
+    for s_,u_ in ((N_,1),(S,-1)):vv=g.u*u_*a+g.v*h_;o=(g.p(0,tr,-t2-.3) if u_>0 else g.p(b2,tr,.0))-vv*.45+np.cross(s_.u,vv)*.12;q=dach(M,o,s_.u,vv,Box(0,0,t2+.3,sl+.45),'pfannen',(1.1,1.05,1.05),raster=1.5);M.kasten(q,0,t2+.3,-.03,0,-.2,0,'balken',ohne='V',quer=True)
+    M.rohr([g.p(b2/2,tr+gi+.2,0),g.p(b2/2,tr+gi+.2,-t2-.3)],.17,'pfannen')
 def siederei(M,x0,x1,z0,z1,y0):
     # langer Holzbau, First in x-Richtung; Tor nach Westen und Sueden, Dampfhaube auf dem First
     L=x1-x0;T=z1-z0;B=F((x0,y0,z0),(0,0,1),(0,1,0));tr,gi=3.6,4.6;w=np.array([1.0,.95,.9]);S,N_,R=seiten(B,T,L);h=np.array([.75,.7,.66])
@@ -275,11 +275,11 @@ def siederei(M,x0,x1,z0,z1,y0):
     M.flaeche(R,giebel,'planken',w*.8,raster=1.6,w=-.1,rueck=True);p=B.ab(T/2-2.6,0,-6.2);M.kasten(p,0,5.2,0,1.0,-6.2,0,'ziegel',(.75,.7,.68),teil=1.)
     M.kasten(p,-.1,5.3,1.0,1.42,-6.3,.1,'eisen',(.8,.8,.85),fase=.02,ohne='V',teil=1.5);M.quad(p.p(0,1.32,0),p.p(5.2,1.32,0),p.p(5.2,1.32,-6.2),p.p(0,1.32,-6.2),'putz',(1.2,1.2,1.15),extra=WASSER,teil=1.3)
     for x in (.9,2.6,4.3):o=bogen(x,.12,.8,.66,.34);M.flaeche(p,o,'putz',(1,.5,.2),w=.012,extra=FEUER,raster=2)
-    M.kasten(B,1.1,1.9,0,1.05,-3.4,-1.2,'salz',(1,1,1),fase=.2,teil=.6);
+    M.kasten(B,1.1,1.9,0,1.05,-3.4,-1.2,'putz',(1,1,1),fase=.2,teil=.6);
     # Dach + Dampfhaube
     sl=math.hypot(T/2,gi);a,h_=T/2/sl,gi/sl;of=1.05
     for s_,u_ in ((N_,1),(S,-1)):
-        vv=B.u*u_*a+B.v*h_;nn=np.cross(s_.u,vv);o=(B.p(0,tr,-L-.5) if u_>0 else B.p(T,tr,.6))-vv*.55+nn*.12;l=sl+.55-of/a*.5;q=dach(M,o,s_.u,vv,Box(0,0,L+1.1,l),'pfannen2',(1.05,1,1),raster=1.1);M.flaeche(q,Box(0,0,L+1.1,l),'planken',(.7,.65,.6),raster=2.2,w=-.12,rueck=True)
+        vv=B.u*u_*a+B.v*h_;nn=np.cross(s_.u,vv);o=(B.p(0,tr,-L-.5) if u_>0 else B.p(T,tr,.6))-vv*.55+nn*.12;l=sl+.55-of/a*.5;q=dach(M,o,s_.u,vv,Box(0,0,L+1.1,l),'pfannen',(1.05,1,1),raster=1.1);M.flaeche(q,Box(0,0,L+1.1,l),'planken',(.7,.65,.6),raster=2.2,w=-.12,rueck=True)
         for x in (0,L+1.06):M.kasten(q,x,x+.05,-.02,l,-.25,.04,'balken',h,teil=2)
         M.kasten(q,0,L+1.1,-.03,0,-.13,0,'balken',h,ohne='V',quer=True)
     y=tr+gi-of/a*.5*h_+.05;ho=1.25
@@ -288,6 +288,6 @@ def siederei(M,x0,x1,z0,z1,y0):
         for i in range(5):
             for x in (.0,):M.kasten(f,1.2,L-1.2,.12+i*.22,.12+i*.22+.17,-.02+0*i,.03,'planken',w*.85,ohne='w',quer=True)
         for x in np.linspace(1.2,L-1.2,6):M.balken(f.p(x,-.25,0),f.p(x,ho,0),.14,.14,hoch=f.w,tint=h)
-        vv=ein(B.u*(-sg)*1.0+B.v*.75);u=f.u;g=F(B.p(T/2+sg*(of*.62+.42),y+ho-.14,.0 if sg>0 else -L)+u*.7,u,vv);dach(M,g.o,g.u,g.v,Box(0,0,L-1.4,1.36),'pfannen2',(1.05,1,1),raster=1.1);M.flaeche(g,Box(0,0,L-1.4,1.36),'planken',(.6,.55,.5),raster=2.5,w=-.07,rueck=True)
-    M.rohr([B.p(T/2,y+ho+.72,-.7),B.p(T/2,y+ho+.72,-L+.7)],.14,'pfannen2')
+        vv=ein(B.u*(-sg)*1.0+B.v*.75);u=f.u;g=F(B.p(T/2+sg*(of*.62+.42),y+ho-.14,.0 if sg>0 else -L)+u*.7,u,vv);dach(M,g.o,g.u,g.v,Box(0,0,L-1.4,1.36),'pfannen',(1.05,1,1),raster=1.1);M.flaeche(g,Box(0,0,L-1.4,1.36),'planken',(.6,.55,.5),raster=2.5,w=-.07,rueck=True)
+    M.rohr([B.p(T/2,y+ho+.72,-.7),B.p(T/2,y+ho+.72,-L+.7)],.14,'pfannen')
     schornstein(M,B.p(T*.24,tr+gi*.45,-L*.78),4.2,b=1.0,t=1.0,layer='ziegel')

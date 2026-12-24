@@ -102,7 +102,7 @@ def brunnen(M,x,y,z,g):
     for s in (-1,1):p=Polygon([(-.80,H),(.80,H),(0,H+.62)]);q=F(f.p(s*.90,0,0),f.w*s*-1,f.v);M.flaeche(q,p,'planken',(.95,.85,.75),raster=.8,w=.02);M.flaeche(q,p,'planken',(.6,.5,.45),raster=1.5,w=-.02,rueck=True)
     # Welle mit Kurbel und Seil
     ax=f.u;M.dreh(f.p(-.80,1.52,0),[(.05,0),(.075,.02),(.075,1.58),(.05,1.60)],12,'balken',(1.05,.95,.85),achse=ax);M.rohr([f.p(.80,1.52,0),f.p(1.06,1.52,0),f.p(1.06,1.26,.10),f.p(1.24,1.26,.10)],.020,'eisen',(.35,.36,.40),n=7);M.dreh(f.p(1.10,1.26,.10),[(.0,0),(.028,.0),(.028,.16),(0,.16)],8,'balken',achse=ax)
-    M.rohr([f.p(-.24+i/60*.44,1.52+math.sin(i*.9)*.093,math.cos(i*.9)*.093) for i in range(61)],.016,'reet',(1.6,1.4,1.05),n=5);M.rohr([f.p(.20,1.52,.095),f.p(.20,1.30,.115),f.p(.12,1.18,.62),f.p(.06,1.21,.78)],.015,'reet',(1.6,1.4,1.05),n=5)
+    M.rohr([f.p(-.24+i/60*.44,1.52+math.sin(i*.9)*.093,math.cos(i*.9)*.093) for i in range(61)],.016,'balken',(1.6,1.4,1.05),n=5);M.rohr([f.p(.20,1.52,.095),f.p(.20,1.30,.115),f.p(.12,1.18,.62),f.p(.06,1.21,.78)],.015,'balken',(1.6,1.4,1.05),n=5)
 def brunnenwasser(M,x,y,z,tint,extra=WASSER):n=20;c=v3(x,y+.62,z);M.add([c]+[c+v3(math.cos(a)*.73,0,math.sin(a)*.73) for a in np.linspace(0,2*math.pi,n,endpoint=False)],(0,1,0),[(0,0)]*(n+1),sum([[0,(i+1)%n+1,i+1] for i in range(n)],[]),'putz',tint,extra=extra)
 # ---------- Bus der Linie 7 (Haubenbus) ----------
 def bus(M,f):                                  # f: u nach vorn, v hoch, w nach rechts; Ursprung hinten auf dem Boden
@@ -179,7 +179,7 @@ def schautafel(M,x,y,z,g,titel,art):
         for i in range(4):M.flaeche(f,Box(q-.085,1.42-i*.075,q+.085-(.05 if i%2 else 0),1.432-i*.075),'putz',(.55,.45,.34),raster=9,w=.044)
     for s in (1,-1):a=ein(f.v*.45-f.w*s*.9);q=F(f.p(-(b/2+.16)*s,2.06,s*.34),f.u*s,a);M.kasten(q,0,b+.32,0,.40,-.03,0,'planken_grau',(.95,.88,.80),fase=.004,quer=False)
 # ---------- Haufen, Sandburg, Kleinkram ----------
-def haufen(M,x,y,z,r,h,layer='sand',tint=(1,1,1),saat=1,misch=None,flach=1.25,extra=0):   # misch: zweite Farbe in Flecken
+def haufen(M,x,y,z,r,h,layer='erde',tint=(1,1,1),saat=1,misch=None,flach=1.25,extra=0):   # misch: zweite Farbe in Flecken
     q=np.random.default_rng(saat);n,rings=28,9;P=[];U=[];I=[];TT=[];ph=q.random(8)*6.28
     for j in range(rings+1):
         t=j/rings
@@ -192,19 +192,19 @@ def haufen(M,x,y,z,r,h,layer='sand',tint=(1,1,1),saat=1,misch=None,flach=1.25,ex
 def steinchen(M,x,y,z,r,n,saat=2,g=(.03,.075),boden=None):  # einzelne Kiesel
     q=np.random.default_rng(saat)
     for i in range(n):
-        a,d,s=q.uniform(0,6.28),r*math.sqrt(q.random()),q.uniform(*g);px,pz=x+math.cos(a)*d,z+math.sin(a)*d;py=(boden(px,pz) if boden else y);M.dreh((px,py-s*.25,pz),[(0,0),(s*.8,s*.12),(s,s*.45),(s*.75,s*.85),(.0,s)],7,'kiesel',np.array((1,.95,.88))*q.uniform(.55,1.25),umf=.2)
+        a,d,s=q.uniform(0,6.28),r*math.sqrt(q.random()),q.uniform(*g);px,pz=x+math.cos(a)*d,z+math.sin(a)*d;py=(boden(px,pz) if boden else y);M.dreh((px,py-s*.25,pz),[(0,0),(s*.8,s*.12),(s,s*.45),(s*.75,s*.85),(.0,s)],7,'kies',np.array((1,.95,.88))*q.uniform(.55,1.25),umf=.2)
 def sandburg(M,x,y,z,g,s=1.,voll=True):
-    f=rahmen(x,y,z,g);t=np.array((.86,.76,.60));tu=lambda u,w,r,h,c=True:(M.dreh(f.p(u,-.03,w),[(r*1.16,0),(r*1.02,.05),(r*.94,h),(r*1.08,h+.015*s),(r*1.08,h+.07*s),(r*.80,h+.07*s),(r*.78,h+.03*s),(0,h+.03*s)],14,'sand',t),[M.kasten(F(f.p(u,0,w),f.u*math.cos(a)+f.w*math.sin(a),f.v),r*.82,r*1.08,h+.03,h+.12*s,-.026*s,.026*s,'sand',t*1.04,ohne='v') for a in np.arange(7)*2*math.pi/7])
-    haufen(M,x,y-.02,z,1.25*s if voll else .8*s,.16*s,'sand',t*.95,7,flach=2.4);b=.62*s
+    f=rahmen(x,y,z,g);t=np.array((.86,.76,.60));tu=lambda u,w,r,h,c=True:(M.dreh(f.p(u,-.03,w),[(r*1.16,0),(r*1.02,.05),(r*.94,h),(r*1.08,h+.015*s),(r*1.08,h+.07*s),(r*.80,h+.07*s),(r*.78,h+.03*s),(0,h+.03*s)],14,'erde',t),[M.kasten(F(f.p(u,0,w),f.u*math.cos(a)+f.w*math.sin(a),f.v),r*.82,r*1.08,h+.03,h+.12*s,-.026*s,.026*s,'erde',t*1.04,ohne='v') for a in np.arange(7)*2*math.pi/7])
+    haufen(M,x,y-.02,z,1.25*s if voll else .8*s,.16*s,'erde',t*.95,7,flach=2.4);b=.62*s
     if voll:
         for u,w in ((-b,-b),(b,-b),(b,b),(-b,b)):tu(u,w,.17*s,.62*s)
         for a,c in (((-b,-b),(b,-b)),((b,-b),(b,b)),((-b,b),(-b,-b)),((b,b),(-b,b))):
-            A,B2=f.p(a[0],0,a[1]),f.p(c[0],0,c[1]);d=ein(B2-A);L=np.linalg.norm(B2-A);q=F(A,d,f.v);M.kasten(q,.1,L-.1,0,.38*s,-.07*s,.07*s,'sand',t,fase=.012,teil=.3)
-            for i in range(5):M.kasten(q,.2*s+i*(L-.4*s)/4-.045,.2*s+i*(L-.4*s)/4+.045,.37*s,.46*s,-.07*s,.07*s,'sand',t*1.04,ohne='v')
-        tu(0,0,.27*s,.98*s);M.dreh(f.p(0,1.0*s,0),[(.24*s,0),(.02,.38*s),(0,.38*s)],14,'sand',t*1.08);M.rohr([f.p(0,1.3*s,0),f.p(0,1.92*s,0)],.009,'balken',(1.2,1.1,1),n=5);w_=F(f.p(0,1.86*s,0),f.u,f.v)
+            A,B2=f.p(a[0],0,a[1]),f.p(c[0],0,c[1]);d=ein(B2-A);L=np.linalg.norm(B2-A);q=F(A,d,f.v);M.kasten(q,.1,L-.1,0,.38*s,-.07*s,.07*s,'erde',t,fase=.012,teil=.3)
+            for i in range(5):M.kasten(q,.2*s+i*(L-.4*s)/4-.045,.2*s+i*(L-.4*s)/4+.045,.37*s,.46*s,-.07*s,.07*s,'erde',t*1.04,ohne='v')
+        tu(0,0,.27*s,.98*s);M.dreh(f.p(0,1.0*s,0),[(.24*s,0),(.02,.38*s),(0,.38*s)],14,'erde',t*1.08);M.rohr([f.p(0,1.3*s,0),f.p(0,1.92*s,0)],.009,'balken',(1.2,1.1,1),n=5);w_=F(f.p(0,1.86*s,0),f.u,f.v)
         for r_ in (False,True):M.flaeche(w_,Polygon([(0,0),(.34*s,-.10*s),(0,-.20*s)]),'putz',(1.1,.10,.07),raster=9,w=0,rueck=r_)
-        M.flaeche(F(f.p(0,0,b+.072*s),f.u,f.v),bogen(0,0,.22*s,.28*s,.11*s),'sand',t*.35,raster=9,w=.002)
-        for u,w in ((-b,-b),(b,b)):M.dreh(f.p(u,.68*s,w),[(.15*s,0),(.012,.25*s),(0,.25*s)],12,'sand',t*1.08)
+        M.flaeche(F(f.p(0,0,b+.072*s),f.u,f.v),bogen(0,0,.22*s,.28*s,.11*s),'erde',t*.35,raster=9,w=.002)
+        for u,w in ((-b,-b),(b,b)):M.dreh(f.p(u,.68*s,w),[(.15*s,0),(.012,.25*s),(0,.25*s)],12,'erde',t*1.08)
     else:tu(-.1,.05,.20*s,.38*s);tu(.38,-.25,.13*s,.2*s)
 def kiste(M,x,y,z,g,b,t,h,inhalt=None,tint=(1.05,.95,.85)):  # offene Holzkiste, auf Wunsch gefuellt (Schicht, Farbe)
     f=rahmen(x,y,z,g).ab(-b/2,0,t/2);d=.022
@@ -214,10 +214,10 @@ def kiste(M,x,y,z,g,b,t,h,inhalt=None,tint=(1.05,.95,.85)):  # offene Holzkiste,
     M.kasten(f,0,b,.0,.02,-t,0,'planken',np.array(tint)*.6,ohne='v')
     if inhalt:c=f.p(b/2,h*.72,-t/2);n=9;G=[[f.p(d+(b-2*d)*i/n,h*.70+.10*h*math.sin(math.pi*i/n)*math.sin(math.pi*j/n)*2.2,-t+d+(t-2*d)*j/n) for j in range(n+1)] for i in range(n+1)];haut(M,G,inhalt[0],inhalt[1],inhalt[2] if len(inhalt)>2 else 0,mitte=f.p(b/2,-9,-t/2))
 def wimpel(M,a,b,durchhang=.8,abstand=.62,laternen=True):   # Schnur mit bunten Wimpeln und Lampions
-    a,b=np.array(a,float),np.array(b,float);L=np.linalg.norm(b-a);n=max(6,int(L/abstand));p=lambda t:a*(1-t)+b*t-v3(0,4*durchhang*t*(1-t),0);M.rohr([p(t) for t in np.linspace(0,1,max(9,n//2+3))],.011,'reet',(1.5,1.35,1.05),n=4);F_=((1.25,.13,.08),(1.45,1.38,1.2),(.10,.36,.72),(1.4,.88,.10),(.12,.50,.25))
+    a,b=np.array(a,float),np.array(b,float);L=np.linalg.norm(b-a);n=max(6,int(L/abstand));p=lambda t:a*(1-t)+b*t-v3(0,4*durchhang*t*(1-t),0);M.rohr([p(t) for t in np.linspace(0,1,max(9,n//2+3))],.011,'balken',(1.5,1.35,1.05),n=4);F_=((1.25,.13,.08),(1.45,1.38,1.2),(.10,.36,.72),(1.4,.88,.10),(.12,.50,.25))
     for i in range(1,n):
         t=i/n;c=p(t);d=ein(p(t+.01)-p(t-.01));f=F(c,d,ein(v3(0,1,0)-d*d[1]));r=M.rng
-        if laternen and i%5==0:k=(i//5)%3;M.dreh(c-v3(0,.36,0),[(.0,0),(.06,.0),(.115,.06),(.135,.13),(.115,.20),(.06,.26),(0,.27)],12,'putz',((1.25,.32,.08),(1.3,.85,.18),(.35,.95,.40))[k],extra=LEUCHT);M.rohr([c,c-v3(0,.10,0)],.006,'reet',n=4);continue
+        if laternen and i%5==0:k=(i//5)%3;M.dreh(c-v3(0,.36,0),[(.0,0),(.06,.0),(.115,.06),(.135,.13),(.115,.20),(.06,.26),(0,.27)],12,'putz',((1.25,.32,.08),(1.3,.85,.18),(.35,.95,.40))[k],extra=LEUCHT);M.rohr([c,c-v3(0,.10,0)],.006,'balken',n=4);continue
         q=Polygon([(-.15,0),(.15,0),(r.uniform(-.03,.03),-.38)])
         for rk in (False,True):M.flaeche(f,q,'putz',np.array(F_[i%5])*.8,raster=9,w=0,rueck=rk)
 def anker_gross(M,x,y,z,g,kipp=28,s=1.):            # alter Schiffsanker, halb im Sand

@@ -28,12 +28,12 @@ arm(M,Bs.p(6.75,3.3,.10),Bs.w,.9);arm(M,Bs.p(1.2,3.3,.10),Bs.w,.8);arm(M,Be.p(2.
 B=BR['w1'];arm(M,B.p(.18,3.0,.06),B.w,.5)
 M=teil('ost',5);haus(M,'ne1',og=2,ton=(1.05,.92,.86),frei=(1,0),laden='BÜCHER',ladenfarbe=(.10,.20,.38),erker=True);haus(M,'ne2',og=3,ton=(1.42,1.46,1.50),farbe=(.30,.42,.60),putzig=True,frei=(0,1),laden='UHREN',ladenfarbe=(.10,.12,.14));haus(M,'kino');haus(M,'n1',og=2,ton=(.95,.86,.86),frei=(1,1),laden='WÄSCHE',ladenfarbe=(.42,.30,.10))
 arm(M,BR['ne2'].p(6.85,3.0,.06),BR['ne2'].w,.6);arm(M,BR['kino'].p(.35,2.9,.10),BR['kino'].w,.6)
-M=teil('sued',6);haus(M,'s1',og=3,ton=(1.0,.90,.86),frei=(0,1),laden='RADIO',ladenfarbe=(.36,.12,.10));haus(M,'s2',og=2,ton=(1.65,1.18,.92),farbe=(1.6,1.5,1.3),putzig=True,frei=(1,0),laden='CAFÉ VOLT',ladenfarbe=(.10,.28,.30),markise_=((.12,.50,.52),(1.7,1.62,1.5)),erker=True);haus(M,'s3',og=2,ton=(.90,.84,.86),frei=(1,1),laden='LAMPEN & LICHT',ladenfarbe=(.10,.12,.14),erker=True)
+M=teil('sued',6);haus(M,'s1',og=3,ton=(1.0,.90,.86),frei=(0,1),laden='RADIO',ladenfarbe=(.36,.12,.10));haus(M,'s2',og=2,ton=(1.65,1.18,.92),farbe=(1.6,1.5,1.3),putzig=True,frei=(1,0),laden='CAFÉ VOLT',ladenfarbe=(.10,.28,.30),markise_=((.12,.50,.52),(1.7,1.62,1.5)),erker=True);haus(M,'s3',bild=(None,'birne'),og=2,ton=(.90,.84,.86),frei=(1,1),laden='LAMPEN & LICHT',ladenfarbe=(.10,.12,.14),erker=True)
 arm(M,BR['s2'].p(.18,3.0,.06),BR['s2'].w,.6);arm(M,BR['s3'].p(10.82,3.0,.06),BR['s3'].w,.6)
 M=teil('volta',7);Bb,birne=haus(M,'batterie');[arm(M,Bb.p(u,3.3,.05),Bb.w,.8) for u in (8.2,13.8)];INFO['birne']=R3(birne);haus(M,'e1',og=2,ton=(1.02,.94,.90),frei=(1,1),laden='WASCHSALON',ladenfarbe=(.08,.34,.42));arm(M,BR['e1'].p(.18,3.0,.06),BR['e1'].w,.7)
 M=teil('feuerwerk',8);Bf,stern=haus(M,'feuerwerk');[arm(M,Bf.p(u,3.4,.05),Bf.w,.8) for u in (6.2,11.8)];INFO['stern']=R3(stern)
 M=teil('neben',9);haus(M,'o1',og=3,ton=(.96,.88,.86),frei=(1,0),laden='APOTHEKE',ladenfarbe=(.10,.30,.16));haus(M,'o2',og=2,ton=(1.5,1.38,1.15),farbe=(.5,.35,.25),putzig=True,frei=(0,0),laden='FOTO BLITZ',ladenfarbe=(.12,.10,.12));haus(M,'o3',og=3,ton=(1.0,.86,.80),frei=(0,1),laden='MÖBEL',ladenfarbe=(.30,.16,.06))
-haus(M,'o4',og=2,ton=(1.05,1.32,1.22),farbe=(1.5,1.5,1.4),putzig=True,frei=(0,1),laden='BLUMEN',ladenfarbe=(.14,.32,.18));haus(M,'o5',og=3,ton=(.98,.90,.88),frei=(1,0),laden='HOTEL FUNKE',ladenfarbe=(.34,.08,.10));haus(M,'nw1',og=2,ton=(.98,.86,.82),frei=(1,1),laden='SCHUHE',ladenfarbe=(.20,.14,.08))
+haus(M,'o4',bild=('brause','brause'),og=2,ton=(1.05,1.32,1.22),farbe=(1.5,1.5,1.4),putzig=True,frei=(0,1),laden='BLUMEN',ladenfarbe=(.14,.32,.18));haus(M,'o5',og=3,ton=(.98,.90,.88),frei=(1,0),laden='HOTEL FUNKE',ladenfarbe=(.34,.08,.10));haus(M,'nw1',og=2,ton=(.98,.86,.82),frei=(1,1),laden='SCHUHE',ladenfarbe=(.20,.14,.08))
 arm(M,BR['nw1'].p(.18,3.0,.06),BR['nw1'].w,.7);arm(M,BR['o2'].p(.2,3.0,.06),BR['o2'].w,.7);arm(M,BR['o4'].p(.2,3.0,.06),BR['o4'].w,.7)
 # ---------- Funkenturm ----------
 tx,tz=TURM;M=teil('turm',10);yt=turm(M,tx,BODEN,tz);kug,kr_=turmkrone(M,tx,BODEN,tz,yt);INFO['kugel']=[*R3(kug),float(kr_)];INFO['elektroden']=[R3(elektrode(M,tx+7.5*math.cos(a),boden(tx+7.5*math.cos(a),tz+7.5*math.sin(a)),tz+7.5*math.sin(a))) for a in np.arange(4)*math.pi/2+math.pi/4]
@@ -69,7 +69,7 @@ for i in range(3):M.rohr([tuple(po[i]),(74+(i-1)*.9,BODEN+4.6,-15.5),tuple(tr1[i
 # ---------- Laternen ----------
 def bogen_(M,x,z,g,doppelt=False,st=2.7,hh=5.):[licht(p,st,1) for p in bogenlampe(M,x,boden(x,z),z,g,hh,doppelt)]
 M=teil('lampen_m',17)
-for x,z,g in ((-12.6,-3.6,180),(-5.6,-13.2,270),(6.6,-13.6,270),(14.6,-3.0,0),(13.4,6.4,0),(8.6,16.8,90),(-4.6,14.6,90),(-15.8,4.6,180)):bogen_(M,x,z,g,True)
+for x,z,g in ((-12.6,-3.6,180),(-5.6,-13.2,270),(6.6,-13.6,270),(14.6,-3.0,0),(12.2,6.9,0),(8.6,16.8,90),(-4.6,14.6,90),(-15.8,4.6,180)):bogen_(M,x,z,g,True)
 for x,z,g in ((21.6,-15.4,0),(21.8,17.2,0),(-23.6,-16.2,180),(-26.2,19.6,180)):bogen_(M,x,z,g)
 M=teil('lampen_w',18)
 for z in (-50.5,-37.,-21.6,-7.4,8.4,21.,35.4):bogen_(M,-41.1,z,0)
@@ -83,11 +83,11 @@ M=teil('lampen_p',20)
 for x,z,g in ((-2.7,38.,180),(2.7,45.4,0),(9.4,57.,0),(-9.8,51.,180),(-2.6,64.4,180),(2.4,72.8,0),(21.,50.8,90),(33.6,49.2,180),(-15.4,55.2,180),(-26.,67.3,270),(-41.8,57.6,0),(-46.4,46.9,180)):bogen_(M,x,z,g,hh=4.4,st=2.2)
 for x,z in ((64.3,9.4),(48.5,6.6),(33.8,-4.4),(23.6,5.0),(-30.9,7.4),(-45.9,-4.2),(-3.1,34.2),(7.4,62.6),(41.6,56.6),(-13.,75.2),(-66.6,-6.4),(63.6,49.8),(-46.2,31.4),(-6.6,-19.4),(62.6,-9.4)):gas(M,x,z)
 # ---------- Markt ----------
-r=np.random.default_rng(5);M=teil('markt',21);MW=((-13.,9.,225,'KERZEN',(.62,.10,.09),kerzenwaren),(15.,11.,315,'WUNDERKERZEN',(.16,.12,.42),wunderwaren),(16.,-8.,45,'LEUCHTSTÄBE',(.06,.36,.36),stabwaren))
+r=np.random.default_rng(5);M=teil('markt',21);MW=((-14.2,8.8,270,'KERZEN',(.62,.10,.09),kerzenwaren),(16.8,8.9,270,'WUNDERKERZEN',(.16,.12,.42),wunderwaren),(16.8,-7.4,90,'LEUCHTSTÄBE',(.06,.36,.36),stabwaren))
 for x,z,g,tx_,fa,wa in MW:f,tr,li=bude(M,x,boden(x,z),z,g,tx_,fa);wa(M,f,tr,1.,M.rng);licht(li,.40)
 f,T_=stand(M,-9.,boden(-9,16.4),16.4,270,((1.5,.16,.10),(1.7,1.62,1.5)),text='WÄRMEKISSEN');kissenwaren(M,f,T_,.67,M.rng);licht(f.p(0,2.0,.2),.3);schirm(M,f.p(0,2.05,.2),.13,ROT_)
 li,pf=imbiss(M,-24.6,boden(-24.6,14.),14.,235);licht(li,.45);INFO['pfanne']=R3(pf);tafel(M,-21.6,boden(-21.6,11.4),11.4,230,['HEUTE','SPIEGELEI','2 TALER'])
-f,T_=stand(M,-18.4,boden(-18.4,-7.6),-7.6,135,((.25,.62,.25),(1.7,1.65,1.5)),text='OBST');obst=f;licht(f.p(0,2.0,.2),.3);schirm(M,f.p(0,2.05,.2),.13,(.10,.34,.16))
+f,T_=stand(M,-14.4,boden(-14.4,-7.4),-7.4,90,((.25,.62,.25),(1.7,1.65,1.5)),text='OBST');obst=f;licht(f.p(0,2.0,.2),.3);schirm(M,f.p(0,2.05,.2),.13,(.10,.34,.16))
 for i in range(4):
     q=f.ab(-.90+i*.60,T_,.12);M.kasten(q,-.27,.27,0,.14,-.36,.02,'planken',HOLZ,ohne='V',fase=.006);c=((1.4,.16,.06),(.45,.85,.15),(1.6,.90,.10),(1.5,.62,.10))[i]
     for j in range(20):kugel(M,q.p(-.20+(j%5)*.10,.13+.05*(j//10),-.30+(j%10//5)*.13+.05*(j//10)),.052,A_(*c)*r.uniform(.85,1.12),n=6,extra=LACK)
@@ -251,7 +251,7 @@ stell('milch','','') if 0 else None;stell('kiste_gelb',-46.5,31.9 -1.4,180,1.,te
 # Hof hinter der Baeckerei, Gueterhof, Garten, Park, Testfeld
 for n,x,z,g,hh in (('kiste1',-55.,-34.2,10,0),('kiste1',-54.9,-34.1,14,.33),('kiste2',-56.6,-35.0,80,0),('fass1',-60.6,-28.,0,0),('fass1',-61.5,-28.4,40,0),('sackkarre',-59.8,-31.6,220,0),('karton',-52.6,-34.3,30,0),('karton',-52.2,-34.0,80,0),('karton',-52.5,-34.2,55,.33)):stell(n,x,z,g,1.,hh,'w')
 for n,x,z,g,hh in (('kiste1',57.2,-33.1,10,.44),('kiste1',56.8,-32.8,14,.77),('kiste2',59.2,-33.4,80,.73),('fass_rot',70.6,-27.6,0,0),('fass_rot',71.3,-27.2,80,0),('fass_rot',70.9,-26.9,130,0),('fass_blau',72.4,-28.4,0,0),('sackkarre',64.8,-31.,200,0),('kiste2',66.4,-30.8,10,.29),('karton',55.,-41.0,20,.95),('karton',55.6,-41.2,60,.95),('kiste1',60.,-41.2,0,.95),('kiste2',69.,-41.1,90,.95),('generator',63.,-27.,120,0)):stell(n,x,z,g,1.,hh,'o')
-for n,x,z,g,s_ in (('erdsack',-84.,-12.9,200,.8),('giesskanne',-86.9,-13.4,60,1.),('giesskanne',-78.2,-22.,140,1.),('zwerg',-73.4,-9.2,150,1.),('zwerg',-94.6,-13.6,220,.9),('fass_blau',-88.4,-9.2,0,1.),('kiste_gelb',-82.3,-13.2,30,1.),('kiste_gelb',-75.6,-14.4,100,1.),('sackkarre',-83.0,-9.4,210,1.)):stell(n,x,z,g,s_,0,'w')
+for n,x,z,g,s_ in (('erdsack',-84.,-12.9,200,.8),('giesskanne',-86.9,-13.4,60,1.),('giesskanne',-78.2,-22.,140,1.),('zwerg',-75.2,-8.9,110,1.),('zwerg',-94.6,-13.6,220,.9),('fass_blau',-88.4,-9.2,0,1.),('kiste_gelb',-82.3,-13.2,30,1.),('kiste_gelb',-75.6,-14.4,100,1.),('sackkarre',-83.0,-9.4,210,1.)):stell(n,x,z,g,s_,0,'w')
 for x,z,g in ((36.2,50.2,60),(35.0,55.0,100),(61.,47.4,0)):[stell(n,x,z,g,.86,0,'p' if x<50 else 'o') for n in ('picknick_u','picknick_o')]
 f=rahmen(*[10.6,boden(10.6,46.2),46.2],300);p=f.p(-.45,.46,.05);setz('p','kiste_gelb',*p,20.,.62);r=rs
 for i in range(9):q=p+v3(r.uniform(-.09,.09),.05+.05*(i//5),r.uniform(-.06,.06));setz('p','apfel',*q,r.uniform(0,360),1.,r.uniform(-60,60),ton=(.42,.30,.16) if i%3 else (.62,.42,.2))
