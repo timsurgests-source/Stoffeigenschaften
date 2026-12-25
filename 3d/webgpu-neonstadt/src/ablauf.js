@@ -1,11 +1,11 @@
 // Was beim Antippen passiert (Leute, Tueren, Schilder, Truhen, Alltagsfunde), wohin der Stern zeigt, Knoepfe und Menue. Inhalte und Wertung kommen aus dem 2D-Spiel
 import * as T from 'three/webgpu';
 import ALLTAG from './alltag.json';
-import {W,U,sanft} from './welt.js';
-import {steh,frei} from './karte.js';
+import {W} from './welt.js';
+import {steh} from './karte.js';
 import {ZEITEN,REIHE} from './licht.js';
-import {K,kernFrei,kernZeigen,merke} from './anschluss.js';
-import {O,zeichen,auftrag,fortschrittZeigen,tafel,tafelZu,melden,rede,warte} from './oberflaeche.js';
+import {K,kernFrei,kernZeigen} from './anschluss.js';
+import {O,zeichen,auftrag,fortschrittZeigen,tafel,tafelZu,rede,warte} from './oberflaeche.js';
 import {spiel,orte,schau,foto,zeitWechsel} from './spiel.js';
 import {gueteTafel} from './guete.js';
 import {wechselSetzen} from './stadt.js';

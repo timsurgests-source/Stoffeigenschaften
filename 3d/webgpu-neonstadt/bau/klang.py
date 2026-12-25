@@ -66,7 +66,7 @@ t=np.arange(int(SR*7))/SR;L['summen']=pegel(schleife(tief(hoch(lade('summen',4,1
 L['feuer']=pegel(schleife(hoch(lade('feuer',24,39.5),90),1.5),-28)
 L['dampf']=pegel(schleife(hoch(lade('dampf',2,9),300),1),-30);L['schnurren']=pegel(schleife(hoch(lade('schnurren',2,9.5),60),1.5),-30)
 # --- Stadt: einzelne Klaenge
-rv=(9.6,10.4);E['vogel']=[pegel(rand(einsatz(n,a,b-a,hp,.03,r,.15,1.6),.01,.15),-24,.1) for n,a,b,hp,r in (('vogel1',0,1.05,1200,None),('vogel1',2.7,3.95,1200,None),('vogel1',4.85,6.1,1200,None),('vogel2',2.72,4.5,1500,(4.9,5.35)),('vogel2',5.45,6.4,1500,(4.9,5.35)),('vogel2',8.22,9.7,1500,(4.9,5.35)),('vogel3',2.68,4.4,900,(4.8,6.2)),('vogel3',6.55,7.2,900,(4.8,6.2)),('vogel3',13.8,14.5,900,(4.8,6.2)))]
+E['vogel']=[pegel(rand(einsatz(n,a,b-a,hp,.03,r,.15,1.6),.01,.15),-24,.1) for n,a,b,hp,r in (('vogel1',0,1.05,1200,None),('vogel1',2.7,3.95,1200,None),('vogel1',4.85,6.1,1200,None),('vogel2',2.72,4.5,1500,(4.9,5.35)),('vogel2',5.45,6.4,1500,(4.9,5.35)),('vogel2',8.22,9.7,1500,(4.9,5.35)),('vogel3',2.68,4.4,900,(4.8,6.2)),('vogel3',6.55,7.2,900,(4.8,6.2)),('vogel3',13.8,14.5,900,(4.8,6.2)))]
 E['gurren']=[pegel(einsatz('gurren',a,b-a,180,.05,(2.6,3.2),.25,1.6),-24,.15) for a,b in ((.78,2.4),(3.44,5.3),(5.94,7.7),(8.58,10.3))]
 E['flattern']=[pegel(einsatz('flattern',.1,2.3,250,.03,(2.6,2.85),.4,1.5),-24,.1)]
 E['funke']=[pegel(rand(hoch(lade('panel',a,a+d),200),.002,.12),-22,.05) for a,d in ((2.94,.5),(12.97,.4),(14.12,.6),(17.36,.45))]

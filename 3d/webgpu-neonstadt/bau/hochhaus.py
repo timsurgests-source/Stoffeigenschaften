@@ -2,7 +2,7 @@
 from neon import *
 import plan as pl
 EG=4.4;OG=3.2                                     # Hoehe von Erdgeschoss und Obergeschoss
-DUNKELB=(.055,.057,.066);STAHLB=(.40,.42,.46)
+DUNKELB=(.055,.057,.066)
 def abgestuft(q):return q['h']>48 and int(q['n'][1:])%4>0        # Nachbarblock mit zurueckgesetztem oberen Teil
 def wandhoehe(q):                                 # Oberkante der Aussenwand ueber dem Boden
     if q['typ']=='hochhaus':return EG+max(1,int((q['h']-EG-1.)//OG))*OG
@@ -58,7 +58,6 @@ def feuerleiter(M,f,u0,u1,v0,n,og=OG):            # Zickzacktreppe aus Eisen mit
             for w in (.34,.86):M.balken(f.p(a,v,w),f.p(c,v+og,w),.03,.13,layer='eisen',tint=e,fase=0)
             k=11;[M.kasten(f,a+(c-a)*(j+.5)/k-.11,a+(c-a)*(j+.5)/k+.11,v+og*(j+.5)/k-.012,v+og*(j+.5)/k+.012,.34,.86,'riffel',(.6,.6,.64)) for j in range(k)]
     M.balken(f.p(u0+.35,v0-2.3,.5),f.p(u0+.35,v0,.5),.03,.05,layer='eisen',tint=e,fase=0);M.balken(f.p(u0+.80,v0-2.3,.5),f.p(u0+.80,v0,.5),.03,.05,layer='eisen',tint=e,fase=0);[M.rohr([f.p(u0+.35,v0-2.2+.3*j,.5),f.p(u0+.80,v0-2.2+.3*j,.5)],.012,'eisen',e,n=4) for j in range(8)]
-def fallrohr(M,f,u,v0,v1):M.rohr([f.p(u,v0,.08),f.p(u,v1,.08)],.045,'eisen',(.55,.56,.62),n=6);[M.kasten(f,u-.07,u+.07,v,v+.04,0,.13,'eisen',(.5,.5,.55),ohne='w') for v in np.arange(v0+1,v1,OG)]
 def wassertank(M,p,s=1.):                         # Holztank auf Stahlbeinen
     o=np.asarray(p,float);r,h=1.35*s,2.5*s
     for a in (.785,2.356,3.927,5.498):q=o+v3(math.cos(a)*r*.86,0,math.sin(a)*r*.86);M.kasten(F(q,(1,0,0),(0,1,0)),-.06,.06,-.1,1.7*s,-.06,.06,'eisen',(.42,.40,.42))

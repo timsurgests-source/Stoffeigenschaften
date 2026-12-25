@@ -6,7 +6,7 @@ from dinge import kugel
 import elemente as el
 # Farben der Gase und Flammen (linear); jede Lichtfarbe der Stadt gehoert zu einem echten Element
 NEON=(1.0,.13,.025);HELIUM=(1.0,.42,.36);ARGON=(.36,.10,1.0);XENON=(.16,.46,1.0);KRYPTON=(.52,.80,1.0);NATRIUM=(1.0,.46,.04);LITHIUM=(1.0,.045,.10);KALIUM=(.52,.16,1.0);QUECK=(.55,.86,1.0);WARM=(1.0,.60,.28);WEISS=(1.0,.88,.74);GRUEN=(.10,1.0,.30);ROSA=(1.0,.10,.52);TUERKIS=(.04,.85,.80);GELB=(1.0,.70,.06);KALT=(.72,.88,1.0)
-INFO=dict(rauch=[],flammen=[],scans=dict(g=[],k=[]));ALLTAG={};SCANS={}   # was das Spiel ausser den Netzen braucht: Dampf, Flammen, gescannte Gegenstaende, Orte der Alltagsfunde
+INFO=dict(rauch=[],flammen=[]);ALLTAG={}   # was das Spiel ausser den Netzen braucht: Dampf, Flammen, Orte der Alltagsfunde
 LAMPEN=[];SCHEIN=[]                              # alle Lampen (fuer farblicht in packen.py und den Lichtschein im Spiel); weicher Schein hinter Schildern
 def licht(M,p,st,farbe,reich=16.,richt=None,schein=1.,weich=.08,frei=.42,g=None,weit=0.):   # schein = Groesse des Lichtflecks (0 = keiner); weit = Meter, um die der Strahler gleichmaessiger leuchtet; Gruppe und Takt vom Netz
     LAMPEN.append(dict(p=[round(float(v),3) for v in p],st=float(st),f=[float(v) for v in farbe],g=M.g if g is None else g,t=round(float(M.f),3),reich=float(reich),richt=None if richt is None else [float(v) for v in ein(np.asarray(richt,float))],schein=float(schein),weich=weich,frei=frei,weit=float(weit)))

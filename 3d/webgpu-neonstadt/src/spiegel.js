@@ -1,6 +1,6 @@
 // Spiegelbild der ganzen Stadt im nassen Boden: Der Boden ist ueberall genau eben (y = 3), deshalb reicht ein zweiter Blick von unten durch die Erde. Dafuer gibt es eine eigene, vereinfachte Szene (sparsame Netze, Mittelfarben, Leuchtendes)
 import * as T from 'three/webgpu';
-import {Fn,If,Loop,vec2,vec3,vec4,float,int,uniform,uniformArray,texture,attribute,varying,uv,mix,max,min,dot,abs,floor,fract,pow,length,log2,smoothstep,step,clamp,select,normalize,cameraPosition,cameraProjectionMatrix,cameraViewMatrix,modelWorldMatrix,positionLocal,positionWorld,normalWorldGeometry,interleavedGradientNoise,screenCoordinate,sin} from 'three/tsl';
+import {Fn,If,Loop,vec2,vec3,vec4,float,int,uniform,uniformArray,texture,attribute,varying,uv,mix,max,min,dot,fract,length,log2,smoothstep,clamp,select,normalize,cameraProjectionMatrix,cameraViewMatrix,modelWorldMatrix,positionLocal,normalWorldGeometry,interleavedGradientNoise,screenCoordinate} from 'three/tsl';
 import {W,U} from './welt.js';
 import {MITTEL} from './schichten.js';
 import {stadtLicht,leuchtet,STAERKE} from './licht.js';

@@ -1,11 +1,11 @@
 // Stadt: ein Material fuer alle Bauteile (24 Oberflaechen aus dem Texturstapel) und alles, was in einer Neonstadt leuchtet: Fenster mit Zimmern, Laeden, Leuchtroehren, Schilder, Bildschirme, Wasserbecken, Salz
 import * as T from 'three/webgpu';
 import {Fn,If,vec2,vec3,vec4,float,int,attribute,varying,uv,mix,max,min,dot,sign,smoothstep,clamp,normalize,dFdx,dFdy,cameraViewMatrix,cameraPosition,cameraProjectionMatrix,positionWorld,normalWorldGeometry,normalLocal,positionPrevious,struct,abs,floor,fract,sin,pow,exp,reflect,refract,step,select,hash,positionLocal,modelWorldMatrix,length,texture} from 'three/tsl';
-import {W,U,lade,schein} from './welt.js';
+import {U,lade,schein} from './welt.js';
 import {S,nPack,ktxBild} from './schichten.js';
 import {netzLaden,netzSetzen} from './netze.js';
 import {himmelGrob} from './himmel.js';
-import {schattenDazu,scan} from './scan.js';
+import {schattenDazu,pixel} from './schatten.js';
 import {glutLicht} from './gelaende.js';
 import {stadtLicht,leuchtet,STAERKE} from './licht.js';
 import {zimmer,zimmerFarbe,laden,nachtGlanz,fensterAn,fassadeMaske} from './raeume.js';
@@ -41,7 +41,7 @@ function material(){
  const m=new T.MeshStandardNodeMaterial({metalness:0}),P=positionWorld,inf=attribute('info','vec4');
  const vT=varying(attribute('ton','vec4'),'vTon'),vI=varying(inf,'vInfo'),vL=stadtLicht(),vA=varying(leuchtet(inf.z.mul(255),inf.w),'vAn');
  // Leuchtroehren sind duenn: aus der Ferne werden sie nie schmaler als gut ein Bildpunkt, sonst flimmern sie
- m.positionNode=Fn(()=>{const p=positionLocal.toVar(),a=length(modelWorldMatrix.mul(vec4(p,1)).xyz.sub(cameraPosition)),k=length(modelWorldMatrix.mul(vec4(1,0,0,0)).xyz);p.addAssign(normalLocal.mul(select(inf.y.mul(255).sub(ROEHRE).abs().lessThan(.5),a.mul(scan.pix).mul(.45).div(k),float(0))));positionPrevious.assign(p);return p})();
+ m.positionNode=Fn(()=>{const p=positionLocal.toVar(),a=length(modelWorldMatrix.mul(vec4(p,1)).xyz.sub(cameraPosition)),k=length(modelWorldMatrix.mul(vec4(1,0,0,0)).xyz);p.addAssign(normalLocal.mul(select(inf.y.mul(255).sub(ROEHRE).abs().lessThan(.5),a.mul(pixel).mul(.45).div(k),float(0))));positionPrevious.assign(p);return p})();
  const e=Fn(()=>{
   const q=uv().toVar(),i=vI.x.mul(255).add(.5).floor().toInt().toVar(),art=vI.y.mul(255).add(.5).floor().toInt().toVar(),s=float(1).div(S.meter.element(min(i,int(23)))).toVar(),dx=dFdx(q).toVar(),dy=dFdy(q).toVar(),px=dFdx(P).toVar(),py=dFdy(P).toVar();
   const u=q.mul(s),gx=dx.mul(s),gy=dy.mul(s),A=S.a.sample(u).depth(min(i,int(23))).grad(gx,gy).toVar(),nn=nPack(S.n.sample(u).depth(min(i,int(23))).grad(gx,gy),1.25).toVar();

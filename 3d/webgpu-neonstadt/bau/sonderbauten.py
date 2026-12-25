@@ -5,7 +5,7 @@ from ausbau import kolben,haut,glyphe
 import werke
 ORDNUNG=dict(elementarium=1,archiv=2,leuchtwerk=10,saline=17,elementlabor=19,atomschmiede=26,elektroladen=29,rohstoffamt=60,kernlabor=88,turm=92)
 rauch=lambda p,*a:INFO['rauch'].append([*[round(float(c),2) for c in p],*a])       # Dampf: Steighoehe, r unten, r oben, Dauer, Ton (0 Rauch, 1 Dampf), Dichte, Gruppe, Schwaden
-MESSING=(1.1,.72,.30);GLASEIS=(.12,.13,.15)
+MESSING=(1.1,.72,.30)
 def scheibe(M,f,u0,u1,v0,v1,w,art,hell=1.,seed=.5,von=None,bis=None,boden_=0.):   # Glas, dahinter rechnet das Spiel einen Laden von "von" bis "bis"
     a=u0 if von is None else von;e=u1 if bis is None else bis;alt=M.f;M.f=seed
     M.add([f.p(u0,v0,w),f.p(u1,v0,w),f.p(u1,v1,w),f.p(u0,v1,w)],f.w,[(u0-a,v0-boden_),(u1-a,v0-boden_),(u1-a,v1-boden_),(u0-a,v1-boden_)],[0,1,2,0,2,3],'putz',(min(2.,(e-a)/16.),art/8.+.02,hell),LADEN);M.f=alt

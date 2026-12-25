@@ -2,8 +2,7 @@
 import * as T from 'three/webgpu';
 import {KTX2Loader} from 'three/addons/loaders/KTX2Loader.js';
 import {texture,uniformArray,vec2,vec3} from 'three/tsl';
-import {W,lade,schritt} from './welt.js';
-export const NAMEN=['granit','wiese','platten','asphalt','sechseck','kies','salz','erde','ziegel','ziegel2','beton','putz','rippen','staebe','wellblech','streifen','planken','mosaik','lack','quader','salzfels','eisen','kacheln','riffel'];
+import {W,lade} from './welt.js';
 export const METER=[2.4,2.4,2.0,3.0,2.0,2.0,2.6,2.0,1.6,2.0,3.0,2.0,2.4,2.0,1.2,2.4,2.0,1.2,2.0,3.0,3.2,1.5,1.6,0.6];
 // Mittlere Farbe jeder Schicht (bau/schichten.py): fuer das vereinfachte Spiegelbild
 export const MITTEL=[[.082,.086,.098],[.06,.078,.022],[.15,.148,.15],[.05,.052,.058],[.19,.172,.15],[.33,.30,.255],[.74,.70,.71],[.085,.058,.036],[.088,.057,.045],[.225,.078,.045],[.30,.29,.28],[.60,.58,.53],[.105,.107,.119],[.11,.128,.118],[.30,.31,.31],[.15,.088,.066],[.105,.066,.044],[.33,.30,.26],[.42,.42,.42],[.30,.28,.254],[.694,.614,.624],[.084,.058,.043],[.60,.60,.58],[.149,.151,.157]];

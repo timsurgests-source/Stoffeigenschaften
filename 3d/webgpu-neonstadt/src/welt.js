@@ -24,7 +24,6 @@ export async function lade(name,art='arrayBuffer',gewicht=1){
 }
 export async function entpacke(name,gewicht=1){const b=await lade(name+'.gz','arrayBuffer',gewicht),k=new Uint8Array(b,0,2);if(k[0]!==31||k[1]!==139)return b;   // schon vom Server oder Browser entpackt
  return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
-export async function schritt(p,gewicht=1){offen+=gewicht;melde();const r=await p;fertig+=gewicht;melde();return r}
 export const klemm=(v,a,b)=>v<a?a:v>b?b:v;
 export const misch=(a,b,t)=>a+(b-a)*t;
 export const sanft=(a,b,v)=>{const t=klemm((v-a)/(b-a),0,1);return t*t*(3-2*t)};

@@ -2,15 +2,14 @@
 #   python3 -I bau/hole.py suche copper metal       Namen finden (englische Woerter; Zusatz art=textures, art=models oder art=hdris)
 #   ./bl/bin/python bau/hole.py schau name ...      Vorschaubilder nebeneinander -> schau.jpg (Name=Bildunterschrift)
 #   python3 -I bau/hole.py 1k name ...              laden -> ph/<name>/ (1k, 2k, 4k oder 8k; Oberflaechen samt Hoehenbild)
-#   python3 -I bau/hole.py schichten scans ...      alles, was Funkenstadt davon benutzt (Listen in schichten.json, scans.json, labor_scans.json)
+#   python3 -I bau/hole.py schichten labor ...      alles, was Neonstadt davon benutzt (Listen in schichten.json, labor_scans.json)
 import sys,os,json,urllib.request,concurrent.futures as cf
 API='https://api.polyhaven.com/'
 _l=lambda f:json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),f)))
 GRUPPEN=dict(   # was diese Stadt benutzt; Mittag, Sonnenuntergang und die Zweige der Baeume kommen fertig aus ../webgpu/assets
  schichten=('1k',' '.join(dict.fromkeys(x['quelle'] for x in _l('schichten.json')['schichten']))),
- scans=('1k',' '.join(dict.fromkeys(x[1] for x in _l('scans.json')))),
- labor=('1k',' '.join(dict.fromkeys([x[1] for x in _l('labor_scans.json')]+['wood_cabinet_worn_long','wood_floor_worn','wood_table_worn']))),
- himmel=('8k','qwantani_night_puresky qwantani_moonrise_puresky'),
+ labor=('1k',' '.join(dict.fromkeys(x[1] for x in _l('labor_scans.json')))),
+ himmel=('8k','qwantani_dusk_2_puresky qwantani_moonrise_puresky'),
  baeume=('1k','island_tree_02 periwinkle_plant pine_tree_01 tree_small_02'))
 def get(u,roh=False):
     r=urllib.request.Request(u,headers={'User-Agent':'asset-fetch/1.0'})

@@ -1,6 +1,6 @@
 // Bildkette: Szene -> Lichtstrahlen, Umgebungsverschattung -> zeitliche Hochskalierung -> Bluehen, Farbstimmung
 import * as T from 'three/webgpu';
-import {If,pass,mrt,output,velocity,uniform,Fn,vec2,vec3,vec4,float,mix,uv,screenUV,screenCoordinate,interleavedGradientNoise,smoothstep,max,min,dot,pow,Loop,texture,normalize,length,exp,select,rtt,luminance,fract,sin,clamp,renderOutput,acesFilmicToneMapping,agxToneMapping} from 'three/tsl';
+import {If,pass,mrt,output,velocity,uniform,Fn,vec2,vec3,vec4,float,mix,uv,screenCoordinate,interleavedGradientNoise,smoothstep,max,min,dot,pow,Loop,length,exp,select,rtt,luminance,fract,clamp} from 'three/tsl';
 import {taau} from 'three/addons/tsl/display/TAAUNode.js';
 import {bloom} from 'three/addons/tsl/display/BloomNode.js';
 import {W,U} from './welt.js';

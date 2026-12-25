@@ -4,7 +4,7 @@ import {W,U,klemm} from './welt.js';
 import {frei,steh} from './karte.js';
 import {Figur,grosseLaden} from './figuren.js';
 import {K,kernFrei} from './anschluss.js';
-import {O,melden,warte} from './oberflaeche.js';
+import {melden,warte} from './oberflaeche.js';
 import {spiel,schau,orte} from './spiel.js';
 import {funken,futterFlug} from './effekte.js';
 import {Ton} from './ton.js';

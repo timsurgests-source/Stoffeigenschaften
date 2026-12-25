@@ -1,6 +1,6 @@
 // Gelaende: Hoehen, Netz, Bodenmaterial (Schichten mischen, Strassenlinien, Naesse, Pfuetzen mit Spiegelbild), farbiges Bodenlicht, fernes Land
 import * as T from 'three/webgpu';
-import {Fn,If,vec2,vec3,vec4,float,int,texture,mix,max,min,dot,smoothstep,clamp,positionWorld,normalize,screenCoordinate,mod,fract,pow,dFdx,dFdy,cameraViewMatrix,cameraPosition,select,step,sin,length,abs,varying,uniform,struct,specularColor,specularColorBlended,specularF90} from 'three/tsl';
+import {Fn,If,vec2,vec3,vec4,float,int,texture,mix,max,min,dot,smoothstep,clamp,positionWorld,normalize,screenCoordinate,mod,fract,pow,dFdx,dFdy,cameraViewMatrix,cameraPosition,step,length,abs,struct,specularColor,specularColorBlended,specularF90} from 'three/tsl';
 import {W,U,GLUT,lade,entpacke} from './welt.js';
 import {S,nPack} from './schichten.js';
 import {KREIS,WELLE,kreisLicht,STAERKE,EMAX} from './licht.js';

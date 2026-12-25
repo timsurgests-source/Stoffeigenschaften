@@ -9,5 +9,5 @@ TRUHEN={15:(-70.,-44.,90),16:(-60.,74.,0),17:(100.,-20.,0)}
 SCHILDER=dict(wegweiser=(9.,20.6),bus=(9.6,91.2),feld=(38.4,45.),tafel=(-14.8,-18.2))
 TUEREN=dict(elementarium=(0.,-23.2),elementlabor=(25.2,-10.),archiv=(25.2,15.5),leuchtwerk=(-25.2,-10.),kernlabor=(62.,-37.2),atomschmiede=(73.2,3.),rohstoffamt=(6.2,45.),saline=(-60.,-1.2))
 SELTEN=dict(heli=(70.4,6.6),periodix=(-4.6,-18.6))   # Platz der seltenen Stoffmon, sobald sie im Team sind
-SEITE={};ZIEL={};STAND={}
+ZIEL={}
 START=(3.,88.,270.)                              # x, z, Blick nach Norden durch die Lichterstrasse auf den Turm

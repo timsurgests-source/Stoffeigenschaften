@@ -1,6 +1,6 @@
 // Das grosse Atommodell ueber der Atomschmiede: Schalen als Lichtringe, Elektronen (blau) laufen mit Schweif darauf, im Kern rote Protonen und graue Neutronen. Es leuchtet ab Kapitel 4 und zeigt nacheinander die sechs Atome aus dem Spiel; ist die Atomschmiede offen, zeigt es das Atom, das gerade gebaut wird
 import * as T from 'three/webgpu';
-import {Fn,vec3,vec4,float,attribute,varying,uv,dot,pow,clamp,exp,fract,max,min,mix,normalize,positionWorld,cameraPosition,normalWorldGeometry,uniformArray,uniform} from 'three/tsl';
+import {Fn,vec3,vec4,attribute,varying,uv,dot,pow,clamp,exp,fract,max,min,mix,normalize,positionWorld,cameraPosition,normalWorldGeometry,uniformArray,uniform} from 'three/tsl';
 import {W,U,GLUT,zufall,klemm} from './welt.js';
 import {stadt} from './stadt.js';
 import {spiegeln} from './spiegel.js';

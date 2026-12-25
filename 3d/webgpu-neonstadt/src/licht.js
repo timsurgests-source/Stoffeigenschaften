@@ -1,6 +1,6 @@
 // Stromkreise: jede Lampe gehoert zu einer von 6 Gruppen (0 leuchtet immer, 1-5 ab diesem Kapitel). Ihr Licht auf Waenden und Boden ist vorgerechnet (bau/packen.py farblicht), hier wird nur geregelt, wie hell jeder Kreis gerade ist
 import {uniform,uniformArray,attribute,varying,vec3,float,step,abs,smoothstep,mix,select,modelWorldMatrix,positionLocal,vec4,sin} from 'three/tsl';
-import {W,U} from './welt.js';
+import {U} from './welt.js';
 export const STAERKE=30,EMAX=3;                     // Lichtstaerke 1 = 30 x U.lampen; groesster vorgerechneter Wert
 export const KREIS=uniformArray([1,0,0,0,0,0],'float'),WELLE=uniform(2),HAUS=uniform(0),BLITZ=uniform(0);   // WELLE: Laternen der Lichterstrasse gehen nacheinander an (0..1.1), HAUS: bis zu dieser Ordnungszahl leuchten die Dachschilder, BLITZ: im Finale leuchten auch die Fenster des Hauses auf, das gerade dran ist
 const strasse=(x,z)=>step(abs(x),18).mul(step(22,z)),lauf=f=>smoothstep(0,.07,WELLE.sub(f));

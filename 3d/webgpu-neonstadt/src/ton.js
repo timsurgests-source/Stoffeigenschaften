@@ -5,7 +5,6 @@ import {K as Kern} from './anschluss.js';
 import {effekte} from './effekte.js';
 import {G,hoehe} from './gelaende.js';
 import {gebaut} from './karte.js';
-import {stadt} from './stadt.js';
 import {geschichte,beiKapitel} from './geschichte.js';
 import {tafel} from './tafel.js';
 import {KATZEN} from './tiere.js';

@@ -1,7 +1,7 @@
 // Lebendige Kleinigkeiten: Dampf, farbige Flammen, Fledermaeuse, Motten, Schmetterlinge, Staub (nachts Gluehwuermchen), Funken, Lichtball im Finale, Futter, Feuerwerk
 import * as T from 'three/webgpu';
-import {Fn,vec2,vec3,vec4,float,int,attribute,varying,positionLocal,positionPrevious,positionWorld,normalLocal,cameraPosition,cameraViewMatrix,cameraProjectionMatrix,screenUV,mix,max,min,abs,sin,cos,fract,floor,smoothstep,pow,length,dot,normalize,clamp,hash,instanceIndex,step,select,uniform,uniformArray,mod,cross,exp as exp_} from 'three/tsl';
-import {W,U,zufall,funkeln,schein} from './welt.js';
+import {Fn,vec2,vec3,vec4,float,attribute,varying,positionLocal,positionPrevious,normalLocal,cameraPosition,cameraViewMatrix,cameraProjectionMatrix,screenUV,mix,max,min,abs,sin,cos,fract,floor,smoothstep,pow,length,dot,normalize,clamp,hash,instanceIndex,step,select,uniform,uniformArray,mod,exp as exp_} from 'three/tsl';
+import {W,U,zufall,funkeln} from './welt.js';
 import {S} from './schichten.js';
 import {TZ,tiefeZu} from './tiefe.js';
 import {G,bodenLicht} from './gelaende.js';

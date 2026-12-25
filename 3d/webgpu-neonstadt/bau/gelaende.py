@@ -30,7 +30,7 @@ fest=np.minimum.reduce([-gruen,weg_,haus-1.0,bad,vorplatz])                     
 h=BODEN+ss(1.2,7,fest)*np.clip(fbm(15,3,40)*.30+.10,-.12,.55)
 f=GRAS['u'];nf=np.hypot((X-f[0])/(f[2]+3),(ZZ-f[1])/(f[3]+3));h+=(1-ss(.35,1.05,nf))*.35*ss(1.2,5,np.minimum(weg_,haus))        # das Neonfeld woelbt sich leicht
 b0=recht(*BECKEN);h=np.where(b0<-.25,BODEN-.55,h);p0=recht(*POOL);h=np.where(p0<-.25,BODEN-2.4,h)                                    # Spiegelbecken und Schwimmbecken
-hz,hx=np.gradient(h,.25);stei=np.hypot(hx,hz)
+hz,hx=np.gradient(h,.25)
 # --- Bodenmischung: 0 granit 1 wiese 2 platten 3 asphalt 4 sechseck 5 kies 6 salz 7 erde
 b=np.zeros((8,N,N),np.float32);b[2]=1
 def leg(i,t):

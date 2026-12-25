@@ -1,5 +1,5 @@
 // Was sich in Neonstadt mit jedem geschafften Kapitel aendert: 1 Natriumlaternen, Flammenschalen, Spalte der Alkalimetalle · 2 grosse Reklamen, Saline, Salzberg, Schwimmbad, Halogene und Edelgase · 3 die Tafel haengt richtig · 4 Atommodell, Leuchtschirm im Kernlabor · 5 Haus fuer Haus in der Reihenfolge des Periodensystems
-import {W,U,GLUT,klemm} from './welt.js';
+import {W,U} from './welt.js';
 import {ZEITEN,KREIS,WELLE,HAUS,BLITZ} from './licht.js';
 import {wechselSetzen} from './stadt.js';
 import {effekte,feuerwerk} from './effekte.js';

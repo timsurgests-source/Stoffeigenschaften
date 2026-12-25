@@ -1,14 +1,9 @@
-// Vereinfacht die gescannten CC0-Modelle (Poly Haven) und legt sie als Rohnetze ab: scan_roh/<name>.json/.bin (P,N,UV,I)
+// Vereinfacht die gescannten CC0-Modelle fuer das Elementlabor (Poly Haven, Liste in labor_scans.json) und legt sie als Rohnetze ab: scan_roh/<name>.json/.bin (P,N,UV,I)
 import {createRequire} from 'module';import fs from 'fs';
 const req=createRequire((process.env.NODE_ORT||process.cwd())+'/x.js'),{NodeIO}=req('@gltf-transform/core'),{ALL_EXTENSIONS}=req('@gltf-transform/extensions'),{MeshoptSimplifier:M}=req('meshoptimizer');await M.ready;M.useExperimentalFeatures=true;
 const io=new NodeIO().registerExtensions(ALL_EXTENSIONS);fs.mkdirSync('scan_roh',{recursive:true});
 // name: [Quelle, Filter auf Material/Knoten, Zieldreiecke, Fehler (Anteil), Gewicht uv]
-const L=process.env.LISTE?JSON.parse(fs.readFileSync(process.env.LISTE)).map(([a,b,c,d,e])=>[a,b,new RegExp(c),d,e]):[
- ['gross_rumpf','dutch_ship_large_01',/hull/,34000,.004],['gross_takel','dutch_ship_large_01',/rigging/,11500,.01],['gross_segel','dutch_ship_large_01',/sails/,3200,.01],
- ['mittel_rumpf','dutch_ship_medium',/hull/,9000,.01],['mittel_takel','dutch_ship_medium',/rigging/,5000,.02],['mittel_segel','dutch_ship_medium',/sails/,1500,.02],
- ['klippe','coastal_cliff_02',/./,17000,.02],['fels5','coast_rocks_05',/./,700,.09],['fels2','coast_land_rocks_02',/./,950,.10],['fels3','coast_land_rocks_03',/./,950,.10],
- ['fass1','wooden_barrels_01',/barrel01/,800,.06],['fass2','wooden_barrels_01',/barrel02/,800,.06],['kiste1','wooden_crate_01',/./,480,.05],['kiste2','wooden_crate_02',/./,480,.05],['eimer','wooden_bucket_01',/./,420,.06],['truhe','treasure_chest',/./,3600,.01],['boje','ocean_buoy',/./,2600,.02],['ring','lifebuoy',/./,700,.02],['kanone','cannon_01',/./,1600,.05],
-];
+const L=JSON.parse(fs.readFileSync('bau/labor_scans.json')).map(([a,b,c,d,e])=>[a,b,new RegExp(c),d,e]);
 // Taue (lange, duenne Einzelteile, im Original nur einseitige Baender) herausnehmen: scan_roh/<name>_taue.json = [[Radius, x,y,z, ...Mittellinie], ...].
 // scan.js zeichnet sie als Baender, die sich zur Kamera drehen. Ergebnis: Dreiecke ohne Taue
 function taue(ind,pos,N,name){

@@ -6,9 +6,9 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from plan import *
 from scipy.ndimage import label
 from multiprocessing import Pool
 _b=json.load(open('fertig/baum.json'));STAEMME=[(o[1],o[3],(.32 if _b['arten'][o[0]][:2] in ('li','ki') else .45 if _b['arten'][o[0]]!='bluete' else .3)*o[4]) for o in _b['orte']]
-st={k:(a[:,:3].copy(),i[~np.isin(a[i[:,0],14].round(),(4,11))]) for k,a,_,i in pk.lies('stadt') if k!='schein'};sc={k:(a[:,:3].copy(),i) for k,a,_,i in pk.lies('scan')}        # Wasser und Leuchtroehren sind keine Hindernisse
+st={k:(a[:,:3].copy(),i[~np.isin(a[i[:,0],14].round(),(4,11))]) for k,a,_,i in pk.lies('stadt') if k!='schein'}        # Wasser und Leuchtroehren sind keine Hindernisse
 h=np.load('welt_roh/h.npy');g=(np.arange(1024)+.5)/4-128;X,Z=np.meshgrid(g,g);H=cv2.remap(h.astype(np.float32),((X+128)*4).astype(np.float32),((Z+128)*4).astype(np.float32),cv2.INTER_LINEAR)
-fest=[v for k,v in {**st,**sc}.items() if not k.startswith('nach_')];s=pk.szene(fest)
+fest=[v for k,v in st.items() if not k.startswith('nach_')];s=pk.szene(fest)
 def strahl(o,d):
     r=s.run(o.astype(np.float32),np.broadcast_to(np.asarray(d,np.float32),o.shape).copy(),output=True);return np.where(r['primID']<0,1e9,r['tfar'])
 in_=lambda q,r=0.:(X>q[0]-r)&(X<q[1]+r)&(Z>q[2]-r)&(Z<q[3]+r)

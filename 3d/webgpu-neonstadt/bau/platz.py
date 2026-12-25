@@ -4,10 +4,10 @@ from haeuser import *
 from dinge import *
 from neon import *
 from hochhaus import *
-from anlagen import bank_,sack
-from ausbau import bus,haltestelle,kiste
+from anlagen import sack
+from ausbau import bus,haltestelle
 import sonderbauten as so,orte,plan as pl
-Y=pl.BODEN;v2=lambda x,z:v3(x,Y,z);EISEN=(.115,.12,.135);DU=('lack',(.075,.08,.09))
+Y=pl.BODEN;v2=lambda x,z:v3(x,Y,z);EISEN=(.115,.12,.135)
 # ---------- Laternen ----------
 def natriumlaterne(M,x,z,g,f):                    # sechseckiger Fuss, schlanker Mast, gebogener Arm, flacher Hut mit orangem Glas; leuchtet ab Kapitel 1
     o=v2(x,z);d=v3(1 if g==0 else -1,0,0);M.dreh(o,[(.36,-.05),(.34,.12),(.20,.86),(.115,1.0)],6,'lack',EISEN,extra=LACK,glatt=False,deckel=True);M.dreh(o,[(.40,-.05),(.40,.06),(.35,.09)],6,'granit',(1.1,1.1,1.1),glatt=False)
@@ -109,12 +109,6 @@ def telefon(M,x,z,g):                             # Telefonzelle aus Stahl und G
     M.kasten(f,-.48,.48,2.10,2.42,-.48,.48,'lack',ro,fase=.02,extra=LACK);M.kasten(f,-.48,.48,-.02,.08,-.48,.48,'granit',(1.1,1.1,1.1));[M.kasten(f,-.40,.40,y,y+.05,-.44,-.42,'lack',ro) for y in (.7,1.4)];[M.kasten(f,s*.43-.01,s*.43+.01,y,y+.05,-.40,.40,'lack',ro) for s in (-1,1) for y in (.7,1.4)]
     for i in range(4):q=F(f.o,(f.u,f.w,-f.u,-f.w)[i],f.v);M.quad(q.p(-.40,2.17,.492),q.p(.40,2.17,.492),q.p(.40,2.36,.492),q.p(-.40,2.36,.492),'putz',(1.,.80,.42),extra=LEUCHT);schrift(M,q,'TELEFON',0,2.265,.10,'putz',(.05,.05,.05),w=.497,d=.006,font=SANS,weit=.1)
     M.kasten(f,-.20,.20,1.05,1.75,-.425,-.26,'lack',(.10,.11,.12),fase=.02,extra=LACK);[M.kasten(f,-.10+i*.075,-.05+i*.075,1.22+j*.07,1.265+j*.07,-.26,-.25,'lack',(1.3,1.3,1.3)) for i in range(3) for j in range(4)];M.rohr([f.p(-.24,1.25,-.30),f.p(-.27,1.30,-.24),f.p(-.27,1.55,-.24),f.p(-.24,1.60,-.30)],.026,'lack',(.05,.05,.05),n=6,extra=LACK);licht(M,f.p(0,2.0,0),.30,(1.,.86,.60),reich=6.,schein=0,frei=.2)
-def zeitungskiosk(M,x,z,g):                       # kleiner Kiosk mit Zeitungen, Leuchtkasten auf dem Dach
-    f=rahmen(x,Y,z,g);b,t,h=2.6,1.7,2.5;fa=(.05,.13,.16);M.kasten(f,-b/2,b/2,-.05,.95,-t/2,t/2,'lack',fa,fase=.02,extra=LACK,ohne='v');[M.kasten(f,u,u+.10,.95,h,w,w+.10,'lack',fa,ohne='vV',extra=LACK) for u in (-b/2,b/2-.10) for w in (-t/2,t/2-.10)];M.kasten(f,-b/2,b/2,.95,h,-t/2,-t/2+.06,'lack',np.array(fa)*1.6,ohne='vV');M.kasten(f,-b/2-.25,b/2+.25,h,h+.14,-t/2-.1,t/2+.55,'lack',fa,fase=.03,extra=LACK);r=M.rng
-    M.kasten(f,-b/2+.12,b/2-.12,h+.14,h+.62,-.06,.10,'lack',(.04,.04,.05),fase=.02);[neonschrift(M,(f if s else F(f.o,-f.u,f.v)).ab(0,0,.10 if s else .06),'ZEITUNGEN',0,h+.38,.28,GELB,w=.05,licht_=1.2,hinten=.012) for s in (1,0)];M.kasten(f,-b/2,b/2,.95,1.0,-t/2,t/2+.22,'planken',(1.2,.9,.65),fase=.008)
-    for i in range(7):u=-b/2+.26+i*.345;plakat(M,F(f.p(0,1.01,.62),f.u,ein(f.v*.35-f.w*.94)),u-.14,u+.14,-.20,.20,'zeitung',w=.01+.004*(i%2),rand=False)
-    for i in range(5):u=-b/2+.32+i*.48;plakat(M,f.ab(0,0,-t/2+.06),u-.19,u+.19,1.45,2.05,('zeitung','games','kino','helium','carbon')[i],w=.012,rand=False)
-    M.quad(f.p(-1.0,h-.01,-.5),f.p(1.0,h-.01,-.5),f.p(1.0,h-.01,.4),f.p(-1.0,h-.01,.4),'putz',(1.,.78,.45),extra=LEUCHT);[licht(M,f.p(u,h-.2,.2),.45,WARM,reich=9.,schein=0,frei=.3) for u in (-.6,.6)];[M.kasten(f,-.9+i*.55,-.55+i*.55,.14,.55,t/2,t/2+.012,'putz',((.9,.88,.8),(.8,.3,.1),(.3,.5,.6),(.9,.8,.3))[i],ohne='w') for i in range(4)]
 def wartehaus(M,x,z,g):                           # Unterstand der Linie 7 mit Fahrplan im Leuchtkasten
     f=rahmen(x,Y,z,g);b,t,h=3.8,1.5,2.5;st=(.22,.24,.27);[M.kasten(f,u-.05,u+.05,-.05,h,w-.05,w+.05,'lack',st,ohne='vV',extra=LACK) for u in (-b/2,0,b/2) for w in (-t+.1,)];[M.kasten(f,u-.05,u+.05,-.05,h,-.10,0,'lack',st,ohne='vV',extra=LACK) for u in (-b/2,b/2)]
     M.kasten(f,-b/2-.25,b/2+.25,h,h+.12,-t-.1,.35,'lack',st,fase=.03,extra=LACK);[M.kasten(f,u-.012,u+.012,.35,h-.15,-t+.15,-.12,'lack',(.10,.16,.18),extra=DUNKEL) for u in (-b/2,)];[M.kasten(f,a,c,.35,h-.15,-t+.09,-t+.115,'lack',(.10,.16,.18),extra=DUNKEL) for a,c in ((-b/2+.06,-.06),)]

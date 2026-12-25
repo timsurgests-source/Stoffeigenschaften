@@ -13,14 +13,13 @@ def zeitraum(n):                                     # wann ein Teil zu sehen is
     q=int(m[3]);return ((0,0,q) if m[1]=='vor' else (0,q,99)) if m[2]=='k' else (-1-q,0,1) if m[1]=='vor' else (-1-q,1,2)
 S=json.load(open(os.path.join(os.path.dirname(pk.__file__),'schichten.json')))['schichten'];P=[];U=[];F=[];L=[];X=[];T=[];namen=[];H=[];o=0;HK=np.load('welt_roh/herkunft.npz') if os.path.exists('welt_roh/herkunft.npz') else {}
 RAUM=sys.argv[1:]==['labor']
-for f in ('labor',) if RAUM else ('stadt','scan'):
-    for name,V,_,I in pk.lies('../labor_roh/labor' if RAUM else f):
-        if name=='schein':continue                   # Lichtscheine werden nur aufaddiert, sie verdecken nichts
-        p=V[:,:3].astype(float);mi=p.min(0);s=max((p.max(0)-mi).max(),1e-6)
-        P.append(mi+np.round((p-mi)/s*65535)/65535*s);U.append(V[:,6:8]);F.append(V[:,8:11]);L.append(V[:,13]);X.append(V[:,14]);T.append(np.c_[I+o,np.full(len(I),len(namen))]);o+=len(V);namen.append(('scan ' if f=='scan' else '')+name)   # gerundet wie in packen.mjs
-        h=HK['t_'+name] if f=='stadt' and 't_'+name in HK else [];H.append(h if len(h)==len(I) else np.full(len(I),-1))
+for name,V,_,I in pk.lies('../labor_roh/labor' if RAUM else 'stadt'):
+    if name=='schein':continue                   # Lichtscheine werden nur aufaddiert, sie verdecken nichts
+    p=V[:,:3].astype(float);mi=p.min(0);s=max((p.max(0)-mi).max(),1e-6)
+    P.append(mi+np.round((p-mi)/s*65535)/65535*s);U.append(V[:,6:8]);F.append(V[:,8:11]);L.append(V[:,13]);X.append(V[:,14]);T.append(np.c_[I+o,np.full(len(I),len(namen))]);o+=len(V);namen.append(name)   # gerundet wie in packen.mjs
+    h=HK['t_'+name] if not RAUM and 't_'+name in HK else [];H.append(h if len(h)==len(I) else np.full(len(I),-1))
 P,U,F,L,X,T,H=(np.concatenate(v) for v in (P,U,F,L,X,T,H));teil=T[:,3].astype(int);T=T[:,:3].astype(np.int64);a,b,c=(P[T[:,i]] for i in range(3));n=np.cross(b-a,c-a);l=np.linalg.norm(n,axis=1);g=l>4e-4
-T,teil,H,a,b,c,n,l=(v[g] for v in (T,teil,H,a,b,c,n,l));n/=l[:,None];d=(n*a).sum(1);print(len(T),'Dreiecke');zeit=np.array([zeitraum(x.replace('scan ','')) for x in namen])[teil]
+T,teil,H,a,b,c,n,l=(v[g] for v in (T,teil,H,a,b,c,n,l));n/=l[:,None];d=(n*a).sum(1);print(len(T),'Dreiecke');zeit=np.array([zeitraum(x) for x in namen])[teil]
 def zugleich(a,b):return ((a[:,0]!=b[:,0])|(np.maximum(a[:,1],b[:,1])<np.minimum(a[:,2],b[:,2])))
 def wert(A,t,p):                                    # Wert an der Stelle p im Dreieck t
     x,y,z=a[t],b[t],c[t];v0,v1,v2=y-x,z-x,p-x;q=lambda s,r:(s*r).sum(1);D=q(v0,v0)*q(v1,v1)-q(v0,v1)**2;v=((q(v1,v1)*q(v2,v0)-q(v0,v1)*q(v2,v1))/D)[:,None];w=((q(v0,v0)*q(v2,v1)-q(v0,v1)*q(v2,v0))/D)[:,None];return A[T[t,0]]*(1-v-w)+A[T[t,1]]*v+A[T[t,2]]*w

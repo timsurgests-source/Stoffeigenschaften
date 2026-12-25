@@ -1,5 +1,5 @@
 // Laufkarte (bau/karte.py): wo man stehen kann, wie hoch, und wie hoch Bauten sind
-import {entpacke,misch} from './welt.js';
+import {entpacke} from './welt.js';
 import {hoehe} from './gelaende.js';
 export const karte={v:null,d:null};
 export async function karteLaden(){const a=new Uint8Array(await entpacke('karte',.3));karte.v=a.subarray(0,1<<20);karte.d=a.subarray(1<<20)}

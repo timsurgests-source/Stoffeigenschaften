@@ -1,5 +1,5 @@
 // Was hinter dem Glas liegt: Zimmer, Laeden und die gerechneten Fassaden der Nachbarhaeuser. Alles nur Rechnung im Shader (Strahl gegen eine Kiste), keine Netze. Laengen in Metern
-import {Fn,If,vec2,vec3,vec4,float,mix,max,min,dot,abs,floor,fract,sin,cos,pow,exp,step,smoothstep,clamp,select,hash,length,normalize,atan,mod,dFdx,dFdy} from 'three/tsl';
+import {Fn,If,vec2,vec3,float,mix,max,min,dot,abs,floor,fract,sin,pow,exp,step,smoothstep,clamp,select,hash,length,normalize,atan,dFdx,dFdy} from 'three/tsl';
 import {U} from './welt.js';
 import {HAUS,BLITZ} from './licht.js';
 import {himmelFarbe} from './himmel.js';

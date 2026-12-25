@@ -1,6 +1,6 @@
 // Gras: die Grafikkarte waehlt jeden Halm selbst aus (Compute-Shader: Sichtfeld, Dichte, Entfernung) und zeichnet nur die sichtbaren (indirektes Zeichnen)
 import * as T from 'three/webgpu';
-import {Fn,If,vec2,vec3,vec4,float,int,uint,ivec2,hash,floor,fract,length,smoothstep,mix,max,min,abs,sin,cos,normalize,cross,instancedArray,instanceIndex,atomicAdd,atomicStore,atomicLoad,storageStruct,struct,uniform,positionLocal,positionPrevious,varying,cameraViewMatrix,faceDirection,step,pow,dot,select,clamp,positionWorld} from 'three/tsl';
+import {Fn,If,vec2,vec3,vec4,float,uint,hash,floor,length,smoothstep,mix,max,min,abs,sin,cos,normalize,cross,instancedArray,instanceIndex,atomicAdd,atomicStore,atomicLoad,storageStruct,struct,uniform,positionLocal,positionPrevious,varying,cameraViewMatrix,faceDirection,step,pow,dot,select,clamp,positionWorld} from 'three/tsl';
 import {W,U} from './welt.js';
 import {S} from './schichten.js';
 import {G} from './gelaende.js';

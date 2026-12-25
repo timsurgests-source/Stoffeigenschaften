@@ -1,6 +1,6 @@
 // Figuren von Astra: je Figur ein Netz mit starren Knochen, alle teilen Material und Knochenspeicher
 import * as T from 'three/webgpu';
-import {Fn,If,attribute,varying,vec2,vec3,vec4,float,mat3,storage,uniform,positionLocal,positionPrevious,normalLocal,normalWorldGeometry,positionWorld,cameraPosition,cameraViewMatrix,normalize,dot,max,min,mix,pow,smoothstep,step,abs,clamp,reflect,length,uv,select,cameraProjectionMatrix} from 'three/tsl';
+import {Fn,attribute,varying,vec3,vec4,float,mat3,storage,uniform,positionLocal,positionPrevious,normalLocal,normalWorldGeometry,positionWorld,cameraPosition,cameraViewMatrix,normalize,dot,max,mix,pow,smoothstep,abs,clamp,reflect,length,uv,select,cameraProjectionMatrix} from 'three/tsl';
 import {W,U,GLUT,lade} from './welt.js';
 import {S} from './schichten.js';
 import {netzLaden} from './netze.js';
@@ -8,7 +8,7 @@ import {bodenLicht} from './gelaende.js';
 import {kreisWert,STAERKE} from './licht.js';
 import {himmelFarbe,himmelGrob} from './himmel.js';
 import {stadt} from './stadt.js';
-import {spiegeln,ueberBoden,H as BODEN} from './spiegel.js';
+import {spiegeln,H as BODEN} from './spiegel.js';
 export const figuren={liste:[],leucht:uniform(1),szene:null};   // szene = gerade gezeichneter Raum (Hafen oder Trennlabor)
 const PLATZ=1536;let N,D,jetzt,vorher,JB,VB,mat,mat2,naechst=0,flecken;
 const objekt=(v,k,art)=>uniform(v,art).onObjectUpdate(({object})=>object.userData[k]);

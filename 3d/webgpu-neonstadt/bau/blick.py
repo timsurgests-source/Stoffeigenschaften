@@ -5,7 +5,7 @@ def kiste(x,z,y0,y1,r):
     P=np.array([[x+a*r,y,z+b*r] for y in (y0,y1) for a,b in ((-1,-1),(1,-1),(1,1),(-1,1))],np.float32);return P,np.array([[0,1,5],[0,5,4],[1,2,6],[1,6,5],[2,3,7],[2,7,6],[3,0,4],[3,4,7],[4,5,6],[4,6,7],[0,2,1],[0,3,2]])
 h=np.load('welt_roh/h.npy');boden=lambda x,z:h[np.clip(((np.asarray(z)+128)*4).round().astype(int),0,1024),np.clip(((np.asarray(x)+128)*4).round().astype(int),0,1024)]
 O=json.load(open('fertig/orte.json'));B=json.load(open('fertig/baum.json'));s4=h[::2,::2];n=len(s4);g=np.linspace(-128,128,n);X,Z=np.meshgrid(g,g);a=(np.arange(n-1)[:,None]*n+np.arange(n-1)).ravel()
-N=[(a[:,:3],i) for f in ('stadt','scan') for k,a,_,i in pk.lies(f) if k!='schein' and not k.startswith('nach_')]+[(np.stack([X,s4,Z],-1).reshape(-1,3),np.stack([a,a+n,a+1,a+1,a+n,a+n+1],1).reshape(-1,3))]
+N=[(a[:,:3],i) for k,a,_,i in pk.lies('stadt') if k!='schein' and not k.startswith('nach_')]+[(np.stack([X,s4,Z],-1).reshape(-1,3),np.stack([a,a+n,a+1,a+1,a+n,a+n+1],1).reshape(-1,3))]
 N+=[kiste(o[1],o[3],o[2]-.2,o[2]+2.4*o[4],.28*o[4]) for o in B['orte']]+[kiste(o[1],o[3],o[2]+2.6*o[4],o[2]+6.*o[4],1.7*o[4]) for o in B['orte']]+[kiste(x,z,boden(x,z),boden(x,z)+1.75,.3) for x,z,_ in O['leute'].values()]
 S=pk.szene(N);v=np.frombuffer(gzip.open('fertig/karte.gz').read()[:1<<20],np.uint8).reshape(1024,1024);frei=lambda x,z:v[np.clip(((z+128)*4).astype(int),0,1023),np.clip(((x+128)*4).astype(int),0,1023)]>0
 def strahl(o,d):r=S.run(o.astype(np.float32),d.astype(np.float32),output=True);return np.where(r['primID']<0,1e3,r['tfar'])

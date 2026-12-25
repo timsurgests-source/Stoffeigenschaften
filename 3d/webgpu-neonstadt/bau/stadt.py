@@ -1,11 +1,10 @@
-# Baut ganz Neonstadt, berechnet Verschattung und farbiges Licht (6 Gruppen: 0 immer, 1-5 ab dem Kapitel), schreibt welt_roh/{stadt,scan}, fertig/{stadt,orte}.json und das Bodenlicht
+# Baut ganz Neonstadt, berechnet Verschattung und farbiges Licht (6 Gruppen: 0 immer, 1-5 ab dem Kapitel), schreibt welt_roh/stadt, fertig/{stadt,orte}.json und das Bodenlicht
 # Aufruf im Arbeitsordner: python bau/stadt.py      SCHNELL=1 rechnet das Licht grob, NUR=s1,l2 baut nur diese Teile
 import sys,os,json,time,math
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from multiprocessing import Pool
 from hochhaus import *
 import sonderbauten as so,platz as pz,orte,plan,packen as pk
-from scan_tex import ebene,G as GROSS,K as KLEIN
 t0=time.time();SCHNELL=os.environ.get('SCHNELL')=='1';NUR=set(filter(None,os.environ.get('NUR','').split(',')));BODEN=plan.BODEN;R3=lambda p:[round(float(v),3) for v in p]
 h=np.load('welt_roh/h.npy')
 def boden(x,z):                                   # Gelaendehoehe wie im Spiel
@@ -53,22 +52,19 @@ def block(n):
         q=REIHE[nr];M.rng=np.random.default_rng(300+nr)
         with gruppe(M,0,frei_z[nr]/128):nachbar(M,rand_an(q),q['b'],q['t'],q,seitenfrei(q,ALLE),frei_z[nr],nr,nah=abs(q['cx'])<100 and -82<q['cz']<108)
 def aufgabe(j):                                   # baut in einem eigenen Prozess ein Haus, eine Gruppe Nachbarn oder ein Stueck Platz
-    for x in (T,LAMPEN,SCHEIN,ALLTAG,SCANS,INFO):x.clear()
-    INFO.update(rauch=[],flammen=[],scans=dict(g=[],k=[]));haus(j[1]) if j[0]=='h' else block(j[1]) if j[0]=='b' else pz.baue(teil,lambda n:n in j[1],boden);return {k:m.daten() for k,m in T.items() if m.P},LAMPEN,SCHEIN,INFO,ALLTAG,{k:{a:np.concatenate(v) for a,v in q.items()} for k,q in SCANS.items()}
+    for x in (T,LAMPEN,SCHEIN,ALLTAG,INFO):x.clear()
+    INFO.update(rauch=[],flammen=[]);haus(j[1]) if j[0]=='h' else block(j[1]) if j[0]=='b' else pz.baue(teil,lambda n:n in j[1],boden);return {k:m.daten() for k,m in T.items() if m.P},LAMPEN,SCHEIN,INFO,ALLTAG
 AUF=[('p',(n,)) for n in ('mitte','strassen','feld','bad','salz','bus','truhen') if soll(n)]+([('p',('reklame',))] if soll('l6') or soll('l3') else [])+[('h',q['n']) for q in plan.HAEUSER if soll(q['n'])]+[('b',n) for n in BLOCK if soll('nachbarn')]
 with Pool(4) as p:TEILE=p.map(aufgabe,AUF,chunksize=1)
-D={};S_={}
-for d,la,sc,inf,al,sn in TEILE:
+D={}
+for d,la,sc,inf,al in TEILE:
     D.update(d);LAMPEN+=la;SCHEIN+=sc;ALLTAG.update(al)
     for k,v in inf.items():
         if isinstance(v,list):INFO.setdefault(k,[]).extend(v)
-        elif k=='scans':[INFO[k][g].extend(w) for g,w in v.items()]
         else:INFO[k]=v
-    for k,q in sn.items():S_.setdefault(k,[]).append(q)
 if SCHEIN:scheinbogen(teil('schein',99));D['schein']=T['schein'].daten()
 # ---------- Alles zusammen ----------
-wechsel=lambda k:k.replace('s:','').rstrip('s') if 'vor_' in k or 'nach_' in k else ''
-for k,q in S_.items():D['s:'+k]={a:np.concatenate([x[a] for x in q]).astype(np.float32 if a in ('P','N','UV','T') else q[0][a].dtype) for a in ('P','N','UV','T','L','X','I')}
+wechsel=lambda k:k.rstrip('s') if 'vor_' in k or 'nach_' in k else ''
 n3={k:len(np.asarray(d['I']).reshape(-1,3)) for k,d in D.items()};print('gebaut',round(time.time()-t0,1),'s; Dreiecke',sum(n3.values()),n3,'Lampen',len(LAMPEN),'davon mit Schein',sum(l['schein']>0 for l in LAMPEN))
 if os.environ.get('NETZ'):np.savez(os.environ['NETZ'],**{k+'/'+a:v for k,d in D.items() for a,v in d.items()});sys.exit()        # nur die Netze, ohne Licht (zum Vergleichen)
 def bodennetz():
@@ -100,10 +96,9 @@ if __name__=='__main__':
         d.pop('_o',None)
         if 'GUT' in d:d['A']=pk.fuellen(d['I'],d['A'],d.pop('GUT'))
         else:d['LI']=np.zeros((len(d['P']),6,3),np.float32)
-        if k[:2]=='s:':d['G']=np.zeros(len(d['P']));d['F']=np.zeros(len(d['P']))
     sA=cv2.GaussianBlur(sA.reshape(n_,n_),(3,3),.7);sL=sL.reshape(n_,n_,6,3).transpose(2,0,1,3)
     np.savez_compressed('welt_roh/bodenlicht.npz',sA=sA,sL=sL);pk.bodenbild()
-    pk.schreib('welt_roh/stadt',[dict(name=k,**d) for k,d in D.items() if k[:2]!='s:']);pk.schreib('welt_roh/scan',[dict(name=k[2:],**d) for k,d in D.items() if k[:2]=='s:'])
+    pk.schreib('welt_roh/stadt',[dict(name=k,**d) for k,d in D.items()])
     json.dump(dict(lampen=[[*l['p'],round(l['st'],3),*[round(v,3) for v in l['f']],l['g'],l['t'],l['schein']] for l in LAMPEN if l['weich']>0 or l['schein']],ordnung=FEST_Z,**INFO),open('fertig/stadt.json','w'),separators=(',',':'))
     json.dump(dict(leute=orte.LEUTE,foto={},alltag={k:R3(v) for k,v in ALLTAG.items()},truhen=orte.TRUHEN,schilder=orte.SCHILDER,tueren=orte.TUEREN,start=orte.START,gras=[[*plan.GRAS[a],a] for a in 'uk'],selten=orte.SELTEN,blick={}),open('fertig/orte.json','w'))
     print('fertig',round(time.time()-t0,1),'s; Licht max je Gruppe',sL.reshape(6,-1).max(1).round(2),'Mittel',(sL.reshape(6,-1).mean(1)*1000).round(2))

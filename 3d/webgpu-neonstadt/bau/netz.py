@@ -4,7 +4,7 @@ from shapely.geometry import Polygon,box as Box,LineString
 from shapely.prepared import prep
 import mapbox_earcut as ec
 _S=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'schichten.json')))['schichten']
-ID={s['name']:i for i,s in enumerate(_S)};METER=[s['meter'] for s in _S]
+ID={s['name']:i for i,s in enumerate(_S)}
 ID.update({a:ID[b] for a,b in dict(balken='planken',planken_grau='planken',kupfer='eisen',putz_alt='putz',pflaster='granit',feldstein='quader',pfannen='ziegel2',schiefer='riffel',strasse='asphalt',weg='kies').items()})   # Namen aus den aelteren Bausaetzen
 # Sonderwerte (extra), Bedeutung in src/stadt.js: Fenster mit Zimmer, Lampenglas, Glut, Leuchtflaeche, Autolack, blankes Metall, Salzkristall, dunkles Glas, Bildschirm, Leuchtroehre, Schaufenster, Glasgefaess mit Leuchtgas, gerechnete Fassade, Bild, leuchtendes Bild
 GLAS,LAMPE,FEUER,WASSER,LEUCHT,LACK,BLANK,SALZ,DUNKEL,SCHIRM,ROEHRE,LADEN,GEFAESS,FASSADE,BILD,LBILD=range(1,17)
