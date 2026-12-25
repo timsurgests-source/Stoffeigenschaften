@@ -352,6 +352,17 @@ Nicht direkt in den markierten Stellen der HTML-Dateien ändern.
 - **Namen** erscheinen erst in der Nähe: Leute 10 m, Schilder und Türen 7 m. Auftragsziele (◆) bleiben weit sichtbar.
 - **Zeile unten** (Welten 3–11): nur noch der nächste Auftrag. Antippen zeigt alles (Fortschritt, Futterbeutel, Alltagsfunde).
 
+## Leute gehen und sitzen (25.12.2026)
+
+`3d/leute.js` gilt in allen Welten. `build_welt.py` und `einbau_welt12.py` setzen es ein; nach Änderungen beide laufen lassen.
+Die Bewegungen `Walk` und `Sit` sind von Astra (PR 44, Skript `3d/models/build_bewegung.mjs`).
+
+- Leute schlendern höchstens etwa 5,5 m um ihren Platz und setzen sich auf Bänke (bis zu fünf neue je Welt, Platz wird beim Start gesucht).
+- Kommt der Forscher näher als 3,2 m oder ist die Person angetippt, bleibt sie stehen oder sitzen.
+- Fest stehen Trainer, Busfahrer, Prof. Kolbe, Hanne und der Arenawächter (`LEUTE_FEST`).
+- Die Figurenroutine kennt jetzt 0 Ruhe, 1 Grüßen, 2 Erklären, 3 Gehen, 4 Sitzen (`a.pose`, Blickrichtung `a.blick`).
+- Test: `?dbg` gibt `window.LEUTE`.
+
 ## Grafik-Stufen in allen Welten (21.12.2026)
 
 `3d/grafik.js` gilt in **allen Welten**:

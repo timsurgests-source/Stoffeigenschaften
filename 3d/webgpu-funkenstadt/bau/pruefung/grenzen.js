@@ -1,0 +1,11 @@
+// Misst Download, Grafikspeicher, Dreiecke und Zeichenaufrufe an mehreren Orten:  node bau/pruefung/grenzen.js [stufe] [B H]
+// Grenzen: hoechstens 1 bis 1,5 Mio. Dreiecke je Bild, um 250 Zeichenaufrufe, 350 MB Grafikspeicher, 40 bis 50 MB Download
+const srv=require('./srv'),{chromium}=require('playwright');const [,,ST='1',B_='1180',H_='820']=process.argv;
+(async()=>{const b=await chromium.launch({channel:'chromium',args:['--enable-unsafe-webgpu','--use-webgpu-adapter=swiftshader','--use-vulkan=swiftshader','--enable-features=Vulkan','--use-angle=vulkan']});
+ const p=await(await b.newContext({viewport:{width:+B_,height:+H_},reducedMotion:'reduce'})).newPage(),netz={};p.on('pageerror',e=>console.log('FEHLER',e.message.slice(0,300)));
+ p.on('response',async r=>{const n=+r.headers()['content-length']||0,u=r.url().replace(/^.*?\/\/[^/]*\//,'').split('?')[0];netz[u]=n});const summe=()=>Object.values(netz).reduce((a,b)=>a+b,0)/1048576;
+ await p.goto(await srv()+`/3d/webgpu-funkenstadt/index.html?test=1&spiel=1&px=1&s=.25&stufe=${ST}&dbg=1&kap=5`);await p.waitForFunction(()=>window.BEREIT||window.FEHLER,null,{timeout:90000});
+ console.log('Download bis zum Start',summe().toFixed(1),'MB in',Object.keys(netz).length,'Dateien');const gr=Object.entries(netz).sort((a,b)=>b[1]-a[1]).slice(0,12).map(([k,v])=>(v/1048576).toFixed(1)+' '+k.split('/').slice(-2).join('/'));console.log(' groesste:',gr.join(' | '));
+ const orte={markt:[3.5,16.5,3.14],bahnhof:[56,3.5,0],schmiede:[-45,16,1.57],park:[0,66,3.14],testfeld:[70,60,1.2],gras:[64,88,3.14],garten:[-74,-14,1.57],strasse:[30,2,1.57]};
+ const r=await p.evaluate(async orte=>{const aus=[];for(const k in orte){const [x,z,g]=orte[k];spiel.held.pos.set(x,spiel.held.pos.y,z);spiel.held.dreh=g;spiel.S.gier=g+Math.PI;W.dt=1/30;for(let i=0;i<3;i++){W.t+=1/30;U.zeit.value=W.t;for(const f of W.takt)f(1/30)}const i=W.R.info;i.autoReset=false;i.reset();W.R.updateFrame?.();B.kette.render();aus.push([k,i.render.triangles,i.render.drawCalls,Math.round(i.memory.total/1048576)]);await new Promise(r=>setTimeout(r,30))}return aus},orte);
+ for(const [k,t,d,m] of r)console.log(k.padEnd(10),(t/1e6).toFixed(2)+' Mio. Dreiecke',d+' Aufrufe',m+' MB');console.log('Download danach',summe().toFixed(1),'MB');await b.close();process.exit(0)})().catch(e=>{console.log('ABBRUCH',e.message.slice(0,500));process.exit(1)});
