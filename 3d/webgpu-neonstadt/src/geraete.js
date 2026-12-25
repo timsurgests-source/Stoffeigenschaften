@@ -17,10 +17,10 @@ class Aufbau{
   gruppe:new T.Group(),b:new Bau(),gl:new Glasbau(),teile:[],klang:[],innen:1,tag:1})}
  dazu(...o){this.gruppe.add(...o.map(x=>x.m||x));return this}
  gef(art,x,y=0,o){const q=new Gefaess(art,{ohneFuss:y>.003,...o});q.g.position.set(x,y,0);this.gruppe.add(q.g);return q}
- fertig(takt){if(this.b.g.length)this.gruppe.add(this.b.netz());if(this.gl.g.length)this.gruppe.add(this.gl.netz());this.takt=p=>{raum.brenner.intensity=0;takt(p);raumDimmen(this.innen,this.tag)};return this}
+ fertig(takt){if(this.b.g.length)this.gruppe.add(this.b.netz());if(this.gl.g.length)this.gruppe.add(this.gl.netz());this.takt=p=>{raum.flammen.forEach(l=>{l.intensity=0});takt(p);raumDimmen(this.innen,this.tag)};return this}
  welt(x,y,z){return this.gruppe.localToWorld(V(x,y,z))}
- licht(x,y,z,f,st){if(st<raum.brenner.intensity)return;raum.brenner.position.copy(this.welt(x,y,z));raum.brenner.color.setRGB(...f);raum.brenner.intensity=st}
- weg(){this.gruppe.removeFromParent();this.gruppe.traverse(o=>{if(o.isInstancedMesh)o.dispose();else if(o.geometry)o.geometry.dispose();o.userData.ab?.()});raum.brenner.intensity=0;raumDimmen(1,1)}
+ licht(x,y,z,f,st,i=0){const l=raum.flammen[i];if(st<l.intensity)return;l.position.copy(this.welt(x,y,z));l.color.setRGB(...f);l.intensity=st}
+ weg(){this.gruppe.removeFromParent();this.gruppe.traverse(o=>{if(o.isInstancedMesh)o.dispose();else if(o.geometry)o.geometry.dispose();o.userData.ab?.()});raum.flammen.forEach(l=>{l.intensity=0});raumDimmen(1,1)}
 }
 // Materialien mit eigenem Shader nur einmal bauen: sonst ruckelt es bei jeder Auswahl
 const M={},einmal=(n,f)=>M[n]||=f();

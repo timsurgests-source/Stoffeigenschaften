@@ -107,11 +107,12 @@ function takt(dt){
 const LICHTER=['himmel','sonne','sonneFarbe','lampen'];let merk={},blitMat=null;
 // Mehrere Bilder hintereinander zeichnen. three.js rechnet pro Bildnummer nur einmal, darum wird sie hier selbst weitergezaehlt
 const zaehl=()=>W.R.updateFrame(),bilder=n=>{for(let i=0;i<n;i++){zaehl();W.bild(1/60)}};
-// Ein frisches Bild vom Markt fuer den Blick aus dem Fenster: Die Kamera steht dafuer oben am Labor und schaut zum Funkenturm
+// Ein frisches Bild vom Platz fuer den Blick aus dem Fenster: Die Kamera steht dafuer hoch ueber dem Platz und schaut zur grossen Tafel
+const FOTO=[[16,9,8],[0,13,-24]];
 function fensterBild(){
- const k=W.kamera,F=raum.foto,t=Math.max(Math.tan(32*GRAD),1/k.aspect);k.fov=2*Math.atan(t)/GRAD;k.position.set(-16,7.5,-12.6);k.up.set(0,1,0);k.lookAt(0,11.5,1);k.updateProjectionMatrix();k.updateMatrixWorld();
+ const k=W.kamera,F=raum.foto,t=Math.max(Math.tan(32*GRAD),1/k.aspect);k.fov=2*Math.atan(t)/GRAD;k.position.set(...FOTO[0]);k.up.set(0,1,0);k.lookAt(...FOTO[1]);k.updateProjectionMatrix();k.updateMatrixWorld();
  B.neustart();bilder(6);
- const v=new T.PerspectiveCamera();v.lookAt(-Math.hypot(16,13.6),4,0);F.M.value.multiplyMatrices(k.projectionMatrix,new T.Matrix4().makeRotationFromQuaternion(v.quaternion).invert());   // im Raum liegt der Turm genau hinter dem mittleren Fenster
+ const v=new T.PerspectiveCamera();v.lookAt(-Math.hypot(FOTO[1][0]-FOTO[0][0],FOTO[1][2]-FOTO[0][2]),FOTO[1][1]-FOTO[0][1],0);F.M.value.multiplyMatrices(k.projectionMatrix,new T.Matrix4().makeRotationFromQuaternion(v.quaternion).invert());   // im Raum liegt die Tafel genau hinter der Fenstermitte
  if(!blitMat){blitMat=new T.NodeMaterial();blitMat.quelle=texture(B.taau._resolveRenderTarget.texture);blitMat.colorNode=blitMat.quelle.sample(uv());blitMat.quad=new T.QuadMesh(blitMat)}blitMat.quelle.value=B.taau._resolveRenderTarget.texture;W.R.setRenderTarget(F.t);blitMat.quad.render(W.R);W.R.setRenderTarget(null);
 }
 // alle Geraete einmal zeichnen, damit spaeter beim Auswaehlen nichts ruckelt

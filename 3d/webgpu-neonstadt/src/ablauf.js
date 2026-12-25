@@ -93,7 +93,7 @@ async function neues(){if(!K.da||laeuft||K.B.busy())return;const n=A.kapitel();i
 A.hoeren=()=>{
  const B=K.B;B.onNeu=async weiter=>{await neues();weiter()};
  B.onFinale=async weiter=>{laeuft=true;try{spiel.kapitel=5;await finale()}finally{laeuft=false}weiter()};
- B.onScreen=n=>{if(n==='lab3'&&!spiel.drin)labor.betreten();if(n==='enc')treffen(null)};K.reise=async w=>{Ton.spiel('travel');spiel.merken();O.blende.style.opacity=1;await warte(500);location.href=w};
+ B.onScreen=n=>{if(n==='lab6'&&!spiel.drin)labor.betreten();if(n==='enc')treffen(null)};K.reise=async w=>{Ton.spiel('travel');spiel.merken();O.blende.style.opacity=1;await warte(500);location.href=w};
 };
 // Nach dem Anflug: beim ersten Mal Name und Hilfe, dann duerfen die Fenster des Kerns kommen
 A.begruessung=async()=>{if(!K.da)return;if(spiel.neu){spiel.neu=false;if(K.neu)await name();await hilfe(true)}kernZeigen();stand()};
