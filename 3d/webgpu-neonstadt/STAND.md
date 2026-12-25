@@ -1,7 +1,8 @@
 # Stand: Neonstadt (Welt 6) als neue WebGPU-Welt
 
 Auftrag: `../webgpu/AUFTRAG_NEUE_STADT.md` und `../webgpu/AUFTRAG_NEONSTADT.md` (zuerst lesen, dort stehen alle Regeln). Gearbeitet wird **nur in diesem Ordner**, auf dem Zweig `claude/great-gauss-p3om4z`.
-Das bisherige Neonstadt (`3d/welt.html?w=6`) bleibt, die neue Stadt ist im Spiel nicht verlinkt. Pull Request nur nach ausdrücklichem Ja des Nutzers.
+Das bisherige Neonstadt (`3d/welt.html?w=6`) bleibt, die neue Stadt ist im Spiel nicht verlinkt.
+Am 25.12.2026 auf das Ja des Nutzers ins Hauptprojekt übernommen. Weitere Änderungen: neuer Zweig vom Hauptzweig, neuer Pull Request, wieder nur nach seinem ausdrücklichen Ja.
 
 ## Fertig
 1. **Gerüst:** Kopie des fertigen Funkenstadt, Kern auf Welt 6 umgestellt (Aufträge, Gespräche, Kapitel, Elementkartei, Alltagsfunde, Bus, eigener Merkplatz `stoffmon3d-ort-webgpu-6`).
@@ -18,7 +19,7 @@ Das bisherige Neonstadt (`3d/welt.html?w=6`) bleibt, die neue Stadt ist im Spiel
 
 ## Offen
 - Auf einem echten iPad mit Safari ansehen: Bedienung, Tempo, Klang. Das ging hier nicht (der Prüfrechner hat keine Grafikkarte und keinen Lautsprecher).
-- Entscheidung des Nutzers: Pull Request ins Hauptprojekt? Bekommt die neue Stadt im Spiel einen Knopf?
+- Entscheidung des Nutzers: Bekommt die neue Stadt im Spiel einen Knopf?
 
 ## Geprüft
 Alles am 25.12.2026 mit der fertigen Fassung, im Testbrowser ohne Grafikkarte:
