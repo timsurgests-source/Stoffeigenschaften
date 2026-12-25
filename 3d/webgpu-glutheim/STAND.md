@@ -48,7 +48,7 @@
 - `bau/neu.sh`: In einem frischen Arbeitsordner brach der Bau von Stadt und Labor ab, weil die vereinfachten Modelle fehlten. Jetzt holt sich das Skript, was fehlt, und baut in der richtigen Reihenfolge.
 - `bau/pruefung/stueck.js`: Neuere Chromium-Fassungen (159) zeigen WebGPU auf Bildschirmfotos schwarz. Das Bild wird jetzt direkt aus der Zeichenfläche geholt (`abzug`). `echt.js` hat den Fehler noch: Die Meldungen stimmen, das Bild ist schwarz.
 - Aus Funkenstadt übernommen (dort gefunden, Liste in deren `STAND.md`):
-  - `src/gras.js`: Ein Kommentar verschluckte `m.normalNode`, die nahen Halme bekamen das falsche Licht.
+  - `src/gras.js`, Zeile 58: Ein Kommentar verschluckte `m.normalNode`. Alle Halme bekamen das falsche Licht: mittags zu dunkel, in der Ferne dunkle Tupfen. In der laufenden Welt nachgeprüft, alle Gras-Stufen nutzen die Zeile jetzt.
   - `src/welt.js` (`funkeln`, `schein`), `src/bild.js`, `bau/buendeln.mjs`: Die Glättung über mehrere Bilder zerlegte schnelle Funken und Flammen, die Nachschärfung machte schwarze Ränder daraus. Schnelles Licht trägt jetzt ein Merkmal und wird frisch gezeigt. Lichtscheine und Rauch schreiben keine Bewegungsdaten mehr (`ohneBewegung`). Beim Bündeln werden dafür zwei Stellen in three.js geändert; passt eine neue Fassung nicht mehr, bricht das Bündeln mit einer Meldung ab.
   - `src/baeume.js`: Stamm und Laub genau zwischen Kamera und Figur werden durchsichtig (`U.loch`).
   - `bau/gelaende_netz.mjs`: Der Boden besteht aus gleichmäßigen Dreiecken, ohne hauchdünne Splitter an den Plattenrändern.
