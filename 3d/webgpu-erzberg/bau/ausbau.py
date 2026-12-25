@@ -15,26 +15,26 @@ def haut(M,G,layer,tint=(1,1,1),extra=0,uvs=1.,mitte=None):    # glatte Flaeche 
         for j in range(b-1):q=i*b+j;I+=[q,q+b,q+1,q+1,q+b,q+b+1] if not um else [q,q+1,q+b,q+1,q+b+1,q+b]
     M.add(G.reshape(-1,3),n.reshape(-1,3),U.reshape(-1,2),I,layer,tint,extra)
 _GL={}
-def glyphe(c,font):
-    if (c,font) in _GL:return _GL[c,font]
+def glyphe(c,font,grob=.006):
+    if (c,font,grob) in _GL:return _GL[c,font,grob]
     fo=ImageFont.truetype(f'/usr/share/fonts/truetype/liberation/{font}.ttf',480);cap=fo.getbbox('H');s=1/(cap[3]-cap[1]);b=fo.getlength(c);im=Image.new('L',(int(b)+200,900));ImageDraw.Draw(im).text((100,100),c,255,font=fo)
     K,H_=cv2.findContours((np.array(im)>127).astype(np.uint8),cv2.RETR_CCOMP,cv2.CHAIN_APPROX_NONE);pt=lambda k:[((x-100)*s,(100+cap[3]-y)*s) for x,y in k[:,0]];L=[]
     for i,k in enumerate(K):
         if H_[0][i][3]<0 and len(k)>8:
             lo=[];j=H_[0][i][2]
             while j>=0:lo+=[pt(K[j])] if len(K[j])>8 else [];j=H_[0][j][0]
-            L.append(Polygon(pt(k),lo).simplify(.006).buffer(0))
-    _GL[c,font]=(L,b*s);return _GL[c,font]
+            L.append(Polygon(pt(k),lo).simplify(grob).buffer(0))
+    _GL[c,font,grob]=(L,b*s);return _GL[c,font,grob]
 def breite(text,font='LiberationSerif-Bold',weit=.06):return sum(glyphe(c,font)[1]+weit for c in text)-weit   # Breite einer Zeile bei Buchstabenhoehe 1
 def schrift(M,f,text,u,v,h,layer='putz',tint=(1,1,1),w=0.,d=.02,extra=0,font='LiberationSerif-Bold',weit=.06): # Buchstaben als Koerper, Mitte bei (u,v), Hoehe der Grossbuchstaben h
     from shapely.affinity import affine_transform as af
     br=sum(glyphe(c,font)[1]+weit for c in text)-weit;x=u-br*h/2
-    for c in text:
-        L,b=glyphe(c,font)
+    for c in text:                                    # kleine Schrift: flach und mit weniger Ecken, Seitenflaechen saehe man nicht
+        L,b=glyphe(c,font,.016 if h<.16 else .009 if h<.3 else .006)
         for p in L:
             for q in (p.geoms if hasattr(p,'geoms') else [p]):
                 q=af(q,(h,0,0,h,x,v-h/2));M.flaeche(f,q,layer,tint,raster=99,w=w+d,extra=extra)
-                if d>.004:
+                if d>.004 and (h>.13 or d>.02):
                     M.leibung(f,Polygon(q.exterior),w+d,w,layer,np.asarray(tint)*.75,aussen=True,teil=99)
                     for r in q.interiors:M.leibung(f,Polygon(r),w+d,w,layer,np.asarray(tint)*.6,teil=99)
         x+=(b+weit)*h

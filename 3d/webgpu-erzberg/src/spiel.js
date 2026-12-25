@@ -13,6 +13,7 @@ import {B} from './bild.js';
 import {weg} from './weg.js';
 import {N,sichern,funde} from './stand.js';
 import {stadt} from './stadt.js';
+import {betrieb} from './betrieb.js';
 import {A,stand,ziel} from './ablauf.js';
 import {Ton} from './ton.js';
 import {knoepfe} from './buch.js';
@@ -133,7 +134,7 @@ function takt(dt){
  {const f=S.redet||letzt,z=S.redet||f?S.zeig:0;if(S.redet)letzt=S.redet;const t=Math.max(z<.02?0:z,blick?.tief?bw:0);B.g.tief.value=t;if(blick?.tief)B.g.fokus.value=blick.tief;else if(f)B.g.fokus.value=W.kamera.position.distanceTo(_v.copy(f.pos).setY(f.pos.y+f.hoehe*.7))}
  held.sicht=S.ist>.8&&!(blick&&blick.ohneHeld&&bw>.35);U.loch.value+=((spiel.fahrt||spiel.frei||blick||!held.sicht?0:1)-U.loch.value)*(1-Math.exp(-dt*6));W.kamera.updateMatrixWorld();figurenTakt(dt);anzeige();
 }
-const voll=(x,z)=>{for(const l of [leute,tiere])for(const f of l)if(f.sicht&&(f.pos.x-x)**2+(f.pos.z-z)**2<.34&&(f.pos.x-x)**2+(f.pos.z-z)**2<(f.pos.x-held.pos.x)**2+(f.pos.z-held.pos.z)**2)return true;return false};
+const voll=(x,z)=>{for(const l of [leute,tiere])for(const f of l)if(f.sicht&&(f.pos.x-x)**2+(f.pos.z-z)**2<.34&&(f.pos.x-x)**2+(f.pos.z-z)**2<(f.pos.x-held.pos.x)**2+(f.pos.z-held.pos.z)**2)return true;return betrieb.belegt(x,z)&&!betrieb.belegt(held.pos.x,held.pos.z)};
 // Schilder in der Welt
 const _v=V(0,0,0),_w=V(0,0,0);export function bildort(p){_v.copy(p).project(W.kamera);const hinter=_v.clone().set(p.x,p.y,p.z).applyMatrix4(W.kamera.matrixWorldInverse).z>0;return{x:(_v.x*.5+.5)*innerWidth,y:(.5-_v.y*.5)*innerHeight,hinter}}
 const marken=[];let tafelT=0,tafelR=0,tafelB=0;                             // rechter und unterer Rand der Auftragstafel: dort sollen keine Zeichen liegen

@@ -119,18 +119,19 @@ fels=ss(.78,1.15,stei+n1*.12)*ss(-1.,1.5,am);leg(4,fels*np.maximum(drin,ss(.95,1
 leg(5,ss(.4,-1.2,ks)*.9);leg(2,ss(.4,-1.,ks)*ss(-.2,.4,n2+n3*.2)*.8);leg(1,ss(-1.,-4,ks)*ss(-.35,.3,n1+n2*.4)*.72);leg(2,(gang&~unterm)*.9)
 wm=np.zeros((N,N));sm=np.zeros((N,N));pm=np.zeros((N,N));land_=ss(-.1,.4,am)
 for w in WG:
-    d=linie(w['k']);t=(1-ss(w['b']*.80,w['b']*1.12+.15,d+rausch(1.2,120)*(.30 if w['art']==5 else .12)))*land_
+    d=linie(w['k']);t=(~unterm)*(1-ss(w['b']*.80,w['b']*1.12+.15,d+rausch(1.2,120)*(.30 if w['art']==5 else .12)))*land_
     if w['art']==5:leg(5,t*.97);wm=np.maximum(wm,t)
     elif w['art']==7:pm=np.maximum(pm,t)
     else:sm=np.maximum(sm,t)
 hof=1-ss(0,3.0,hd+n1*.8+n3*.3);leg(5,hof*.72)
 hh=1-ss(-1.,1.6,recht(*HUETTENHOF)+n1*1.2);leg(5,hh*.95);leg(2,hh*ss(-.1,.45,n2+n1*.5)*.75);sp=1-ss(-1.2,1.4,recht(*SCHROTTPLATZ)+n1*1.2);leg(5,sp*.95);leg(2,sp*ss(0,.5,n1+n2*.5)*.8)
 leg(5,(1-ss(-.6,1.,recht(4,36,-41,-20)+n1*.8))*.9);leg(2,(1-ss(-.6,1.,recht(4,36,-41,-22)+n1*.8))*ss(0,.5,n2+n1*.4)*.7)                                    # Hof am Schacht
-gl=1-ss(1.05,1.6,eb+n3*.2);leg(6,gl*land_*.55);leg(2,gl*land_*.62)                                                                                         # Schotter der Erzbahn
+gl=(1-ss(1.05,1.6,eb+n3*.2))*(~unterm);leg(6,gl*land_*.55);leg(2,gl*land_*.62)                                                                                         # Schotter der Erzbahn
 leg(0,1-ss(-.1,.5,recht(*MARKT)+n3*.25));leg(0,sm*(X<fx_));leg(0,sm);leg(0,1-ss(-.2,.7,np.minimum(recht(3,16,72,81.4),recht(57,63.4,19,43))+n3*.3))                              # Markt, Strassen, Haltestelle, Hof der Feuerwehr
 leg(7,(1-ss(-.1,.35,recht(TERRASSE[0]+.2,42.,TERRASSE[2],TERRASSE[3])))*land_);leg(7,(1-ss(-.1,.4,recht(-35.6,-24.,31.,49.)+n3*.2))*.98);leg(7,pm);leg(0,(1-ss(-.1,.6,recht(57.4,63.,-14.4,6.4)+n3*.3))*.97)
 r_=np.hypot(X,ZZ-1.);leg(7,ss(4.4,4.25,r_)*ss(3.1,3.25,r_));leg(7,(abs(abs(X)-15.)<.32)*(1-ss(-.6,-.3,recht(*MARKT)))*1.);leg(7,(abs(abs(ZZ-1)-14.)<.32)*(1-ss(-.6,-.3,recht(*MARKT)))*1.)
 leg(6,ss(.55,.05,am+n1*.35)*1.);leg(4,ss(.15,-.1,am)*ss(.25,.6,rausch(1.8,161)+.1)*.8);leg(4,(mauer>0)*ss(.6,.2,am)*(am>0)*.9)
+leg(4,cv2.GaussianBlur(cv2.dilate((stei>2.2).astype(np.uint8),np.ones((5,5),np.uint8)).astype(np.float32),(3,3),.6)*(ZZ<-63)*(am>-.6)*(1-drin*.6))                       # Steilwaende (Wasserfall, Portale) sind bis zur Kante aus Fels
 b/=b.sum(0)
 # --- Laub: unter den Birken und am Waldrand liegen gelbe Blaetter, auch auf dem Pflaster
 laub=np.zeros((N,N))

@@ -67,8 +67,8 @@ export function stand(){
 // Die Stadt aendert sich mit jedem geschafften Kapitel (kap = laufendes Kapitel 1 bis 5, 6 = alles geschafft). Der Nebel lichtet sich dabei Stueck fuer Stueck
 export const DUNST=[1,1,.74,.52,.33,.17,0];
 function stadtbild(kap){
- const a=spiel.dinge.find(d=>d.id==='aurelius').f;stadt.info.kap=kap;for(let k=1;k<=5;k++)wechselSetzen('k'+k,kap>k);U.k1.value=+(kap>1);U.k2.value=+(kap>2);U.gold.value=+(kap>5);U.dunst.value=DUNST[kap];
- if(kap>5&&!a.fertig){a.fertig=1;a.pos.set(72.6,spiel.steh(72.6,53.2),53.2);a.dreh=a.grund=1.3;a.neu=true}                          // Aurelius hilft jetzt Rudi beim Sortieren
+ const a=spiel.dinge.find(d=>d.id==='aurelius')?.f;stadt.info.kap=kap;for(let k=1;k<=5;k++)wechselSetzen('k'+k,kap>k);U.k1.value=+(kap>1);U.k2.value=+(kap>2);U.gold.value=+(kap>5);U.dunst.value=DUNST[kap];
+ if(a&&kap>5&&!a.fertig){a.fertig=1;a.pos.set(72.6,spiel.steh(72.6,53.2),53.2);a.dreh=a.grund=1.3;a.neu=true}                          // Aurelius hilft jetzt Rudi beim Sortieren
 }
 // ---------- Etwas ansprechen ----------
 A.tu=async d=>{

@@ -3,9 +3,9 @@
 export const START=[4,66,Math.PI];
 export const LEUTE=[
  {id:'mira',x:-2.6,z:-16.6,d:[.15,1]},{id:'hugo',x:20.6,z:-8,d:[-1,.25]},{id:'sina',x:-18.4,z:-9.2,d:[1,.2]},{id:'jasper',x:-18.4,z:2.8,d:[1,.1]},
- {id:'ada',x:8.4,z:18.6,d:[.1,-1]},{id:'otto',x:57.6,z:-.4,d:[-1,.2]},{id:'hedda',x:-31.6,z:43.4,d:[1,.1]},{id:'frida',x:56.4,z:25,d:[-1,-.2]},
+ {id:'ada',x:8.4,z:18.6,d:[.1,-1]},{id:'otto',x:57.6,z:-.4,d:[-1,.2]},{id:'hedda',x:-29.2,z:43.6,d:[1,.1]},{id:'frida',x:56.4,z:25,d:[-1,-.2]},
  {id:'rudi',x:76.6,z:53.4,d:[-.2,-1]},{id:'aurelius',x:11.6,z:9.4,d:[-1,-.3]},{id:'ben',x:5.4,z:12.6,d:[-.5,1]},{id:'lea',x:-64,z:23.6,d:[.3,-1]},{id:'bus5',figur:'bodo_hafen',x:9.6,z:74.8,d:[-.7,-.7]},
- {id:'tr_e1',x:-46.6,z:-54.4,d:[.7,.7]},{id:'tr_e2',x:26.2,z:38.2,d:[-1,.1]},{id:'tr_e3',x:36.6,z:-32.4,d:[-.6,1]},
+ {id:'tr_e1',x:-46.6,z:-54.4,d:[.7,.7]},{id:'tr_e2',x:26.2,z:38.2,d:[-1,.1]},{id:'tr_e3',x:35.4,z:-34,d:[-.8,.6]},
 ];
 export const HAEUSER={zechenhaus:'Zechenhaus',huettenlabor:'Hüttenlabor',probierstube:'Probierstube',goldschmiede:'Goldschmiede',modellwerk:'Modell-Werkstatt',hochofen:'Hochofen',museum:'Bergbaumuseum',wertstoffhof:'Wertstoffhof'};
 // Schilder in der Reihenfolge des 2D-Spiels (t = eigener Text, weil Erzberg hier anders liegt als auf der 2D-Karte): Wegweiser am Markt, Haltestelle, Warnschild an der Erzhalde

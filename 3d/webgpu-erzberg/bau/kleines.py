@@ -30,8 +30,8 @@ def telegraf(M,P,boden,h=6.2):                                                  
     return [e[0]+UP*.3 for e in K]
 def blumenlore(M,x,y,z,g):                                                           # ausgediente Lore voller Blumen auf einem Stueck Gleis
     a=math.radians(g);d=v3(math.cos(a),0,-math.sin(a));o=v3(x,y,z);erzgleis(M,[(*(o-d*1.5)[[0,2]],y-.06),(*(o+d*1.5)[[0,2]],y-.06)]);stelle(M,erzwagen,x,y+.08,z,g,voll=False);q=M.rng;f=F(o+UP*.08,d,UP);G=[[f.p(-.88+1.76*i/6,1.13+.10*math.sin(math.pi*i/6)*math.sin(math.pi*j/4),-.60+1.2*j/4) for j in range(5)] for i in range(7)];haut(M,G,'weg',(.45,.42,.40),mitte=f.p(0,.2,0));C=((1.5,.12,.08),(1.6,.35,.45),(1.5,1.4,1.3),(1.5,.85,.12))
-    for i in range(46):u,w=q.uniform(-.84,.84),q.uniform(-.60,.60);kugel(M,f.p(u,1.26+q.uniform(-.03,.08),w),q.uniform(.08,.13),'wiese',np.array(ot.LAUB)*q.uniform(.8,1.3),n=5)
-    for i in range(70):u,w=q.uniform(-.86,.86),q.uniform(-.62,.62);kugel(M,f.p(u,1.36+q.uniform(-.04,.08),w),q.uniform(.030,.050),'putz',C[int((u+.86)/.44)%4],n=4)
+    for i in range(30):u,w=q.uniform(-.84,.84),q.uniform(-.60,.60);kugel(M,f.p(u,1.26+q.uniform(-.03,.08),w),q.uniform(.11,.17),'wiese',np.array(ot.LAUB)*q.uniform(.8,1.3),n=5)
+    for i in range(60):u,w=q.uniform(-.86,.86),q.uniform(-.62,.62);kugel(M,f.p(u,1.38+q.uniform(-.04,.08),w),q.uniform(.036,.056),'putz',C[int((u+.86)/.44)%4],n=4)
 def haldenkipper(M,x,y,z,g):                                                          # Gleisende auf der Halde: ein Wagen steht gekippt am Prellbock, unten liegt frischer Abraum
     a=math.radians(g);d=v3(math.cos(a),0,-math.sin(a));o=v3(x,y,z);erzgleis(M,[(*(o-d*5.6)[[0,2]],y),(*(o+d*1.6)[[0,2]],y)]);stelle(M,erzwagen,*(o-d*2.6+UP*.14),g);f=F(o+d*1.7,ein(np.cross(d,UP)),UP);[M.balken(f.p(s*.55,-.4,-.05),f.p(s*.55,1.0,-.05),.16,.16,tint=(.8,.68,.58)) for s in (-1,1)];M.balken(f.p(-.8,.72,-.10),f.p(.8,.72,-.10),.20,.22,tint=(1.,.86,.74));stelle(M,erzwagen,*(o-d*.1+UP*.14),g,voll=False)
 def ladebuehne(M,x,y,z,g):                                                            # im Kessel: Buehne aus Balken mit Rutsche, hier faellt das Erz in die Wagen (Rutsche zeigt nach f.w)
@@ -71,7 +71,7 @@ def beet(M,x0,x1,z0,z1,boden,saat=1,kuerbisse=5):                               
         for a,b in zip(P,P[1:]):M.balken(a,b,.55,.22,layer='weg',tint=(.55,.50,.48),fase=.08)
         for z in np.arange(z0+.35,z1-.2,.62):
             if q.random()<.18:continue
-            y=boden(x,z)+.08;r=q.uniform(.12,.19);[M.dreh((x,y+.02*k,z),[(r*(1.1-.25*k),.0),(r*(1.25-.3*k),.10+.03*k),(r*.9*(1-.3*k),.16+.05*k),(0,.13+.05*k)],7,'wiese',np.array((.75,1.05,.72))*q.uniform(.8,1.25)) for k in range(2)]
+            y=boden(x,z)+.08;r=q.uniform(.12,.19);M.dreh((x,y,z),[(r*1.1,.0),(r*1.25,.09),(r*.72,.19),(0,.17)],7,'wiese',np.array((.75,1.05,.72))*q.uniform(.8,1.25))
     for i in range(kuerbisse):x,z=q.uniform(x0,x1),z1+q.uniform(.1,.6);kuerbis(M,x,boden(x,z),z,q.uniform(.15,.27),i+saat)
 def seilrad_denkmal(M,x,y,z,g):                                                       # altes Seilscheibenrad auf einem Steinsockel
     f=rahmen(x,y,z,g);M.kasten(f,-1.15,1.15,-.3,.62,-.55,.55,'bruch',(.95,.94,.94),fase=.04,ohne='v',teil=1.);M.kasten(f,-1.3,1.3,.62,.78,-.68,.68,'quader',STEIN,fase=.03)

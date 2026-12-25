@@ -1,4 +1,4 @@
-// Eingescannte Modelle (Poly Haven, CC0): Basaltbloecke mit Moos, Totholz, Kisten, Pflanzkaesten, Hydranten. Ein Texturstapel (1024)
+// Eingescannte Modelle (Poly Haven, CC0): Felsbloecke, Totholz, Kisten, Oelfaesser, Pflanzkaesten, Hydranten, altes Werkzeug. Ein Texturstapel (1024)
 import * as T from 'three/webgpu';
 import {Fn,vec2,vec3,vec4,float,int,attribute,varying,uv,mix,max,dot,smoothstep,clamp,normalize,cameraViewMatrix,positionWorld,struct,select,texture} from 'three/tsl';
 import {W,U} from './welt.js';
@@ -6,7 +6,7 @@ import {S,nPack,ktxBild,stapel,NAMEN} from './schichten.js';
 import {netzLaden,netzSetzen,tangenten,zerlegen} from './netze.js';
 import {LAMPE,schalenLicht} from './gelaende.js';
 import {wechselDazu} from './stadt.js';
-export const scan={teile:{}};const Erg=struct({c:'vec3',r:'float',n:'vec3',e:'vec3',ao:'float'},'Scan'),FELS=NAMEN.indexOf('fels'),BILDER=[0,1,2,3,4,5,6,7,10,11,13,15,16];   // Dateinummern der Lagen (Reihenfolge wie LAGE in bau/scan_tex.py)
+export const scan={teile:{}};const Erg=struct({c:'vec3',r:'float',n:'vec3',e:'vec3',ao:'float'},'Scan'),FELS=NAMEN.indexOf('fels'),BILDER=[0,1,2,3,4,5,7,10,11,13,15,16,17,18,19];   // Dateinummern der Lagen (Reihenfolge wie LAGE in bau/scan_tex.py)
 function material(A_,N_,fels){
  const m=new T.MeshStandardNodeMaterial({metalness:0}),P=positionWorld,vT=varying(attribute('ton','vec4'),'vTon'),vI=varying(attribute('info','vec4'),'vInfo');
  const e=Fn(()=>{

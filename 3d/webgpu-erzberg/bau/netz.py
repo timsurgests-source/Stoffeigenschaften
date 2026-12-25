@@ -7,9 +7,10 @@ _S=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'schic
 ID={s['name']:i for i,s in enumerate(_S)};METER=[s['meter'] for s in _S]
 GLAS,LAMPE,FEUER,WASSER=1,2,3,4        # Sonderwerte (extra)
 v3=lambda *a:np.array(a,float)
-def ein(v):return v/max(1e-9,np.linalg.norm(v))
+def ein(v):v=np.asarray(v,float);return v/max(1e-9,math.sqrt(v.dot(v)))
+def kr3(a,b):a0,a1,a2=a;b0,b1,b2=b;return np.array((a1*b2-a2*b1,a2*b0-a0*b2,a0*b1-a1*b0),float)   # Kreuzprodukt zweier einzelner Vektoren (np.cross ist dafuer sehr langsam)
 class F:                                # Rahmen: Ursprung + Achsen u (rechts), v (hoch), w (nach aussen)
-    def __init__(s,o,u,v,w=None):s.o=np.array(o,float);s.u=ein(np.array(u,float));s.v=ein(np.array(v,float));s.w=np.cross(s.u,s.v) if w is None else ein(np.array(w,float))
+    def __init__(s,o,u,v,w=None):s.o=np.array(o,float);s.u=ein(np.array(u,float));s.v=ein(np.array(v,float));s.w=kr3(s.u,s.v) if w is None else ein(np.array(w,float))
     def p(s,u,v,w=0):return s.o+s.u*u+s.v*v+s.w*w
     def ab(s,u,v,w=0):return F(s.p(u,v,w),s.u,s.v,s.w)
     def dreh(s,g):c,n=math.cos(math.radians(g)),math.sin(math.radians(g));return F(s.o,s.u*c+s.w*-n if 0 else s.u*c-s.w*n,s.v)
@@ -20,15 +21,16 @@ class Netz:
         s.da.append(p);return True
     def add(s,P,N,UV,I,layer,tint=(1,1,1),extra=0):
         P=np.asarray(P,float);k=len(P);N=np.asarray(N,float);N=np.broadcast_to(N,(k,3)) if N.ndim==1 else N
-        if not np.any(UV):a=ein(np.cross((0,1,0) if abs(N[0][1])<.9 else (0,0,1),N[0]));UV=np.c_[P@a,-(P@np.cross(N[0],a))]   # ohne Musterkoordinaten wuerfelt die Grafikkarte das Licht aus
+        if not np.any(UV):a=ein(kr3((0,1,0) if abs(N[0][1])<.9 else (0,0,1),N[0]));UV=np.c_[P@a,-(P@kr3(N[0],a))]   # ohne Musterkoordinaten wuerfelt die Grafikkarte das Licht aus
         s.P.append(P);s.N.append(N);s.UV.append(np.asarray(UV,float));s.L.append(np.full(k,ID[layer] if isinstance(layer,str) else layer));s.T.append(np.broadcast_to(np.asarray(tint,float),(k,3)));s.X.append(np.full(k,extra) if np.isscalar(extra) else extra);s.I.append(np.asarray(I).reshape(-1,3)+s.n);s.n+=k
     def quad(s,a,b,c,d,layer,tint=(1,1,1),uv=None,extra=0,teil=0,off=None): # a unten links, b unten rechts, c oben rechts, d oben links (von aussen)
-        a,b,c,d=map(lambda q:np.asarray(q,float),(a,b,c,d));n=np.cross(b-a,d-a);n=ein(n if np.linalg.norm(n)>1e-9 else np.cross(c-b,a-b))
-        if n@n<.5:return                       # Flaeche ohne Ausdehnung
-        lu=np.linalg.norm(b-a);lv=np.linalg.norm(d-a);ox,oy=s.off if off is None else off
+        a,b,c,d=(q.tolist() if hasattr(q,'tolist') else [float(x) for x in q] for q in (a,b,c,d));ux,uy,uz=b[0]-a[0],b[1]-a[1],b[2]-a[2];vx,vy,vz=d[0]-a[0],d[1]-a[1],d[2]-a[2];nx,ny,nz=uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx;l=math.sqrt(nx*nx+ny*ny+nz*nz)
+        if l<=1e-9:px,py,pz=c[0]-b[0],c[1]-b[1],c[2]-b[2];qx,qy,qz=-ux,-uy,-uz;nx,ny,nz=py*qz-pz*qy,pz*qx-px*qz,px*qy-py*qx;l=math.sqrt(nx*nx+ny*ny+nz*nz)
+        if l<7e-10:return                      # Flaeche ohne Ausdehnung
+        n=np.array((nx/l,ny/l,nz/l));lu=math.sqrt(ux*ux+uy*uy+uz*uz);lv=math.sqrt(vx*vx+vy*vy+vz*vz);ox,oy=s.off if off is None else off
         if uv is None:uv=[(ox,oy),(ox+lu,oy),(ox+lu,oy-lv),(ox,oy-lv)]
         if teil and max(lu,lv)>teil*1.3:
-            nu,nv=max(1,round(lu/teil)),max(1,round(lv/teil));P=[];U=[];uv=np.array(uv,float)
+            nu,nv=max(1,round(lu/teil)),max(1,round(lv/teil));P=[];U=[];uv=np.array(uv,float);a,b,c,d=map(np.array,(a,b,c,d))
             for j in range(nv+1):
                 for i in range(nu+1):
                     x,y=i/nu,j/nv;g=((1-x)*(1-y),x*(1-y),x*y,(1-x)*y);P.append(a*g[0]+b*g[1]+c*g[2]+d*g[3]);U.append(uv[0]*g[0]+uv[1]*g[1]+uv[2]*g[2]+uv[3]*g[3])
@@ -72,12 +74,12 @@ class Netz:
                 p=[f.p(*a,w0),f.p(*b,w0),f.p(*b,w1),f.p(*a,w1)]
                 wa=abs(b[0]-a[0])>abs(b[1]-a[1]);d=abs(w1-w0)
                 uv=[(a[0],0),(b[0],0),(b[0],d),(a[0],d)] if wa else [(0,-a[1]),(0,-b[1]),(d,-b[1]),(d,-a[1])]
-                e=(b-a)/L;soll=(f.u*e[1]-f.v*e[0])*(1 if aussen else -1);n=np.cross(p[1]-p[0],p[3]-p[0]) # Umlauf so, dass die Flaeche in die Oeffnung (bzw. nach aussen) zeigt
+                e=(b-a)/L;soll=(f.u*e[1]-f.v*e[0])*(1 if aussen else -1);n=kr3(p[1]-p[0],p[3]-p[0]) # Umlauf so, dass die Flaeche in die Oeffnung (bzw. nach aussen) zeigt
                 q,uv=(p,uv) if n@soll>0 else (p[::-1],uv[::-1])
                 s.quad(*q,layer,tint,uv=uv,teil=teil);l+=L
     def kasten(s,f,u0,u1,v0,v1,w0,w1,layer,tint=(1,1,1),fase=0,ohne='',quer=False,teil=0,extra=0):
         # ohne: u U v V w W = Seite weglassen (klein = min, gross = max)
-        ox,oy=s.rng.random(2)*7;c=fase
+        ox,oy=s.rng.random(2)*7;c=fase if fase>.0085 else 0   # winzige Kanten sieht man nicht, sie kosten aber das Vierfache
         def sei(P,ux,uy):
             P=[f.p(*q) for q in P];a=np.array(ux,float);b=np.array(uy,float);uv=[(ox+a[i],oy-b[i]) for i in range(4)] if not quer else [(ox+b[i],oy-a[i]) for i in range(4)]
             s.quad(*P,layer,tint,uv=uv,teil=teil,extra=extra)
@@ -112,10 +114,10 @@ class Netz:
     def balken(s,a,b,br,ho,hoch=(0,1,0),layer='balken',tint=None,fase=.012,ohne=''): # Balken von a nach b, Maserung laengs
         a=np.asarray(a,float);b=np.asarray(b,float);d=b-a;L=np.linalg.norm(d);d/=max(L,1e-9);h=np.asarray(hoch,float)
         if abs(d@h)>.98:h=v3(1,0,0)
-        x=ein(np.cross(d,h));y=np.cross(x,d);f=F(a,x,d,np.cross(x,d));tt=(1,1,1) if tint is None else tint;t=np.asarray(tt)*(1+.16*(s.rng.random()-.5))
+        x=ein(kr3(d,h));y=kr3(x,d);f=F(a,x,d,kr3(x,d));tt=(1,1,1) if tint is None else tint;t=np.asarray(tt)*(1+.16*(s.rng.random()-.5))
         s.kasten(f,-br/2,br/2,0,L,-ho/2,ho/2,layer,t,fase=min(fase,br*.2,ho*.2),ohne=ohne,teil=1.6)
     def dreh(s,o,prof,n,layer,tint=(1,1,1),achse=(0,1,0),von=0.,bis=2*math.pi,umf=None,extra=0,glatt=True,deckel=False,uvs=1.): # Drehkoerper, Profil [(r,h)...] von unten nach oben
-        o=np.asarray(o,float);y=ein(np.asarray(achse,float));x=ein(np.cross(y,v3(0,0,1)) if abs(y[2])<.9 else np.cross(y,v3(1,0,0)));z=np.cross(x,y);rm=max(p[0] for p in prof);U=2*math.pi*rm*uvs if umf is None else umf;P=[];N=[];UV=[];I=[];l=0;pr=np.array(prof,float);oy=s.rng.random()*3
+        o=np.asarray(o,float);y=ein(np.asarray(achse,float));x=ein(kr3(y,v3(0,0,1)) if abs(y[2])<.9 else kr3(y,v3(1,0,0)));z=kr3(x,y);rm=max(p[0] for p in prof);U=2*math.pi*rm*uvs if umf is None else umf;P=[];N=[];UV=[];I=[];l=0;pr=np.array(prof,float);oy=s.rng.random()*3
         nn=[]
         for i in range(len(pr)):
             a=pr[max(0,i-1)];b=pr[min(len(pr)-1,i+1)];d=b-a;nn.append(ein(np.array([d[1],-d[0]])))
@@ -135,7 +137,7 @@ class Netz:
     def rohr(s,pkt,r,layer,tint=(1,1,1),n=8,uvs=1.,extra=0):      # rundes Rohr/Seil entlang von Punkten
         pkt=[np.asarray(p,float) for p in pkt];P=[];N=[];UV=[];I=[];l=0;up=v3(0,1,0)
         for i,p in enumerate(pkt):
-            d=ein(pkt[min(i+1,len(pkt)-1)]-pkt[max(i-1,0)]);x=np.cross(d,up);x=ein(x if np.linalg.norm(x)>.05 else np.cross(d,v3(1,0,0)));y=np.cross(x,d);rr=r[i] if hasattr(r,'__len__') else r
+            d=ein(pkt[min(i+1,len(pkt)-1)]-pkt[max(i-1,0)]);x=kr3(d,up);x=ein(x if np.linalg.norm(x)>.05 else kr3(d,v3(1,0,0)));y=kr3(x,d);rr=r[i] if hasattr(r,'__len__') else r
             if i:l+=np.linalg.norm(p-pkt[i-1])
             for j in range(n+1):t=2*math.pi*j/n;c=x*math.cos(t)+y*math.sin(t);P.append(p+c*rr);N.append(c);UV.append((2*math.pi*rr*j/n*uvs,-l))
         for i in range(len(pkt)-1):

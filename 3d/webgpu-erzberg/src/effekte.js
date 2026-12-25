@@ -1,4 +1,4 @@
-// Lebendige Kleinigkeiten: Flammen und Funkenflug, Rauch und Dampf, Dohlen, Schmetterlinge, schwebender Staub (nachts Gluehwuermchen), Goldfunken, Futter, Feuerwerk
+// Lebendige Kleinigkeiten: Flammen und Funkenflug, Rauch und Dampf, gluehende Spritzer, Dohlen, Fledermaeuse, fallende Birkenblaetter, Schmetterlinge, schwebender Staub, Goldfunken, Futter, Feuerwerk
 import * as T from 'three/webgpu';
 import {Fn,exp as exp_,vec2,vec3,vec4,float,attribute,varying,positionLocal,positionPrevious,positionView,positionWorld,normalLocal,cameraPosition,cameraViewMatrix,cameraProjectionMatrix,screenUV,mix,max,min,abs,sin,cos,fract,floor,smoothstep,pow,length,dot,cross,normalize,clamp,hash,instanceIndex,step,select,uniform,uniformArray,mod,int} from 'three/tsl';
 import {W,U,zufall,funkeln} from './welt.js';
@@ -12,27 +12,59 @@ const tafel=n=>{const q=new T.InstancedBufferGeometry();q.setAttribute('position
 const inst=(g,n,a,w)=>g.setAttribute(n,new T.InstancedBufferAttribute(new Float32Array(a),w));
 // Tafel, die zur Kamera schaut: Mitte in Welt-, Ecken in Kamera-Koordinaten
 const zurKamera=(mitte,ecke)=>{const c=cameraViewMatrix.mul(vec4(mitte,1)).toVar();c.xy.addAssign(ecke);return c};
-function rauch(szene){
- const Q=[],r=zufall(3),inf=stadt.info,an=(p,art,s)=>{const n=art===2?9:art?16:11;for(let i=0;i<n;i++)Q.push(p[0],p[1],p[2],s,(i+r()*.6)/n,art,r(),r())};
- inf.schlote.forEach((p,i)=>{if(p[3]>.9)an(p,1,1.1);else if(i%2===0)an(p,0,p[3])});          // Schornsteine: grosse dampfen, jeder zweite kleine raucht
- for(const p of [[6.8,20.7,-89.5],[-13,22,-99.8],[-12.5,26,-112.8],[18.2,22.7,-96],[-9.8,19.3,-81.2],[-22.8,19.5,-86.2]])an(p,1,-1.1);   // Dampf aus den warmen Ritzen im Aschefeld
- for(const a of [0,1.7,3.6,5.1])an([inf.meiler[0]+Math.cos(a)*1.5,inf.meiler[1]+.9,inf.meiler[2]+Math.sin(a)*1.5],0,.5);an(inf.meiler2,0,.45);an([inf.grill[0],inf.grill[1]+.2,inf.grill[2]],0,-.4);an([inf.ofen[0],inf.ofen[1]+.5,inf.ofen[2]],0,-.4);an([inf.lager[0],inf.lager[1]+.8,inf.lager[2]],0,-.8);
- an([-205,332,-860],1,24);                                                                                 // duenne Fahne ueber dem erloschenen Glutberg (Groesse > 3: riesig, weit weg)
- const n=Q.length/8,g=tafel(n),a=[],b=[];for(let i=0;i<n;i++){a.push(...Q.slice(i*8,i*8+4));b.push(...Q.slice(i*8+4,i*8+8))}inst(g,'quelle',a,4);inst(g,'art',b,4);
- const m=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false}),q=attribute('quelle','vec4'),k=attribute('art','vec4'),vU=varying(vec2(0),'vRauchU'),vA=varying(vec4(0),'vRauchA'),vP=varying(vec3(0),'vRauchP'),vT=varying(float(0),'vRauchT');
- m.vertexNode=Fn(()=>{
-  const innen=k.y.sub(1).max(0),kd=k.y.min(1),dauer=mix(9,13,kd),l=fract(U.zeit.div(dauer).add(k.x)).toVar(),w=U.wind.xz,kl=select(q.w.lessThan(0),float(.34),select(q.w.greaterThan(3),q.w,float(1))),wz=select(q.w.greaterThan(3),float(1),q.w),h=l.mul(mix(4.2,8.5,kd)).mul(float(1).sub(l.mul(.35))).mul(kl),zug=l.mul(l).mul(mix(6.5,8,kd)).add(l.mul(1.0)).mul(innen.mul(.93).oneMinus()).mul(kl),wb=vec2(sin(l.mul(7).add(k.z.mul(40)).add(U.zeit.mul(.6))),cos(l.mul(6).add(k.w.mul(40)).add(U.zeit.mul(.5)))).mul(l.mul(.75)).mul(kl);
-  const c=vec3(q.x.add(w.x.mul(zug)).add(wb.x),q.y.add(h),q.z.add(w.y.mul(zug)).add(wb.y)).toVar(),gr=mix(.26,1.95,pow(l,.75)).mul(mix(1,1.7,kd)).mul(wz.mul(.5).add(.6)).mul(select(q.w.greaterThan(3),q.w.mul(.55),float(1))),wi=k.z.mul(6.28).add(l.mul(k.w.sub(.5)).mul(2.6)),co=cos(wi),si=sin(wi),e=positionLocal.xy,ec=vec2(e.x.mul(co).sub(e.y.mul(si)),e.x.mul(si).add(e.y.mul(co))).mul(gr),v=zurKamera(c,ec).toVar();
-  vU.assign(positionLocal.xy);vA.assign(vec4(l,k.y,k.z,k.w));vP.assign(c);vT.assign(v.z);return cameraProjectionMatrix.mul(v)})();
- const e=Fn(()=>{
+// Bild einer Rauchwolke: u = Ort auf der Tafel, a = (Alter 0..1, Art, Zufall, Zufall), p = Ort, t = Tiefe. Art 0 = Holzrauch, 1 = Wasserdampf, 2 = Staub und Gichtgas (braun)
+const wolke=(vU,vA,vP,vT)=>Fn(()=>{
   const l=vA.x,u=vU,d=dot(u,u),sp=vec2(vA.z,vA.w).mul(3),n1=S.r.sample(u.mul(.17).add(sp).add(vec2(0,l.mul(.20)))),n2=S.r.sample(u.mul(.46).add(sp.mul(1.7)).sub(vec2(0,l.mul(.42)))),nn=n1.r.mul(.5).add(n1.b.mul(.25)).add(n2.g.mul(.25)).toVar(),form=smoothstep(.62,-.25,d.mul(.92).add(nn.sub(.5).mul(2.3)));
   const weich=clamp(vT.sub(tiefeZu(TZ.sample(screenUV).level(0).r)).div(.9),0,1),al=form.mul(smoothstep(1,.55,d)).mul(smoothstep(0,.10,l)).mul(pow(float(1).sub(l),1.35)).mul(mix(.20,.34,vA.y.min(1))).mul(weich);
-  const V=normalize(vP.sub(cameraPosition)),gegen=pow(max(dot(V,U.sonne),0),4),li=U.sonneFarbe.mul(u.y.mul(.07).add(nn.sub(.5).mul(.22)).add(.13).add(gegen.mul(.45))).add(himmelGrob(vec3(0,1,0)).mul(1.35)),in_=vA.y.sub(1).max(0),far=mix(vec3(.34,.32,.31),vec3(.92,.93,.94),vA.y.min(1)).mul(mix(vec3(1),vec3(.34,.24,.16),in_));
-  return vec4(mix(far.mul(li).mul(.62),nebelFarbe(V),nebelMenge(vP,cameraPosition)),al)})().toVar();
- m.colorNode=e.rgb;m.opacityNode=e.a;Object.assign(m,{blending:T.CustomBlending,blendSrc:T.SrcAlphaFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.OneFactor,blendDstAlpha:T.OneFactor});   // Deckkraft zaehlt nach oben: Merkmal fuer die Glaettung
- const me=new T.Mesh(g,m);me.name='Rauch';me.frustumCulled=false;me.renderOrder=26;szene.add(me);effekte.rauch=me;
+  const V=normalize(vP.sub(cameraPosition)),gegen=pow(max(dot(V,U.sonne),0),4),li=U.sonneFarbe.mul(u.y.mul(.07).add(nn.sub(.5).mul(.22)).add(.13).add(gegen.mul(.45))).add(himmelGrob(vec3(0,1,0)).mul(1.35)),glut=vec3(1,.30,.06).mul(U.schale).mul(float(26).div(dot(vP.sub(U.schaleOrt),vP.sub(U.schaleOrt)).add(14))),in_=vA.y.sub(1).max(0),far=mix(vec3(.34,.32,.31),vec3(.92,.93,.94),vA.y.min(1)).mul(mix(vec3(1),vec3(.44,.32,.25),in_));
+  return vec4(mix(far.mul(li.add(glut)).mul(.62),nebelFarbe(V),nebelMenge(vP,cameraPosition)),al)})().toVar();
+const rauchStoff=()=>new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false}),rauchFertig=(m,e)=>{m.colorNode=e.rgb;m.opacityNode=e.a;Object.assign(m,{blending:T.CustomBlending,blendSrc:T.SrcAlphaFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.OneFactor,blendDstAlpha:T.OneFactor})};   // Deckkraft zaehlt nach oben: Merkmal fuer die Glaettung
+function rauch(szene){
+ const Q=[],r=zufall(3),inf=stadt.info,an=(p,art,s,n=art?16:11)=>{for(let i=0;i<n;i++)Q.push(p[0],p[1],p[2],s,(i+r()*.6)/n,art,r(),r())},[ox,oy,oz]=inf.gicht;
+ inf.schlote.forEach((p,i)=>{if(p[3]>.9)an(p,1,p[3]);else if(i%2===0)an(p,0,p[3])});                       // Schornsteine: grosse dampfen, jeder zweite kleine raucht
+ for(const [x,y,z,s] of [[ox,oy+1,oz,1.7],[103,21,18,2.4],[104,18,1,2.0],[70,23.5,-4,1.5],[74,23.5,-4,1.3],[96,27,-13,1.4]])an([x,y,z],1,s,14);   // Dampf und Kuehlwasser ueber der Huette: davor steht morgens die tiefe Sonne
+ const n=Q.length/8,g=tafel(n),a=[],b=[];for(let i=0;i<n;i++){a.push(...Q.slice(i*8,i*8+4));b.push(...Q.slice(i*8+4,i*8+8))}inst(g,'quelle',a,4);inst(g,'art',b,4);
+ const m=rauchStoff(),q=attribute('quelle','vec4'),k=attribute('art','vec4'),vU=varying(vec2(0),'vRauchU'),vA=varying(vec4(0),'vRauchA'),vP=varying(vec3(0),'vRauchP'),vT=varying(float(0),'vRauchT');
+ m.vertexNode=Fn(()=>{
+  const kd=k.y.min(1),dauer=mix(9,13,kd),l=fract(U.zeit.div(dauer).add(k.x)).toVar(),w=U.wind.xz,h=l.mul(mix(4.2,8.5,kd)).mul(float(1).sub(l.mul(.35))),zug=l.mul(l).mul(mix(6.5,8,kd)).add(l),wb=vec2(sin(l.mul(7).add(k.z.mul(40)).add(U.zeit.mul(.6))),cos(l.mul(6).add(k.w.mul(40)).add(U.zeit.mul(.5)))).mul(l.mul(.75));
+  const c=vec3(q.x.add(w.x.mul(zug)).add(wb.x),q.y.add(h),q.z.add(w.y.mul(zug)).add(wb.y)).toVar(),gr=mix(.26,1.95,pow(l,.75)).mul(mix(1,1.7,kd)).mul(q.w.mul(.5).add(.6)),wi=k.z.mul(6.28).add(l.mul(k.w.sub(.5)).mul(2.6)),co=cos(wi),si=sin(wi),e=positionLocal.xy,ec=vec2(e.x.mul(co).sub(e.y.mul(si)),e.x.mul(si).add(e.y.mul(co))).mul(gr),v=zurKamera(c,ec).toVar();
+  vU.assign(positionLocal.xy);vA.assign(vec4(l,k.y,k.z,k.w));vP.assign(c);vT.assign(v.z);return cameraProjectionMatrix.mul(v)})();
+ rauchFertig(m,wolke(vU,vA,vP,vT));const me=new T.Mesh(g,m);me.name='Rauch';me.frustumCulled=false;me.renderOrder=26;szene.add(me);effekte.rauch=me;
 }
-// Dohlen kreisen um den Schlauchturm und ueber dem Steinbruch
+// Einzelne Wolken auf Zuruf: puff(Ort, s = Groesse, art 1 = Dampf, 2 = Rauch der Huette, 3 = Staub (sinkt), d = Dauer in s): Lok, Pfiff, Kippen, Abstich
+const PN=44,pw={o:uniformArray([...Array(PN)].map(()=>new T.Vector4(0,-500,0,-99)),'vec4'),a:uniformArray([...Array(PN)].map(()=>new T.Vector4(1,1,0,1)),'vec4'),nr:0,an:-99};
+export function puff(p,{s=1,art=1,d=5}={}){if(!pw.mesh)return;const i=pw.nr++%PN;pw.o.array[i].set(p.x,p.y,p.z,W.t);pw.a.array[i].set(s,art,Math.random(),d);pw.mesh.visible=true;pw.an=Math.max(pw.an,W.t+d)}
+function puffBau(szene){
+ const g=tafel(PN),m=rauchStoff(),vU=varying(vec2(0),'vPuffU'),vA=varying(vec4(0),'vPuffA'),vP=varying(vec3(0),'vPuffP'),vT=varying(float(0),'vPuffT');
+ m.vertexNode=Fn(()=>{const i=instanceIndex.toInt(),o=pw.o.element(i).toVar(),a=pw.a.element(i).toVar(),staub=step(2.5,a.y),l=U.zeit.sub(o.w).div(a.w).toVar(),da=step(0,l).mul(step(l,1)),h=l.mul(mix(3.4,.9,staub)).mul(float(1).sub(l.mul(.4))).sub(staub.mul(l.mul(l)).mul(.8)).mul(a.x.mul(.5).add(.5)),zug=l.mul(l).mul(3.2).add(l.mul(.6)).mul(mix(1,.4,staub));
+  const c=vec3(o.x.add(U.wind.x.mul(zug)),o.y.add(h),o.z.add(U.wind.z.mul(zug))).toVar(),gr=mix(.30,1.9,pow(l.clamp(0,1),.6)).mul(a.x).mul(da),wi=a.z.mul(6.28).add(l.mul(a.z.sub(.5)).mul(3)),co=cos(wi),si=sin(wi),e=positionLocal.xy,v=zurKamera(c,vec2(e.x.mul(co).sub(e.y.mul(si)),e.x.mul(si).add(e.y.mul(co))).mul(gr)).toVar();
+  vU.assign(positionLocal.xy);vA.assign(vec4(l.clamp(0,1),a.y.min(2),a.z,fract(a.z.mul(17))));vP.assign(c);vT.assign(v.z);return cameraProjectionMatrix.mul(v)})();
+ rauchFertig(m,wolke(vU,vA,vP,vT));const me=pw.mesh=new T.Mesh(g,m);me.name='Wolken';me.frustumCulled=false;me.renderOrder=26;me.visible=false;szene.add(me);W.takt.push(()=>{if(me.visible&&W.t>pw.an)me.visible=false});
+}
+// Gluehende Spritzer, die im Bogen fliegen: spritzer(Ort, weit = Schwung, n = Anteil, richt = zusaetzliche Richtung): Hammerschlag, Abstich, Thermit
+const SE=9,SJ=46,sw={o:uniformArray([...Array(SE)].map(()=>new T.Vector4(0,-500,0,-99)),'vec4'),a:uniformArray([...Array(SE)].map(()=>new T.Vector4(0,0,0,1)),'vec4'),b:uniformArray([...Array(SE)].map(()=>new T.Vector4(1,.62,.20,1)),'vec4'),nr:0,an:-99};
+export function spritzer(p,{weit=1,n=1,richt=[0,0,0],farbe=[1,.62,.20]}={}){if(!sw.mesh)return;const i=sw.nr++%SE;sw.o.array[i].set(p.x,p.y,p.z,W.t);sw.a.array[i].set(...richt,weit);sw.b.array[i].set(...farbe,n);sw.mesh.visible=true;sw.an=W.t+2}
+function spritzerBau(szene){
+ const g=tafel(SE*SJ),m=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false,blending:T.AdditiveBlending}),vU=varying(vec2(0),'vSpU'),vF=varying(vec4(0),'vSpF');
+ m.vertexNode=Fn(()=>{const i=instanceIndex.toInt().toVar(),e=i.div(SJ).toVar(),o=sw.o.element(e).toVar(),a=sw.a.element(e).toVar(),b=sw.b.element(e).toVar(),t=U.zeit.sub(o.w).toVar(),h1=hash(i.add(7).add(int(o.w.mul(31)))),h2=hash(i.add(913).add(int(o.w.mul(17)))),h3=hash(i.add(3301)),w=h1.mul(6.283),le=mix(.35,1.25,h3).mul(a.w.sqrt()).toVar(),l=t.div(le).toVar(),da=step(0,t).mul(step(l,1)).mul(step(h3,b.w));
+  const v0=vec3(cos(w).mul(h2.sqrt()).mul(2.1),mix(1.2,4.2,h3),sin(w).mul(h2.sqrt()).mul(2.1)).mul(a.w).add(a.xyz).toVar(),ort=z=>o.xyz.add(v0.mul(z)).sub(vec3(0,z.mul(z).mul(4.3),0)),P=ort(t).toVar(),Q=ort(t.sub(.028)).toVar();
+  const c=cameraViewMatrix.mul(vec4(P,1)).toVar(),c0=cameraViewMatrix.mul(vec4(Q,1)).toVar(),ri=normalize(c.xy.sub(c0.xy).add(1e-5)),qr=vec2(ri.y.negate(),ri.x),br=mix(.007,.016,h2),lg=length(c.xy.sub(c0.xy)).mul(.5).add(br);c.xy.assign(c.xy.add(c0.xy).mul(.5).add(ri.mul(positionLocal.y).mul(lg)).add(qr.mul(positionLocal.x).mul(br)).mul(1));c.xy.assign(mix(c0.xy,c.xy,da));
+  vU.assign(positionLocal.xy);vF.assign(vec4(mix(b.xyz,vec3(1,.92,.75),exp_(l.mul(-5))),smoothstep(1,.45,l).mul(da)));return cameraProjectionMatrix.mul(c)})();
+ m.colorNode=Fn(()=>funkeln(vF.xyz.mul(pow(max(float(1).sub(length(vU)),0),.8)).mul(vF.w).mul(U.fensterHell.mul(2.6).add(1.8))))();
+ const me=sw.mesh=new T.Mesh(g,m);me.name='Spritzer';me.frustumCulled=false;me.renderOrder=31;me.visible=false;szene.add(me);W.takt.push(()=>{if(me.visible&&W.t>sw.an)me.visible=false});
+}
+// Goldene Birkenblaetter taumeln durch die Luft: 70 Stueck in einem Feld um die Kamera
+function laub(szene){
+ const n=70,K=vec3(34,9,34),g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([0,0,-1,.62,.10,-.25,.50,.06,.45,0,0,1,-.50,.06,.45,-.62,.10,-.25],3));g.setIndex([0,1,5,1,2,5,2,4,5,2,3,4]);g.instanceCount=n;
+ const m=new T.MeshStandardNodeMaterial({roughness:.7,metalness:0,side:T.DoubleSide}),vF=varying(vec3(0),'vLaubF');
+ const lage=(zeit,merk)=>{const i=instanceIndex,h1=hash(i.add(3)),h2=hash(i.add(1201)),h3=hash(i.add(2417)),t=zeit.mul(mix(.62,1.05,h2)).add(h1.mul(60)).toVar(),y=t.mul(-1),wo=vec3(h1.mul(34).add(zeit.mul(U.wind.x).mul(.9)).add(sin(t.mul(1.9).add(h2.mul(9))).mul(.7)),h2.mul(9).add(y),h3.mul(34).add(zeit.mul(U.wind.z).mul(.9)).add(cos(t.mul(1.6).add(h1.mul(9))).mul(.7))),rel=mod(wo.sub(cameraPosition.mul(vec3(1,0,1))),K).toVar();
+  const x=rel.x.sub(17).toVar(),z=rel.z.sub(17).toVar(),d=length(vec2(x,z)),xz=vec2(x,z).add(cameraPosition.xz).toVar(),bo=G.hoeheT.sample(xz.add(128.25).div(256.5)).level(0).r,da=smoothstep(17,13,d).mul(smoothstep(.8,2.2,d)),gr=mix(.030,.050,h3).mul(da);
+  const a=t.mul(mix(2.2,4.1,h3)).add(h1.mul(6)),b=t.mul(mix(1.3,2.9,h1)).add(h2.mul(6)),c=h3.mul(6.28).add(t.mul(.7)),q=positionLocal.mul(gr).toVar(),q1=vec3(q.x.mul(cos(a)).sub(q.y.mul(sin(a))),q.x.mul(sin(a)).add(q.y.mul(cos(a))),q.z),q2=vec3(q1.x,q1.y.mul(cos(b)).sub(q1.z.mul(sin(b))),q1.y.mul(sin(b)).add(q1.z.mul(cos(b)))),q3=vec3(q2.x.mul(cos(c)).sub(q2.z.mul(sin(c))),q2.y,q2.x.mul(sin(c)).add(q2.z.mul(cos(c))));
+  if(merk){vF.assign(mix(vec3(.74,.44,.05),mix(vec3(.62,.24,.03),vec3(.80,.58,.10),h1),h2));normalLocal.assign(vec3(0,1,0))}return vec3(xz.x,bo.add(rel.y).add(.03),xz.y).add(q3)};
+ m.positionNode=Fn(()=>{positionPrevious.assign(lage(U.zeit.sub(U.dt),false));return lage(U.zeit,true)})();m.colorNode=vF;m.emissiveNode=vF.mul(U.sonneFarbe).mul(.05);
+ const me=new T.Mesh(g,m);me.name='Laub in der Luft';me.frustumCulled=false;szene.add(me);effekte.laub=me;
+}
+// Dohlen kreisen um den Foerderturm, den Hochofen und ueber der Halde
 function dohlen(szene){
  // Koerper + Fluegel aus wenigen Dreiecken; x = Spannweite (-1..1), Schlag im Vertex-Shader
  const p=[],f=[],ix=[],t=(l,ff)=>{const o=p.length/3;l.forEach(v=>p.push(...v));f.push(...ff);for(let i=1;i<l.length-1;i++)ix.push(o,o+i,o+i+1)};
@@ -41,7 +73,7 @@ function dohlen(szene){
  const kp=[[0,.0,-.30],[.055,.0,-.16],[.075,-.01,.0],[.04,0,.18],[0,0,.24]];for(const s of [-1,1])for(let i=0;i<4;i++){const a=kp[i],b=kp[i+1];t([[s*a[0],a[1],a[2]],[s*b[0],b[1],b[2]],[0,.055,b[2]],[0,.055,a[2]]],[...W_,...W_,...W_,...W_]);t([[s*a[0],a[1],a[2]],[0,-.075,a[2]],[0,-.075,b[2]],[s*b[0],b[1],b[2]]],[...W_,...W_,...W_,...W_])}
  t([[-.012,0,-.29],[.012,0,-.29],[0,-.008,-.37]],[...O,...O,...O]);t([[-.03,.01,.22],[.03,.01,.22],[.075,.01,.36],[-.075,.01,.36]],[...W_,...W_,...W_,...W_]);
  const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('feder',new T.Float32BufferAttribute(f,3));g.setIndex(ix);
- const r=zufall(12),bahn=[],art=[],O_=[[12,-40.6,37,11],[4,-34,30,5],[104,-34,30,6],[-60,-74,34,5]];for(const [x,z,h,n] of O_)for(let i=0;i<n;i++){bahn.push(x+(r()-.5)*9,h+(r()-.3)*8,z+(r()-.5)*9,6+r()*15);art.push(r()*6.28,(r()<.35?-1:1)*(5+r()*2.6),r(),.55+r()*.18)}
+ const r=zufall(12),bahn=[],art=[],O_=[[15,-28,44,12],[8,-20,31,5],[86,-6,50,6],[-84,-30,33,5]];for(const [x,z,h,n] of O_)for(let i=0;i<n;i++){bahn.push(x+(r()-.5)*9,h+(r()-.3)*8,z+(r()-.5)*9,6+r()*15);art.push(r()*6.28,(r()<.35?-1:1)*(5+r()*2.6),r(),.55+r()*.18)}
  inst(g,'bahn',bahn,4);inst(g,'art',art,4);g.instanceCount=bahn.length/4;
  const m=new T.MeshStandardNodeMaterial({roughness:.8,metalness:0,side:T.DoubleSide}),b=attribute('bahn','vec4'),k=attribute('art','vec4');
  const lage=(t,n)=>{
@@ -54,14 +86,13 @@ function dohlen(szene){
  const fa=varying(attribute('feder','vec3'),'vFeder');m.colorNode=fa.mul(.9);m.emissiveNode=fa.mul(U.sonneFarbe).mul(.035);
  const me=new T.Mesh(g,m);me.name='Dohlen';me.frustumCulled=false;szene.add(me);effekte.dohlen=me;W.takt.push(()=>{me.visible=W.zeit!=='nacht'});
 }
-// Offene Feuer: je Feuer drei gekreuzte Tafeln, die sich zur Kamera drehen; die Zungen entstehen aus ziehendem Rauschen. art 1 = Feuerschale auf dem Markt (brennt erst nach Kapitel 5)
+// Offene Feuer: je Feuer drei gekreuzte Tafeln, die sich zur Kamera drehen; die Zungen entstehen aus ziehendem Rauschen. Gichtgasfackel auf dem Hochofen, Schmiedefeuer im Hammerwerk
 function flammen(szene){
- const inf=stadt.info,Q=[],an=(p,b,h,art=0)=>{for(let j=0;j<3;j++)Q.push([p[0],p[1],p[2],b],[h,j,art,p[0]*3.7+p[2]*1.3+j*7.1])},c=inf.schale;
- for(const f of inf.feuer)an(f,.36,1.0);an([inf.lager[0],inf.lager[1]-.05,inf.lager[2]],.50,1.25);an(c,1.55,3.6,1);
+ const inf=stadt.info,Q=[],an=(p,b,h)=>{for(let j=0;j<3;j++)Q.push([p[0],p[1],p[2],b],[h,j,0,p[0]*3.7+p[2]*1.3+j*7.1])};an(inf.gas,.85,3.0);an(inf.hammer.esse,.34,.75);
  const n=Q.length/2,g=tafel(n);inst(g,'quelle',Q.filter((_,i)=>i%2===0).flat(),4);inst(g,'art',Q.filter((_,i)=>i%2).flat(),4);
  const m=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false,blending:T.AdditiveBlending,side:T.DoubleSide}),q=attribute('quelle','vec4'),k=attribute('art','vec4'),vU=varying(vec2(0),'vFlU'),vK=varying(vec4(0),'vFlK'),vT=varying(float(0),'vFlT');
  m.vertexNode=Fn(()=>{
-  const st=mix(float(1),U.schale,k.z).toVar(),V=normalize(q.xz.sub(cameraPosition.xz)),a=k.y.sub(1).mul(.75),d=vec2(V.x.mul(cos(a)).sub(V.y.mul(sin(a))),V.x.mul(sin(a)).add(V.y.mul(cos(a)))),re=vec2(d.y.negate(),d.x),y=positionLocal.y.mul(.5).add(.5),h=k.x.mul(st.mul(.75).add(.25)),bo=y.mul(y).mul(h).mul(.16);
+  const st=float(1).toVar(),V=normalize(q.xz.sub(cameraPosition.xz)),a=k.y.sub(1).mul(.75),d=vec2(V.x.mul(cos(a)).sub(V.y.mul(sin(a))),V.x.mul(sin(a)).add(V.y.mul(cos(a)))),re=vec2(d.y.negate(),d.x),y=positionLocal.y.mul(.5).add(.5),h=k.x.mul(st.mul(.75).add(.25)),bo=y.mul(y).mul(h).mul(.16);
   const P=vec3(q.x.add(re.x.mul(positionLocal.x).mul(q.w)).add(U.wind.x.mul(bo)),q.y.add(y.mul(h)).sub(.08),q.z.add(re.y.mul(positionLocal.x).mul(q.w)).add(U.wind.z.mul(bo))),v=cameraViewMatrix.mul(vec4(P,1)).toVar();v.xy.mulAssign(step(.01,st));
   vU.assign(vec2(positionLocal.x,y));vK.assign(vec4(st,q.w,k.w,k.x));vT.assign(v.z);return cameraProjectionMatrix.mul(v)})();
  m.colorNode=Fn(()=>{
@@ -74,11 +105,10 @@ function flammen(szene){
 }
 // Glutfunken steigen aus jedem Feuer auf und treiben im Wind davon
 function glutflug(szene){
- const inf=stadt.info,Q=[],an=(p,n,b,h,art=0)=>{for(let i=0;i<n;i++)Q.push([p[0],p[1],p[2],b],[h,i/n,art,Math.random()])},c=inf.schale;
- for(const f of inf.feuer)an(f,9,.2,2.6);an(inf.lager,16,.3,3.6);an([inf.grill[0],inf.grill[1]+.1,inf.grill[2]],5,.2,.9);an([c[0],c[1]+.6,c[2]],70,1.1,9,1);
+ const inf=stadt.info,Q=[],an=(p,n,b,h,art=0)=>{for(let i=0;i<n;i++)Q.push([p[0],p[1],p[2],b],[h,i/n,art,Math.random()])},t=inf.abstich;an(inf.hammer.esse,14,.22,2.4);an(inf.gas,8,.4,5);an([t[0]-1.2,t[1]+.1,t[2]],60,1.0,7,1);an([t[0]-6,t[1]-1.4,t[2]],30,2.2,5,1);
  const n=Q.length/2,g=tafel(n);inst(g,'quelle',Q.filter((_,i)=>i%2===0).flat(),4);inst(g,'art',Q.filter((_,i)=>i%2).flat(),4);
  const m=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false,blending:T.AdditiveBlending}),q=attribute('quelle','vec4'),k=attribute('art','vec4'),vU=varying(vec2(0),'vGlU'),vA=varying(float(0),'vGlA');
- m.vertexNode=Fn(()=>{const st=mix(float(1),U.schale,k.z),i=instanceIndex,h1=hash(i.add(31)).mul(6.283),h2=hash(i.add(577)),l=fract(U.zeit.mul(mix(.22,.42,h2)).div(k.x.mul(.16).add(.6)).add(k.y).add(k.w)).toVar(),r=q.w.mul(h2.sqrt()),y=l.mul(k.x),tr=l.mul(l).mul(k.x).mul(.42);
+ m.vertexNode=Fn(()=>{const st=mix(float(1),U.abstich,k.z),i=instanceIndex,h1=hash(i.add(31)).mul(6.283),h2=hash(i.add(577)),l=fract(U.zeit.mul(mix(.22,.42,h2)).div(k.x.mul(.16).add(.6)).add(k.y).add(k.w)).toVar(),r=q.w.mul(h2.sqrt()),y=l.mul(k.x),tr=l.mul(l).mul(k.x).mul(.42);
   const P=vec3(q.x.add(cos(h1).mul(r)).add(U.wind.x.mul(tr)).add(sin(l.mul(11).add(h1.mul(3))).mul(.16).mul(l.add(.2)).mul(k.x.mul(.3))),q.y.add(y),q.z.add(sin(h1).mul(r)).add(U.wind.z.mul(tr)).add(cos(l.mul(9).add(h1.mul(5))).mul(.16).mul(l.add(.2)).mul(k.x.mul(.3))));
   vU.assign(positionLocal.xy);vA.assign(smoothstep(0,.06,l).mul(pow(float(1).sub(l),1.4)).mul(sin(U.zeit.mul(mix(9,17,h2)).add(h1.mul(9))).mul(.35).add(.65)).mul(st));return cameraProjectionMatrix.mul(zurKamera(P,positionLocal.xy.mul(mix(.010,.022,h2)).mul(k.z.mul(.8).add(1)).mul(step(.01,st))))})();
  m.colorNode=Fn(()=>funkeln(mix(vec3(1.6,.32,.03),vec3(2.2,1.0,.25),vA).mul(pow(max(float(1).sub(length(vU)),0),1.6)).mul(vA).mul(U.fensterHell.mul(1.6).add(1.2))))();
@@ -87,7 +117,7 @@ function glutflug(szene){
 function staub(szene){
  const n=260,g=tafel(n),m=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false,blending:T.AdditiveBlending}),vU=varying(vec2(0),'vStaub'),vH=varying(float(0),'vStaubH');
  m.vertexNode=Fn(()=>{const i=instanceIndex,h1=hash(i),h2=hash(i.add(911)),h3=hash(i.add(3777)),K=vec3(17,6,17),t=U.zeit,tl=t.mul(mix(1,.2,effekte.nacht)),dr=vec3(U.wind.x.mul(tl).mul(.42),sin(tl.mul(.35).add(h1.mul(40))).mul(.5),U.wind.z.mul(tl).mul(.42)).add(vec3(sin(tl.mul(.7).add(h2.mul(30))),0,cos(tl.mul(.6).add(h3.mul(30)))).mul(.35)),q=vec3(h1,h2,h3).mul(K).add(dr),c=mod(q.sub(cameraPosition),K).sub(K.mul(.5)).toVar(),d=length(c),v=zurKamera(cameraPosition.add(c),positionLocal.xy.mul(mix(.006,.013,h2).mul(mix(1,4.2,effekte.nacht)))).toVar();
-  vU.assign(positionLocal.xy);const V=normalize(c),gegen=pow(max(dot(V,U.sonne),0),3).mul(1.5).add(.12),blink=smoothstep(.35,1,sin(t.mul(mix(.9,1.7,h3)).add(h1.mul(50))));vH.assign(mix(gegen,step(.62,h3).mul(blink).mul(1.4),effekte.nacht).mul(smoothstep(8.5,5.5,d)).mul(smoothstep(.5,1.4,d)));return cameraProjectionMatrix.mul(v)})();
+  vU.assign(positionLocal.xy);const V=normalize(c),gegen=pow(max(dot(V,U.sonne),0),3).mul(1.5).add(.12),blink=smoothstep(.35,1,sin(t.mul(mix(.9,1.7,h3)).add(h1.mul(50))));vH.assign(mix(gegen,step(.62,h3).mul(blink).mul(.0),effekte.nacht).mul(smoothstep(8.5,5.5,d)).mul(smoothstep(.5,1.4,d)));return cameraProjectionMatrix.mul(v)})();
  m.colorNode=Fn(()=>{const l=length(vU),a=mix(smoothstep(1,.1,l),pow(max(float(1).sub(l),0),3),effekte.nacht);const f=mix(U.sonneFarbe.mul(.24),vec3(.85,1.3,.22),effekte.nacht).mul(a).mul(vH);return select(effekte.nacht.greaterThan(.5),funkeln(f),vec4(f,1))})();
  const me=new T.Mesh(g,m);me.name='Staub';me.frustumCulled=false;me.renderOrder=29;szene.add(me);effekte.staub=me;
 }
@@ -106,7 +136,7 @@ function falter(szene){
   return vec3(xz.x.add(v.y.mul(x).add(v.x.mul(q.z)).mul(gr)),y.add(h.mul(gr)),xz.y.add(v.x.negate().mul(x).add(v.y.mul(q.z)).mul(gr)))};
   vF.assign(select(h3.lessThan(.34),vec3(1,.80,.16),select(h3.lessThan(.60),vec3(.95,.95,.90),select(h3.lessThan(.82),vec3(.22,.42,.95),vec3(.92,.30,.07)))));normalLocal.assign(vec3(0,1,0));positionPrevious.assign(lage(U.zeit.sub(U.dt)));return lage(U.zeit)})();
  const c=mix(mix(vF.mul(vF).mul(.62),vec3(.035,.025,.02),smoothstep(.72,.90,vR)),vec3(.03,.025,.02),step(1.5,vR));m.colorNode=c;m.emissiveNode=c.mul(U.sonneFarbe).mul(.02);
- const me=new T.Mesh(g,m);me.name='Schmetterlinge';me.frustumCulled=false;szene.add(me);effekte.falter=me;W.takt.push(()=>{me.visible=W.zeit!=='nacht'});
+ const me=new T.Mesh(g,m);me.name='Schmetterlinge';me.frustumCulled=false;szene.add(me);effekte.falter=me;W.takt.push(()=>{me.visible=(W.zeit==='mittag'||W.zeit==='morgen')&&U.dunst.value<.45});   // erst wenn der Nebel weg ist
 }
 // Goldene Funken fuer Funde und Truhen
 const FN=90,fo=uniform(new T.Vector3()),ft=uniform(-99),fs=uniform(1);
@@ -167,20 +197,20 @@ function feuerwerkBau(szene){
  const r=zufall(29);W.takt.push(()=>{if(!me.visible)return;if(W.t>fw.bis+4){me.visible=false;return}if(W.t>fw.naechste&&W.t<fw.bis){const K=W.kamera,i=fw.nr++%RAK,f=SALZ[fw.nr%SALZ.length];K.getWorldDirection(_v3);const h=K.fov*Math.PI/360,w=Math.atan2(_v3.x,_v3.z)+(r()*2-1)*Math.atan(Math.tan(h)*K.aspect)*.82,d=58+r()*44;
   fw.m.array[i].set(K.position.x+Math.sin(w)*d,K.position.y+d*Math.tan(Math.asin(_v3.y)+h*(.12+r()*.6)),K.position.z+Math.cos(w)*d,W.t+1.15);fw.f.array[i].set(...f);fw.naechste=W.t+.26+r()*.5;effekte.rakete?.(W.kamera.position.distanceTo(_v3.set(fw.m.array[i].x,fw.m.array[i].y,fw.m.array[i].z)))}});
 }
-// Fledermaeuse: jagen im Abendrot und nachts im Zickzack um Laternen, Turm und Bach
-function fledermaeuse(szene){
+// Fledermaeuse: im Stollen immer, abends und nachts jagen sie auch im Zickzack um Laternen, Foerderturm und Fluss
+function fledermaeuse(szene,orte,immer){
  const p=[],ix=[],t=l=>{const o=p.length/3;l.forEach(v=>p.push(...v));for(let i=1;i<l.length-1;i++)ix.push(o,o+i,o+i+1)};
  for(const s of [-1,1]){t([[s*.05,0,-.13],[s*.42,0,-.20],[s*.50,0,.12],[s*.30,0,.05],[s*.05,0,.15]]);t([[s*.42,0,-.20],[s,0,.02],[s*.74,0,.02],[s*.50,0,.12]])}   // Flughaut mit gezacktem Hinterrand
  t([[-.06,0,-.10],[0,.05,-.22],[.06,0,-.10],[.05,.01,.12],[0,0,.18],[-.05,.01,.12]]);t([[-.055,.02,-.16],[-.05,.11,-.17],[-.015,.04,-.18]]);t([[.055,.02,-.16],[.05,.11,-.17],[.015,.04,-.18]]);
- const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(ix);
- const r=zufall(31),a=[],b=[];for(const [x,y,z,n] of [[8,20.5,-34,5],[-46,13,4,4],[2,16.5,8,4],[24,16,30,3],[-84,23,-6,3],[62,31,-64,3]])for(let i=0;i<n;i++){a.push(x+(r()-.5)*8,y+(r()-.4)*3,z+(r()-.5)*8,4+r()*6);b.push(r()*6.28,(r()<.5?-1:1)*(.55+r()*.4),r()*6.28,.25+r()*.08)}
+ const enge=immer?.13:1,g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(ix);
+ const r=zufall(31),a=[],b=[];for(const [x,y,z,n] of orte)for(let i=0;i<n;i++){a.push(x+(r()-.5)*8*enge,y+(r()-.4)*3*enge,z+(r()-.5)*8*enge,4+r()*(immer?3:6));b.push(r()*6.28,(r()<.5?-1:1)*(.55+r()*.4),r()*6.28,.25+r()*.08)}
  inst(g,'ort',a,4);inst(g,'art',b,4);g.instanceCount=a.length/4;
  const m=new T.MeshStandardNodeMaterial({roughness:.9,metalness:0,side:T.DoubleSide}),o=attribute('ort','vec4'),k=attribute('art','vec4');
  m.positionNode=Fn(()=>{
-  const bahn=z=>{const w=z.mul(k.y).add(k.x);return vec3(o.x.add(cos(w).mul(o.w)).add(sin(z.mul(2.3).add(k.z)).mul(1.5)),o.y.add(sin(z.mul(1.7).add(k.x)).mul(1.1)).add(sin(z.mul(4.1).add(k.z)).mul(.32)),o.z.add(sin(w).mul(o.w)).add(cos(z.mul(1.9).add(k.x)).mul(1.5)))};
+  const bahn=z=>{const w=z.mul(k.y).add(k.x);return vec3(o.x.add(cos(w).mul(o.w).add(sin(z.mul(2.3).add(k.z)).mul(1.5)).mul(immer?.16:1)),o.y.add(sin(z.mul(1.7).add(k.x)).mul(immer?.28:1.1)).add(sin(z.mul(4.1).add(k.z)).mul(immer?.10:.32)),o.z.add(sin(w).mul(o.w)).add(cos(z.mul(1.9).add(k.x)).mul(1.5)))};
   const q=positionLocal.toVar(),sp=abs(q.x),lage=(z,n)=>{const c=bahn(z).toVar(),v=bahn(z.add(.06)).sub(c).toVar(),fw=normalize(vec3(v.x,v.y.mul(.5),v.z)).toVar(),re=normalize(vec3(fw.z.negate(),0,fw.x)).toVar(),ob=cross(re,fw).toVar(),s=z.mul(46).add(k.z.mul(7)),y=min(sp,.45).mul(sin(s).mul(.95).add(.12)).add(max(sp.sub(.45),0).mul(sin(s.sub(1.1)).mul(1.15)));if(n)normalLocal.assign(ob);
    return c.add(re.mul(q.x).add(ob.mul(q.y.add(y))).add(fw.mul(q.z.negate())).mul(k.w))};
   positionPrevious.assign(lage(U.zeit.sub(U.dt),false));return lage(U.zeit,true)})();
- m.colorNode=vec3(.10,.070,.062);m.emissiveNode=vec3(.10,.070,.062).mul(himmelGrob(vec3(0,1,0))).mul(1.6);const me=new T.Mesh(g,m);me.name='Fledermaeuse';me.frustumCulled=false;szene.add(me);W.takt.push(()=>{me.visible=W.zeit==='abendrot'||W.zeit==='nacht'});
+ m.colorNode=vec3(.10,.070,.062);m.emissiveNode=vec3(.10,.070,.062).mul(himmelGrob(vec3(0,1,0))).mul(1.6);const me=new T.Mesh(g,m);me.name='Fledermaeuse';me.frustumCulled=false;szene.add(me);W.takt.push(()=>{me.visible=immer||W.zeit==='abend'||W.zeit==='nacht'});
 }
-export function effekteBau(szene){rauch(szene);flammen(szene);glutflug(szene);dohlen(szene);fledermaeuse(szene);falter(szene);staub(szene);funkenBau(szene);knallBau(szene);brunnenBau(szene);futterBau(szene);feuerwerkBau(szene);szene.children.forEach(({material:m})=>{if(m?.vertexNode&&m.transparent&&!m.depthWrite)m.ohneBewegung=true});W.takt.push(()=>{effekte.nacht.value=W.zeit==='nacht'?1:0})}
+export function effekteBau(szene){rauch(szene);puffBau(szene);flammen(szene);glutflug(szene);spritzerBau(szene);dohlen(szene);fledermaeuse(szene,[[16,34,-28,5],[0,17,6,4],[45,13,14,4],[-36,24,42,3],[-46,20,-52,3]]);fledermaeuse(szene,[[-52.9,17.6,-70,7]],true);falter(szene);laub(szene);staub(szene);funkenBau(szene);knallBau(szene);brunnenBau(szene);futterBau(szene);feuerwerkBau(szene);szene.children.forEach(({material:m})=>{if(m?.vertexNode&&m.transparent&&!m.depthWrite)m.ohneBewegung=true});W.takt.push(()=>{effekte.nacht.value=W.zeit==='nacht'?1:0})}

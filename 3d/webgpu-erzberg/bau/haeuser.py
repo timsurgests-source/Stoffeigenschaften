@@ -155,12 +155,12 @@ def vordach(M,f,u,v,b=1.9,tief=.95,layer='schiefer',ton=(1,1,1),holz=HOLZ):  # k
     vv=ein(UP*.42-f.w*tief);g=flaechig(M,f.p(u,v-.42,tief),f.u,vv,[(-b/2,-.08),(b/2,-.08),(b/2,math.hypot(tief,.42)),(-b/2,math.hypot(tief,.42))],layer,ton,raster=.8,w=.06);M.flaeche(g,Box(-b/2,-.08,b/2,math.hypot(tief,.42)),'planken',(.5,.43,.38),raster=2,w=-.06,rueck=True)
     for s in (-1,1):M.balken(f.p(u+s*(b/2-.12),v-1.05,.02),f.p(u+s*(b/2-.12),v-.50,tief-.1),.075,.10,tint=holz);M.balken(f.p(u+s*(b/2-.12),v-.48,0),f.p(u+s*(b/2-.12),v-.48,tief),.09,.10,tint=holz);M.balken(f.p(u+s*(b/2-.12),v-1.15,.03),f.p(u+s*(b/2-.12),v-.2,.03),.105,.105,tint=holz)
     M.kasten(g,-b/2-.03,b/2+.03,-.12,-.08,-.08,.0,'balken',holz,quer=True)
-def holzstapel(M,f,u0,u1,h,tief=.42,r=.085,dach_=True):          # Brennholz an der Wand
+def holzstapel(M,f,u0,u1,h,tief=.42,r=.10,dach_=True):          # Brennholz an der Wand
     q=M.rng;y=.12;k=0
     while y<h:
         x=u0+r*(1.05 if k%2 else 1.9)
         while x<u1-r:
-            rr=r*q.uniform(.78,1.10);c=f.p(x+q.uniform(-.01,.01),y+q.uniform(-.008,.008),.03);n=7;l=tief*q.uniform(.92,1.08);M.dreh(c,[(rr,0),(rr,l)],n,'rinde',(1.0,.92,.85),achse=f.w,umf=.5);M.add([c+f.w*l]+[c+f.w*l+(f.u*math.cos(a)+f.v*math.sin(a))*rr for a in np.linspace(0,2*math.pi,n,endpoint=False)],f.w,[(0,0)]+[(math.cos(a)*.08,math.sin(a)*.08) for a in np.linspace(0,2*math.pi,n,endpoint=False)],sum([[0,i+1,(i+1)%n+1] for i in range(n)],[]),'balken',np.array((1.65,1.38,1.02))*q.uniform(.8,1.1));x+=r*2.02
+            rr=r*q.uniform(.78,1.10);c=f.p(x+q.uniform(-.01,.01),y+q.uniform(-.008,.008),.03);n=6;l=tief*q.uniform(.92,1.08);M.dreh(c,[(rr,0),(rr,l)],n,'rinde',(1.0,.92,.85),achse=f.w,umf=.5);M.add([c+f.w*l]+[c+f.w*l+(f.u*math.cos(a)+f.v*math.sin(a))*rr for a in np.linspace(0,2*math.pi,n,endpoint=False)],f.w,[(0,0)]+[(math.cos(a)*.08,math.sin(a)*.08) for a in np.linspace(0,2*math.pi,n,endpoint=False)],sum([[0,i+1,(i+1)%n+1] for i in range(n)],[]),'balken',np.array((1.65,1.38,1.02))*q.uniform(.8,1.1));x+=r*2.02
         y+=r*1.78;k+=1
     for u in (u0-.02,u1+.02):M.balken(f.p(u,-.1,tief*.5),f.p(u,h+.18,tief*.5),.09,.09,tint=HOLZ*1.3)
     if dach_:g=F(f.p(u0-.18,h+.12,tief+.22),f.u,ein(UP*.16-f.w*(tief+.24)));M.kasten(g,0,u1-u0+.36,0,tief+.28,-.03,.0,'schindel',(1,.95,.9))

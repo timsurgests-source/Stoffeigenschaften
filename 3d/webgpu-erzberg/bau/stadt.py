@@ -53,7 +53,7 @@ seilrad_denkmal(M,-27.6,boden(-27.6,35.2),35.2,115);[(erzgleis(M,[(x-1.6,z,boden
 # ---------- Huette: Hochofen, Winderhitzer, Giesshalle, Schraegaufzug, Erzbunker ----------
 y=Y_HOF;M=teil('ofen',7);O=hochofen(M,*OFEN,y);O['mitte']=(OFEN[0],y,OFEN[1]);INFO.update(abstich=ru(O['abstich']),gicht=ru(O['gicht']),gas=ru(O['gas']));an.SITZE.append(ru(O['oben']))
 M=teil('winderhitzer',8);W=[winderhitzer(M,x,z,y) for a,x,z,_,_ in HUETTE if a=='winderhitzer'];k=HUETTE[-1];leitungen(M,O,staubsack(M,98.,-12.5,y),W,(k[1]-.6,y,k[2]),y);rundschlot(M,(k[1],y,k[2]),k[4],k[3]-.1,1.35)
-M=teil('giesshalle',9);f,b,t=front('hochofen');GH=f;q=giesshalle(M,f,b,t,abst=O['abstich']);INFO['rinne']=q['rinne'];licht(q['lampen'],1.);TUER['hochofen']=tuer_(f,10.);[wandlampe(M,f.ab(0,0,.1),u,3.4,1.) for u in (3.6,16.4)];absperrung(M,[(65.1,-13.2),(65.1,-10.2),(65.1,-7.2),(65.1,-.8),(65.1,2.2),(65.1,5.2)],lambda x,z:Y_HOF+.03);tafel_frei(M,64.8,Y_HOF,-8.4,0,('HEISS!','ABSTAND HALTEN'),1.2)
+M=teil('giesshalle',9);f,b,t=front('hochofen');GH=f;q=giesshalle(M,f,b,t,abst=O['abstich']);INFO['rinne']=q['rinne'];INFO['formen']=q['formen'];licht(q['lampen'],1.);TUER['hochofen']=tuer_(f,10.);[wandlampe(M,f.ab(0,0,.1),u,3.4,1.) for u in (3.6,16.4)];absperrung(M,[(65.1,-13.2),(65.1,-10.2),(65.1,-7.2),(65.1,-.8),(65.1,2.2),(65.1,5.2)],lambda x,z:Y_HOF+.03);tafel_frei(M,64.8,Y_HOF,-8.4,0,('HEISS!','ABSTAND HALTEN'),1.2)
 M=teil('aufzug',10);a,b=(87.5,11.2,-31.4),(87.5,41.,-7.4);schraegaufzug(M,a,b,y);INFO['kuebel']=[ru(a),ru(b)]
 M=teil('bunker',11);f,b,t=front('bunker');licht(erzbunker(M,f,b,t),.9);[wandlampe(M,f,u,3.0,.8) for u in (.9,13.1)];stossluecke(M,88.35,12.6,-38.,1)
 M=teil('hof',12)                                                       # Huettenhof: Erz, Koks und Kalk auf Vorrat
@@ -69,7 +69,7 @@ M=teil('hammerwerk',15);f,b,t=front('hammerwerk');HW=hammerwerk(M,f,b,t);INFO['h
 M=teil('feuerwehr',16);f,b,t=front('feuerwehr');M.rng=np.random.default_rng(16);licht([werkfeuerwehr(M,f,b,t)],.8);ot.feuerwehrauto(M,F(f.p(2.75,.02,-7.6),f.w,UP));[wandlampe(M,f,u,3.3,.9) for u in (5.,9.7)];sandkasten(M,58.6,boden(58.6,30.2),30.2,0)
 M=teil('wertstoffhof',17);f,b,t=front('wertstoffhof');licht(wertstoffhof(M,f,b,t),.9);TUER['wertstoffhof']=tuer_(f,11.5);yw=HB['wertstoffhof']
 mulde(M,68.7,boden(68.7,59.6),59.6,270,4.2,2.2,1.5,(.10,.28,.42),'ALUMINIUM','dosen');mulde(M,68.7,boden(68.7,64.2),64.2,0,4.2,2.2,1.5,(.42,.16,.07),'KUPFER','kupfer',2);mulde(M,68.7,boden(68.7,69.4),69.4,0,4.2,2.2,1.5,(.12,.13,.14),'EISEN & STAHL','schrott',3);mulde(M,91.6,boden(91.6,60.4),60.4,180,3.4,2.1,1.4,(.07,.30,.16),'GLAS','glas',4);mulde(M,91.6,boden(91.6,65.2),65.2,180,3.4,2.1,1.4,(.50,.40,.08),'PAPIER','papier',5);FUND['alu']=ru((68.7,boden(68.7,59.6)+1.5,58.9))
-M=teil('kran',18);k=kranbahn(M,KRAN[0],KRAN[1],Y_SCHROTT);INFO['kran']=ru(k);blechzaun(M,[(100.4,53.8),(96.,54.2),(95.8,68.),(96.4,82.),(106.,82.8),(112.2,82.6)],boden);blechzaun(M,[(106.6,53.8),(116.4,54.2),(117.,66.),(116.8,78.)],boden);schrotthaufen(M,99.6,Y_SCHROTT,77.6,2.6,1.5,60,9);FUND['magnet']=ru((104.6,Y_SCHROTT+1.2,65.8));tafel_frei(M,105.4,boden(105.4,57.2),57.2,270,('SCHROTTPLATZ','Vorsicht, Kran!'),1.5)
+M=teil('kran',18);k=kranbahn(M,KRAN[0],KRAN[1],Y_SCHROTT);INFO['kran']=ru(k);blechzaun(M,[(100.4,53.8),(96.,54.2),(95.8,68.),(96.4,82.),(106.,82.8),(112.2,82.6)],boden);blechzaun(M,[(106.6,53.8),(116.4,54.2),(117.,66.),(116.8,78.)],boden);schrotthaufen(M,100.4,Y_SCHROTT,76.2,2.5,1.4,60,9);mulde(M,114.1,Y_SCHROTT,58.6,90,4.2,2.3,1.5,(.34,.10,.05),'STAHL','schrott',7);FUND['magnet']=ru((104.6,Y_SCHROTT+1.2,65.8));tafel_frei(M,105.4,boden(105.4,57.2),57.2,270,('SCHROTTPLATZ','Vorsicht, Kran!'),1.5)
 # ---------- Knappenhaeuser im Westen, an der Bahn, an der Dorfstrasse, am Suedweg ----------
 S_=SCHIEF;ho=dict(giebel='bretter',holz=BRAUN*1.15,unten='bruch',uton=(1.02,1.,.98));Q_=lambda n:PUTZE[n];BL=(.10,.20,.34);RO=(.38,.05,.04)
 M=teil('dorf_west',19);bau(M,'k1',21,(.32,.68),2.6,((.3,3.55),(.7,3.55)),eg=3.0,og=2.6,gi=4.6,first='u',oben='putz',farbe=Q_('ocker'),laden=GRUENL,dachton=S_,gauben=(2,0),**ho);bau(M,'k2',22,(.68,),2.6,eg=3.0,og=2.6,gi=5.0,first='w',oben='putz',farbe=Q_('rot'),laden=BRAUN*1.6,dachton=S_,lauben=(.12,.88),tuer_u=.45,**ho)
@@ -80,7 +80,7 @@ bau(M,'n3',29,(.32,.68),2.65,((.25,3.6),(.5,3.6),(.75,3.6)),eg=3.05,og=2.65,gi=4
 M=teil('dorf_sw',22);bau(M,'n5',31,(.34,.66),2.6,((.3,3.55),(.7,3.55)),eg=3.0,og=2.6,gi=4.6,first='u',oben='putz',farbe=Q_('grau'),laden=RO,dachton=S_,gauben=(2,0),**ho);bau(M,'n6',32,(.66,),2.6,eg=2.9,og=2.6,gi=5.0,first='w',oben='planken',laden=GRUENL,dachart='schindel',dachton=(1.05,1.,.95),lauben=(.1,.9),tuer_u=.45,**ho);bau(M,'n7',33,(.34,.66),2.6,eg=3.0,og=2.6,gi=4.8,first='u',oben='putz',farbe=Q_('ocker'),laden=BL,dachart='schindel',dachton=(.98,.94,.90),gauben=(1,1),**ho)
 # ---------- Berg: Stollen, Kessel mit Goldader, Halde ----------
 M=teil('stollen',23);q=stollen(M);licht(q['lampen'],.75);licht(q['aussen'],.8)
-M=teil('kessel',24);INFO['ader']=ru(goldader(M,boden));ladebuehne(M,-61.8,boden(-61.8,-91.6),-91.6,140);blumenlore(M,-46.4,boden(-46.4,-57.6),-57.6,-35) if 0 else None;y_=boden(-88.,-29.4);haldenkipper(M,-88.,y_+.12,-29.4,12)
+M=teil('kessel',24);INFO['ader']=ru(goldader(M,boden));ladebuehne(M,-57.23,boden(-57.23,-84.58),-84.58,200);y_=boden(-88.,-29.4);haldenkipper(M,-88.,y_+.12,-29.4,12)
 for x,z,g in ((-66.4,-83.6,30),(-50.2,-92.6,-50)):y_=boden(x,z);ot.lore(M,x,y_,z,g)
 # ---------- Fluss: Ufermauer mit Gelaender ----------
 M=teil('ufer',25);K,ob=ufermauer(M,boden);P=[(x-.55,o,z) for (x,z),o in zip(K,ob)];eisengelaender(M,[p for p in P if p[2]<-1.]);k=[p for p in P if -1.<=p[2]<=26.]
@@ -134,17 +134,17 @@ q=F(GS.p(3.95,0,.9),GS.u,UP);tisch(M,q,1.1,.55,.82,(.62,.30,.22));M.kasten(q,-.5
 M=teil('nach_k3',33);kupferwagen(M,22.5,Y_MARKT,-3.9,0)
 M=teil('vor_k4',34);stossluecke(M,LUECKE[0],12.6,-38.,1);stossluecke(M,LUECKE[1],12.6,-38.,-1)
 M=teil('nach_k4',34);erzgleis(M,BAHN,von=g0,bis=g1);[schweissnaht(M,x,12.6,-38.) for x in LUECKE]
-M=teil('vor_k5',35);schrotthaufen(M,111.6,Y_SCHROTT,75.4,5.2,3.6,230,4);pulverstand(M,9.4,Y_MARKT,8.6,60)
-M=teil('nach_k5',36);wuerfel(M,111.,Y_SCHROTT,77.,0,(.62,.70,.82),n=(4,2,2),saat=1);wuerfel(M,103.6,Y_SCHROTT,79.4,0,(1.05,1.07,1.12),'kupfer',BLANK,(3,2,2),2);wuerfel(M,113.6,Y_SCHROTT,59.4,90,(1.05,.46,.24),'kupfer',BLANK,(3,1,2),3);an.marktstand(M,9.9,Y_MARKT,7.3,45,(.10,.40,.28),altneu)
+M=teil('vor_k5',35);schrotthaufen(M,111.6,Y_SCHROTT,76.4,4.9,3.5,230,4);pulverstand(M,9.4,Y_MARKT,8.6,60)
+M=teil('nach_k5',36);wuerfel(M,111.,Y_SCHROTT,77.,0,(.62,.70,.82),n=(4,2,2),saat=1);wuerfel(M,103.6,Y_SCHROTT,79.4,0,(1.05,1.07,1.12),'kupfer',BLANK,(3,2,2),2);wuerfel(M,103.4,Y_SCHROTT,56.6,0,(1.05,.46,.24),'kupfer',BLANK,(3,1,2),3);an.marktstand(M,9.9,Y_MARKT,7.3,45,(.10,.40,.28),altneu)
 for a,b,d in (((-21.9,15.6,-6.),(-15.2,17.4,-20.),.8),((-21.9,15.8,6.),(-15.6,13.4,14.6),.6),((23.9,15.4,-3.4),(16.9,13.4,-12.6),.7),((-5.2,14.6,22.),(4.2,14.8,22.),.7),((4.4,14.,44.),(-4.4,14.2,49.),.7),((-6.6,13.4,-9.8),(6.6,13.4,-9.8),.7),((-8.8,13.4,1.),(-6.6,13.4,-9.8),.6),((8.8,13.4,1.),(6.6,13.4,-9.8),.6)):au.wimpel(M,a,b,d)
 # ---------- bewegte Einzelteile (im Ursprung gebaut) ----------
-seilscheibe(teil('seilscheibe',40));trommel(teil('trommel',41));zeiger(teil('uhr_gross',42),.74,.07);zeiger(teil('uhr_klein',43),.50,.09);glocke_(teil('glocke',44));wetterhahn(teil('wetterhahn',45));lok(teil('lok',46));erzwagen(teil('wagen',47));hammer_(teil('hammer',48));muehlrad(teil('muehlrad',49));kranarm(teil('kranarm',50));magnet(teil('magnet',51));last(teil('last',52));kuebel(teil('kuebel',53));ot.truhe(teil('truhe_unten',54));ot.truhe(teil('truhe_deckel',55),'oben')
+seilscheibe(teil('seilscheibe',40));trommel(teil('trommel',41));zeiger(teil('uhr_gross',42),.74,.07);zeiger(teil('uhr_klein',43),.50,.09);glocke_(teil('glocke',44));wetterhahn(teil('wetterhahn',45));lok(teil('lok',46));erzwagen(teil('wagen',47));erzwagen(teil('wagen_leer',47),voll=False);hammer_(teil('hammer',48));muehlrad(teil('muehlrad',49));kranarm(teil('kranarm',50));magnet(teil('magnet',51));last(teil('last',52));kuebel(teil('kuebel',53));ot.truhe(teil('truhe_unten',54));ot.truhe(teil('truhe_deckel',55),'oben')
 M=teil('brunnenwasser',56);kr=[(math.cos(a)*1.71,math.sin(a)*1.71) for a in np.linspace(0,2*math.pi,28,endpoint=False)];M.add([(0,0,0)]+[(x,0,z) for x,z in kr],(0,1,0),[(0,0)]+kr,sum([[0,(i+1)%28+1,i+1] for i in range(28)],[]),'kiesel',(.40,.47,.47),extra=WASSER)   # Wasserspiegel des Marktbrunnens
-FREI=('seilscheibe','trommel','uhr_gross','uhr_klein','glocke','wetterhahn','lok','wagen','hammer','muehlrad','kranarm','magnet','last','kuebel','truhe_unten','truhe_deckel','brunnenwasser')
+FREI=('seilscheibe','trommel','uhr_gross','uhr_klein','glocke','wetterhahn','lok','wagen','wagen_leer','hammer','muehlrad','kranarm','magnet','last','kuebel','truhe_unten','truhe_deckel','brunnenwasser')
 # ---------- gescannte Modelle (scan_roh/, Texturen in scan_tex.py): S = Teile fuer scan.netz ----------
 S={}
 if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)),'kulisse.py')):
-    from kulisse import kulisse,GEFAESSE;kulisse(S,boden,h)
+    from kulisse import kulisse,GEFAESSE;kulisse(S,boden,h,T,FREI)
     for a,x,y,z,g,s,t in GEFAESSE:ot.fass(T['klein'],x,y,z,g,s) if a=='fass' else ot.eimer(T['klein'],x,y,z,g,s,(1.5,.16,.09) if t[0]>1.2 else (1.0,.70,.42))
 D={k:m.daten() for k,m in T.items()};wechsel=lambda k:next((w for w in k.replace('s:','').split(':') if w[:4] in('vor_','nach')),'')
 for k,q in S.items():D['s:'+k]=dict(P=np.concatenate(q['P']).astype(np.float32),N=np.concatenate(q['N']).astype(np.float32),UV=np.concatenate(q['UV']).astype(np.float32),T=np.concatenate(q['T']).astype(np.float32),L=np.concatenate(q['L']),X=np.concatenate(q['X']),Z=np.concatenate(q['Z']),I=np.concatenate(q['I']))

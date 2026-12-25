@@ -14,6 +14,7 @@ import {grasBau,gras} from './gras.js';
 import {baumBau,baum} from './baeume.js';
 import {pfuetzenBau,pfuetzen} from './pfuetzen.js';
 import {effekteBau,effekte,funken} from './effekte.js';
+import {betriebBau,betrieb} from './betrieb.js';
 import {bildBau,stimmung,B} from './bild.js';
 import {figuren} from './figuren.js';
 import {spielBau,spiel,fahrt,titel} from './spiel.js';
@@ -40,7 +41,7 @@ async function start(){
  sonne.shadow.autoUpdate=false;let nr=0;W.schattenTakt=1;W.takt.push(()=>{if(nr++%W.schattenTakt===0)sonne.shadow.needsUpdate=true});
  rauschBild();ladeText('Stadt, Berge und Himmel werden geladen …');const ohne=(q.get('ohne')||'').split(','),mit=(n,f,x)=>ohne.includes(n)?0:f(szene,x),kern=mit('spiel',kernLaden);   // ?ohne=stadt,baum,... laesst zum Pruefen Teile weg
  await Promise.all([himmelBau(szene,R),schichtenLaden()]);await Promise.all([gelaendeBau(szene),schattenLaden()]);sonne.shadow._cameras[0].layers.enable(2);sonne.shadow._cameras[1].layers.set(3);   // naher und ferner Schatten zeichnen verschiedene Netze (scan.js)
- await Promise.all([mit('wasser',wasserBau),mit('stadt',stadtBau),mit('scan',scanBau),mit('baum',baumBau)]);mit('gras',grasBau);mit('pfuetzen',pfuetzenBau);mit('effekte',effekteBau);await mit('spiel',spielBau,kern);
+ await Promise.all([mit('wasser',wasserBau),mit('stadt',stadtBau),mit('scan',scanBau),mit('baum',baumBau)]);mit('gras',grasBau);mit('pfuetzen',pfuetzenBau);mit('effekte',effekteBau);if(stadt.info)mit('betrieb',betriebBau);await mit('spiel',spielBau,kern);
  szene.fogNode=nebelKnoten();
  bildBau(R,szene,kam);W.zeitGesetzt=z=>{stimmung(z);B.neustart();figuren.leucht.value=(W.zeit==='nacht'?1.1:.8)/z.belichtung};
  const zeit=[q.get('zeit'),N.zeit].find(z=>ZEITEN[z])||'morgen';await zeitSetzen(zeit,szene);
@@ -48,7 +49,7 @@ async function start(){
  let t=performance.now();
  const bild=W.bild=dt=>{W.dt=dt;W.t+=dt;U.zeit.value=W.t;U.dt.value=dt;for(const f of (W.raum||W).takt)f(dt);B.takt();B.kette.render()};   // W.raum = Huettenlabor, wenn man gerade drin ist
  if(q.has('s'))B.pass.setResolutionScale(+q.get('s'));
- Object.assign(window,{ZEITEN,W,T,B,U,G,zeitSetzen,wasser,stadt,scan,gras,baum,pfuetzen,effekte,figuren,spiel,guete,funken,O,A,Ton,labor,raum,fang,tierwelt,fahrt});
+ Object.assign(window,{ZEITEN,W,T,B,U,G,zeitSetzen,wasser,stadt,scan,gras,baum,pfuetzen,effekte,figuren,spiel,guete,funken,betrieb,O,A,Ton,labor,raum,fang,tierwelt,fahrt});
  if(q.has('test')){O.lade.remove();R.info.autoReset=false;window.lauf=async n=>{const z=[];for(let i=0;i<n;i++){const a=performance.now();R.info.reset();bild(1/30);await R.backend.device.queue.onSubmittedWorkDone();z.push(Math.round(performance.now()-a))}return z};window.BEREIT=1;return}
  gueteSetzen(q.has('stufe')?+q.get('stufe'):guete.stufe);if(q.has('stufe'))guete.auto=false;
  addEventListener('resize',()=>{kam.aspect=innerWidth/innerHeight;kam.updateProjectionMatrix();gueteSetzen(guete.stufe)});

@@ -1,20 +1,20 @@
 // Grafikstufen: Aufloesung, Gras, Sichtweiten. "Automatisch" misst die Bildzeit und waehlt selbst
-import {W} from './welt.js';
+import {W,U} from './welt.js';
 import {B} from './bild.js';
 import {gras} from './gras.js';
 import {baum} from './baeume.js';
 import {pfuetzen} from './pfuetzen.js';
 import {O,tafel,tafelZu} from './oberflaeche.js';
 export const STUFEN=[
- {n:'Flüssig',t:'spart am meisten Kraft',px:1,s:.62,gras:.35,baum:20,pf:28,st:2},
- {n:'Schön',t:'guter Mittelweg',px:1.3,s:.60,gras:.6,baum:28,pf:45,st:2},
- {n:'Sehr schön',t:'für neue iPads',px:1.6,s:.62,gras:.85,baum:36,pf:70,st:1},
- {n:'Ultra',t:'volle Pracht',px:2,s:.70,gras:1,baum:48,pf:90,st:1},
+ {n:'Flüssig',t:'spart am meisten Kraft',px:1,s:.62,gras:.35,baum:20,pf:28,st:2,weit:60},
+ {n:'Schön',t:'guter Mittelweg',px:1.3,s:.60,gras:.6,baum:28,pf:45,st:2,weit:85},
+ {n:'Sehr schön',t:'für neue iPads',px:1.6,s:.62,gras:.85,baum:36,pf:70,st:1,weit:115},
+ {n:'Ultra',t:'volle Pracht',px:2,s:.70,gras:1,baum:48,pf:90,st:1,weit:160},
 ];
 export const guete={stufe:1,auto:true,fps:0,mess:false,grenze:3};
 export function gueteSetzen(i){
  const q=STUFEN[i];guete.stufe=i;W.R.setPixelRatio(Math.min(devicePixelRatio||1,q.px));W.R.setSize(innerWidth,innerHeight);B.pass.setResolutionScale(+W.q.get('s')||q.s);
- gras.dichte.value=q.gras;baum.nah=q.baum;pfuetzen.weit.value=q.pf;W.schattenTakt=q.st;W.stufe=q.s;ruhe=1.5;
+ gras.dichte.value=q.gras;baum.nah=q.baum;pfuetzen.weit.value=q.pf;U.weit.value=q.weit;W.schattenTakt=q.st;W.stufe=q.s;ruhe=1.5;
 }
 let sum=0,n=0,lahm=0,flott=0,ruhe=4,anz=0;
 export function gueteTakt(ms){

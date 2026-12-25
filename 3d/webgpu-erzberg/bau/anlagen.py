@@ -7,17 +7,17 @@ def laterne(M,x,y,z,arm=None,h=3.5):   # arm = Richtung der Wandlaterne; h unter
     g=(.32,.34,.37)
     if arm is None and h<1:M.dreh((x,y,z),[(.17,0),(.17,.05),(.06,.12),(.045,h-.12),(.11,h-.04),(.13,h)],10,'eisen',g);o=v3(x,y+h,z)
     elif arm is None:
-        M.dreh((x,y,z),[(.24,0),(.24,.12),(.17,.2),(.13,.55),(.16,.6),(.075,.72),(.055,1.6),(.075,1.66),(.05,1.75),(.042,h-.35),(.07,h-.3),(.05,h-.22),(.11,h-.05),(.13,h)],12,'eisen',g)
-        for s in (-1,1):M.rohr([(x,y+h-.55,z+s*.03),(x,y+h-.5,z+s*.42)],.022,'eisen',g,n=6)
+        M.dreh((x,y,z),[(.24,0),(.24,.12),(.14,.55),(.16,.61),(.07,.72),(.052,1.7),(.042,h-.35),(.07,h-.3),(.05,h-.22),(.13,h)],8,'eisen',g)
+        for s in (-1,1):M.rohr([(x,y+h-.55,z+s*.03),(x,y+h-.5,z+s*.42)],.022,'eisen',g,n=4)
         o=v3(x,y+h,z)
     else:
         w=np.array(arm,float);b=v3(x,y,z);M.rohr([b,b+w*.35+v3(0,.18,0),b+w*.75+v3(0,.16,0),b+w*.85+v3(0,.02,0)],.02,'eisen',g,n=6);M.dreh(b,[(.09,0),(.09,.03)],8,'eisen',g,achse=w);o=b+w*.85+v3(0,-.66,0)
     # sechseckiger Laternenkopf
     n=6;r0,r1,H=.15,.235,.46;pt=lambda r,k,yy:o+v3(math.cos(k*math.pi/3)*r,yy,math.sin(k*math.pi/3)*r)
     for k in range(n):
-        a,b,c,d=pt(r0,k+1,.03),pt(r0,k,.03),pt(r1,k,H),pt(r1,k+1,H);M.quad(a,b,c,d,'putz',(1.2,1.05,.8),extra=LAMPE);M.rohr([pt(r0+.008,k,.0),pt(r1+.008,k,H+.01)],.013,'eisen',g,n=4)
+        a,b,c,d=pt(r0,k+1,.03),pt(r0,k,.03),pt(r1,k,H),pt(r1,k+1,H);M.quad(a,b,c,d,'putz',(1.2,1.05,.8),extra=LAMPE);M.rohr([pt(r0+.008,k,.0),pt(r1+.008,k,H+.01)],.014,'eisen',g,n=3)
         M.quad(pt(r1+.04,k+1,H),pt(r1+.04,k,H),pt(.07,k,H+.2),pt(.07,k+1,H+.2),'kupfer',(.55,.6,.6))
-    M.dreh(o,[(.13,-.02),(.17,.0),(.17,.03),(.0,.03)],6,'eisen',g);M.dreh(o+v3(0,H+.19,0),[(.075,0),(.085,.05),(.03,.1),(.045,.16),(0,.22)],8,'eisen',g)
+    M.dreh(o,[(.13,-.02),(.17,.0),(.17,.03),(.0,.03)],6,'eisen',g);M.dreh(o+v3(0,H+.19,0),[(.075,0),(.085,.05),(.03,.1),(.045,.16),(0,.22)],6,'eisen',g)
     return [round(float(q),3) for q in o+v3(0,.24,0)]
 def windpumpe(M,x,y,z):
     h=5.2;t=(.9,.85,.78)

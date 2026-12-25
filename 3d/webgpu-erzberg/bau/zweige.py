@@ -1,6 +1,6 @@
 # Zweigbilder: Blattbueschel aus gescannten Pflanzen (Poly Haven, CC0) als Bildtafel rechnen: Farbe+Deckung und Normale+Verschattung
 # Aufruf: zweige.py probe <quelle>  -> Auswahlblatt    |    zweige.py tafel  -> roh_tex/zweig_a.png, zweig_n.png
-import numpy as np,json,cv2,sys,os,time
+import numpy as np,json,cv2,sys,os,time,math
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 from embreex import rtcore_scene as rs
@@ -110,39 +110,59 @@ if __name__=='__main__' and sys.argv[1]=='tafel':
     with Pool(4) as p:
         for i,C,N,A,w in p.imap_unordered(kachel,nur):np.savez(f'zw_{i}.npz',C=C.astype(np.float32),N=N.astype(np.float32),A=A.astype(np.float32),w=w.astype(np.float32))
     B=[(i,*[np.load(f'zw_{i}.npz')[k] for k in 'CNAw']) for i in range(len(TAFEL))];ablegen(B,'roh_tex/zweig');g=[(C*(.4+.6*A[...,None])*w[...,None]+(1-w[...,None])*np.array([.55,.62,.75])) for _,C,N,A,w in B];cv2.imwrite('bl2.png',(np.vstack([np.hstack(g[i:i+4]) for i in (0,4)])[::2,::2,::-1].clip(0,1)*255).astype(np.uint8))
-# ---------- Glutheim: dichte Fichtenaeste (aus den echten Aesten einer jungen Tanne zusammengesetzt) und Farn.
-# Aufruf: zweige.py glutheim -> roh_tex/zweig_a.png, zweig_n.png; die uebrigen Kacheln kommen aus dem Salzhafen (alt/zweig_*.png, mit pruefung/ktx_lesen.mjs zurueckgewandelt)
-def tannenaeste():                                 # alle grossen Aeste der Tanne im eigenen Rahmen (x quer, y laengs 0..1, z Oberseite)
-    from scipy.spatial import cKDTree
-    T=laden('fir_sapling_medium',[0]);br,tw=T[0],T[1];P,I=br['P'],br['I'];_,w=np.unique(np.round(P*2000).astype(np.int64),axis=0,return_inverse=True);w=w.ravel();J=w[I];n=w.max()+1;_,lab=connected_components(coo_matrix((np.ones(len(J)*2),(np.r_[J[:,0],J[:,1]],np.r_[J[:,1],J[:,2]])),(n,n)),directed=False);l=lab[w];A=[]
-    for c in range(lab.max()+1):p=P[l==c];r=np.hypot(p[:,0],p[:,2]);a,b=p[r.argmin()],p[r.argmax()];A.append((float(np.linalg.norm(b-a)),c,a,b))
-    A.sort(key=lambda a:-a[0]);st=A[0][1];A=[a for a in A[1:] if a[0]>1.5];pts=np.concatenate([P[l==a[1]] for a in A]+[P[l==st]]);wer=np.concatenate([np.full((l==a[1]).sum(),i) for i,a in enumerate(A)]+[np.full((l==st).sum(),-1)]);zu=wer[cKDTree(pts).query(tw['P'][tw['I']].mean(1),workers=4)[1]];aus=[]
-    for k,(L,c,a,b) in enumerate(A):
-        ax=(b-a)/L;r=np.cross(ax,[0,1.,0]);r/=np.linalg.norm(r);M=np.stack([r,ax,np.cross(r,ax)],1);g=1/(L+.30);q=[]
-        for t,Ik in ((tw,tw['I'][zu==k]),(br,br['I'][l[br['I'][:,0]]==c])):u,Jk=np.unique(Ik,return_inverse=True);q.append(dict(P=((t['P'][u]-a)@M*g).astype(np.float32),N=t['N'][u]@M,UV=t['UV'][u],I=Jk.reshape(-1,3).astype(np.int32),im=t['im'],lb=t is tw))
-        aus.append(q)
-    return aus
-def fichtenast(A,rng,gut=(0,1,2,5,6,9,11,13,15)):   # Hauptast mit Seitenaesten: lanzettfoermiger, dichter Faecher; Fuss unten in der Mitte
-    aus=[]
-    def dazu(k,x,y,w,s,z=0.,kipp=0.,sp=1):
-        c,si=np.cos(w),np.sin(w);D=np.array([[c,si,0],[-si,c,0],[0,0,1.]]);
-        for t in A[k]:P=t['P']*np.array([sp,1,1]);N=t['N']*np.array([sp,1,1]);P=P@D*s+np.array([x,y,z]);P[:,2]+=kipp*np.hypot(P[:,0]-x,P[:,1]-y);aus.append(dict(P=P.astype(np.float32),N=N@D,UV=t['UV'],I=t['I'] if sp>0 else t['I'][:,::-1],im=t['im'],lb=t['lb']))
-    dazu(6,0,0,0,1.);n=13
-    for lage in (0,1):
-        for i in range(n):
-            for s in (-1,1):t=.07+.80*(i+.25*(s>0)+.5*lage)/n;l=(.50*(1-t)**.80*(.72+.28*min(1,t/.22))+.055)*rng.uniform(.86,1.12);dazu(int(rng.choice(gut)),0,t,s*(1.02-.42*t+rng.normal()*.09),l,-.015*lage+rng.normal()*.012,-.10*lage+rng.normal()*.05,1 if rng.random()<.5 else -1)
-    return aus
-def glut_kachel(i):
-    t0=time.time();rng=np.random.default_rng(20+i)
-    if i in (5,6):c=dict(o=np.array([0,.5,0]),r=np.array([1.,0,0]),h=np.array([0,1.,0]),w=np.array([0,0,1.]));C,N,A,w=zeichne(fichtenast(tannenaeste(),rng),c,.5/1.06*1.015,512,3,10,rng);ton=(.95,1.22,1.05)
-    else:T=laden('fern_02',[0]);q=[dict(P=t['P'].astype(np.float32),N=t['N'],UV=t['UV'],I=t['I'].astype(np.int32),im=t['im'],lb=True) for t in T];c=rahmen((0,.36,0),(.1,.42,1));C,N,A,w=zeichne(q,c,.52,512,3,10,rng);ton=(1.15,1.12,.85)
-    C=srgb(lin(C)*np.array(ton)).clip(0,1);print(i,'Deckung',round(float(w.mean()),2),'Farbe',((lin(C)*w[...,None]).sum((0,1))/w.sum()).round(3),round(time.time()-t0,1),'s',flush=True);return i,C,N,A,w
-if __name__=='__main__' and sys.argv[1]=='glutheim':
+# ---------- Erzberg: haengende Birkenzweige mit goldenem Laub (ganz gerechnet, ohne Vorlage), goldene Laerche, rostbrauner Farn, Herbststrauch
+# Aufruf: zweige.py erzberg -> roh_tex/zweig_a.png, zweig_n.png; Fichte, Herbstastern und Formen von Farn und Strauch kommen aus Glutheim (alt/zweig_*.png, mit pruefung/ktx_lesen.mjs zurueckgewandelt)
+def blattbild(rng):                                # acht Birkenblaetter nebeneinander: Gold, Zitrone, Bernstein, Gelbgruen, mit Adern und braunen Flecken (BGR)
+    F=[(224,164,30),(236,184,52),(212,132,22),(230,172,34),(188,166,44),(222,150,26),(240,192,66),(176,104,30)];px=96;B=np.zeros((px,px*8,3),np.float32)
+    for k,f in enumerate(F):
+        b=np.zeros((px*4,px*4,3),np.float32);b[:]=np.array(f[::-1],np.float32);y,x=np.mgrid[0:px*4,0:px*4]/(px*4.);r=cv2.resize(rng.random((9,9)).astype(np.float32),(px*4,px*4),interpolation=cv2.INTER_CUBIC);b*=(.86+.28*r)[...,None]
+        rand=np.clip(abs(x-.5)*2.2-.35,0,1)[...,None];b=b*(1-rand*.35)+np.array((20,84,150),np.float32)*rand*.35;ad=(26,96,170) if k!=4 else (40,130,150)
+        cv2.line(b,(px*2,px*4),(px*2,0),ad,7)
+        for j in range(7):
+            v=int(px*4*(.93-.12*j))
+            for q in (-1,1):cv2.line(b,(px*2,v),(px*2+q*int(px*1.9),v-int(px*1.15)),ad,4)
+        for _ in range(int(rng.integers(1,6))):cv2.circle(b,(int(rng.integers(px*4)),int(rng.integers(px*4))),int(rng.integers(6,22)),(24,58,104),-1)
+        B[:,k*px:k*px+px]=cv2.resize(b,(px,px),interpolation=cv2.INTER_AREA)
+    return B.clip(0,255).astype(np.uint8)
+def birkenzweig(rng,haupt=11,gruen=.10):           # Buendel haengender Ruten im Rahmen -0,5..0,5; oben in der Mitte sitzt der Ast
+    im=blattbild(rng);braun=np.full((8,8,3),(38,48,74),np.uint8);h=[(0,0),(.10,.02),(.26,.10),(.37,.22),(.42,.33),(.36,.47),(.27,.61),(.17,.76),(.08,.89),(0,1.)];um=[]
+    for a,b in zip(h,h[1:]):um+=[a,((a[0]+b[0])/2+.035,(a[1]+b[1])/2+.005)]
+    um=um[1:]+[h[-1]];re=np.array(um);U=np.concatenate([[(0,0)],re,(re[:-1]*[-1,1])[::-1]]);n=len(U);BP,BU,BN,BI=[],[],[],[];HP,HI,HN=[],[],[];nb=nh=0
+    def blatt(p,runter,l):
+        nonlocal nb
+        w=rng.normal()*.55;d=np.array([math.sin(w)*.8,-math.cos(w),rng.normal()*.45]);d=d*runter+(1-runter)*rng.normal(size=3)*.5;d/=np.linalg.norm(d);q=np.cross(d,rng.normal(size=3)*np.array([.55,.4,1.])+np.array([0,0,.9]));q/=np.linalg.norm(q)+1e-9;nn=np.cross(q,d);falz=rng.uniform(.10,.34);P=p+d*.10*l+(q*U[:,:1]+d*U[:,1:]+nn*np.abs(U[:,:1])*falz-nn*(U[:,1:]**2)*.10)*l*np.array([.95,1,1])
+        k=4 if rng.random()<gruen else int(rng.choice((0,0,0,1,1,2,3,3,5,5,6,7)));BP.append(P);BU.append(np.stack([(k+.5+U[:,0]*.92)/8,.98-U[:,1]*.96],1));BN.append(nn+q*np.sign(U[:,:1])*falz*.8);BI.append(np.array([(0,i,i+1) for i in range(1,n-1)])+nb);nb+=n
+    def rute(p,d,l,r,ebene):
+        nonlocal nh
+        m=max(4,int(l/.035));Q=[np.array(p,float)];d=np.array(d,float)
+        for i in range(m):d=d+np.array([0,-.30 if ebene==0 else -.42,0])+rng.normal(size=3)*np.array([.07,.05,.07]);d/=np.linalg.norm(d);Q.append(Q[-1]+d*l/m)
+        Q=np.array(Q);Q[:,0]=np.clip(Q[:,0],-.455,.455);Q[:,1]=np.maximum(Q[:,1],-.485)
+        for i in range(m):
+            a,b=Q[i],Q[i+1];ra,rb=r*(1-i/m*.7),r*(1-(i+1)/m*.7);t=b-a;L=np.linalg.norm(t)
+            if L<1e-6:continue
+            e=np.cross(t/L,[0,0,1.]);e/=np.linalg.norm(e)+1e-9;f=np.array([0,0,1.])
+            HP.extend([a-e*ra,a+f*ra,a+e*ra,b-e*rb,b+f*rb,b+e*rb]);HN.extend([-e,f,e,-e,f,e]);HI.extend([(nh,nh+3,nh+1),(nh+1,nh+3,nh+4),(nh+1,nh+4,nh+2),(nh+2,nh+4,nh+5)]);nh+=6
+        s=.0
+        while s<l:
+            t=min(m-1,int(s/l*m));u=s/l*m-t;q=Q[t]*(1-u)+Q[t+1]*u
+            if s>(.10 if ebene==0 else .015):
+                blatt(q,.92,rng.uniform(.040,.062)*(1 if ebene else .95))
+                if rng.random()<.45:blatt(q,.75,rng.uniform(.036,.055))
+            if ebene==0 and s>.06 and rng.random()<.36:rute(q,np.array([rng.choice((-1,1))*rng.uniform(.5,1.2),rng.uniform(-.5,.35),rng.normal()*.7]),rng.uniform(.10,.24),r*.55,1)
+            s+=rng.uniform(.017,.029)
+    for i in range(haupt):
+        a=(i+.5)/haupt*2-1;rute((a*.05+rng.normal()*.015,.475-abs(a)*.03,rng.normal()*.03),(a*1.25+rng.normal()*.12,rng.uniform(-.1,.55)*(1-abs(a)*.3),rng.normal()*.55),rng.uniform(.62,.98)*(1-.12*abs(a)),.0052,0)
+    return [dict(P=np.concatenate(BP).astype(np.float32),N=np.concatenate(BN),UV=np.concatenate(BU),I=np.concatenate(BI).astype(np.int32),im=im,lb=True),dict(P=np.array(HP,np.float32),N=np.array(HN),UV=np.zeros((nh,2)),I=np.array(HI,np.int32),im=braun,lb=False)]
+def erz_kachel(i):
+    t0=time.time();rng=np.random.default_rng(40+i);q=birkenzweig(rng,11 if i==0 else 9,.08 if i==0 else .22);c=dict(o=np.zeros(3),r=np.array([1.,0,0]),h=np.array([0,1.,0]),w=np.array([0,0,1.]));C,N,A,w=zeichne(q,c,.5/1.06*1.012,512,3,10,rng);print(i,'Deckung',round(float(w.mean()),2),'Farbe',((lin(C)*w[...,None]).sum((0,1))/w.sum()).round(3),round(time.time()-t0,1),'s',flush=True);return i,C,N,A,w
+if __name__=='__main__' and sys.argv[1]=='erzberg':
     from multiprocessing import Pool
     a=cv2.imread('alt/zweig_a.png',-1).astype(np.float32)/255;n=cv2.resize(cv2.imread('alt/zweig_n.png')[...,:3],(2048,1024),interpolation=cv2.INTER_CUBIC).astype(np.float32)/255;B=[]
     for i in range(8):f=np.s_[i//4*512:i//4*512+512,i%4*512:i%4*512+512];B.append((i,a[f][...,2::-1],n[f][...,::-1][...,:3]*np.array([2,2,1])-np.array([1,1,0]),n[f][...,0],a[f][...,3]))
-    with Pool(3) as p:
-        for k in p.imap_unordered(glut_kachel,(5,6,2)):B[k[0]]=k
-    i,C,N,A,w=B[7];g=(np.clip((C[...,0]-C[...,1]*.98)*9,0,1)*np.clip((C[...,1]-C[...,2])*8,0,1))[...,None];C=C*(1-g)+C[...,[0,2,1]]*np.array([.98,.55,1.02])*g;ro=np.clip((C[...,2:3]-C[...,1:2])*8,0,1);C=C*(1-ro)+C*np.array([.98,.72,1.12])*ro;B[7]=(i,C*np.array([.92,.80,1.])*(1-g)+C*g,N,A,w)   # Feuerkraut: gelbe Blaetter werden zu rosa Blueten
+    with Pool(2) as p:
+        for k in p.imap_unordered(erz_kachel,(0,1)):B[k[0]]=k
+    def farbe(k,dunkel,hell,anteil,quelle=None,saat=1):   # umfaerben: Helligkeit bleibt, Farbton laeuft zwischen zwei Herbsttoenen (linear)
+        i,C,N,A,w=B[quelle if quelle is not None else k];l=lin(C);g=l@np.array([.25,.65,.10]);m=float((g*w).sum()/w.sum());r=cv2.resize(np.random.default_rng(saat).random((14,14)).astype(np.float32),(512,512),interpolation=cv2.INTER_CUBIC).clip(0,1)[...,None];z=(np.array(dunkel)*(1-r)+np.array(hell)*r)*(g/m)[...,None]**.9;B[k]=(k,srgb((l*(1-anteil)+z*anteil).clip(0,1)),N,A,w)
+    farbe(2,(.24,.085,.018),(.40,.20,.035),.86,saat=2);farbe(3,(.30,.075,.016),(.34,.20,.030),.74,saat=3);farbe(4,(.52,.26,.026),(.66,.38,.045),.95,quelle=5,saat=4)
     ablegen(B,'roh_tex/zweig');z=cv2.imread('roh_tex/zweig_n.png');cv2.imwrite('roh_tex/zweig_n2.png',cv2.resize(z,(1024,512),interpolation=cv2.INTER_AREA))
     g=[(C*(.4+.6*A[...,None])*w[...,None]+(1-w[...,None])*np.array([.55,.62,.75])) for _,C,N,A,w in B];cv2.imwrite('zweig_probe.png',(np.vstack([np.hstack(g[i:i+4]) for i in (0,4)])[::2,::2,::-1].clip(0,1)*255).astype(np.uint8))
