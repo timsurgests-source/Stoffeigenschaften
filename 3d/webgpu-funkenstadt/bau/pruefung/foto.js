@@ -2,8 +2,8 @@
 // Darum zeichnet das Spiel im Test in ein eigenes Bild; foto() liest es zurueck und legt es als gewoehnliche Zeichenflaeche darueber.
 //   const foto=require('./foto');  await page.addInitScript(foto.vorher);  ...  await foto(page,'name.png');
 function vorher(){
- // Anhalten: waehrend des Fotos laeuft kein neues Bild an, sonst wartet das Zuruecklesen auf einem langsamen Rechner endlos
- const raf=window.requestAnimationFrame.bind(window),l=[];window.requestAnimationFrame=f=>raf(t=>{window.HALT_?l.push(f):f(t)});window.halt_=an=>{window.HALT_=an;if(!an)l.splice(0).forEach(f=>raf(f))};
+ // Auf einem Rechner ohne Grafikkarte stauen sich sonst hunderte Bilder: jedes neue Bild wartet, bis das vorige fertig gerechnet ist; waehrend des Fotos ruht alles
+ const raf=window.requestAnimationFrame.bind(window),l=[];window.requestAnimationFrame=f=>raf(async()=>{for(const x of window.FOTO_||[])await x.o_?.device.queue.onSubmittedWorkDone();window.HALT_?l.push(f):f(performance.now())});window.halt_=an=>{window.HALT_=an;if(!an)l.splice(0).forEach(f=>raf(f))};
  if(!window.GPUCanvasContext)return;const P=GPUCanvasContext.prototype,conf=P.configure,L=window.FOTO_=new Set();
  P.configure=function(o){this.o_=o;this.t_=null;L.add(this);return conf.call(this,o)};
  P.getCurrentTexture=function(){const c=this.canvas;if(!this.t_||this.t_.width!==c.width||this.t_.height!==c.height){this.t_?.destroy();this.t_=this.o_.device.createTexture({size:[c.width,c.height],format:this.o_.format,usage:23})}return this.t_};

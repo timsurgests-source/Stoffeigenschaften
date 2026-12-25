@@ -7,7 +7,7 @@ const T=(id,p)=>['tu',id,p||{}],V=(...ids)=>['labor',ids],KAP={
  3:[V('brause','handwaermer','leuchtstab','batterie'),T('volta',{energie:1}),T('volta',{bossV:1})],
  4:[V('rost'),T('flora',{anstoss:[0,1,2,3,4]}),T('flora',{berg:1}),T('flora',{bossF:1})],
  5:[['fotos',10],T('rita',{rat:4}),T('buerg'),T('inert')],
- 6:[['rest'],V('@rest'),['fotos',99],['funde'],['proben'],T('kommissar',{raetsel:3}),T('t_rathaus'),T('t_schmiede'),T('s_wegweiser'),T('s_bus'),...['lena','eddi','paula','jo','inert','buerg'].map(i=>T(i)),['truhen'],['fang'],T('tr_f1',{kampf:1}),T('bus3')]};
+ 6:[['rest'],V('@rest'),['fotos',99],['funde'],['proben'],T('kommissar',{raetsel:3}),T('t_rathaus'),T('t_schmiede'),T('s_wegweiser'),T('s_bus'),...['lena','eddi','paula','jo','inert','buerg'].map(i=>T(i)),['truhen'],['fang'],['fuettern','funki'],['fuettern','akkuli'],T('tr_f1',{kampf:1}),T('bus3')]};
 (async()=>{const b=await chromium.launch({channel:'chromium',args:['--enable-unsafe-webgpu','--use-webgpu-adapter=swiftshader','--use-vulkan=swiftshader','--enable-features=Vulkan','--use-angle=vulkan']});
  const cx=await b.newContext({viewport:{width:+B_,height:+H_},reducedMotion:'reduce',hasTouch:true}),p=await cx.newPage();let k=0,fehler=0;p.on('console',m=>{if(m.type()==='error'&&k++<20&&!/404|favicon/.test(m.text()))console.log('K',m.text().slice(0,500))});p.on('pageerror',e=>{fehler++;console.log('FEHLER',e.stack.slice(0,900))});p.on('dialog',d=>d.accept());const t0=Date.now(),z=()=>((Date.now()-t0)/1000).toFixed(0)+' s';
  await p.goto(await srv()+'/3d/webgpu-funkenstadt/index.html?test=1&spiel=1&px=1&s=.3&stufe=0&dbg=1');await p.waitForFunction(()=>window.BEREIT||window.FEHLER,null,{timeout:90000});console.log('geladen',z(),await p.evaluate(()=>window.FEHLER||''));
@@ -44,6 +44,7 @@ const T=(id,p)=>['tu',id,p||{}],V=(...ids)=>['labor',ids],KAP={
    duel(){const D=ui().duel;if(D.phase==='team'){if(!D.pick.length)return k('#dp-0');return k('#du-go')}if(D.phase==='act')return k('#du-typ');if(D.phase==='why')return k('#dw-'+D.why.findIndex(o=>+o[1]));if(D.phase==='event')return k('#de-'+D.evq.opts[0]);if(D.phase==='fb')return k('#du-next');if(D.phase==='pick')return k('[id^=dsw-]');aus.push('KAMPF '+D.phase);k('#du-end')},
    travel(){aus.push('BUS '+[...doc().querySelectorAll('.gbtn')].map(text).join(', '));k(doc().querySelector('#tr-no')?'#tr-no':'#win-close')},
    aprobe3d(){const a=ui().ap;if(a.ph==='run')return;if(a.ph==='deut'){const i=a.ans.findIndex(x=>x===null);return k(i<0?'#ap-check':`#apq-${i}-0`)}if(a.ph==='done')aus.push('PROBE '+a.id);k({pred:'#apd-0',ready:'#ap-run',obs:'#ap-deut',done:'#ap-more'}[a.ph])},
+   menu(){if(!plan.futter)return zu();const i=ev(`S.team.findIndex(m=>m.sp==='${plan.futter}')`),m=K.B.S().team[i];if(m.lvl>=3){aus.push('GEFUETTERT '+m.sp+' Stufe '+m.lvl);plan.futter=0;return zu()}if(ui().feed?.i!==i)return k('#feed-'+i);const r=ev(`REAK.filter(r=>S.c3.book[r.id]&&r.chem&&COND3[S.team[${i}].wish].f(r)).map(r=>r.id)`);if(!r.length)throw Error('kein Futter fuer '+m.wish);k('#fd-'+r[0])},
    heft3d(){aus.push('HEFT '+text(doc().querySelector('.lead')));k('[data-act=apBack]')},
   };
   // Ein Schritt weiter: Sprechblase der 3D-Welt, Tafel der 3D-Welt, Gespraech oder Fenster des Kerns
@@ -66,6 +67,7 @@ const T=(id,p)=>['tu',id,p||{}],V=(...ids)=>['labor',ids],KAP={
    async rest(){aus.push('Kapitel '+K.B.kap())},
    async funde(){for(const d of spiel.dinge.filter(d=>d.art==='alltag')){plan={};await tun(d);if(!d.da)throw Error('Fund fehlt '+d.id)}},
    async truhen(){for(const d of spiel.dinge.filter(d=>d.art==='truhe')){plan={};if(K.B.chestOpen(d.nr))continue;await tun(d);if(!K.B.chestOpen(d.nr))throw Error('Truhe zu '+d.id)}},
+   async fuettern(sp){plan={futter:sp};O.buch.click();await bis(()=>K.B.busy(),'Menue offen');await ruhe();const d=ding('m_'+sp),evo=ev(`SPECIES['${sp}'].evo`);await bis(()=>d.name===evo,'entwickelt '+sp+' ist noch '+d.name);aus.push('IN DER STADT '+d.name)},
    async proben(){plan={versuche:[],proben:['apfel','backpulver','toast','schoko'],heft:1};O.labor.click();await bis(()=>labor.an,'Labor an');await ruhe()},
    async fang(){const l=spiel.dinge.filter(d=>d.art==='mon'&&!d.weg);aus.push('Stoffmon '+l.map(d=>d.id).join(' '));for(const d of l){plan={};await tun(d)}if(l[0]){plan={weg:1};await tun(l[0]);plan={falsch:1};await tun(l[0])}},
   };

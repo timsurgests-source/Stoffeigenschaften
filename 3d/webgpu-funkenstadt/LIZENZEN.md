@@ -8,8 +8,8 @@ Die Figuren und Stoffmon stammen aus `3d/models/`, die Stimmen, die Melodie und 
 Dateien, die mit denen des neuen Salzhafens gleich sind, liegen nur einmal in `3d/webgpu/assets/` und werden von dort geladen.
 
 ## Vorlagen von Poly Haven (https://polyhaven.com), Lizenz CC0 (gemeinfrei)
-- Himmel: qwantani_dusk_2_puresky, kloppenheim_07_puresky, qwantani_night_puresky
-- Oberflächen: factory_brick, square_pavers, cobblestone_04, herringbone_brick_02, roof_slates_02, metal_plate, corrugated_iron, asphalt_02,
+- Himmel: qwantani_dusk_2_puresky, qwantani_night_puresky (Mittag und Sonnenuntergang kommen vom neuen Salzhafen)
+- Oberflächen: factory_brick, roof_slates_02, metal_plate, corrugated_iron, asphalt_02,
   floor_pattern_02, granite_tile_04, cobblestone_pavement, gravel_floor_02, brown_mud_leaves_01, medieval_blocks_03
 - Modelle in der Stadt: covered_car, electric_stove, portable_generator, utility_box_01, utility_box_02, fire_hydrant, barrel_stove, compost_bags,
   garden_gnome, Barrel_01, barrel_03, planter_box_01, flood_lights, tool_cart, metal_trash_can, outdoor_table_chair_set_01,
