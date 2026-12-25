@@ -97,25 +97,14 @@ let _fuss;function fuss(){if(_fuss)return _fuss;const m=_fuss=new T.MeshBasicNod
  m.outputNode=Fn(()=>{const q=uv().sub(.5).mul(4).toVar(),r=length(q),s=smoothstep(1.22,.82,r).mul(.42).add(smoothstep(1.0,.94,r).mul(smoothstep(.86,.93,r)).mul(.22)),l=q.sub(vec2(-.22,-1.15)).div(vec2(.62,.72)),k=exp(dot(l,l).mul(-2.4)).add(exp(dot(l,l).mul(-14)).mul(1.5)).mul(smoothstep(.92,1.04,r)).mul(f.w);return vec4(L.streu.mul(f.xyz).mul(k).mul(.16),s)})();return m}
 const flaeche=()=>{const g=new T.PlaneGeometry(1,1);g.rotateX(-PI/2);return g};
 // ---------- Gefaesse ----------
-const kreis=(r,y,a,b,n)=>[...Array(n+1).keys()].map(i=>{const w=a+(b-a)*i/n;return[r*Math.sin(w),y-r*Math.cos(w)]});
 const FORM={ // innen = Hohlraum, aussen = sichtbare Wand
  becher:{innen:[[0,.005],[.045,.005],[.050,.009],[.052,.016],[.052,.019],[.052,.138]],aussen:[[0,0],[.047,0],[.0528,.004],[.0545,.012],[.0545,.137],[.0575,.1415],[.0572,.143],[.0525,.1385],[.0522,.016],[.045,.0052],[0,.0052]],tuelle:1},
- erlen:{innen:[[0,.005],[.048,.005],[.053,.010],[.051,.020],[.022,.105],[.019,.118],[.019,.146]],aussen:[[0,0],[.050,0],[.0555,.006],[.0535,.021],[.0243,.107],[.0212,.119],[.0212,.146],[.0245,.149],[.0240,.1505],[.019,.147]]},
- schale:{innen:[[0,.005],[.079,.005],[.084,.010],[.085,.056]],aussen:[[0,0],[.081,0],[.0865,.004],[.0875,.012],[.0878,.055],[.0900,.0575],[.0892,.059],[.0852,.056],[.0845,.010],[.079,.0052],[0,.0052]]},
  porzellan:{innen:[[0,.0115],[.02,.0130],[.04,.0195],[.056,.0305],[.068,.045],[.0745,.056]],fest:[[.17,.215,.26],.14],aussen:[[0,.006],[.028,.006],[.030,.0],[.033,.0],[.036,.0085],[.052,.019],[.066,.034],[.0755,.050],[.079,.0575],[.0775,.0595],[.0745,.0565],[.068,.0455],[.056,.031],[.04,.0200],[.02,.0135],[0,.0120]],tuelle:1},
- schuessel:{innen:[[0,.008],[.066,.009],[.096,.022],[.116,.048],[.124,.076]],fest:[[.30,.37,.40],.26],aussen:[[0,.004],[.055,.004],[.058,0],[.066,0],[.070,.005],[.100,.018],[.120,.045],[.129,.076],[.133,.079],[.131,.082],[.1245,.077],[.116,.0485],[.096,.0225],[.066,.0095],[0,.0085]]},
- kolben:{innen:[...kreis(.057,.060,0,PI*.905,18),[.0165,.122],[.0165,.186]],aussen:[...kreis(.060,.060,0,PI*.90,20),[.0190,.124],[.0188,.186],[.0215,.189],[.0210,.191],[.0168,.187]]},
- scheide:{innen:[[0,0],[.0045,.0005],[.009,.018],[.026,.050],[.048,.090],[.0605,.130],[.0605,.156],[.049,.182],[.028,.200],[.016,.212],[.0155,.236]],aussen:[[.0045,-.012],[.0070,-.001],[.0115,.017],[.0285,.049],[.0505,.089],[.0632,.130],[.0632,.157],[.0512,.184],[.030,.2025],[.0185,.214],[.0180,.236],[.0205,.239],[.0155,.238]]},
- trichter:{innen:[[0,.0005],[.003,.002],[.0555,.080]],aussen:[[.0045,-.100],[.0050,-.0995],[.0062,-.012],[.0085,-.002],[.0655,.088],[.0675,.0885],[.0670,.0905],[.0635,.0885]]},
- sieb:{innen:[[0,.0015],[.099,.0015],[.100,.050]]},
 };
 export const EINHEIT=1.25e-4;                                            // 1 Mengeneinheit = 125 ml
 const MASS={eisen:.55,schwefel:1,kies:1.1,sand:1,salz:.8,kalk:1};
-export const zustand=v=>{const z={};for(const c of v)if(c.ph==='fest')z[c.k]=MASS[c.k];else if(c.ph==='gelöst')z.gel=(z.gel||0)+MASS[c.k];else z[c.k]=c.k==='oel'?1.6:3.6;return z};
 export const FEST=['eisen','schwefel','sand','salz','kalk'];const rad=(pr,y)=>{for(let i=1;i<pr.length;i++)if(y<=pr[i][1]&&pr[i][1]>pr[i-1][1])return pr[i-1][0]+(pr[i][0]-pr[i-1][0])*klemm((y-pr[i-1][1])/(pr[i][1]-pr[i-1][1]),0,1);return pr.at(-1)[0]};
-// Hoehe der Innenwand bei Radius r (fuer Kristalle)
-export const yBei=(art,r)=>{const pr=FORM[art].innen;for(let i=1;i<pr.length;i++)if(r<=pr[i][0])return pr[i-1][1]+(pr[i][1]-pr[i-1][1])*klemm((r-pr[i-1][0])/(pr[i][0]-pr[i-1][0]||1),0,1);return pr.at(-1)[1]};
-let kiesG=null,kiesM=null,wuerfelM=null;const _m=new T.Matrix4(),_q=new T.Quaternion(),_e=new T.Euler(),_s=V(1,1,1),_p=V(0,0,0),_c=new T.Color();
+let kiesG=null,kiesM=null;const _m=new T.Matrix4(),_q=new T.Quaternion(),_e=new T.Euler(),_s=V(1,1,1),_p=V(0,0,0),_c=new T.Color();
 function kieselForm(){if(kiesG)return kiesG;const g=new T.IcosahedronGeometry(1,3),p=g.attributes.position,v=V(0,0,0);for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const k=1+.10*Math.sin(v.x*3.1+1)+.08*Math.sin(v.y*4.3+v.z*2.2);p.setXYZ(i,v.x*k,v.y*k*.72,v.z*k*.86)}g.computeVertexNormals();g.deleteAttribute('uv');return kiesG=g}
 export class Gefaess{
  constructor(art,o={}){
@@ -129,7 +118,7 @@ export class Gefaess{
   const S_=40,R_=17,p=new Float32Array((S_+1)*R_*3),ix=[];for(let r=0;r<R_-1;r++)for(let s=0;s<S_;s++){const a=r*(S_+1)+s,b=a+1,c=a+S_+1,d=c+1;ix.push(a,b,c,b,d,c)}const kg=new T.BufferGeometry();kg.setAttribute('position',new T.BufferAttribute(p,3));kg.setAttribute('normal',new T.BufferAttribute(new Float32Array(p.length),3));kg.setIndex(ix);
   this.ko=new T.Mesh(kg,korn());this.ko.userData={k1:new T.Vector4(),k2:new T.Vector4(),k3:new T.Vector4(),kg:new T.Vector4()};this.ko.castShadow=this.ko.receiveShadow=true;this.ko.frustumCulled=false;this.ko.visible=false;this.g.add(this.ko);
   if(!o.ohneFuss){this.fu=new T.Mesh(flaeche(),fuss());this.fu.scale.setScalar(4*(f.aussen?Math.max(...f.aussen.filter(q=>q[1]<.02).map(q=>q[0]),.02):.1));this.fu.position.y=.0012;this.fu.renderOrder=22;this.fu.userData={fuss:new T.Vector4()};this.g.add(this.fu)}
-  this.haufen=o.haufen??.10;this.sch={porzellan:13,schale:8,schuessel:9}[art]||2.4;this.saat=o.saat||3;this.z={};
+  this.haufen=o.haufen??.10;this.sch=art==='porzellan'?13:2.4;this.saat=o.saat||3;this.z={};
  }
  hoehe(v){const w=v*EINHEIT/this.teiler;let i=1;while(i<this.n&&this.vol[i]<w)i++;const a=this.vol[i-1],b=this.vol[i];return this.y0+(this.ymax-this.y0)*(i-1+klemm((w-a)/(b-a||1),0,1))/this.n}
  // Pegel im gekippten Zustand: so hoch, dass die Menge stimmt
@@ -150,7 +139,7 @@ export class Gefaess{
   this.fl.visible=fluss>.012;if(this.fl.visible){
    const g=this.g,wy=g.getWorldPosition(_p).y,v=fluss+vk*(z.kies||vf?.75:0),hv=kipp?this.kippPegel(v,kipp):this.hoehe(v),hw=z.oel&&z.wasser?this.hoehe(z.wasser+vk*.75):z.oel?-9:99;this.pegel=wy+hv;
    T_.peg.set(wy+hv,z.oel&&z.wasser?wy+hw:z.oel?-9:99,z.kocht||0,0);const alle=FEST.reduce((a,k)=>a+(k==='salz'?0:z[k]||0),0),st=alle*(z.klar!==undefined?.9:sw),tb=st/fluss*150,f=[0,0,0];if(alle>.001)for(const k of FEST)if(k!=='salz'&&z[k])FARBE[k].forEach((c,i)=>{f[i]+=c*z[k]/alle});
-   const sch=this.sch,ga=tb+sch,mi=i=>(f[i]*.85*tb+[.34,.62,.80][i]*sch)/ga;T_.a1.set(5.5,1.9,.9,ga);T_.a2.set(1.1,4.2,26,tb);T_.tr.set(mi(0),mi(1),mi(2),z.klar!==undefined?wy+this.y0+(hv+.03-this.y0)*(1-z.klar):99);T_.ex.set(z.em||0,z.wirbel||0,z.schlieren||0,this.art==='kolben'?1:0);
+   const sch=this.sch,ga=tb+sch,mi=i=>(f[i]*.85*tb+[.34,.62,.80][i]*sch)/ga;T_.a1.set(5.5,1.9,.9,ga);T_.a2.set(1.1,4.2,26,tb);T_.tr.set(mi(0),mi(1),mi(2),z.klar!==undefined?wy+this.y0+(hv+.03-this.y0)*(1-z.klar):99);T_.ex.set(z.em||0,z.wirbel||0,z.schlieren||0,0);
    if(this.fu)this.fu.userData.fuss.set(...(z.oel?[1,.72,.22]:[.92,.98,1]),Math.max(0,1-st*.8-(z.em||0)))}
   else if(this.fu)this.fu.userData.fuss.set(1,1,1,this.f.fest?0:.35);
  }
@@ -159,11 +148,6 @@ export class Gefaess{
   this.ki.count=n;const y=h??this.y0;for(let i=0;i<n;i++){const w=this.kiW[i],lage=h===null?Math.floor(i/17):0,s=.0062+w[0]*.0052,R=rad(this.f.innen,y+.01)-s*1.15,r=Math.sqrt((i%17+.5)/17)*R*(h===null?1-lage*.22:.96),a=i*2.39996+lage*.8+w[1]*.5;_m.compose(_p.set(Math.sin(a)*r,y+s*(h===null?.62:.15+w[2]*.4)+lage*.0085+(h!==null?this.haufen*R*(1-(r/R)**2)*.8:0),Math.cos(a)*r),_q.setFromEuler(_e.set(w[3]*3,w[4]*6,w[5]*3)),_s.setScalar(s));this.ki.setMatrixAt(i,_m)}this.ki.instanceMatrix.needsUpdate=true;
  }
 }
-// Kochsalzkristalle: kleine Wuerfel, die auf einer Schale oder am Kolbenboden wachsen
-export class Kristalle{
- constructor(n,ort){wuerfelM||=(()=>{const q=new T.MeshStandardNodeMaterial({roughness:.16,metalness:0});q.colorNode=vec3(.93,.94,.96);q.emissiveNode=L.streu.mul(.10);return q})();const r=zufall(5);this.m=new T.InstancedMesh(new T.BoxGeometry(1,1,1),wuerfelM,n);this.m.castShadow=this.m.receiveShadow=true;this.m.frustumCulled=false;this.l=[...Array(n)].map((_,i)=>({p:ort(r,i),d:[r()*6,r()*6,r()*6],s:.0024+r()**2*.0058,t:r()}))}
- setze(w){let n=0;for(const k of this.l){const s=k.s*klemm((w*1.35-k.t*.35)*1.6,0,1);if(s<1e-4)continue;_m.compose(k.p,_q.setFromEuler(_e.set(...k.d)),_s.setScalar(s));this.m.setMatrixAt(n++,_m)}this.m.count=n;this.m.visible=n>0;this.m.instanceMatrix.needsUpdate=true}
-}
 // Fliegende Koerner: f(i) liefert [x,y,z,Groesse] oder null
 let koernerM=null;export class Koerner{
  constructor(n,farben){this.n=n;this.fl=farben;const m=koernerM||=new T.MeshStandardNodeMaterial({roughness:.6,metalness:0});this.m=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),m,n);this.m.castShadow=true;this.m.frustumCulled=false;const r=zufall(31);this.r=[...Array(n)].map(()=>[r(),r(),r(),r()]);this.r.forEach((w,i)=>{const f=farben[i%farben.length],k=.75+w[3]*.5;this.m.setColorAt(i,_c.setRGB(f[0]*k,f[1]*k,f[2]*k))})}
@@ -171,15 +155,8 @@ let koernerM=null;export class Koerner{
  farben(l){this.fl=l;return this}
  fa(i){const f=this.fl[i%this.fl.length],k=.75+this.r[i][3]*.5;return[f[0]*k,f[1]*k,f[2]*k]}
 }
-// Strahl: duenner Fluessigkeitsfaden entlang einer Bahn; Tropfen: kleine Kugeln aus demselben Stoff
-const _a=V(0,0,0),_b=V(0,0,0),_t=V(0,0,0),_n=V(0,0,0),_u=V(0,0,1);
+// Tropfen: kleine Kugeln aus Fluessigkeit
 const stoffDaten=o=>({peg:new T.Vector4(99,99,0,o.r||.003),a1:new T.Vector4(9,3,1.5,26),a2:new T.Vector4(9,3,1.5,26),tr:new T.Vector4(.42,.66,.80,99),ex:new T.Vector4(0,0,0,0)});
-export class Strahl{
- constructor(r=.0032){this.R=20;this.S=9;const p=new Float32Array(this.R*(this.S+1)*3),ix=[];for(let i=0;i<this.R-1;i++)for(let s=0;s<this.S;s++){const a=i*(this.S+1)+s,b=a+1,c=a+this.S+1,d=c+1;ix.push(a,c,b,b,c,d)}const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.BufferAttribute(new Float32Array(p.length),3));g.setIndex(ix);this.m=new T.Mesh(g,fluessig());this.m.renderOrder=25;this.m.frustumCulled=false;this.m.visible=false;this.r=r;this.m.userData=stoffDaten({r:.006})}
- stoff(z){const st=FEST.reduce((a,k)=>a+(z[k]||0)*(z.sw||0),0),D=this.m.userData;if(z.oel&&!z.wasser)D.a1.set(6,22,130,0);else{D.a1.set(9,3,1.5,26);D.tr.set(.42,.66,.80,99)}if(z.em){D.a1.set(4,10,60,90);D.tr.set(.80,.70,.42,99)}if(st>.01){D.a1.w=160;const f=[0,0,0];for(const k of FEST)if(k!=='salz'&&z[k])FARBE[k].forEach((c,i)=>{f[i]+=c*z[k]*z.sw/st});D.tr.set(...f,99)}D.a2.copy(D.a1);return this}
- // bahn(t) mit t 0…1, d = Dicke 0…1
- setze(bahn,d){this.m.visible=d>.02;if(!this.m.visible)return;const p=this.m.geometry.attributes.position,n=this.m.geometry.attributes.normal;for(let i=0;i<this.R;i++){const t=i/(this.R-1);bahn(t,_a);bahn(Math.min(1,t+.02),_b);bahn(Math.max(0,t-.02),_t);_t.subVectors(_b,_t).normalize();_n.crossVectors(_t,_u).normalize();_b.crossVectors(_n,_t);const r=this.r*d*(1-.42*t)*(1+.10*Math.sin(t*38-W.t*26));for(let s=0;s<=this.S;s++){const w=s/this.S*PI*2,c=Math.cos(w),q=Math.sin(w),k=i*(this.S+1)+s,nx=_n.x*c+_b.x*q,ny=_n.y*c+_b.y*q,nz=_n.z*c+_b.z*q;p.setXYZ(k,_a.x+nx*r,_a.y+ny*r,_a.z+nz*r);n.setXYZ(k,nx,ny,nz)}}p.needsUpdate=n.needsUpdate=true}
-}
 export class Tropfen{
  constructor(n,r=.0034){this.m=new T.InstancedMesh(new T.SphereGeometry(1,12,9),fluessig(),n);this.m.frustumCulled=false;this.m.renderOrder=25;this.m.visible=false;this.n=n;this.r=r;this.m.userData=stoffDaten({r:.008})}
  setze(f){let n=0;for(let i=0;i<this.n;i++){const q=f(i);if(!q)continue;const s=q[3]||this.r;_m.compose(_p.set(q[0],q[1],q[2]),_q.identity(),_s.set(s,s*1.12,s));this.m.setMatrixAt(n++,_m)}this.m.count=n;this.m.visible=n>0;this.m.instanceMatrix.needsUpdate=true}
