@@ -23,6 +23,7 @@ Das bisherige Funkenstadt (`3d/welt.html?w=3`) bleibt, die neue Stadt ist im Spi
 - `node bau/pruefung/grenzen.js [stufe] [B H]`: Download, Grafikspeicher, Dreiecke und Zeichenaufrufe an acht Orten. Gemessen nach Kapitel 5 (alles eingeschaltet): Download 43,1 MB, Grafikspeicher höchstens 301 MB,
   0,96 bis 1,45 Mio. Dreiecke, 203 bis 261 Aufrufe (Stufe 1, 1180 × 820); auf Stufe 0 hochkant höchstens 1,39 Mio. Dreiecke.
 - `bl/bin/python bau/pruefung/flimmer.py -g`: findet Flächen, die fast genau aufeinander liegen und deshalb flimmern könnten. Reste nur in Hausecken, die ein Nachbarhaus verdeckt.
+- Als Vorlage für Neonstadt ausprobiert (`neue_stadt.py neonstadt Neonstadt 6 funkenstadt`): Die Kopie wird angelegt und startet sofort ohne Fehlermeldung.
 
 ## Offen
 - Die Prüfliste aus Abschnitt 8 des Auftrags ist abgearbeitet. Es fehlt nur das Ja des Nutzers zum Pull Request.
