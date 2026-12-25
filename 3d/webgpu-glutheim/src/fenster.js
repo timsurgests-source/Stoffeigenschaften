@@ -93,6 +93,9 @@ details.heft{border:1px solid var(--rand);border-radius:16px;background:var(--fe
 .confetti i{border:0;border-radius:2px}
 .flash{background:#ffe9c4;animation-duration:.45s}
 .bubble{background:var(--feld2)!important;color:var(--ink)!important;border-color:var(--rand)!important}
+/* Im 3D-Labor sitzt das Laborfenster schmal am Rand (labor.js); den Versuch sieht man dann auf dem Tisch statt in der Zeichnung */
+body.labor .screen,body.labor #screen:has(.wname){display:block;padding:0;background:none;animation:none}body.labor .win{width:100%;height:100%;max-height:none;border-radius:inherit;background:rgba(12,18,26,.88);box-shadow:none}
+body.labor .win-body>.stage{display:none}body.labor .win-body{padding:14px 18px 20px 20px;gap:12px}body.labor .win-head{padding:11px 10px 10px 20px}body.labor .win-head h2{font-size:19px;letter-spacing:.10em}body.labor .stoffs{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}
 /* schmale Bildschirme */
 @media(max-width:700px),(max-height:520px){.dialog,body.touch .dialog{padding:13px 16px 11px;bottom:calc(12px + env(safe-area-inset-bottom,0px));font-size:16.5px}.dialog .who{font-size:17px}.dialog .more::after{font-size:15px}
  .screen,#screen:has(.wname){padding:calc(8px + env(safe-area-inset-top,0px)) 8px calc(8px + env(safe-area-inset-bottom,0px))}.win{border-radius:20px;font-size:16px}.win-head{padding:11px 10px 10px 17px}.win-head h2{font-size:18px;letter-spacing:.08em}.win-head .wname{display:none}.win-head .x,#win-tts{width:40px;height:40px}.win-body{padding:14px 16px 20px;gap:13px}

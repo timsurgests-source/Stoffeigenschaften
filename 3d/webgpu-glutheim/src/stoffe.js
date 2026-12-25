@@ -1,4 +1,4 @@
-// Trennlabor: wie Glas, Fluessigkeiten, Koerner, Dampf und Flamme aussehen. Dazu Gefaesse, die ihren Inhalt selbst richtig hoch fuellen
+// Brennlabor: wie Glas, Fluessigkeiten, Koerner, Dampf und Flamme aussehen. Dazu Gefaesse, die ihren Inhalt selbst richtig hoch fuellen
 import * as T from 'three/webgpu';
 import {Fn,If,Loop,vec2,vec3,vec4,float,attribute,varying,uv,mix,max,min,dot,smoothstep,clamp,normalize,cameraViewMatrix,cameraProjectionMatrix,cameraPosition,positionWorld,positionLocal,positionView,normalWorldGeometry,normalLocal,faceDirection,pow,select,uniform,reflect,refract,length,abs,exp,sin,cos,fract,floor,hash,screenUV,atan,sqrt,step,vertexColor,dFdx,dFdy,struct} from 'three/tsl';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -8,7 +8,7 @@ import {SZ,TZ,tiefeZu} from './wasser.js';
 import {spiegel,kasten,raumFarben as L} from './laborraum.js';
 export const V=(x,y,z)=>new T.Vector3(x,y,z);const PI=Math.PI,MITTE=vec3(1.6,1.22,0);
 const objekt=(v,k)=>uniform(v).onObjectUpdate(({object})=>object.userData[k]);
-export const FARBE={eisen:[.070,.074,.084],schwefel:[.52,.375,.028],kies:[.33,.29,.25],sand:[.47,.34,.20],salz:[.60,.60,.62]};
+export const FARBE={eisen:[.070,.074,.084],schwefel:[.52,.375,.028],kies:[.33,.29,.25],sand:[.47,.34,.20],salz:[.60,.60,.62],kalk:[.80,.80,.77]};
 // ---------- Formen ----------
 // Drehkoerper aus einem Umriss [[Radius,Hoehe],…]; Knicke ueber 40 Grad bleiben scharf
 export function dreh(pr,n=44){
@@ -110,9 +110,9 @@ const FORM={ // innen = Hohlraum, aussen = sichtbare Wand
  sieb:{innen:[[0,.0015],[.099,.0015],[.100,.050]]},
 };
 export const EINHEIT=1.25e-4;                                            // 1 Mengeneinheit = 125 ml
-const MASS={eisen:.55,schwefel:1,kies:1.1,sand:1,salz:.8};
+const MASS={eisen:.55,schwefel:1,kies:1.1,sand:1,salz:.8,kalk:1};
 export const zustand=v=>{const z={};for(const c of v)if(c.ph==='fest')z[c.k]=MASS[c.k];else if(c.ph==='gelöst')z.gel=(z.gel||0)+MASS[c.k];else z[c.k]=c.k==='oel'?1.6:3.6;return z};
-export const FEST=['eisen','schwefel','sand','salz'];const rad=(pr,y)=>{for(let i=1;i<pr.length;i++)if(y<=pr[i][1]&&pr[i][1]>pr[i-1][1])return pr[i-1][0]+(pr[i][0]-pr[i-1][0])*klemm((y-pr[i-1][1])/(pr[i][1]-pr[i-1][1]),0,1);return pr.at(-1)[0]};
+export const FEST=['eisen','schwefel','sand','salz','kalk'];const rad=(pr,y)=>{for(let i=1;i<pr.length;i++)if(y<=pr[i][1]&&pr[i][1]>pr[i-1][1])return pr[i-1][0]+(pr[i][0]-pr[i-1][0])*klemm((y-pr[i-1][1])/(pr[i][1]-pr[i-1][1]),0,1);return pr.at(-1)[0]};
 // Hoehe der Innenwand bei Radius r (fuer Kristalle)
 export const yBei=(art,r)=>{const pr=FORM[art].innen;for(let i=1;i<pr.length;i++)if(r<=pr[i][0])return pr[i-1][1]+(pr[i][1]-pr[i-1][1])*klemm((r-pr[i-1][0])/(pr[i][0]-pr[i-1][0]||1),0,1);return pr.at(-1)[1]};
 let kiesG=null,kiesM=null,wuerfelM=null;const _m=new T.Matrix4(),_q=new T.Quaternion(),_e=new T.Euler(),_s=V(1,1,1),_p=V(0,0,0),_c=new T.Color();
@@ -197,9 +197,9 @@ let dampfM=null;export class Dampf{
 }
 // Brennerflamme: blauer Mantel mit hellem Innenkegel
 let flammeM=null;export function flamme(h=.074){
- const g=dreh([[.0065,0],[.0085,.10*h],[.0105,.30*h],[.0100,.52*h],[.0072,.76*h],[.0030,.93*h],[0,h]],24),neu=!flammeM,m=flammeM||=Object.assign(new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false,premultipliedAlpha:true,side:T.DoubleSide}),{staerke:uniform(0)}),st=m.staerke,lok=varying(positionLocal,'vFlamme');
- st.value=0;if(neu){m.positionNode=Fn(()=>{const y=positionLocal.y.div(h),t=U.zeit,q=sin(t.mul(17).add(y.mul(6))).mul(.5).add(sin(t.mul(29).add(y.mul(11))).mul(.5)).mul(y.mul(y)).mul(.0022);return vec3(positionLocal.x.mul(mix(.7,1,st)).add(q),positionLocal.y.mul(st.mul(.85).add(.15)),positionLocal.z.mul(mix(.7,1,st)).add(q.mul(.6)))})();
+ const g=dreh([[.0065,0],[.0085,.10*h],[.0105,.30*h],[.0100,.52*h],[.0072,.76*h],[.0030,.93*h],[0,h]],24),neu=!flammeM,m=flammeM||=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false,premultipliedAlpha:true,side:T.DoubleSide}),st=objekt(0,'staerke'),lok=varying(positionLocal,'vFlamme');
+ if(neu){m.positionNode=Fn(()=>{const y=positionLocal.y.div(h),t=U.zeit,q=sin(t.mul(17).add(y.mul(6))).mul(.5).add(sin(t.mul(29).add(y.mul(11))).mul(.5)).mul(y.mul(y)).mul(.0022);return vec3(positionLocal.x.mul(mix(.7,1,st)).add(q),positionLocal.y.mul(st.mul(.85).add(.15)),positionLocal.z.mul(mix(.7,1,st)).add(q.mul(.6)))})();
  m.outputNode=Fn(()=>{const N=normalize(normalWorldGeometry),d=normalize(positionWorld.sub(cameraPosition)),c=abs(dot(N,d)).toVar(),y=lok.y.div(h).toVar(),rand=pow(float(1).sub(c),1.4),kern=smoothstep(.52,.36,y).mul(smoothstep(.10,.9,c)),aus=smoothstep(1.02,.45,y);
   const f=vec3(.05,.16,1.0).mul(rand.mul(.85).add(.20)).mul(aus).add(vec3(.10,.55,1.15).mul(kern.mul(.55))).add(vec3(.9,.30,.10).mul(smoothstep(.6,1,y)).mul(.07));return vec4(f.mul(st).mul(.75),rand.mul(.5).add(.22).mul(aus).mul(st).mul(.55))})()}
- const x=new T.Mesh(g,m);x.renderOrder=33;x.frustumCulled=false;x.staerke=st;return x;
+ const x=new T.Mesh(g,m);x.renderOrder=33;x.frustumCulled=false;x.userData.staerke=0;return x;
 }
