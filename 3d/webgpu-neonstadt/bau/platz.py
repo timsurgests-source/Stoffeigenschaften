@@ -39,7 +39,7 @@ def flammenschale(M,x,z,sy):                      # Schale aus Bronze auf schwar
     with gruppe(M,1):
         for g in (0,180):q=rahmen(x,Y,z,g).ab(0,0,.365);elementkachel(M,q,0,.62,.54,Z,w=.004)
         licht(M,o+v3(0,2.35,0),3.0,fa,reich=26.,schein=2.4,weich=.10,frei=.5);kugel(M,o+v3(0,1.62,0),.20,fa,extra=FEUER,n=8,q=(1.9,.5,1.9))
-    INFO['flammen'].append([x,Y+1.60,z,.62,1.75,1,[round(c,3) for c in fa]])
+    INFO['flammen'].append([x,Y+1.60,z,.62,1.75,'k1',[round(c,3) for c in fa]])
 def reklametafel(M,x,z,g):                        # Alltagsfund neon: Schaustueck des Leuchtwerks
     f=rahmen(x,Y,z,g);[M.rohr([f.p(u,-.05,0),f.p(u,.95,0)],.035,'lack',EISEN,n=7) for u in (-.75,.75)];[M.dreh(f.p(u,0,0),[(.16,-.03),(.15,.03),(.05,.06)],10,'lack',EISEN) for u in (-.75,.75)]
     M.kasten(f,-1.05,1.05,.92,1.98,-.09,.09,'lack',(.030,.028,.036),fase=.02)
@@ -138,6 +138,7 @@ def neonfeld(M):                                  # Glasroehren wachsen wie Schi
         if len(P)>=22:break
         a,d=q.uniform(0,6.283),math.sqrt(q.uniform(.02,.92));x,z=cx+math.cos(a)*d*rx,cz+math.sin(a)*d*rz
         if frei(x,z) and schildfrei(x,z) and all(math.hypot(x-p[0],z-p[1])>5.2 for p in P) and math.hypot(x-36.4,z-48.8)>5:P.append((x,z))
+    INFO['roehren']=[[round(float(x),2),round(float(z),2)] for x,z in P]      # Stoffmon und Kamera halten Abstand (src/stoffmon.js)
     for i,(x,z) in enumerate(P):                  # Buendel aus 5-8 Roehren einer Farbe
         fa=(NEON,ARGON,HELIUM,XENON,NEON,ARGON,GRUEN)[i%7];n=int(q.integers(5,9))
         for k in range(n):
@@ -231,19 +232,21 @@ def salzberg(M):
     with gruppe(M,0):M.kasten(f,-3.6,3.6,4.55,5.55,.02,.18,'lack',(.05,.05,.06),fase=.03,ohne='w');neonschrift(M,f.ab(0,0,.18),'SALZHÖHLE',0,5.02,.62,(1.,.52,.42),w=.07,licht_=1.5,hinten=.012)
     with gruppe(M,2):                              # Flutlicht: der Berg strahlt weiss und blau ueber die Stadt
         for x,z,fa,s in ((-73.,-9.,(.55,.80,1.),4.),(-73.,13.,(.55,.80,1.),4.),(-86.,-25.,(.75,.50,1.),4.),(-86.,23.5,(.75,.50,1.),4.),(-79.,-19.,(.55,.80,1.),4.),(-79.,18.,(.55,.80,1.),4.)):
-            d=ein(v3(pl.SALZBERG['x']-x,9.,pl.SALZBERG['z']-z));o=v2(x,z)+v3(0,.35,0);k=F(o,ein(np.cross(v3(0,1,0),d)),v3(0,1,0));M.kasten(k,-.32,.32,-.35,.30,-.22,.22,'lack',(.2,.2,.22),fase=.03);M.quad(k.p(-.27,-.18,.225),k.p(.27,-.18,.225),k.p(.27,.26,.225),k.p(-.27,.26,.225),'putz',fa,extra=LAMPE);licht(M,o+d*1.4+v3(0,.9,0),s*2.2,fa,reich=44.,richt=d,schein=0,weich=.06);licht(M,o+d*.5,.05,fa,schein=1.5,reich=3.)
+            d=ein(v3(pl.SALZBERG['x']-x,9.,pl.SALZBERG['z']-z));o=v2(x,z)+v3(0,.35,0);k=F(o,ein(np.cross(v3(0,1,0),d)),v3(0,1,0));M.kasten(k,-.32,.32,-.35,.30,-.22,.22,'lack',(.2,.2,.22),fase=.03);M.quad(k.p(-.27,-.18,.225),k.p(.27,-.18,.225),k.p(.27,.26,.225),k.p(-.27,.26,.225),'putz',fa,extra=LAMPE);licht(M,o+d*1.4+v3(0,.9,0),s*2.0,fa,reich=50.,richt=d,schein=0,weich=.02,weit=14.);licht(M,o+d*.5,.05,fa,schein=1.5,reich=3.)
 def wuerfelgruppe(M,o,s,seed,farbe=(1.,.93,.92),leucht=None,n=6,hin=(0,0,0)):       # Steinsalz: verwachsene Wuerfel
     q=np.random.default_rng(seed);o=np.asarray(o,float)
     for i in range(n):
         k=s*q.uniform(.35,1.) if i else s;d=v3(q.uniform(-1,1),0,q.uniform(-1,1))*s*(.9 if i else 0);a=q.uniform(0,6.28);h=ein(v3(q.uniform(-.35,.35),1,q.uniform(-.35,.35)));x=ein(np.cross(h,v3(math.cos(a),0,math.sin(a))));f=F(o+d+v3(0,k*.32,0),x,h);M.kasten(f,-k/2,k/2,-k/2,k/2,-k/2,k/2,'salzfels',np.array(farbe)*q.uniform(.9,1.1),fase=k*.04,extra=SALZ)
     if leucht:farbe_,g,st=leucht;[M.kasten(F(o+v3(u*s,h*s,w*s),(math.cos(j*2.1+seed),0,math.sin(j*2.1+seed)),ein(v3(.22*math.cos(j*2.),1,.22*math.sin(j*2.)))),-k*s,k*s,-k*s,k*s,-k*s,k*s,'salzfels',np.array(farbe_)*.42,fase=.02,extra=LEUCHT) for j,(u,h,w,k) in enumerate(((.05,.78,-.05,.36),(-.42,.58,.30,.25),(.44,.50,.26,.21),(.10,1.18,.02,.15)))]
     if leucht:
-        with gruppe(M,g):licht(M,o+v3(0,s*1.35,0)+np.asarray(hin,float),st*.6,farbe_,reich=15.,schein=s*1.3,weich=.16,frei=.6)
+        with gruppe(M,g):licht(M,o+v3(0,s*1.35,0)+np.asarray(hin,float),st*.55,farbe_,reich=15.,schein=s*1.3,weich=.62,frei=.6)
 def hoehle(M):                                    # Halle unter dem Salzberg: Kuppel aus Salzfels, Saeulen, Wuerfelkristalle in drei Farben
     H_=pl.HOEHLE;f=_rausch(11);cx,cz=H_['x'],H_['z'];na,ne=104,18;ruhig=lambda a:min(1.,max(0.,(abs((a+math.pi)%(2*math.pi)-math.pi)-.30)/.45));P=np.zeros((ne+1,na+1,3));A_n=np.linspace(0,2*math.pi,na+1);E=np.linspace(0,math.pi/2,ne+1)
     for j,e in enumerate(E):
         for i,a in enumerate(A_n):
             c,s=math.cos(e)**.62 if e<math.pi/2-1e-6 else 0.,math.sin(e)**.85;n_=1+ruhig(a)*(.16*float(f((a%(2*math.pi-1e-9))*3.8197,e*4+2))*(1-s*.5)+.07*float(f((a%(2*math.pi-1e-9))*7.6394+3,e*9)));P[j,i]=(cx+math.cos(a)*H_['rx']*c*n_,Y-.1+H_['h']*s*(1+.10*float(f((a%(2*math.pi-1e-9))*3.8197+7,e*3)))*(1 if s<.98 else .97),cz+math.sin(a)*H_['rz']*c*n_)
+    for _ in range(24):                           # Hoehlenwand muss ueberall unter der Bergflaeche liegen (sonst sperrt diese das Licht aus: schwarze Flecken)
+        z_=(np.asarray(bergform(P[...,0],P[...,2]))+Y-.12<P[...,1]+.7)&(P[...,1]>Y+.2);P[...,0]=np.where(z_,cx+(P[...,0]-cx)*.975,P[...,0]);P[...,2]=np.where(z_,cz+(P[...,2]-cz)*.975,P[...,2])
     P[:,na]=P[:,0];P[ne]=P[ne].mean(0);du=np.roll(P[:,:na],-1,1)-np.roll(P[:,:na],1,1);du=np.concatenate([du,du[:,:1]],1);dv=np.gradient(P,axis=0);N_=np.cross(du,dv);N_/=np.linalg.norm(N_,axis=-1,keepdims=True)+1e-9;mi=np.array([cx,Y+3,cz]);N_*=np.sign(((mi-P)*N_).sum(-1,keepdims=True))+1e-9;N_[ne]=(0,-1,0)
     I=[];tz,tb,th=TOR['z'],TOR['b']/2-.05,TOR['h']-.1
     for j in range(ne):
@@ -271,7 +274,7 @@ def hoehle(M):                                    # Halle unter dem Salzberg: Ku
         a,r=q.uniform(0,6.28),q.uniform(.1,.74);x,z=cx+math.cos(a)*H_['rx']*r,cz+math.sin(a)*H_['rz']*r;y=Y+H_['h']*(1-r**2.6)**.5*.97;l=q.uniform(.5,1.8);M.dreh((x,y-l,z),[(0,0),(.05,l*.25),(.13,l*.7),(.30,l+.15)],8,'salzfels',(1.08,1.0,.98),extra=SALZ)
     for x,z,r in ((-104.8,-6.6,.62),(-88.6,5.6,.55),(-107.2,4.6,.5)):M.dreh((x,Y-.1,z),[(r*1.9,0),(r*1.2,.7),(r*.8,2.2),(r*.75,3.6),(r*1.0,5.0),(r*2.0,6.6)],14,'salzfels',(1.04,.95,.93),extra=SALZ,umf=6.)
     with gruppe(M,2):licht(M,(cx,Y+6.2,cz),.8,(1.,.66,.55),reich=26.,richt=(0,-1,0),schein=0,frei=1.2,weich=.16)
-    licht(M,(cx,Y+4.6,cz),.24,(.80,.62,1.),reich=22.,schein=0,frei=1.2);lore(M,-86.4,-3.4,20)
+    licht(M,(cx,Y+4.6,cz),.24,(.80,.62,1.),reich=24.,schein=0,frei=1.2,weich=1.5);lore(M,-86.4,-3.4,20)
 def lore(M,x,z,g):                                # Grubenwagen voll Salz auf einem Stueck Gleis
     f=rahmen(x,Y,z,g);[M.kasten(f,-2.4,2.4,.02,.10,s*.35-.03,s*.35+.03,'eisen',(.7,.6,.55)) for s in (-1,1)];[M.kasten(f,-2.2+i*.75,-2.0+i*.75,-.02,.05,-.55,.55,'planken',(.9,.75,.6)) for i in range(7)]
     for u in (-.42,.42):[M.dreh(f.p(u,.24,s*.32),[(.17,0),(.17,.07),(.13,.08),(0,.08)],14,'eisen',(.7,.68,.68),achse=f.w*s) for s in (-1,1)]

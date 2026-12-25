@@ -15,7 +15,7 @@ const objekt=(v,k,art)=>uniform(v,art).onObjectUpdate(({object})=>object.userDat
 function material(){
  const m=new T.MeshStandardNodeMaterial(),ab=objekt(0,'ab','uint'),gr=objekt(1,'gr'),lam=objekt(new T.Vector4(0,1,0,0),'lampe'),platz=objekt(new T.Vector3(),'platz'),info=attribute('info','vec4'),vT=varying(attribute('ton','vec4'),'vTon'),vA=varying(info.y,'vStoff'),vL=varying(vec3(0),'vLage'),vOrt=varying(vec3(0),'vOrtLicht');
  const J=storage(jetzt,'mat4',PLATZ).toReadOnly(),V_=storage(vorher,'mat4',PLATZ).toReadOnly();
- m.positionNode=Fn(()=>{const k=info.x.mul(255).add(.5).toUint().add(ab).toVar(),M=J.element(k).toVar(),q=vec4(positionLocal,1).toVar();vL.assign(positionLocal.mul(gr));vOrt.assign(select(platz.z.greaterThan(.5),bodenLicht(platz.xy,2).rgb,vec3(1,.74,.46).mul(lam.w)));normalLocal.assign(normalize(mat3(M).mul(normalLocal)));positionPrevious.assign(V_.element(k).mul(q).xyz);return M.mul(q).xyz})();
+ m.positionNode=Fn(()=>{const k=info.x.mul(255).add(.5).toUint().add(ab).toVar(),M=J.element(k).toVar(),q=vec4(positionLocal,1).toVar();vL.assign(positionLocal.mul(gr));const L=select(platz.z.greaterThan(.5),bodenLicht(platz.xy,2).rgb,vec3(1,.74,.46).mul(lam.w)).mul(U.lampen.mul(STAERKE)).toVar();vOrt.assign(mix(L,vec3(dot(L,vec3(.30,.55,.15))),.22).div(max(max(L.r,max(L.g,L.b)).div(.42),1).pow(.72)));normalLocal.assign(normalize(mat3(M).mul(normalLocal)));positionPrevious.assign(V_.element(k).mul(q).xyz);return M.mul(q).xyz})();
  const art=vA.mul(255).toVar(),ist=k=>smoothstep(.75,.25,abs(art.sub(k))),NW=normalize(normalWorldGeometry),V=normalize(positionWorld.sub(cameraPosition)),nv=clamp(dot(NW,V).negate(),0,1);
  const korn=S.r.sample(vL.xy.mul(3.1).add(vL.z.mul(2.3))).toVar(),c=pow(vT.rgb,vec3(2.2)).mul(mix(float(1),korn.r.mul(.34).add(.84),ist(0).add(ist(3)).min(1))).toVar();
  m.colorNode=c.mul(mix(float(1),.35,ist(5).add(ist(6)).min(1)));m.metalnessNode=ist(4).mul(.95);m.aoNode=vT.a;
@@ -25,8 +25,8 @@ function material(){
   e.addAssign(c.mul(vec3(1,.30,.16)).mul(him.mul(.10).add(U.sonneFarbe.mul(smoothstep(-.35,.5,dot(NW,U.sonne)).mul(.018)))).mul(ist(1)).mul(vT.a));              // Haut
   const R=reflect(V,NW).toVar();R.y.assign(abs(R.y));e.addAssign(himmelFarbe(R).mul(float(.04).add(pow(float(1).sub(nv),5).mul(.9))).mul(ist(5)));e.addAssign(c.mul(himmelGrob(NW.negate().add(vec3(0,.6,0)))).mul(.75).mul(ist(5)));
   e.addAssign(c.mul(ist(6)).mul(figuren.leucht));e.addAssign(c.mul(ist(7)).mul(figuren.leucht).mul(.22));
-  // Lampenlicht: Farbe und Staerke aus dem Bodenlicht am Standort (dort sind Schatten schon eingerechnet), Richtung aus den Lampen in der Naehe
-  e.addAssign(c.mul(max(dot(NW,lam.xyz),0).mul(1.35).add(.42)).mul(vOrt).mul(U.lampen.mul(STAERKE)).mul(vT.a));return e})();
+  // Lampenlicht: Farbe und Staerke aus dem Bodenlicht am Standort (dort sind Schatten schon eingerechnet), Richtung aus den Lampen in der Naehe. Dicht an Neonroehren gedaempft und etwas entfaerbt, damit man Gesichter und Eigenfarben erkennt
+  e.addAssign(c.mul(max(dot(NW,lam.xyz),0).mul(1.35).add(.42)).mul(vOrt).mul(vT.a));return e})();
  return m;
 }
 // Figuren im Spiegelbild: grobes Netz, einfaches Licht

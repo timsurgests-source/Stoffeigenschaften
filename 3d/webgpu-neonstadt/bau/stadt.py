@@ -83,7 +83,7 @@ if __name__=='__main__':
     auf=[];w_=2 if SCHNELL else 1;n_=1024//w_
     for k,d in D.items():
         if k in FREI:continue
-        P=pk.innen(d['P'],d['I']);n=len(P);o=np.argsort((P[:,0]//8)*64+(P[:,2]//8),kind='stable') if k[:2]=='nb' else np.arange(n)
+        P=pk.innen(d['P'],d['I'],N=d['N']);n=len(P);o=np.argsort((P[:,0]//8)*64+(P[:,2]//8),kind='stable') if k[:2]=='nb' else np.arange(n)
         for a in range(0,n,9000):auf.append(((k,a),P[o[a:a+9000]],d['N'][o[a:a+9000]]))
         d['_o']=o
     g=(np.arange(n_)+.5)/(4/w_)-128;X,Z=np.meshgrid(g,g);Hh=cv2.resize(h,(n_,n_),interpolation=cv2.INTER_LINEAR);gx,gz=np.gradient(Hh,.25*w_)[::-1];bn=np.stack([-gx.ravel(),np.ones(n_*n_),-gz.ravel()],1);bn/=np.linalg.norm(bn,axis=1,keepdims=True);bp=np.stack([X.ravel(),Hh.ravel()+.03,Z.ravel()],1)

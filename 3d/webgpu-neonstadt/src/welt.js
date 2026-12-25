@@ -8,7 +8,7 @@ export const U={ // Werte, die alle Shader teilen
  sonne:uniform(new T.Vector3(0,1,0)),sonneFarbe:uniform(new T.Color(1,1,1)),drehung:uniform(0),himmel:uniform(new T.Color(1,1,1)),
  nebelDichte:uniform(.002),nebelHoehe:uniform(25),nebelFarbe:uniform(new T.Color()),nebelSonne:uniform(new T.Color()),
  nass:uniform(.5),lampen:uniform(0),fenster:uniform(0),fensterHell:uniform(1),scheibe:uniform(0),zeit:uniform(0),dt:uniform(.016),
- wind:uniform(new T.Vector3(.86,0,-.32)),windStaerke:uniform(1),held:uniform(new T.Vector3(0,-99,0)),druck:uniform(1),umgebung:uniform(1),loch:uniform(0),
+ wind:uniform(new T.Vector3(.86,0,-.32)),windStaerke:uniform(1),held:uniform(new T.Vector3(0,-99,0)),druck:uniform(1),gasse:uniform(new T.Vector2(0,0)),umgebung:uniform(1),loch:uniform(0),
 };
 export const GLUT=[0,1].map(()=>({p:uniform(new T.Vector3(0,-99,0)),f:uniform(new T.Color(0,0,0)),e:uniform(new T.Vector4(0,0,99,9))}));   // bewegtes Licht ohne eigenen Schatten (Atommodell, Finale): Ort, Farbe x Staerke, Halbebene (nx, nz, Abstand) und Reichweite
 // Merkmale fuer die Glaettung ueber mehrere Bilder (bau/buendeln.mjs): das Licht wird so hell wie c, nur die Deckkraft sagt, was es ist. funkeln = kleines, schnelles Licht (Funken, Feuerwerk, Blitze), schein = weicher Lichtschein
