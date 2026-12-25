@@ -1,6 +1,6 @@
 # Stand: Glutheim (Welt 4) als neue WebGPU-Welt
 
-**Zweig:** `claude/eager-einstein-71w871` · **Ordner:** `3d/webgpu-glutheim/` · **Auftrag:** `3d/webgpu/AUFTRAG_NEUE_STADT.md` und `3d/webgpu/AUFTRAG_GLUTHEIM.md` (zuerst lesen, dort stehen alle Regeln)
+**Zweig:** `claude/eager-einstein-71w871`, am 25.12.2026 auf das Ja des Nutzers ins Hauptprojekt übernommen · **Ordner:** `3d/webgpu-glutheim/` · **Auftrag:** `3d/webgpu/AUFTRAG_NEUE_STADT.md` und `3d/webgpu/AUFTRAG_GLUTHEIM.md` (zuerst lesen, dort stehen alle Regeln)
 
 ## Fertig
 1. **Gerüst** kopiert, Arbeitsordner, Seite startet.
@@ -16,8 +16,10 @@
 9. **Geprüft und aufgeräumt** (Liste unten bei „Geprüft“).
 
 ## Als Nächstes
-- Den Nutzer fragen, ob ein Pull Request angelegt werden soll (nur auf sein ausdrückliches Ja).
 - Auf einem echten iPad ansehen: Tempo, Klang, Bedienung. Das ging hier nicht (der Prüfrechner hat keine Grafikkarte).
+- Entscheidung des Nutzers: Bekommt die neue Welt im Spiel einen Knopf?
+- Erzberg (Welt 5) kann jetzt auf Glutheim aufbauen (Starttext in `3d/webgpu/AUFTRAG_NEUE_STADT.md`).
+- Weitere Änderungen: neuer Zweig vom Hauptzweig, neuer Pull Request, wieder nur auf sein ausdrückliches Ja.
 
 ## Entscheidungen
 - Tageszeit am Anfang ist der frühe Abend. Der Lageplan folgt dem Auftrag, nicht der 2D-Karte. Darum haben die Wegweiser eigene Texte (`src/orte.js`).
