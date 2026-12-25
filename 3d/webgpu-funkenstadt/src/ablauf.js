@@ -9,7 +9,7 @@ import {O,zeichen,auftrag,fortschrittZeigen,tafel,tafelZu,melden,warte} from './
 import {spiel,orte,schau,foto,zeitWechsel} from './spiel.js';
 import {gueteTafel} from './guete.js';
 import {wechselSetzen} from './stadt.js';
-import {funken} from './effekte.js';
+import {funken,feuerwerk} from './effekte.js';
 import {kapitelSzene,finale} from './szenen.js';
 import {treffen,monStand} from './stoffmon.js';
 import {labor} from './labor.js';
@@ -69,13 +69,14 @@ async function sprich(d){spiel.S.redet=d.f;d.f.spiele('Explain');await kern(d)}
 async function tuer(d){if(d.haus==='reaktionslabor')return A.insLabor();Ton.spiel('klopfen');await kern(d)}
 async function schild(d){await kern(d)}
 // Nahaufnahme von einem vorher berechneten freien Standpunkt (bau/blick.py); seite: Platz fuer das Fenster lassen (quer rechts, hoch unten)
+const ENG={h_flasche:.6,h_sport:.6,h_obst:.62,h_milch:.85};                                                                                        // kleine Motive naeher heranholen
 function nahBild(d,seite){
- const b=orte.blick[d.id],p=V(b[0],b[1],b[2]),m=b.length>3?V(b[3],b[4],b[5]):V(d.pos.x,d.pos.y+(d.art==='truhe'?.45:d.hoehe),d.pos.z),l=p.distanceTo(m),w=Math.atan2(p.x-m.x,p.z-m.z);
- if(seite){if(innerWidth<innerHeight)m.y-=l*.24;else{m.x+=Math.cos(w)*l*.24;m.z-=Math.sin(w)*l*.24}}schau({p,z:m,fov:46,ohneHeld:1,tief:l<8&&d.art!=='truhe'?l:0});
+ const q=ENG[d.id]||1,b=orte.blick[d.id],p=V(b[0],b[1],b[2]),m=b.length>3?V(b[3],b[4],b[5]):V(d.pos.x,d.pos.y+(d.art==='truhe'?.45:d.hoehe),d.pos.z),l=p.distanceTo(m),w=Math.atan2(p.x-m.x,p.z-m.z);
+ if(seite){if(innerWidth<innerHeight)m.y-=l*.24*q;else{m.x+=Math.cos(w)*l*.24*q;m.z-=Math.sin(w)*l*.24*q}}schau({p,z:m,fov:46*q,ohneHeld:1,tief:l<8&&d.art!=='truhe'?l:0});
 }
 // Foto-Ort: die Kamera geht an das Motiv heran, es blitzt, dann fragt der Kern
 async function fotografiere(d){
- nahBild(d);try{await warte(950);if(!fotoDa(d)){Ton.spiel('foto');O.blitz()}await warte(260);nahBild(d,1);await kern(d)}finally{schau(null)}
+ if(d.id==='h_rakete')feuerwerk(14,'foto',.7);nahBild(d);try{await warte(950);if(!fotoDa(d)){Ton.spiel('foto');O.blitz()}await warte(260);nahBild(d,1);await kern(d)}finally{schau(null)}
 }
 async function ansehen(d){nahBild(d,1);try{await warte(750);await fund(d)}finally{schau(null)}}
 async function truhe(d){

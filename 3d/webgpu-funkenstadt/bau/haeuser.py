@@ -11,7 +11,7 @@ def fenster(M,f,u,v0,b,h,stich=None,tiefe=.17,farbe=WEISS,spr=(2,3),bank='quader
     x0,y0,x1,y1=i.bounds
     for n in range(1,spr[0]):x=x0+(x1-x0)*n/spr[0];M.kasten(f,x-.024,x+.024,y0,(y1 if not stich else y1-.02),-tiefe,-tiefe+.05,'lack',farbe,ohne='wvV',quer=True)
     for n in range(1,spr[1]):y=y0+(h-2*rahm if not stich else h-stich-rahm)*n/spr[1]*(1 if not stich else 1.12);M.kasten(f,x0,x1,y-.017,y+.017,-tiefe,-tiefe+.038,'lack',farbe,ohne='wuU')
-    if bank:M.kasten(f,u-b/2-.09,u+b/2+.09,v0-.10,v0,-tiefe,.075,bank,(.95,.93,.9),fase=.012,ohne='w')
+    if bank:M.kasten(f,u-b/2-.09,u+b/2+.09,v0-.10,v0+.012,-tiefe,.075,bank,(.95,.93,.9),fase=.012,ohne='w')
     if laden is not None:
         for sg in (-1,1):
             c=u+sg*(b/2+b*.25+.03);M.kasten(f,c-b*.25,c+b*.25,v0+.02,v0+h-(stich or 0)*.6,.012,.05,'lack',laden,fase=.006,ohne='w')
@@ -33,7 +33,7 @@ def tuer(M,f,u,v0,b,h,stich,tiefe=.32,layer='planken',tint=(1,1,1),zwei=True,rah
         for sg in ((-1,1) if zwei else (-1,)):
             for q in (.22,.68):M.kasten(f,min(u+sg*b*.47,u+sg*b*.08),max(u+sg*b*.47,u+sg*b*.08),v0+h*q-.035,v0+h*q+.035,-tiefe,-tiefe+.02,'eisen',(.55,.55,.6),ohne='w')
         M.dreh(f.p(u+(.12 if zwei else b*.36),v0+1.05,-tiefe),[(0.05,0),(.05,.03),(.02,.05)],8,'eisen',(.8,.75,.6),achse=f.w)
-    M.kasten(f,u-b/2-.18,u+b/2+.18,v0-.16,v0+.0,-tiefe,.34,'quader',(.9,.9,.9),fase=.02,ohne='w')
+    M.kasten(f,u-b/2-.18,u+b/2+.18,v0-.16,v0+.02,-tiefe,.34,'quader',(.9,.9,.9),fase=.02,ohne='w')
 def anker(M,f,u,v,g=.32):
     for a in (.9,-.9):d=np.array([math.cos(a),math.sin(a)])*g;M.balken(f.p(u-d[0],v-d[1],.025),f.p(u+d[0],v+d[1],.025),.045,.03,hoch=f.w,layer='eisen',tint=(.45,.45,.5),fase=0)
 def treppengiebel(b,tr,gi,n=5,oben=1.5):

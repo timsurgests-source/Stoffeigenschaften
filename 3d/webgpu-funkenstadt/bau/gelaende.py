@@ -1,7 +1,7 @@
 # Gelaende: Hoehen (513x513, 0,5 m), Bodenmischung (1024x1024, 0,25 m), Grasdichte, fernes Land; dazu Vorschau vor/_karte.png
-import numpy as np,cv2,json,os,sys
+import numpy as np,cv2,json,math,os,sys
 from scipy.ndimage import gaussian_filter as weich,distance_transform_edt as edt
-sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from plan import *
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from plan import *;import orte
 Z=os.environ.get('ZIEL','welt_roh');os.makedirs(Z,exist_ok=True)
 H=128.;N=1025                                   # rechnen auf 0,25 m
 g=np.linspace(-H,H,N);X,ZZ=np.meshgrid(g,g)     # Zeile = z, Spalte = x
@@ -78,6 +78,8 @@ for cx,cz,rx,rz in HOHES_GRAS:hohes=np.maximum(hohes,1-ss(.72,1.0,np.hypot((X-cx
 hohes*=(1-ss(.1,.6,wm))*(kasten(T)>4)*(sd>6);schilf=np.where(west,ss(-.9,-.2,dt)*(1-ss(.6,1.6,dt)),0)*ss(.0,.45,n2+.25)*(ZZ>30)
 hohes=np.maximum(hohes,schilf);gras*=1-hohes*.55
 for q in HAEUSER+NEBEN:q_=ss(-.15,.25,recht(*rechteck(q)));gras*=q_;hohes*=q_          # in Haeusern waechst kein Gras (Schmiede und Lehrkueche sind offen)
+for tx_,tz_,g_ in orte.TRUHEN.values():                                  # vor den Truhen kein Gras, sonst verdeckt es die Nahaufnahme
+    a_=math.radians(g_);p_=-(X-tx_)*math.cos(a_)+(ZZ-tz_)*math.sin(a_);s_=(X-tx_)*math.sin(a_)+(ZZ-tz_)*math.cos(a_);q_=ss(.8,1.15,np.hypot((p_-1.1)/2.4,s_/1.3));gras*=q_;hohes*=q_
 np.save(f'{Z}/h.npy',h.astype(np.float32));np.save(f'{Z}/h_ohne.npy',h.astype(np.float32))
 h5=h[::2,::2];mn,mx_=float(h5.min()),float(h5.max());hu=np.round((h5-mn)/(mx_-mn)*65535).astype(np.uint16);hu.tofile(f'{Z}/hoehe.bin')
 k=lambda a:cv2.resize(a.astype(np.float32),(1024,1024),interpolation=cv2.INTER_AREA)

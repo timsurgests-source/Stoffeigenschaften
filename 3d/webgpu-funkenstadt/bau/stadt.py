@@ -23,12 +23,12 @@ def haus(M,n,seed=None,**k):
 M=teil('labor',1);B,kol=haus(M,'labor');INFO['kolben']=[*R3(kol[0]),float(kol[1])]
 for u in (6.55,11.45):arm(M,B.p(u,2.9,.05),B.w,.8)
 M=teil('rathaus',2);B,_=haus(M,'rathaus')
-for u in (9.3,14.7):arm(M,B.p(u,3.3,.05),B.w,.8)
+for u in (9.3,14.7):arm(M,B.p(u,3.3,.05),B.w,.5)
 M=teil('west_n',3);B,_=haus(M,'baeckerei');[arm(M,B.p(u,3.05,.09),B.w,.7) for u in (.22,12.78)];Bk,(kf,kr,KW,KT)=haus(M,'kueche');arm(M,Bk.p(1.88,2.75,.07),Bk.w,.6)
 M=teil('west_s',4);haus(M,'w1',og=2,ton=(1.6,1.32,.98),farbe=(.35,.62,.55),putzig=True,frei=(1,1),laden='TEE & KAFFEE',ladenfarbe=(.12,.30,.24),markise_=((.20,.55,.38),(1.7,1.62,1.5)));HAM=(teil('hammer',46),teil('hammerrad',47));Bs,(esse,amb,dachamb,(hamf,hp,hc,hx),hl)=haus(M,'schmiede',ham=HAM);[licht(q,1.0) for q in hl];haus(M,'w2',og=2,ton=(.92,.88,.90),frei=(1,1),laden='EISENWAREN',ladenfarbe=(.30,.10,.08));Be,tuete=haus(M,'eisdiele')
 arm(M,Bs.p(6.75,3.3,.10),Bs.w,.9);arm(M,Bs.p(1.2,3.3,.10),Bs.w,.8);arm(M,Be.p(2.05,2.75,.02),Be.w,.6);INFO.update(hammer=dict(p=R3(hp),rad=R3(hc),achse=R3(hx),hub=HUB),esse=R3(esse),amboss=R3(amb),dachamboss=R3(dachamb),tuete=R3(tuete))
 B=BR['w1'];arm(M,B.p(.18,3.0,.06),B.w,.5)
-M=teil('ost',5);haus(M,'ne1',og=2,ton=(1.05,.92,.86),frei=(1,0),laden='BÜCHER',ladenfarbe=(.10,.20,.38),erker=True);haus(M,'ne2',og=3,ton=(1.42,1.46,1.50),farbe=(.30,.42,.60),putzig=True,frei=(0,1),laden='UHREN',ladenfarbe=(.10,.12,.14));haus(M,'kino');haus(M,'n1',og=2,ton=(.95,.86,.86),frei=(1,1),laden='WÄSCHE',ladenfarbe=(.42,.30,.10))
+M=teil('ost',5);haus(M,'ne1',og=2,ton=(1.05,.92,.86),frei=(1,0),laden='BÜCHER',ladenfarbe=(.10,.20,.38),erker=True,rohr=.14);haus(M,'ne2',og=3,ton=(1.42,1.46,1.50),farbe=(.30,.42,.60),putzig=True,frei=(0,1),laden='UHREN',ladenfarbe=(.10,.12,.14));haus(M,'kino');haus(M,'n1',og=2,ton=(.95,.86,.86),frei=(1,1),laden='WÄSCHE',ladenfarbe=(.42,.30,.10))
 arm(M,BR['ne2'].p(6.85,3.0,.06),BR['ne2'].w,.6);arm(M,BR['kino'].p(.35,2.9,.10),BR['kino'].w,.6)
 M=teil('sued',6);haus(M,'s1',og=3,ton=(1.0,.90,.86),frei=(0,1),laden='RADIO',ladenfarbe=(.36,.12,.10));haus(M,'s2',og=2,ton=(1.65,1.18,.92),farbe=(1.6,1.5,1.3),putzig=True,frei=(1,0),laden='CAFÉ VOLT',ladenfarbe=(.10,.28,.30),markise_=((.12,.50,.52),(1.7,1.62,1.5)),erker=True);haus(M,'s3',bild=(None,'birne'),og=2,ton=(.90,.84,.86),frei=(1,1),laden='LAMPEN & LICHT',ladenfarbe=(.10,.12,.14),erker=True)
 arm(M,BR['s2'].p(.18,3.0,.06),BR['s2'].w,.6);arm(M,BR['s3'].p(10.82,3.0,.06),BR['s3'].w,.6)
@@ -71,7 +71,7 @@ for i in range(3):M.rohr([tuple(po[i]),(74+(i-1)*.9,BODEN+4.6,-15.5),tuple(tr1[i
 # ---------- Laternen ----------
 def bogen_(M,x,z,g,doppelt=False,st=2.7,hh=5.):[licht(p,st,1) for p in bogenlampe(M,x,boden(x,z),z,g,hh,doppelt)]
 M=teil('lampen_m',17)
-for x,z,g in ((-12.6,-3.6,180),(-5.6,-13.2,270),(6.6,-13.6,270),(14.6,-3.0,0),(12.2,6.9,0),(8.6,16.8,90),(-4.6,14.6,90),(-15.8,4.6,180)):bogen_(M,x,z,g,True)
+for x,z,g in ((-12.6,-3.6,180),(-5.6,-13.2,270),(6.6,-13.6,270),(14.6,-3.0,0),(12.2,6.9,0),(8.6,16.8,90),(-4.6,14.6,90),(-15.8,4.6,180)):bogen_(M,x,z,g,True,st=1.5 if (x,z)==(6.6,-13.6) else 2.7)   # vor dem hellen Rathaus schwaecher
 for x,z,g in ((21.6,-15.4,0),(21.8,17.2,0),(-23.6,-16.2,180),(-26.2,19.6,180)):bogen_(M,x,z,g)
 M=teil('lampen_w',18)
 for z in (-50.5,-37.,-21.6,-7.4,8.4,21.,35.4):bogen_(M,-41.1,z,0)
@@ -83,7 +83,7 @@ for x in (44.,66.8,83.5,97.4,110.,124.):bogen_(M,x,5.7,270)
 for x,z,g in ((42.7,-14.,0),(42.7,-28.,0),(28.,-41.6,270),(8.,-41.6,270),(-12.,-41.6,270),(42.4,20.4,0),(42.3,31.,0),(27.4,24.8,0),(56.8,-46.,0),(88.,27.6,270)):bogen_(M,x,z,g)
 M=teil('lampen_p',20)
 for x,z,g in ((-2.7,38.,180),(2.7,45.4,0),(9.4,57.,0),(-9.8,51.,180),(-2.6,64.4,180),(2.4,72.8,0),(21.,50.8,90),(33.6,49.2,180),(-15.4,55.2,180),(-26.,67.3,270),(-41.8,57.6,0),(-46.4,46.9,180)):bogen_(M,x,z,g,hh=4.4,st=2.2)
-for x,z in ((64.3,9.4),(48.5,6.6),(33.8,-4.4),(23.6,5.0),(-30.9,7.4),(-45.9,-4.2),(-3.1,34.2),(7.4,62.6),(41.6,56.6),(-13.,75.2),(-66.6,-6.4),(63.6,49.8),(-46.2,31.4),(-6.6,-19.4),(62.6,-9.4)):gas(M,x,z)
+for x,z in ((64.3,9.4),(48.5,6.6),(33.8,-4.4),(23.6,5.0),(-30.9,7.4),(-45.9,-4.2),(-3.1,34.2),(7.4,62.6),(41.6,56.6),(-13.,75.2),(-66.6,-6.4),(63.6,49.8),(-46.2,31.4),(-6.6,-19.4),(62.6,-9.4),(9.4,47.1)):gas(M,x,z)
 # ---------- Markt ----------
 r=np.random.default_rng(5);M=teil('markt',21);MW=((-14.2,8.8,270,'KERZEN',(.62,.10,.09),kerzenwaren),(16.8,8.9,270,'WUNDERKERZEN',(.16,.12,.42),wunderwaren),(16.8,-7.4,90,'LEUCHTSTÄBE',(.06,.36,.36),stabwaren))
 for x,z,g,tx_,fa,wa in MW:f,tr,li=bude(M,x,boden(x,z),z,g,tx_,fa);wa(M,f,tr,1.,M.rng);licht(li,.40)
@@ -93,7 +93,7 @@ f,T_=stand(M,-14.4,boden(-14.4,-7.4),-7.4,90,((.25,.62,.25),(1.7,1.65,1.5)),text
 for i in range(4):
     q=f.ab(-.90+i*.60,T_,.12);M.kasten(q,-.27,.27,0,.14,-.36,.02,'planken',HOLZ,ohne='V',fase=.006);c=((1.4,.16,.06),(.45,.85,.15),(1.6,.90,.10),(1.5,.62,.10))[i]
     for j in range(20):kugel(M,q.p(-.20+(j%5)*.10,.13+.05*(j//10),-.30+(j%10//5)*.13+.05*(j//10)),.052,A_(*c)*r.uniform(.85,1.12),n=6,extra=LACK)
-automat(M,24.93,boden(24,-12.2),-12.2,0);licht((24.2,BODEN+1.4,-12.2),.25);litfass(M,-22.6,boden(-22.6,-9.6)-.0,-1.0-8.6 if 0 else -13.4);strassenuhr(M,20.6,boden(20.6,2.2),6.6,0)
+automat(M,24.42,boden(24,-12.2),-12.2,0);licht((22.9,BODEN+2.0,-12.2),.07);litfass(M,-22.6,boden(-22.6,-9.6)-.0,-1.0-8.6 if 0 else -13.4);strassenuhr(M,20.6,boden(20.6,2.2),6.6,0)
 wx,wz=orte.SCHILDER['wegweiser'];wegweiser(M,wx,boden(wx,wz),wz,90,'FUNKENSTADT',(('↑','Reaktionslabor und Rathaus'),('←','Bäckerei und Schmiede'),('→','Batteriewerkstatt und Feuerwerksfabrik'),('↓','Stadtpark und Funkenfeld')))
 briefkasten(M,21.9,boden(21.9,-2.2),-10.,0);[gullideckel(M,x,boden(x,z)+.004,z) for x,z in ((-6,6.6),(17.5,.6),(-26.5,.5),(30.,2.4),(49.5,-.6),(-43.7,-9.),(-43.4,19.),(70.,.2),(-2.6,-25.))]
 # ---------- Lehrkueche ----------
@@ -136,7 +136,7 @@ M=teil('vor_k2',42);[kugel(M,esse+v3(r2.uniform(-.4,.4),.03,r2.uniform(-.4,.4)),
 M=T['west_s'];tx_,tz_=-45.2,33.7;f=rahmen(tx_,boden(tx_,tz_),tz_,180);au.tisch(M,f,.72,.55,.92,(1.6,1.1,1.2));eisstaender(M,f.p(0,.92,.02),180);FO['h_eis'][:3]=[tx_,1.08,tz_];milchkanne(M,-46.0,boden(-46,30.7),30.7,1.05);milchkanne(M,-46.45,boden(-46,30.2),31.35,.9);FO['h_milch'][:3]=[-46.,.5,30.8]
 # ---------- Ostseite: Haltestelle, Bus, Kiosk, Waschbecken, Fahrraeder, Parkplatz ----------
 M=teil('halt',22);au.haltestelle(M,*[orte.SCHILDER['bus'][0],boden(61.5,8.9),orte.SCHILDER['bus'][1]],270);li=kiosk(M,68.5,boden(68.5,8.6),8.8,270);licht(li,.5)
-waschbecken(M,56.56,boden(57,10.6),10.6,180);licht(wandlampe(M,(56.55,BODEN+2.55,10.6),(1,0,0),extra=LAMPE),.45);FO['h_kalk'][:3]=[56.9,1.,10.6]
+waschbecken(M,56.56,boden(57,10.6),10.6,180);licht(wandlampe(M,(56.55,BODEN+2.55,10.6),(1,0,0),extra=LAMPE),.10);FO['h_kalk'][:3]=[56.9,1.,10.6]
 f,L_=fahrradstaender(M,72.7,boden(72.7,12.6),12.8,0)
 for i,(c,ro) in enumerate((((.10,.35,.50),False),((1,1,1),True),((.72,.10,.08),False),((.10,.32,.14),False))):fahrrad(M,F(f.p(-L_/2+.31+i*.62*(1.6 if i else 1.),0,-.08),f.w*(1 if i!=2 else -1),(0,1,0)),c,ro)
 OA['rost']=f.p(-L_/2+.31+.62*1.6,.6,0).tolist()

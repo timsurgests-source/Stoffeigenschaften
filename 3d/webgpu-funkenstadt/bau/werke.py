@@ -114,7 +114,7 @@ def bruecke(M,x0,x1,z0,z1,y,wasser):              # Bogenbruecke aus Eisen mit K
     return [f.p(U[i],H(U[i])+1.40,w).tolist() for i in (3,13) for w in (-.20,-t+.20)]
 def steg_eisen(M,x0,x1,zc,y,b=2.0):               # schmaler Fussgaengersteg
     f=F((x0-.5,y,zc+b/2),(1,0,0),(0,1,0));L=x1-x0+1.
-    for i in range(int(L/.24)):M.kasten(f,i*.24+.01,i*.24+.23,.02,.08,-b,0,'planken_grau',A_(1.05,1.,.95)*M.rng.uniform(.88,1.1),ohne='v')
+    for i in range(int(L/.24)):M.kasten(f,i*.24+.01,i*.24+.23,.035,.095,-b,0,'planken_grau',A_(1.05,1.,.95)*M.rng.uniform(.88,1.1),ohne='v')
     for w in (-.05,-b+.05):M.kasten(f,0,L,-.28,.02,w-.05,w+.05,'eisen',(.62,.66,.70),fase=.01);gelaender(M,f.ab(0,.08,w),.1,L-.1,ab=1.5,farbe=(.36,.62,.60))
     for u in (L*.5,):
         for w in (-.1,-b+.1):M.rohr([f.p(u,-.2,w),f.p(u,-2.9,w)],.11,'eisen',(.62,.66,.70),n=8)

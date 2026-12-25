@@ -34,7 +34,7 @@ def bude(M,x,y,z,g,text,akzent,b=2.8,t=2.0,holz=HOLZ,lampe_=LAMPE,ketten=True,gr
         vv=f.u*(-s)*a+f.v*c;o=f.p(s*hb,h,0)-vv*ue;uu=f.w*(-s);oo=o+f.w*(s*(ht+.16)) if s>0 else o-f.w*(ht+.16)
         L=t+.16+.42;oo=(f.p(hb,h,ht+.42)-vv*ue) if s>0 else (f.p(-hb,h,-ht-.16)-vv*ue);uu=-f.w if s>0 else f.w;g_=F(oo,uu,vv);M.kasten(g_,0,L,0,sl+ue+.03,.0,.05,'schiefer',(1.05,.95,.92),teil=1.2);M.flaeche(g_,Box(0,0,L,sl+ue),'planken',A_(*holz)*.7,raster=1.5,w=-.002,rueck=True)
         w0=L if s>0 else L
-        q=(0,.05) if s>0 else (L-.05,L);M.kasten(g_,q[0]-.0,q[1]+.0,-.02,sl+ue+.06,-.10,.09,'lack',ak,fase=.01)
+        q=(-.01,.05) if s>0 else (L-.05,L+.01);M.kasten(g_,q[0],q[1],-.02,sl+ue+.06,-.10,.09,'lack',ak,fase=.01)
         if ketten:lichterkette(M,g_.p(.02 if s>0 else L-.02,.05,-.12),g_.p(.02 if s>0 else L-.02,sl+ue,-.12),.02,.26,r=.036)
     M.kasten(f,-hb+.12,hb-.12,1.46,1.50,-ht+.05,-ht+.38,'planken',(1.4,1.2,1.0),fase=.008,ohne='w');M.kasten(f,-hb+.12,hb-.12,1.92,1.96,-ht+.05,-ht+.34,'planken',(1.4,1.2,1.0),fase=.008,ohne='w')
     M.rohr([f.p(0,h+gi-.06,.1),f.p(0,h+.02,.1)],.008,'eisen',(.2,.2,.2),n=4);li=schirm(M,f.p(0,h-.16,.1),.17,ak*.8,extra=lampe_);return f,tr,li      # Waren: Theke bei v=tr, w von ht-.62 bis ht+.30; Borde bei 1.50 und 1.96
@@ -126,7 +126,7 @@ def imbiss(M,x,y,z,g,farbe=(.42,1.0,.98)):                    # runder Anhaenger
 def automat(M,x,y,z,g,text='HANDWÄRMER',farbe=ROT_):            # Warenautomat
     f=rahmen(x,y,z,g);b,t,h=1.05,.78,1.98;fa=A_(*farbe);k=f.ab(-b/2,0,0);M.kasten(k,0,b,.06,h,-t,0,'lack',fa,fase=.035,extra=LACK,ohne='wvW');M.kasten(k,.06,b-.06,.0,.08,-t+.04,-.06,'eisen',(.3,.3,.33))
     fe=Box(.09,.62,.74,1.62);fr=Box(.0,.06,b,h);M.flaeche(k,fr.buffer(-.03).difference(fe),'lack',fa,raster=2,w=.001,extra=LACK);M.leibung(k,fe,0,-.30,'lack',(.9,.9,.9));M.flaeche(k,fe,'putz',(1.15,1.25,1.3),raster=9,w=-.30,extra=STROM)
-    platte(M,k,fe.buffer(.03,join_style=1).difference(fe),0,.02,'lack',STAHL,extra=BLANK,rueck=False);M.kasten(k,.10,b-.10,1.70,1.90,0,.015,'lack',(.06,.06,.08),ohne='w');leuchtschrift(M,k,text,b/2,1.80,.088,(2.,1.35,.4),w=.01,weit=.12)
+    platte(M,k,fe.buffer(.03,join_style=1).difference(fe),0,.02,'lack',STAHL,extra=BLANK,rueck=False);M.kasten(k,.10,b-.10,1.70,1.90,0,.015,'lack',(.06,.06,.08),ohne='w');leuchtschrift(M,k,text,b/2,1.80,.072,(2.,1.35,.4),w=.01,weit=.12)
     for i in range(4):
         v=.64+i*.245;M.kasten(k,.09,.74,v,v+.012,-.29,-.03,'lack',STAHL,extra=BLANK)
         for j in range(5):q=k.ab(.115+j*.125,v+.012,-.07);c=((1.4,.32,.06),(.10,.42,.75),(1.55,.95,.12),(.12,.55,.35))[i];M.kasten(q,0,.095,0,.145,-.10,0,'lack',c,fase=.008);M.kasten(q,.02,.075,.05,.10,0,.002,'putz',WEISS_,ohne='w')
@@ -183,7 +183,7 @@ def milchkanne(M,x,y,z,s=1.):
 def glas_(M,p,r,h,inhalt,farbe=(1.5,1.6,1.6),fuell=.75):     # Trinkglas: Inhalt sichtbar, Rand
     p=np.asarray(p,float);M.dreh(p,[(0,.004),(r*.86,.004),(r*.93,h*fuell),(0,h*fuell)],14,'putz',inhalt,extra=LACK);M.dreh(p,[(r*.93,h*fuell),(r,h),(r*.93,h),(r*.88,h*fuell)],14,'putz',farbe,extra=LACK)
 def waschbecken(M,x,y,z,g):                                      # an der Wand; Kalkflecken und Schaum
-    f=rahmen(x,y,z,g);pz=(1.72,1.72,1.68);M.kasten(f,-.62,.62,.55,1.85,-.05,.015,'putz',(.5,.95,.95),ohne='w');fliesen(M,f.ab(0,0,.015),-.60,.60,.58,1.82,.15,((1.5,1.6,1.6),))
+    f=rahmen(x,y,z,g);pz=(1.72,1.72,1.68);M.kasten(f,-.62,.62,.55,1.85,-.05,.015,'putz',(.5,.95,.95),ohne='w');fliesen(M,f.ab(0,0,.015),-.60,.60,.58,1.82,.15,((1.05,1.12,1.12),))
     M.kasten(f,-.46,.46,.80,.93,0,.52,'putz',pz,fase=.05,extra=LACK);M.flaeche(F(f.p(0,.932,.27),f.u,-f.w),kreis(0,0,.20,24),'putz',(1.25,1.28,1.28),raster=9,extra=LACK);M.dreh(f.p(0,.80,.24),[(.0,-.18),(.14,-.12),(.24,.0)],16,'putz',pz,extra=LACK);M.rohr([f.p(0,.66,.20),f.p(0,.45,.18),f.p(0,.42,.05)],.028,'lack',STAHL,n=7,extra=BLANK)
     M.dreh(f.p(0,.93,.07),[(.035,0),(.03,.05),(.022,.10)],10,'lack',STAHL,extra=BLANK);M.rohr([f.p(0,1.0,.07),f.p(0,1.13,.08),f.p(0,1.14,.20),f.p(0,1.08,.23)],.016,'lack',STAHL,n=7,extra=BLANK)
     for s in (-1,1):M.dreh(f.p(s*.10,.93,.07),[(.028,0),(.024,.05),(.036,.06),(.03,.085),(0,.09)],10,'lack',STAHL,extra=BLANK)
@@ -328,7 +328,7 @@ def salat(M,p,r,farbe,n=8,h=.5,rng=None):
 def hochbeet(M,x,y,z,g,b=3.4,t=1.7,art=0):
     f=rahmen(x,y,z,g);h=.42;q=f.ab(-b/2,0,t/2);r=M.rng
     for i in range(2):v0,v1=h*i/2,h*(i+1)/2-.01;M.kasten(q,0,b,v0-.1*(i==0),v1,-.05,0,'planken',HOLZ,fase=.006,teil=.9);M.kasten(q,0,b,v0-.1*(i==0),v1,-t,-t+.05,'planken',HOLZ,fase=.006,teil=.9);M.kasten(q,0,.05,v0-.1*(i==0),v1,-t+.05,-.05,'planken',A_(*HOLZ)*.92,teil=.9);M.kasten(q,b-.05,b,v0-.1*(i==0),v1,-t+.05,-.05,'planken',A_(*HOLZ)*.92,teil=.9)
-    for u in (.0,b-.08):
+    for u in (-.01,b-.07):
         for w in (0.02,-t-.02):M.kasten(q,u,u+.08,-.1,h+.06,w-.04,w+.04,'balken',DUNKEL_,fase=.006)
     M.quad(q.p(.05,h-.07,-.05),q.p(b-.05,h-.07,-.05),q.p(b-.05,h-.07,-t+.05),q.p(.05,h-.07,-t+.05),'erde',(.55,.45,.38),teil=.7);y0=h-.07;W=lambda u,w:q.p(u,y0,-w)
     if art==0:[salat(M,W(.32+i*.45,.32+j*.52),.20,((.42,.95,.18),(.70,.22,.30))[(i//2+j)%2]) for i in range(int((b-.2)/.45)) for j in range(3)]
@@ -353,8 +353,8 @@ def kompost(M,x,y,z,g):
             for a in ((0,1),(1,0),(0,0)):pass
             M.kasten(q,.0,b,v,v+.12,-t,-t+.025,'planken_grau',HOLZ,teil=.9);[M.kasten(q,u,u+.025,v,v+.12,-t,0,'planken_grau',HOLZ,teil=.9) for u in ((0,b-.025) if k==1 else (0,))]
             if s<2 or k==0:M.kasten(q,.0,b,v,v+.12,-.025,0,'planken_grau',HOLZ,teil=.9)
-        for u in (0,b-.07):
-            for w in (-t,-.07):M.kasten(q,u,u+.07,-.1,h+.08,w,w+.07,'balken',DUNKEL_,fase=.006)
+        for u in (-.01,b-.06):
+            for w in (-t-.01,-.06):M.kasten(q,u,u+.07,-.1,h+.08,w,w+.07,'balken',DUNKEL_,fase=.006)
     c=f.p(b/2,0,0);haufen(M,c[0],y,c[2],.76,.70,'erde',(.62,.46,.34),4,misch=(.95,.80,.42),flach=2.);c2=f.p(-b/2,0,0);haufen(M,c2[0],y,c2[2],.72,.50,'erde',(.5,.38,.30),5,flach=2.)
     for i in range(34):a,q=r.uniform(0,6.28),r.uniform(0,.55);p=c+v3(math.cos(a)*q,.70*(1-(q/.76)**2)+.02,math.sin(a)*q);salat(M,p,r.uniform(.05,.11),((1.1,.75,.20),(.45,.80,.20),(1.2,.45,.12),(.85,.60,.30))[i%4],n=3,h=.3)
     for i in range(6):a,q=r.uniform(0,6.28),r.uniform(.1,.5);kugel(M,c+v3(math.cos(a)*q,.70*(1-(q/.76)**2)+.02,math.sin(a)*q),.04,((1.5,.15,.08),(1.5,.75,.1))[i%2],n=5)
@@ -413,7 +413,7 @@ def tor_(M,x,y,z,g,b=5.0,h=2.05,t=1.3):
 def flutlicht(M,x,y,z,g,h=11.):                                   # Mast mit vier Strahlern, Rueckgabe Lichtpunkt
     f=rahmen(x,y,z,g);M.dreh(f.o,[(.34,-.2),(.34,.18),(.20,.26),(.17,.9),(.09,h)],12,'lack',ZINK);M.kasten(f,-.95,.95,h-.08,h+.02,-.05,.05,'lack',ZINK);M.kasten(f,-.95,.95,h-.78,h-.70,-.05,.05,'lack',ZINK);d=ein(f.w-f.v*.9)
     for v in (h-.03,h-.74):
-        for u in (-.62,.62):q=F(f.p(u,v,.16),f.u,ein(np.cross(d,f.u)*1.));q=q if q.v[1]>0 else F(f.p(u,v,.16),-f.u,-q.v);M.kasten(q,-.26,.26,-.22,.22,-.10,.08,'eisen',(.4,.42,.46),fase=.02,ohne='w');M.flaeche(q,Box(-.22,-.18,.22,.18),'putz',(2.,1.9,1.7),raster=9,w=.08,extra=STROMGLAS)
+        for u in (-.62,.62):q=F(f.p(u,v,.16),f.u,ein(np.cross(d,f.u)*1.));q=q if q.v[1]>0 else F(f.p(u,v,.16),-f.u,-q.v);M.kasten(q,-.26,.26,-.22,.22,-.10,.08,'eisen',(.4,.42,.46),fase=.02,ohne='w');M.flaeche(q,Box(-.22,-.18,.22,.18),'putz',(2.,1.9,1.7),raster=9,w=.092,extra=STROMGLAS)
     return [round(float(q),3) for q in f.p(0,h-.4,.8)]
 def anzeigetafel(M,x,y,z,g):
     f=rahmen(x,y,z,g)
@@ -435,7 +435,7 @@ def traubenzucker(M,p,g):
     M.kasten(f,.22,.34,0,.10,-.04,.04,'lack',(.95,.12,.10),fase=.005);schrift(M,f,'ENERGIE',.28,.052,.017,'putz',WEISS_,w=.04,d=.001,font=SANS)
 # ---------- Feuerwerk-Testfeld ----------
 def rakete(M,p,farbe,s=1.,neig=(0,0)):
-    p=np.asarray(p,float);d=ein(v3(neig[0],1,neig[1]));M.rohr([p,p+d*.95*s],.007*s,'balken',(1.5,1.25,.95),n=4);o=p+d*.62*s+v3(.022*s,0,0);M.dreh(o,[(0,0),(.034*s,0),(.034*s,.26*s)],9,'lack',farbe,achse=d);M.dreh(o+d*.26*s,[(.044*s,0),(.0,.10*s)],9,'lack',A_(*farbe[::-1])*1.1,achse=d);M.dreh(o,[(.0345*s,.09*s),(.0345*s,.13*s)],9,'lack',GOLD,achse=d,extra=BLANK)
+    p=np.asarray(p,float);d=ein(v3(neig[0],1,neig[1]));M.rohr([p,p+d*.95*s],.007*s,'balken',(1.5,1.25,.95),n=4);o=p+d*.62*s+v3(.022*s,0,0);M.dreh(o,[(0,0),(.034*s,0),(.034*s,.26*s)],9,'lack',farbe,achse=d);M.dreh(o+d*.26*s,[(.044*s,0),(.0,.10*s)],9,'lack',A_(*farbe[::-1])*1.1,achse=d);M.dreh(o,[(.038*s,.09*s),(.038*s,.13*s)],9,'lack',GOLD,achse=d,extra=BLANK)
 def abschuss(M,x,y,z,g,n=7):                                      # Gestell mit Raketen
     f=rahmen(x,y,z,g);L=n*.32;r=M.rng
     for u in (-L/2-.1,L/2+.1):

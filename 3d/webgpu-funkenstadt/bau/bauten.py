@@ -3,7 +3,7 @@
 from haeuser import *
 from ausbau import LEUCHT,LACK,BLANK,FARBE,rahmen,platte,schrift,haut
 STROM,STROMGLAS,KOLBEN=11,12,13                 # leuchtet mit der Stadtversorgung (ab Kapitel 3), Glas der Strassenlampen, Glaskolben auf dem Labor
-STEIN=(1.12,1.08,1.02);HELL=(1.62,1.55,1.40);EIS=(.42,.44,.50);GOLD=(1.0,.66,.24);KUPFER=(1.0,.50,.28);STAHL=(.62,.64,.68)
+STEIN=(1.12,1.08,1.02);HELL=(1.40,1.34,1.22);EIS=(.42,.44,.50);GOLD=(1.0,.66,.24);KUPFER=(1.0,.50,.28);STAHL=(.62,.64,.68)
 A_=lambda *a:np.array(a,float)
 def kreis(u,v,r,n=32,a0=0.):return Polygon([(u+r*math.cos(a0+2*math.pi*i/n),v+r*math.sin(a0+2*math.pi*i/n)) for i in range(n)])
 def ringflaeche(u,v,r1,r0,n=32):return kreis(u,v,r1,n).difference(kreis(u,v,r0,n))
@@ -86,10 +86,10 @@ def wandbild(M,f,u0,u1,v0,v1,art):              # verwittertes Werbebild auf ein
     else:
         x,y=c,v0+h*.52;[g(Polygon([(x,y),(x+99*math.cos(a),y+99*math.sin(a)),(x+99*math.cos(a+.17),y+99*math.sin(a+.17))]).intersection(I_),(.60,.17,.12),.036) for a in np.arange(9)*math.pi/4.5];g(kreis(x,y+h*.06,h*.165,28).union(Box(x-h*.075,y-h*.16,x+h*.075,y)),he,.048);[g(Box(x-h*.07,y-h*(.19+.035*i),x+h*.07,y-h*(.17+.035*i)),(.8,.7,.6),.048) for i in range(3)];platte(M,f,blitz(x,y+h*.05,h*.10),.048,.060,k,(1.6,.55,.08),rueck=False)
         schrift(M,f,'GLÜHBIRNEN',c,v0+h*.87,h*.10,k,he,w=.046,d=.004,font=SE,weit=.10);schrift(M,f,'AUS FUNKENSTADT',c,v0+h*.13,h*.07,k,he,w=.046,d=.004,font=SE,weit=.10)
-def stadthaus(M,B,b,t,og=2,ton=None,farbe=None,frei=(0,0),laden=None,ladenfarbe=(.16,.34,.30),dachton=(1,1,1),tuer_=None,erker=False,putzig=False,schlote=(1,1),markise_=None,licht=None,bild=(None,None)):
-    r=M.rng;st='ziegel' if not putzig else 'putz';tw=np.array(ton if ton is not None else (1,1,1))*r.uniform(.94,1.06);rf=WEISS if farbe is None else farbe;M.off=tuple(r.random(2)*4);S,N_,R=seiten(B,b,t);eg,hg=4.05,3.25;tr=eg+og*hg+.30;n=max(2,round((b-.9)/2.25));X=[.75+(b-1.5)*(i+.5)/n for i in range(n)]
+def stadthaus(M,B,b,t,og=2,ton=None,farbe=None,frei=(0,0),laden=None,ladenfarbe=(.16,.34,.30),dachton=(1,1,1),tuer_=None,erker=False,putzig=False,schlote=(1,1),markise_=None,licht=None,bild=(None,None),rohr=None):
+    r=M.rng;ru=b-.14 if rohr is None else rohr;st='ziegel' if not putzig else 'putz';tw=np.array(ton if ton is not None else (1,1,1))*r.uniform(.94,1.06);rf=WEISS if farbe is None else farbe;M.off=tuple(r.random(2)*4);S,N_,R=seiten(B,b,t);eg,hg=4.05,3.25;tr=eg+og*hg+.30;n=max(2,round((b-.9)/2.25));X=[.75+(b-1.5)*(i+.5)/n for i in range(n)]
     nf=max(2,round(b/2.6));ladenfront(M,B,.36,b-.36,eg-.25,ladenfarbe,laden,tuer_=(tuer_ if tuer_ is not None else int(r.integers(nf))),felder=nf)
-    for u0 in (0,b-.36):M.kasten(B,u0,u0+.36,-.5,eg-.10,-.32,.06,'quader',STEIN,fase=.02,ohne='wv',teil=1.3)
+    for u0,u1 in ((-.01 if frei[0] else 0,.36),(b-.36,b+(.01 if frei[1] else 0))):M.kasten(B,u0,u1,-.5,eg-.10,-.32,.06,'quader',STEIN,fase=.02,ohne='wv',teil=1.3)
     if markise_ is not None:markise(M,B,.5,b-.5,eg-1.05,farben=markise_)
     oe=[];F_=[]
     for g in range(og):
@@ -119,7 +119,7 @@ def stadthaus(M,B,b,t,og=2,ton=None,farbe=None,frei=(0,0),laden=None,ladenfarbe=
         if bild[i]:wandbild(M,f,.9,t-.9,eg+.55,min(tr-.9,eg+.55+(t-1.8)*.68),bild[i])
     fl=[(b*q,.9+3.2*g,1.0,1.7,.18) for g in range(og+1) for q in ((.25,.75) if b<9 else (.2,.5,.8))];wand(M,R,Box(0,-.4,b,tr+.1),[bogen(*x) for x in fl],st,tw*.95,raster=1.6)
     for x in fl:fen(M,R,*x[:4],x[4],farbe=rf,ring=st if st=='ziegel' else 'quader',rt=tw*.8,schluss=False)
-    gesims(M,R,b,tr,((-.12,.10,.14),),tint=STEIN);M.rohr([B.p(b-.14,tr-.55,.16),B.p(b-.14,eg+.4,.13),B.p(b-.14,.3,.13)],.05,'kupfer',(.45,.52,.52),n=6)
+    gesims(M,R,b,tr,((-.12,.10,.14),),tint=STEIN);M.rohr([B.p(ru,tr-.55,.16),B.p(ru,eg+.4,.13),B.p(ru,.3,.13)],.05,'kupfer',(.45,.52,.52),n=6)
     return tr
 # ---------- Bausteine fuer die grossen Haeuser ----------
 def walmdach(M,B,b,t,y,h,platt=(0.,0.),ue=.45,layer='kupfer',tint=(1,1,1),falz=.0,raster=1.6):   # Walmdach mit ebener Mitte platt=(Breite,Tiefe), Rueckgabe Hoehe
@@ -144,7 +144,7 @@ def stufen(M,f,u0,u1,n,hh=.16,tt=.34,layer='quader',tint=STEIN,rund=False):     
     for i in range(n):M.kasten(f,u0-(n-1-i)*tt*(1 if rund else 0),u1+(n-1-i)*tt*(1 if rund else 0),-.4,(i+1)*hh,-.05,(n-i)*tt,layer,np.array(tint)*M.rng.uniform(.93,1.04),fase=.02,ohne='wv',teil=1.6)
 # ---------- Rathaus: weisse Saeulen, gruenes Kupferdach, Uhrtuermchen mit Fahne ----------
 def rathaus(M,B,b,t,**k):
-    M.off=(1.3,.4);S,N_,R=seiten(B,b,t);p=A_(1.42,1.36,1.24);tr=9.6;so=.96;kf=(.62,.80,.74);uo=b/2-5.7,b/2+5.7
+    M.off=(1.3,.4);S,N_,R=seiten(B,b,t);p=A_(1.26,1.21,1.11);tr=9.6;so=.96;kf=(.62,.80,.74);uo=b/2-5.7,b/2+5.7
     xs=[1.9,4.3];xs=xs+[b-x for x in xs[::-1]]
     fl=[(x,so+.75,1.35,2.75,.675,(2,4)) for x in xs]+[(x,so+4.75,1.35,2.2,None,(2,3)) for x in xs]+[(b/2+q,so+.75,1.35,2.75,.675,(2,4)) for q in (-3.9,3.9)]+[(b/2+q,so+4.95,1.35,2.0,None,(2,3)) for q in (-3.9,-1.95+.0,0,1.95,3.9)]
     to=bogen(b/2,so,2.3,3.75,1.15,14);oe=[bogen(*q[:5],10) for q in fl]+[to];wand(M,B,Box(0,so-.1,b,tr),oe,'putz',p,raster=1.1)
@@ -157,7 +157,7 @@ def rathaus(M,B,b,t,**k):
         n=5 if l==t else 8;fl=[(l*(i+.5)/n,so+.75,1.3,2.6,.65,(2,4)) for i in range(n)]+[(l*(i+.5)/n,so+4.95,1.3,2.0,None,(2,3)) for i in range(n)];wand(M,f,Box(0,so-.1,l,tr),[bogen(*q[:5],8) for q in fl],'putz',p*.97,raster=1.4)
         for q in fl:fenster(M,f,*q[:5],spr=q[5],farbe=(.55,.50,.45))
     for f,l,fr in ((B,b,0),(S,t,0),(N_,t,0),(R,b,0)):
-        M.kasten(f,-.10,l+.10,-.5,so,-.05,.10,'quader',A_(*STEIN)*.95,fase=.03,ohne='wv',teil=1.6)
+        M.kasten(f,-.10,l+.10,-.5,so+.012,-.05,.10,'quader',A_(*STEIN)*.95,fase=.03,ohne='wv',teil=1.6)
         for u0 in (-.05,l-.85):M.kasten(f,u0,u0+.9,so,tr-.7,-.03,.09,'quader',STEIN,fase=.015,ohne='wvV',teil=1.6)
         gesims(M,f,l,so+4.05,((0,.16,.08),(.16,.26,.13)),l=1,r=1);gesims(M,f,l,tr-.7,((0,.30,.10),(.52,.64,.42),(.64,.78,.52)),l=1,r=1);zahnschnitt(M,f,l,tr-.40,h=.22,w=.30,ab=.42,br=.2)
     # Portikus mit sechs Saeulen
@@ -168,7 +168,7 @@ def rathaus(M,B,b,t,**k):
     for i in (0,5):M.kasten(P,.55+(pb-1.1)*i/5-.36,.55+(pb-1.1)*i/5+.36,so,so+hs_,-.02,.16,'putz',HELL,fase=.02,ohne='wv')
     y=so+hs_;gesims(M,P.ab(0,0,pt-.02),pb,y,((0,.55,.0),),layer='putz',tint=HELL)
     for a,c,w in ((.0,.62,.06),(.62,.74,.30),(.74,.90,.42)):M.kasten(P,-w,pb+w,y+a,y+c,-.02,pt+w,'putz' if a==0 else 'quader',HELL if a==0 else STEIN,fase=.02,ohne='w',teil=2.5)
-    zahnschnitt(M,P.ab(0,0,pt+.06),pb,y+.42,h=.18,w=.16,ab=.40,br=.2);M.flaeche(F(P.p(0,y,0),P.u,P.w),Box(0,0,pb,pt),'putz',p*.95,raster=1.5)
+    zahnschnitt(M,P.ab(0,0,pt+.06),pb,y+.42,h=.18,w=.16,ab=.40,br=.2);M.flaeche(F(P.p(0,y-.015,0),P.u,P.w),Box(0,0,pb,pt),'putz',p*.95,raster=1.5)
     if 1:
         q=P.ab(0,y+.90,pt);tp=Polygon([(-.1,0),(pb+.1,0),(pb/2,2.45)]);M.flaeche(q,tp,'putz',p*1.03,raster=1.2,w=-.12)
         for s in (0,1):a,c=(q.p(-.45,-.02,.10),q.p(pb/2,2.72,.10)) if s==0 else (q.p(pb/2,2.72,.10),q.p(pb+.45,-.02,.10));d=ein(c-a);g=F(a,d,ein(q.v-d*(q.v@d)),q.w);L=np.linalg.norm(c-a);M.kasten(g,0,L,0,.22,-.35,.30,'quader',STEIN,fase=.02,teil=2.2);M.kasten(g,0,L,-.16,0,-.3,.14,'quader',A_(*STEIN)*.95,ohne='w',teil=2.2)
@@ -209,7 +209,7 @@ def labor(M,B,b,t,**k):
     P=B.ab(xb-2.45,0,1.05);pb=4.9;ph=6.3;to=bogen(pb/2,.62,2.5,3.6,1.25,16);Sp,Np,_=seiten(P,pb,1.05);wand(M,P,Polygon([(0,-.4),(pb,-.4),(pb,ph),(pb/2,ph+1.35),(0,ph)]),[to],st,tw,tiefe=.42,raster=1.1)
     for f in (Sp,Np):M.flaeche(f,Box(0,-.4,1.05,ph),st,tw,raster=1.4,off=M.off);M.kasten(f,0,1.05,-.5,so,-.05,.10,'feldstein',(1.15,1.12,1.08),fase=.02,ohne='wv')
     for a,c in ((0,1.2),(3.7,pb)):M.kasten(P,a-.08,c+.08,-.5,so,-.05,.10,'feldstein',(1.15,1.12,1.08),fase=.02,ohne='wv')
-    tuer(M,P,pb/2,.62,2.5,3.6,1.25,tiefe=.42,layer='lack',tint=(.10,.42,.44));bogenring(M,P,pb/2,.62,2.5,3.6,1.25,'quader',STEIN,breite=.34,vor=.08);M.kasten(P,pb/2-.16,pb/2+.16,4.15,4.62,-.02,.16,'quader',STEIN,fase=.02,ohne='w');stufen(M,P,pb/2-1.5,pb/2+1.5,4,hh=.155,tt=.33)
+    tuer(M,P,pb/2,.62,2.5,3.6,1.25,tiefe=.42,layer='lack',tint=(.10,.42,.44));bogenring(M,P,pb/2,.62,2.5,3.6,1.25,'quader',STEIN,breite=.34,vor=.08);M.kasten(P,pb/2-.16,pb/2+.16,4.15,4.62,-.02,.16,'quader',STEIN,fase=.02,ohne='w');stufen(M,P,pb/2-1.5,pb/2+1.5,4,hh=.158,tt=.33)
     for s in (-1,1):o=pb/2+s*.63;M.flaeche(P,Box(o-.38,1.75,o+.38,2.85),'putz',(.12,.6,.5),raster=9,w=-.40,extra=GLAS)
     M.kasten(P,.18,pb-.18,4.86,5.62,-.02,.07,'lack',(.08,.20,.22),fase=.015,ohne='w');schrift(M,P,'REAKTIONSLABOR',pb/2,5.24,.30,'lack',GOLD,w=.07,d=.03,extra=BLANK,weit=.10)
     for s in (0,1):
@@ -264,7 +264,7 @@ def baeckerei(M,B,b,t,**k):
         for q in s:fenster(M,f,*q[:5],spr=q[5]);bogenring(M,f,*q[:5],'ziegel',(1,.95,.9),breite=.22,vor=.03)
         M.kasten(f,0,t,-.5,.8,-.05,.08,'ziegel',(.95,.9,.88),fase=.02,ohne='wv',teil=1.5)
     M.kasten(R,0,b,-.5,.8,-.05,.08,'ziegel',(.95,.9,.88),fase=.02,ohne='wv',teil=1.5)
-    for u0 in (0,b-.45):M.kasten(B,u0,u0+.45,-.5,eg-.35,-.3,.08,'ziegel',(1,.95,.9),fase=.02,ohne='wv',teil=1.2)
+    for u0,u1 in ((-.01,.45),(b-.45,b+.01)):M.kasten(B,u0,u1,-.5,eg-.35,-.3,.08,'ziegel',(1,.95,.9),fase=.02,ohne='wv',teil=1.2)
     # Laden: Auslagen links und rechts, Tuer in der Mitte
     lf=(1.35,.30,.20);ladenfront(M,B,.45,b-.45,eg-.35,lf,'BÄCKEREI',tuer_=2,felder=5,licht=14,gross=.40,schriftfarbe=(2.,1.7,1.1));markise(M,B,.55,b-.55,eg-1.10,aus=1.45,fall=.66)
     gesims(M,B,b,eg-.18,((0,.12,.10),(.12,.22,.16)),tint=STEIN)
@@ -299,8 +299,8 @@ def kueche(M,B,b,t,**k):
     for a,c in ((-.06,u0),(u1,b+.06)):M.kasten(B,a,c,-.5,.55,-.05,.07,'quader',STEIN,fase=.02,ohne='wv',teil=1.5)
     M.kasten(B,u0-.05,u1+.05,-.3,.10,-.32,.30,'quader',STEIN,fase=.02,ohne='wv',teil=1.4)
     # Glasfaltwand: Fluegel zur Seite geschoben, Rahmen
-    M.kasten(B,u0-.10,u1+.10,3.05,3.23,-.32,.09,'lack',gr,fase=.015)
-    for u in (u0,u1):M.kasten(B,u-.09,u+.09,.1,3.05,-.32,.07,'lack',gr,fase=.012,ohne='v')
+    M.kasten(B,u0-.10,u1+.10,3.035,3.23,-.32,.105,'lack',gr,fase=.015)
+    for u in (u0,u1):M.kasten(B,u-.09,u+.09,.1,3.05,-.32,.085,'lack',gr,fase=.012,ohne='v')
     for s,u in ((1,u0+.10),(-1,u1-.10)):
         for i in range(3):
             g=F(B.p(u+s*(i*.10),.12,-.02),ein(B.w*1.0+B.u*s*.10),B.v);w_=.82;o=Box(.07,.62,w_-.07,2.80);M.flaeche(g,Box(0,0,w_,2.9).difference(o),'lack',gr,raster=3,w=.02);M.flaeche(g,Box(0,0,w_,2.9).difference(o),'lack',gr,raster=3,w=-.02,rueck=True);M.leibung(g,Box(0,0,w_,2.9),.02,-.02,'lack',gr,aussen=True,teil=9);M.leibung(g,o,.02,-.02,'lack',gr,teil=9)
@@ -437,7 +437,7 @@ def eisdiele(M,B,b,t,**k):
         if i in (1,1+n-1,n+n-1) or i%2==0:M.dreh(B.p(u,1.10,w-.0),[(.045,0),(.045,1.62)],7,'lack',STAHL,extra=BLANK)
     for u in (rr+1.4,b-rr-1.4,b/2+1.35):M.kasten(B,u-.03,u+.03,1.1,2.72,-.06,.03,'lack',STAHL,ohne='w',extra=BLANK)
     # Tuer und Ausgabefenster, Theke
-    M.kasten(B,b/2-.70,b/2+.70,-.1,.10,-.2,.55,'quader',STEIN,fase=.02,ohne='w');M.kasten(B,b/2-.72,b/2+.72,.10,2.70,-.05,.045,'lack',ro,ohne='w');M.flaeche(B,Box(b/2-.60,.95,b/2-.04,2.55).union(Box(b/2+.04,.95,b/2+.60,2.55)),'putz',(14/128.,.6,.7),raster=3,w=.05,extra=GLAS);M.kasten(B,b/2-.035,b/2+.035,.12,2.68,.045,.06,'lack',A_(*ro)*.7,ohne='w')
+    M.kasten(B,b/2-.70,b/2+.70,-.1,.10,-.2,.55,'quader',STEIN,fase=.02,ohne='w');M.kasten(B,b/2-.72,b/2+.72,.10,2.70,-.05,.045,'lack',ro,ohne='w');M.flaeche(B,Box(b/2-.60,.95,b/2-.04,2.55).union(Box(b/2+.04,.95,b/2+.60,2.55)),'putz',(14/128.,.6,.7),raster=3,w=.057,extra=GLAS);M.kasten(B,b/2-.035,b/2+.035,.12,2.68,.045,.07,'lack',A_(*ro)*.7,ohne='w')
     for s in (-1,1):M.rohr([B.p(b/2+s*.12,1.0,.10),B.p(b/2+s*.12,1.7,.10)],.018,'lack',STAHL,n=6,extra=BLANK)
     markise(M,B,rr+.1,b-rr-.1,3.0,aus=1.7,fall=.50,farben=((1.75,.60,.74),(1.7,1.65,1.55)),streifen=.40)
     # Dachaufbau: Leuchtband EISDIELE, Neon EIS, Riesentuete
@@ -457,8 +457,8 @@ def batterie(M,B,b,t,**k):
         for i in range(m+1):u=min(max(l*i/m-.38,-.1),l-.66);M.kasten(f,u,u+.76,.95,tr-.5,-.02,.16,'ziegel',zg,ohne='wvV',teil=1.5);M.kasten(f,u-.05,u+.81,tr-.52,tr-.34,-.02,.22,'quader',STEIN,fase=.015,ohne='w')
         gesims(M,f,l,tr-.34,((0,.20,.16),(.20,.36,.34)),l=1,r=1);M.kasten(f,-.02,l+.02,tr,tr+.95,-.30,.05,'ziegel',zg,teil=1.6,ohne='v');M.kasten(f,-.08,l+.08,tr+.95,tr+1.07,-.36,.12,'quader',STEIN,fase=.02)
     # Rolltor, Schild
-    M.flaeche(B,to,'wellblech',(.55,.80,.80),raster=1.2,w=-.35,quer=False);M.leibung(B,to,0,-.35,'ziegel',zg*.9);M.kasten(B,b/2-1.95,b/2+1.95,3.7,4.05,-.05,.12,'eisen',(.8,.8,.9),fase=.02,ohne='w')
-    for s in (-1,1):M.kasten(B,b/2+s*1.85-.10,b/2+s*1.85+.10,-.1,3.7,-.3,.10,'eisen',(.8,.8,.9),fase=.015,ohne='wv')
+    M.flaeche(B,to,'wellblech',(.55,.80,.80),raster=1.2,w=-.35,quer=False);M.leibung(B,to.buffer(-.012,join_style=2),0,-.35,'ziegel',zg*.9);M.kasten(B,b/2-1.95,b/2+1.95,3.675,4.05,-.05,.12,'eisen',(.8,.8,.9),fase=.02,ohne='w')
+    for s in (-1,1):M.kasten(B,b/2+s*1.835-.115,b/2+s*1.835+.115,-.1,3.7,-.3,.10,'eisen',(.8,.8,.9),fase=.015,ohne='wv')
     for i in range(8):M.quad(B.p(b/2-1.7+i*.425,.02,-.33),B.p(b/2-1.5+i*.425,.02,-.33),B.p(b/2-1.3+i*.425,.34,-.33),B.p(b/2-1.5+i*.425,.34,-.33),'lack',(2.2,1.45,.10))
     M.kasten(B,b/2-4.6,b/2+4.6,5.15,6.05,.16,.28,'lack',(.06,.20,.24),fase=.02);schrift(M,B,'BATTERIEWERKSTATT',b/2,5.60,.46,'putz',(2.,1.75,1.0),w=.28,d=.035,weit=.10,font='LiberationSans-Bold')
     # Dach: Kies, Sheds aus Glas hinten, zwei Batterien vorn
@@ -512,7 +512,7 @@ def feuerwerk(M,B,b,t,**k):
         for a in (-.95,-.15,.65) if s<0 else (.95,.15,-.65):
             d=B.w*math.cos(a)+B.u*math.sin(a);q=F(o+d*(r-.02),np.cross(B.v,d),B.v)
             for v,h_ in ((1.5,2.0),(tr+.1,1.15)):
-                g=bogen(0,v,.72,h_,.36,8);M.flaeche(q,g.buffer(.11,join_style=2).difference(g),'quader',STEIN,raster=9,w=.07);M.leibung(q,g.buffer(.11,join_style=2),.07,-.10,'quader',STEIN,aussen=True,teil=9);M.leibung(q,g,.07,-.02,'quader',STEIN,teil=9);M.flaeche(q,g,'putz',(int(M.rng.integers(12,60))/128.,.6,.6),raster=9,w=.0,extra=GLAS);M.kasten(q,-.02,.02,v,v+h_-.05,0,.03,'lack',hl,ohne='wvV')
+                g=bogen(0,v,.72,h_,.36,8);M.flaeche(q,g.buffer(.11,join_style=2).difference(g),'quader',STEIN,raster=9,w=.07);M.leibung(q,g.buffer(.11,join_style=2),.07,-.10,'quader',STEIN,aussen=True,teil=9);M.leibung(q,g,.07,-.02,'quader',STEIN,teil=9);M.flaeche(q,g,'putz',(int(M.rng.integers(12,60))/128.,.6,.6),raster=9,w=.028,extra=GLAS);M.kasten(q,-.02,.02,v,v+h_-.05,.0,.05,'lack',hl,ohne='wvV')
         yt=tr+1.72;M.dreh(o+v3(0,yt,0),[(r+.42,-.05),(r+.46,.03),(r*.86,1.15),(r*.52,2.75),(r*.20,4.3),(.05,5.1)],20,'schiefer',(1.15,.80,1.7),umf=10);M.dreh(o+v3(0,yt-.05,0),[(r-.05,-.02),(r+.42,.0)],20,'planken',(.8,.7,.7));M.dreh(o+v3(0,yt+5.0,0),[(.06,0),(.10,.08),(.04,.18),(.04,.7),(.17,.86),(.21,1.02),(.17,1.18),(0,1.30)],12,'lack',GOLD,extra=BLANK)
         for i in range(3):a=i*2.1+.4;d=B.w*math.cos(a)+B.u*math.sin(a);n_=ein(d*2.75+B.v*(r*.34));q=F(o+v3(0,yt+1.95,0)+d*(r*.69)+n_*.05,np.cross(B.v,d),ein(np.cross(n_,np.cross(B.v,d))));platte(M,q,Polygon([(R_*math.sin(j*math.pi/5),R_*math.cos(j*math.pi/5)) for j in range(10) for R_ in ((.36 if j%2==0 else .15),)]),-.02,.03,'lack',GOLD,extra=BLANK,rueck=False)
     # Sternrad im Giebel
@@ -531,7 +531,7 @@ def kino(M,B,b,t,**k):
     for i in range(7):u=c-1.8+i*.6;M.kasten(B,u-.10,u+.10,4.6,tr+1.55-abs(i-3)*.18,-.02,.14,'lack',nb,fase=.02,ohne='w',teil=2)
     M.kasten(B,0,b,-.5,.6,-.05,.08,'quader',A_(*STEIN)*.7,fase=.02,ohne='wv',teil=1.5) if 0 else None
     # Foyer hinter Glastueren, Vordach mit Lampen
-    f=B.ab(1.4,0,0);w=b-2.8;M.quad(f.p(0,.06,.0),f.p(w,.06,.0),f.p(w,.06,-1.6),f.p(0,.06,-1.6),'platten',(.9,.55,.45),teil=.8);M.quad(f.p(0,3.5,-1.6),f.p(w,3.5,-1.6),f.p(w,3.5,0),f.p(0,3.5,0),'putz',(1.6,1.4,1.0),teil=1.);M.flaeche(F(f.p(0,0,0),-f.w,f.v),Box(0,0,1.6,3.5),'putz',(1.2,.30,.26),raster=1);M.flaeche(F(f.p(w,0,-1.6),f.w,f.v),Box(0,0,1.6,3.5),'putz',(1.2,.30,.26),raster=1)
+    f=B.ab(1.4,0,0);w=b-2.8;M.quad(f.p(0,.06,.0),f.p(w,.06,.0),f.p(w,.06,-1.6),f.p(0,.06,-1.6),'platten',(.9,.55,.45),teil=.8);M.quad(f.p(0,3.488,-1.6),f.p(w,3.488,-1.6),f.p(w,3.488,0),f.p(0,3.488,0),'putz',(1.6,1.4,1.0),teil=1.);M.flaeche(F(f.p(.012,0,0),-f.w,f.v),Box(0,0,1.6,3.5),'putz',(1.2,.30,.26),raster=1);M.flaeche(F(f.p(w-.012,0,-1.6),f.w,f.v),Box(0,0,1.6,3.5),'putz',(1.2,.30,.26),raster=1)
     r=f.ab(0,0,-1.6);n=5;M.flaeche(r,Box(0,.0,w,2.62),'lack',(.25,.12,.08),raster=3,w=-.04)
     for i in range(n):a,d=w*i/n+.05,w*(i+1)/n-.05;M.kasten(r,a,d,.06,2.62,-.05,.0,'lack',(1.3,.75,.25),ohne='wv');M.flaeche(r,Box(a+.14,.35,d-.14,2.45),'putz',(16/128.,.6,.5),raster=9,w=.004,extra=GLAS);M.rohr([r.p(d-.10,.95,.05),r.p(d-.10,1.55,.05)],.02,'lack',GOLD,n=6,extra=BLANK)
     M.flaeche(r,Box(0,2.62,w,3.5),'putz',(1.2,.30,.26),raster=1);va=2.3;g=B.ab(.7,3.55,0);gb=b-1.4

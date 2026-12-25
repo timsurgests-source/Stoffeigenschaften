@@ -163,7 +163,7 @@ function futterBau(szene){
  W.takt.push(dt=>{const f=futter;if(!m.visible)return;f.t+=dt;if(f.t>1.5){m.visible=false;return}K.forEach((k,i)=>{const u=klemm_((f.t-k[0])/.62),w=1-Math.pow(1-u,1.4),h=Math.sin(u*Math.PI)*.42;_v3.lerpVectors(f.von,f.nach,w);_v3.x+=k[1]*u;_v3.y+=h+k[2]*u-Math.max(0,f.t-k[0]-.62)**2*4;_v3.z+=k[3]*u;const s=k[4]*(u<=0?0:1)*(f.t-k[0]>.62?Math.max(0,1-(f.t-k[0]-.62)*2.2):1);_q4.setFromEuler(_e3.set(k[5]*f.t*3,k[6]*f.t*2,0));m.setMatrixAt(i,_m4.compose(_v3,_q4,_s3.setScalar(Math.max(s,1e-5))))});m.instanceMatrix.needsUpdate=true});
 }
 const klemm_=v=>v<0?0:v>1?1:v;
-// Feuerwerk: Farben wie echte Salze (Natrium gelb, Kupfer gruenblau, Strontium rot, Calcium orange, Barium gruen). ort 'feld' = ueber dem Testfeld, sonst im Blickfeld
+// Feuerwerk: Farben wie echte Salze (Natrium gelb, Kupfer gruenblau, Strontium rot, Calcium orange, Barium gruen). ort 'feld' = ueber dem Testfeld, 'foto' = niedriger und dahinter (Foto-Ort h_rakete), sonst im Blickfeld
 const RAK=12,JE=132,fw={m:uniformArray([...Array(RAK)].map(()=>new T.Vector4(0,-500,0,-99)),'vec4'),f:uniformArray([...Array(RAK)].map(()=>new T.Vector3(1,1,1)),'vec3'),bis:0,naechste:0,nr:0,ort:'',takt:1};
 const SALZ=[[1,.62,.10],[.12,.85,.55],[1,.13,.07],[1,.36,.08],[.30,1,.22],[.16,.42,1]];
 export function feuerwerk(dauer=34,ort='',takt=1){fw.bis=W.t+dauer;fw.naechste=W.t+.4;fw.ort=ort;fw.takt=takt;fw.mesh.visible=true}
@@ -179,7 +179,7 @@ function feuerwerkBau(szene){
  m.colorNode=Fn(()=>{const l=length(vU),a=pow(max(float(1).sub(l),0),2.2);return vec4(vF.mul(a).mul(4.2).div(max(U.himmel.r,.12).mul(.8).add(.35)),1)})();
  const me=new T.Mesh(g,m);me.name='Feuerwerk';me.frustumCulled=false;me.renderOrder=32;me.visible=false;szene.add(me);fw.mesh=me;
  const r=zufall(29);W.takt.push(()=>{if(!me.visible)return;if(W.t>fw.bis+4){me.visible=false;return}if(W.t>fw.naechste&&W.t<fw.bis){const K=W.kamera,i=fw.nr++%RAK,f=SALZ[fw.nr%SALZ.length];
-  if(fw.ort==='feld')fw.m.array[i].set(84+(r()-.5)*24,34+r()*20,50+(r()-.5)*20,W.t+1.15);
+  if(fw.ort==='feld')fw.m.array[i].set(84+(r()-.5)*24,34+r()*20,50+(r()-.5)*20,W.t+1.15);else if(fw.ort==='foto')fw.m.array[i].set(108+(r()-.5)*12,17+r()*9,51.5+(r()-.5)*24,W.t+1.15);
   else{K.getWorldDirection(_v3);const h=K.fov*Math.PI/360,w=Math.atan2(_v3.x,_v3.z)+(r()*2-1)*Math.atan(Math.tan(h)*K.aspect)*.82,d=58+r()*44;fw.m.array[i].set(K.position.x+Math.sin(w)*d,K.position.y+d*Math.tan(Math.asin(_v3.y)+h*(.12+r()*.6)),K.position.z+Math.cos(w)*d,W.t+1.15)}
   fw.f.array[i].set(...f);fw.naechste=W.t+(.26+r()*.5)*fw.takt;effekte.rakete?.(W.kamera.position.distanceTo(_v3.set(fw.m.array[i].x,fw.m.array[i].y,fw.m.array[i].z)))}});
 }

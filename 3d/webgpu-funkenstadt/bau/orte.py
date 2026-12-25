@@ -14,4 +14,5 @@ TUEREN=dict(reaktionslabor=(-16.,-19.2),rathaus=(11.,-18.6),baeckerei=(-46.2,-26
 # Kamera bei Fotos: bevorzugte Seite (g wie oben) und abweichender Blickpunkt (sonst sucht blick.py frei)
 SEITE=dict(h_waermer=0,h_kissen=270,h_sport=90,h_milch=180,h_batt=270,h_brot=180,h_dach=90)
 ZIEL=dict(h_dach=(11.,12.6,-13.2))
+STAND=dict(h_rakete=((66.9,1.75,50.9),(92.,8.4,51.5)))                    # fester Standpunkt und Blickziel (x, Hoehe ueber dem Boden am Standpunkt, z): ueber das Pult in den Himmel, dort steigen Raketen
 START=(56.5,3.2,0.)                              # x, z, Blick nach Westen auf den Funkenturm

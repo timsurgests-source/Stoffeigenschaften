@@ -82,7 +82,7 @@ table.dex td.nm{font-weight:650;color:#ffeed4}
 .linkish,.title-box .linkish{color:#ffd596}
 .qrbox .qr,.qrcard .qr{background:#fff;border:0;border-radius:14px;padding:8px}
 .cs,.lk-prev{border:1px solid var(--line);background:linear-gradient(#26304a,#161d2e);border-radius:18px}.cs-info{background:rgba(255,236,206,.06);border-width:1px}.cs-fig{border-width:2px}.sw{border:2px solid rgba(255,241,220,.7)}.lk-prev{padding:14px}
-.toast{top:calc(20px + env(safe-area-inset-top,0px));background:rgba(12,18,26,.92);border:1px solid var(--line);color:var(--ink);font-weight:600;border-radius:999px;padding:12px 22px}
+.toast{top:calc(20px + env(safe-area-inset-top,0px));background:rgba(12,18,26,.92);border:1px solid var(--line);color:var(--ink);font-weight:600;border-radius:26px;padding:12px 22px;width:max-content;box-sizing:border-box}
 .confetti i{border:0}
 /* Gespraech: gleiches Feld wie in der 3D-Seite */
 .dialog,body.touch .dialog{bottom:calc(24px + env(safe-area-inset-bottom,0px));width:min(760px,calc(100% - 32px));padding:17px 24px 18px;border-radius:20px;background:rgba(12,18,26,.88);border:1px solid var(--line);box-shadow:0 18px 60px rgba(0,0,0,.45);font-size:20px;font-weight:400;line-height:1.42;min-height:0}

@@ -24,5 +24,5 @@ export async function scanBau(szene){
  W.takt.push(()=>{const h=W.R.getDrawingBufferSize(gr).y*(W.stufe||.6);scan.pix.value=2*Math.tan(W.kamera.fov*Math.PI/360)/h});   // Breite eines Bildpunkts in 1 m Entfernung (duenne Dinge werden nie schmaler)
  const [N,inf]=await Promise.all([netzLaden('scan.netz',2),lade('stadt.json','json',.1)]),alle=(l,e)=>Promise.all(l.map(n=>ktxBild(`scan/${n}_${e}.ktx2`,.3))),[ga,gn,ka,kn]=await Promise.all([alle(inf.scans.g,'a'),alle(inf.scans.g,'n'),alle(inf.scans.k,'a'),alle(inf.scans.k,'n')]);
  const [gA,kA]=[ga,ka].map(l=>texture(stapel(l,T.SRGBColorSpace))),[gN,kN]=[gn,kn].map(l=>texture(stapel(l,T.NoColorSpace))),mat=material(gA,gN,kA,kN);scan.teile={};
- for(const n in N){const x=scan.teile[n]=netzSetzen(new T.Mesh(N[n],mat));x.name='Scan '+n;x.castShadow=x.receiveShadow=true;x.matrixAutoUpdate=false;szene.add(x);const s=schattenDazu(x,'s_'+n);wechselDazu(n,x,s===x?null:s)}
+ for(const n in N){const x=scan.teile[n]=netzSetzen(new T.Mesh(N[n],mat));x.name='Scan '+n;x.castShadow=x.receiveShadow=true;x.matrixAutoUpdate=false;szene.add(x);const s=schattenDazu(x,n);wechselDazu(n,x,s===x?null:s)}
 }
