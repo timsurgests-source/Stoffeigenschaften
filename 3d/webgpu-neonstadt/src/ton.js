@@ -1,12 +1,14 @@
 // Ton: weiche Klaenge und leise Melodie (im Browser erzeugt), Stadt- und Laborgeraeusche (freie Aufnahmen, siehe LIZENZEN.md). Stimmen spricht der Kern
-import {W,BASIS,lade,klemm} from './welt.js';
+import {W,U,lade,klemm} from './welt.js';
 import {O,zeichen} from './oberflaeche.js';
 import {K as Kern} from './anschluss.js';
 import {effekte} from './effekte.js';
 import {G,hoehe} from './gelaende.js';
-import {frei,gebaut} from './karte.js';
+import {gebaut} from './karte.js';
 import {stadt} from './stadt.js';
-import {geschichte} from './geschichte.js';
+import {geschichte,beiKapitel} from './geschichte.js';
+import {tafel} from './tafel.js';
+import {KATZEN} from './tiere.js';
 let c=null,aus=null,hall=null,musik=null,umw=null,haus=null,tisch=null,an=true;try{an=localStorage.getItem('stoffmon-ton')!=='0'}catch{}
 export const Ton={get an(){return an},get bereit(){return !!probe},grund,spiel(n){if(an&&ac()&&K[n])try{K[n]()}catch{}},schritt,raum,geraete,tier};
 // ---------- Grundgeruest ----------
@@ -39,29 +41,30 @@ const K={
 // ---------- Waehrend im Kern jemand spricht, werden Musik und Geraeusche leiser ----------
 const leiser=d=>{if(c){musik?.gain.setTargetAtTime(d?.10:.42,c.currentTime,.25);umw?.gain.setTargetAtTime(d?.45:1,c.currentTime,.25)}};
 Kern.laut=leiser;
-// ---------- Melodie der blauen Stunde: langsamer Dreiertakt, weich gezupft und mit Pausen. Acht Takte nachdenklich (a-Moll), dann acht helle (C-Dur), sobald in der Baeckerei wieder Feuer brennt ----------
+// ---------- Nachtmelodie: ruhiger Viervierteltakt, weiche Akkorde wie Licht hinter Fenstern, darueber einzelne helle Toene wie blinkende Reklamen. Acht Takte nachdenklich (d-Moll), acht helle (F-Dur) ab dem ersten geschafften Kapitel, dann acht Takte Pause ----------
 const hz=n=>440*2**((n-69)/12),
- TAKTE=[[45,[69,72,76,81,76,72]],[41,[69,72,76,77,76,72]],[48,[67,72,76,79,76,72]],[43,[67,71,74,79,74,71]],[38,[69,74,77,81,77,74]],[45,[69,72,76,84,81,76]],[40,[68,71,76,80,76,71]],[45,[69,72,76,81,76,69]],
-  [41,[69,72,77,81,84,81]],[43,[71,74,79,83,86,83]],[48,[72,76,79,84,88,84]],[45,[72,76,81,84,81,76]],[41,[69,72,77,84,81,77]],[43,[67,74,79,83,79,74]],[48,[72,76,79,84,79,76]],[48,[67,72,76,79,84,72]]];
+ // je Takt: Bass, Akkord, Melodie als [Achtel, Ton, Laenge in Achteln]
+ TAKTE=[[38,[57,60,64,65],[[1,76,2],[4,74,3]]],[34,[57,58,62,65],[[1,74,2],[5,69,3]]],[41,[57,60,64,67],[[2,72,2],[5,76,2]]],[36,[55,60,62,64],[[1,74,4]]],[38,[57,60,64,65],[[1,76,2],[4,81,3]]],[43,[58,62,65,69],[[1,79,2],[4,77,3]]],[45,[55,60,61,64],[[2,76,2],[5,73,2]]],[38,[57,60,64,65],[[1,74,6]]],
+  [34,[57,58,62,65],[[0,77,1],[1,81,2],[4,86,3]]],[36,[58,60,64,67],[[0,79,1],[1,84,2],[5,88,2]]],[41,[57,60,64,67],[[0,81,1],[1,84,2],[4,81,1],[5,79,2]]],[38,[57,60,64,65],[[1,77,2],[4,76,3]]],[43,[58,62,65,69],[[0,74,1],[1,77,2],[4,81,1],[5,82,2]]],[36,[58,60,64,67],[[0,81,1],[1,79,2],[4,76,3]]],[41,[57,60,65,67],[[1,77,2],[3,81,1],[4,84,4]]],[41,[57,60,64,65],[[2,81,5]]]];
 let dann=0,takt=0;function melodie(){
  if(!c||c.state!=='running'||!an)return;if(!musik)musik=gain(.42,aus);if(dann<c.currentTime)dann=c.currentTime+.2;
- while(dann<c.currentTime+1.6){const p=takt%24,hell=p>7;
-  if(p<8||p<16&&geschichte.n>0){const [b,l]=TAKTE[p],t=dann-c.currentTime,s=.41;ton(hz(b),t,s*6,.085,'weich',musik);ton(hz(b+(hell?12:7)),t+s*3,s*3,.04,'weich',musik);
-   l.forEach((n,i)=>{if(hell||i%3===0||p%2)ton(hz(n),t+i*s+Math.random()*.014,1.7,(i%3?.028:.046)*(hell?.9:1),'zupf',musik)})}
-  dann+=.41*6;takt++}
+ const s=.36;while(dann<c.currentTime+1.6){const p=takt%24,hell=p>7;
+  if(p<8||p<16&&geschichte.n>0){const [b,l,m]=TAKTE[p],t=dann-c.currentTime;ton(hz(b),t,s*7.5,.080,'weich',musik);if(hell)ton(hz(b+12),t+s*3,s*2,.040,'weich',musik);
+   l.forEach((n,i)=>ton(hz(n),t+i*.035,s*7.8,.020,'weich',musik));for(const [a,n,d] of m)ton(hz(n),t+a*s+Math.random()*.012,Math.max(1.1,d*s*1.6),hell?.034:.028,'zupf',musik)}
+  dann+=s*8;takt++}
 }
 // ---------- Aufnahmen: eine einzige Datei, die Tabelle nennt Anfang und Laenge jedes Stuecks (bau/klang.py) ----------
 let probe=null,tab={},vor=0,holt=null;const zuletzt={};
 async function proben(){
  const [j,b]=await Promise.all([lade('klang/klang.json','json',0),lade('klang/klang.mp3','arrayBuffer',0)]),p=await c.decodeAudioData(b),d=p.getChannelData(0);
  let i=0;while(i<d.length&&Math.abs(d[i])<.3)i++;vor=i/p.sampleRate;tab=j;probe=p;                    // Merkton am Anfang: Browser schneiden MP3-Dateien verschieden an
- for(const n of ['wasser','grillen'])lauf[n]=schleife(n,umw,[-.65,.65]);for(const o of ORTE)o.l=schleife(o.n,umw,[0],o.k||1);lauf.uhr=schleife('uhr',haus,[.35]);for(const n in GERAET)lauf['g_'+n]=schleife(n,tisch,[0],GERAET[n][1]);
- raum(drin?'labor':'stadt');if(!drin)stueck('pfiff',{v:.35,pan:-.4,h:.5});
+ lauf.stadt=schleife('stadt',umw,[-.65,.65]);for(const o of ORTE)o.l=schleife(o.n,umw,[0],o.k||1);lauf.uhr=schleife('uhr',haus,[.35]);for(const n in GERAET)lauf['g_'+n]=schleife(GERAET[n][2]||n,tisch,[0],GERAET[n][1]);
+ raum(drin?'labor':'stadt');
 }
-// Einzelklang: v Lautstaerke, k Tempo und Tonhoehe, h Hall
-function stueck(n,{v=1,k=1,pan=0,t=0,h=0,ziel=umw}={}){
+// Einzelklang: v Lautstaerke, k Tempo und Tonhoehe, h Hall, zu = Seite, zu der er waehrenddessen wandert
+function stueck(n,{v=1,k=1,pan=0,zu=null,t=0,h=0,ziel=umw}={}){
  if(!probe)return;const l=tab[n];let i=Math.random()*l.length|0;if(l.length>1&&i===zuletzt[n])i=(i+1)%l.length;zuletzt[n]=i;
- const s=c.createBufferSource(),p=c.createStereoPanner(),g=gain(v,p);s.buffer=probe;s.playbackRate.value=k;p.pan.value=klemm(pan,-1,1);s.connect(g);p.connect(ziel);if(h)p.connect(gain(h,hall));s.start(c.currentTime+t,vor+l[i][0],l[i][1]);
+ const s=c.createBufferSource(),p=c.createStereoPanner(),g=gain(v,p);s.buffer=probe;s.playbackRate.value=k;p.pan.value=klemm(pan,-1,1);if(zu!==null){p.pan.setValueAtTime(klemm(pan,-1,1),c.currentTime+t);p.pan.linearRampToValueAtTime(klemm(zu,-1,1),c.currentTime+t+l[i][1]/k)}s.connect(g);p.connect(ziel);if(h)p.connect(gain(h,hall));s.start(c.currentTime+t,vor+l[i][0],l[i][1]);
 }
 // Dauerklang: laeuft stumm mit und wird nur lauter und leiser gestellt. Zwei Stimmen an verschiedenen Stellen klingen breit
 const lauf={};
@@ -69,30 +72,33 @@ function schleife(n,ziel,pan,k=1){
  const g=gain(0,ziel),[a,d]=tab[n][0],q=pan.map((x,i)=>{const s=c.createBufferSource(),p=c.createStereoPanner();s.buffer=probe;s.loop=true;s.loopStart=vor+a;s.loopEnd=vor+a+d;s.playbackRate.value=k;p.pan.value=x;s.connect(p);p.connect(g);s.start(0,vor+a+d*(i/pan.length+Math.random()*.2));return{s,p}});
  return{g,q,setze(v,traege=.6){g.gain.setTargetAtTime(v,c.currentTime,traege)}};
 }
-// ---------- Stadt: was man hoert, haengt davon ab, wo man steht und wie weit die Stadt schon wieder laeuft ----------
+// ---------- Stadt: was man hoert, haengt davon ab, wo man steht und welche Lichter schon wieder brennen ----------
 // Geraeusch n, Ort p (fest oder beweglich), Reichweite w, Lautstaerke v, Tempo k; an() = laeuft es gerade?
-const I=()=>stadt.info,ab=n=>()=>geschichte.n>=n;
+const ab=n=>()=>geschichte.n>=n,abends=()=>W.zeit==='nacht'||W.zeit==='abend',o=(n,x,z,w,v,k,an)=>({n,p:()=>[x,0,z],w,v,k,an});
 const ORTE=[
- {n:'feuer',p:()=>I().ofen,w:6,v:.32,an:ab(1)},{n:'feuer',p:()=>I().esse,w:8,v:.45,k:.86,an:ab(2)},{n:'feuer',p:()=>[-19.2,3.6,-2.6],w:4,v:.34,an:()=>geschichte.n<3},{n:'feuer',p:()=>[3.4,3.6,-10.2],w:4,v:.34,k:1.07,an:()=>geschichte.n<3},
- {n:'braten',p:()=>I().glut,w:5,v:.34},{n:'braten',p:()=>I().pfanne,w:4,v:.26,k:1.12},{n:'kochen',p:()=>I().topf,w:4,v:.26,k:.95},
- {n:'dampf',p:()=>[-6,3,6.6],w:2.6,v:.10},{n:'dampf',p:()=>[30,3,2.4],w:2.6,v:.10,k:.9},{n:'dampf',p:()=>[-43.4,3,19],w:2.6,v:.10,k:1.06},
- {n:'summen',p:()=>[0,3,1],w:15,v:.15,an:()=>geschichte.strom>.3},{n:'summen',p:()=>[37,4,-13],w:10,v:.15,k:1.02,an:()=>geschichte.strom>.3},{n:'funken',p:()=>I().kugel,w:30,v:.55,an:()=>geschichte.blitz>.1},
- {n:'zug',p:()=>stadt.zug.position.toArray(),w:34,v:.62,an:()=>stadt.zug.visible},{n:'schnurren',p:()=>[-44.2,3,-21.8],w:1.5,v:.5}];
-let naechsterVogel=2,naechsteEule=9,blatt=null,drin=false;
+ // Leuchtroehren surren: grosse Tafel, Leuchtwerk, Elektroladen, Elementlabor, Lichterstrasse, Neonfeld, Kernlabor, Atommodell
+ o('summen',0,-23,15,.16,1,ab(3)),o('summen',-26,-10,9,.15,.98),o('summen',-26,12,7,.11,1.03),o('summen',26,-8,9,.13,1.05),o('summen',-6.5,63,9,.13,.97),o('summen',6.5,40,9,.12,1.02),o('summen',6.5,74,9,.12,1.06),o('summen',58,51,17,.17,.76),o('summen',62,-37,8,.11,1.04),o('summen',83,3,16,.17,.62,ab(4)),
+ // Flammenschalen, Dampf aus Gullys und ueber der Saline, Wasser im Becken und im Schwimmbad, Grillen im Gras, schnurrende Katzen
+ ...[-17,-10,-3].map((z,i)=>o('feuer',23.4,z,5,.30,[1,.9,1.08][i],ab(1))),...[[-1.6,34],[1.8,71],[38,3.4],[-52.5,3.2]].map(([x,z],i)=>o('dampf',x,z,2.8,.12,1-i*.04)),o('dampf',-61.5,-6,10,.13,.86),
+ o('wasser',0,-13,8,.22,.95),o('bad',-44.5,56,13,.62,.9),...[[58,51,20],[-48,82,16],[-76,-44,18],[84,-34,18]].map(([x,z,w],i)=>o('grillen',x,z,w,.24,1-i*.02,abends)),...[0,2].map(i=>({n:'schnurren',p:()=>[KATZEN[i][1],0,KATZEN[i][3]],w:1.5,v:.5,k:1-i*.05}))];
+let naechsterVogel=2,naechsteBahn=14,naechsterTropfen=1,naechsterFunke=6,blatt=null,drin=false;
 // Seite, auf der ein Ort liegt (-1 links bis 1 rechts), von der Kamera aus gesehen
 const seite=(x,z)=>{const e=W.kamera.matrixWorld.elements,l=Math.hypot(x,z)||1;return(e[0]*x+e[2]*z)/l};
 const fern=(x,z,w)=>{const p=W.kamera.position,d=Math.hypot(x-p.x,z-p.z);return[1/(1+(d/w*2)**2)*klemm((w*4-d)/w,0,1),seite(x-p.x,z-p.z)*klemm(d/6,0,.8),d]};
 function stadtklang(){
- if(!probe||W.raum||!W.kamera)return;const {x,z}=W.kamera.position,nacht=W.zeit==='nacht',t=c.currentTime;let s=0,a=0,b=0;
- for(let i=0;i<12;i++){const w=i*Math.PI/6,u=Math.cos(w),v=Math.sin(w);for(const r of [3,7,13]){const X=x+u*r,Z=z+v*r;if(hoehe(X,Z)<1.5&&!frei(X,Z)){s+=1/r;a+=u/r;b+=v/r;break}}}
- const nah=Math.min(1,s/1.4),pan=seite(a,b)*Math.min(1,Math.hypot(a,b))*.55;lauf.wasser.setze(.62*nah);lauf.wasser.q.forEach((q,i)=>q.p.pan.setTargetAtTime(klemm(pan+(i?.6:-.6),-1,1),t,.5));lauf.grillen.setze(nacht?.30:0,1.5);
+ if(!probe||W.raum||!W.kamera)return;const {x,z}=W.kamera.position,t=c.currentTime,hoehle=((x+96)/15.5)**2+((z+1)/11.5)**2<1.1,zuf=(a,b)=>a+Math.random()*(b-a);
+ lauf.stadt.setze(hoehle?.05:.34+.20*klemm((z-70)/25,0,1),1.5);                     // ferner Verkehr, an der grossen Strasse etwas naeher
  for(const o of ORTE){if(o.an&&!o.an()){o.l.setze(0,.8);continue}const p=o.p(),[v,q]=fern(p[0],p[2],o.w);o.l.setze(v*o.v);o.l.q[0].p.pan.setTargetAtTime(q,t,.3)}
- if(!blatt){const q=rauschen(),f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=520;f.Q.value=.5;blatt=gain(0,umw);q.connect(f);f.connect(blatt);q.start()}
- blatt.gain.setTargetAtTime(.009+.018*Math.random()**2,t,1.6);                    // Wind in den Blaettern
- if(t>naechsterVogel){naechsterVogel=t+3+Math.random()*9;if(!nacht)stueck('vogel',{v:.10+.20*Math.random(),k:.86+Math.random()*.16,pan:Math.random()*1.6-.8,h:.25})}   // Abendlieder aus den Baeumen
- if(t>naechsteEule){naechsteEule=t+18+Math.random()*34;if(nacht)stueck('eule',{v:.26,k:.95+Math.random()*.08,pan:Math.random()*1.4-.7,h:.35})}
+ if(!blatt){const q=rauschen(),f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=380;f.Q.value=.5;blatt=gain(0,umw);q.connect(f);f.connect(blatt);q.start()}
+ blatt.gain.setTargetAtTime(hoehle?.002:.007+.014*Math.random()**2,t,1.8);                    // Wind zwischen den Haeusern
+ if(t>naechsterTropfen){naechsterTropfen=t+(hoehle?zuf(.5,2.4):zuf(.35,2.6)/(.35+U.nass.value));if(hoehle||U.nass.value>.2)stueck('tropfen',{v:hoehle?zuf(.16,.40):zuf(.04,.17),k:hoehle?zuf(.55,.95):zuf(.8,1.5),pan:zuf(-.8,.8),h:hoehle?.9:.22})}   // nach dem Regen tropft es von Daechern und Schildern, in der Salzhoehle hallt es
+ if(t>naechsteBahn){naechsteBahn=t+zuf(55,130);const r=Math.random()<.5?-1:1;if(!hoehle)stueck('bahn',{v:zuf(.26,.42),k:zuf(.92,1.05),pan:-.8*r,zu:.8*r,h:.35})}   // die ferne Bahn zieht von einer Seite zur anderen
+ if(t>naechsterFunke){naechsterFunke=t+zuf(5,14);if(geschichte.n<3){const [v,q]=fern(-6,-23,14);if(v>.04)stueck('funke',{v:.30*v,k:zuf(.9,1.2),pan:q,h:.15})}}   // die kaputte Tafel knistert, bis sie wieder richtig haengt
+ if(t>naechsterVogel){naechsterVogel=t+zuf(3,12);if(!abends()&&!hoehle)stueck('vogel',{v:zuf(.08,.24),k:zuf(.86,1.02),pan:zuf(-.8,.8),h:.25})}
 }
-effekte.hammer=(p,i)=>{if(!an||!probe||W.raum||!W.kamera)return;const [v,q,d]=fern(p[0],p[2],13);if(v>.004)stueck('hammer',{v:.75*v*(i%4?.8:1),pan:q,h:.05+.25*Math.min(1,d/40)*v})};
+// Jede Kachel der grossen Tafel rastet mit einem Klick ein, bei einem neuen Kapitel zuenden Leuchtroehren
+let letzterKlick=0;tafel.klick=()=>{if(!an||!probe||W.raum||!W.kamera||c.currentTime-letzterKlick<.05)return;letzterKlick=c.currentTime;const [v,q]=fern(0,-23,26);stueck('schalter',{v:.5*v,k:.85+Math.random()*.4,pan:q+Math.random()*.4-.2,h:.2})};
+beiKapitel((n,weich)=>{if(!weich||!an||!probe||!c)return;for(let i=0;i<(n===2?6:4);i++)stueck('roehre',{v:.34-.03*i,k:.85+Math.random()*.3,pan:Math.random()*1.4-.7,t:.1+i*(.22+Math.random()*.25),h:.15})});
 // Schritte: je nach Boden (Reihenfolge der acht Bodenschichten wie in schichten.js)
 const BODEN=['stein','gras','stein','stein','stein','kies','kies','gras'];let bodenBild=null;
 function grund(x,z){
@@ -100,21 +106,22 @@ function grund(x,z){
  if(!bodenBild)bodenBild=G.misch.map(t=>{const e=document.createElement('canvas');e.width=e.height=256;const q=e.getContext('2d',{willReadFrequently:true});q.drawImage(t.value.image,0,0,256,256);return q.getImageData(0,0,256,256).data});
  const i=((klemm(z+128,0,255)|0)*256+(klemm(x+128,0,255)|0))*4,w=[0,1,2,3,4,5,6,7].map(k=>bodenBild[k/3|0][i+k%3]);return BODEN[w.indexOf(Math.max(...w))];
 }
-function schritt(x,z,tempo,fuss){if(!an||!probe)return;const n=grund(x,z);stueck(n,{v:{stein:.42,gras:.36,kies:.36}[n]*(.55+.45*tempo/5.6)*(.85+.3*Math.random()),k:.95+.1*Math.random(),pan:fuss*.14})}
-// Tiere: Tauben fliegen auf oder gurren, Enten quaken und platschen
+function schritt(x,z,tempo,fuss){if(!an||!probe)return;const n=grund(x,z),l=(.55+.45*tempo/5.6)*(.85+.3*Math.random()),k=.95+.1*Math.random(),pan=fuss*.14;stueck(n,{v:{stein:.40,gras:.36,kies:.36}[n]*l,k,pan});
+ if(n==='stein'&&!gebaut(x,z)&&U.nass.value>.2)stueck('nass',{v:.36*l*U.nass.value*(Math.random()<.4?1:.4),k:.92+.2*Math.random(),pan})}   // nasser Asphalt schmatzt leise, ab und zu tritt man in eine Pfuetze
+// Tiere: Tauben fliegen auf oder gurren
 function tier(n,x,z){
  if(!an||!probe||W.raum||!W.kamera)return;const [v,pan]=fern(x,z,12);if(v<.03)return;
- if(n==='platsch'){stueck('tropfen',{v:.8*v,k:.55+Math.random()*.1,pan,h:.05});stueck('gras',{v:.3*v,k:1.4,pan,t:.02})}
- else if(tab[n])stueck(n,{v:({flattern:.45,gurren:.40,quaken:.42}[n]||.4)*v,k:.95+Math.random()*.1,pan,h:.05});
+ if(tab[n])stueck(n,{v:({flattern:.45,gurren:.40}[n]||.4)*v,k:.95+Math.random()*.1,pan,h:.05});
 }
-// ---------- Reaktionslabor: die Stadt klingt nur noch gedaempft durch das Fenster ----------
-const GERAET={kochen:[.34,1.3],flamme:[.26,1.2],sprudeln:[.60,1],rieseln:[.36,1],klicken:[.55,1],ruehren:[.50,1]},EINMAL={zuenden:.8,zischen:.7,platsch:.8,knacken:.8,schalter:.8};let bisher=new Set;
+// ---------- Elementlabor: die Stadt klingt nur noch gedaempft durch das Fenster ----------
+// Dauerklang: [Lautstaerke, Tempo, Aufnahme (sonst wie der Name)]
+const GERAET={flamme:[.26,1.2],sprudeln:[.60,1],zischen:[.26,1.6,'dampf'],klicken:[.55,1],summen:[.50,1.02]},EINMAL={zuenden:.8,zischen:.7,platsch:.8,schalter:.8};let bisher=new Set;
 function raum(n){
  drin=n==='labor';if(!c||!umw)return;const t=c.currentTime;umw.dumpf.frequency.setTargetAtTime(drin?430:18000,t,.12);umw.tuer.gain.setTargetAtTime(drin?.42:.95,t,.15);if(probe)lauf.uhr.setze(drin?.4:0,.2);
 }
 function geraete(jetzt){
  if(!c||!probe||!an)return;
- for(const n of jetzt)if(!bisher.has(n)){if(EINMAL[n])stueck(n,{v:EINMAL[n],ziel:tisch,h:.06});lauf['g_'+n]?.setze(GERAET[n][0],n==='kochen'?.9:.09)}
+ for(const n of jetzt)if(!bisher.has(n)){if(EINMAL[n])stueck(n,{v:EINMAL[n],ziel:tisch,h:.06});lauf['g_'+n]?.setze(GERAET[n][0],n==='summen'?.4:.09)}
  for(const n of bisher)if(!jetzt.has(n))lauf['g_'+n]?.setze(0,.10);
  bisher=jetzt;
 }

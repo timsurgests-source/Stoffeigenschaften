@@ -12,7 +12,7 @@ case "$2" in
  labor) $PY bau/labor.py; node packen.mjs labor_roh/labor fertig/labor.netz;;
  figuren) (node figuren.mjs $M forscher:26000:3600 & node figuren.mjs $M $(mit "$L1" 9000:2000) & node figuren.mjs $M $(mit "$L2" 9000:2000) & node figuren.mjs $M $(mit "$S" 7500:1600) $(mit "$G" 9000:2000) & wait)
   ($PY bau/figuren.py forscher $L1 $L2 $S & $PY bau/figuren.py ziel=figuren_gross $G & wait); for f in figuren figuren_gross; do node packen.mjs welt_roh/$f fertig/$f.netz; done;;
- tiere) $PY bau/tiere.py; node figuren.mjs tier_roh igel:4200:600 taube:1500:360 erpel:1300:300 ente:1300:300 katze_sitzt:1900:420 katze_schlaeft:1500:340 hase:1500:360; $PY bau/figuren.py ziel=tiere igel taube erpel ente katze_sitzt katze_schlaeft hase; node packen.mjs welt_roh/tiere fertig/tiere.netz;;
+ tiere) $PY bau/tiere.py; node figuren.mjs tier_roh igel:4200:600 taube:1500:360 katze_sitzt:1900:420 katze_rot:1900:420 katze_schlaeft:1500:340 fuchs:3200:600; $PY bau/figuren.py ziel=tiere igel taube katze_sitzt katze_rot katze_schlaeft fuchs; node packen.mjs welt_roh/tiere fertig/tiere.netz;;
  seite) ;;
  *) echo "gelaende, stadt, baeume, labor, figuren, tiere oder seite?"; exit 1;;
 esac

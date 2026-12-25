@@ -49,7 +49,7 @@ async function start(){
  stadtSetzen(q.has('kap')?+q.get('kap'):spiel.kapitel);
  spiel.frei=q.has('kam')||q.has('test')&&!q.has('spiel');if(q.has('kam')){const K=q.get('kam').split(',').map(Number);kam.position.set(K[0],K[1],K[2]);kam.lookAt(K[3],K[4],K[5])}
  let t=performance.now();
- const bild=W.bild=dt=>{W.dt=dt;W.t+=dt;U.zeit.value=W.t;U.dt.value=dt;for(const f of (W.raum||W).takt)f(dt);spiegelBild();B.kette.render()};   // W.raum = Elementlabor, wenn man gerade drin ist
+ const bild=W.bild=dt=>{W.dt=dt;W.t+=dt;U.zeit.value=W.t;U.dt.value=dt;for(const f of (W.raum||W).takt)f(dt);spiegelBild();B.takt();B.kette.render()};   // W.raum = Elementlabor, wenn man gerade drin ist
  if(q.has('s'))B.pass.setResolutionScale(+q.get('s'));
  Object.assign(window,{A,K,geschichte,stadtSetzen,ZEITEN,W,T,B,U,G,zeitSetzen,KREIS,WELLE,HAUS,BLITZ,spiegel,stadt,scan,gras,baum,effekte,figuren,spiel,guete,funken,O,labor,Ton,tierwelt,tafel,atom});
  if(q.has('test')){O.lade.remove();R.info.autoReset=false;window.lauf=async n=>{const z=[];for(let i=0;i<n;i++){const a=performance.now();R.info.reset();bild(1/30);await R.backend.device.queue.onSubmittedWorkDone();z.push(Math.round(performance.now()-a))}return z};window.BEREIT=1;return}

@@ -101,6 +101,9 @@ body:is([data-s=enc],[data-raum][data-s=lab6]) .win{width:min(470px,46vw)}
 .encp{padding:14px 24px 22px}.encp .stoffs{grid-template-columns:1fr}
 .bubble{border:0;border-radius:16px;background:rgba(255,236,206,.10)!important;color:var(--ink);font-weight:500;padding:14px 17px;line-height:1.45}.bubble b{background:none;color:#ffd596;padding:0}
 @media (orientation:portrait){body:is([data-s=enc],[data-raum][data-s=lab6]) #screen{place-items:end center;background:linear-gradient(180deg,transparent 40%,rgba(6,10,18,.45))}body:is([data-s=enc],[data-raum][data-s=lab6]) .win{width:100%;max-height:52dvh}}
+/* Periodensystem und Atom: helle Beschriftung und leuchtende Elektronen auf dunklem Grund */
+svg[aria-label^="Periodensystem"]{overflow:visible}svg[aria-label^="Periodensystem"] text[font-size="11"]{fill:#d8c9b0}
+svg[aria-label^="Atom mit"] circle[r="6"]{fill:#8fdcff;stroke:#0b1118;filter:drop-shadow(0 0 4px #38a8ff)}svg[aria-label^="Atom mit"] circle[stroke-dasharray]{stroke:#7c90b6}
 /* Elementlabor: Der Versuch steht in 3D auf dem Tisch, die Zeichnung faellt weg. Waehrend er laeuft, ist das Fenster ganz weg */
 body[data-raum] .screen{touch-action:none}body[data-raum] .win{touch-action:pan-y;overscroll-behavior:contain}body[data-raum][data-s=lab6] #screen{background:none}
 body[data-raum][data-s=lab6] .stage{display:none}body[data-raum][data-s=lab6][data-p=run] .win{animation:hinaus .32s ease-in forwards;pointer-events:none}@keyframes hinaus{to{opacity:0;transform:translateX(12%)}}
