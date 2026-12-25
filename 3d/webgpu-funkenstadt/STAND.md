@@ -26,12 +26,13 @@ Das bisherige Funkenstadt (`3d/welt.html?w=3`) bleibt, die neue Stadt ist im Spi
 - Als Vorlage für Neonstadt ausprobiert (`neue_stadt.py neonstadt Neonstadt 6 funkenstadt`): Die Kopie wird angelegt und startet sofort ohne Fehlermeldung.
 
 ## Offen
-- Die Prüfliste aus Abschnitt 8 des Auftrags ist abgearbeitet. Es fehlt nur das Ja des Nutzers zum Pull Request.
+- Die Prüfliste aus Abschnitt 8 des Auftrags ist abgearbeitet. Am 25.12.2026 mit dem Ja des Nutzers ins Hauptprojekt übernommen, im Spiel noch nicht verlinkt.
 - Nicht hier prüfbar: echtes iPad oder Handy mit Safari, echtes Tempo (Bilder pro Sekunde), wie der Ton klingt
 
 ## Gefunden im 2D-Spiel (dort nicht geändert)
 - **Voltas Energie-Prüfung ist im 2D-Spiel und im bisherigen 3D-Funkenstadt nicht erreichbar:** Nichts ruft `startQ3('bossV')` auf, deshalb lässt sich Kapitel 3 dort nicht abschließen.
-  Hier ergänzt `src/anschluss.js` in Voltas Fenster den Knopf „Energie-Prüfung“ (wie bei Flora). In `index.html` wäre es dieselbe kleine Ergänzung.
+  Hier ergänzt `src/anschluss.js` in Voltas Fenster den Knopf „Energie-Prüfung“ (wie bei Flora). Er erscheint nur, wenn das 2D-Spiel keinen eigenen hat.
+  Eine Reparatur für das 2D-Spiel liegt auf dem Zweig `claude/reparatur-volta-gras` (dort auch die Gras-Zeile des Salzhafens). Beide zusammen ausprobiert: genau ein Knopf, Kapitel 3 läuft durch.
 
 ## Entscheidungen
 - Die Stadt startet in der **blauen Stunde**, fast dunkel. Jedes geschaffte Kapitel schaltet etwas ein (`src/geschichte.js`): 1 Backofen, 2 Schmiede mit Maschinenhammer,
