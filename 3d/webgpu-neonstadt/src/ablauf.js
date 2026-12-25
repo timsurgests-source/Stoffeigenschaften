@@ -5,7 +5,7 @@ import {W,U,sanft} from './welt.js';
 import {steh,frei} from './karte.js';
 import {ZEITEN,REIHE} from './licht.js';
 import {K,kernFrei,kernZeigen,merke} from './anschluss.js';
-import {O,zeichen,auftrag,fortschrittZeigen,tafel,tafelZu,melden,warte} from './oberflaeche.js';
+import {O,zeichen,auftrag,fortschrittZeigen,tafel,tafelZu,melden,rede,warte} from './oberflaeche.js';
 import {spiel,orte,schau,foto,zeitWechsel} from './spiel.js';
 import {gueteTafel} from './guete.js';
 import {wechselSetzen} from './stadt.js';
@@ -67,7 +67,14 @@ A.tu=async d=>{const f={leute:sprich,tuer,schild,truhe,alltag:ansehen,mon:treffe
 async function kern(d){if(!K.da)return;K.B.interact(...d.feld);await warte(40);await kernFrei()}
 async function sprich(d){spiel.S.redet=d.f;d.f.spiele('Explain');await kern(d)}
 async function tuer(d){if(d.haus==='elementlabor')return A.insLabor();Ton.spiel('klopfen');await kern(d)}
-async function schild(d){await kern(d)}
+// Eigene Texte: die Pfeile im 2D-Spiel gelten fuer die alte Karte. Vom Wegweiser aus gesehen: vorn die Seite, vor der man steht
+const TEXT={
+ wegweiser:h=>h.z>orte.schilder.wegweiser[1]?['Geradeaus: Elementarium mit der großen Tafel. Rechts: Elementlabor, Archiv, Atomschmiede und Kernlabor. Links: Leuchtwerk, Elektroladen, Saline und Salzhöhle.','Hinter dir liegt die Lichterstraße mit dem Rohstoffamt, dem Schwimmbad, dem Neonfeld und der Bushaltestelle.']
+  :['Geradeaus: Lichterstraße mit dem Rohstoffamt, ganz am Ende die Bushaltestelle. Rechts: Schwimmbad. Links: Neonfeld.','Hinter dir liegt der große Platz mit Elementarium, Elementlabor, Archiv und Leuchtwerk.'],
+ bus:()=>['Bushaltestelle. Linie 7 nach Kolbenhausen, Salzhafen, Funkenstadt, Glutheim und Erzberg. Busfahrer Bodo nimmt dich mit.'],
+ feld:()=>['Neonfeld. Nachts leuchtet hier der Boden. Vorsicht: wilde Stoffmon!'],
+ tafel:()=>A.kapitel()<3?['Die große Tafel des Periodensystems. Jemand hat die Elemente wild durcheinandergehängt …']:['Die große Tafel des Periodensystems.','Jede Spalte ist eine Elementfamilie: Diese Elemente reagieren ähnlich. Jede Zeile heißt Periode.']};
+const schild=d=>rede(d.name,TEXT[d.id.slice(2)](spiel.held.pos));
 // Nahaufnahme von einem vorher berechneten freien Standpunkt (bau/blick.py); seite: Platz fuer das Fenster lassen (quer rechts, hoch unten)
 const ENG={};                                                                                                                                       // kleine Motive naeher heranholen
 function nahBild(d,seite){

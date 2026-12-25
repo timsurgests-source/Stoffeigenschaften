@@ -60,7 +60,7 @@ async function tu(d){halt();joy.x=joy.y=0;if(S.redet)return;try{await A.tu(d)}fi
 // ---------- Kamerafahrt am Anfang ----------
 export function titel(){ort(ZEITEN[W.zeit].name,6200);setTimeout(()=>{if(spiel.fahrt)O.tippen.classList.add('an')},1800)}
 export function fahrt(){
- const P_=[V(-37,5.5,70),V(-24,8.5,50),V(-12,12,31),V(12,10.5,21),V(35,7.6,7),V(54,5.4,2.5)],Z=[V(-34,6,30),V(-10,10,14),V(0,13,1),V(0,14,0),V(0,13,0),V(8,8.6,0)],a=new T.CatmullRomCurve3(P_,false,'centripetal'),b=new T.CatmullRomCurve3(Z,false,'centripetal'),D=14;let t=0,w0=0;
+ const P_=[V(-66,9.5,3),V(-46,8.6,3),V(-25,9.6,5),V(-8,12.5,13),V(0,11.5,31),V(.6,8.4,54),V(1.4,6.6,76)],Z=[V(0,14,1),V(4,14,-8),V(4,15,-24),V(0,14,-24),V(0,13.5,-24),V(0,12,-24),V(0,10.5,-24)],a=new T.CatmullRomCurve3(P_,false,'centripetal'),b=new T.CatmullRomCurve3(Z,false,'centripetal'),D=16;let t=0,w0=0;
  spiel.fahrt={ende(){if(!w0)w0=1e-4},takt(dt){if(!w0)t+=dt;const u=Math.min(1,t/D);if(u>.82&&!w0)w0=1e-4;const e=u*u*(3-2*u)*.35+u*.65,k=W.kamera,p=a.getPoint(e),z=b.getPoint(e);
   if(w0){w0=Math.min(1,w0+dt/2.6);const w=sanft(0,1,w0),q=kameraZiel(dt);p.lerp(q.p,w);z.lerp(q.z,w);O.tippen.classList.remove('an');if(w0>=1){spiel.fahrt=null;O.hud.classList.add('an');A.begruessung()}}
   k.position.copy(p);k.lookAt(z)}};
