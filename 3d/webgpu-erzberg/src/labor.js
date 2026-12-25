@@ -12,7 +12,8 @@ import {spiel,schau} from './spiel.js';
 import {A as K} from './ablauf.js';
 import {Ton} from './ton.js';
 const V=(x,y,z)=>new T.Vector3(x,y,z),GRAD=Math.PI/180,$=s=>O.lab.querySelector(s);
-let tisch=null,A=null,p=0,k={ph:'list'},zu=null,war='';   // A = Versuch auf dem Tisch, p = Fortschritt, k = Stand des 2D-Spiels (gleich in lesen)
+let tisch=null,hof=null,draus=false,wechselt=false,A=null,p=0,k={ph:'list'},zu=null,war='';   // A = Versuch auf dem Tisch, p = Fortschritt, k = Stand des 2D-Spiels (gleich in lesen), draus = Lehrerversuch auf dem Hof
+const platz=()=>draus?hof:tisch;
 // ---------- Aussehen ----------
 const CSS=`
 #lab{position:fixed;inset:0;z-index:12;pointer-events:none;visibility:hidden}#lab.an{visibility:visible}#lab>*{transition:opacity .35s,transform .45s cubic-bezier(.3,.7,.3,1)}#lab:not(.da)>*{opacity:0!important;pointer-events:none!important}
@@ -30,10 +31,11 @@ function anzeigeBau(){
  O.blende.innerHTML='<span>Das Hüttenlabor wird aufgeschlossen …</span>';$('#lab-zu').onclick=()=>K.taste({key:'Escape'});finger();
 }
 // ---------- Wo steht das 2D-Spiel gerade? ----------
-function lesen(){const s=K.B.fenster(),l=K.B.ui().l5||{},an=s==='lab5';return{an,x:an?l.x||'':k.x||'',ph:an?l.phase:k.ph,p:l.phase==='run'?l.p:/obs|deut|done/.test(l.phase)?1:0}}
+function lesen(){if(labor.fest)return labor.fest;const s=K.B.fenster(),l=K.B.ui().l5||{},an=s==='lab5';return{an,x:an?l.x||'':k.x||'',ph:an?l.phase:k.ph,p:l.phase==='run'?l.p:/obs|deut|done/.test(l.phase)?1:0}}
 function folgen(){
  k=lesen();const laeuft=k.an&&k.ph==='run',c=K.core;c.classList.toggle('rand',k.an);c.classList.toggle('lauf',laeuft);c.contentDocument.body.classList.toggle('rand',k.an);O.lab.classList.toggle('lauf',laeuft);O.lab.classList.toggle('fern',!k.an);
- if(k.x!==A?.id){A?.weg();A=null;zieh.g=zieh.n=0;zieh.z=1;if(VERSUCHE[k.x]){A=VERSUCHE[k.x]();A.id=k.x;tisch.add(A.gruppe);tisch.updateMatrixWorld(true)}}
+ if(k.x!==A?.id&&!VERSUCHE[k.x]?.hof===draus){if(zu&&!wechselt)hofWechsel();if(draus)return}
+ else if(k.x!==A?.id){A?.weg();A=null;zieh.g=zieh.n=0;zieh.z=1;if(VERSUCHE[k.x]){A=VERSUCHE[k.x]();A.id=k.x;platz().add(A.gruppe);platz().updateMatrixWorld(true)}}
  p=k.p;if(laeuft){const t=c.contentDocument.querySelector('#l5-svg>text:last-of-type')?.textContent;if(t)$('#lab-lauf b').textContent=t}
  const n=[k.x,k.ph,innerWidth,innerHeight].join();if(n!==war){war=n;if(laeuft){zieh.g=zieh.n=0;zieh.z=1}schilderNeu();kreide()}
  labor.laeuft=laeuft;
@@ -61,12 +63,12 @@ const zieh={g:0,n:0,z:1},kam={},kv={},TEILE=['x','y','z','g','n','d','q','r','f'
 function frei(){if(pruefen.frei)return pruefen.frei;if(k.ph==='run')return[.03,.97,.05,.88];const c=K.core;if(!c||!k.an)return[0,1,0,1];return innerWidth>innerHeight?[.02,c.offsetLeft/innerWidth-.02,.10,.95]:[.03,.97,.07,c.offsetTop/innerHeight-.02]}
 function blickZiel(){
  const asp=innerWidth/innerHeight,hoch=asp<1,rahmen=A?A.rahmen:hoch?[-2.10,.45,-.45,1.50]:[-2.50,.75,-.55,1.52],[g,n]=A?A.blick:[-.10,.15],fov=A?34:hoch?66:56,r=einrahmen(rahmen,[g+zieh.g,klemm(n+zieh.n,.03,1.15)],fov,asp,frei());
- return{x:r.z.x,y:r.z.y,z:r.z.z,g:g+zieh.g,n:klemm(n+zieh.n,.03,1.15),d:Math.min(r.d*zieh.z,4.35),q:r.dreh[0],r:r.dreh[1],f:fov};
+ return{x:r.z.x,y:r.z.y,z:r.z.z,g:g+zieh.g,n:klemm(n+zieh.n,.03,1.15),d:Math.min(r.d*zieh.z,A?.weit||4.35),q:r.dreh[0],r:r.dreh[1],f:fov};
 }
 const daempf=(t,z,dt)=>{const w=2/traege,x=w*dt,e=1/(1+x+.48*x*x+.235*x*x*x),c=kam[t]-z,v=(kv[t]+w*c)*dt;kv[t]=(kv[t]-w*v)*e;kam[t]=z+(c+v)*e};
 function kamera(dt){
  const z=blickZiel(),c=W.kamera;traege+=(.42-traege)*(1-Math.exp(-dt*.7));for(const t of TEILE)daempf(t,z[t],dt);
- const g=kam.g+Math.sin(W.t*.21)*.012,n=kam.n+Math.sin(W.t*.17)*.006;c.position.set(kam.x+Math.sin(g)*Math.cos(n)*kam.d,kam.y+Math.sin(n)*kam.d,kam.z+Math.cos(g)*Math.cos(n)*kam.d);tisch.localToWorld(c.position);_v.set(kam.x,kam.y,kam.z);c.lookAt(tisch.localToWorld(_v));c.rotateY(kam.q);c.rotateX(kam.r);if(Math.abs(c.fov-kam.f)>.001){c.fov=kam.f;c.updateProjectionMatrix()}c.updateMatrixWorld();
+ const g=kam.g+Math.sin(W.t*.21)*.012,n=kam.n+Math.sin(W.t*.17)*.006;c.position.set(kam.x+Math.sin(g)*Math.cos(n)*kam.d,kam.y+Math.sin(n)*kam.d,kam.z+Math.cos(g)*Math.cos(n)*kam.d);platz().localToWorld(c.position);_v.set(kam.x,kam.y,kam.z);c.lookAt(platz().localToWorld(_v));c.rotateY(kam.q);c.rotateX(kam.r);if(Math.abs(c.fov-kam.f)>.001){c.fov=kam.f;c.updateProjectionMatrix()}c.updateMatrixWorld();
 }
 function kameraStart(){Object.assign(kam,{x:0,y:.42,z:-.6,g:-.16,n:.10,d:4.9,q:0,r:0,f:innerWidth<innerHeight?66:60});for(const t of TEILE)kv[t]=0;traege=1.25}
 // Finger und Maus im Bild: drehen, naeher heran, laufenden Versuch ueberspringen
@@ -81,7 +83,7 @@ function finger(){
 // ---------- Takt ----------
 function takt(dt){
  folgen();raum.brenner.intensity=0;const l=k.ph==='run';if(A){A.hell=1;A.takt(p)}const an=new Set;if(l&&A)for(const [n,a,b] of A.klang)if(p>=a&&p<=b)an.add(n);Ton.geraete(an,p);
- raumHell(raum.hell+((A?.hell??1)-raum.hell)*(1-Math.exp(-dt*2.2)));kamera(dt);figurenTakt(dt);schilderTakt();
+ if(!draus)raumHell(raum.hell+((A?.hell??1)-raum.hell)*(1-Math.exp(-dt*2.2)));kamera(dt);figurenTakt(dt);schilderTakt();
  K.takt();if(zu&&!K.B.busy()){const f=zu;zu=null;f()}                                                                            // Fenster im 2D-Spiel ist zu: hinaus
 }
 // ---------- Hinein und hinaus ----------
@@ -97,21 +99,37 @@ function fensterBild(){
 }
 // alle Versuche einmal zeichnen, damit spaeter beim Auswaehlen nichts ruckelt
 function vorwaermen(){
- const l=Object.values(VERSUCHE).map(f=>f());for(const a of l){tisch.add(a.gruppe);tisch.updateMatrixWorld(true);a.takt(.55)}const m=[];raum.szene.traverse(o=>{m.push([o,o.visible,o.frustumCulled]);o.visible=true;o.frustumCulled=false});zaehl();B.kette.render();for(const [o,v,f] of m){o.visible=v;o.frustumCulled=f}for(const a of l)a.weg();
+ const l=Object.values(VERSUCHE).filter(f=>!f.hof).map(f=>f());for(const a of l){tisch.add(a.gruppe);tisch.updateMatrixWorld(true);a.takt(.55)}const m=[];raum.szene.traverse(o=>{m.push([o,o.visible,o.frustumCulled]);o.visible=true;o.frustumCulled=false});zaehl();B.kette.render();for(const [o,v,f] of m){o.visible=v;o.frustumCulled=f}for(const a of l)a.weg();
 }
 function umzug(hinein){
  const s=hinein?raum.szene:W.szene,f=spiel.held;figuren.szene=s;s.add(figuren.flecken);
  if(hinein){merk.held={pos:f.pos.clone(),dreh:f.dreh};f.pos.set(1.02,0,1.66);f.dreh=2.62;f.spiele('Idle')}else{f.pos.copy(merk.held.pos);f.dreh=merk.held.dreh}f.umzug(s);
 }
+const stadtLicht=()=>{for(const l of LICHTER){const v=merk[l];if(v.copy)U[l].value.copy(v);else U[l].value=v}};
+function raumAn(){raumLicht(W.zeit);U.himmel.value.multiplyScalar(.10);U.sonne.value.copy(raum.L.richtung.value);U.sonneFarbe.value.multiplyScalar(.15);U.lampen.value=0;B.pass.scene=raum.szene;W.raum=raum;stimmung(raum.z);figuren.leucht.value=.8/raum.z.belichtung;B.g.strahl.value=B.g.tief.value=0}
+// Lehrerversuch im Freien: das Bild wird kurz dunkel, dann steht man auf dem Hof neben der Giesshalle. Hugo kommt mit
+function hofWechsel(){
+ wechselt=true;const s=O.blende.firstChild,H=VERSUCHE.thermit.hof;s.textContent=draus?'Zurück ins Hüttenlabor …':'Dieser Versuch findet im Freien statt …';s.classList.add('an');
+ blende(async()=>{
+  if(!zu)return;A?.weg();A=null;Ton.geraete(new Set,0);
+  if(!draus){
+   if(!hof){hof=new T.Group();hof.position.set(H.x,spiel.steh(H.x,H.z),H.z);hof.rotation.y=H.dreh;W.szene.add(hof);W.takt.unshift(dt=>{if(draus)takt(dt)})}hof.updateMatrixWorld(true);
+   draus=true;stadtLicht();W.raum=null;B.pass.scene=W.szene;W.zeitGesetzt(W.z);U.loch.value=0;Ton.raum('stadt');figuren.szene=W.szene;W.szene.add(figuren.flecken);
+   const hu=spiel.dinge.find(d=>d.id==='hugo').f;merk.hugo={pos:hu.pos.clone(),dreh:hu.dreh};for(const [f,[x,z]] of [[spiel.held,H.leute.held],[hu,H.leute.hugo]]){hof.localToWorld(f.pos.set(x,0,z));f.pos.y=spiel.steh(f.pos.x,f.pos.z);f.dreh=Math.atan2(hof.position.x-f.pos.x,hof.position.z-f.pos.z);f.neu=true;f.spiele('Idle')}spiel.held.umzug(W.szene);U.held.value.copy(spiel.held.pos);
+  }else{hofEnde();raumAn();const f=spiel.held;figuren.szene=raum.szene;raum.szene.add(figuren.flecken);f.pos.set(1.02,0,1.66);f.dreh=2.62;f.umzug(raum.szene);Ton.raum('labor')}
+  war='';folgen();kameraStart();if(draus)Object.assign(kam,blickZiel(),{d:9.5,g:.35});B.neustart();bilder(3);await W.R.backend.device.queue.onSubmittedWorkDone();
+ }).finally(()=>{wechselt=false;s.classList.remove('an');setTimeout(()=>{s.textContent='Das Hüttenlabor wird aufgeschlossen …'},500)});
+}
+function hofEnde(){draus=false;const f=spiel.dinge.find(d=>d.id==='hugo').f;f.pos.copy(merk.hugo.pos);f.dreh=merk.hugo.dreh;f.neu=true}
 async function rein(){
  fensterBild();for(const l of LICHTER)merk[l]=U[l].value.clone?.()??U[l].value;
- const s=raum.szene;raumLicht(W.zeit);U.himmel.value.multiplyScalar(.10);U.sonne.value.copy(raum.L.richtung.value);U.sonneFarbe.value.multiplyScalar(.15);U.lampen.value=0;
+ const s=raum.szene;
  if(!tisch){tisch=new T.Group();tisch.position.set(1.60,.90,0);tisch.rotation.y=Math.PI/2;s.add(tisch);tisch.updateMatrixWorld(true);raum.takt.push(takt);for(const l of [raum.sonne,raum.lampe])l.shadow.camera.layers.enable(2)}
- B.pass.scene=s;W.raum=raum;stimmung(raum.z);figuren.leucht.value=.8/raum.z.belichtung;B.g.strahl.value=B.g.tief.value=0;raumSpiegel();umzug(true);war='';O.lab.classList.add('da');kameraStart();
+ raumAn();raumSpiegel();umzug(true);war='';O.lab.classList.add('da');kameraStart();
  if(!labor.warm){vorwaermen();labor.warm=true}B.neustart();bilder(3);await W.R.backend.device.queue.onSubmittedWorkDone();kameraStart();
 }
 function raus(){
- Ton.geraete(new Set,0);Ton.raum('stadt');A?.weg();A=null;k={ph:'list'};O.lab.classList.remove('an','da','lauf');const c=K.core;c.classList.remove('rand','lauf');c.contentDocument.body.classList.remove('rand');for(const l of LICHTER){const v=merk[l];if(v.copy)U[l].value.copy(v);else U[l].value=v}
+ Ton.geraete(new Set,0);Ton.raum('stadt');A?.weg();A=null;k={ph:'list'};O.lab.classList.remove('an','da','lauf');const c=K.core;c.classList.remove('rand','lauf');c.contentDocument.body.classList.remove('rand');if(draus)hofEnde();stadtLicht();
  umzug(false);W.raum=null;B.pass.scene=W.szene;W.zeitGesetzt(W.z);spiel.drin=false;schau(null,true);
 }
 // Betreten, sobald das 2D-Spiel sein Laborfenster oeffnet. Laesst sich der Raum nicht laden, bleibt das Fenster des 2D-Spiels: Forschen geht dann trotzdem
@@ -129,4 +147,5 @@ async function pruefen(x,q,zeit,bild){
  raumLicht(zeit);U.himmel.value.set(.05,.05,.05);U.sonneFarbe.value.setScalar(0);U.sonne.value.copy(raum.L.richtung.value);U.lampen.value=0;stimmung(raum.z);B.g.strahl.value=B.g.tief.value=0;if(pruefen.zeit!==zeit){pruefen.zeit=zeit;A?.weg();A=null;raumSpiegel()}
  A?.weg();A=VERSUCHE[x]?.()||null;if(A){tisch.add(A.gruppe);tisch.updateMatrixWorld(true);for(let i=0;i<=20;i++)A.takt(q*i/20)}p=q;pruefen.frei=bild?.length===4?bild:null;zieh.g=zieh.n=0;zieh.z=1;kameraStart();for(let i=0;i<9;i++)kamera(1);B.neustart();
 }
-export const labor={an:false,warm:false,laeuft:false,betreten,pruefen,get A(){return A},get p(){return p},kam,zieh};
+export const labor={an:false,warm:false,laeuft:false,fest:null,   // fest = Stand zum Pruefen, z. B. {an:true,x:'thermit',ph:'run',p:.4}
+ betreten,pruefen,get A(){return A},get p(){return p},kam,zieh};

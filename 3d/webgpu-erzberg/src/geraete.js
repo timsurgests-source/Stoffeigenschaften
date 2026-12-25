@@ -1,7 +1,7 @@
 // Brennlabor: Bausteine fuer die Versuche (Stativ, Brenner, Tiegelzange, Kerze, Digitalanzeige, Eisenwolle …). Zusammengesetzt werden sie in versuche.js
 // Koordinaten: x nach rechts, y hoch (0 = Tischplatte), z zum Betrachter; Meter
 import * as T from 'three/webgpu';
-import {Fn,vec2,vec3,vec4,positionWorld,positionLocal,mix,exp,max,atan,varying,smoothstep} from 'three/tsl';
+import {Fn,vec2,vec3,vec4,uniform,positionWorld,positionLocal,mix,exp,max,atan,varying,smoothstep} from 'three/tsl';
 import {W,klemm,zufall} from './welt.js';
 import {S} from './schichten.js';
 import {raum,raumFarben as L} from './laborraum.js';
@@ -56,6 +56,14 @@ export function wolle(R=.026,n=230,zuend=V(-1,-.5,.2),saat=5){
    if(s<G)for(let e=0;e<3;e++){const a_=o+s*3+e,b_=o+s*3+(e+1)%3;I.push(a_,b_,a_+3,b_,b_+3,a_+3)}q.addScaledVector(d,l)}}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('zt',new T.Float32BufferAttribute(Z,1));g.setIndex(I);
  return new Brenngut(g,{c0:[.27,.28,.30],c1:[.026,.029,.052],rm:[.36,.95,.55,.55],glut:[1,.40,.075],nach:1.25,koern:26,band:.16})}
+// Metallkoernchen: kleine blanke Perlen. f(i,r) liefert [x,y,z,Groesse] oder null
+const _m=new T.Matrix4(),_q=new T.Quaternion(),_e=new T.Euler(),_p=V(0,0,0),_s=V(1,1,1);
+export class Perlen{
+ constructor(n,farbe,{rau=.30,met=1,saat=7}={}){const m=new T.MeshStandardNodeMaterial({roughness:rau,metalness:met});m.color.setRGB(...farbe);this.n=n;this.m=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),m,n);this.m.frustumCulled=false;this.m.castShadow=true;const r=zufall(saat);this.r=[...Array(n)].map(()=>[r(),r(),r(),r()])}
+ setze(f){let n=0;for(let i=0;i<this.n;i++){const r=this.r[i],q=f(i,r);if(!q||q[3]<2e-5)continue;_m.compose(_p.set(q[0],q[1],q[2]),_q.setFromEuler(_e.set(r[0]*6,r[1]*6,r[2]*6)),_s.set(q[3],q[3]*.78,q[3]*1.15));this.m.setMatrixAt(n++,_m)}this.m.count=n;this.m.visible=n>0;this.m.instanceMatrix.needsUpdate=true}
+}
+// Etwas glueht und kuehlt ab: Farbe von fast weiss ueber gelb und rot bis dunkel, gesteuert mit einem Regler h (1 = frisch, 0 = kalt)
+export const glut=(hell=1)=>{const h=uniform(1),m=new T.MeshBasicNodeMaterial({fog:false});m.colorNode=mix(mix(vec3(.02,.006,.004),vec3(1.7,.20,.02),smoothstep(0,.35,h)),vec3(6,3.4,1.25).mul(hell),smoothstep(.30,1,h));return{h,m}};
 // Unregelmaessiger Brocken (Holzkohle, Asche): Kugel mit Beulen und Kanten
 export function brocken(r,saat,flach=.8,teil=4){const g=new T.IcosahedronGeometry(1,teil),p=g.attributes.position,v=V(0,0,0),z=zufall(saat),e=[...Array(9)].map(()=>[V(z()-.5,z()-.5,z()-.5).normalize(),.62+z()*.30]);for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).normalize();let l=1;for(const [n,d] of e){const c=v.dot(n);if(c>.05)l=Math.min(l,d/c)}l*=1+.035*Math.sin(v.x*17+saat)*Math.sin(v.y*15)+.03*Math.sin(v.z*23+v.y*9);p.setXYZ(i,v.x*r*l,v.y*r*l*flach,v.z*r*l)}g.computeVertexNormals();return g}
 // Punkte einer Leitung mit runden Ecken (Radius r): fuer Glasrohre und Schlaeuche
