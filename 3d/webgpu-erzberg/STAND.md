@@ -12,8 +12,10 @@ Diese Datei reicht, um in einem neuen Chat weiterzumachen. Gearbeitet wird nur i
 5. **Spielen** (`src/orte.js spiel.js ablauf.js stand.js`): 12 Leute, 3 Gegner, Busfahrer, 7 Türen, 3 Schilder, 3 Truhen, 10 Alltagsfunde mit eigener Nahansicht (`blick` in `orte.js`), eigener Anflug.
 6. **Geschichte** (`src/szenen.js`): fünf Szenen (Förderturm, Zug und Silber · Goldschmiede und Wetterhahn · Kupferguss und Hammerwerk · Thermit, Abstich und Brücke · Schrottplatz, Marktstand, klare Sicht, Goldader, Aurix und Fest bei Nacht). Danach steht die alte Tageszeit wieder ein.
 
+7. **Hüttenlabor** (`src/laborraum.js labor.js versuche.js geraete.js feuer.js`, `bau/labor.py labor_tex.py labor_scans.json`): Raum mit Tiegelofen, Abzugshaube, Kettenzug mit Gießpfanne, Amboss, Barren, Koks, Erzproben am Fenster und zwei Wandtafeln. Alle neun Versuche in 3D: Silberoxid, Kupferoxid erhitzen, Metalle in der Flamme, Zinkpulver, Kupferoxid mit Kohlenstoff, mit Eisen, mit Silber, Magnesium in Kohlenstoffdioxid, Thermitverfahren. Das Thermitverfahren läuft draußen auf dem Hof neben der Gießhalle, mit Absperrung und Abstand.
+
 ## Als Nächstes
-7. Hüttenlabor: Raum und 9 Versuche (`src/laborraum.js versuche.js geraete.js`, `bau/labor.py labor_tex.py` zeigen noch die Versuche von Glutheim) · 8. Stoffmon ansehen, Fangen in 3D · 9. Tiere und Ton (`src/tiere.js ton.js`, `bau/tiere.py klang.py`; `betrieb.klang` ist vorbereitet) · 10. Prüfen, aufräumen, `LIZENZEN.md`
+8. Stoffmon ansehen, Fangen in 3D · 9. Tiere und Ton (`src/tiere.js ton.js`, `bau/tiere.py klang.py`; `betrieb.klang` ist vorbereitet) · 10. Prüfen, aufräumen (nicht mehr benutzte Teile aus Glutheim), `LIZENZEN.md`
 
 ## Entscheidungen
 - Anfangszeit ist ein Nebelmorgen im Herbst. Der Nebel lichtet sich mit jedem Kapitel (`DUNST` in `src/ablauf.js`, `U.dunst`: 1 = dichter Nebel, 0 = klar).
@@ -21,6 +23,7 @@ Diese Datei reicht, um in einem neuen Chat weiterzumachen. Gearbeitet wird nur i
 - Nach dem Finale steht Aurelius beim Wertstoffhof, wie Mira es im Spiel sagt.
 - Was sich nach Kapitel k ändert, heißt in `bau/stadt.py` `vor_k…` und `nach_k…`; `wechselSetzen` schaltet es um.
 - Der Magnetkran trägt nur Eisen und Stahl, Kupfer und Aluminium liegen getrennt. Thermit brennt im Freien, alle halten Abstand.
+- Die Wandtafel im Labor zeigt „Vom Erz zum Metall“. Sie zeigt absichtlich nicht die Redoxreihe und nicht die Zeitleiste, denn das sind Aufgaben im Spiel.
 - Pull Request nur auf ausdrückliches Ja des Nutzers. ElevenLabs kostet Guthaben und wird nur auf seinen Wunsch benutzt.
 
 ## Gut zu wissen
@@ -29,6 +32,8 @@ Diese Datei reicht, um in einem neuen Chat weiterzumachen. Gearbeitet wird nur i
 - Reihenfolge beim Bauen: `gelaende.py`, dann `stadt.py`, dann die Bäume (brauchen `platz.npy`, `stadt.json`, `karte.gz`). Haben sich Baumschatten geändert, `stadt.py` noch einmal.
 - `SCHNELL=1` vor `stadt.py` baut ohne eingerechnetes Licht (14 s). **So nie sichern**, erst mit vollem Licht (35 s).
 - Besondere Stoffe in `netz.py`: `GLUT ERZ ADER` (Glut, Erzbrocken, Goldader), `BLANK` (blankes Metall), `LACK`. Goldenes besser als `putz` mit `LACK`: Die Schicht `kupfer` hat grüne Patina.
+- Ein Versuch im Freien bekommt in `src/versuche.js` ein Feld `hof` (Ort, Drehung, Plätze der Leute). `src/labor.js` wechselt dann von selbst mit einer Blende auf den Hof und zurück (`hofWechsel`). Helle Lichter dort nachts abschwächen (`hl` im Thermitversuch), weil die Kamera nachts heller belichtet.
+- Laborraum bauen: `labor_tex.py`, `node ktx.mjs auftrag_labor.json`, `labor.py`, `node packen.mjs labor_roh/labor fertig/labor.netz`, `uebernehmen.sh`, `buendeln.mjs`. Der Raum hat eigene Oberflächenarten (`GLANZ MATT LICHT TAFEL LACK STEIN GLUT METALL` in `labor.py`), bei `GLUT` bestimmt der Rotwert die Helligkeit.
 - In Szenen `danach.push(…)` für alles, was im Dunkeln zurückgesetzt wird. Wer der Kamera im Weg steht, wird für die Einstellung unsichtbar.
 
 ## Fehler des Gerüsts, hier behoben (in Salzhafen und Glutheim noch da)
@@ -46,3 +51,5 @@ Wie bei Glutheim (`3d/webgpu-glutheim/STAND.md`, Abschnitte „Arbeitsordner neu
 - `durch.js` (ganze Geschichte, 21 Aufträge, 25 s) und `rundum.js` (alles andere ansprechen, 40 s), jeweils über `stueck.js`
 - `speicher.js` (Spielstand, Wechsel zum bisherigen Erzberg und zurück, Bus) und `tippen.js 390 720` (63 echte Tipps)
 - Eine Szene ansehen: `node bau/pruefung/stueck.js 700 430 4 'bild|3|await zu();await szene(5,2.6)'` zeigt die Szene nach Kapitel 4 nach 2,6 s
+- Versuche schnell ansehen, ohne Stadt: `FREI=.02,.98,.05,.95 node bau/pruefung/labor.js 560 400 'bild|zink|.5|mittag|'` (Name, Versuch, Fortschritt 0 bis 1, Tageszeit)
+- Im echten Spiel hält `labor.fest={an:true,x:'thermit',ph:'run',p:.4}` einen Versuch an einer Stelle fest

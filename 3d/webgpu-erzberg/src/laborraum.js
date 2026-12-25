@@ -11,7 +11,7 @@ export const raum={szene:null,takt:[],brenner:null,info:null,hell:1};
 // Licht je Tageszeit: Sonnenhoehe, Farben, Lampen, Faktor fuer den Blick aus dem Fenster, Belichtung, Farbstimmung
 export const LICHT={
  abend:{hoehe:14,sonne:[8.2,5.0,2.4],him:[4.4,3.5,2.9],lampe:.80,draussen:.42,strahl:.6,belichtung:1.4,grad:{kontrast:1.08,satt:1.08,warm:[1.02,1,.97],schatten:[.98,1,1.03]}},
- abendrot:{hoehe:8,sonne:[6.4,2.4,.9],him:[2.8,1.8,1.7],lampe:.95,draussen:.50,strahl:.6,belichtung:1.4,grad:{kontrast:1.06,satt:1.08,warm:[1.02,1,.97],schatten:[1,.99,1.03]}},
+ morgen:{hoehe:24,sonne:[1.5,1.35,1.2],him:[6.6,6.5,6.7],lampe:.80,draussen:.60,strahl:.9,belichtung:1.4,grad:{kontrast:1.05,satt:1.08,warm:[1.02,1,.98],schatten:[.98,1,1.03]}},   // Nebel vor den Fenstern: weiches Licht, fast keine Schatten
  mittag:{hoehe:34,sonne:[8.0,7.6,6.8],him:[7.4,8.2,9.2],lampe:.45,draussen:.50,strahl:.4,belichtung:1.45,grad:{kontrast:1.06,satt:1.12,warm:[1.01,1,.99],schatten:[.99,1,1.02]}},
  nacht:{hoehe:26,sonne:[.60,.80,1.15],him:[.16,.22,.34],lampe:1.05,draussen:1.8,strahl:1,belichtung:1.4,grad:{kontrast:1.05,satt:1.05,warm:[1.02,1,.97],schatten:[.97,1,1.04]}},
 };
@@ -46,9 +46,9 @@ function wandMaterial(A_,N_,tafelT){
   .ElseIf(art.equal(5),()=>{r.assign(mix(.34,.62,f.g));c.mulAssign(mix(.86,1.03,f.r.mul(.5).add(f.b.mul(.5))))})
   .ElseIf(art.equal(3),()=>{em.assign(c.mul(L.lampe).mul(5.2));r.assign(.3)})
   .ElseIf(art.equal(4),()=>{const k=tafelT.sample(q).grad(t.dx,t.dy).toVar(),w=S.r.sample(q.mul(vec2(1.4,.8))).toVar();c.assign(mix(c.mul(mix(.75,1.6,w.r.mul(w.g).mul(1.6))),vec3(.82,.82,.76).mul(k.rgb.add(.15)),k.a.mul(mix(.55,1,w.b))));r.assign(.86)})
-  // polierter Basalt mit feinen hellen Sprenkeln und Wischspuren; Ofenglut flackert
-  .ElseIf(art.equal(6),()=>{const k=S.r.sample(P.xz.mul(9.7)).toVar(),w=S.r.sample(P.xz.mul(1.3)).toVar(),h=smoothstep(.60,.80,k.r.mul(.55).add(k.g.mul(.45)));c.mulAssign(mix(.72,1.5,k.b));c.addAssign(vec3(.055,.056,.058).mul(h));r.assign(mix(.12,.30,w.g.mul(.7).add(h.mul(.25))))})
-  .ElseIf(art.equal(7),()=>{const k=S.r.sample(vec2(P.z.mul(1.7).add(P.x),P.y.mul(1.4).sub(U.zeit.mul(.10)))).toVar(),k2=S.r.sample(vec2(P.z.mul(4.1).add(U.zeit.mul(.05)),P.y.mul(3.6).sub(U.zeit.mul(.31)))).toVar(),g=smoothstep(.25,.85,k.r.mul(.6).add(k2.g.mul(.5)));em.assign(mix(vec3(.35,.030,.004),vec3(5.2,1.9,.36),g).mul(L.glut).mul(1.6));c.assign(vec3(.01));r.assign(.9)})
+  // Arbeitsplatte aus Stahl: blaugrau, mit Wischspuren, feinen Kratzern und dunklen Stellen vom Loeten; Ofenglut flackert
+  .ElseIf(art.equal(6),()=>{const w=S.r.sample(P.xz.mul(.83).add(.31)).toVar(),w2=S.r.sample(vec2(P.x.mul(.61).add(P.z.mul(1.13)),P.z.mul(.67).sub(P.x.mul(1.21)))).toVar(),k=S.r.sample(vec2(P.x.mul(.7).add(P.z.mul(.12)),P.z.mul(9.3))).toVar(),k2=S.r.sample(vec2(P.z.mul(.9).sub(P.x.mul(.4)),P.x.mul(11.7))).toVar();me.assign(.35);c.mulAssign(mix(.62,1.22,w.r.mul(.55).add(w2.g.mul(.45))));c.addAssign(vec3(.030,.031,.034).mul(smoothstep(.72,.95,k.g).mul(smoothstep(.45,.75,w.b)).add(smoothstep(.80,.98,k2.b).mul(smoothstep(.55,.80,w2.b)).mul(.6))));r.assign(mix(.46,.70,w2.r.mul(.6).add(k.r.mul(.4))))})
+  .ElseIf(art.equal(7),()=>{const k=S.r.sample(vec2(P.z.mul(1.7).add(P.x),P.y.mul(1.4).add(P.x.mul(1.6)).sub(U.zeit.mul(.10)))).toVar(),k2=S.r.sample(vec2(P.z.mul(4.1).add(U.zeit.mul(.05)),P.y.mul(3.6).add(P.x.mul(4.3)).sub(U.zeit.mul(.31)))).toVar(),g=smoothstep(.25,.85,k.r.mul(.6).add(k2.g.mul(.5)));em.assign(mix(vec3(.35,.030,.004),vec3(5.2,1.9,.36),g).mul(L.glut).mul(1.6).mul(c.r));c.assign(vec3(.01));r.assign(.9)})
   .ElseIf(art.greaterThanEqual(128),()=>{r.assign(mix(.20,.46,f.b.mul(.6).add(f.g.mul(.4))));c.mulAssign(mix(.80,1.06,f.r))});
   r.assign(mix(r,r.mul(.72),me));
   // eingerechnetes Licht, mit der Richtung zum Fenster und zur Tischlampe auf die feine Oberflaeche uebertragen
@@ -69,7 +69,7 @@ let bau=null;export const raumBau=()=>bau||=bauen().catch(e=>{bau=null;throw e})
 async function bauen(){
  const nr=i=>String(i).padStart(2,'0'),alle=e=>Promise.all([...Array(13).keys()].map(i=>ktxBild(`labor/${nr(i)}_${e}.ktx2`,.3)));
  const [N,inf,a,n]=await Promise.all([netzLaden('labor.netz',1),lade('labor.json','json'),alle('a'),alle('n')]);raum.info=inf;skala=vec3(...inf.skala);
- const s=raum.szene=new T.Scene();s.name='Brennlabor';s.background=new T.Color(0);
+ const s=raum.szene=new T.Scene();s.name='Huettenlabor';s.background=new T.Color(0);
  raum.kreide=kreideTafel();const mat=wandMaterial(texture(stapel(a,T.SRGBColorSpace)),texture(stapel(n,T.NoColorSpace)),texture(raum.kreide.t));
  const m=netzSetzen(new T.Mesh(N.raum,mat));m.castShadow=m.receiveShadow=true;m.matrixAutoUpdate=false;m.name='Laborraum';s.add(m);raum.netz=m;raum.tischLicht=tischLicht(m,inf.skala);
  // Sonne durch die Fenster, Tischlampe, Brennerflamme
@@ -107,7 +107,7 @@ function kreideTafel(){
   schrift(56,1);x.fillText(kopf,58,92,900);x.lineWidth=4;x.beginPath();x.moveTo(56,114);x.bezierCurveTo(300,104,520,122,Math.min(960,70+x.measureText(kopf).width),110);x.stroke();schrift(38);zeilen.forEach((z,i)=>{x.fillStyle=z[1]||'#fff';x.fillText(z[0],62,176+i*56,900)});
   // Kreideabrieb: feine Luecken in der Schrift
   x.globalCompositeOperation='destination-out';for(let i=0;i<9000;i++){x.fillStyle=`rgba(0,0,0,${Math.random()*.6})`;x.fillRect(Math.random()*1024,Math.random()*592,1.6,1.6)}x.globalCompositeOperation='source-over';t.needsUpdate=true};
- male('Brennlabor',[]);return{t,male};
+ male('Hüttenlabor',[]);return{t,male};
 }
 // ---------- Licht nach Tageszeit ----------
 export function raumLicht(n){

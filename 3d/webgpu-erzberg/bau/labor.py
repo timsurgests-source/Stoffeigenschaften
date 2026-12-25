@@ -1,4 +1,4 @@
-# Brennlabor: kleine Backsteinhalle am Marktplatz. Eigene Koordinaten (x vom Fenster in den Raum, y hoch, z nach Sueden, Boden y=0, Tischplatte y=0,90)
+# Huettenlabor: kleine Backsteinhalle am Marktplatz. Eigene Koordinaten (x vom Fenster in den Raum, y hoch, z nach Sueden, Boden y=0, Tischplatte y=0,90)
 # Rechnet das Licht je Punkt fest ein: A = Himmel durch die Fenster, Z = zurueckgeworfenes Sonnenlicht, E = Lampen und Ofen (jeweils mit fuenf Reflexionen)
 import os,sys,json,math,time,cv2,numpy as np
 O_=os.path.dirname(os.path.abspath(__file__));sys.path[:0]=[O_,os.path.join(O_,'pruefung')];import netz;from netz import *;import packen as pk
@@ -7,10 +7,10 @@ netz.ID.update(tisch=24,boden=25,paneel=26,kachel=35,blatt=36)
 XT,ZW,H,HB=6.4,2.6,3.56,3.40;FEN=[(1.65,1.02),(0.,1.50),(-1.65,1.02)];BR,FH,ST,WD=.94,2.14,.50,.42;TX,TB,TL,TH=1.60,.92,2.6,.90   # H = Scheitel, HB = Fuss der Deckenkappen; Tisch: Mitte x, Breite, Laenge, Hoehe
 GLANZ,MATT,LICHT,TAFEL,LACK,STEIN,GLUT,METALL=1,2,3,4,5,6,7,128   # Art: 0/64-127 Textur (64 + Metallanteil), 1-7 nur Farbe, 128-191 nur Farbe mit Metallanteil
 rs=np.random.default_rng(5);R=Netz();R.rng=np.random.default_rng(8);LAMPEN=[]
-BACK=np.array((1.45,1.28,1.18));GRUEN=(.034,.068,.052);MESSING=(.78,.55,.24);KUPFER=(.86,.42,.26);STAHL=(.50,.51,.53);SCHWARZ=(.030,.030,.032);ROT=(.42,.022,.016);GELB=(.62,.38,.03);PAPIER=(.74,.68,.54)
+BACK=np.array((1.45,1.28,1.18));PETROL=(.022,.090,.096);HELLP=(.046,.180,.190);CREME=(.58,.52,.40);SCHAM=np.array((.50,.385,.270));GRAPHIT=(.050,.050,.055);MESSING=(.78,.55,.24);KUPFER=(.86,.42,.26);STAHL=(.50,.51,.53);SCHWARZ=(.030,.030,.032);ROT=(.42,.022,.016);GELB=(.62,.38,.03);PAPIER=(.74,.68,.54)
 u=lambda z:ZW-z
 fw=F((0,0,ZW),(0,0,-1),(0,1,0));fs=F((XT,0,ZW),(-1,0,0),(0,1,0));fn=F((0,0,-ZW),(1,0,0),(0,1,0));fo=F((XT,0,-ZW),(0,0,1),(0,1,0));fb=F((0,0,ZW),(1,0,0),(0,0,-1))
-def farbig(f,*k,ton=LACK,farbe=GRUEN,fase=.004,teil=.25,**a):R.kasten(f,*k,'putz',farbe,fase=fase,teil=teil,extra=ton,**a)          # Kasten nur mit Farbe
+def farbig(f,*k,ton=LACK,farbe=PETROL,fase=.004,teil=.25,**a):R.kasten(f,*k,'putz',farbe,fase=fase,teil=teil,extra=ton,**a)          # Kasten nur mit Farbe
 me=lambda a=1.:METALL+round(63*a)
 def feld(q,x0,y0,x1,y1):a,b=(q%2)*512,(q//2)*512;return [((a+x)/1024,(b+y)/1024) for x,y in ((x0,y1),(x1,y1),(x1,y0),(x0,y0))]              # Ausschnitt des eigenen Blatts (Lage 36), Viertel q
 zelle=lambda i:feld(3,(i%4)*128+3,(i//4)*128+3,(i%4)*128+125,(i//4)*128+125)
@@ -22,27 +22,27 @@ def rund(o,r,y0,y1,a,b,uv,ton=(1,1,1),n=8):                             # geboge
         for h,v in ((y0,v1),(y1,v0)):P.append(o+d*r+v3(0,h,0));N.append(d);U.append((u0+(u1-u0)*i/n,v))
     for i in range(n):I+=[2*i,2*i+2,2*i+1,2*i+1,2*i+2,2*i+3]
     R.add(P,N,U,I,'blatt',ton)
-# ---------- Huelle: Backstein, unten gruene Kacheln, Decke mit Kappen zwischen Eisentraegern ----------
+# ---------- Huelle: Backstein, unten Kacheln in Petrol, Decke mit Kappen zwischen Eisentraegern ----------
 fenster=[bogen(u(z),BR,b,FH,ST,18) for z,b in FEN];wand=Box(0,.845,2*ZW,H)
 for p in fenster:wand=wand.difference(p)
 R.flaeche(fw,wand,'ziegel',BACK,raster=.15)
 for (z,b),p in zip(FEN,fenster):
     m=u(z);r=(b*b/4+ST*ST)/(2*ST);k=BR+FH-r;w=math.asin(min(1,b/2/r));top=lambda q:k+max(0,r*r-(q-m)**2)**.5
     R.leibung(fw,p,0,-WD,'ziegel',BACK*1.1,teil=.12);rahmen=p.difference(p.buffer(-.045))
-    for s,rk in ((-.21,False),(-.26,True)):R.flaeche(fw,rahmen,'putz',GRUEN,raster=.2,w=s,rueck=rk,extra=LACK)
-    R.leibung(fw,p.buffer(-.045),-.21,-.26,'putz',GRUEN,teil=.2);nl=round(2*w*(r+.12)/.080)
+    for s,rk in ((-.21,False),(-.26,True)):R.flaeche(fw,rahmen,'putz',PETROL,raster=.2,w=s,rueck=rk,extra=LACK)
+    R.leibung(fw,p.buffer(-.045),-.21,-.26,'putz',PETROL,teil=.2);nl=round(2*w*(r+.12)/.080)
     for i in range(nl):                                                 # Rollschicht: hochkant gestellte Steine um den Bogen
         a=-w+2*w*(i+.5)/nl;f=F(fw.p(m+math.sin(a)*r,k+math.cos(a)*r),fw.u*math.cos(a)-fw.v*math.sin(a),fw.u*math.sin(a)+fw.v*math.cos(a));hb=w/nl*r-.004;farbig(f,-hb,hb,.0,.235,-.05,.020,ton=MATT,farbe=np.array((.34,.125,.070))*rs.uniform(.72,1.18),fase=.005,ohne='w')
-    n=round(b/.30);sp=BR+FH-ST;q=dict(ton=LACK,farbe=GRUEN,fase=.003)
+    n=round(b/.30);sp=BR+FH-ST;q=dict(ton=LACK,farbe=PETROL,fase=.003)
     for i in range(1,n):x=m-b/2+b*i/n;farbig(fw,x-.010,x+.010,BR+.03,top(x)-.03,-.252,-.216,**q)
     for h in np.arange(BR+.335,sp-.1,.335):farbig(fw,m-b/2+.03,m+b/2-.03,h-.010,h+.010,-.250,-.218,**q)
     farbig(fw,m-b/2+.03,m+b/2-.03,sp-.022,sp+.022,-.262,-.205,**q)
     R.kasten(fw,m-b/2-.09,m+b/2+.09,BR-.050,BR+.002,-.21,.15,'quader',(1.5,1.5,1.5),fase=.008,teil=.1)
 for f,l in ((fs,XT),(fn,XT),(fo,2*ZW)):R.flaeche(f,Box(0,.845,l,H),'ziegel',BACK,raster=.18)
 def sockel(f,a,b):
-    R.flaeche(f,Box(a,.10,b,.80),'kachel',(1,1,1),raster=.14,w=.012);farbig(f,a,b,.80,.850,0,.024,ton=GLANZ,farbe=(.012,.040,.026),fase=.008,ohne='uUw');farbig(f,a,b,0,.10,0,.020,ton=GLANZ,farbe=(.020,.022,.022),fase=.006,ohne='uUwv')
+    R.flaeche(f,Box(a,0,b,.80),'kachel',(1,1,1),raster=.14,w=.012);farbig(f,a,b,.80,.850,0,.024,ton=GLANZ,farbe=CREME,fase=.008,ohne='uUw');farbig(f,a,b,0,.10,0,.020,ton=GLANZ,farbe=(.020,.022,.022),ohne='uUwv')
 sockel(fw,0,2*ZW);sockel(fs,0,XT);sockel(fn,0,XT);sockel(fo,0,3.02);sockel(fo,4.1,2*ZW)
-R.flaeche(fb,Box(0,0,XT,2*ZW),'platten',(1.75,1.62,1.5),raster=.12)
+R.flaeche(fb,Box(.012,.012,XT-.012,2*ZW-.012),'platten',(1.75,1.62,1.5),raster=.12)
 TR=[.64,1.92,3.20,4.48,5.76]
 for x0,x1,xm in [(0,.64,0)]+[(a,a+1.28,a+.64) for a in TR[:-1]]+[(5.76,6.4,6.4)]:
     nx=max(5,round((x1-x0)/.128));nz=26;P=[];N=[];U=[];I=[];hoch=H-HB
@@ -55,33 +55,34 @@ for x0,x1,xm in [(0,.64,0)]+[(a,a+1.28,a+.64) for a in TR[:-1]]+[(5.76,6.4,6.4)]
 fd=lambda x:F((x,0,-ZW),(1,0,0),(0,1,0))
 for x in TR:farbig(fd(x),-.075,.075,HB-.135,HB-.118,0,2*ZW,fase=.003,ohne='wW');farbig(fd(x),-.008,.008,HB-.118,HB+.01,0,2*ZW,fase=0,ohne='wWvV')
 # Tuer (Ostwand), Tafel (Suedwand)
-farbig(fo,3.09,4.03,0,2.06,0,.05,farbe=(.030,.075,.055),fase=.01,ohne='w');[farbig(fo,a,b,c,d,0,.09,farbe=(.022,.050,.040),fase=.01) for a,b,c,d in ((2.98,3.09,0,2.17),(4.03,4.14,0,2.17),(2.98,4.14,2.06,2.17))]
+farbig(fo,3.09,4.03,0,2.06,0,.05,farbe=HELLP,fase=.01,ohne='w');[farbig(fo,a,b,c,d,0,.09,farbe=PETROL,fase=.01) for a,b,c,d in ((2.98,3.09,0,2.17),(4.03,4.14,0,2.17),(2.98,4.14,2.06,2.17))]
 R.dreh(fo.p(3.96,1.02,.05),[(.0,.0),(.026,.0),(.026,.012),(.010,.02),(.010,.045),(.030,.055),(.030,.075),(.0,.085)],14,'putz',MESSING,achse=(-1,0,0),extra=me())
 R.kasten(fs,3.06,4.88,1.02,2.12,0,.035,'paneel',(.7,.6,.5),fase=.008,teil=.2,quer=True,ohne='w');R.quad(fs.p(3.12,1.08,.037),fs.p(4.82,1.08,.037),fs.p(4.82,2.06,.037),fs.p(3.12,2.06,.037),'putz',(.075,.085,.085),uv=[(0,1),(1,1),(1,0),(0,0)],extra=TAFEL,teil=.2);R.kasten(fs,3.08,4.86,1.0,1.03,0,.085,'paneel',(.7,.6,.5),fase=.006,quer=True,teil=.2)
-# ---------- Kupferhaube ueber dem Tisch ----------
+# ---------- Abzugshaube ueber dem Tisch: petrol lackiert, Kanten, Nieten und Rohr aus Kupfer ----------
+HAUBE=(.105,.350,.360)
 def haube():
-    y0,y1,y2=2.04,2.15,2.76;a,b,c=.52,1.04,.16;K=dict(ton=me(),farbe=KUPFER)
+    y0,y1,y2=2.04,2.15,2.76;a,b,c=.52,1.04,.16;K=dict(ton=LACK,farbe=HAUBE)
     for s in (-1,1):
         farbig(F((TX+s*a,0,0),(0,0,-s),(0,1,0)),-b,b,y0,y1,-.012,.0,**K,fase=.003,teil=.12);farbig(F((TX,0,s*b),(s,0,0),(0,1,0)),-a,a,y0,y1,-.012,.0,**K,fase=.003,teil=.12)
-        for i in range(17):R.dreh((TX+s*a,y0+.028,-b+.06+i*(2*b-.12)/16),[(.009,0),(.007,.004),(0,.006)],8,'putz',MESSING,achse=(s,0,0),extra=me())
-        for i in range(9):R.dreh((TX-a+.06+i*(2*a-.12)/8,y0+.028,s*b),[(.009,0),(.007,.004),(0,.006)],8,'putz',MESSING,achse=(0,0,s),extra=me())
-    E_=lambda p,y:[v3(TX+p*sx*(a if p==1 else c/a*a)/1,y,sz*(b if p==1 else c)) for sx,sz in ((1,1),(1,-1),(-1,-1),(-1,1))]
+        for i in range(17):R.dreh((TX+s*a,y0+.028,-b+.06+i*(2*b-.12)/16),[(.009,0),(.007,.004),(0,.006)],8,'putz',KUPFER,achse=(s,0,0),extra=me())
+        for i in range(9):R.dreh((TX-a+.06+i*(2*a-.12)/8,y0+.028,s*b),[(.009,0),(.007,.004),(0,.006)],8,'putz',KUPFER,achse=(0,0,s),extra=me())
     U_=[v3(TX+sx*a,y1,sz*b) for sx,sz in ((1,1),(1,-1),(-1,-1),(-1,1))];O=[v3(TX+sx*c,y2,sz*c) for sx,sz in ((1,1),(1,-1),(-1,-1),(-1,1))]
     for i in range(4):
-        j=(i+1)%4;R.quad(U_[i],U_[j],O[j],O[i],'putz',KUPFER,teil=.13,extra=me());R.quad(U_[j]-v3(0,.012,0),U_[i]-v3(0,.012,0),O[i]-v3(0,.012,0),O[j]-v3(0,.012,0),'putz',(.10,.075,.060),teil=.2,extra=MATT);R.rohr([U_[i],O[i]],.010,'putz',MESSING,n=8,extra=me())
+        j=(i+1)%4;R.quad(U_[i],U_[j],O[j],O[i],'putz',HAUBE,teil=.13,extra=LACK);R.quad(U_[j]-v3(0,.012,0),U_[i]-v3(0,.012,0),O[i]-v3(0,.012,0),O[j]-v3(0,.012,0),'putz',(.10,.075,.060),teil=.2,extra=MATT);R.rohr([U_[i],O[i]],.012,'putz',KUPFER,n=8,extra=me());R.rohr([v3(TX+sx*a,y0,sz*b) for sx,sz in (((1,1),(1,-1),(-1,-1),(-1,1))[k] for k in (i,j))],.009,'putz',KUPFER,n=8,extra=me())
     R.dreh((TX,y2-.01,0),[(c*1.30,0),(c*1.30,.018),(.135,.030),(.130,.05),(.130,.80)],24,'putz',KUPFER,extra=me())
     for y in (.24,.52):R.dreh((TX,y2+y,0),[(.131,0),(.140,.004),(.140,.030),(.131,.034)],24,'putz',MESSING,extra=me())
     for sx in (-1,1):
         for sz in (-1,1):R.rohr([v3(TX+sx*(a-.05),y1+.02,sz*(b-.10)),v3(TX+sx*(a-.05),HB+.10,sz*(b-.10))],.007,'putz',SCHWARZ,n=6,extra=LACK)
-    R.rohr([v3(TX,2.44,0),v3(TX,2.12,0)],.008,'putz',MESSING,n=8,extra=me());R.dreh((TX,1.985,0),[(.150,0),(.146,.004),(.110,.052),(.050,.090),(.024,.105),(.024,.14),(0,.145)],28,'putz',GRUEN,extra=LACK);R.dreh((TX,2.0,0),[(.138,0),(.10,.038),(0,.040)],24,'putz',(.80,.78,.70),extra=GLANZ);R.dreh((TX,1.998,0),[(.060,0),(.0,.002)],20,'putz',(1,.86,.62),achse=(0,-1,0),extra=LICHT)
+    R.rohr([v3(TX,2.44,0),v3(TX,2.12,0)],.008,'putz',MESSING,n=8,extra=me());R.dreh((TX,1.985,0),[(.150,0),(.146,.004),(.110,.052),(.050,.090),(.024,.105),(.024,.14),(0,.145)],28,'putz',PETROL,extra=LACK);R.dreh((TX,2.0,0),[(.138,0),(.10,.038),(0,.040)],24,'putz',(.80,.78,.70),extra=GLANZ);R.dreh((TX,1.998,0),[(.060,0),(.0,.002)],20,'putz',(1,.86,.62),achse=(0,-1,0),extra=LICHT)
 haube()
-# ---------- Tisch: Unterbau aus Holz, Platte aus poliertem Basalt mit Messingkante, in der Mitte feuerfeste Schamotteplatten ----------
-T0=F((TX-TB/2,0,TL/2),(0,0,-1),(0,1,0));ft=F((TX-TB/2,TH,TL/2),(1,0,0),(0,0,-1));BAS=(.050,.053,.058);IN=Box(TB/2-.30,TL/2-.50,TB/2+.30,TL/2+.50)
+# ---------- Tisch: Unterbau aus Holz, dicke Stahlplatte mit genieteter Kante, in der Mitte feuerfeste Schamotteplatten ----------
+T0=F((TX-TB/2,0,TL/2),(0,0,-1),(0,1,0));ft=F((TX-TB/2,TH,TL/2),(1,0,0),(0,0,-1));BAS=(.088,.093,.101);IN=Box(TB/2-.30,TL/2-.50,TB/2+.30,TL/2+.50)
 farbig(T0,-.02,TL+.02,TH-.045,TH,-.02,TB+.02,ton=STEIN,farbe=BAS,fase=.004,teil=.06,ohne='V');R.flaeche(ft,Box(-.016,-.016,TB+.016,TL+.016).difference(IN),'putz',BAS,raster=.055,extra=STEIN)
-for a,b,c,d in ((-.024,TL+.024,TB+.020,TB+.024),(-.024,TL+.024,-.024,-.020),(-.024,-.020,-.020,TB+.020),(TL+.020,TL+.024,-.020,TB+.020)):farbig(T0,a,b,TH-.034,TH-.012,c,d,ton=me(),farbe=MESSING,fase=.001,teil=.1)
+for a,b,c,d in ((-.024,TL+.024,TB+.020,TB+.024),(-.024,TL+.024,-.024,-.020),(-.024,-.020,-.020,TB+.020),(TL+.020,TL+.024,-.020,TB+.020)):farbig(T0,a,b,TH-.034,TH-.012,c,d,ton=me(.9),farbe=(.30,.31,.33),fase=.001,teil=.1)
+for a in np.arange(.06,TL,.165):R.dreh(T0.p(a,TH-.023,TB+.023),[(.0070,0),(.0055,.0032),(0,.0046)],9,'putz',(.34,.35,.37),achse=(1,0,0),extra=me(.9))
 R.quad(ft.p(TB/2-.30,TL/2-.5,-.003),ft.p(TB/2+.30,TL/2-.5,-.003),ft.p(TB/2+.30,TL/2+.5,-.003),ft.p(TB/2-.30,TL/2+.5,-.003),'putz',(.05,.045,.04),teil=.06,extra=MATT)
 for i in range(4):
-    for j in range(2):R.kasten(ft,TB/2-.30+j*.30+.0010,TB/2-.30+(j+1)*.30-.0010,TL/2-.5+i*.25+.0010,TL/2-.5+(i+1)*.25-.0010,-.02,0,'putz_alt',np.array((.47,.365,.285))*rs.uniform(.90,1.08),fase=.0016,teil=.05,ohne='w')
+    for j in range(2):R.kasten(ft,TB/2-.30+j*.30+.0010,TB/2-.30+(j+1)*.30-.0010,TL/2-.5+i*.25+.0010,TL/2-.5+(i+1)*.25-.0010,-.02,0,'putz',np.array((.52,.420,.325))*rs.uniform(.86,1.10),fase=.0016,teil=.05,ohne='w')
 for a,b,c,d in ((.07,TL-.07,.06,.085),(.07,TL-.07,TB-.085,TB-.06),(.07,.095,.085,TB-.085),(TL-.095,TL-.07,.085,TB-.085)):R.kasten(T0,a,b,TH-.175,TH-.045,c,d,'tisch',(.80,.72,.62),fase=.004,teil=.14)
 for i in range(4):
     a=.17+i*.575;R.kasten(T0,a,a+.535,TH-.165,TH-.058,TB-.062,TB-.048,'tisch',(1.1,1.0,.88),fase=.006,teil=.14);R.dreh(T0.p(a+.267,TH-.112,TB-.05),[(0,0),(.009,0),(.007,.012),(.016,.020),(.016,.028),(0,.034)],12,'putz',MESSING,achse=(1,0,0),extra=me())
@@ -153,22 +154,96 @@ def setz(n,x,y,z,dreh=0.,s=1.,ax=0.,az=0.,ton=(1,1,1),art=None):
     l,q=ORT[n];uv=viertel(F_[:,6:8].astype(float),q)
     if l-24 not in _m:_m[l-24]=cv2.imread(f'roh_labor/{l-24:02d}_m.png',0)
     m_=_m[l-24][(uv[:,1]%1*1023).astype(int),(uv[:,0]%1*1023).astype(int)]/255.;R.add(P*s+np.array([x,y,z]),N,uv,I,l,ton,(64+np.round(m_*63)).astype(int) if art is None else art)
-# ---------- Ofen in der Suedwestecke ----------
-def ofen(x,z,r=.215,a0=-.42):
-    o=v3(x,0,z);g=dict(extra=METALL+20);k=r*.95;EIS=(.055,.056,.060);farbig(F((x+.10,0,z-.06),(1,0,0),(0,1,0)),-.40,.42,0,.006,-.36,.30,ton=me(.8),farbe=(.30,.29,.27),fase=.002)
-    for i in range(3):a=i*2.094+.6;d=v3(math.cos(a),0,math.sin(a));R.rohr([o+d*r*.70+v3(0,.17,0),o+d*r*.95+v3(0,.10,0),o+d*r*.92+v3(0,.03,0),o+d*r*1.05+v3(0,.008,0)],[.024,.019,.013,.020],'putz',EIS,n=8,**g)
-    R.dreh(o,[(0,.15),(r*.9,.15),(r,.165),(r,.215),(k,.235),(k,.62),(r,.635),(r,.665),(k,.68),(r*.90,.90),(r*1.10,.915),(r*1.10,.945),(r*1.05,.950),(0,.952)],32,'putz',EIS,**g)
-    pl=lambda y0,y1,w,d,f,e:R.dreh(o,[(k+.001,y0),(k+d,y0+.004),(k+d,y1-.004),(k+.001,y1)],10,'putz',f,von=a0-w,bis=a0+w,extra=e)
-    pl(.285,.585,.50,.012,EIS,METALL+20);pl(.330,.540,.40,.016,EIS,METALL+20);R.dreh(o,[(k+.0175,.345),(k+.0175,.525)],10,'putz',(1,.30,.05),von=a0-.35,bis=a0+.35,extra=GLUT)
-    for i in range(6):a=a0-.35+i*.14;d=v3(math.cos(a),0,math.sin(a));R.rohr([o+d*(k+.020)+v3(0,.343,0),o+d*(k+.020)+v3(0,.527,0)],.0045,'putz',EIS,n=6,**g)
-    for y in (.405,.465):R.rohr([o+v3(math.cos(a)*(k+.020),y,math.sin(a)*(k+.020)) for a in np.linspace(a0-.35,a0+.35,8)],.0045,'putz',EIS,n=6,**g)
-    pl(.180,.212,.34,.020,EIS,METALL+20);d=v3(math.cos(a0-.44),0,math.sin(a0-.44));R.rohr([o+d*(k+.012)+v3(0,.43,0),o+d*(k+.050)+v3(0,.43,0),o+d*(k+.052)+v3(0,.37,0)],.007,'putz',MESSING,n=8,extra=me())
-    R.rohr([o+v3(0,.94,0),o+v3(0,2.72,0),o+v3(0,2.86,.02),o+v3(0,2.93,.09),o+v3(0,2.95,.20),o+v3(0,2.95,ZW-z+.02)],.058,'putz',(.060,.060,.064),n=16,extra=METALL+30);[R.dreh(o+v3(0,y,0),[(.058,0),(.066,.005),(.066,.028),(.058,.033)],18,'putz',EIS,**g) for y in (.948,1.60,2.30)]
-    R.dreh((x,2.95,ZW-.02),[(.058,0),(.095,.0),(.095,.012),(.058,.016)],20,'putz',MESSING,achse=(0,0,-1),extra=me());LAMPEN.append((x+math.cos(a0)*.42,.44,z+math.sin(a0)*.42,.42))
-ofen(.47,2.24)
-for i,(a,b) in enumerate(((0,0),(.098,0),(.196,0),(.294,0),(.049,.085),(.147,.085),(.245,.085),(.098,.170),(.196,.170))):          # Holzscheite
-    r=rs.uniform(.042,.050);L=rs.uniform(.34,.40);o=v3(.96+b*.06+rs.uniform(0,.03),r+b,2.18+a);R.dreh(o,[(r,0),(r,L)],11,'rinde',(1.1,1.0,.9),achse=(1,0,0));R.dreh(o+v3(L,0,0),[(r*.99,0),(0,.002)],11,'tisch',(1.9,1.65,1.3),achse=(1,0,0))
-# ---------- Gasflaschen in der Nordwestecke (Schulterfarben wie echte: Sauerstoff weiss, Wasserstoff rot, Stickstoff schwarz) ----------
+# ---------- Brocken: Erz, Koks ----------
+_ico={}
+def ico(n):
+    if n not in _ico:
+        if n==0:
+            t=(1+5**.5)/2;P=np.array([(-1,t,0),(1,t,0),(-1,-t,0),(1,-t,0),(0,-1,t),(0,1,t),(0,-1,-t),(0,1,-t),(t,0,-1),(t,0,1),(-t,0,-1),(-t,0,1)],float);I=np.array([(0,11,5),(0,5,1),(0,1,7),(0,7,10),(0,10,11),(1,5,9),(5,11,4),(11,10,2),(10,7,6),(7,1,8),(3,9,4),(3,4,2),(3,2,6),(3,6,8),(3,8,9),(4,9,5),(2,4,11),(6,2,10),(8,6,7),(9,8,1)])
+        else:
+            P,I=ico(n-1);k=np.sort(np.concatenate([I[:,[0,1]],I[:,[1,2]],I[:,[2,0]]]),1);e,u_=np.unique(k,axis=0,return_inverse=True);u_=u_.ravel()+len(P);m=len(I);P=np.concatenate([P,P[e].mean(1)]);a,b,c=u_[:m],u_[m:2*m],u_[2*m:];I=np.concatenate([np.stack(q,1) for q in ((I[:,0],a,c),(I[:,1],b,a),(I[:,2],c,b),(a,b,c))])
+        _ico[n]=(P/np.linalg.norm(P,axis=1,keepdims=True),I)
+    return _ico[n]
+def brocken(x,y,z,r,farbe,saat,sub=2,flach=.82,blank=0.,art=None,lage='fels',mass=17.,ecken=15,rau=.05,dreh=None): # Bruchstein: Kugel, von vielen Ebenen abgeschlagen; farbe = Farbe oder Funktion der Punkte (Mass 1)
+    P,I=ico(sub);g=np.random.default_rng(saat);d=np.full(len(P),1.12)
+    for k in range(ecken):a=ein(g.normal(size=3));d=np.minimum(d,g.uniform(.66,.98)/np.maximum(P@a,.05))
+    for k in range(9):a=ein(g.normal(size=3))*(2.2*1.45**k);d+=rau*1.5/(1+.75*k)*np.sin(P@a+g.uniform(0,6.28))
+    w=g.uniform(0,6.28) if dreh is None else dreh;Q=P*d[:,None]*np.array([1.12,flach,g.uniform(.80,1.)]);c,s_=math.cos(w),math.sin(w);Q=np.c_[Q[:,0]*c+Q[:,2]*s_,Q[:,1],Q[:,2]*c-Q[:,0]*s_];T=Q[I];n=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]);n/=np.linalg.norm(n,axis=1,keepdims=True)+1e-9
+    k=np.argmax(abs(n),1);h=T*r*mass;U=np.where((k==0)[:,None,None],h[...,[2,1]],np.where((k==1)[:,None,None],h[...,[0,2]],h[...,[0,1]]))+g.random(2)*3
+    M=np.zeros_like(Q);[np.add.at(M,I[:,q],n) for q in range(3)];M=M[I]/(np.linalg.norm(M[I],axis=2,keepdims=True)+1e-9);N=n[:,None]*.45+M*.55;N/=np.linalg.norm(N,axis=2,keepdims=True)
+    o=np.array([x,y-Q[:,1].min()*r-.004*r/.05,z]);f=farbe(P[I].reshape(-1,3),g) if callable(farbe) else np.asarray(farbe,float);R.add(T.reshape(-1,3)*r+o,N.reshape(-1,3),U.reshape(-1,2),np.arange(len(I)*3),lage if art is None else 'putz',f,(64+round(blank*63) if blank else 0) if art is None else art)
+def fleckig(a,b,k=4.,schaerfe=2.):                                      # zwei Farben, fleckig gemischt
+    def f(P,g):
+        q=sum(np.sin(P@(g.normal(size=3)*k)+g.uniform(0,6.28)) for _ in range(4))/2.2;t=np.clip(.5+q*schaerfe*.5,0,1)[:,None];return np.array(a)*(1-t)+np.array(b)*t
+    return f
+def malachit(P,g):                                                      # gebaenderter gruener Stein
+    q=P@np.array((.5,.75,.4))*7+.9*np.sin(P@np.array((2.3,1.1,-1.7)))+.7*np.sin(P@np.array((-1.2,2.6,2.1))+1);t=(.5+.5*np.sin(q*1.7))[:,None]**1.4;return np.array((.02,.30,.17))*(1-t)+np.array((.26,1.5,.90))*t
+# ---------- Tiegelofen in der Suedwestecke: gemauert aus Schamottesteinen, oben steht der Tiegel mit fluessigem Kupfer, darueber ein kleiner Abzug ----------
+def tiegelofen(x,z,r=.285,a0=-.46):
+    o=v3(x,0,z);EIS=(.060,.062,.068);g=dict(extra=METALL+25);rg=np.random.default_rng(3);HB_,NR,NB,Y0=.078,9,15,.090;Y1=Y0+NR*HB_
+    farbig(F((x+.12,0,z-.08),(1,0,0),(0,1,0)),-.44,.52,0,.006,-.44,.38,ton=me(.8),farbe=(.30,.29,.27),fase=.002)
+    R.dreh(o,[(0,.045),(r+.022,.045),(r+.022,Y0-.004),(r-.02,Y0)],36,'putz',EIS,**g);[R.dreh(o+v3(math.cos(a),0,math.sin(a))*(r-.03),[(.030,0),(.022,.010),(.022,.05)],10,'putz',EIS,**g) for a in np.arange(4)*1.5708+.3]
+    tuer=lambda a,j:abs((a-a0+math.pi)%(2*math.pi)-math.pi)<.43 and 1<=j<=3
+    for j in range(NR):
+        for i in range(NB):
+            a=(i+.5*(j%2))/NB*2*math.pi+a0;h=r*math.sin(math.pi/NB)-.0022;u0,u1=-h,h
+            if tuer(a,j):continue
+            R.kasten(F(o,(math.sin(a),0,-math.cos(a)),(0,1,0)),u0,u1,Y0+j*HB_+.0025,Y0+(j+1)*HB_-.0025,r-.06,r-.006+rg.uniform(-.002,.003),'putz',SCHAM*rg.uniform(.74,1.16)*(1-.25*(j>6)),fase=.0088,ohne='w')
+    for y0,y1,q in ((Y0,Y0+HB_,0),(Y0+HB_,Y0+4*HB_,.40),(Y0+4*HB_,Y1,0)):R.dreh(o,[(r-.010,y0),(r-.010,y1)],45,'putz',(.27,.215,.165),von=a0+q,bis=a0+2*math.pi-q,extra=MATT)
+    ya,yb=Y0+HB_,Y0+4*HB_;R.dreh(o,[(r-.075,ya),(r-.075,yb)],12,'putz',(1,.30,.05),von=a0-.48,bis=a0+.48,extra=GLUT)
+    st=lambda y0,y1,b0,b1:R.dreh(o,[(r-.012,y0),(r+.010,y0+.003),(r+.010,y1-.003),(r-.012,y1)],10,'putz',EIS,von=a0+b0,bis=a0+b1,**g)
+    st(ya-.032,ya+.006,-.52,.52);st(yb-.006,yb+.032,-.52,.52);st(ya,yb,-.52,-.40);st(ya,yb,.40,.52);[R.rohr([o+v3(math.cos(a0+q),0,math.sin(a0+q))*(r+.002)+v3(0,h,0) for h in (ya,yb)],.0062,'putz',EIS,n=7,**g) for q in np.linspace(-.29,.29,5)]
+    for y in (Y0+.6*HB_,Y0+4.75*HB_,Y0+7.5*HB_):R.dreh(o,[(r-.012,y),(r+.008,y+.003),(r+.008,y+.027),(r-.012,y+.030)],36,'putz',EIS,**g);[R.dreh(o+v3(math.cos(a),0,math.sin(a))*(r+.007)+v3(0,y+.015,0),[(.007,0),(.005,.004),(0,.005)],7,'putz',KUPFER,achse=(math.cos(a),0,math.sin(a)),extra=me()) for a in np.arange(9)*.698+.2]
+    R.dreh(o,[(r-.01,Y1),(r+.016,Y1+.002),(r+.016,Y1+.022),(.158,Y1+.026)],36,'putz',EIS,**g);R.dreh(o,[(.158,Y1+.018),(.150,Y1-.10)],30,'putz',(.075,.03,.01),extra=GLUT);R.dreh(o,[(.152,Y1-.030),(0,Y1-.026)],24,'putz',(.12,.04,.01),extra=GLUT)
+    t=o+v3(0,Y1-.075,0);R.dreh(t,[(.060,0),(.078,.02),(.100,.13),(.108,.185),(.103,.190),(.094,.183),(.088,.145)],30,'putz',GRAPHIT,extra=MATT);R.dreh(t,[(.097,.171),(0,.173)],24,'putz',(.17,.06,.01),extra=GLUT)
+    H0=1.45;R.dreh(o,[(.325,H0),(.325,H0+.035),(.095,H0+.30),(.072,H0+.33)],36,'putz',HELLP,extra=LACK);R.dreh(o,[(.090,H0+.29),(.318,H0+.004)],30,'putz',(.05,.045,.04),extra=MATT);R.dreh(o,[(.318,H0),(.333,H0+.001),(.333,H0+.020),(.324,H0+.024)],36,'putz',KUPFER,extra=me())
+    R.rohr([o+v3(0,H0+.31,0),o+v3(0,2.70,0),o+v3(0,2.85,.02),o+v3(0,2.93,.09),o+v3(0,2.95,.20),o+v3(0,2.95,ZW-z+.02)],.072,'putz',KUPFER,n=18,extra=me());[R.dreh(o+v3(0,y,0),[(.072,0),(.081,.005),(.081,.026),(.072,.031)],20,'putz',MESSING,extra=me()) for y in (H0+.33,2.36)]
+    R.dreh((x,2.95,ZW-.02),[(.072,0),(.110,.0),(.110,.012),(.072,.016)],20,'putz',MESSING,achse=(0,0,-1),extra=me());LAMPEN.append((x+math.cos(a0)*.60,.33,z+math.sin(a0)*.60,.22));LAMPEN.append((x+.05,1.16,z-.05,.17))
+tiegelofen(.47,2.24)
+# ---------- Kokskasten, Barren, Amboss, Zangen an der Suedwand ----------
+def kokskasten(x,z,b=.185,t=.120,h=.23):
+    B_=[(-b,-t),(b,-t),(b,t),(-b,t)];q=.80;U=[v3(x+a*q,.012,z+c*q) for a,c in B_];O=[v3(x+a,h,z+c) for a,c in B_]
+    for i in range(4):j=(i+1)%4;R.quad(U[j],U[i],O[i],O[j],'putz',(.115,.120,.130),teil=.1,extra=me(.8));R.quad(U[i]*.96+v3(x,.012,z)*.04,U[j]*.96+v3(x,.012,z)*.04,O[j]*.975+v3(x,h,z)*.025,O[i]*.975+v3(x,h,z)*.025,'putz',(.05,.05,.052),extra=MATT);R.rohr([O[i],O[j]],.006,'putz',(.16,.165,.175),n=7,extra=me(.8))
+    g=np.random.default_rng(12)
+    for i in range(46):e=i/46;brocken(x+g.uniform(-1,1)*b*.80,h-.075+.075*e+.030*(1-abs(g.uniform(-1,1))),z+g.uniform(-1,1)*t*.74,g.uniform(.024,.040),np.array((.15,.155,.17))*g.uniform(.7,1.6),200+i,1,.9)
+    for i,(a,c) in enumerate(((-.05,-.21),(.09,-.19),(.21,-.15),(-.20,-.17))):brocken(x+a,0,z+c,.022+.006*(i%3),(.17,.175,.19),300+i,1,.9)
+kokskasten(1.02,2.405)
+def barren(x,y,z,ton,met=.66,l=.205,b=.082,h=.046,dreh=0.):               # gegossener Barren mit schraegen Seiten
+    q=math.radians(dreh);u,w=v3(math.cos(q),0,-math.sin(q)),v3(math.sin(q),0,math.cos(q));o=v3(x,y,z);k=lambda a,c,v,e:o+u*(a*(l/2-e))+w*(c*(b/2-e))+v3(0,v,0);r_=[k(a,c,.001,0) for a,c in ((-1,1),(1,1),(1,-1),(-1,-1))];m_=[k(a,c,h-.003,.013) for a,c in ((-1,1),(1,1),(1,-1),(-1,-1))];d=[k(a,c,h,.018) for a,c in ((-1,1),(1,1),(1,-1),(-1,-1))];t=np.array(ton)*rs.uniform(.86,1.08)
+    for i in range(4):j=(i+1)%4;R.quad(r_[i],r_[j],m_[j],m_[i],'putz',t,extra=me(met),teil=.06);R.quad(m_[i],m_[j],d[j],d[i],'putz',t*1.06,extra=me(met))
+    R.quad(d[0],d[1],d[2],d[3],'putz',t,extra=me(met),teil=.06)
+KU,FE=(.90,.40,.23),(.30,.31,.33)
+for z in (2.28,2.44):R.kasten(F((1.50,0,z),(1,0,0),(0,1,0)),-.17,.17,0,.028,-.022,.022,'tisch',(1.,.9,.8),fase=.003,teil=.2)
+for y,l in ((.028,((1.405,0),(1.495,0),(1.585,0))),(.075,((1.450,0),(1.540,0))),(.122,((1.495,4),))):[barren(x,y,2.36,KU,dreh=90+g) for x,g in l]
+[barren(1.56+i*.004,.228,.02+i*.094,KU if i<2 else FE,dreh=2-i*3) for i in range(3)]
+def amboss(x,z,g=24):
+    q=math.radians(g);u,w=v3(math.cos(q),0,-math.sin(q)),v3(math.sin(q),0,math.cos(q));o=v3(x,0,z);A_=(.155,.158,.168);R.dreh(o,[(.176,0),(.170,.02),(.166,.44),(.160,.455)],22,'rinde',(.50,.42,.33));R.dreh(o,[(.162,.452),(0,.458)],22,'tisch',(1.6,1.4,1.15));[R.dreh(o,[(.170,y),(.176,y+.003),(.174,y+.030),(.167,y+.033)],24,'putz',(.10,.10,.105),extra=me(.8)) for y in (.10,.34)]
+    f=F(o+v3(0,.458,0),u,(0,1,0));K=dict(ton=me(.85),farbe=A_)
+    farbig(f,-.125,.125,0,.045,-.082,.082,**K,fase=.010);farbig(f,-.090,.090,.045,.075,-.060,.060,**K,fase=.010);farbig(f,-.060,.060,.075,.150,-.040,.040,**K,fase=.009);farbig(f,-.095,.095,.150,.176,-.050,.050,**K,fase=.009);farbig(f,-.150,.135,.176,.238,-.052,.052,ton=me(.95),farbe=(.36,.37,.39),fase=.004,teil=.08)
+    R.dreh(f.p(.133,.207,0),[(.047,0),(.045,.03),(.038,.09),(.026,.15),(.011,.196),(0,.204)],18,'putz',A_,achse=u,extra=me(.9))
+    c=f.p(-.045,.2385,.012);v=ein(u*.80+w*.60);k=ein(u*-.60+w*.80);R.rohr([c+v*-.012+v3(0,.024,0),c+v*.12+v3(0,.0195,0),c+v*.33+v3(0,.012,0)],[.0095,.0105,.0125],'putz',(.40,.25,.13),n=9,extra=LACK);farbig(F(c-v*.012,k,(0,1,0)),-.058,.058,.001,.046,-.022,.022,ton=me(.9),farbe=(.22,.225,.24),fase=.005)
+amboss(2.08,2.20)
+fz=lambda a,y,w:fs.p(XT-a,y,w)                                          # Punkt an der Suedwand: a = x im Raum
+R.rohr([fz(.92,1.76,.045),fz(1.42,1.76,.045)],.009,'putz',(.10,.10,.105),n=8,extra=me(.8));[R.rohr([fz(a,1.76,.045),fz(a,1.76,0)],.008,'putz',(.10,.10,.105),n=7,extra=me(.8)) for a in (.94,1.40)]
+def haengt(a,l,farbe=(.17,.175,.185)):R.rohr([fz(a,1.768,.045),fz(a,1.752,.058),fz(a,1.735,.050)],.004,'putz',farbe,n=6,extra=me(.8));return [fz(a+x,1.745-y,.050+w) for x,y,w in l]
+E=(.17,.175,.185)
+for s_ in (-1,1):R.rohr(haengt(1.02,[(s_*.012,0,0),(s_*.030,.20,.004),(s_*.022,.36,.004),(0,.44,s_*.005),(-s_*.022,.50,s_*.005),(-s_*.050,.57,0),(-s_*.052,.63,0),(-s_*.030,.69,0)]),.0065,'putz',E,n=8,extra=me(.8))
+R.rohr(haengt(1.17,[(0,0,0),(0,.30,.004),(0,.52,.010)]),.0075,'putz',E,n=8,extra=me(.8));R.dreh(fz(1.17,1.155,.075),[(0,0),(.034,.004),(.050,.028),(.055,.062),(.052,.064),(.046,.030),(0,.010)],18,'putz',E,extra=me(.8))
+R.rohr(haengt(1.30,[(0,0,0),(0,.40,.004),(0,.66,.004),(.030,.70,.004)]),.0070,'putz',E,n=8,extra=me(.8));R.rohr([fz(1.30,1.74,.050),fz(1.30,1.60,.053)],.012,'putz',(.36,.22,.11),n=9,extra=LACK)
+# ---------- Kettenzug am Deckentraeger, daran haengt eine Giesspfanne ----------
+def kettenzug(x,z,yu=1.80):
+    o=v3(x,0,z);GE=(.56,.33,.03);farbig(F((x,0,z),(1,0,0),(0,1,0)),-.105,.105,HB-.175,HB-.128,-.050,.050,ton=me(.7),farbe=(.12,.122,.13),fase=.004);[R.dreh(o+v3(s_*.082,HB-.112,c),[(.030,-.008),(.030,.008),(0,.010)],14,'putz',(.20,.20,.21),achse=(s_,0,0),extra=me(.8)) for s_ in (-1,1) for c in (-.028,.028)]
+    R.rohr([o+v3(0,HB-.17,0),o+v3(0,HB-.235,0)],.012,'putz',(.14,.142,.15),n=8,extra=me(.8));y=HB-.315;R.dreh(o+v3(-.048,y,0),[(0,0),(.074,0),(.086,.012),(.086,.084),(.074,.096),(0,.096)],26,'putz',GE,achse=(1,0,0),extra=LACK);R.dreh(o+v3(.049,y,0),[(.030,0),(.030,.016),(0,.018)],14,'putz',(.14,.142,.15),achse=(1,0,0),extra=me(.8))
+    def kette(a,y0,y1,t=.0034,g=.030):
+        n=int((y0-y1)/(g*.76));dy=(y0-y1)/n
+        for i in range(n):
+            c=a+v3(0,-0.,0);yy=y0-(i+.5)*dy;q=v3(1,0,0) if i%2 else v3(0,0,1);R.rohr([v3(c[0],yy,c[2])+q*(math.cos(w)*g*.30)+v3(0,math.sin(w)*g*.54,0) for w in np.linspace(0,2*math.pi,9)],t,'putz',(.30,.305,.32),n=5,extra=me(.9))
+    yh=yu+.335;[kette(o+v3(0,0,c),y-.075,yh+.055,g=.032) for c in (-.030,.030)];kette(o+v3(.030,0,.070),y-.060,1.62,t=.0026,g=.026)
+    farbig(F((x,0,z),(1,0,0),(0,1,0)),-.020,.020,yh-.010,yh+.060,-.045,.045,ton=LACK,farbe=GE,fase=.006);R.rohr([o+v3(0,yh-.008,0),o+v3(0,yh-.030,0),o+v3(.020,yh-.048,0),o+v3(.022,yh-.072,0),o+v3(0,yh-.088,0),o+v3(-.022,yh-.074,0),o+v3(-.026,yh-.058,0)],[.009,.009,.0095,.010,.0095,.007,.003],'putz',(.24,.245,.26),n=9,extra=me(.9))
+    p=o+v3(0,yu,0);R.dreh(p,[(0,0),(.060,.0),(.066,.006),(.084,.145),(.088,.148),(.088,.158),(.080,.158),(.062,.022),(0,.018)],28,'putz',(.105,.105,.112),extra=me(.7));R.dreh(p,[(.076,.066),(.082,.068),(.084,.088),(.078,.090)],28,'putz',(.20,.20,.21),extra=me(.8))
+    R.rohr([p+v3(0,.110+math.sin(t)*.150,math.cos(t)*.092) for t in np.linspace(-.12,math.pi+.12,17)],.0052,'putz',(.24,.245,.26),n=8,extra=me(.9));[R.dreh(p+v3(0,.100,c*.080),[(.012,0),(.012,.016),(0,.018)],10,'putz',(.24,.245,.26),achse=(0,0,c),extra=me(.9)) for c in (-1,1)]
+kettenzug(1.92,1.62)
+# ---------- Gasflaschen in der Nordwestecke (Schulterfarben wie echte: Sauerstoff weiss, Kohlenstoffdioxid grau, Stickstoff schwarz) ----------
 def gasflasche(x,z,kf,sf,nr,regler=True,r=.108):
     o=v3(x,0,z);R.dreh(o,[(0,0),(r*.96,0),(r,.018),(r,1.12)],26,'putz',kf,extra=LACK);R.dreh(o,[(r,1.12),(r*.975,1.165),(r*.82,1.245),(r*.52,1.305),(r*.34,1.330),(r*.34,1.362),(0,1.364)],26,'putz',sf,extra=LACK)
     R.dreh(o+v3(0,1.36,0),[(.017,0),(.017,.050),(.010,.055),(.010,.078)],12,'putz',MESSING,extra=me());R.dreh(o+v3(0,1.436,0),[(0,0),(.034,0),(.038,.007),(.034,.015),(0,.015)],14,'putz',SCHWARZ,extra=LACK);rund(o,r+.0012,.74,.93,.12,.19,zelle(nr))
@@ -176,7 +251,7 @@ def gasflasche(x,z,kf,sf,nr,regler=True,r=.108):
         R.rohr([o+v3(0,1.388,0),o+v3(.075,1.388,0)],.010,'putz',MESSING,n=10,extra=me());R.dreh(o+v3(.070,1.388,0),[(0,0),(.028,0),(.031,.006),(.031,.030),(.020,.038),(.014,.062),(0,.064)],18,'putz',MESSING,achse=(1,0,0),extra=me())
         for s in (-1,1):
             c=o+v3(.085,1.436,s*.036);R.rohr([o+v3(.085,1.40,s*.018),c],.006,'putz',MESSING,n=8,extra=me());R.dreh(c-v3(.010,0,0),[(0,0),(.028,0),(.031,.004),(.031,.018),(.027,.020)],20,'putz',MESSING,achse=(1,0,0),extra=me());bildchen(F(c+v3(.0095,0,0),(0,0,-1),(0,1,0)),-.021,.021,-.021,.021,0,zelle(6))
-for i,(k,s,n) in enumerate((((.030,.085,.22),(.74,.73,.70),3),(ROT,(.50,.022,.016),4),((.30,.31,.32),(.022,.022,.024),5))):gasflasche(.25+i*.27,-ZW+.185,k,s,n,i<2)
+for i,(k,s,n) in enumerate((((.030,.085,.22),(.74,.73,.70),3),((.26,.27,.28),(.20,.21,.22),4),((.045,.062,.060),(.022,.022,.024),5))):gasflasche(.25+i*.27,-ZW+.185,k,s,n,i<2)
 for y in (.36,1.02):farbig(fn,.08,.95,y,y+.045,.300,.312,farbe=GELB,fase=.003);[farbig(fn,x-.006,x+.006,y,y+.045,0,.302,farbe=GELB,fase=.002) for x in (.086,.944)]
 # ---------- Loeschmittel an der Nordwand ----------
 farbig(fn,1.15,1.43,1.66,1.94,0,.010,farbe=ROT);bildchen(fn,1.16,1.42,1.67,1.93,.011,zelle(0));farbig(fn,1.10,1.48,.86,.885,0,.44,farbe=SCHWARZ);[R.rohr([fn.p(x,.87,.40),fn.p(x,.62,.01)],.010,'putz',SCHWARZ,n=8,extra=LACK) for x in (1.15,1.43)];setz('l_loescher',1.29,.885,-ZW+.22,12)
@@ -185,7 +260,7 @@ def sandeimer(x,y,z):
     o=v3(x,y,z);R.dreh(o,[(0,0),(.092,0),(.095,.004),(.124,.235),(.131,.238),(.131,.250),(.121,.250),(.119,.215)],26,'putz',ROT,extra=LACK);R.dreh(o,[(.120,.212),(.07,.232),(0,.240)],22,'putz',(.52,.40,.25),extra=MATT);R.rohr([o+v3(math.cos(t)*.128,.235+math.sin(t)*.150,0) for t in np.linspace(0,math.pi,13)],.004,'putz',STAHL,n=6,extra=me());rund(o,.1115,.065,.185,math.pi/2,.13,zelle(2))
 sandeimer(2.24,1.18,-ZW+.16);farbig(fn,2.225,2.255,1.555,1.60,0,.17,farbe=SCHWARZ)
 # ---------- Uebrige Moebel (Ostteil) ----------
-setz('l_lade',3.28,0,-ZW+.52);setz('l_hutch',4.72,0,-ZW+.36,ton=(.50,.66,.42));setz('l_regal',4.40,0,ZW-.31,180,ton=(.62,.50,.42));setz('l_leiter',5.75,0,1.70,-100);setz('l_mikro',3.02,1.082,-ZW+.46,25,1.05);setz('l_krug',3.66,1.082,-ZW+.44,20,.62)
+setz('l_lade',3.28,0,-ZW+.52);setz('l_hutch',4.72,0,-ZW+.36,ton=(.36,.62,.64));setz('l_regal',4.40,0,ZW-.31,180,ton=(.62,.50,.42));setz('l_leiter',5.75,0,1.70,-100);setz('l_mikro',3.02,1.082,-ZW+.46,25,1.05);setz('l_krug',3.66,1.082,-ZW+.44,20,.62)
 for y in (1.579,1.893,2.188):reihe(4.30,5.14,y,-ZW+.20,.075,0,.23,.96)
 reihe(4.30,5.10,1.166,-ZW+.20,.08,0,.28);z=ZW-.31;setz('l_buch1',4.98,.96,z-.12,180,1.)
 for y,x0,x1 in ((.107,3.83,5.0),(.392,3.83,4.63),(.672,3.83,5.0),(.96,3.82,4.33),(1.277,4.16,5.0),(1.663,3.82,4.48)):buecher(x0,x1,y,z-.20,-1,(.17,.235))
@@ -200,7 +275,12 @@ R.rohr([fw.p(.42,.60,.045),fw.p(2*ZW-.05,.60,.045)],.0135,'putz',GELB,n=10,extra
 for m in (.9,1.66,2.6,3.55,4.3):farbig(fw,m-.012,m+.012,.575,.725,.010,.030,farbe=SCHWARZ,fase=.002)
 for m in (2.05,3.15):
     c=fw.p(m,.60,.045);R.dreh(c,[(.0,-.022),(.022,-.022),(.022,.022),(0,.022)],12,'putz',MESSING,achse=(0,0,-1),extra=me());R.rohr([c,c+v3(.052,0,0)],.006,'putz',MESSING,n=8,extra=me());R.dreh(c+v3(.050,0,0),[(0,0),(.030,0),(.034,.006),(.030,.012),(0,.012)],16,'putz',ROT,achse=(1,0,0),extra=LACK)
-setz('l_dick',.03,BR,.50,40,.95);flasche(.04,BR,-.52,.042,.150,FARBEN[0]);flasche(.03,BR,-.42,.034,.115,FARBEN[3],'dose');flasche(.05,BR,-.33,.028,.105,FARBEN[8]);setz('l_krug',.02,BR,-1.92,70,.36);flasche(.03,BR,-1.60,.036,.135,FARBEN[6]);flasche(.05,BR,-1.50,.030,.100,FARBEN[7],'dose');setz('l_brenner',.04,BR,1.38,30,1.);flasche(.03,BR,1.52,.040,.140,FARBEN[4]);flasche(.04,BR,1.93,.034,.120,FARBEN[0],'dose')
+setz('l_dick',.03,BR,.50,40,.95)
+brocken(.045,BR,-.50,.078,malachit,41,4,.92,rau=.075,mass=11);brocken(.030,BR,-.325,.052,(.34,.20,.13),52,3,.80,.35);brocken(.060,BR,-.195,.060,fleckig((1.0,.21,.12),(.42,.17,.14),5),47,3,.74)   # Malachit, Zinkblende, Roteisenstein
+brocken(.045,BR,.235,.066,fleckig((2.6,2.5,2.35),(1.9,1.8,1.6),3),61,3,.88);g_=np.random.default_rng(9)
+for k in range(15):q=ein(np.array([abs(g_.normal())+.25,g_.uniform(.1,1),g_.normal()]));R.dreh(v3(.045,BR+.050,.235)+q*np.array([.056,.046,.050]),[(.0068*g_.uniform(.6,1.4),0),(.0045,.005),(0,.0066)],6,'putz',(1.,.66,.18),achse=q,extra=me(.8))   # Quarz mit Goldkoernern
+brocken(.040,BR,1.44,.074,fleckig((1.9,.80,.34),(2.6,1.6,.85),6,3),73,3,.78,rau=.08);brocken(.045,BR,1.60,.050,fleckig((1.9,1.3,.42),(1.1,.85,.40),4),77,3,.86,.75)   # Bauxit, Kupferkies
+flasche(.03,BR,1.80,.040,.140,FARBEN[4]);flasche(.04,BR,1.93,.034,.120,FARBEN[0],'dose')
 for x,z,s in ((3.9,-ZW+.16,-1),(4.7,ZW-.16,1)):                              # Leuchten hinten im Raum
     o=v3(x,2.30,z);R.dreh(o,[(.02,0),(.058,.02),(.066,.05),(.058,.09),(.034,.11)],16,'putz',(1,.80,.52),extra=LICHT);R.dreh(o+v3(0,.108,0),[(.036,0),(.020,.02),(0,.03)],12,'putz',MESSING,extra=me());R.rohr([o+v3(0,-.01,0),o+v3(0,-.03,s*.05),o+v3(0,0,s*.15)],.009,'putz',MESSING,extra=me());LAMPEN.append((x,2.35,z-s*.10,.9))
 setz('l_hocker',2.62,0,1.10,15);setz('l_hocker',2.50,0,-1.62,70,1.02)

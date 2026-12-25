@@ -1,5 +1,5 @@
-# Texturen des Brennlabors. Lagen 0 bis 10 sind dieselben wie im Trennlabor des Salzhafens (3 Hoelzer, 3 Moebel, 5 Sammelblaetter) und werden von dort geladen;
-# hier entstehen nur ihre Rohbilder fuer die Lichtrechnung. Eigene Lagen: 11 = gruene Kacheln, 12 = Blatt mit Feuerloescher, Wandtafeln und Etiketten.
+# Texturen des Huettenlabors. Lagen 0 bis 10 sind dieselben wie im Trennlabor des Salzhafens (3 Hoelzer, 3 Moebel, 5 Sammelblaetter) und werden von dort geladen;
+# hier entstehen nur ihre Rohbilder fuer die Lichtrechnung. Eigene Lagen: 11 = Kacheln in Petrol, 12 = Blatt mit Feuerloescher, Wandtafeln und Etiketten.
 # Farbe x Verschattung + Rauheit im Alpha, Normale als x (RGB) / y (Alpha). Schreibt auch den Auftrag fuer ktx.mjs und die Metallkarten fuer labor.py
 import cv2,numpy as np,json,os,glob
 from PIL import Image,ImageDraw,ImageFont
@@ -34,7 +34,7 @@ def kacheln():                                                          # glasie
         q=np.random.default_rng(seed).random((s,s)).astype(np.float32);q=np.tile(q,(3,3));q=cv2.resize(q,(3*R,3*R),interpolation=cv2.INTER_CUBIC);return q[R:2*R,R:2*R]
     n=rauschen(7,1)*.5+rauschen(23,2)*.3+rauschen(90,3)*.2;ton=(rng.random(32)*.30+.86)[nr];stich=(rng.random(32)-.5)[nr]
     rand=np.clip(1-(d-3)/16,0,1)                                        # am Rand ist die Glasur duenner und heller
-    c=np.stack([(48+10*stich),(74+4*stich),(36-6*stich)],-1)*(ton*(.72+.55*n)+rand*.42)[...,None]        # BGR, dunkles Flaschengruen
+    c=np.stack([(92+8*stich),(86+8*stich),(24+8*stich)],-1)*(ton*(.72+.55*n)+rand*.42)[...,None]        # BGR, Petrol
     fuge=np.stack([84+0*x,98+0*x,106+0*x],-1)*(.75+.5*rauschen(120,5))[...,None];c=c*k[...,None]+fuge*(1-k[...,None])
     rau=(.10+.10*n+.10*rand)*k+.86*(1-k)
     h=(np.clip((d-2.5)/9,0,1)**.6*3.2+(rauschen(9,7)-.5)*2.4).astype(np.float32);kx=cv2.Sobel(h,cv2.CV_32F,1,0,ksize=3)/8;ky=cv2.Sobel(h,cv2.CV_32F,0,1,ksize=3)/8
@@ -55,26 +55,26 @@ def loescher():
     for i in range(5):d.rectangle((110,42+i*10,110+(118,104,122,96,70)[i],45+i*10),fill=(120,120,116))
     im[596:692,194:438]=np.array(p)[...,::-1];m[596:692,194:438]=0;r[596:692,194:438]=.55
     return im.astype(np.float32),r,m,n
-def dreieck():                                                          # Wandtafel: was ein Feuer braucht
-    b,h=356,512;p=papier(b,h,(238,224,190));d=ImageDraw.Draw(p);d.rectangle((9,9,b-10,h-10),outline=(96,30,16),width=3);mitte(d,'Branddreieck',b/2,46,F_(SERIF,46),(96,24,12))
-    A,B_,C=(b/2,104),(38,352),(b-38,352)
-    for (q,w,f,t) in ((A,B_,(196,64,20),'Sauerstoff'),(A,C,(214,140,20),'Zündtemperatur'),(B_,C,(70,104,44),'Brennstoff')):d.line((q,w),fill=f,width=30,joint='curve')
-    for q in (A,B_,C):d.ellipse((q[0]-15,q[1]-15,q[0]+15,q[1]+15),fill=(96,30,16))
-    flamme(d,b/2,262,58,(206,60,14));flamme(d,b/2,278,40,(240,146,26));flamme(d,b/2,292,22,(255,226,120))
-    for t,x,y,w in (('Sauerstoff',88,206,63.5),('Zündtemperatur',b-88,206,-63.5),('Brennstoff',b/2,353,0)):
-        q=Image.new('RGBA',(230,34),(0,0,0,0));mitte(ImageDraw.Draw(q),t,115,17,F_(SANS,23 if w==0 else 21),(255,250,238));q=q.rotate(w,expand=True,resample=Image.BICUBIC);p.paste(q,(int(x+ (17 if w>0 else -17 if w<0 else 0)-q.width/2),int(y+24*(w!=0)-q.height/2)),q)
-    for i,t in enumerate(('Fehlt eine Seite,','erlischt das Feuer.')):mitte(d,t,b/2,412+i*34,F_(SERIF,27),(70,40,26))
+def erze():                                                             # Wandtafel: aus welchem Erz welches Metall kommt
+    b,h=356,512;p=papier(b,h,(236,226,196));d=ImageDraw.Draw(p);d.rectangle((9,9,b-10,h-10),outline=(14,66,70),width=3);mitte(d,'Vom Erz zum Metall',b/2,42,F_(SERIF,34),(12,58,62));rng=np.random.default_rng(6)
+    for i,(e,m,fe,fm) in enumerate((('Malachit','Kupfer',(34,128,92),(206,112,62)),('Roteisenstein','Eisen',(142,46,32),(122,128,136)),('Zinkblende','Zink',(78,54,36),(166,176,186)),('Bauxit','Aluminium',(196,112,68),(206,210,216)))):
+        x,y=88,104+i*102;w=np.linspace(0,2*np.pi,11)[:-1];r=rng.uniform(.82,1.12,10);P=[(x+np.cos(a)*42*q,y+np.sin(a)*28*q) for a,q in zip(w,r)];d.polygon(P,fill=fe,outline=(40,30,24))
+        for k in range(5):a=int(k*2);d.line((P[a],(x+rng.uniform(-14,14),y+rng.uniform(-9,9))),fill=tuple(int(c*(1.35 if k%2 else .68)) for c in fe),width=3)
+        d.line((x+56,y,x+96,y),fill=(60,48,38),width=5);d.polygon([(x+110,y),(x+92,y-11),(x+92,y+11)],fill=(60,48,38))
+        u=b-88;d.polygon([(u-46,y+20),(u-34,y-6),(u+34,y-6),(u+46,y+20)],fill=fm,outline=(40,30,24));d.polygon([(u-34,y-6),(u-24,y-20),(u+40,y-20),(u+34,y-6)],fill=tuple(min(255,int(c*1.22)) for c in fm),outline=(40,30,24));d.polygon([(u+34,y-6),(u+40,y-20),(u+52,y+8),(u+46,y+20)],fill=tuple(int(c*.72) for c in fm),outline=(40,30,24))
+        mitte(d,e,x,y+46,F_(SERIF,23 if len(e)<12 else 21),(60,40,28));mitte(d,m,u,y+46,F_(SERIF,23),(60,40,28))
     return np.array(p)[...,::-1]
-def regeln():                                                           # Wandtafel: sicher arbeiten mit Feuer
-    b,h=356,512;p=papier(b,h,(232,228,212));d=ImageDraw.Draw(p);d.rectangle((9,9,b-10,h-10),outline=(18,60,44),width=3);mitte(d,'Arbeiten mit Feuer',b/2,42,F_(SERIF,35),(14,54,38))
-    bl=(20,86,150);T=['Schutzbrille tragen','Haare zusammenbinden','Löschmittel bereithalten','Abstand halten']
+def regeln():                                                           # Wandtafel: sicher arbeiten mit Hitze
+    b,h=356,512;p=papier(b,h,(232,228,212));d=ImageDraw.Draw(p);d.rectangle((9,9,b-10,h-10),outline=(14,66,70),width=3);mitte(d,'Arbeiten mit Hitze',b/2,42,F_(SERIF,35),(12,58,62))
+    bl=(20,86,150);T=['Schutzbrille tragen','Haare zusammenbinden','Tiegelzange benutzen','Abstand halten']
     for i,t in enumerate(T):
-        x,y=62,116+i*102;d.ellipse((x-38,y-38,x+38,y+38),fill=(184,28,20) if i==2 else bl);w=(250,250,246)
+        x,y=62,116+i*102;d.ellipse((x-38,y-38,x+38,y+38),fill=bl);w=(250,250,246)
         if i==0:
             for s in (-1,1):d.rounded_rectangle((x+s*13-12,y-10,x+s*13+12,y+10),5,outline=w,width=4)
             d.line((x-36,y-6,x-25,y-4),fill=w,width=4);d.line((x+25,y-4,x+36,y-6),fill=w,width=4)
         elif i==1:d.ellipse((x-14,y-18,x+12,y+10),fill=w);d.ellipse((x+8,y-20,x+22,y-6),fill=w);d.polygon([(x+16,y-10),(x+32,y+20),(x+22,y+20),(x+10,y-6)],fill=w);d.pieslice((x-24,y+10,x+22,y+46),180,360,fill=w)
-        elif i==2:d.rounded_rectangle((x-12,y-14,x+10,y+26),6,fill=w);d.rectangle((x-5,y-23,x+3,y-14),fill=w);d.line((x+2,y-20,x+20,y-14,x+22,y+8),fill=w,width=4);d.line((x-6,y-24,x+12,y-28),fill=w,width=4)
+        elif i==2:                                                      # Zange haelt einen Tiegel
+            d.polygon([(x-19,y+4),(x+3,y+4),(x-2,y+27),(x-14,y+27)],fill=w);d.line((x-24,y+10,x-12,y-6,x+26,y-22),fill=w,width=5,joint='curve');d.line((x+8,y+10,x-2,y-6,x+16,y-31),fill=w,width=5,joint='curve')
         else:flamme(d,x-16,y+2,20,w);d.line((x+4,y,x+30,y),fill=w,width=4);d.polygon([(x+2,y),(x+11,y-7),(x+11,y+7)],fill=w);d.polygon([(x+34,y),(x+25,y-7),(x+25,y+7)],fill=w)
         z=t.split(' ');z=[z[0],' '.join(z[1:])]
         for j,q in enumerate(z):mitte(d,q,116,y-15+j*30,F_(SANS,24),(28,34,32),'lm')
@@ -85,20 +85,20 @@ def etiketten():                                                        # 4 x 4 
     w=(250,248,240);x,y=feld(0,(186,22,16));d.rounded_rectangle((x-26,y-20,x+16,y+50),10,fill=w);d.rectangle((x-12,y-36,x+2,y-20),fill=w);d.line((x,y-30,x+32,y-20,x+36,y+18),fill=w,width=7);d.line((x-14,y-38,x+18,y-46),fill=w,width=7);flamme(d,x+44,y+34,18,w)
     x,y=feld(1,(186,22,16));mitte(d,'LÖSCH-',x,y-20,F_(SANS,32),w);mitte(d,'DECKE',x,y+18,F_(SANS,32),w)
     x,y=feld(2,(186,22,16));mitte(d,'LÖSCH-',x,y-20,F_(SANS,32),w);mitte(d,'SAND',x,y+18,F_(SANS,34),w)
-    for i,(t,u,f,s) in enumerate((('O','2',(238,238,234),(20,40,90)),('H','2',(196,26,20),w),('N','2',(26,26,28),w))):
-        x,y=feld(3+i,f);mitte(d,t,x-10,y-10,F_(SANS,76),s);mitte(d,u,x+34,y+20,F_(SANS,40),s);mitte(d,('SAUERSTOFF','WASSERSTOFF','STICKSTOFF')[i],x,y+48,F_(SANS,16),s)
+    for i,(t,u,f,s) in enumerate((('O','2',(238,238,234),(20,40,90)),('CO','2',(122,126,130),(20,22,26)),('N','2',(26,26,28),w))):
+        x,y=feld(3+i,f);g=len(t)>1;mitte(d,t,x-(12 if g else 10),y-10,F_(SANS,58 if g else 76),s);mitte(d,u,x+(43 if g else 34),y+(15 if g else 20),F_(SANS,34 if g else 40),s);mitte(d,('SAUERSTOFF','KOHLENSTOFFDIOXID','STICKSTOFF')[i],x,y+48,F_(SANS,11 if g else 16),s)
     x,y=feld(6,(240,238,228));d.ellipse((x-60,y-60,x+60,y+60),outline=(30,30,30),width=4)                    # Manometer
     for i in range(13):a=np.radians(135+i*22.5);l=44 if i%3==0 else 50;d.line((x+l*np.cos(a),y+l*np.sin(a),x+56*np.cos(a),y+56*np.sin(a)),fill=(190,20,20) if i>10 else (30,30,30),width=4 if i%3==0 else 2)
     a=np.radians(135+22.5*8);d.line((x,y,x+44*np.cos(a),y+44*np.sin(a)),fill=(20,20,20),width=5);d.ellipse((x-7,y-7,x+7,y+7),fill=(20,20,20));mitte(d,'bar',x,y+34,F_(SANS,18),(40,40,40))
     x,y=feld(7,(200,46,22));flamme(d,x,y-10,40,(250,190,50));flamme(d,x,y+4,24,(255,236,170));mitte(d,'ZÜNDHÖLZER',x,y+48,F_(SANS,18),w)          # Streichholzschachtel
     x,y=feld(8,(232,222,196));mitte(d,'Protokoll',x,y-30,F_(SERIF,26),(70,30,20));[d.line((x-46,y+k,x+46,y+k),fill=(120,100,80),width=2) for k in range(-6,54,14)]
-    for i,(t,u) in enumerate((('Magnesium','Mg'),('Schwefel','S'),('Kupfer','Cu'),('Eisenwolle','Fe'),('Holzkohle','C'),('Kalkwasser','Ca(OH)₂'))):
-        x,y=feld(9+i,(238,230,206));d.rectangle((x-60,y-60,x+59,y+59),outline=(120,30,18),width=4);mitte(d,u,x,y-14,F_('dejavu/DejaVuSerif-Bold',46 if len(u)<4 else 22),(50,26,18));mitte(d,t,x,y+34,F_(SANS,19),(50,26,18))
+    for i,(t,u) in enumerate((('Eisenpulver','Fe'),('oxid','Kupfer-'),('oxid','Silber-'),('Zinkpulver','Zn'),('Holzkohle','C'),('Magnesium','Mg'))):
+        x,y=feld(9+i,(238,230,206));d.rectangle((x-60,y-60,x+59,y+59),outline=(14,66,70),width=4);k=len(u)>3;mitte(d,u,x,y-(17 if k else 14),F_('dejavu/DejaVuSerif-Bold',27 if k else 46),(30,34,34));mitte(d,t,x,y+(17 if k else 34),F_('dejavu/DejaVuSerif-Bold',27) if k else F_(SANS,19),(30,34,34))
     x,y=feld(15,(196,22,16));q=[(x,y-56),(x+56,y),(x,y+56),(x-56,y)];d.polygon(q,fill=(252,250,244));flamme(d,x,y-8,24,(20,20,20));d.line((x-22,y+24,x+22,y+24),fill=(20,20,20),width=4)          # Gefahrenzeichen Flamme
     return np.array(p)[...,::-1]
 def eigenes_blatt():
     G=leer();h=R//2;viertel(G,0,loescher());z=np.zeros((h,h),np.float32);n=np.full((h,h,3),(255,128,128),np.float32)
-    for i,t in ((1,dreieck()),(2,regeln()),(3,etiketten())):q=np.zeros((h,h,3),np.float32);q[:,:t.shape[1]]=t;q[:,t.shape[1]:]=t.mean((0,1));viertel(G,i,(q,z+.62,z,n))
+    for i,t in ((1,erze()),(2,regeln()),(3,etiketten())):q=np.zeros((h,h,3),np.float32);q[:,:t.shape[1]]=t;q[:,t.shape[1]:]=t.mean((0,1));viertel(G,i,(q,z+.62,z,n))
     return G
 if __name__=='__main__':
     os.makedirs('roh_labor',exist_ok=True);J=[];L=[[auf(x.astype(np.float32),R) for x in bilder(n)] for n in KACHEL+MOEBEL]+[blatt(b) for b in BLATT]+[kacheln(),eigenes_blatt()]
