@@ -27,7 +27,7 @@ def elementarium(M,B,b,t,q,v,teil):
     wandnetz(M,B,b,-.15,4.3,[Box(c-w/2,-.2,c+w/2,3.95) for c,w in TU],'granit',(1.1,1.06,1.04),(),raster=1.3);wandnetz(M,B,b,4.3,H,[],*be,(),raster=2.)
     M.kasten(B,3.7,b-3.7,4.10,4.44,-.05,.95,'beton',(.95,.95,1.0),fase=.04,ohne='w',teil=2.)
     for i,(c,w) in enumerate(TU):
-        u0,u1=c-w/2,c+w/2;loch(M,B,u0,u1,-.05,3.95,.62,'lack',(.24,.16,.09));scheibe(M,B,u0+.05,u1-.05,.05,3.9,-.56,6,1.45,.31,a0,a1);g=B.ab(0,0,-.56)
+        u0,u1=c-w/2,c+w/2;loch(M,B,u0,u1,-.05,3.95,.62,'lack',(.24,.16,.09));scheibe(M,B,u0+.05,u1-.05,.05,3.9,-.56,7,1.45,.31,a0,a1);g=B.ab(0,0,-.56)
         for k in range(5):x=u0+w*k/4;M.kasten(g,x-.045,x+.045,.0,3.95,-.02,.09,'lack',MESSING,ohne='wvV',extra=BLANK)
         for y in (.04,2.62,3.88):M.kasten(g,u0,u1,y-.05,y+.05,-.02,.08,'lack',MESSING,ohne='wuU',extra=BLANK)
         for x in (-.16,.16):M.rohr([g.p(c+x,.85,.14),g.p(c+x,1.75,.14)],.022,'eisen',(1.9,1.6,.9),n=6,extra=BLANK)
@@ -52,15 +52,15 @@ def elementarium(M,B,b,t,q,v,teil):
     titel(teil('vor_k3',7),teil('nach_k3',8),B.ab(m,0,0));tafel(teil('tafel',5),B.ab(m,0,0));spruchband(teil('vor_k3'),B.ab(m,0,0));turm(teil('turm',9),B.ab(m-8,0,-8))
 def titel(V,N,f,text='PERIODENSYSTEM DER ELEMENTE',h=1.02,y=22.95):         # am Anfang sind viele Buchstaben kaputt, nach Kapitel 3 leuchten alle
     kaputt=dict(zip((0,3,4,8,11,13,17,20,24),(0,0,.95,0,0,.95,0,0,0)))
-    with gruppe(N,3):neonschrift(N,f,text,0,y,h,WEISS,w=.16,r=.034,licht_=1.3)
+    with gruppe(N,3):neonschrift(N,f,text,0,y,h,WARM,w=.16,r=.034,licht_=0)
     x=-textbreite(text)/2;nr=0
     for c in text:
         b=STRICH[c][0]
         if c!=' ':
             k=kaputt.get(nr);L=zuege(c,(x+b/2)*h,y,h);nr+=1
             with gruppe(V,0 if k is not None else 3,k or 0.):
-                for z in L:roehre(V,f,z,.16,.034,WEISS)
-                if k is not None:schein(V,f,L,WEISS,.02,.8,breit=1.1);roehrenlicht(V,f,L,.16,WEISS,.05)
+                for z in L:roehre(V,f,z,.16,.034,WARM)
+                if k is not None:schein(V,f,L,WARM,.02,.8,breit=1.1);roehrenlicht(V,f,L,.16,WARM,.05,vor=1.4)
         x+=b+.26
 TA=dict(c=1.70,y0=4.5,y1=21.5,b=32.);TA['oben']=TA['y1']-.47               # Tafel: Kachelmass, Unter- und Oberkante ueber dem Boden, Breite
 def tafelplatz(Z):s,z=el.platz(Z);return (s-9.5)*TA['c'],TA['oben']-((z-.5) if z<8 else z-1.05)*TA['c']
@@ -70,14 +70,15 @@ def tafel(M,f):                                   # nur Traeger, Rahmen und Fass
     for Z in range(1,119):u,v=tafelplatz(Z);s=c/2-.05;M.kasten(f,u-s,u+s,v-s,v+s,.41,.45,'lack',(.085,.088,.10),fase=.0,ohne='w')
     for u0,Z in (((3-9.5)*c,57),((3-9.5)*c,89)):v=tafelplatz(Z)[1];M.kasten(f,u0-c*.98,u0-c*.62,v-.05,v+.05,.42,.46,'lack',(.25,.25,.28),ohne='w')
     with gruppe(M,3):
-        rahmenrohr(M,f,-b+.0,b-.0,y0+.0,y1-.0,WEISS,w=.72,r=.055,ecke=.35,licht_=0,schein_=0);rahmenrohr(M,f,-b-.13,b+.13,y0-.13,y1+.13,KALT,w=.72,r=.035,ecke=.4,licht_=1.5,schein_=0)
+        rahmenrohr(M,f,-b+.0,b-.0,y0+.0,y1-.0,WEISS,w=.72,r=.055,ecke=.35,licht_=0,schein_=0);rahmenrohr(M,f,-b-.13,b+.13,y0-.13,y1+.13,KALT,w=.72,r=.035,ecke=.4,licht_=0,schein_=0)
+        for u in np.linspace(-b,b,8):[licht(M,f.p(u,y,3.),.34,WEISS,reich=26.,richt=f.w*-.5+f.v*s,schein=0,weich=.5) for y,s in ((y0-1.2,-.8),(y1+1.2,.8))]
         schein(M,f,[[(-b,y0),(b,y0),(b,y1),(-b,y1),(-b,y0)]],WEISS,.70,.55,rand=.9,breit=1.6);schein(M,f,[[(-b,y0),(b,y0),(b,y1),(-b,y1),(-b,y0)]],WEISS,.018,1.,rand=1.6,breit=2.6)
     fa=[('alk',3),('erd',3),('ueb',3),('ueb',3),('ueb',3),('ueb',3),('met',3),('nm',3),('hal',3),('edel',3)]                 # farbiges Licht der ganzen Tafel auf dem Platz
     for i,(k,g) in enumerate(fa):
         for y,s in ((8.,.62),(15.,.75)):licht(M,f.p(-14.4+i*3.2,y,1.4),2.6*s,np.array(el.FARBE[k])*.75+.12,reich=46.,richt=f.w,schein=0,weich=.05,g=g)
     for u,k,g in ((-14.4,'alk',1),(12.8,'hal',2),(14.4,'edel',2)):licht(M,f.p(u,11.,1.4),1.5,el.FARBE[k],reich=34.,richt=f.w,schein=0,weich=.05,g=g)
     for s in (-1,1):M.rohr([f.p(s*(b-1.2),y1+.2,.3),f.p(s*(b-1.2),y1+4.2,.12)],.045,'eisen',(.6,.6,.64),n=6)
-    INFO['tafel']=dict(x=0.,y=pl.BODEN+(y0+y1)/2,z=pl.TAFEL['z']+.46,c=c,platz=[[round(v,3) for v in tafelplatz(Z)] for Z in range(1,119)],mitte=(y0+y1)/2)
+    INFO['tafel']=dict(x=0.,y=pl.BODEN+(y0+y1)/2,z=pl.TAFEL['z']+.46,c=c,platz=[[round(v,3) for v in tafelplatz(Z)] for Z in range(1,119)],mitte=(y0+y1)/2,spalte=[0 if el.platz(Z)[1]>8 else el.platz(Z)[0] for Z in range(1,119)],farbe=[list(el.FARBE[el.familie(Z)]) for Z in range(1,119)])
 def spruchband(M,f):                              # Laken des Barons quer ueber der Tafel
     q=kipp(f.ab(2.5,9.3,1.0),-5.);b,h=17.,2.5;n=24;P=lambda i,j:q.p(-b/2+b*i/n,h*(j/3-.5)-.22*math.sin(math.pi*i/n),.07*math.sin(i*1.1+j*.7)+.05*math.sin(i*.43))
     for i in range(n):
@@ -294,7 +295,8 @@ def atomschmiede(M,B,b,t,q,v,teil):
         M.dreh(o+v3(0,6.7,0),[(.2,0),(.85,.25),(1.05,.8),(.85,1.35),(.2,1.6),(0,1.6)],18,'lack',(1.1,.52,.26),extra=BLANK);licht(M,o+v3(0,3.6,0)+B.w*1.6,1.4,SCHMIEDE,reich=20.,richt=B.w,schein=0)
     flachdach(M,B,b,t,y1);attika(M,B,b,t,y1,'beton',(.55,.55,.60),1.0,.10);A=pl.ATOM;o=v3(A['x'],pl.BODEN+y1,A['z']);k=A['y']-1.5-pl.BODEN-y1      # Dreibein fuer das Atommodell (src/atom.js)
     for a in (.5,2.6,4.7):M.rohr([o+v3(math.cos(a)*3.6,0,math.sin(a)*3.6),o+v3(0,k*.78,0)],[.16,.10],'eisen',(.62,.62,.68),n=8);M.dreh(o+v3(math.cos(a)*3.6,0,math.sin(a)*3.6),[(.45,0),(.45,.2),(.2,.3)],10,'beton',(.7,.7,.74))
-    M.dreh(o,[(.5,0),(.5,.3),(.17,.6),(.17,k-.4),(.5,k-.1),(.5,k)],14,'eisen',(.70,.70,.76));INFO['atom']=dict(A);dachkachel(M,B.ab(m,y1,-1.2),ORDNUNG['atomschmiede'],2.2,1.1)
+    M.dreh(o,[(.5,0),(.5,.3),(.17,.6),(.17,k-.4),(.5,k-.1),(.5,k)],14,'eisen',(.70,.70,.76));INFO['atom']=dict(A);dachkachel(M,B.ab(m+6.4,y1,-1.2),ORDNUNG['atomschmiede'],2.2,1.1);k=A['y']-A['r']-.35-pl.BODEN-y1-1.4;q=B.ab(m,y1,-1.55)      # Gestell fuer die Kachel mit dem Zeichen des Atoms
+    for u in (-.9,.9):M.rohr([q.p(u,0,0),q.p(u,k+2.2,0)],.07,'eisen',(.6,.6,.66),n=6);M.rohr([q.p(u,0,-1.6),q.p(u,k+1.2,0)],.045,'eisen',(.6,.6,.66),n=5)
 def bauamboss(M,f,s=1.):                         # u laengs, Oberkante bei .42
     M.kasten(f,-.18,.18,0,.10,-.14,.14,'lack',(.30,.30,.32),fase=.02);M.kasten(f,-.10,.10,.10,.24,-.08,.08,'lack',(.30,.30,.32),ohne='vV');M.kasten(f,-.24,.22,.24,.42,-.10,.10,'lack',(.50,.50,.53),fase=.012,extra=BLANK);M.dreh(f.p(.22,.345,0),[(.075,0),(.055,.14),(.0,.30)],10,'lack',(.50,.50,.53),achse=f.u,extra=BLANK)
 # ---------- Kernlabor: runde Halle mit Kuppel und gruenem Leuchtschirm, davor ein flacher Eingang ----------

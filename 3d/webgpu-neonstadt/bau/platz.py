@@ -14,8 +14,11 @@ def natriumlaterne(M,x,z,g,f):                    # sechseckiger Fuss, schlanker
     M.rohr([o+v3(0,.95,0),o+v3(0,3.,0),o+v3(0,5.4,0)],[.078,.068,.058],'lack',EISEN,n=9,extra=LACK);M.dreh(o+v3(0,1.5,0),[(.075,0),(.10,.03),(.10,.09),(.075,.12)],10,'lack',(.55,.38,.18),extra=BLANK)
     b=[o+v3(0,5.4,0)]+[o+d*(1.45*(1-math.cos(a)))+v3(0,5.4+.95*math.sin(a),0) for a in np.linspace(0,1.45,8)[1:]]+[o+d*1.62+v3(0,6.32,0)];M.rohr(b,.045,'lack',EISEN,n=8,extra=LACK);M.rohr([o+v3(0,5.0,0),o+d*.35+v3(0,5.55,0),o+d*.75+v3(0,6.02,0)],.018,'lack',(.5,.35,.18),n=5,extra=BLANK)
     k=o+d*1.75+v3(0,6.02,0);M.dreh(k,[(.47,.0),(.49,.05),(.30,.23),(.10,.31),(.07,.42),(0,.46)],6,'lack',EISEN,extra=LACK,glatt=False);M.dreh(k,[(.46,.0),(.28,.20),(0,.24)][::-1],6,'lack',(1.2,.8,.35),glatt=False)
-    with gruppe(M,1,f):M.dreh(k,[(0,-.24),(.20,-.20),(.36,-.10),(.43,.02)],12,'putz',NATRIUM,extra=LAMPE);licht(M,k+v3(0,-.32,0),2.7,NATRIUM,reich=26.,richt=(d[0]*.12,-1,0),schein=1.5,weich=.14)
+    with gruppe(M,1,f):M.dreh(k,[(0,-.24),(.20,-.20),(.36,-.10),(.43,.02)],12,'putz',NATRIUM,extra=LAMPE);licht(M,k+v3(0,-.32,0),2.3,NATRIUM,reich=26.,richt=(d[0]*.12,-1,0),schein=1.5,weich=.14)
     M.kasten(rahmen(x,Y,z,0),-.11,.11,.30,.62,.24,.262,'lack',(.16,.16,.18),fase=.004,ohne='w')
+    q=rahmen(x,Y,z,180 if g==0 else 0);M.kasten(q,-.17,.17,1.63,1.97,.05,.095,'lack',(.05,.05,.06),fase=.01)                  # Schild mit der Kachel des Natriums, der Strasse zugewandt
+    with gruppe(M,1,f):elementkachel(M,q,0,1.80,.32,11,w=.098,farbe=NATRIUM)
+    if abs(x-orte.ALLTAG['laterne'][0])<.2 and abs(z-orte.ALLTAG['laterne'][2])<.2:ALLTAG['laterne']=q.p(0,1.80,.10)
 def kugellampe(M,x,z,g=0,h=4.3,st=1.0,doppelt=True):     # Quecksilberdampf: zwei Milchglaskugeln, blaeulich weiss, immer an
     f=rahmen(x,Y,z,g);M.dreh(f.o,[(.24,-.05),(.24,.10),(.13,.22),(.10,.62),(.055,.72)],12,'lack',EISEN,extra=LACK);M.rohr([f.p(0,.7,0),f.p(0,h,0)],[.055,.045],'lack',EISEN,n=8,extra=LACK);M.dreh(f.p(0,h,0),[(.05,0),(.09,.05),(.04,.16),(.0,.24)],8,'lack',(.55,.38,.18),extra=BLANK)
     for s in ((-1,1) if doppelt else (1,)):
@@ -300,13 +303,13 @@ def baue(teil,soll,boden):
         for x,z,g in ((-6.,34.6,180),(6.1,39.2,0),(-6.1,66.,180),(6.1,75.6,0)):parkbank(M,x,z,g)
         for x,z in ((-6.2,36.2),(6.2,37.6),(-6.2,67.8),(6.2,60.2),(6.3,77.4)):eimer(M,x,z)
         zeitungskiosk(M,-5.75,50. if 0 else 72.8,180) if 0 else None;hydrant(M,-4.9,46.6);hydrant(M,4.9,64.4);telefon(M,-6.2,58.9,180) if 0 else None;muell(M,-9.2,55.3,270);muell(M,10.4,55.6,90);muell(M,9.6,60.2,270) if 0 else None
-        auto(M,-3.0,Y,44.,270,(.05,.20,.26),(.75,.72,.62));auto(M,3.0,Y,68.6,90,(.42,.045,.05),(.78,.72,.58));auto(M,3.05,Y,79.,90,(.60,.42,.06),(.10,.10,.11))
+        auto(M,-3.0,Y,44.,270,(.05,.20,.26),(.40,.38,.33));auto(M,3.0,Y,68.6,90,(.36,.040,.045),(.42,.38,.31));auto(M,3.05,Y,79.,90,(.46,.31,.045),(.10,.10,.11))
         M=teil('strasse_g',64)                      # grosse Strasse im Sueden
         for i,x in enumerate((-96.,-72.,-48.,-24.,24.,48.,72.,96.)):mastleuchte(M,x,103.0 if i%2 else 90.9,270 if i%2 else 90)
         for x0,x1 in ((-106.,-30.6),(-27.4,-7.),(7.,28.3),(31.7,102.)):bordstein(M,[(x0,91.4),(x1,91.4)],boden,h=.07,b=.18,seite=-1)
         bordstein(M,[(-106.,102.6),(102.,102.6)],boden,h=.07,b=.18,seite=1);absperrung(M,103.6,97.,11.,0);absperrung(M,-107.2,97.,11.,0)
         haltestelle(M,8.4,Y,91.0,90);wartehaus(M,pl.HALTE['x']+5.4,pl.HALTE['z']-.2,90);litfass_(M,-10.6,88.6) if 0 else None;eimer(M,20.6,89.4);fahrradstaender(M,25.4,Y,88.6,90,5)
-        for x,g,c,d in ((-20.,180,(.52,.05,.04),(.78,.72,.58)),(-38.,180,(.04,.16,.32),(.70,.72,.72)),(37.,180,(.62,.60,.52),(.08,.08,.09)),(52.,180,(.05,.24,.17),(.76,.72,.60))):auto(M,x,Y,93.0 if x<0 else 93.0,g,c,d)
+        for x,g,c,d in ((-20.,180,(.42,.04,.035),(.42,.38,.31)),(-38.,180,(.04,.16,.32),(.38,.39,.40)),(37.,180,(.38,.36,.31),(.08,.08,.09)),(52.,180,(.05,.24,.17),(.40,.38,.32))):auto(M,x,Y,93.0 if x<0 else 93.0,g,c,d)
         for x in (-31.,33.,70.):gullydampf(M,x,97.,1.2)
         leuchtstele(M,-6.4,89.6,90,'LINIE 7',[('o','LICHTERSTRASSE'),('o','ELEMENTARIUM'),('l','SCHWIMMBAD'),('r','NEONFELD')],farbe=GELB,h=2.0) if 0 else None
         M=teil('strasse_o',65)                      # Oststrasse zur Atomschmiede, Weg zum Kernlabor
@@ -314,12 +317,12 @@ def baue(teil,soll,boden):
         for x,z in ((33.,-26.4),(48.,-26.2),(61.,-31.) if 0 else (59.6,-30.6),(74.4,-14.)):kugellampe(M,x,z,0)
         for s,L in ((1,((27.,.4),(73.,.4))),(-1,((27.,5.6),(73.,5.6)))):bordstein(M,[*L],boden,h=.07,b=.16,seite=s)
         for x,z in ((38.,3.4),):gullydampf(M,x,z)
-        auto(M,60.5,Y,1.75,180,(.05,.22,.24),(.74,.72,.62));muell(M,41.2,-1.4,90);eimer(M,57.2,-.2);parkbank(M,55.6,6.3,270) if 0 else None
+        auto(M,60.5,Y,1.75,180,(.05,.22,.24),(.40,.38,.33));muell(M,41.2,-1.4,90);eimer(M,57.2,-.2);parkbank(M,55.6,6.3,270) if 0 else None
         M=teil('strasse_w',66)
         for x,z in ((-31.,-.6),(-43.,6.3),(-55.6,-.7),(-68.,6.3)):kugellampe(M,x,z,0)
         for x,z in ((-34.,-26.6),(-48.8,-14.),(-51.6,-33.)):kugellampe(M,x,z,0)
         for s,L in ((-1,((-27.,.4),(-43.6,.4))),(-1,((-48.4,.4),(-71.,.4))),(1,((-27.,5.6),(-71.,5.6)))):bordstein(M,[*L],boden,h=.07,b=.16,seite=s)
-        auto(M,-35.5,Y,1.75,0,(.50,.30,.06),(.72,.70,.62));gullydampf(M,-52.5,3.2);muell(M,-37.8,8.2,180);salzlager(M)
+        auto(M,-35.5,Y,1.75,0,(.42,.25,.05),(.40,.38,.33));gullydampf(M,-52.5,3.2);muell(M,-37.8,8.2,180);salzlager(M)
     if soll('feld'):M=teil('feld',67);neonfeld(M);[kugellampe(M,x,z,0,3.6,.7) for x,z in ((20.4,54.4),(60.2,29.))]
     if soll('bad'):schwimmbad(teil('bad',68));M=teil('bad');[kugellampe(M,x,z,0,3.6,.7) for x,z in ((-17.,49.4),(-27.,80.))]
     if soll('salz'):salzberg(teil('salzberg',69));hoehle(teil('hoehle',70))

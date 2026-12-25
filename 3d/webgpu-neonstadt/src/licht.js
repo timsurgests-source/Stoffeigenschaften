@@ -23,8 +23,8 @@ export const ZEITEN={
  mittag:{name:'Tag',az:128,hoehe:44,sonne:[7.2,6.7,5.9],himmel:1.25,umgebung:1.9,belichtung:.62,
   nebel:{dichte:.0011,hoehe:40,farbe:[.52,.60,.72],sonne:[.9,.85,.75]},strahlen:.35,nass:.25,lampen:0,fenster:0,scheibe:1,
   grad:{kontrast:1.07,satt:1.2,warm:[1.015,1.0,.985],schatten:[.99,1.0,1.02]}},
- nacht:{name:'Nacht',az:150,hoehe:34,sonne:[.34,.44,.62],himmel:.13,umgebung:.17,belichtung:2.1,
-  nebel:{dichte:.0026,hoehe:26,farbe:[.060,.040,.085],sonne:[.06,.07,.11]},strahlen:.7,nass:.72,lampen:.46,fenster:1.3,scheibe:0,
+ nacht:{name:'Nacht',az:150,hoehe:34,sonne:[.26,.32,.44],himmel:.075,himmelTon:[1.12,.96,.86],umgebung:.11,belichtung:2.1,
+  nebel:{dichte:.0026,hoehe:26,farbe:[.036,.025,.038],sonne:[.04,.045,.06]},strahlen:.7,nass:.72,lampen:.46,fenster:1.3,scheibe:0,
   grad:{kontrast:1.06,satt:1.04,warm:[1.0,1.0,1.0],schatten:[.96,.99,1.05]}},
 };
 export const REIHE=['nacht','abend','mittag','abendrot'];

@@ -50,7 +50,7 @@ def roehre(M,f,zug,w,r,farbe,enden=True,n=6,hell=1.):     # eine Leuchtroehre in
     if enden and not zu:p=[f.p(*zug[0],w*.25)]+p+[f.p(*zug[-1],w*.25)]
     M.rohr(p,r,'putz',np.asarray(farbe)*hell,n=n,extra=ROEHRE)
 def strichlaenge(L):return sum(math.hypot(b[0]-a[0],b[1]-a[1]) for z in L for a,b in zip(z,z[1:]))
-def roehrenlicht(M,f,L,w,farbe,st=.075,vor=.35,ab=1.5,weich=.10):    # Licht vor einem Schild: Punktlampen entlang der laengeren Seite, Staerke nach Roehrenlaenge
+def roehrenlicht(M,f,L,w,farbe,st=.075,vor=.8,ab=1.7,weich=.14):    # Licht vor einem Schild: Punktlampen entlang der laengeren Seite, Staerke nach Roehrenlaenge
     P=[((a[0]+b[0])/2,(a[1]+b[1])/2,math.hypot(b[0]-a[0],b[1]-a[1])) for z in L for a,b in zip(z,z[1:])]
     if not P:return
     A=np.array(P);k=0 if np.ptp(A[:,0])>=np.ptp(A[:,1]) else 1;lo,hi=A[:,k].min(),A[:,k].max();n=max(1,round((hi-lo)/ab));i=np.clip(((A[:,k]-lo)/max(hi-lo,1e-6)*n).astype(int),0,n-1)
@@ -103,7 +103,7 @@ def blockschrift(M,f,text,u,v,h,farbe,w=.03,d=.16,innen=.075,r=None,weit=.12,sen
                     if strichlaenge([z])>.12*h:l.append(z)
     for z in Z:roehre(M,f,z,w+d+r*1.3,r,farbe,enden=False)
     if schein_:schein(M,f,Z,farbe,w-.012,schein_,breit=max(.7,min(2.2,h/.9)));schein(M,f,Z,farbe,w+d+.004,schein_*.55,rand=.12,breit=.5)
-    if licht_:roehrenlicht(M,f,Z,w+d,farbe,.045*licht_,vor=.5,ab=1.8)
+    if licht_:roehrenlicht(M,f,Z,w+d,farbe,.045*licht_,vor=.9,ab=1.9)
     return br
 def rahmenrohr(M,f,u0,u1,v0,v1,farbe,w=.06,r=.020,ecke=.10,schein_=1.,licht_=1.,st=.06,enden=False):    # Leuchtroehre als Rechteck mit runden Ecken
     z=rund([((u0+u1)/2,v0),(u1,v0),(u1,v1),(u0,v1),(u0,v0),((u0+u1)/2,v0)],ecke);roehre(M,f,z,w,r,farbe,enden=False)

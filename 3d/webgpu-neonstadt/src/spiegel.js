@@ -23,12 +23,12 @@ function stadtMaterial(){
   const w=mi.element(min(i,int(23))).mul(t).toVar(),c=w.mul(licht.add(umg.mul(vT.a))).toVar();
   If(art.greaterThan(0),()=>{
    If(art.equal(1),()=>{c.assign(mix(vec3(.010,.012,.018).add(umg.mul(.15)),zimmerFarbe(vT.gb).mul(vec3(.62,.52,.44)).mul(hell.mul(2.3)),fensterAn(vT.r,vI.w)))});
-   If(art.equal(2).or(art.equal(5)).or(art.equal(11)).or(art.equal(13)).or(art.equal(3)).or(art.equal(10)),()=>{c.assign(t.mul(vA.mul(hell).mul(art.equal(11).select(float(5.5),float(3.2)))))});
+   If(art.equal(2).or(art.equal(5)).or(art.equal(11)).or(art.equal(13)).or(art.equal(3)).or(art.equal(10)),()=>{c.assign(t.mul(vA.mul(hell).mul(art.equal(11).select(float(4.0),float(2.9)))))});
    If(art.equal(4),()=>{c.assign(vec3(.02,.30,.34).mul(hell.mul(vA)))});
    If(art.equal(8),()=>{c.assign(vec3(.70,.62,.63).mul(licht.add(umg.mul(vT.a))))});
    If(art.equal(12),()=>{c.assign(vec3(1,.74,.48).mul(hell.mul(vT.b).mul(3.0)).mul(mix(.55,1.1,smoothstep(.3,2.6,q.y))))});
    If(art.equal(14),()=>{const f=fassadeMaske(q,vT.r.mul(2.4).add(1.6),vT.g,vT.b,vI.w);c.assign(mix(mi.element(min(i,int(23))).mul(licht.add(umg.mul(vT.a))),mix(vec3(.010,.012,.018).add(umg.mul(.12)),zimmerFarbe(vec2(fract(f.h.mul(91)),fract(f.h.mul(37)))).mul(vec3(.62,.52,.44)).mul(hell.mul(2.0)),f.an),f.in_))});
-   If(art.equal(15).or(art.equal(16)),()=>{const u=q.div(64),leu=art.equal(16),z=schild.zeichen.sample(u).level(2),p=schild.plakate.sample(u).level(3).rgb,b=select(i.equal(0),t.mul(z.g.mul(.8)).add(z.r.mul(.9)),p).toVar();c.assign(select(leu,b.mul(t.mul(select(i.equal(0),float(0),float(1))).add(select(i.equal(0),float(1),float(0)))).mul(hell.mul(3.2).mul(vA)).add(b.mul(licht).mul(.4)),b.mul(licht.add(umg))))});
+   If(art.equal(15).or(art.equal(16)),()=>{const u=q.div(64),leu=art.equal(16),z=schild.zeichen.sample(u).level(2),p=schild.plakate.sample(u).level(3).rgb,b=select(i.equal(0),t.mul(z.g.mul(.8)).add(z.r.mul(.9)),p).toVar();c.assign(select(leu,b.mul(t.mul(select(i.equal(0),float(0),float(1))).add(select(i.equal(0),float(1),float(0)))).mul(hell.mul(2.5).mul(vA)).add(b.mul(licht).mul(.4)),b.mul(licht.add(umg))))});
   });
   return vec4(min(c,vec3(12)),1)})();
  return m;
@@ -55,7 +55,7 @@ export const spiegelung=Fn(([P,n,rauh,V])=>{
  const c=spiegel.vp.mul(vec4(P,1)).toVar(),u0=c.xy.div(c.w).mul(vec2(.5,-.5)).add(.5).toVar(),f=V.xz.div(length(V.xz).max(.05)).toVar(),steil=clamp(V.y.negate(),.03,1).toVar(),z=spiegel.zoom.toVar();
  u0.addAssign(vec2(dot(n,vec2(f.y.negate(),f.x)).mul(steil).div(spiegel.seite),dot(n,f)).mul(z));
  const s=vec3(0).toVar(),N=float(spiegel.n).toVar(),r1=interleavedGradientNoise(screenCoordinate.add(fract(U.zeit.mul(7.77)).mul(171))).toVar(),r2=fract(r1.mul(37.7).add(.31)).toVar(),st=log2(max(rauh.mul(z).mul(spiegel.hoch).mul(1.6).div(N),1)).mul(.72).toVar();
- If(rauh.lessThan(.006),()=>{s.assign(bildT.sample(u0).level(0).rgb)}).Else(()=>{
+ If(rauh.lessThan(.006),()=>{s.assign(bildT.sample(u0.add(vec2(r1.sub(.5).div(spiegel.seite),r2.sub(.5)).mul(1.5).div(spiegel.hoch))).level(0).rgb)}).Else(()=>{
   Loop(int(spiegel.n),({i})=>{const p=float(i).add(r1).div(N).mul(2).sub(1).toVar(),g=p.div(float(1.12).sub(p.mul(p))).mul(.86).toVar(),q=fract(r2.add(float(i).mul(.618))).mul(2).sub(1);   // Gauss-aehnlich verteilte Neigungen
    s.addAssign(min(bildT.sample(u0.add(vec2(q.mul(steil).mul(1.1).div(spiegel.seite),g).mul(rauh.mul(z)))).level(st).rgb,vec3(5)))});s.divAssign(N)});
  return s});

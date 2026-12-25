@@ -17,6 +17,8 @@ import {bildBau,stimmung,B} from './bild.js';
 import {figuren} from './figuren.js';
 import {spielBau,spiel,fahrt,titel} from './spiel.js';
 import {fensterSetzen,stadtSetzen,geschichteBau,geschichte} from './geschichte.js';
+import {tafelBau,tafel} from './tafel.js';
+import {atomBau,atom} from './atom.js';
 import {KREIS,WELLE,HAUS,BLITZ} from './licht.js';
 import {A} from './ablauf.js';
 import {K} from './anschluss.js';
@@ -40,7 +42,7 @@ async function start(){
  const sonne=W.sonne=new SunLight(0xffffff,1);sonne.castShadow=true;sonne.shadow.camera.far=+q.get('sf')||150;sonne.shadow.camera.near=.5;sonne.shadow.mapSize.setScalar(+q.get('sm')||2048);sonne.shadow.normalBias=.04;sonne.shadow.radius=1.6;szene.add(sonne);
  sonne.shadow.autoUpdate=false;let nr=0;W.schattenTakt=1;W.takt.push(()=>{if(nr++%(W.zeit==='nacht'?W.schattenTakt*16:W.schattenTakt)===0)sonne.shadow.needsUpdate=true});   // Mondschatten sind schwach: selten neu
  rauschBild();ladeText('Straßen, Häuser und Himmel werden geladen …');
- await Promise.all([himmelBau(szene,R),schichtenLaden()]);await Promise.all([gelaendeBau(szene),schattenLaden()]);sonne.shadow._cameras.forEach(c=>c.layers.enable(1));spiegelBau();await Promise.all([stadtBau(szene),scanBau(szene),baumBau(szene)]);grasBau(szene);effekteBau(szene);geschichteBau();await spielBau(szene);
+ await Promise.all([himmelBau(szene,R),schichtenLaden()]);await Promise.all([gelaendeBau(szene),schattenLaden()]);sonne.shadow._cameras.forEach(c=>c.layers.enable(1));spiegelBau();await Promise.all([stadtBau(szene),scanBau(szene),baumBau(szene)]);grasBau(szene);effekteBau(szene);geschichteBau();tafelBau(szene);atomBau(szene);await spielBau(szene);
  szene.fogNode=nebelKnoten();
  bildBau(R,szene,kam);W.zeitGesetzt=z=>{stimmung(z);B.neustart();figuren.leucht.value=(W.zeit==='nacht'?1.1:.8)/z.belichtung;fensterSetzen()};
  const zeit=[q.get('zeit'),spiel.zeit].find(z=>ZEITEN[z])||'nacht';await zeitSetzen(zeit,szene);
@@ -49,7 +51,7 @@ async function start(){
  let t=performance.now();
  const bild=W.bild=dt=>{W.dt=dt;W.t+=dt;U.zeit.value=W.t;U.dt.value=dt;for(const f of (W.raum||W).takt)f(dt);spiegelBild();B.kette.render()};   // W.raum = Elementlabor, wenn man gerade drin ist
  if(q.has('s'))B.pass.setResolutionScale(+q.get('s'));
- Object.assign(window,{A,K,geschichte,stadtSetzen,ZEITEN,W,T,B,U,G,zeitSetzen,KREIS,WELLE,HAUS,BLITZ,spiegel,stadt,scan,gras,baum,effekte,figuren,spiel,guete,funken,O,labor,Ton,tierwelt});
+ Object.assign(window,{A,K,geschichte,stadtSetzen,ZEITEN,W,T,B,U,G,zeitSetzen,KREIS,WELLE,HAUS,BLITZ,spiegel,stadt,scan,gras,baum,effekte,figuren,spiel,guete,funken,O,labor,Ton,tierwelt,tafel,atom});
  if(q.has('test')){O.lade.remove();R.info.autoReset=false;window.lauf=async n=>{const z=[];for(let i=0;i<n;i++){const a=performance.now();R.info.reset();bild(1/30);await R.backend.device.queue.onSubmittedWorkDone();z.push(Math.round(performance.now()-a))}return z};window.BEREIT=1;return}
  gueteSetzen(q.has('stufe')?+q.get('stufe'):guete.stufe);if(q.has('stufe'))guete.auto=false;
  addEventListener('resize',()=>{kam.aspect=innerWidth/innerHeight;kam.updateProjectionMatrix();gueteSetzen(guete.stufe)});

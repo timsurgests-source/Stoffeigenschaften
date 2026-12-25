@@ -14,7 +14,7 @@ HAEUSER=[
 TAFEL=dict(x=0.,z=-24.,b=32.,y0=7.5,y1=24.5)                 # an der Front des Elementariums ueber dem Eingang
 TURM=dict(x0=-8.,x1=8.,z0=-46.,z1=-32.,h=60.)                # der Turm dahinter
 FLAMMEN=[(23.4,-17.,'Li'),(23.4,-10.,'Na'),(23.4,-3.,'K')]   # Flammenschalen vor dem Elementlabor
-ATOM=dict(x=83.,z=3.,r=9.,y=24.)                             # Atommodell ueber der Atomschmiede
+ATOM=dict(x=83.,z=3.,r=9.,y=28.)                             # Atommodell ueber der Atomschmiede
 _NEBEN=[                                                     # Nachbarhaeuser ohne Aufgabe: x0,x1,z0,z1,Hoehe
  (-72,-57,-73,-58,38),(-54,-39,-73,-58,54),(-36,-22,-73,-58,36),(-18,-2,-73,-58,37),(0,15,-73,-58,52),(18,32,-73,-58,50),(36,50,-73,-58,35),(-92,-78,-101,-83,67),(-72,-57,-101,-83,44),
  (-52,-38,-101,-83,45),(-32,-16,-101,-83,67),(-12,2,-101,-83,76),(8,22,-101,-83,54),(28,44,-101,-83,80),(48,64,-101,-83,43),(68,84,-101,-83,77),(88,103,-101,-83,43),(-112,-98,-128,-110,52),

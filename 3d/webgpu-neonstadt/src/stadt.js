@@ -61,7 +61,7 @@ function material(){
    If(ist(GLAS,LADEN,DUNKEL),()=>{
     const w=S.r.sample(q.mul(.9)).rg.sub(.5).mul(.05).add(S.r.sample(q.mul(.21).add(vT.gb)).ba.sub(.5).mul(.035)),n2=normalize(N.add(T_.mul(w.x)).add(B.mul(w.y))).toVar(),R=reflect(V,n2).toVar(),F=float(.05).add(pow(float(1).sub(clamp(dot(V,n2).negate(),0,1)),4.4).mul(.90)).toVar(),innen=vec3(.004).toVar();n.assign(n2);
     If(art.equal(GLAS),()=>{const an=fensterAn(vT.r,vI.w).mul(hell.mul(2.5)).toVar();If(weit.lessThan(75),()=>{innen.assign(zimmer(q,v,vT.gb,an))}).Else(()=>{innen.assign(zimmerFarbe(vT.gb).mul(vec3(.62,.52,.44)).mul(an).mul(smoothstep(.0,1.8,q.y).mul(.5).add(.5)).add(vec3(.003)))})});
-    If(art.equal(LADEN),()=>{const auf=smoothstep(0,.06,U.fenster);innen.assign(laden(q,v,vT.r.mul(32),floor(vT.g.mul(16)),vI.w).mul(mix(himmelGrob(vec3(0,1,0)).mul(.22),vec3(hell.mul(vT.b.mul(5.6))),auf)))});
+    If(art.equal(LADEN),()=>{const auf=smoothstep(0,.06,U.fenster);innen.assign(laden(q,v,vT.r.mul(32),floor(vT.g.mul(16)),vI.w).mul(mix(himmelGrob(vec3(0,1,0)).mul(.22),vec3(hell.mul(vT.b.mul(4.6))),auf)))});
     em.assign(innen.mul(float(1).sub(F)).add(nachtGlanz(R).mul(F).mul(mix(.4,1,smoothstep(.12,.55,ao)))).add(licht.mul(.004)));c.assign(vec3(.01));r.assign(.09);ao.assign(0)});
    If(art.equal(FASSADE),()=>{                                                  // Nachbarhaus: Mauer aus dem Texturstapel, Fenster aus der Rechnung, 16 cm tief in der Wand
     const y2=v.y.div(v.z.max(.15)).mul(.16),x2=v.x.div(v.z.max(.15)).mul(.16),wb=vT.r.mul(2.4).add(1.6).toVar(),a=fassadeMaske(q,wb,vT.g,vT.b,vI.w),b=fassadeMaske(q.add(vec2(x2,y2)),wb,vT.g,vT.b,vI.w),drin=a.in_.toVar(),tief_=b.in_.mul(drin).toVar();
@@ -69,8 +69,8 @@ function material(){
     If(tief_.greaterThan(.5),()=>{If(weit.lessThan(42),()=>{innen.assign(zimmer(vec2(l.x.mul(wb).mul(vT.g).add(1.6),l.y.mul(vT.b).mul(3.2).add(1.55)),v,vec2(fract(b.h.mul(91)),h2),an))}).Else(()=>{innen.assign(zimmerFarbe(vec2(fract(b.h.mul(91)),h2)).mul(vec3(.62,.52,.44)).mul(an).mul(smoothstep(-.6,.5,l.y).mul(.5).add(.5)).mul(mix(1,.55,step(fract(b.h.mul(13)),.4).mul(step(.12,l.x))))) })});
     const glas=innen.mul(float(1).sub(F)).add(nachtGlanz(R).mul(F)),ra=c.mul(.35).mul(licht.add(himmelGrob(N).mul(.25).mul(ao))),sims=smoothstep(.0,.05,abs(fract(q.y.div(3.2)).sub(.03))).mul(.35).add(.65);
     em.assign(select(tief_.greaterThan(.5),mix(glas,vec3(.05,.052,.06).mul(licht.add(himmelGrob(N).mul(.3))),b.rahmen),select(drin.greaterThan(.5),ra,em.mul(sims))));c.mulAssign(float(1).sub(drin).mul(sims));ao.mulAssign(float(1).sub(drin))});
-   If(art.equal(ROEHRE),()=>{const co=clamp(dot(V,N).negate(),0,1),mitte=g0.mul(1.05).add(max(g0.r,max(g0.g,g0.b)).mul(.30).mul(pow(co,3)));em.assign(mitte.mul(vA).mul(hell.mul(5.4)).add(vec3(.30,.30,.32).mul(licht.add(himmelGrob(N).mul(.4))).mul(vA.oneMinus())));c.assign(vec3(.02));r.assign(.25)});
-   If(ist(LAMPE,LEUCHT,FEUER),()=>{const st=select(art.equal(LAMPE),float(6.5),select(art.equal(FEUER),float(4).mul(S.r.sample(q.mul(1.9).add(vec2(U.zeit.mul(.05),U.zeit.mul(-.09)))).r.mul(1.4).add(.3)),float(3.4)));em.assign(g0.mul(vA).mul(hell.mul(st)).add(g0.mul(.25).add(.05).mul(licht.add(himmelGrob(N).mul(.4)).mul(.6))));c.assign(g0.mul(.2));r.assign(.35)});
+   If(art.equal(ROEHRE),()=>{const co=clamp(dot(V,N).negate(),0,1),mitte=g0.mul(co.mul(.25).add(.78)).add(max(g0.r,max(g0.g,g0.b)).mul(.15).mul(pow(co,5)));em.assign(mitte.mul(vA).mul(hell.mul(4.0)).add(vec3(.30,.30,.32).mul(licht.add(himmelGrob(N).mul(.4))).mul(vA.oneMinus())));c.assign(vec3(.02));r.assign(.25)});
+   If(ist(LAMPE,LEUCHT,FEUER),()=>{const st=select(art.equal(LAMPE),float(4.6),select(art.equal(FEUER),float(4).mul(S.r.sample(q.mul(1.9).add(vec2(U.zeit.mul(.05),U.zeit.mul(-.09)))).r.mul(1.4).add(.3)),float(3.0)));em.assign(g0.mul(vA).mul(hell.mul(st)).add(g0.mul(.25).add(.05).mul(licht.add(himmelGrob(N).mul(.4)).mul(.6))));c.assign(g0.mul(.2));r.assign(.35)});
    If(art.equal(WASSER),()=>{em.assign(becken(P,V,step(.5,vI.w),vT.a.mul(vA),licht));c.assign(vec3(0));r.assign(1);ao.assign(0)});
    If(ist(LACK,BLANK),()=>{ // Lack und Glasur, blankes Metall: spiegeln Himmel und Lichter der Stadt
     const me=art.equal(BLANK).select(float(1),float(0)).toVar(),w=S.r.sample(P.xz.add(P.y).mul(.31)).rg.sub(.5).mul(mix(.05,.10,me));n.assign(normalize(N.add(vec3(w.x,0,w.y))));const R=reflect(V,n).toVar(),co=clamp(dot(V,n).negate(),0,1),F=mix(float(.045).add(pow(float(1).sub(co),4.6).mul(.80)),float(1),me).toVar();
@@ -85,8 +85,8 @@ function material(){
     em.assign(g0.mul(pow(co,1.5).mul(.85).add(.22)).mul(zieh).mul(vA).mul(hell.mul(3.4)).add(nachtGlanz(R).mul(F)).add(licht.add(himmelGrob(N)).mul(.03)));c.assign(vec3(.01));r.assign(.08);ao.assign(0)});
    If(ist(BILD,LBILD),()=>{ // Bilderbogen: Schicht 0 = Elementzeichen, 1 = Plakate
     const k=q.div(64),gx_=dx.div(64),gy_=dy.div(64),z=schild.zeichen.sample(k).grad(gx_,gy_).toVar(),p=schild.plakate.sample(k).grad(gx_,gy_).rgb.toVar(),el=i.equal(0),lb=art.equal(LBILD);
-    const an_=select(el,g0.mul(z.g.mul(.85)).add(vec3(1,.96,.90).mul(z.r)),p.mul(g0)),aus=select(el,vec3(.035,.035,.042).add(g0.mul(z.g.mul(.10))).add(z.r.mul(.16)),p.mul(.55)).toVar(),R=reflect(V,N),F=float(.04).add(pow(float(1).sub(clamp(v.z,0,1)),5).mul(.7));
-    c.assign(select(lb,aus,p.mul(g0)));r.assign(select(lb,float(.22),float(.62)));em.assign(c.mul(licht));If(lb,()=>{em.addAssign(an_.mul(vA).mul(hell.mul(3.3)).add(nachtGlanz(R).mul(F)))})});
+    const an_=select(el,g0.mul(z.g.mul(.70)).add(vec3(1,.96,.90).mul(z.r.mul(.85))),p.mul(g0)),aus=select(el,vec3(.035,.035,.042).add(g0.mul(z.g.mul(.10))).add(z.r.mul(.16)),p.mul(.55)).toVar(),R=reflect(V,N),F=float(.04).add(pow(float(1).sub(clamp(v.z,0,1)),5).mul(.7));
+    c.assign(select(lb,aus,p.mul(g0)));r.assign(select(lb,float(.22),float(.62)));em.assign(c.mul(licht));If(lb,()=>{em.addAssign(an_.mul(vA).mul(hell.mul(2.7)).add(nachtGlanz(R).mul(F)))})});
   });
   return Erg(max(c,0),clamp(r,.05,1),n,min(em,vec3(40)),ao);
  })().toVar();
