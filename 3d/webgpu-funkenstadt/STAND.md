@@ -49,6 +49,8 @@ Das bisherige Funkenstadt (`3d/welt.html?w=3`) bleibt, die neue Stadt ist im Spi
 - `src/scan.js`, `bau/schattennetz.mjs`: Auch gescannte Gegenstände werfen Schatten über ein vereinfachtes Netz. Das fast ebene Gelände wirft keinen Schatten (`src/gelaende.js`).
 - `src/baeume.js`: Stamm und Laub genau zwischen Kamera und Figur werden durchsichtig (`U.loch`), sonst stünde man oft verdeckt hinter einem Baum.
 - `src/gras.js`: Ein Kommentar verschluckte die Zeile mit `m.normalNode` (Richtung der Halme fürs Licht), das Gras war dadurch zu dunkel. **Im Salzhafen (`../webgpu/src/gras.js`, Zeile 58) steht das noch so.**
+- `src/bild.js`, `src/welt.js` (`funkeln`, `schein`), `bau/buendeln.mjs`: Die Glättung über mehrere Bilder zerlegte schnelle Funken in Kringel, und die Nachschärfung machte schwarze Löcher daraus.
+  Schnelles Licht trägt jetzt ein Merkmal und wird frisch gezeigt, Lichtscheine und Rauch schreiben keine Bewegungsdaten mehr (dahinter wurden Häuser beim Gehen körnig). **Im Salzhafen ist die Bildkette noch wie vorher.**
 - `src/figuren.js`: Platz für 1536 statt 1152 Knochen, sonst fehlen Figuren, wenn alle Stoffmon entwickelt sind.
 - `src/ablauf.js`: Nach jedem Fenster wird geprüft, ob sich ein Stoffmon entwickelt hat (`monStand`), nicht erst nach dem Neuladen.
 - `src/stadt.js`: In die Zimmer hinter den Fenstern fällt am Tag Himmelslicht, vorher waren sie schwarz.

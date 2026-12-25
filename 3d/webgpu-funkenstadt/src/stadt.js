@@ -1,7 +1,7 @@
 // Stadt: ein Material fuer alle Bauteile (24 Oberflaechen aus dem Texturstapel), Fensterglas mit Zimmern dahinter, Glut, Neon, Lampen, Laborkolben
 import * as T from 'three/webgpu';
 import {Fn,If,vec2,vec3,vec4,float,int,attribute,varying,uv,mix,max,min,dot,cross,sign,smoothstep,clamp,normalize,dFdx,dFdy,cameraViewMatrix,cameraPosition,positionWorld,normalWorldGeometry,struct,uniform,abs,floor,fract,sin,pow,reflect,exp,step,select,hash,positionLocal,cameraProjectionMatrix,modelWorldMatrix,length} from 'three/tsl';
-import {W,U,lade} from './welt.js';
+import {W,U,lade,schein} from './welt.js';
 import {S,nPack,NAMEN} from './schichten.js';
 import {netzLaden,netzSetzen} from './netze.js';
 import {himmelFarbe,himmelGrob} from './himmel.js';
@@ -75,7 +75,7 @@ export async function stadtBau(szene){
  // Lichtschein um die Lampen: Gas (warm, immer), Strom (heller, ab Kapitel 3), Baustellenlicht (verschwindet mit seinem Kapitel)
  const lm=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false,blending:T.AdditiveBlending}),ec=attribute('ecke','vec4'),vE=varying(ec,'vEcke');
  lm.vertexNode=Fn(()=>{const c=cameraViewMatrix.mul(vec4(positionLocal,1)).toVar(),d=c.z.negate();c.xy.addAssign(ec.xy.mul(ec.z.sqrt()).mul(float(.92).add(d.mul(.0105))));c.z.addAssign(.35);return cameraProjectionMatrix.mul(c)})();
- lm.colorNode=Fn(()=>{const d=length(vE.xy),a=pow(max(float(1).sub(d),0),2.6).mul(.42).add(pow(max(float(1).sub(d.mul(2.6)),0),3).mul(1.1));return vec4(mix(vec3(1,.56,.22).mul(U.lampen),vec3(1,.80,.55).mul(U.strom),vE.w).mul(a).mul(1.4),1)})();
+ lm.colorNode=Fn(()=>{const d=length(vE.xy),a=pow(max(float(1).sub(d),0),2.6).mul(.42).add(pow(max(float(1).sub(d.mul(2.6)),0),3).mul(1.1));return schein(mix(vec3(1,.56,.22).mul(U.lampen),vec3(1,.80,.55).mul(U.strom),vE.w).mul(a).mul(1.4))})();lm.ohneBewegung=true;
  const gruppen={};for(const l of inf.lampen)(gruppen[l[5]||'']??=[]).push(l);
  for(const k in gruppen){const p=[],e=[],ix=[];gruppen[k].forEach((l,i)=>{for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]]){p.push(l[0],l[1],l[2]);e.push(a,b,Math.min(l[3],1.6),l[4]?1:0)}const o=i*4;ix.push(o,o+1,o+2,o,o+2,o+3)});
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('ecke',new T.Float32BufferAttribute(e,4));g.setIndex(ix);const lx=new T.Mesh(g,lm);lx.frustumCulled=false;lx.renderOrder=30;lx.name='Laternenschein '+k;szene.add(lx);if(k)(stadt.wechsel[k]??={vor:[],nach:[]}).vor.push(lx)}

@@ -90,7 +90,7 @@ async function bauen(){
  const lm=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,depthTest:false,fog:false,blending:T.AdditiveBlending,side:T.BackSide});
  lm.colorNode=Fn(()=>{const V_=positionWorld.sub(cameraPosition).toVar(),weit=length(V_).toVar(),d=V_.div(weit).toVar(),z=tiefeZu(TZ.sample(screenUV).level(0).r).negate().mul(weit).div(positionView.z.negate()).toVar(),l=min(weit,z).toVar(),sd=L.richtung,j=interleavedGradientNoise(screenCoordinate.add(fract(U.zeit.mul(3.77)).mul(131))),sum=float(0).toVar();
   Loop(14,({i})=>{const p=cameraPosition.add(d.mul(l.mul(float(i).add(j).div(14)))).toVar(),w=p.x.add(.25).div(sd.x.negate()).max(0).toVar(),y=p.y.add(sd.y.mul(w)),zz=p.z.add(sd.z.mul(w)),st=S.r.sample(vec2(p.x.add(U.zeit.mul(.011)),p.y.add(p.z)).mul(.42)).r.mul(.9).add(.55);sum.addAssign(fensterMaske(zz,y,w.mul(.012).add(.012)).mul(st).mul(exp(w.mul(-.16))))});
-  const ph=pow(max(dot(d,sd),0),5).mul(1.6).add(.42);return vec4(L.sonne.mul(sum.div(14)).mul(l).mul(ph).mul(L.strahl).mul(.0062),1)})();
+  const ph=pow(max(dot(d,sd),0),5).mul(1.6).add(.42);return vec4(L.sonne.mul(sum.div(14)).mul(l).mul(ph).mul(L.strahl).mul(.0062*64),1/64)})();lm.ohneBewegung=true;
  const lb=new T.Mesh(new T.BoxGeometry(7.0,3.9,6.2),lm);lb.position.set(3.5,1.95,0);lb.renderOrder=40;lb.name='Lichtstrahlen';s.add(lb);raum.strahlen=lb;
  staub(s);return raum;
 }

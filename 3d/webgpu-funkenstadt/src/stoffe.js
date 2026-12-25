@@ -2,7 +2,7 @@
 import * as T from 'three/webgpu';
 import {Fn,If,Loop,vec2,vec3,vec4,float,attribute,varying,uv,mix,max,min,dot,smoothstep,clamp,normalize,cameraViewMatrix,cameraProjectionMatrix,cameraPosition,positionWorld,positionLocal,positionView,normalWorldGeometry,normalLocal,modelWorldMatrix,faceDirection,pow,select,uniform,reflect,refract,length,abs,exp,sin,cos,fract,floor,hash,screenUV,atan,sqrt,step,vertexColor,dFdx,dFdy,struct} from 'three/tsl';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {W,U,klemm,zufall} from './welt.js';
+import {W,U,klemm,zufall,funkeln} from './welt.js';
 import {S} from './schichten.js';
 import {SZ,TZ,tiefeZu} from './wasser.js';
 import {spiegel,kasten,raumFarben as L} from './laborraum.js';
@@ -249,7 +249,7 @@ let blasenM=null;export class Blasen{
 // ---------- Leuchtpunkte: Funken, Lichtschein um Lampe und Glut ----------
 let glimmM=null;export class Glimmer{
  constructor(n){this.n=n;this.o=new Float32Array(n*4);this.f=new Float32Array(n*4);const g=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(1,1));this.oA=new T.InstancedBufferAttribute(this.o,4);this.fA=new T.InstancedBufferAttribute(this.f,4);g.setAttribute('ort',this.oA);g.setAttribute('schein',this.fA);const o=attribute('ort','vec4'),c=varying(attribute('schein','vec4'),'vSchein'),neu=!glimmM,m=glimmM||=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false,blending:T.AdditiveBlending});
-  if(neu){m.vertexNode=Fn(()=>{const q=cameraViewMatrix.mul(vec4(o.xyz,1)).toVar();q.xy.addAssign(attribute('position','vec3').xy.mul(o.w));return cameraProjectionMatrix.mul(q)})();m.colorNode=Fn(()=>{const d=length(uv().sub(.5)).mul(2).toVar();return vec4(c.rgb.mul(mix(exp(d.mul(d).mul(-16)),pow(smoothstep(1,0,d),3).mul(.8),c.a)),1)})()}      // a = 0: scharfer Funke, 1: weicher Schein
+  if(neu){m.vertexNode=Fn(()=>{const q=cameraViewMatrix.mul(vec4(o.xyz,1)).toVar();q.xy.addAssign(attribute('position','vec3').xy.mul(o.w));return cameraProjectionMatrix.mul(q)})();m.colorNode=Fn(()=>{const d=length(uv().sub(.5)).mul(2).toVar();const f=c.rgb.mul(mix(exp(d.mul(d).mul(-16)),pow(smoothstep(1,0,d),3).mul(.8),c.a));return select(c.a.lessThan(.5),funkeln(f),vec4(f,1))})()}      // a = 0: scharfer Funke, 1: weicher Schein
   this.m=new T.Mesh(g,m);this.m.frustumCulled=false;this.m.renderOrder=35;this.m.visible=false;const r=zufall(13);this.r=[...Array(n)].map(()=>[r(),r(),r(),r()])}
  setze(f){let n=0;for(let i=0;i<this.n;i++){const q=f(i,this.r[i]);if(!q)continue;this.o.set(q[0].toArray(),n*4);this.o[n*4+3]=q[1];this.f.set([...q[2],q[3]||0],n*4);n++}this.m.geometry.instanceCount=n;this.m.visible=n>0;this.oA.needsUpdate=this.fA.needsUpdate=true}
 }
