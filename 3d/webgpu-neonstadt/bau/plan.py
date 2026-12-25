@@ -1,74 +1,70 @@
-# Lageplan "Funkenstadt zur blauen Stunde" (Meter; x = Osten, z = Sueden, y = oben). Die Mitte ist der Funkenturm auf dem Marktplatz
-import math
-BODEN=3.0                        # Hoehe der Stadt
-WASSER=1.55                      # Wasserspiegel in Kanal und Teich
-TURM=(0.,1.)
-KANAL=dict(x0=-40.,x1=-32.,z0=-131.,z1=24.,zw=46.)      # senkrechte Ufermauern; die Westmauer reicht am Teich weiter bis zw
-TEICH=[(-40,20),(-32,20),(-31.5,24),(-27,28),(-20.5,34),(-17,43),(-18.5,53),(-26,60),(-34,60.5),(-39.5,56),(-40,47)]
-BRUECKE=dict(z0=-3.,z1=5.);STEG=dict(z0=24.6,z1=27.2)    # Hauptbruecke in der Achse der Voltastrasse, Eisensteg am Teich
-MARKT=(-32.,25.,-20.,22.)
-VIADUKT=dict(z0=-62.,z1=-57.,h=8.6,teil=10.4)            # Bahnviadukt am Nordrand
-# Haeuser: Mitte der Front (cx,cz), Blickrichtung g (0 = Westen, 90 = Sueden, 180 = Osten, 270 = Norden), Breite b, Tiefe t
+# Lageplan "Neonstadt, Nacht nach dem Regen" (Meter; x = Osten, z = Sueden, y = oben). Die Mitte ist der Platz vor der grossen Tafel, vier Achsen enden an einem Blickfang
+import math,random
+BODEN=3.0                        # Hoehe der Stadt; alles Feste ist genau eben, sonst stimmt die Spiegelung im nassen Boden nicht
+PLATZ=(-26.,26.,-24.,24.);BECKEN=(-13.,13.,-16.5,-9.5)       # x0,x1,z0,z1; flaches Spiegelbecken vor der Tafel
+def _h(n,typ,cx,cz,g,b,t,h,**k):return dict(n=n,typ=typ,cx=float(cx),cz=float(cz),g=g,b=float(b),t=float(t),h=float(h),**k)
+# Haeuser: Mitte der Front (cx,cz), Blickrichtung g (0 = Westen, 90 = Sueden, 180 = Osten, 270 = Norden), Breite b, Tiefe t, Hoehe h
 HAEUSER=[
- dict(n='labor',typ='labor',cx=-16.,cz=-20.,g=90,b=18.,t=13.),
- dict(n='rathaus',typ='rathaus',cx=11.,cz=-20.,g=90,b=24.,t=15.),
- dict(n='baeckerei',typ='baeckerei',cx=-47.,cz=-26.5,g=180,b=13.,t=12.),
- dict(n='kueche',typ='kueche',cx=-47.,cz=-40.5,g=180,b=11.,t=9.),
- dict(n='schmiede',typ='schmiede',cx=-47.,cz=14.,g=180,b=14.,t=12.),
- dict(n='eisdiele',typ='eisdiele',cx=-47.,cz=38.,g=180,b=12.,t=9.),
- dict(n='batterie',typ='batterie',cx=53.,cz=-6.,g=90,b=22.,t=14.),
- dict(n='feuerwerk',typ='feuerwerk',cx=46.,cz=39.,g=0,b=18.,t=13.),
- dict(n='kino',typ='kino',cx=25.,cz=13.,g=0,b=12.,t=14.),
- dict(n='ne1',typ='stadthaus',cx=25.,cz=-16.,g=0,b=8.,t=12.),
- dict(n='ne2',typ='stadthaus',cx=25.,cz=-8.5,g=0,b=7.,t=12.),
- dict(n='s1',typ='stadthaus',cx=-20.,cz=22.,g=270,b=8.,t=11.),
- dict(n='s2',typ='stadthaus',cx=-12.,cz=22.,g=270,b=8.,t=11.),
- dict(n='s3',typ='stadthaus',cx=13.5,cz=22.,g=270,b=11.,t=11.),
- dict(n='w1',typ='stadthaus',cx=-47.,cz=-10.5,g=180,b=11.,t=11.),
- dict(n='w2',typ='stadthaus',cx=-47.,cz=25.5,g=180,b=8.,t=11.),
- dict(n='e1',typ='stadthaus',cx=50.,cz=7.5,g=270,b=13.,t=11.),
+ _h('elementarium','elementarium',0,-24,90,40,22,26),_h('elementlabor','elementlabor',26,-10,0,18,14,16),_h('archiv','archiv',26,15.5,0,17,13,18),_h('leuchtwerk','leuchtwerk',-26,-10,180,18,15,16),
+ _h('elektroladen','elektroladen',-26,12,180,10,10,14),_h('atomschmiede','atomschmiede',74,3,0,22,18,14),_h('kernlabor','kernlabor',62,-38,90,20,16,12),_h('rohstoffamt','rohstoffamt',7,45,0,18,15,24),_h('saline','saline',-60,-2,90,18,13,11),
+ _h('s1','hochhaus',-17,24,270,18,12,30),_h('s2','hochhaus',17,24,270,18,12,34),_h('w0','hochhaus',-26,21,180,8,10,24),_h('l2','hochhaus',-7,42,180,12,12,28),_h('l4','hochhaus',-7,63,180,14,12,36),_h('l6','hochhaus',-7,78,180,16,12,26),
+ _h('l3','hochhaus',7,67,0,15,13,30),_h('l5','hochhaus',7,81,0,13,13,38),_h('e1','hochhaus',49,-1,90,14,12,30),_h('e2','hochhaus',64,-1,90,12,12,22),_h('e3','hochhaus',48,7,270,14,12,26),_h('e4','hochhaus',66,7,270,12,12,32),
+ _h('w1','hochhaus',-46,7,270,13,11,24),_h('w2','hochhaus',-61,7,270,12,11,18),_h('nw1','hochhaus',-42,-28,90,14,12,36),_h('ne1','hochhaus',42,-34,90,12,12,40),_h('nw2','hochhaus',-60,-30,90,14,12,26),
 ]
-NEBEN=[                                          # Nachbarhaeuser ohne Aufgabe: machen aus der Mitte eine Stadt
- dict(n='o1',typ='stadthaus',cx=91.,cz=-6.2,g=90,b=12.,t=11.),dict(n='o2',typ='stadthaus',cx=103.5,cz=-6.2,g=90,b=13.,t=11.),dict(n='o3',typ='stadthaus',cx=116.,cz=-6.2,g=90,b=12.,t=11.),
- dict(n='o4',typ='stadthaus',cx=107.,cz=8.2,g=270,b=13.,t=11.),dict(n='o5',typ='stadthaus',cx=119.5,cz=8.2,g=270,b=12.,t=11.),
- dict(n='nw1',typ='stadthaus',cx=-66.,cz=-40.5,g=180,b=13.,t=11.),dict(n='n1',typ='stadthaus',cx=31.,cz=-34.5,g=270,b=11.,t=11.),
+TAFEL=dict(x=0.,z=-24.,b=32.,y0=7.5,y1=24.5)                 # an der Front des Elementariums ueber dem Eingang
+TURM=dict(x0=-8.,x1=8.,z0=-46.,z1=-32.,h=60.)                # der Turm dahinter
+FLAMMEN=[(23.4,-17.,'Li'),(23.4,-10.,'Na'),(23.4,-3.,'K')]   # Flammenschalen vor dem Elementlabor
+ATOM=dict(x=83.,z=3.,r=9.,y=24.)                             # Atommodell ueber der Atomschmiede
+_NEBEN=[                                                     # Nachbarhaeuser ohne Aufgabe: x0,x1,z0,z1,Hoehe
+ (-72,-57,-73,-58,38),(-54,-39,-73,-58,54),(-36,-22,-73,-58,36),(-18,-2,-73,-58,37),(0,15,-73,-58,52),(18,32,-73,-58,50),(36,50,-73,-58,35),(-92,-78,-101,-83,67),(-72,-57,-101,-83,44),
+ (-52,-38,-101,-83,45),(-32,-16,-101,-83,67),(-12,2,-101,-83,76),(8,22,-101,-83,54),(28,44,-101,-83,80),(48,64,-101,-83,43),(68,84,-101,-83,77),(88,103,-101,-83,43),(-112,-98,-128,-110,52),
+ (-92,-76,-128,-110,58),(-72,-57,-128,-110,76),(-52,-38,-128,-110,84),(-32,-18,-128,-110,86),(-12,3,-128,-110,85),(8,24,-128,-110,61),(28,42,-128,-110,87),(48,64,-128,-110,90),
+ (68,82,-128,-110,73),(88,102,-128,-110,85),(108,124,-128,-110,54),(-124,-108,104,118,21),(-106,-90,104,118,26),(-88,-73,104,118,41),(-70,-54,104,118,33),(-52,-37,104,118,34),
+ (-34,-18,104,118,34),(-16,-1,104,118,29),(2,16,104,118,25),(20,36,104,118,27),(38,52,104,118,38),(56,71,104,118,36),(74,89,104,118,30),(92,108,104,118,34),(110,125,104,118,39),
+ (-124,-110,76,89,17),(-106,-90,76,89,22),(-88,-74,76,89,28),(52,67,76,89,22),(70,85,76,89,31),(88,102,76,89,20),(106,122,76,89,28),(104,120,-74,-59,45),(104,120,-52,-37,46),
+ (104,120,-8,7,55),(104,120,10,25,53),(104,120,28,43,28),(104,120,46,61,29),(-122,-108,-64,-49,24),(-104,-90,-64,-49,31),(-86,-72,-64,-49,38),(-122,-108,36,51,37),(-104,-90,36,51,18),
+ (-86,-72,30,45,17),(-122,-108,55,70,39),(-104,-90,55,70,38),(-86,-72,52,67,25),
 ]
+def _block(i,q):
+    x0,x1,z0,z1,h=q;mx,mz=(x0+x1)/2,(z0+z1)/2;g=270 if mz>100 else 90 if mz>70 or (mz<-50 and not (abs(mx)>=100 and mz>-80)) else 0 if mx>0 else 180
+    return _h(f'b{i}','block',mx if g in (90,270) else x0 if g==0 else x1,mz if g in (0,180) else z1 if g==90 else z0,g,(x1-x0) if g in (90,270) else (z1-z0),(z1-z0) if g in (90,270) else (x1-x0),h)
+NEBEN=[_block(i,q) for i,q in enumerate(_NEBEN)]
 def rechteck(q,r=0.):                            # Grundriss als (x0,x1,z0,z1)
     s,c=round(math.sin(math.radians(q['g']))),round(math.cos(math.radians(q['g'])));w=(-c,s);x,z=q['cx'],q['cz'];b,t=q['b']/2,q['t']
     xs=(x-t*w[0],x) if w[0] else (x-b,x+b);zs=(z-t*w[1],z) if w[1] else (z-b,z+b);return min(xs)-r,max(xs)+r,min(zs)-r,max(zs)+r
 HAUS={q['n']:q for q in HAEUSER+NEBEN}
-PARK=dict(x0=-15.,x1=30.,z0=35.,z1=72.);PAVILLON=(0.,54.)
-GRILL=(37.,53.);SPORT=dict(x0=-14.,x1=28.,z0=78.,z1=106.);TESTFELD=dict(x0=66.,x1=106.,z0=34.,z1=68.)
-GARTEN=dict(x0=-96.,x1=-68.,z0=-32.,z1=-8.);UMSPANN=dict(x0=67.,x1=81.,z0=-21.,z1=-7.);PARKPLATZ=dict(x0=74.,x1=98.,z0=10.5,z1=27.)
-HALTE=dict(x=61.5,z=8.6);BUS=dict(x=58.5,z=4.6)
-HOHES_GRAS=[(64.,93.,30.,21.),(-88.,40.,24.,25.)]        # zwei Gebiete fuer die Stoffmon: Funkenfeld und Morgenwiese (Mitte, Halbachsen)
-KRAFTWERK=(470.,-6.);GUETERHOF=dict(x0=46.,x1=80.,z0=-53.,z1=-25.)
-# Wege: Art, Mittellinie, halbe Breite
+SALZBERG=dict(x=-98.,z=-1.,r=24.,h=19.);HOEHLE=dict(x=-96.,z=-1.,rx=15.5,rz=11.5,h=8.5,tor=(-73.,2.))      # weisser Salzberg mit Salzhoehle zum Hineingehen, der Gang liegt in der Achse der Weststrasse
+SCHWIMMBAD=(-64.,-26.,43.,70.);POOL=(-57.,-32.,50.,62.)
+GRAS=dict(u=(58.,51.,27.,19.),k=(-96.,-1.,14.,10.));HOHES_GRAS=[GRAS['u']]                                 # Gebiete der Stoffmon (Mitte, Halbachsen); in der Hoehle wachsen Salzkristalle statt Gras
+HALTE=dict(x=12.,z=90.);BUS=dict(x=5.,z=94.)
+LATERNEN=[(-5.6,30.+9*i,0) for i in range(7)]+[(5.6,34.5+9*i,180) for i in range(7)]                        # Natriumlaternen der Lichterstrasse (Richtung des Arms: 0 = nach Osten)
+# Strassen: Art, Mittellinie, halbe Breite. Die erste ist die Lichterstrasse
+STRASSEN=[
+ ('asphalt',[(0,24),(0,92)],4.1),('asphalt',[(26,3),(74,3)],2.6),('asphalt',[(-26,3),(-74,3)],2.6),('asphalt',[(-140,97),(140,97)],5.5),('asphalt',[(-23.4,-26),(-23.4,-50),(23.4,-50),(23.4,-26)],2.2),
+ ('asphalt',[(26,-29.4),(52,-29),(68,-25.6),(72,-19),(72,-1)],1.9),('asphalt',[(-24,-24.6),(-46,-23),(-46,0)],2.2),
+ ('asphalt',[(-140,-78.5),(140,-78.5)],4.),('asphalt',[(-140,-105.5),(140,-105.5)],4.),
+]
+# Wege durch die Parks: Art, Mittellinie, halbe Breite
 WEGE=[
- ('kies',[(0,33),(0,47)],2.1),('kies',[(7.6*math.cos(a*math.pi/12),54+7.6*math.sin(a*math.pi/12)) for a in range(25)],1.5),('kies',[(0,61.5),(-.5,70),(0,78)],1.8),
- ('kies',[(7.6,54),(17,52.5),(27,52.5),(37,53)],1.4),('kies',[(37,53),(42,50.5),(44,47)],1.4),
- ('kies',[(-5.6,49),(-11,46),(-13.6,50),(-13.4,58),(-20,64.6),(-30,65.6),(-40,62),(-44.5,54),(-44.5,45)],1.3),
- ('kies',[(1,38),(14,37),(24,34)],1.3),
- ('weg',[(0,74),(18,74.5),(32,76),(40,82),(52,88)],1.2),('weg',[(52,88),(66,90),(82,96)],.8),
- ('weg',[(-59,1),(-66,4),(-72,14),(-78,26)],1.5),('weg',[(-78,26),(-86,40),(-96,52)],.8),('kies',[(-66,3),(-70,-4),(-74,-10),(-82,-19.5)],1.3),
- ('weg',[(-44.5,47),(-54,50),(-66,49),(-76,44)],1.1),
- ('weg',[(59,50),(66,51.5),(74,52)],1.3),
+ ('sechseck',[(-7,52),(-27,52)],2.),('sechseck',[(7,57.2),(22,57),(34,54)],2.),('sechseck',[(57.5,7),(57.5,20),(58,32)],1.8),('kies',[(-29,71),(-29,92)],1.5),('kies',[(84,50),(95,32),(96.5,-8),(100,-19)],1.5),('sechseck',[(62,-28),(62,-38)],1.8),
+ ('kies',[(46,72),(36,84),(30,93)],1.5),('kies',[(34,54),(42,57),(50,55),(58,51),(66,52),(76,54),(84,50)],1.1),('kies',[(58,32),(57,42),(58,51),(56,62),(46,72)],1.1),('kies',[(-29,74),(-44,76),(-58,75.5)],1.2),
+ ('kies',[(-46,-22),(-51,-38),(-60,-47),(-70,-46.5)],1.2),('kies',[(100,-19),(92,-30),(80,-34),(66,-33)],1.3),
 ]
-STRASSEN=[                                       # Reihenpflaster (4) und Asphalt (3)
- ('strasse',[(-43.6,-56),(-43.6,46)],3.7),('strasse',[(-64,1),(-40,1)],4.2),('strasse',[(23.4,20),(24.5,27),(31,34),(44,39)],3.1),('strasse',[(-4,-20),(-4,-48)],3.0),
- ('strasse',[(-31,-47.5),(40,-47.5)],5.5),('strasse',[(39.6,-50),(39.6,40)],2.6),
- ('asphalt',[(25,1),(131,1)],4.0),
-]
-
-# Baeume und Buesche von Hand: (Art, x, z, Groesse)
-BAEUME=[('linde1',-19.6,-12.6,.95),('linde0',-27.6,-11.8,.80),('linde2',-13.0,13.2,.88),('linde0',12.6,14.4,.86),('linde1',19.4,-13.0,.80),('linde2',-6.2,23.8,.84),('linde0',6.2,23.8,.86),('linde1',-6.2,31.4,.90),('linde2',6.2,31.4,.88),
- ('linde0',-41.4,-43.8,.72),('linde2',-41.4,-28.6,.74),('linde1',-41.4,-17.6,.70),('linde0',-41.4,14.8,.72),('linde2',-41.4,28.0,.74),('linde1',-29.2,-27.0,.74),('linde0',-29.2,-39.8,.80),
- ('linde1',-20.5,-36.8,.95),('linde2',-10.8,-36.9,.90),('linde0',4.6,-38.2,.90),('linde1',18.5,-38.2,.95),('linde0',-29.4,-52.8,.85),('linde2',44.6,-37.6,.9),('linde1',44.8,-19.6,.75),
- ('linde0',59.4,16.4,.95),('linde2',65.4,17.4,1.05),('linde1',70.6,17.6,.9),('linde0',51.4,22.6,1.0),('linde2',46.0,24.8,.85),('linde1',74.6,31.4,.95),('linde0',84.4,30.8,1.0),('linde2',94.2,30.6,.9),('linde1',62.4,28.6,1.1),('linde0',101.6,24.2,1.0),('linde2',109.6,24.6,1.05),('linde1',86.2,-15.4,.9),('linde0',100.8,-22.4,1.05),('linde2',112.4,-22.0,1.0),
- ('linde0',-13.4,45.4,1.0),('linde1',13.8,41.4,1.05),('linde2',14.2,60.8,1.0),('linde0',-12.8,63.8,1.05),('linde1',22.4,43.6,.95),('linde2',28.6,57.6,1.0),('linde0',24.6,64.4,1.1),('linde1',-5.8,69.8,.95),('linde2',7.4,69.4,1.0),('linde1',-13.8,36.4,.95),('linde0',31.8,41.0,.9),('linde2',44.8,59.4,1.05),('linde1',35.4,66.4,1.1),('linde0',51.6,53.6,.95),('linde2',40.6,45.6,.8),
- ('linde2',-46.2,61.4,1.0),('linde0',-39.4,68.6,1.1),('linde1',-23.6,72.0,1.0),('linde2',-14.8,54.2,.85),('linde0',-50.2,52.4,.95),('linde1',-60.4,24.6,1.05),('linde2',-64.4,16.4,.95),('linde0',-59.6,-11.4,.9),('linde1',-63.6,-22.4,.85),('linde2',-100.4,-20.6,1.1),('linde0',-99.2,-6.4,1.0),('linde1',-83.6,-38.4,1.05),('linde2',-74.4,-38.6,.95),('linde1',-68.4,5.4,.9),
- ('linde0',-22.6,81.0,1.05),('linde1',-23.4,95.6,1.1),('linde2',36.4,92.4,1.05),('linde0',37.4,79.8,1.0),('linde1',62.6,37.0,.95),('linde2',60.4,61.6,1.0),
- ('kiefer0',-44.6,-69.6,1.0),('kiefer1',-24.6,-70.4,1.05),('kiefer0',12.6,-70.6,.95),('kiefer1',14.4,-88.4,1.1),('kiefer0',52.4,-74.6,1.0),('kiefer1',-79.4,-70.2,1.05),('linde0',-92.6,-68.6,1.0),('linde1',100.4,-66.4,1.05),('linde2',103.4,-44.6,1.1),('linde0',92.6,-34.6,1.0)]
-BUESCHE=[('busch0',-28.4,29.6,1.1),('bluete',-22.4,32.4,1.0),('busch0',-17.6,28.8,1.2),('bluete',-7.2,37.8,1.1),('busch0',7.6,37.4,1.1),('bluete',20.6,37.0,1.2),('busch0',30.6,35.4,1.1),('bluete',36.4,30.4,1.0),('busch0',30.4,23.2,1.2),('bluete',33.6,21.4,1.1),('busch0',34.6,25.6,1.0),('busch1',27.4,-37.0,.8) ,('busch0',61.4,12.8,.9),('bluete',63.4,12.6,.9),('busch0',55.0,20.8,1.1),
- ('busch0',-60.6,8.4,1.0),('busch0',-62.4,20.6,1.2),('bluete',-60.8,31.4,1.1),('busch0',-59.4,35.0,1.0),('busch0',-61.6,44.4,1.1),('bluete',-49.8,47.6,1.0),('busch0',-65.4,-10.4,1.0),('bluete',-65.0,-17.0,1.1),('busch0',-64.8,-27.4,1.1),('busch0',-98.0,-13.6,1.1),('bluete',-97.6,-25.4,1.0),('busch0',-88.4,-34.6,1.2),
- ('bluete',18.4,48.2,1.1),('busch0',-18.8,60.0,1.0),('busch0',15.6,66.0,1.1),('bluete',-9.6,72.4,1.0),('busch0',12.4,73.0,1.0),('busch0',44.0,51.2,1.0),('bluete',33.4,57.8,1.0),('busch0',49.2,35.4 +13.4,1.1),('busch0',64.4,-23.2,.9),('busch0',84.6,-9.0,.9),('busch0',83.6,-19.6,1.1),('busch0',73.4,9.4 +11.4,1.0),('bluete',72.0,24.4,1.1)]
+PARKS=[(24.,101.5,24.5,74.),(75.,101.5,12.5,24.5),(50.,101.5,-56.,-21.),(-90.,-29.,-56.,-43.5),(-90.,-69.,-43.6,-28.),(-52.,-50.,-43.6,-28.),(-128.,-67.,30.,90.),(-66.,-21.5,71.5,90.),(93.5,102.5,-21.,12.5),(22.,51.,74.,90.),(-128.,-86.,-48.,-30.)]   # Gruenflaechen
+BEETE=[(-24.6,-19.6,-22.6,-20.4),(19.6,24.6,-22.6,-20.4)]                                                   # Pflanzbeete an der Tafelwand
+def _abstand(x,z,p):
+    d=1e9
+    for (ax,az),(bx,bz) in zip(p,p[1:]):vx,vz=bx-ax,bz-az;t=max(0,min(1,((x-ax)*vx+(z-az)*vz)/(vx*vx+vz*vz)));d=min(d,math.hypot(x-ax-t*vx,z-az-t*vz))
+    return d
+def _streu(seed,arten,n,haus,weg_,eng,gr,meide=()):                   # Pflanzen locker in den Parks verteilen: Abstand zu Haeusern, Wegen und zueinander
+    r=random.Random(seed);aus=[];mitte=lambda x,z:math.hypot((x-GRAS['u'][0])/(GRAS['u'][2]+2),(z-GRAS['u'][1])/(GRAS['u'][3]+2))<1
+    for _ in range(n*90):
+        if len(aus)>=n:break
+        p=r.choice(PARKS);x,z=r.uniform(p[0]+1.6,p[1]-1.6),r.uniform(p[2]+1.6,p[3]-1.6)
+        if abs(x)>123 or mitte(x,z) or any(a-haus<x<b+haus and c-haus<z<d+haus for a,b,c,d in map(rechteck,HAEUSER+NEBEN)) or SCHWIMMBAD[0]-2<x<SCHWIMMBAD[1]+2 and SCHWIMMBAD[2]-2<z<SCHWIMMBAD[3]+2:continue
+        if any(_abstand(x,z,q)<w+weg_ for _a,q,w in WEGE+STRASSEN) or any(math.hypot(x-a[1],z-a[2])<eng for a in aus) or any(math.hypot(x-a,z-b)<c for a,b,c in meide):continue
+        aus.append((r.choice(arten),round(x,1),round(z,1),round(r.uniform(*gr),2)))
+    return aus
+_meide=[(-70.,-44.,4.5),(-60.,74.,4.5),(100.,-20.,5.),(SALZBERG['x'],SALZBERG['z'],33.),(36.,49.,4.)]     # Truhen, Salzberg, Pavel
+BAEUME=[('linde0',-21.4,-21.4,.62),('linde1',21.4,-21.4,.62),('linde2',33.5,-22.6,.7),('linde0',-31.4,-49.6+3,.8),('linde1',42.5,-24.4,.75)]+_streu(4,['linde0','linde1','linde2','linde0','linde2','kiefer0'],62,3.6,2.4,7.2,(.8,1.12),_meide)
+BUESCHE=_streu(9,['busch0','busch1','bluete','busch0'],58,1.3,1.1,3.2,(.85,1.25),_meide+[(a[1],a[2],2.2) for a in BAEUME])
