@@ -36,11 +36,12 @@
 ## Geprüft
 - Alle 48 Orte sind zu Fuß erreichbar (330 Wege, `weg_test.mjs`).
 - Alle 19 Aufträge vom neuen Spiel bis zum Abzeichen, mit den fünf Kapitelszenen (`durch.js`), dazu alle Leute, Türen, Schilder, Truhen, Alltagsfunde, Liga-Kämpfe, Fang aller Arten, Menüs, Alltagsproben (`rundum.js`): 0 Fehler.
-- Echte Fingertipps statt Klicks aus dem Programm, Hochformat und Querformat (`tippen.js`): 0 Fehler. Die anderen Tests merken nicht, wenn etwas Unsichtbares über den Knöpfen liegt, darum nach Änderungen an Fenstern immer auch `tippen.js` laufen lassen.
+- Echte Fingertipps statt Klicks aus dem Programm, Handy hochkant (390 × 720 und 360 × 640) und iPad quer (`tippen.js`): 0 Fehler. Die anderen Tests merken nicht, wenn etwas Unsichtbares über den Knöpfen liegt, darum nach Änderungen an Fenstern immer auch `tippen.js` laufen lassen.
 - Spielstand: neu laden, Wechsel ins bisherige Glutheim und zurück, Bus (`speicher.js`): gut.
-- Flimmern: Zwei Flächen genau aufeinander flimmern, sobald sich die Kamera bewegt. Das Suchprogramm `deckung.py` fand davon 94 m² (Fensterbänke, Ecksteine, Balken, Bustür), jetzt sind es 0,1 m² an Stellen, die man nicht sieht. Dazu flimmerten die Markisen, weil ihnen die Koordinaten für das Muster fehlten.
-- Leistung im Bild mit allen Schatten: 0,6 bis 1,45 Mio. Dreiecke, 130 bis 255 Zeichenbefehle (nur im Anflug kurz 1,6 Mio.).
+- Flimmern: Zwei Flächen genau aufeinander flimmern, sobald sich die Kamera bewegt. Das Suchprogramm `deckung.py` fand davon 94 m² (Fensterbänke, Ecksteine, Balken, Bustür), jetzt sind es 0,04 m² an Stellen, die man nicht sieht. Dazu flimmerten die Markisen, weil ihnen die Koordinaten für das Muster fehlten.
+- Leistung im Bild mit allen Schatten: 0,7 bis 1,47 Mio. Dreiecke, 130 bis 255 Zeichenbefehle (nur im Anflug kurz 1,6 Mio.). Reserve, falls ein Gerät ruckelt: Funkenstadts sparsame Fassung für ferne Stadtteile (`packen.mjs`, `netze.js`), hier brächte sie etwa ein Zehntel weniger.
 - Größe: 41 MB zum Laden. Grafikspeicher der Stadt: 337 MB auf dem iPad (Stufe 2), 260 MB auf dem Handy (Stufe 0).
+- Probeweise mit dem Hauptzweig (Stand 25.12.2026, mit Funkenstadt) zusammengeführt: keine Konflikte, das ganze Spiel läuft auch dort fehlerfrei durch. Als Vorlage ausprobiert (`neue_stadt.py erzberg Erzberg 5 glutheim`): Die Kopie wird angelegt und startet ohne Fehlermeldung.
 - Neubau aus einem leeren Arbeitsordner: Stadt, Bäume und Labor entstehen wieder, nur das eingerechnete Licht rauscht minimal anders.
 
 ## Fehler im Gerüst, hier behoben
@@ -54,6 +55,7 @@
   - `bau/netz.py`: Kästen mit breiter Fase hatten an den acht Ecken kleine Löcher.
   - `bau/packen.py`, `src/baeume.js`: Lampenlicht ganz nah an der Lampe weicher, sonst waren Wände und Laub daneben überbelichtet.
   - `src/stadt.js`: Am Tag fällt Himmelslicht in die Zimmer hinter den Fenstern.
+  - `src/oberflaeche.js`, `src/spiel.js`: Auf Handys im Hochformat steht der Labor-Knopf neben den runden Knöpfen und der Auftrag darunter (vorher lag der Auftrag auf 360 Punkten Breite unter dem Buch-Knopf). Der Zielstern weicht der Auftragstafel aus.
 
 ## Arbeitsordner neu anlegen
 `bash 3d/webgpu-glutheim/bau/einrichten.sh /ein/leerer/ordner`, dann in diesem Ordner:
