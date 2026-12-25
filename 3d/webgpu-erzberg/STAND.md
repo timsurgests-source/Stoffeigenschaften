@@ -13,9 +13,10 @@ Diese Datei reicht, um in einem neuen Chat weiterzumachen. Gearbeitet wird nur i
 6. **Geschichte** (`src/szenen.js`): fünf Szenen (Förderturm, Zug und Silber · Goldschmiede und Wetterhahn · Kupferguss und Hammerwerk · Thermit, Abstich und Brücke · Schrottplatz, Marktstand, klare Sicht, Goldader, Aurix und Fest bei Nacht). Danach steht die alte Tageszeit wieder ein.
 
 7. **Hüttenlabor** (`src/laborraum.js labor.js versuche.js geraete.js feuer.js`, `bau/labor.py labor_tex.py labor_scans.json`): Raum mit Tiegelofen, Abzugshaube, Kettenzug mit Gießpfanne, Amboss, Barren, Koks, Erzproben am Fenster und zwei Wandtafeln. Alle neun Versuche in 3D: Silberoxid, Kupferoxid erhitzen, Metalle in der Flamme, Zinkpulver, Kupferoxid mit Kohlenstoff, mit Eisen, mit Silber, Magnesium in Kohlenstoffdioxid, Thermitverfahren. Das Thermitverfahren läuft draußen auf dem Hof neben der Gießhalle, mit Absperrung und Abstand.
+8. **Stoffmon** (`src/orte.js` MON, `src/fang.js`, `src/figuren.js`): sechs wilde (Rosti und Erzi, Kupfi auf der Halde, Zinki im Stollen, Alumi und Schlacki im Kessel), Thermi und Aurix auf dem Markt, alle acht Entwicklungen, Fangen in 3D überall geprüft, auch im engen Stollen. An ihren Plätzen ist das hohe Gras zertreten (`LICHTUNG` in `bau/plan.py`). Während einer Begegnung wartet der Erzzug (`betrieb.warte`).
 
 ## Als Nächstes
-8. Stoffmon ansehen, Fangen in 3D · 9. Tiere und Ton (`src/tiere.js ton.js`, `bau/tiere.py klang.py`; `betrieb.klang` ist vorbereitet) · 10. Prüfen, aufräumen (nicht mehr benutzte Teile aus Glutheim), `LIZENZEN.md`
+9. Tiere und Ton (`src/tiere.js ton.js`, `bau/tiere.py klang.py`; `betrieb.klang` ist vorbereitet) · 10. Prüfen, aufräumen (nicht mehr benutzte Teile aus Glutheim), `LIZENZEN.md`
 
 ## Entscheidungen
 - Anfangszeit ist ein Nebelmorgen im Herbst. Der Nebel lichtet sich mit jedem Kapitel (`DUNST` in `src/ablauf.js`, `U.dunst`: 1 = dichter Nebel, 0 = klar).
@@ -34,12 +35,16 @@ Diese Datei reicht, um in einem neuen Chat weiterzumachen. Gearbeitet wird nur i
 - Besondere Stoffe in `netz.py`: `GLUT ERZ ADER` (Glut, Erzbrocken, Goldader), `BLANK` (blankes Metall), `LACK`. Goldenes besser als `putz` mit `LACK`: Die Schicht `kupfer` hat grüne Patina.
 - Ein Versuch im Freien bekommt in `src/versuche.js` ein Feld `hof` (Ort, Drehung, Plätze der Leute). `src/labor.js` wechselt dann von selbst mit einer Blende auf den Hof und zurück (`hofWechsel`). Helle Lichter dort nachts abschwächen (`hl` im Thermitversuch), weil die Kamera nachts heller belichtet.
 - Laborraum bauen: `labor_tex.py`, `node ktx.mjs auftrag_labor.json`, `labor.py`, `node packen.mjs labor_roh/labor fertig/labor.netz`, `uebernehmen.sh`, `buendeln.mjs`. Der Raum hat eigene Oberflächenarten (`GLANZ MATT LICHT TAFEL LACK STEIN GLUT METALL` in `labor.py`), bei `GLUT` bestimmt der Rotwert die Helligkeit.
+- Die Grubenlampen im Stollen brennen auch am Tag (`lampenAn` in `src/gelaende.js`, `U.grube`), alle anderen Laternen nur abends und nachts (`U.lampen`).
+- Steht der Begegnungskamera etwas im Weg, das nicht auf der Laufkarte ist: in `IMWEG` (`src/orte.js`) eintragen.
 - In Szenen `danach.push(…)` für alles, was im Dunkeln zurückgesetzt wird. Wer der Kamera im Weg steht, wird für die Einstellung unsichtbar.
 
 ## Fehler des Gerüsts, hier behoben (in Salzhafen und Glutheim noch da)
 - `bau/netz.py`, `rohr`: Der Querschnitt verdrehte sich an Knicken. Die Querachse wird jetzt mitgeführt.
 - `src/himmel.js`: Dichter Bodennebel lag nicht vor dem Himmel, Berge standen wie ausgeschnitten davor.
 - `src/oberflaeche.js`: „Tippen zum Überspringen“ überlappte auf kleinen Bildschirmen den Szenentext, steht jetzt oben.
+- `src/figuren.js`: Stoffmon steckten zur Hälfte im Boden, weil ihr Nullpunkt in der Körpermitte liegt. `heb` stellt sie auf die Füße; bei schwebenden ist `h` jetzt der Abstand der Füße vom Boden.
+- `src/spiel.js`: In engen Gängen verschwand der Forscher bei Begegnungen, weil die Folgekamera zu nah war.
 
 ## Bekannte Schwächen
 - Die Zeiger der Turmuhr sind kaum zu sehen. Wandlampen überstrahlen nachts die hellen Hauswände. Das Stollenschild ist aus der Ferne schlecht lesbar.
@@ -50,6 +55,7 @@ Diese Datei reicht, um in einem neuen Chat weiterzumachen. Gearbeitet wird nur i
 Wie bei Glutheim (`3d/webgpu-glutheim/STAND.md`, Abschnitte „Arbeitsordner neu anlegen“ und „Prüfen“), nur mit `3d/webgpu-erzberg/bau/einrichten.sh`. Schon auf Welt 5 umgestellt und ohne Fehler gelaufen:
 - `durch.js` (ganze Geschichte, 21 Aufträge, 25 s) und `rundum.js` (alles andere ansprechen, 40 s), jeweils über `stueck.js`
 - `speicher.js` (Spielstand, Wechsel zum bisherigen Erzberg und zurück, Bus) und `tippen.js 390 720` (63 echte Tipps)
+- Eine Begegnung ansehen: siehe Kopf von `bau/pruefung/begegnung.js`
 - Eine Szene ansehen: `node bau/pruefung/stueck.js 700 430 4 'bild|3|await zu();await szene(5,2.6)'` zeigt die Szene nach Kapitel 4 nach 2,6 s
 - Versuche schnell ansehen, ohne Stadt: `FREI=.02,.98,.05,.95 node bau/pruefung/labor.js 560 400 'bild|zink|.5|mittag|'` (Name, Versuch, Fortschritt 0 bis 1, Tageszeit)
 - Im echten Spiel hält `labor.fest={an:true,x:'thermit',ph:'run',p:.4}` einen Versuch an einer Stelle fest

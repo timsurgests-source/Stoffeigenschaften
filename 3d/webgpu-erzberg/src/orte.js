@@ -13,13 +13,14 @@ export const SCHILDER=[{n:'Wegweiser',x:-4.3,z:39.8,d:[.2,1],h:2.5,weit:3.4,t:['
 export const TRUHEN=[{x:-24,z:-66,d:[.2,1]},{x:68,z:-64,d:[-.6,.8]},{x:112,z:88,d:[-.8,-.6]}];
 // Stoffmon: wo sie leben und wie sie sich bewegen (huepf = kleine Spruenge, schweb = gleitet in der Luft, roll = rollt)
 export const MON=[
- {sp:'rosti',x:-79,z:-15,r:2.8,art:'huepf',s:.85},{sp:'kupfi',x:-93,z:-24,r:3,art:'huepf',s:.85},{sp:'erzi',x:-74,z:-32,r:2.8,art:'huepf',s:.9},
- {sp:'zinki',x:-52,z:-68,r:1.6,art:'huepf',s:.85},{sp:'alumi',x:-58,z:-79,r:2,art:'schweb',h:.4,s:.85},{sp:'schlacki',x:-61,z:-90,r:2,art:'huepf',s:.85},
- {sp:'thermi',x:17.6,z:-14.6,r:.6,art:'huepf',s:.8,selten:1},{sp:'aurix',x:1.8,z:-15.4,r:.6,art:'schweb',h:.45,s:.95,selten:1},
+ {sp:'rosti',x:-79,z:-15,r:2.3,art:'huepf',s:.85},{sp:'kupfi',x:-93,z:-24,r:2.5,art:'huepf',s:.85},{sp:'erzi',x:-74,z:-32,r:2.3,art:'huepf',s:.9},
+ {sp:'zinki',x:-52,z:-68,r:1.6,art:'huepf',s:.85},{sp:'alumi',x:-51.5,z:-92,r:1.9,art:'schweb',h:.14,s:.85},{sp:'schlacki',x:-63.5,z:-92,r:2,art:'huepf',s:.85},
+ {sp:'thermi',x:17.6,z:-14.6,r:.6,art:'huepf',s:.8,selten:1},{sp:'aurix',x:1.8,z:-15.4,r:.6,art:'schweb',h:.20,s:.95,selten:1},
 ];
+export const IMWEG=[[-59.1,-83.9,2.4]];                        // steht der Begegnungskamera im Weg, ohne auf der Laufkarte zu sein: Laderampe im Kessel (x, z, Halbmesser)
 export const GROSS={rosti:'rostor',kupfi:'kupferon',erzi:'erzgon',zinki:'zinkaron',alumi:'alumax',schlacki:'schlackor',thermi:'thermion',aurix:'aurixion'};   // Form ab Stufe 3
 // hohes Gras und Geroell (Mitte und Radius): dort begegnen einem wilde Stoffmon. o = Erzhalde, k = Stollen (Kennzeichen der Felder im 2D-Spiel)
-export const HOCHGRAS={o:[[-79,-15,8],[-93,-24,9],[-74,-32,8.5],[-88,-36,7]],k:[[-52,-68,5],[-58,-79,6],[-61,-90,6.5]]};
+export const HOCHGRAS={o:[[-79,-15,8],[-93,-24,9],[-74,-32,8.5],[-88,-36,7]],k:[[-52,-68,5],[-60,-83,6.5],[-62,-91,7],[-50,-87,6]]};
 // Geraeusche der Stadt: Aufnahme, Reichweite (m), Lautstaerke, Tempo, Quellen (Ort, dazu auf Wunsch eine eigene Reichweite)
 export const GERAEUSCHE=[];
 // kleine Hinweise auf dem Ladebild

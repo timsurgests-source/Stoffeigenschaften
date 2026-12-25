@@ -132,7 +132,7 @@ function takt(dt){
  let fz=(innerWidth<innerHeight?66:52)+sanft(3,5.6,S.tempo)*4;
  if(spiel.fahrt)spiel.fahrt.takt(dt);else if(!spiel.frei){const q=kameraZiel(dt);bw+=((blick?1:0)-bw)*(1-Math.exp(-dt*3.2));if(bw<.002&&!blick)bw=0;if(blick){const k=1-Math.exp(-dt*4);_bp.lerp(blick.p,k);_bz.lerp(blick.z,k)}if(bw){const w=sanft(0,1,bw);q.p.lerp(_bp,w);q.z.lerp(_bz,w);if(blick?.fov)fz=misch(fz,blick.fov*(innerWidth<innerHeight?1.25:1),w)}W.kamera.position.copy(q.p);W.kamera.lookAt(q.z);W.kamera.fov+=(fz-W.kamera.fov)*(blick&&bw===1?1:1-Math.exp(-dt*3));W.kamera.updateProjectionMatrix()}
  {const f=S.redet||letzt,z=S.redet||f?S.zeig:0;if(S.redet)letzt=S.redet;const t=Math.max(z<.02?0:z,blick?.tief?bw:0);B.g.tief.value=t;if(blick?.tief)B.g.fokus.value=blick.tief;else if(f)B.g.fokus.value=W.kamera.position.distanceTo(_v.copy(f.pos).setY(f.pos.y+f.hoehe*.7))}
- held.sicht=S.ist>.8&&!(blick&&blick.ohneHeld&&bw>.35);U.loch.value+=((spiel.fahrt||spiel.frei||blick||!held.sicht?0:1)-U.loch.value)*(1-Math.exp(-dt*6));W.kamera.updateMatrixWorld();figurenTakt(dt);anzeige();
+ held.sicht=(S.ist>.8||bw>.5)&&!(blick&&blick.ohneHeld&&bw>.35);U.loch.value+=((spiel.fahrt||spiel.frei||blick||!held.sicht?0:1)-U.loch.value)*(1-Math.exp(-dt*6));W.kamera.updateMatrixWorld();figurenTakt(dt);anzeige();
 }
 const voll=(x,z)=>{for(const l of [leute,tiere])for(const f of l)if(f.sicht&&(f.pos.x-x)**2+(f.pos.z-z)**2<.34&&(f.pos.x-x)**2+(f.pos.z-z)**2<(f.pos.x-held.pos.x)**2+(f.pos.z-held.pos.z)**2)return true;return betrieb.belegt(x,z)&&!betrieb.belegt(held.pos.x,held.pos.z)};
 // Schilder in der Welt

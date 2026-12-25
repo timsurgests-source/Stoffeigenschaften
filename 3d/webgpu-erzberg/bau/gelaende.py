@@ -144,6 +144,7 @@ for k in HOCHGRAS:
 gleis_=ss(1.3,2.,eb);frei_=ss(.0,.7,hd)*ss(.1,1.1,am)*(1-sm)*(1-wm)*(1-pm)*ss(-.1,.5,recht(*MARKT))*ss(-.1,.5,recht(*TERRASSE))*gleis_*(1-gang)*ss(0,.7,recht(-35.6,-24.,31.,49.))*ss(0,.7,recht(3,16,72,81.4))*ss(-2,1.5,recht(*HUETTENHOF))*ss(-2,1.5,recht(*SCHROTTPLATZ))
 gras=b[1]*(1-ss(.85,1.2,stei))*frei_;gras*=1-.75*wald;hafer=hoch*frei_*(1-ss(.9,1.3,stei));gras=np.maximum(gras*(1-hoch*.9),0)
 lang=ss(-.2,.6,fbm(7,3,180))*(1-dorf*.75);lang=np.maximum(lang,hoch)
+for x,z,rr in LICHTUNG:q=ss(rr*1.25,rr*.85,np.hypot(X-x,ZZ-z)+n1*.7);hafer=hafer*(1-q);gras=mix(gras,.42*frei_,q*hoch);lang=lang*(1-q)   # kurz gefressen, damit man die Tiere sieht
 np.save(f'{Z}/h.npy',h.astype(np.float32));json.dump({a['n']:a['y'] for a in HAEUSER},open(f'{Z}/hausboden.json','w'))
 h5=h[::2,::2];mn,mx=float(h5.min()),float(h5.max());np.round((h5-mn)/(mx-mn)*65535).astype(np.uint16).tofile(f'{Z}/hoehe.bin');np.round((bild[::2,::2]-mn)/(mx-mn)*65535).clip(0,65535).astype(np.uint16).tofile(f'{Z}/bild.bin');loch.astype(np.uint8).tofile(f'{Z}/loch.bin')
 k=lambda a:cv2.resize(a.astype(np.float32),(1024,1024),interpolation=cv2.INTER_AREA)

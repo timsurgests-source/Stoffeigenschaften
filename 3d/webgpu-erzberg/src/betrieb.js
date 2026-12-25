@@ -16,9 +16,11 @@ const LADEN=14;let ENDE=[0,0];                                                  
 const imWeg=r=>{const h=U.held.value,s0=r>0?Z.s+2.2:Z.s-ABST[5]-1.5;for(let q=0;q<6.5;q+=1){gleis(s0+r*q,A_);if(Math.hypot(h.x-A_.x,h.z-A_.z)<1.35&&Math.abs(h.y-A_.y)<2.2)return true}return false};
 // Steht an dieser Stelle gerade ein Fahrzeug? (spiel.js: niemand laeuft durch den Zug)
 betrieb.belegt=(x,z,r=.32)=>{if(!betrieb.fahrzeuge)return false;for(let i=0;i<6;i++){const g=betrieb.fahrzeuge[i],dx=x-g.position.x,dz=z-g.position.z;if(dx*dx+dz*dz>9)continue;X_.set(1,0,0).applyQuaternion(g.quaternion);const l=Math.abs(dx*X_.x+dz*X_.z),q=Math.abs(dx*X_.z-dz*X_.x);if(l<(i?1.12:1.85)+r&&q<.68+r)return true}return false};
+// Begegnung mit einem Stoffmon: Der Zug wartet so lange. Steht er zu nah, wartet er auf dem Bahndamm (umgesetzt, waehrend das Bild hell aufleuchtet)
+betrieb.warte=P=>{Z.steht=!!P;if(P&&kap()>1&&betrieb.fahrzeuge.some(g=>g.position.distanceTo(P)<11)){Object.assign(Z,{s:95,v:0,ziel:LADEN,halt:0,voll:false});zug(0)}};
 function zug(dt){
  const k=kap(),v=betrieb.fahrzeuge,l=betrieb.leer,ende=ENDE[k>4?1:0];
- if(k<2){Z.s=Z.ziel=LADEN;Z.v=0;Z.halt=4;Z.voll=true}
+ if(Z.steht)Z.v=0;else if(k<2){Z.s=Z.ziel=LADEN;Z.v=0;Z.halt=4;Z.voll=true}
  else if(Z.halt>0){const m=Z.halt;Z.halt-=dt;const t=6;if(m>t&&Z.halt<=t){const heim=Z.s<LADEN+1;Z.voll=heim;for(let i=1;i<6;i++){v[i].getWorldPosition(C_);C_.y+=heim?1.5:.3;puff(C_,{s:.55,art:3,d:3.2})}ton(heim?'laden':'kippen',C_)}
   if(Z.halt<=0){Z.ziel=Z.s<LADEN+1?ende:LADEN;v[0].getWorldPosition(C_);C_.y+=2.3;puff(C_,{s:.7,art:1,d:3});ton('pfiff',C_)}}
  else{const d=Z.ziel-Z.s,r=Math.sign(d)||1,w=Math.abs(d);let soll=Math.min(3.3,Math.sqrt(.62*w)+.05);

@@ -7,7 +7,7 @@ const GEMEINSAM=new URL('../webgpu/assets/',document.baseURI||location.href).hre
 export const U={ // Werte, die alle Shader teilen
  sonne:uniform(new T.Vector3(0,1,0)),sonneFarbe:uniform(new T.Color(1,1,1)),drehung:uniform(0),himmel:uniform(new T.Color(1,1,1)),
  nebelDichte:uniform(.002),nebelHoehe:uniform(25),nebelFarbe:uniform(new T.Color()),nebelSonne:uniform(new T.Color()),
- nass:uniform(.5),lampen:uniform(0),fenster:uniform(0),fensterHell:uniform(1),see:uniform(new T.Color()),scheibe:uniform(0),zeit:uniform(0),dt:uniform(.016),
+ nass:uniform(.5),lampen:uniform(0),grube:uniform(0),fenster:uniform(0),fensterHell:uniform(1),see:uniform(new T.Color()),scheibe:uniform(0),zeit:uniform(0),dt:uniform(.016),
  wind:uniform(new T.Vector3(.86,0,-.32)),windStaerke:uniform(1),held:uniform(new T.Vector3(0,-99,0)),druck:uniform(1),umgebung:uniform(1),glut:uniform(1),loch:uniform(0),
  k1:uniform(0),k2:uniform(0),dunst:uniform(1),dunstDichte:uniform(.012),dunstHoehe:uniform(16),gold:uniform(0),schale:uniform(0),schaleOrt:uniform(new T.Vector3(80,12.6,-4)),abstich:uniform(0),weit:uniform(110),brunnen:uniform(1),laborblitz:uniform(0),blitz:uniform(new T.Vector4(0,0,0,0)),blitzFarbe:uniform(new T.Vector3(1,1,1)),   // k1: Foerderung laeuft, k2: Licht in der Goldschmiede, gold: die Goldader leuchtet, schale: Schein des fluessigen Eisens, abstich: gerade fliesst Eisen, weit: Sichtweite fuer Kleinkram
 };

@@ -80,6 +80,7 @@ def stollenlinie(k=10):                                        # weiche Mittelli
 MUNDLOCH=(-61.9,-77.3)                                       # Stirnseiten der beiden Portale (z)
 HALDE=dict(x=-84.,z=-24.,a=27.,b=20.,h=5.2)
 # Stoffmon-Gebiete mit hohem Gras, Wald: Umriss, Dichte der Baeume je 100 m2
+LICHTUNG=[(-79,-15,3.),(-93,-24,3.2),(-74,-32,3.),(-52,-68,2.2),(-51.5,-92,2.6),(-63.5,-92,2.6)]   # zertretene Plaetze der wilden Stoffmon im hohen Gras (wie MON in src/orte.js)
 HOCHGRAS=dict(halde=[(-79,-15,8.),(-93,-24,9.),(-74,-32,8.5),(-88,-36,7.)],kessel=[(-50,-87,6.),(-60,-84,6.),(-63,-94,6.5)])
 WALD=[
  ([(-131,-131),(-112,-131),(-112,-70),(-116,-48),(-118,-20),(-116,4),(-120,24),(-116,60),(-118,74),(-131,76)],2.4),
