@@ -39,13 +39,14 @@ export const nebelMenge=Fn(([p,c])=>{
 });
 export function nebelKnoten(){const d=normalize(positionWorld.sub(cameraPosition));return fog(nebelFarbe(d),nebelMenge(positionWorld,cameraPosition))}
 
-let kuppel,pm,umScene,umRT;const bodenFarbe=uniform(new T.Color());
+const DUNST_HIMMEL=.7;let kuppel,pm,umScene,umRT;const bodenFarbe=uniform(new T.Color());
 export async function himmelBau(szene,R){
  meta=await lade('himmel/himmel.json','json');W.himmelMeta=meta;
  const m=new T.MeshBasicNodeMaterial({side:T.BackSide,depthWrite:false,depthTest:true,fog:false});
  m.colorNode=Fn(()=>{const d=normalize(positionLocal),c=himmelFarbe(d).toVar(),w=dot(d,U.sonne);
   c.addAssign(vec3(U.sonneFarbe).mul(smoothstep(.99990,.99996,w).mul(70).add(pow(max(w,0),2500).mul(3)).add(pow(max(w,0),180).mul(.35))).mul(U.scheibe));
-  c.assign(mix(c,nebelFarbe(d),smoothstep(.045,-.002,d.y)));return vec4(c,1)})();
+  const dicht=U.dunstDichte.mul(U.dunst).mul(exp(cameraPosition.y.sub(8).max(0).negate().div(U.dunstHoehe))).mul(U.dunstHoehe).div(max(d.y,.03)).mul(DUNST_HIMMEL);   // Talnebel auch vor dem Himmel, sonst steht der Berg wie ausgeschnitten davor
+  c.assign(mix(c,nebelFarbe(d),max(float(1).sub(exp(dicht.negate())),smoothstep(.045,-.002,d.y))));return vec4(c,1)})();
  kuppel=new T.Mesh(new T.SphereGeometry(2600,48,32),m);kuppel.frustumCulled=false;kuppel.renderOrder=5;kuppel.name='Himmel';kuppel.castShadow=false;szene.add(kuppel);
  W.takt.push(()=>kuppel.position.copy(W.kamera.position));
  // Umgebungslicht: Himmel + angestrahlter Boden

@@ -11,7 +11,7 @@ const Z=betrieb.zug,V=(x,y,z)=>new T.Vector3(x,y,z),HOCH=V(0,1,0),kap=()=>stadt.
 // ---------- Erzbahn: Lok „Eisenhilde“ und fuenf Wagen fahren rueckwaerts in den Kessel und vorwaerts zur Huette ----------
 let bahn,L;const ABST=[0,3.02,5.38,7.74,10.10,12.46],A_=V(),B_=V(),C_=V(),X_=V(),Y_=V(),M_=new T.Matrix4();
 export function gleis(s,p){let a=0,b=L.length-1;s=klemm(s,0,L[b]);while(b-a>1){const m=a+b>>1;L[m]<=s?a=m:b=m}const t=(s-L[a])/(L[b]-L[a]),P=bahn[a],Q=bahn[b];return p.set(misch(P[0],Q[0],t),misch(P[1],Q[1],t)+.14,misch(P[2],Q[2],t))}
-const wagenOrt=(g,s)=>{gleis(s-.6,A_);gleis(s+.6,B_);X_.subVectors(B_,A_).normalize();C_.crossVectors(X_,HOCH).normalize();Y_.crossVectors(C_,X_);g.position.lerpVectors(A_,B_,.5);g.quaternion.setFromRotationMatrix(M_.makeBasis(X_,Y_,C_))};
+betrieb.gleis=gleis;const wagenOrt=(g,s)=>{gleis(s-.6,A_);gleis(s+.6,B_);X_.subVectors(B_,A_).normalize();C_.crossVectors(X_,HOCH).normalize();Y_.crossVectors(C_,X_);g.position.lerpVectors(A_,B_,.5);g.quaternion.setFromRotationMatrix(M_.makeBasis(X_,Y_,C_))};
 const LADEN=14;let ENDE=[0,0];                                                                       // Halt im Kessel (Lok im Stollen), Halt vor der Luecke und am Erzbunker
 const imWeg=r=>{const h=U.held.value,s0=r>0?Z.s+2.2:Z.s-ABST[5]-1.5;for(let q=0;q<6.5;q+=1){gleis(s0+r*q,A_);if(Math.hypot(h.x-A_.x,h.z-A_.z)<1.35&&Math.abs(h.y-A_.y)<2.2)return true}return false};
 // Steht an dieser Stelle gerade ein Fahrzeug? (spiel.js: niemand laeuft durch den Zug)
@@ -86,7 +86,7 @@ export function betriebBau(szene){
  // Abstich: alle paar Minuten, sobald Kapitel 4 geschafft ist
  gussBau(szene);const tap=V(...i.abstich),lang=1.6+81.6-66;let sp=0;
  W.takt.push(dt=>{if(AB.t<0){if(kap()>4&&(AB.pause-=dt)<0){abstich();AB.pause=95}else{hell.value=Math.max(REST,hell.value-dt*.05);U.schale.value=hell.value*.55;U.abstich.value=0;return}}
-  AB.t+=dt;const t=AB.t,d=AB.dauer;vorn.value=t<1?0:(t-1)*1.35+2;if(t<=d)hell.value=Math.max(REST,sanft(.4,2.5,t));U.abstich.value=sanft(0,2,t)*(1-sanft(d-5,d,t));U.schale.value=hell.value*.8;
+  AB.t+=dt;const t=AB.t,d=AB.dauer;vorn.value=t<1?0:(t-1)*1.35+2;if(t<=d)hell.value=Math.max(REST,sanft(.4,2.5,t));U.abstich.value=sanft(0,2,t)*(1-sanft(d-5,d,t));U.schale.value=hell.value*1.35;
   if((sp-=dt)<0&&t<d-3){sp=.30;spritzer(tap,{weit:1.5,richt:[-1.5,.4,0],n:1});if(Math.random()<.35)puff(C_.copy(tap).add(V(-1,.8,0)),{s:1.4,art:2,d:6})}
   if(t>d){AB.t=-1}});
 }
