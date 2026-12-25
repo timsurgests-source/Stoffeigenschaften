@@ -61,7 +61,7 @@ const zieh={g:0,n:0,z:1},kam={},kv={},TEILE=['x','y','z','g','n','d','q','r','f'
 // Teil des Bildes, den das Aufgabenfenster nicht verdeckt: [links, rechts, oben, unten]
 function frei(){if(pruefen.frei)return pruefen.frei;if(k.ph==='run')return[.03,.97,.05,.88];const c=K.core;if(!c||!k.an)return[0,1,0,1];return innerWidth>innerHeight?[.02,c.offsetLeft/innerWidth-.02,.10,.95]:[.03,.97,.07,c.offsetTop/innerHeight-.02]}
 function blickZiel(){
- const asp=innerWidth/innerHeight,hoch=asp<1,rahmen=A?A.rahmen:hoch?[-.95,.95,-.30,1.45]:[-1.45,1.45,-.40,1.55],[g,n]=A?A.blick:[-.10,.15],fov=A?34:hoch?62:54,r=einrahmen(rahmen,[g+zieh.g,klemm(n+zieh.n,.03,1.15)],fov,asp,frei());
+ const asp=innerWidth/innerHeight,hoch=asp<1,rahmen=A?A.rahmen:hoch?[-1.45,.75,-.30,1.40]:[-1.95,1.25,-.50,1.50],[g,n]=A?A.blick:[-.10,.15],fov=A?34:hoch?66:56,r=einrahmen(rahmen,[g+zieh.g,klemm(n+zieh.n,.03,1.15)],fov,asp,frei());
  return{x:r.z.x,y:r.z.y,z:r.z.z,g:g+zieh.g,n:klemm(n+zieh.n,.03,1.15),d:Math.min(r.d*zieh.z,4.35),q:r.dreh[0],r:r.dreh[1],f:fov};
 }
 const daempf=(t,z,dt)=>{const w=2/traege,x=w*dt,e=1/(1+x+.48*x*x+.235*x*x*x),c=kam[t]-z,v=(kv[t]+w*c)*dt;kv[t]=(kv[t]-w*v)*e;kam[t]=z+(c+v)*e};
@@ -102,7 +102,7 @@ function vorwaermen(){
 }
 function umzug(hinein){
  const s=hinein?raum.szene:W.szene,f=spiel.held;figuren.szene=s;s.add(figuren.flecken);
- if(hinein){merk.held={pos:f.pos.clone(),dreh:f.dreh};f.pos.set(1.30,0,1.80);f.dreh=Math.PI-.2;f.spiele('Idle')}else{f.pos.copy(merk.held.pos);f.dreh=merk.held.dreh}f.umzug(s);
+ if(hinein){merk.held={pos:f.pos.clone(),dreh:f.dreh};f.pos.set(1.02,0,1.66);f.dreh=2.62;f.spiele('Idle')}else{f.pos.copy(merk.held.pos);f.dreh=merk.held.dreh}f.umzug(s);
 }
 async function rein(){
  fensterBild();for(const l of LICHTER)merk[l]=U[l].value.clone?.()??U[l].value;
