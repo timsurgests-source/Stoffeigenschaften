@@ -1,6 +1,6 @@
 // Lebendige Kleinigkeiten: Flammen und Funkenflug, Rauch und Dampf, Dohlen, Schmetterlinge, schwebender Staub (nachts Gluehwuermchen), Goldfunken, Futter, Feuerwerk
 import * as T from 'three/webgpu';
-import {Fn,exp as exp_,vec2,vec3,vec4,float,attribute,varying,positionLocal,positionPrevious,positionView,positionWorld,normalLocal,cameraPosition,cameraViewMatrix,cameraProjectionMatrix,screenUV,mix,max,min,abs,sin,cos,fract,floor,smoothstep,pow,length,dot,normalize,clamp,hash,instanceIndex,step,select,uniform,uniformArray,mod,int} from 'three/tsl';
+import {Fn,exp as exp_,vec2,vec3,vec4,float,attribute,varying,positionLocal,positionPrevious,positionView,positionWorld,normalLocal,cameraPosition,cameraViewMatrix,cameraProjectionMatrix,screenUV,mix,max,min,abs,sin,cos,fract,floor,smoothstep,pow,length,dot,cross,normalize,clamp,hash,instanceIndex,step,select,uniform,uniformArray,mod,int} from 'three/tsl';
 import {W,U,zufall} from './welt.js';
 import {S} from './schichten.js';
 import {TZ,tiefeZu} from './wasser.js';
@@ -43,12 +43,13 @@ function dohlen(szene){
  const r=zufall(12),bahn=[],art=[],O_=[[12,-40.6,37,11],[4,-34,30,5],[104,-34,30,6],[-60,-74,34,5]];for(const [x,z,h,n] of O_)for(let i=0;i<n;i++){bahn.push(x+(r()-.5)*9,h+(r()-.3)*8,z+(r()-.5)*9,6+r()*15);art.push(r()*6.28,(r()<.35?-1:1)*(5+r()*2.6),r(),.55+r()*.18)}
  inst(g,'bahn',bahn,4);inst(g,'art',art,4);g.instanceCount=bahn.length/4;
  const m=new T.MeshStandardNodeMaterial({roughness:.8,metalness:0,side:T.DoubleSide}),b=attribute('bahn','vec4'),k=attribute('art','vec4');
- m.positionNode=Fn(()=>{
-  const t=U.zeit,w=k.x.add(t.mul(k.y).div(b.w)).toVar(),gl=smoothstep(-.35,.25,sin(t.mul(.62).add(k.z.mul(30)))),s=t.mul(14).add(k.x.mul(9)).toVar(),q=positionLocal.toVar(),sp=abs(q.x),hub=sin(s).mul(gl).mul(.55).add(.10),hub2=sin(s.sub(.9)).mul(gl).mul(.45).sub(.10);
-  const y=min(sp,.48).mul(hub).add(max(sp.sub(.48),0).mul(hub.add(hub2)));q.y.addAssign(y.sub(sin(s).mul(gl).mul(.05)));q.mulAssign(k.w.mul(.66));
+ const lage=(t,n)=>{
+  const w=k.x.add(t.mul(k.y).div(b.w)).toVar(),gl=smoothstep(-.35,.25,sin(t.mul(.62).add(k.z.mul(30)))),s=t.mul(14).add(k.x.mul(9)).toVar(),q=positionLocal.toVar(),sp=abs(q.x),hub=sin(s).mul(gl).mul(.55).add(.10),hub2=sin(s.sub(.9)).mul(gl).mul(.45).sub(.10);
+  const y=min(sp,.48).mul(hub).add(max(sp.sub(.48),0).mul(hub.add(hub2)));q.y.addAssign(y.sub(sin(s).mul(gl).mul(.05)));q.mulAssign(k.w.mul(.80));
   const kipp=float(24).div(b.w).mul(.42).min(.75),vz=k.y.sign(),ck=cos(kipp),sk=sin(kipp).mul(vz),q1=vec3(q.x.mul(ck).sub(q.y.mul(sk)),q.x.mul(sk).add(q.y.mul(ck)),q.z);
   const fw=vec2(sin(w).negate(),cos(w)).mul(vz),re=vec2(fw.y,fw.x.negate()).negate(),c=vec3(b.x.add(cos(w).mul(b.w)),b.y.add(sin(t.mul(.37).add(k.x)).mul(1.4)),b.z.add(sin(w).mul(b.w)));
-  const P=vec3(c.x.add(re.x.mul(q1.x)).sub(fw.x.mul(q1.z)),c.y.add(q1.y),c.z.add(re.y.mul(q1.x)).sub(fw.y.mul(q1.z))).toVar();normalLocal.assign(normalize(vec3(re.x.mul(sk.negate()),1,re.y.mul(sk.negate()))));positionPrevious.assign(P);return P})();
+  if(n)normalLocal.assign(normalize(vec3(re.x.mul(sk.negate()),1,re.y.mul(sk.negate()))));return vec3(c.x.add(re.x.mul(q1.x)).sub(fw.x.mul(q1.z)),c.y.add(q1.y),c.z.add(re.y.mul(q1.x)).sub(fw.y.mul(q1.z)))};
+ m.positionNode=Fn(()=>{positionPrevious.assign(lage(U.zeit.sub(U.dt),false));return lage(U.zeit,true)})();                 // Lage im vorigen Bild: sonst wischt die Kantenglaettung die Voegel weg
  const fa=varying(attribute('feder','vec3'),'vFeder');m.colorNode=fa.mul(.9);m.emissiveNode=fa.mul(U.sonneFarbe).mul(.035);
  const me=new T.Mesh(g,m);me.name='Dohlen';me.frustumCulled=false;szene.add(me);effekte.dohlen=me;W.takt.push(()=>{me.visible=W.zeit!=='nacht'});
 }
@@ -97,12 +98,12 @@ function falter(szene){
  const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('rand',new T.Float32BufferAttribute(f,1));g.setIndex(ix);g.instanceCount=18;
  const m=new T.MeshStandardNodeMaterial({roughness:.75,metalness:0,side:T.DoubleSide}),vR=varying(attribute('rand','float'),'vFalterR'),vF=varying(vec3(0),'vFalterF'),K=30;
  m.positionNode=Fn(()=>{
-  const i=instanceIndex,h1=hash(i.add(5)),h2=hash(i.add(311)),h3=hash(i.add(1777)),h4=hash(i.add(4099)),t=U.zeit.add(h4.mul(90)).toVar(),a1=t.mul(.34).add(h1.mul(50)),a2=t.mul(.93).add(h2.mul(40)),b1=t.mul(.29).add(h3.mul(60)),b2=t.mul(.81).add(h1.mul(30));
+  const i=instanceIndex,h1=hash(i.add(5)),h2=hash(i.add(311)),h3=hash(i.add(1777)),h4=hash(i.add(4099)),lage=zeit=>{const t=zeit.add(h4.mul(90)).toVar(),a1=t.mul(.34).add(h1.mul(50)),a2=t.mul(.93).add(h2.mul(40)),b1=t.mul(.29).add(h3.mul(60)),b2=t.mul(.81).add(h1.mul(30));
   const wo=vec2(h1,h2).mul(K).add(vec2(sin(a1).mul(1.7).add(sin(a2).mul(.75)),cos(b1).mul(1.7).add(sin(b2).mul(.75)))),rel=mod(wo.sub(cameraPosition.xz),K).sub(K/2).toVar(),xz=cameraPosition.xz.add(rel).toVar(),v=normalize(vec2(cos(a1).mul(.58).add(cos(a2).mul(.70)),sin(b1).mul(-.49).add(cos(b2).mul(.61))).add(1e-4)).toVar();
   const wiese=smoothstep(.22,.5,G.gras.sample(xz.add(128).div(256)).level(0).r),da=wiese.mul(smoothstep(K/2,K/2-3,length(rel))).mul(effekte.nacht.oneMinus()),gr=mix(.050,.078,h4).mul(da).toVar(),y=G.hoeheT.sample(xz.add(128.25).div(256.5)).level(0).r.add(.42).add(sin(t.mul(.8).add(h3.mul(20))).mul(.28)).add(sin(t.mul(7.3)).mul(.05));
   const schlag=sin(t.mul(mix(36,48,h2))).mul(.5).add(.5).mul(smoothstep(-.75,-.35,sin(t.mul(1.1).add(h2.mul(9))))),w=mix(.12,1.32,schlag).toVar(),q=positionLocal.toVar(),x=q.x.mul(cos(w)),h=q.y.add(abs(q.x).mul(sin(w)));
-  const P=vec3(xz.x.add(v.y.mul(x).add(v.x.mul(q.z)).mul(gr)),y.add(h.mul(gr)),xz.y.add(v.x.negate().mul(x).add(v.y.mul(q.z)).mul(gr))).toVar();
-  vF.assign(select(h3.lessThan(.34),vec3(1,.80,.16),select(h3.lessThan(.60),vec3(.95,.95,.90),select(h3.lessThan(.82),vec3(.22,.42,.95),vec3(.92,.30,.07)))));normalLocal.assign(vec3(0,1,0));positionPrevious.assign(P);return P})();
+  return vec3(xz.x.add(v.y.mul(x).add(v.x.mul(q.z)).mul(gr)),y.add(h.mul(gr)),xz.y.add(v.x.negate().mul(x).add(v.y.mul(q.z)).mul(gr)))};
+  vF.assign(select(h3.lessThan(.34),vec3(1,.80,.16),select(h3.lessThan(.60),vec3(.95,.95,.90),select(h3.lessThan(.82),vec3(.22,.42,.95),vec3(.92,.30,.07)))));normalLocal.assign(vec3(0,1,0));positionPrevious.assign(lage(U.zeit.sub(U.dt)));return lage(U.zeit)})();
  const c=mix(mix(vF.mul(vF).mul(.62),vec3(.035,.025,.02),smoothstep(.72,.90,vR)),vec3(.03,.025,.02),step(1.5,vR));m.colorNode=c;m.emissiveNode=c.mul(U.sonneFarbe).mul(.02);
  const me=new T.Mesh(g,m);me.name='Schmetterlinge';me.frustumCulled=false;szene.add(me);effekte.falter=me;W.takt.push(()=>{me.visible=W.zeit!=='nacht'});
 }
@@ -165,4 +166,20 @@ function feuerwerkBau(szene){
  const r=zufall(29);W.takt.push(()=>{if(!me.visible)return;if(W.t>fw.bis+4){me.visible=false;return}if(W.t>fw.naechste&&W.t<fw.bis){const K=W.kamera,i=fw.nr++%RAK,f=SALZ[fw.nr%SALZ.length];K.getWorldDirection(_v3);const h=K.fov*Math.PI/360,w=Math.atan2(_v3.x,_v3.z)+(r()*2-1)*Math.atan(Math.tan(h)*K.aspect)*.82,d=58+r()*44;
   fw.m.array[i].set(K.position.x+Math.sin(w)*d,K.position.y+d*Math.tan(Math.asin(_v3.y)+h*(.12+r()*.6)),K.position.z+Math.cos(w)*d,W.t+1.15);fw.f.array[i].set(...f);fw.naechste=W.t+.26+r()*.5;effekte.rakete?.(W.kamera.position.distanceTo(_v3.set(fw.m.array[i].x,fw.m.array[i].y,fw.m.array[i].z)))}});
 }
-export function effekteBau(szene){rauch(szene);flammen(szene);glutflug(szene);dohlen(szene);falter(szene);staub(szene);funkenBau(szene);knallBau(szene);brunnenBau(szene);futterBau(szene);feuerwerkBau(szene);W.takt.push(()=>{effekte.nacht.value=W.zeit==='nacht'?1:0})}
+// Fledermaeuse: jagen im Abendrot und nachts im Zickzack um Laternen, Turm und Bach
+function fledermaeuse(szene){
+ const p=[],ix=[],t=l=>{const o=p.length/3;l.forEach(v=>p.push(...v));for(let i=1;i<l.length-1;i++)ix.push(o,o+i,o+i+1)};
+ for(const s of [-1,1]){t([[s*.05,0,-.13],[s*.42,0,-.20],[s*.50,0,.12],[s*.30,0,.05],[s*.05,0,.15]]);t([[s*.42,0,-.20],[s,0,.02],[s*.74,0,.02],[s*.50,0,.12]])}   // Flughaut mit gezacktem Hinterrand
+ t([[-.06,0,-.10],[0,.05,-.22],[.06,0,-.10],[.05,.01,.12],[0,0,.18],[-.05,.01,.12]]);t([[-.055,.02,-.16],[-.05,.11,-.17],[-.015,.04,-.18]]);t([[.055,.02,-.16],[.05,.11,-.17],[.015,.04,-.18]]);
+ const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(ix);
+ const r=zufall(31),a=[],b=[];for(const [x,y,z,n] of [[8,20.5,-34,5],[-46,13,4,4],[2,16.5,8,4],[24,16,30,3],[-84,23,-6,3],[62,31,-64,3]])for(let i=0;i<n;i++){a.push(x+(r()-.5)*8,y+(r()-.4)*3,z+(r()-.5)*8,4+r()*6);b.push(r()*6.28,(r()<.5?-1:1)*(.55+r()*.4),r()*6.28,.25+r()*.08)}
+ inst(g,'ort',a,4);inst(g,'art',b,4);g.instanceCount=a.length/4;
+ const m=new T.MeshStandardNodeMaterial({roughness:.9,metalness:0,side:T.DoubleSide}),o=attribute('ort','vec4'),k=attribute('art','vec4');
+ m.positionNode=Fn(()=>{
+  const bahn=z=>{const w=z.mul(k.y).add(k.x);return vec3(o.x.add(cos(w).mul(o.w)).add(sin(z.mul(2.3).add(k.z)).mul(1.5)),o.y.add(sin(z.mul(1.7).add(k.x)).mul(1.1)).add(sin(z.mul(4.1).add(k.z)).mul(.32)),o.z.add(sin(w).mul(o.w)).add(cos(z.mul(1.9).add(k.x)).mul(1.5)))};
+  const q=positionLocal.toVar(),sp=abs(q.x),lage=(z,n)=>{const c=bahn(z).toVar(),v=bahn(z.add(.06)).sub(c).toVar(),fw=normalize(vec3(v.x,v.y.mul(.5),v.z)).toVar(),re=normalize(vec3(fw.z.negate(),0,fw.x)).toVar(),ob=cross(re,fw).toVar(),s=z.mul(46).add(k.z.mul(7)),y=min(sp,.45).mul(sin(s).mul(.95).add(.12)).add(max(sp.sub(.45),0).mul(sin(s.sub(1.1)).mul(1.15)));if(n)normalLocal.assign(ob);
+   return c.add(re.mul(q.x).add(ob.mul(q.y.add(y))).add(fw.mul(q.z.negate())).mul(k.w))};
+  positionPrevious.assign(lage(U.zeit.sub(U.dt),false));return lage(U.zeit,true)})();
+ m.colorNode=vec3(.10,.070,.062);m.emissiveNode=vec3(.10,.070,.062).mul(himmelGrob(vec3(0,1,0))).mul(1.6);const me=new T.Mesh(g,m);me.name='Fledermaeuse';me.frustumCulled=false;szene.add(me);W.takt.push(()=>{me.visible=W.zeit==='abendrot'||W.zeit==='nacht'});
+}
+export function effekteBau(szene){rauch(szene);flammen(szene);glutflug(szene);dohlen(szene);fledermaeuse(szene);falter(szene);staub(szene);funkenBau(szene);knallBau(szene);brunnenBau(szene);futterBau(szene);feuerwerkBau(szene);W.takt.push(()=>{effekte.nacht.value=W.zeit==='nacht'?1:0})}

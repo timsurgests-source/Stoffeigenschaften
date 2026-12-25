@@ -248,6 +248,19 @@ def kerzenware(M,f):                           # Auslage: Kerzen aller Groessen,
     for w in (-.95,):
         M.balken(f.p(.1,1.72,w),f.p(2.5,1.72,w),.04,.04,tint=(1.2,1.,.8))
         for i in range(20):kerze(M,f.p(.2+i*.115,1.36-.06*(i%2),w),.014,.28,ton=T[i%5]);M.rohr([f.p(.2+i*.115,1.62-.06*(i%2),w),f.p(.2+i*.115,1.72,w)],.003,'putz',(1.2,1.1,.9),n=3)
+def korb(M,x,y,z,g=0,s=1.,voll='apfel',n=20,ringe=6): # geflochtener Korb mit Henkel: helle und dunkle Felder, abwechselnd vor- und zurueckgesetzt
+    q=np.random.default_rng(int(abs(x*7+z*13)*10));a=math.radians(g);c_,s_=math.cos(a),math.sin(a);o=v3(x,y,z);welt=lambda X,Y,Z:o+s*v3(X*c_-Z*s_,Y,X*s_+Z*c_)
+    def p(i,t,d=0.,m=n):w=2*math.pi*i/m;r=.74+.26*t**.8;return welt(math.cos(w)*(.25*r+d),t*.19,math.sin(w)*(.19*r+d))
+    for j in range(ringe):
+        for i in range(n):h=(i+j)%2;d=.0035 if h else -.0035;t0,t1=j/ringe,(j+1)/ringe;M.quad(p(i+1,t0,d),p(i,t0,d),p(i,t1,d),p(i+1,t1,d),'putz',np.array((.54,.355,.165) if h else (.33,.205,.095))*q.uniform(.85,1.12))
+    for i in range(10):M.quad(p(i,.5,-.012,10),p(i+1,.5,-.012,10),p(i+1,1,-.012,10),p(i,1,-.012,10),'putz',(.20,.125,.06))
+    M.rohr([p(i,1.,0.,16) for i in range(17)],.0115*s,'putz',(.48,.31,.145),n=5);M.rohr([p(i,.02,.002,16) for i in range(17)],.009*s,'putz',(.42,.27,.13),n=4);M.rohr([welt(0,.17+.26*math.sin(t),-.19*math.cos(t)) for t in np.linspace(0,math.pi,11)],.011*s,'putz',(.44,.285,.13),n=5)
+    M.dreh(o,[(.165*s,.125*s),(0,.135*s)],10,'putz',(.10,.065,.04))
+    if voll=='holz':
+        for i in range(9):w=q.uniform(-.35,.35);X,Z=q.uniform(-.05,.05),(i%5-2)*.055;l=q.uniform(.17,.23);h=.155+.045*(i//5)+q.uniform(0,.01);M.rohr([welt(X-math.cos(w)*l,h,Z-math.sin(w)*l),welt(X+math.cos(w)*l,h+q.uniform(-.01,.02),Z+math.sin(w)*l)],.024*s,'rinde',(1.05,.9,.78),n=6)
+    else:
+        for i in range(13):
+            w,r=(i*2.4,.155*math.sqrt((i+.5)/9)) if i<9 else (i*1.6,.06);T_=dict(apfel=(.62,.07,.045) if i%3 else (.45,.50,.10),kohle=(.045,.043,.045),brot=(.70,.40,.15))[voll];kugel(M,welt(math.cos(w)*r*1.2,.165+.058*(i>8),math.sin(w)*r*.9),(.044 if voll!='kohle' else q.uniform(.034,.05))*s,'putz',np.array(T_)*q.uniform(.85,1.15),n=7 if voll!='kohle' else 5,extra=LACK if voll=='apfel' else 0,flach=.88)
 def brotware(M,f):
     q=np.random.default_rng(6)
     for i in range(6):

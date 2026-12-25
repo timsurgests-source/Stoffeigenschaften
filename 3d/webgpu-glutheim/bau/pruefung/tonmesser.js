@@ -1,0 +1,4 @@
+// Laeuft vor der Seite (VOR=bau/pruefung/tonmesser.js node bau/pruefung/stueck.js ...): haengt ein Messgeraet an den Tonausgang.  await pegel(ms) = mittlere Lautstaerke und Spitze in dB
+{const AC=window.AudioContext,ver=AudioNode.prototype.connect;window.AudioContext=class extends AC{constructor(...a){super(...a);window.tonAus=this.createAnalyser();tonAus.fftSize=32768}};
+AudioNode.prototype.connect=function(z,...a){if(z===this.context.destination&&window.tonAus)ver.call(this,tonAus);return ver.call(this,z,...a)};
+window.pegel=async(ms=1400)=>{const b=new Float32Array(tonAus.fftSize);let s=0,n=0,m=0;const t=performance.now();do{await new Promise(r=>setTimeout(r,350));tonAus.getFloatTimeDomainData(b);for(const v of b){s+=v*v;m=Math.max(m,Math.abs(v))}n+=b.length}while(performance.now()-t<ms);return(10*Math.log10(s/n+1e-12)).toFixed(1)+' dB, Spitze '+(20*Math.log10(m+1e-9)).toFixed(0)};}

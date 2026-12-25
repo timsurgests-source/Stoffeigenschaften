@@ -50,7 +50,7 @@ async function proben(){
  const [j,b]=await Promise.all([lade('klang/klang.json','json',0),lade('klang/klang.mp3','arrayBuffer',0)]),p=await c.decodeAudioData(b),d=p.getChannelData(0);
  let i=0;while(i<d.length&&Math.abs(d[i])<.3)i++;vor=i/p.sampleRate;tab=j;probe=p;                    // Merkton am Anfang: Browser schneiden MP3-Dateien verschieden an
  lauf.grillen=schleife('grillen',umw,[-.65,.65]);for(const [n,,,k] of GERAEUSCHE)lauf[n]=schleife(n,umw,[0],k);lauf.uhr=schleife('uhr',haus,[.35]);for(const n in GERAET)lauf['g_'+n]=schleife(n,tisch,[0],GERAET[n][1]);
- raum(drin?'labor':'stadt');if(!drin)stueck('glocke',{v:.22,pan:-.3,h:.35});
+ raum(drin?'labor':'stadt');if(!drin)turm();
 }
 // Einzelklang: v Lautstaerke, k Tempo und Tonhoehe, h Hall
 function stueck(n,{v=1,k=1,pan=0,t=0,h=0,ziel=umw}={}){
@@ -70,7 +70,7 @@ const seite=(x,z)=>{const e=W.kamera.matrixWorld.elements,l=Math.hypot(x,z)||1;r
 function umgebung(){
  if(!probe||W.raum||!W.kamera)return;const {x,y,z}=W.kamera.position,nacht=W.zeit==='nacht';
  for(const [n,l,v,,quellen] of GERAEUSCHE){let best=0,px=0;for(const q of quellen(stadt.info)){if(!q)continue;const d=Math.hypot(q[0]-x,(q[1]-y)*.7,q[2]-z),r=q[3]||l,a=1/(1+(d/r*2)**2)*klemm((r*4-d)/r,0,1);if(a>best){best=a;px=seite(q[0]-x,q[2]-z)*klemm(d/6,0,.8)}}lauf[n].setze(v*best);lauf[n].q[0].p.pan.setTargetAtTime(px,c.currentTime,.3)}
- const wald=klemm((Math.hypot(x,z)-45)/40,0,1);lauf.grillen.setze(nacht?.10+.20*wald:0,1.5);
+ const wald=klemm((Math.hypot(x,z)-45)/40,0,1);lauf.grillen.setze(nacht?.10+.20*wald:0,1.5);vonFern(nacht,wald);
  if(!blatt){const q=rauschen(),f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=520;f.Q.value=.5;blatt=gain(0,umw);q.connect(f);f.connect(blatt);q.start()}
  blatt.gain.setTargetAtTime((.008+.022*Math.random()**2)*(.6+.9*wald),c.currentTime,1.6);                    // Wind in den Blaettern
 }
@@ -83,15 +83,26 @@ function grund(x,z){
  const i=((klemm(z+128,0,255)|0)*256+(klemm(x+128,0,255)|0))*4,w=BODEN.map((_,k)=>bodenBild[k/3|0][i+k%3]);return BODEN[w.indexOf(Math.max(...w))];
 }
 function schritt(x,z,tempo,fuss){if(!an||!probe)return;const n=grund(x,z);stueck(n,{v:{stein:.42,holz:.25,gras:.36,kies:.36}[n]*(.55+.45*tempo/5.6)*(.85+.3*Math.random()),k:.95+.1*Math.random(),pan:fuss*.14})}
-function tier(){}
+// Tierlaute: [Lautstaerke, Meter bis zur halben Lautstaerke, Hall, Versatz im Bild der Bewegung]
+const TIER={flattern:[.50,6,.04,0],dohle:[.40,10,.16,.12],hund:[.55,11,.14,.17],hecheln:[.34,3.5,0,0]};
+function tier(n,x,z,weit){
+ if(!an||!probe||W.raum||!W.kamera)return;const [l,q,h,t]=TIER[n],r=weit||q,p=W.kamera.position,d=Math.hypot(x-p.x,z-p.z),v=l/(1+(d/r)**2),pan=seite(x-p.x,z-p.z)*klemm(d/4,0,.8);if(v<.012)return;
+ const o={v,pan,h,k:.96+Math.random()*.08};stueck(n,{...o,t});if(n==='hund')stueck(n,{...o,t:t+.50});if(n==='dohle'&&Math.random()<.5)stueck(n,{...o,v:v*.8,t:t+.36})}
+// Von weit her: Turmuhr, Feuerglocke, Dohlen am Schlauchturm und nachts eine Eule im Wald
+function turm(n='glocke',mal=1){const [x,,z]=stadt.info.turm,p=W.kamera.position,d=Math.hypot(x-p.x,z-p.z);for(let i=0;i<mal;i++)stueck(n,{v:.42/(1+(d/60)**2)*(n==='glocke'?1:.5),pan:seite(x-p.x,z-p.z)*.6,h:.5,t:i*2.6})}
+let uhrT=90,fernT=4;
+function vonFern(nacht,wald){
+ if((uhrT-=.3)<0){uhrT=150+Math.random()*150;if(Math.random()<.7||nacht)turm('glocke',2);else turm('feuerglocke')}
+ if((fernT-=.3)<0){if(nacht){fernT=14+Math.random()*26;stueck('eule',{v:.07+.16*wald,pan:Math.random()*1.4-.7,h:.6})}else{fernT=4+Math.random()*12;const [x,,z]=stadt.info.turm;tier('dohle',x,z+6,24)}}
+}
 // ---------- Brennlabor: die Stadt klingt nur noch gedaempft durch das Fenster ----------
-const GERAET={giessen:[.42,1],kochen:[.34,1.3],flamme:[.26,1.2],schuetteln:[.40,1],rieseln:[.36,1],klicken:[.55,1],ruehren:[.50,1]};let bisher=new Set,seit={},naechsterTropfen=0;
+const GERAET={giessen:[.42,1],kochen:[.34,1.3],flamme:[.26,1.2],rieseln:[.36,1],klicken:[.55,1]};let bisher=new Set,seit={},naechsterTropfen=0;
 function raum(n){
  drin=n==='labor';if(!c||!umw)return;const t=c.currentTime;umw.dumpf.frequency.setTargetAtTime(drin?430:18000,t,.12);umw.tuer.gain.setTargetAtTime(drin?.26:.55,t,.15);if(probe)lauf.uhr.setze(drin?.4:0,.2);
 }
 function geraete(jetzt,p){
  if(!c||!probe||!an)return;const t=c.currentTime;
- for(const n of jetzt)if(!bisher.has(n)){seit[n]=p;if(n==='zuenden')stueck(n,{v:.8,ziel:tisch});if(n==='drehen')stueck(n,{v:.5,ziel:tisch});lauf['g_'+n]?.setze(GERAET[n][0],n==='kochen'?.9:.09)}
+ for(const n of jetzt)if(!bisher.has(n)){seit[n]=p;if(n==='zuenden')stueck(n,{v:.8,ziel:tisch});lauf['g_'+n]?.setze(GERAET[n][0],n==='kochen'?.9:.09)}
  for(const n of bisher)if(!jetzt.has(n))lauf['g_'+n]?.setze(0,.10);
  if(jetzt.has('giessen'))for(const q of lauf.g_giessen.q)q.s.playbackRate.setTargetAtTime(.92+.45*(p-seit.giessen),t,.1);      // ein volleres Gefaess klingt hoeher
  if(jetzt.has('tropfen')&&t>naechsterTropfen){naechsterTropfen=t+.42+Math.random()*.30;stueck('tropfen',{v:.34+Math.random()*.16,k:1.05+Math.random()*.18,pan:.1,h:.06,ziel:tisch})}

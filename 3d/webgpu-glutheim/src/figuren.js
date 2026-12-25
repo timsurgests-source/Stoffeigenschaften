@@ -8,7 +8,7 @@ import {LAMPE,schalenLicht} from './gelaende.js';
 import {himmelFarbe,himmelGrob} from './himmel.js';
 import {stadt} from './stadt.js';
 export const figuren={liste:[],leucht:uniform(1),szene:null};   // szene = gerade gezeichneter Raum (Stadt oder Brennlabor)
-const PLATZ=1152;let N,D,jetzt,vorher,JB,VB,mat,naechst=0,flecken;
+const PLATZ=1536;let N,D,jetzt,vorher,JB,VB,mat,naechst=0,flecken;
 const objekt=(v,k,art)=>uniform(v,art).onObjectUpdate(({object})=>object.userData[k]);
 function material(){
  const m=new T.MeshStandardNodeMaterial(),ab=objekt(0,'ab','uint'),gr=objekt(1,'gr'),lam=objekt(new T.Vector4(0,1,0,0),'lampe'),info=attribute('info','vec4'),vT=varying(attribute('ton','vec4'),'vTon'),vA=varying(info.y,'vStoff'),vL=varying(vec3(0),'vLage');
@@ -57,7 +57,7 @@ export async function figurenLaden(szene){
  const [a,b,c,d]=await Promise.all([netzLaden('figuren.netz',1),lade('figuren.json','json'),netzLaden('tiere.netz',.2),lade('tiere.json','json',.1)]);N={...a,...c};D={...b,...d};JB=new Float32Array(PLATZ*16);VB=new Float32Array(PLATZ*16);jetzt=new T.StorageBufferAttribute(JB,16);vorher=new T.StorageBufferAttribute(VB,16);mat=material();
  // weicher Schattenfleck unter den Fuessen
  const g=new T.PlaneGeometry(1,1);g.rotateX(-Math.PI/2);const fm=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false});fm.colorNode=vec3(0);fm.opacityNode=Fn(()=>{const d=length(uv().sub(.5)).mul(2);return pow(max(float(1).sub(d),0),1.5).mul(.62)})();
- flecken=new T.InstancedMesh(g,fm,56);flecken.count=0;flecken.frustumCulled=false;flecken.renderOrder=17;flecken.name='Schattenflecken';szene.add(flecken);figuren.flecken=flecken;
+ flecken=new T.InstancedMesh(g,fm,72);flecken.count=0;flecken.frustumCulled=false;flecken.renderOrder=17;flecken.name='Schattenflecken';szene.add(flecken);figuren.flecken=flecken;
 }
 // entwickelte Formen der Stoffmon: nur laden, wenn jemand eine im Team hat
 let grosse;export const grosseLaden=()=>grosse||=Promise.all([netzLaden('figuren_gross.netz',.4),lade('figuren_gross.json','json')]).then(([a,b])=>{Object.assign(N,a);Object.assign(D,b)})

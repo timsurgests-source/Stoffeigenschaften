@@ -18,7 +18,7 @@ import {bildBau,stimmung,B} from './bild.js';
 import {figuren} from './figuren.js';
 import {spielBau,spiel,fahrt,titel} from './spiel.js';
 import {kernLaden,A} from './ablauf.js';
-import {labor} from './labor.js';import {fang} from './fang.js';
+import {labor} from './labor.js';import {fang} from './fang.js';import {tierwelt} from './tiere.js';
 import {raum} from './laborraum.js';
 import {Ton} from './ton.js';
 import {oberflaeche,O,ladeStand,ladeText,ladeWeg,hinweis} from './oberflaeche.js';
@@ -46,9 +46,9 @@ async function start(){
  const zeit=[q.get('zeit'),N.zeit].find(z=>ZEITEN[z])||'abend';await zeitSetzen(zeit,szene);
  spiel.frei=q.has('kam')||q.has('test')&&!q.has('spiel');if(q.has('kam')){const K=q.get('kam').split(',').map(Number);kam.position.set(K[0],K[1],K[2]);kam.lookAt(K[3],K[4],K[5])}
  let t=performance.now();
- const bild=W.bild=dt=>{W.dt=dt;W.t+=dt;U.zeit.value=W.t;U.dt.value=dt;for(const f of (W.raum||W).takt)f(dt);B.kette.render()};   // W.raum = Brennlabor, wenn man gerade drin ist
+ const bild=W.bild=dt=>{W.dt=dt;W.t+=dt;U.zeit.value=W.t;U.dt.value=dt;for(const f of (W.raum||W).takt)f(dt);B.takt();B.kette.render()};   // W.raum = Brennlabor, wenn man gerade drin ist
  if(q.has('s'))B.pass.setResolutionScale(+q.get('s'));
- Object.assign(window,{ZEITEN,W,T,B,U,G,zeitSetzen,wasser,stadt,scan,gras,baum,pfuetzen,effekte,figuren,spiel,guete,funken,O,A,Ton,labor,raum,fang});
+ Object.assign(window,{ZEITEN,W,T,B,U,G,zeitSetzen,wasser,stadt,scan,gras,baum,pfuetzen,effekte,figuren,spiel,guete,funken,O,A,Ton,labor,raum,fang,tierwelt});
  if(q.has('test')){O.lade.remove();R.info.autoReset=false;window.lauf=async n=>{const z=[];for(let i=0;i<n;i++){const a=performance.now();R.info.reset();bild(1/30);await R.backend.device.queue.onSubmittedWorkDone();z.push(Math.round(performance.now()-a))}return z};window.BEREIT=1;return}
  gueteSetzen(q.has('stufe')?+q.get('stufe'):guete.stufe);if(q.has('stufe'))guete.auto=false;
  addEventListener('resize',()=>{kam.aspect=innerWidth/innerHeight;kam.updateProjectionMatrix();gueteSetzen(guete.stufe)});

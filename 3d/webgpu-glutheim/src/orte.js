@@ -22,7 +22,8 @@ export const GROSS={glimmi:'glimmaron',oxi:'oxidon',knalli:'knallaron',kalki:'ka
 export const HOCHGRAS={v:[[-26,-84,8],[-14,-108,9],[16,-102,9.5],[22,-88,6.5]],k:[[102,8,7],[111,-19,7.5],[98,-22,5.5]]};
 // Geraeusche der Stadt: Aufnahme, Reichweite (m), Lautstaerke, Tempo, Quellen (Ort, dazu auf Wunsch eine eigene Reichweite)
 const BACH=[[-58,14,-68,16],[-57,14,-61],[-55,13.6,-53],[-53,12.8,-44],[-51,11.2,-28],[-50,9.6,-10],[-48.6,8.4,5],[-49,7.8,14],[-49.4,7.3,24],[-52,6.8,35],[-60,6,50],[-75,5,67],[-97,4,88]];
-export const GERAEUSCHE=[['flamme',5,.40,.85,i=>[...i.feuer,i.ofen,i.grill,i.lager,i.kap>5&&[...i.schale,16]]],['kochen',7,.22,.55,i=>[i.meiler,i.ofen]],['wasser',9,.42,1.15,()=>BACH],['rieseln',9,.30,.8,i=>[[-58,14,-68,22],i.muehlrad,i.kap>5&&[...i.brunnen.slice(0,3),8]]]];
+const RITZEN=[[6.8,20.7,-89.5],[-13,22,-99.8],[-12.5,26,-112.8],[18.2,22.7,-96],[-9.8,19.3,-81.2],[-22.8,19.5,-86.2]];
+export const GERAEUSCHE=[['feuer',5.5,1.4,1,i=>[...i.feuer,i.ofen,i.grill,i.lager,i.kap>5&&[...i.schale,16]]],['dampf',7,.95,.8,i=>[...RITZEN,i.meiler,i.meiler2]],['bach',9,1.5,1,i=>[...BACH,i.kap>5&&[...i.brunnen.slice(0,3),8]]],['muehlrad',10,1.5,1,i=>[i.muehlrad]],['fall',16,1.7,.95,()=>[[-58,16,-68]]]];
 // kleine Hinweise auf dem Ladebild
 export const TIPPS=['Der goldene Stern zeigt dir, wo es weitergeht. Tippe ihn an, dann läufst du von allein hin.','Goldene Kugeln schweben über Dingen aus dem Alltag, bei denen es ums Brennen geht.','Im Aschefeld und im Steinbruch leben wilde Stoffmon. Lauf dort durch das hohe Gras.','Die Stoffmon von Glutheim fressen nur Stoffe, die du schon untersucht hast.','Der Glutberg ist schon lange erloschen. Nur aus ein paar Ritzen steigt noch warmer Dampf.','Im Menü kannst du die Tageszeit ändern. Nachts leuchten in Glutheim über hundert Laternen.'];
 // Verbrennungen im Alltag: p liefert den Ort aus stadt.json, a[0] ist die richtige Antwort. Texte wie im bisherigen Glutheim

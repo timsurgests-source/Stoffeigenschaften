@@ -20,8 +20,26 @@ Die Figuren und Stoffmon stammen aus `3d/models/`, die Stimmen, die Melodie und 
   korean_fire_extinguisher_01 (fremde Aufschrift übermalt), magnifying_glass_01, painted_wooden_cabinet_02, potted_plant_04, vintage_microscope,
   vintage_wooden_drawer_01, wooden_bookshelf_worn, wooden_ladder_02, wooden_stool_01
 
-## Geräusche, Lizenz CC0 1.0 (gemeinfrei)
-Mitbenutzt werden die Aufnahmen des neuen Salzhafens (`../webgpu/assets/klang`). Woher jede einzelne stammt, steht in `../webgpu/LIZENZEN.md`.
+## Geräusche (`assets/klang`), Lizenz CC0 1.0 (gemeinfrei)
+Alle Aufnahmen stammen aus Sammlungen auf https://archive.org, die dort ausdrücklich unter CC0 1.0
+(https://creativecommons.org/publicdomain/zero/1.0/) stehen. `bau/klang.py` lädt sie und schneidet sie zu. Adresse einer Sammlung: https://archive.org/details/NAME
+- Red_Library_Fire: R09-61-Steady Flames.wav; R09-67-Small Crackling Fire.wav
+- Designers-Choice-Collection-Fire: FIREBurn-Samsung Galaxy Smartphone, CU_Campfire Crackling_Nicholas Judy_TDC.wav
+- Red_Library_Water_2: R23-39-Small Stream or River.wav; R29-21-Waterwheel - Falling Water Sprays.wav; R29-22-Waterwheel Turns and Splashes.wav
+- Red_Library_Air_Industry: R19-37-Steam Hiss.wav
+- GOLD_TAPE_19_20_Bells_Buzzers: G19-06-School or Fire House Bell.wav; G19-15-Single Clock Tower Hits.wav
+- Red_Library_Animals_Dogs: R01-19-Dog Panting.wav; R29-50-Medium Dog Barks.wav
+- Designers-Choice-Collection-Birds: BIRDCrow-Samsung Galaxy Smartphone, CU and Distant_American, Cawing, Faint Cicada Hiss_The Designer's Choice_GNRL1.wav
+- Red_Library_Animals_Birds: R01-27-Great Horned Owl Hoot.wav; R21-40b-Bird Wings Flapping.wav
+- Red_Library_Footsteps_2: R10-50-Footsteps On Hard Stone.wav
+- Red_Library_Footsteps_4: R17-11-Walking on Gravel.wav; R19-07-Footsteps on wood with Leather.wav; R19-19-Slow Footsteps Deep Dirt.wav
+- Red_Library_Foley_Props_1: R15-86-Clinking and Bottle Down.wav; R16-13-Match Being Struck and Lit.wav
+- Designers-Choice-Collection-Water: WATRBubl-Samsung Galaxy Smartphone, CU_Large Cauldron, Small Bubbles_Nicholas Judy_TDC.wav; WATRDrip_Bathtub Dripping_Nicholas Judy_TDC.wav; WATRPour_Water Pouring, Into Cup_Nicholas Judy_TDC.wav
+- Designers-Choice-Collection-Clocks: CLOCKTick-Samsung Galaxy Smartphone, CU_Grandfather Clock, Looped_Nicholas Judy_TDC.wav
+- Designers-Choice-Collection-Doors: DOORWood-Samsung Galaxy Smartphone, CU_Shop, Open, Close, Bells Jingle_Nicholas Judy_TDC.wav
+- Designers-Choice-Collection-Wood: WOODFric-Blue Snowball Microphone, CU_Ship, Creaking, Sound Design_Nicholas Judy_TDC.wav
+- Designers-Choice-Collection-Ambiences: AMBInsc-Samsung Galaxy Smartphone, CU_Crickets, Evening_Nicholas Judy_TDC.wav
+- Selbst berechnet: Rieseln, Klicken
 
 ## Programme im Bündel `probe.js`
 - three.js r188 (darin ktx-parse und zstddec) – MIT-Lizenz
