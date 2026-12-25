@@ -1,16 +1,16 @@
 // Gemeinsamer Zustand + kleine Helfer
 import * as T from 'three/webgpu';
 import {uniform,vec4,max} from 'three/tsl';
-export const W={fehler:[],q:new URLSearchParams(location.search),takt:[],zeit:'abend',t:0,dt:0};
+export const W={fehler:[],q:new URLSearchParams(location.search),takt:[],zeit:'nacht',t:0,dt:0};
 export const BASIS=new URL('./assets/',document.baseURI||location.href).href;
 const GEMEINSAM=new URL('../webgpu/assets/',document.baseURI||location.href).href,woher=n=>new URL(n,EIGENE.includes(n)?BASIS:GEMEINSAM);
 export const U={ // Werte, die alle Shader teilen
  sonne:uniform(new T.Vector3(0,1,0)),sonneFarbe:uniform(new T.Color(1,1,1)),drehung:uniform(0),himmel:uniform(new T.Color(1,1,1)),
  nebelDichte:uniform(.002),nebelHoehe:uniform(25),nebelFarbe:uniform(new T.Color()),nebelSonne:uniform(new T.Color()),
  nass:uniform(.5),lampen:uniform(0),fenster:uniform(0),fensterHell:uniform(1),see:uniform(new T.Color()),scheibe:uniform(0),zeit:uniform(0),dt:uniform(.016),
- strom:uniform(0),wind:uniform(new T.Vector3(.86,0,-.32)),windStaerke:uniform(1),held:uniform(new T.Vector3(0,-99,0)),druck:uniform(1),umgebung:uniform(1),loch:uniform(0),
+ wind:uniform(new T.Vector3(.86,0,-.32)),windStaerke:uniform(1),held:uniform(new T.Vector3(0,-99,0)),druck:uniform(1),umgebung:uniform(1),loch:uniform(0),
 };
-export const GLUT=[0,1,2,3,4,5].map(()=>({p:uniform(new T.Vector3(0,-99,0)),f:uniform(new T.Color(0,0,0)),e:uniform(new T.Vector4(0,0,99,9))}));   // Feuer und Funkenkugel ohne eigenen Schatten: Ort, Farbe x Staerke, Halbebene (nx, nz, Abstand) und Reichweite
+export const GLUT=[0,1].map(()=>({p:uniform(new T.Vector3(0,-99,0)),f:uniform(new T.Color(0,0,0)),e:uniform(new T.Vector4(0,0,99,9))}));   // bewegtes Licht ohne eigenen Schatten (Atommodell, Finale): Ort, Farbe x Staerke, Halbebene (nx, nz, Abstand) und Reichweite
 // Merkmale fuer die Glaettung ueber mehrere Bilder (bau/buendeln.mjs): das Licht wird so hell wie c, nur die Deckkraft sagt, was es ist. funkeln = kleines, schnelles Licht (Funken, Feuerwerk, Blitze), schein = weicher Lichtschein
 const merkmal=(c,k,hoch)=>{const v=c.toVar(),a=max(v.r,v.g,v.b).mul(k).clamp(.01,hoch).toVar();return vec4(v.div(a),a)};
 export const funkeln=c=>merkmal(c,200,64),schein=c=>merkmal(c,20,4);

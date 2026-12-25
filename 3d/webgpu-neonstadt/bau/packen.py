@@ -26,28 +26,40 @@ def fuellen(I,A,gut,grenze=.5,mal=8):              # unbrauchbare Punkte aus den
         for i,j in ((0,1),(1,2),(2,0),(1,0),(2,1),(0,2)):g=ok[t[:,j]];np.add.at(S,t[g,i],A[t[g,j]]);np.add.at(k,t[g,i],1)
         n=~ok&(k>0);A[n]=S[n]/k[n];ok|=n
     return A
-def lampenlicht(s,P,N,L,reich=15.):                # Beleuchtungsstaerke durch Laternen (Schatten gerechnet), Einheit: 1 = 1 m unter der Lampe
-    E=np.zeros(len(P),np.float32)
+EMAX=3.                                           # groesste Beleuchtungsstaerke in den 8-Bit-Werten (wurzelkodiert), auch in src/licht.js
+def farblicht(s,P,N,L,A=None):                    # farbiges Licht je Punkt: (Punkte, 6 Gruppen, RGB). Lampe = dict(p, st, f = Farbe, g = Gruppe, reich, richt = Abstrahlrichtung oder None, weich = Anteil Streulicht). Einheit: 1 = 1 m vor einer Lampe der Staerke 1
+    E=np.zeros((len(P),6,3),np.float32)
+    if not len(P):return E
+    lo,hi=P.min(0),P.max(0)
     for l in L:
-        l=np.asarray(l[:4],np.float32) if len(l)>3 else np.array([*l,1.],np.float32);v=l[:3]-P;d2=(v*v).sum(1);c=(v*N).sum(1)/np.sqrt(d2+1e-6);m=np.where((d2<reich*reich)&(c>0))[0]
+        p=np.asarray(l['p'],np.float32);R=l['reich'];st=l['st'];d=np.maximum(0,np.maximum(lo-p,p-hi))
+        if (d*d).sum()>R*R:continue
+        v=p-P;d2=(v*v).sum(1);m=np.where(d2<R*R)[0]
         if not len(m):continue
-        d=np.sqrt(d2[m]);r=v[m]/d[:,None];t=s.run((P[m]+N[m]*.02+r*.01).astype(np.float32),r.astype(np.float32),query='DISTANCE');t=np.where(t<0,1e9,t);frei=t>d-.42
-        E[m]+=l[3]*frei*c[m]/(d2[m]+min(max(l[3],.35),2.5))*np.clip(1-(d/reich)**4,0,1)
+        d=np.sqrt(d2[m])+1e-4;r=v[m]/d[:,None];c=(r*N[m]).sum(1);ab=np.clip(1-(d/R)**4,0,1);w=np.ones(len(m),np.float32)
+        if l['richt'] is not None:w=np.clip(-(r@np.asarray(l['richt'],np.float32))*1.15+.02,0,1)
+        e=st*w*np.clip(c,0,1)/(d2[m]+min(max(st,.30),2.5))*ab;k=np.where(e>2e-5)[0]
+        if len(k):
+            t=s.run((P[m[k]]+N[m[k]]*.02+r[k]*.01).astype(np.float32),r[k].astype(np.float32),query='DISTANCE');t=np.where(t<0,1e9,t);e[k]*=t>d[k]-l['frei']
+        we=st*l['weich']*(.35+.65*w)/(d2[m]+4.)*ab*(A[m] if A is not None else 1.);E[m,l['g']]+=(e+we)[:,None]*np.asarray(l['f'],np.float32)
     return E
-def bodenbild():                                  # Bodenlicht (bau/stadt.py) x Schatten der Baeume (bau/baeume.py) -> schatten.webp: R Himmel, G Gaslicht, B Strom (Wurzel)
+def bodenbild():                                  # Bodenlicht (bau/stadt.py) x Schatten der Baeume (bau/baeume.py) -> himmel.webp (Sicht zum Himmel) und licht0..5.webp (farbiges Licht je Kapitel)
     import cv2,os
     if not os.path.exists('welt_roh/bodenlicht.npz'):return
-    q=np.load('welt_roh/bodenlicht.npz');sA,sL=q['sA'],q['sL'];b='welt_roh/baumschatten.npy';sA=sA*(np.load(b) if os.path.exists(b) else 1);w=lambda a:np.sqrt(np.clip(a,0,1));os.makedirs('fertig/gelaende',exist_ok=True)
-    cv2.imwrite('fertig/gelaende/schatten.webp',(np.dstack([w(sL[1]),w(sL[0]),np.clip(sA,0,1)])*255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,90])
+    q=np.load('welt_roh/bodenlicht.npz');b='welt_roh/baumschatten.npy';sA=q['sA']*(np.load(b) if os.path.exists(b) else 1);os.makedirs('fertig/gelaende',exist_ok=True);art=[cv2.IMWRITE_WEBP_QUALITY,88]
+    cv2.imwrite('fertig/gelaende/himmel.webp',(np.clip(sA,0,1)*255).astype(np.uint8),art)
+    for g in range(6):cv2.imwrite(f'fertig/gelaende/licht{g}.webp',(np.sqrt(np.clip(q['sL'][g]/EMAX,0,1))*255+.5).astype(np.uint8)[...,::-1],art)
 def innen(P,I,grenze=.16):                        # Messpunkte etwas zur Flaechenmitte ziehen (gegen schwarze Ecken)
     t=I.reshape(-1,3);c=P[t].mean(1);S=np.zeros_like(P);k=np.zeros(len(P))
     for j in range(3):np.add.at(S,t[:,j],c);np.add.at(k,t[:,j],1)
     d=S/np.maximum(k,1)[:,None]-P;l=np.linalg.norm(d,axis=1,keepdims=True);return P+d*np.minimum(.22,grenze/np.maximum(l,1e-6))
-def schreib(pfad,teile):                          # teile: Liste aus dict(name,P,N,UV,T,A,E,L,X,I)
+def schreib(pfad,teile):                          # teile: Liste aus dict(name,P,N,UV,T,A,E,L,X,I); Stadtteile haben statt E und Z: G = Lichtgruppe, F = freier Wert, LI = farbiges Licht (Punkte, 6, 3)
     kopf=[];roh=[]
     for t in teile:
-        n=len(t['P']);z=lambda k,v:np.broadcast_to(np.asarray(t.get(k,v),np.float32),(n,) if np.ndim(t.get(k,v))<2 else np.shape(t[k])).astype(np.float32)
-        a=np.concatenate([t['P'],t['N'],t['UV'],t['T'],z('A',1.)[:,None],z('E',0.)[:,None],z('L',0.)[:,None],z('X',0.)[:,None],z('Z',0.)[:,None]],1).astype(np.float32);i=np.asarray(t['I'],np.uint32).ravel()
-        kopf.append(dict(name=t['name'],nv=n,ni=len(i),**t.get('info',{})));roh+=[a.tobytes(),i.tobytes()]
+        n=len(t['P']);z=lambda k,v:np.broadcast_to(np.asarray(t.get(k,v),np.float32),(n,) if np.ndim(t.get(k,v))<2 else np.shape(t[k])).astype(np.float32);li=t.get('LI')
+        a=np.concatenate([t['P'],t['N'],t['UV'],t['T'],z('A',1.)[:,None],z('G' if li is not None else 'E',0.)[:,None],z('L',0.)[:,None],z('X',0.)[:,None],z('F' if li is not None else 'Z',0.)[:,None]],1).astype(np.float32);i=np.asarray(t['I'],np.uint32).ravel()
+        kopf.append(dict(name=t['name'],nv=n,ni=len(i),**({'licht':1} if li is not None else {}),**t.get('info',{})));roh.append(a.tobytes())
+        if li is not None:roh.append((np.sqrt(np.clip(li/EMAX,0,1))*255+.5).astype(np.uint8).reshape(n,18).tobytes()+bytes((-n*18)%4))
+        roh.append(i.tobytes())
     json.dump(kopf,open(pfad+'.json','w'));open(pfad+'.roh','wb').write(b''.join(roh))
     print(pfad,'Teile',len(teile),'Punkte',sum(k['nv'] for k in kopf),'Dreiecke',sum(k['ni'] for k in kopf)//3)

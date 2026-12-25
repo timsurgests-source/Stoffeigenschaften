@@ -5,7 +5,9 @@ from shapely.prepared import prep
 import mapbox_earcut as ec
 _S=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'schichten.json')))['schichten']
 ID={s['name']:i for i,s in enumerate(_S)};METER=[s['meter'] for s in _S]
-GLAS,LAMPE,FEUER,WASSER=1,2,3,4        # Sonderwerte (extra)
+ID.update({a:ID[b] for a,b in dict(balken='planken',planken_grau='planken',kupfer='eisen',putz_alt='putz',pflaster='granit',feldstein='quader',pfannen='ziegel2',schiefer='riffel',strasse='asphalt',weg='kies').items()})   # Namen aus den aelteren Bausaetzen
+# Sonderwerte (extra), Bedeutung in src/stadt.js: Fenster mit Zimmer, Lampenglas, Glut, Leuchtflaeche, Autolack, blankes Metall, Salzkristall, dunkles Glas, Bildschirm, Leuchtroehre, Schaufenster, Glasgefaess mit Leuchtgas, gerechnete Fassade, Bild, leuchtendes Bild
+GLAS,LAMPE,FEUER,WASSER,LEUCHT,LACK,BLANK,SALZ,DUNKEL,SCHIRM,ROEHRE,LADEN,GEFAESS,FASSADE,BILD,LBILD=range(1,17)
 v3=lambda *a:np.array(a,float)
 def ein(v):return v/max(1e-9,np.linalg.norm(v))
 class F:                                # Rahmen: Ursprung + Achsen u (rechts), v (hoch), w (nach aussen)
@@ -14,10 +16,10 @@ class F:                                # Rahmen: Ursprung + Achsen u (rechts), 
     def ab(s,u,v,w=0):return F(s.p(u,v,w),s.u,s.v,s.w)
     def dreh(s,g):c,n=math.cos(math.radians(g)),math.sin(math.radians(g));return F(s.o,s.u*c+s.w*-n if 0 else s.u*c-s.w*n,s.v)
 class Netz:
-    def __init__(s):s.P=[];s.N=[];s.UV=[];s.L=[];s.T=[];s.X=[];s.I=[];s.n=0;s.rng=np.random.default_rng(1);s.off=(0.,0.)
+    def __init__(s):s.P=[];s.N=[];s.UV=[];s.L=[];s.T=[];s.X=[];s.I=[];s.G=[];s.F=[];s.n=0;s.rng=np.random.default_rng(1);s.off=(0.,0.);s.g=0;s.f=0.   # g = Lichtgruppe dessen, was leuchtet (0 immer, 1-5 ab diesem Kapitel); f = freier Wert 0..1 (Takt, Ordnungszahl/128)
     def add(s,P,N,UV,I,layer,tint=(1,1,1),extra=0):
         P=np.asarray(P,float);k=len(P);N=np.asarray(N,float);N=np.broadcast_to(N,(k,3)) if N.ndim==1 else N
-        s.P.append(P);s.N.append(N);s.UV.append(np.asarray(UV,float));s.L.append(np.full(k,ID[layer] if isinstance(layer,str) else layer));s.T.append(np.broadcast_to(np.asarray(tint,float),(k,3)));s.X.append(np.full(k,extra) if np.isscalar(extra) else extra);s.I.append(np.asarray(I).reshape(-1,3)+s.n);s.n+=k
+        s.P.append(P);s.N.append(N);s.UV.append(np.asarray(UV,float));s.L.append(np.full(k,ID[layer] if isinstance(layer,str) else layer));s.T.append(np.broadcast_to(np.asarray(tint,float),(k,3)));s.X.append(np.full(k,extra) if np.isscalar(extra) else extra);s.G.append(np.full(k,s.g));s.F.append(np.full(k,s.f));s.I.append(np.asarray(I).reshape(-1,3)+s.n);s.n+=k
     def quad(s,a,b,c,d,layer,tint=(1,1,1),uv=None,extra=0,teil=0,off=None): # a unten links, b unten rechts, c oben rechts, d oben links (von aussen)
         a,b,c,d=map(lambda q:np.asarray(q,float),(a,b,c,d));n=np.cross(b-a,d-a);n=ein(n if np.linalg.norm(n)>1e-9 else np.cross(c-b,a-b))
         if n@n<.5:return                       # Flaeche ohne Ausdehnung
@@ -141,7 +143,7 @@ class Netz:
         for i,n in enumerate(s.N):               # Punkte ohne Richtung (entartete Dreiecke) zeigen nach oben
             m=(n*n).sum(1)<.25
             if m.any():n=n.copy();n[m]=(0,1,0);s.N[i]=n
-        return dict(P=np.concatenate(s.P).astype(np.float32),N=np.concatenate(s.N).astype(np.float32),UV=np.concatenate(s.UV).astype(np.float32),L=np.concatenate(s.L).astype(np.uint8),T=np.concatenate(s.T).astype(np.float32),X=np.concatenate(s.X).astype(np.uint8),I=np.concatenate(s.I).astype(np.uint32))
+        return dict(P=np.concatenate(s.P).astype(np.float32),N=np.concatenate(s.N).astype(np.float32),UV=np.concatenate(s.UV).astype(np.float32),L=np.concatenate(s.L).astype(np.uint8),T=np.concatenate(s.T).astype(np.float32),X=np.concatenate(s.X).astype(np.uint8),G=np.concatenate(s.G).astype(np.uint8),F=np.concatenate(s.F).astype(np.float32),I=np.concatenate(s.I).astype(np.uint32))
 def bogen(u,v0,b,h,stich=None,n=8):    # Oeffnung mit Segment- oder Rundbogen: Mitte u, Unterkante v0, Breite b, Gesamthoehe h
     if not stich:return Polygon([(u-b/2,v0),(u+b/2,v0),(u+b/2,v0+h),(u-b/2,v0+h)])
     r=(b*b/4+stich*stich)/(2*stich);k=v0+h-r;w=math.asin(min(1,b/2/r));w=w if stich<=b/2+1e-6 else math.pi-w

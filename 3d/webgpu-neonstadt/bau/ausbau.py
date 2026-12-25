@@ -2,8 +2,7 @@
 import cv2
 from PIL import Image,ImageDraw,ImageFont
 from haeuser import *
-LEUCHT,LACK,BLANK=5,6,7                         # Sonderwerte: Leuchtfarbe, Autolack, blankes Metall (Farbe = Toenung)
-SPAN,KORN=8,10                                  # Gemische: mit Eisenspaenen, mit Sandkoernern gesprenkelt
+SPAN=KORN=0
 FARBE=dict(petrol=(.075,.21,.235),creme=(.80,.70,.50),rot=(.55,.055,.035),gelb=(.80,.50,.05),chrom=(.80,.80,.80),kupfer=(.92,.50,.30),messing=(.85,.62,.28),schwarz=(.022,.023,.026))
 def rahmen(x,y,z,g):return F((x,y,z),(math.sin(math.radians(g)),0,math.cos(math.radians(g))),(0,1,0))   # g=0: Front schaut nach Westen, 90: nach Sueden
 def haut(M,G,layer,tint=(1,1,1),extra=0,uvs=1.,mitte=None,rueck=0,_um=False):    # glatte Flaeche aus einem Punktgitter [Reihe][Punkt]; mitte = Punkt auf der Innenseite; rueck: Innenseite dazu (Helligkeit)
@@ -116,7 +115,7 @@ def bus(M,f):                                  # f: u nach vorn, v hoch, w nach 
         M.flaeche(q,Polygon([(w*sg,v) for w,v in o]).buffer(0),'putz',cr,raster=9,extra=LACK);M.flaeche(q,Polygon([(w*sg,v) for w,v in un]).buffer(0),'putz',pe,raster=9,extra=LACK)
     zier=lambda a,b,w,h=.034,t=.014:M.kasten(F(P(0,0,0),f.u,f.v),a,b,GU-h/2,GU+h/2,min(w,w+t*math.copysign(1,w)),max(w,w+t*math.copysign(1,w)),'eisen',ch,extra=BLANK)
     def scheibe(q,p,r=.05,t_=.016):           # Glas mit Zierrahmen auf einer Flaeche
-        p=p.buffer(-r).buffer(r,quad_segs=3);M.flaeche(q,p,'putz',(.9,1.,M.rng.random()*2),raster=9,w=.006,extra=GLAS+8);platte(M,q,p.buffer(.022,quad_segs=3).difference(p.buffer(-.004,quad_segs=3)),0,t_,'eisen',ch,extra=BLANK,rueck=False)
+        p=p.buffer(-r).buffer(r,quad_segs=3);M.flaeche(q,p,'putz',(.9,1.,M.rng.random()*2),raster=9,w=.006,extra=DUNKEL);platte(M,q,p.buffer(.022,quad_segs=3).difference(p.buffer(-.004,quad_segs=3)),0,t_,'eisen',ch,extra=BLANK,rueck=False)
     for s in (-1,1):
         zier(.95,4.66,s*W);q=F(P(0,GU+.06,s*(W+.002)),f.u*s,f.v);L=[(.96,1.60),(1.68,2.32),(2.40,3.04),(3.12,3.76)]+([(3.92,4.60)] if s<0 else [])
         for a,b in L:scheibe(q,Box(*((a,.02,b,.66) if s>0 else (-b,.02,-a,.66))))

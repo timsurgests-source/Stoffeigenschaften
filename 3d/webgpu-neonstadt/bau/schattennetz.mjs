@@ -2,7 +2,7 @@
 import {MeshoptSimplifier as Q} from 'meshoptimizer';import fs from 'fs';await Q.ready;
 const FEHLER={neben:.12,industrie:.15,kraftwerk:.5,strom:.12,umspann:.06,viadukt:.08,sued:.04,ost:.04,west_s:.04,volta:.04,feuerwerk:.04,rathaus:.035,labor:.035,kanal:.04},AUS=new Set();const kopf=[],roh=[];let v0=0,n0=0;
 for(const f of ['stadt','scan']){const K=JSON.parse(fs.readFileSync(`welt_roh/${f}.json`)),b=fs.readFileSync(`welt_roh/${f}.roh`),ab=b.buffer.slice(b.byteOffset,b.byteOffset+b.length);let o=0;
- for(const k of K){const a=new Float32Array(ab,o,k.nv*16);o+=k.nv*64;const I=new Uint32Array(ab,o,k.ni);o+=k.ni*4;if(AUS.has(k.name))continue;
+ for(const k of K){const a=new Float32Array(ab,o,k.nv*16);o+=k.nv*64;if(k.licht)o+=k.nv*18+(4-k.nv*18%4)%4;const I=new Uint32Array(ab,o,k.ni);o+=k.ni*4;if(AUS.has(k.name))continue;
   const map=new Map(),re=new Uint32Array(k.nv),P=[];for(let i=0;i<k.nv;i++){const p=[a[i*16],a[i*16+1],a[i*16+2]],h=p.map(v=>Math.round(v*2000)).join();let v=map.get(h);if(v===undefined){v=P.length/3;map.set(h,v);P.push(...p)}re[i]=v}
   let ix=[];for(let i=0;i<k.ni;i+=3){const x=re[I[i]],y=re[I[i+1]],z=re[I[i+2]];if(x!==y&&y!==z&&x!==z)ix.push(x,y,z)}ix=new Uint32Array(ix);const pf=new Float32Array(P);
   const [r]=Q.simplify(ix,pf,3,0,FEHLER[k.name]??.025,['ErrorAbsolute','Prune','Permissive'].filter(x=>x!=='Permissive'));

@@ -1,3 +1,17 @@
+// Stromkreise: jede Lampe gehoert zu einer von 6 Gruppen (0 leuchtet immer, 1-5 ab diesem Kapitel). Ihr Licht auf Waenden und Boden ist vorgerechnet (bau/packen.py farblicht), hier wird nur geregelt, wie hell jeder Kreis gerade ist
+import {uniform,uniformArray,attribute,varying,vec3,float,step,abs,smoothstep,mix,select,modelWorldMatrix,positionLocal,vec4,sin} from 'three/tsl';
+import {W,U} from './welt.js';
+export const STAERKE=30,EMAX=3;                     // Lichtstaerke 1 = 30 x U.lampen; groesster vorgerechneter Wert
+export const KREIS=uniformArray([1,0,0,0,0,0],'float'),WELLE=uniform(2),HAUS=uniform(0),BLITZ=uniform(0);   // WELLE: Laternen der Lichterstrasse gehen nacheinander an (0..1.1), HAUS: bis zu dieser Ordnungszahl leuchten die Dachschilder, BLITZ: im Finale leuchten auch die Fenster des Hauses auf, das gerade dran ist
+const strasse=(x,z)=>step(abs(x),18).mul(step(22,z)),lauf=f=>smoothstep(0,.07,WELLE.sub(f));
+export const kreisLicht=(k,x,z)=>k===1?KREIS.element(1).mul(mix(1,lauf(z.sub(28).div(66)),strasse(x,z))):KREIS.element(k);
+export const kreisWert=(g,f)=>{const k=KREIS.array;return g===5?(HAUS.value>f*128-.5?1:0):k[g]*(g===1?Math.max(0,Math.min(1,(WELLE.value-f)/.07)):1)};   // dasselbe fuer Rechnungen ausserhalb der Grafikkarte
+// Leuchtkraft eines Dings (Roehre, Schild, Lampe) aus Gruppe g und freiem Wert f; f ab .9 in Gruppe 0 = kaputte Roehre, die flackert
+export const leuchtet=(g,f)=>{const t=U.zeit,fl=mix(.12,1,step(.35,sin(t.mul(31).add(f.mul(900))).add(sin(t.mul(13.7).add(f.mul(500)))).add(sin(t.mul(1.9)).mul(1.2))));
+ return select(g.greaterThan(4.5),smoothstep(-.5,.5,HAUS.sub(f.mul(128))),select(g.lessThan(.5),select(f.greaterThan(.9),fl,float(1)),KREIS.element(g.add(.5).toInt()).mul(select(g.lessThan(1.5),lauf(f),float(1)))))};
+// Farbiges Licht aus den Punktdaten (nur im Vertex-Shader rechnen)
+export function stadtLicht(){const a=[0,1,2,3,4].map(i=>attribute('li'+i,'vec4')),[p,q,r,s,t]=a,P=modelWorldMatrix.mul(vec4(positionLocal,1)),l=[p.xyz,vec3(p.w,q.x,q.y),vec3(q.z,q.w,r.x),r.yzw,s.xyz,vec3(s.w,t.x,t.y)];
+ return varying(l.map((v,k)=>v.mul(v).mul(kreisLicht(k,P.x,P.z))).reduce((a,b)=>a.add(b)).mul(EMAX),'vLicht')}
 // Tageszeiten: Sonnenstand (Welt: x Osten, z Sueden), Lichtfarben, Nebel, Belichtung, Farbstimmung
 export const ZEITEN={
  abend:{name:'Blaue Stunde',az:187,hoehe:11,sonne:[.80,.45,.40],himmel:.14,himmelTon:[.81,.93,1.19],umgebung:.34,belichtung:1.05,

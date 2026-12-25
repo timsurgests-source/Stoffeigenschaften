@@ -62,7 +62,7 @@ def leuchtturm(M,x,z,y):
     for i in range(18):
         t=2*math.pi*i/18;p=lambda R,h:c+v3(math.cos(t)*R,h,math.sin(t)*R);M.rohr([p(2.82,H+.15),p(2.82,H+1.2)],.025,'eisen',(.4,.4,.45),n=5)
     for h in (.55,.88,1.2):M.rohr([c+v3(math.cos(t)*2.82,H+h,math.sin(t)*2.82) for t in np.linspace(0,2*math.pi,37)],.02 if h<1 else .032,'eisen',(.4,.4,.45),n=5)
-    M.dreh(c,[(1.62,H+.15),(1.62,H+.85)],12,'putz',(1.0,.98,.92),glatt=False);M.dreh(c,[(1.5,H+.85),(1.5,H+3.0)],12,'putz',(.05,.06,.07),glatt=False,extra=GLAS+8)
+    M.dreh(c,[(1.62,H+.15),(1.62,H+.85)],12,'putz',(1.0,.98,.92),glatt=False);M.dreh(c,[(1.5,H+.85),(1.5,H+3.0)],12,'putz',(.05,.06,.07),glatt=False,extra=DUNKEL)
     for i in range(12):t=2*math.pi*i/12;p=lambda R,h:c+v3(math.cos(t)*R,h,math.sin(t)*R);M.rohr([p(1.54,H+.8),p(1.54,H+3.05)],.035,'eisen',(.35,.36,.4),n=5)
     for h in (1.55,2.3):M.dreh(c,[(1.545,H+h-.02),(1.545,H+h+.02)],12,'eisen',(.35,.36,.4),glatt=False)
     M.dreh(c,[(1.85,H+2.98),(1.8,H+3.1),(1.62,H+3.45),(1.1,H+4.0),(.5,H+4.35),(.22,H+4.5),(.22,H+4.75),(.34,H+4.95),(.22,H+5.15),(.05,H+5.3),(.04,H+6.6),(0,H+6.6)],20,'kupfer',(.8,.9,.9))

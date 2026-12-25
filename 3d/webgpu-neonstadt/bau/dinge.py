@@ -189,7 +189,7 @@ def waschbecken(M,x,y,z,g):                                      # an der Wand; 
     for s in (-1,1):M.dreh(f.p(s*.10,.93,.07),[(.028,0),(.024,.05),(.036,.06),(.03,.085),(0,.09)],10,'lack',STAHL,extra=BLANK)
     r=M.rng
     for i in range(26):a,q=r.uniform(0,6.28),r.uniform(0,.13);kugel(M,f.p(.02+math.cos(a)*q,.934,.22+math.sin(a)*q*.8),r.uniform(.012,.034),WEISS_,n=5,extra=LACK)
-    M.dreh(f.p(.34,.93,.30),[(.04,0),(.045,.13),(.02,.17),(.018,.20),(0,.20)],10,'lack',(.12,.62,.35));M.kasten(f.ab(0,0,.02),-.32,.32,1.30,1.75,0,.01,'putz',(1.2,1.35,1.4),ohne='w',extra=GLAS+8)
+    M.dreh(f.p(.34,.93,.30),[(.04,0),(.045,.13),(.02,.17),(.018,.20),(0,.20)],10,'lack',(.12,.62,.35));M.kasten(f.ab(0,0,.02),-.32,.32,1.30,1.75,0,.01,'putz',(1.2,1.35,1.4),ohne='w',extra=DUNKEL)
 def flasche_geplatzt(M,p,f):                                      # Wasserflasche, vom Eis gesprengt
     p=np.asarray(p,float);d=ein(f.u+f.w*.25);q=ein(np.cross(d,v3(0,1,0)));n=16;c=p+v3(0,.045,0);L=[(-.13,.0),(-.13,.040),(-.10,.045),(-.02,.050),(.03,.052),(.07,.045),(.11,.022),(.15,.016),(.165,.016)]
     L=[(a,r) for a,r in zip(np.linspace(-.13,.165,24),np.interp(np.linspace(-.13,.165,24),[x for x,_ in L[1:]],[y for _,y in L[1:]]))];L=[(-.13,.0)]+L;ri=lambda i,a:(.62*max(0,1-abs(a+.02)/.10)**.5)*(1+.35*(-1)**i);haut(M,[[c+d*a+(q*math.cos(w)+v3(0,1,0)*math.sin(w))*r for w in np.linspace(1.1+ri(i,a),2*math.pi+1.1-ri(i+1,a),n)] for i,(a,r) in enumerate(L)],'putz',(.45,1.0,1.15),LACK,mitte=c);haut(M,[[c+d*a+(q*math.cos(w)+v3(0,1,0)*math.sin(w))*r*(.90+.34*max(0,1-abs(a+.02)/.09)*max(0,1-abs(w-1.1)/.75)) for w in np.linspace(0,2*math.pi,n+8)] for a,r in L[:-4]],'putz',(1.6,1.75,1.8),LACK,mitte=c);M.dreh(c+d*.16,[(.02,0),(.02,.028),(0,.029)],10,'lack',(.1,.3,.9),achse=d);r=M.rng
@@ -254,7 +254,7 @@ def auto(M,x,y,z,g,farbe=(.62,.055,.04),dach=(.78,.72,.58),heben=0.):         # 
     K=[(-1.22,.40,.96,1.06),(-1.02,.54,.95,1.26),(-.72,.58,.95,1.38),(-.30,.60,.95,1.43),(.10,.60,.95,1.42),(.42,.575,.95,1.34),(.66,.54,.95,1.18),(.86,.50,.95,1.02)];ko=lambda b,u0,o,n=16:[(-(b+(1-abs(math.sin(a)))*.10)*math.copysign(abs(math.cos(a))**.55,math.cos(a)),u0+(o-u0)*abs(math.sin(a))**.62) for a in np.linspace(0,math.pi,n+1)]
     haut(M,[[P(u,v,w) for w,v in ko(b,a,o)] for u,b,a,o in K],'putz',A_(*dach),LACK,mitte=P(-.2,1.0,0))
     def scheibe(Q,nr):                              # Glas dicht vor der Kabine: Q=[u0,u1,v0,v1] je Seite
-        q=[P(*p) for p in Q];c=sum(q)/len(q);nn=ein(np.cross(q[1]-q[0],q[2]-q[0]));nn=nn if nn@(c-P(-.2,1.1,0))>0 else -nn;q=[p+nn*.014 for p in q];q=q if np.cross(q[1]-q[0],q[2]-q[0])@nn>0 else q[::-1];M.add(q,nn,[(0,0)]*len(q),sum([[0,i,i+1] for i in range(1,len(q)-1)],[]),'putz',(.9,1.,.5),GLAS+8);M.rohr(q+[q[0]],.012,'lack',ch,n=4,extra=BLANK)
+        q=[P(*p) for p in Q];c=sum(q)/len(q);nn=ein(np.cross(q[1]-q[0],q[2]-q[0]));nn=nn if nn@(c-P(-.2,1.1,0))>0 else -nn;q=[p+nn*.014 for p in q];q=q if np.cross(q[1]-q[0],q[2]-q[0])@nn>0 else q[::-1];M.add(q,nn,[(0,0)]*len(q),sum([[0,i,i+1] for i in range(1,len(q)-1)],[]),'putz',(.9,1.,.5),DUNKEL);M.rohr(q+[q[0]],.012,'lack',ch,n=4,extra=BLANK)
     for s in (-1,1):scheibe([(-.16,1.05,s*.665),(.52,1.05,s*.63),(.30,1.30,s*.575),(-.12,1.34,s*.59)],s);scheibe([(-.24,1.05,s*.665),(-.86,1.05,s*.62),(-.72,1.27,s*.575),(-.22,1.34,s*.59)],s)
     scheibe([(.80,1.03,-.42),(.80,1.03,.42),(.50,1.29,.40),(.50,1.29,-.40)],0);scheibe([(-1.17,1.07,-.32),(-1.17,1.07,.32),(-.93,1.27,.34),(-.93,1.27,-.34)],0)
     for u in (-1.02,1.06):

@@ -2,7 +2,7 @@
 # Jede Funktion bekommt den Frontrahmen B (Ursprung unten links, u nach rechts, v hoch, w nach vorn), Breite b, Tiefe t
 from haeuser import *
 from ausbau import LEUCHT,LACK,BLANK,FARBE,rahmen,platte,schrift,haut
-STROM,STROMGLAS,KOLBEN=11,12,13                 # leuchtet mit der Stadtversorgung (ab Kapitel 3), Glas der Strassenlampen, Glaskolben auf dem Labor
+STROM,STROMGLAS,KOLBEN=LEUCHT,LAMPE,GEFAESS
 STEIN=(1.12,1.08,1.02);HELL=(1.40,1.34,1.22);EIS=(.42,.44,.50);GOLD=(1.0,.66,.24);KUPFER=(1.0,.50,.28);STAHL=(.62,.64,.68)
 A_=lambda *a:np.array(a,float)
 def kreis(u,v,r,n=32,a0=0.):return Polygon([(u+r*math.cos(a0+2*math.pi*i/n),v+r*math.sin(a0+2*math.pi*i/n)) for i in range(n)])
