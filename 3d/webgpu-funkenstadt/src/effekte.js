@@ -184,7 +184,7 @@ function feuerwerkBau(szene){
  const me=new T.Mesh(g,m);me.name='Feuerwerk';me.frustumCulled=false;me.renderOrder=32;me.visible=false;szene.add(me);fw.mesh=me;
  const r=zufall(29);W.takt.push(()=>{if(!me.visible)return;if(W.t>fw.bis+4){me.visible=false;return}if(W.t>fw.naechste&&W.t<fw.bis){const K=W.kamera,i=fw.nr++%RAK,f=SALZ[fw.nr%SALZ.length];
   if(fw.ort==='feld')fw.m.array[i].set(84+(r()-.5)*24,34+r()*20,50+(r()-.5)*20,W.t+1.15);else if(fw.ort==='foto')fw.m.array[i].set(108+(r()-.5)*12,17+r()*9,51.5+(r()-.5)*24,W.t+1.15);
-  else{K.getWorldDirection(_v3);const h=K.fov*Math.PI/360,w=Math.atan2(_v3.x,_v3.z)+(r()*2-1)*Math.atan(Math.tan(h)*K.aspect)*.82,d=58+r()*44;fw.m.array[i].set(K.position.x+Math.sin(w)*d,K.position.y+d*Math.tan(Math.asin(_v3.y)+h*(.12+r()*.6)),K.position.z+Math.cos(w)*d,W.t+1.15)}
+  else{K.getWorldDirection(_v3);const h=K.fov*Math.PI/360,w=Math.atan2(_v3.x,_v3.z)+(r()*2-1)*Math.atan(Math.tan(h)*K.aspect)*.82,d=58+r()*44;fw.m.array[i].set(K.position.x+Math.sin(w)*d,Math.max(30+r()*9,K.position.y+d*Math.tan(Math.asin(_v3.y)+h*(.12+r()*.6))),K.position.z+Math.cos(w)*d,W.t+1.15)}
   fw.f.array[i].set(...f);fw.naechste=W.t+(.26+r()*.5)*fw.takt;effekte.rakete?.(W.kamera.position.distanceTo(_v3.set(fw.m.array[i].x,fw.m.array[i].y,fw.m.array[i].z)))}});
 }
 export function effekteBau(szene){rauch(szene);feuer(szene);blitze(szene);voegel(szene);motten(szene);falter(szene);staub(szene);funkenBau(szene);schlagBau(szene);bahnBau(szene);futterBau(szene);feuerwerkBau(szene);effekte.feuerwerk=feuerwerk;szene.children.forEach(({material:m})=>{if(m?.vertexNode&&m.transparent&&!m.depthWrite)m.ohneBewegung=true});W.takt.push(()=>{effekte.nacht.value=W.zeit==='nacht'?1:0})}
