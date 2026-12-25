@@ -24,6 +24,7 @@ class Netz:
         s.P.append(P);s.N.append(N);s.UV.append(np.asarray(UV,float));s.L.append(np.full(k,ID[layer] if isinstance(layer,str) else layer));s.T.append(np.broadcast_to(np.asarray(tint,float),(k,3)));s.X.append(np.full(k,extra) if np.isscalar(extra) else extra);s.I.append(np.asarray(I).reshape(-1,3)+s.n);s.n+=k
     def quad(s,a,b,c,d,layer,tint=(1,1,1),uv=None,extra=0,teil=0,off=None): # a unten links, b unten rechts, c oben rechts, d oben links (von aussen)
         a,b,c,d=map(lambda q:np.asarray(q,float),(a,b,c,d));n=np.cross(b-a,d-a);n=ein(n if np.linalg.norm(n)>1e-9 else np.cross(c-b,a-b))
+        if n@n<.5:return                       # Flaeche ohne Ausdehnung
         lu=np.linalg.norm(b-a);lv=np.linalg.norm(d-a);ox,oy=s.off if off is None else off
         if uv is None:uv=[(ox,oy),(ox+lu,oy),(ox+lu,oy-lv),(ox,oy-lv)]
         if teil and max(lu,lv)>teil*1.3:
@@ -102,6 +103,12 @@ class Netz:
                     if ('V' if vv==v1 else 'v') in ohne:continue
                     q=[(uu,bb,d1),(uu,bb,d0),(aa,vv,d0),(aa,vv,d1)];e.append(q if (uu==u1)==(vv==v1) else q[::-1])
             for q in e:s.quad(*[f.p(*x) for x in q],layer,np.asarray(tint)*1.06,extra=extra)
+            if c>=.02:                             # Ecken schliessen, sonst schaut man durch kleine Loecher
+                for uu,aa,su in ((u1,a1,1),(u0,a0,-1)):
+                    for vv,bb,sv in ((v1,b1,1),(v0,b0,-1)):
+                        for ww,dd,sw in ((w1,d1,1),(w0,d0,-1)):
+                            if ('U' if su>0 else 'u') in ohne or ('V' if sv>0 else 'v') in ohne or ('W' if sw>0 else 'w') in ohne:continue
+                            q=[f.p(uu,bb,dd),f.p(aa,vv,dd),f.p(aa,bb,ww)];q=q if su*sv*sw>0 else q[::-1];s.add(q,ein(f.u*su+f.v*sv+f.w*sw),[(0,0),(c,0),(0,c)],[0,1,2],layer,np.asarray(tint)*1.06,extra)
     def balken(s,a,b,br,ho,hoch=(0,1,0),layer='balken',tint=None,fase=.012,ohne=''): # Balken von a nach b, Maserung laengs
         a=np.asarray(a,float);b=np.asarray(b,float);d=b-a;L=np.linalg.norm(d);d/=max(L,1e-9);h=np.asarray(hoch,float)
         if abs(d@h)>.98:h=v3(1,0,0)

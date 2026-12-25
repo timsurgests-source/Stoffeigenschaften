@@ -46,6 +46,14 @@
 ## Fehler im Gerüst, hier behoben
 - `bau/neu.sh`: In einem frischen Arbeitsordner brach der Bau von Stadt und Labor ab, weil die vereinfachten Modelle fehlten. Jetzt holt sich das Skript, was fehlt, und baut in der richtigen Reihenfolge.
 - `bau/pruefung/stueck.js`: Neuere Chromium-Fassungen (159) zeigen WebGPU auf Bildschirmfotos schwarz. Das Bild wird jetzt direkt aus der Zeichenfläche geholt (`abzug`). `echt.js` hat den Fehler noch: Die Meldungen stimmen, das Bild ist schwarz.
+- Aus Funkenstadt übernommen (dort gefunden, Liste in deren `STAND.md`):
+  - `src/gras.js`: Ein Kommentar verschluckte `m.normalNode`, die nahen Halme bekamen das falsche Licht.
+  - `src/welt.js` (`funkeln`, `schein`), `src/bild.js`, `bau/buendeln.mjs`: Die Glättung über mehrere Bilder zerlegte schnelle Funken und Flammen, die Nachschärfung machte schwarze Ränder daraus. Schnelles Licht trägt jetzt ein Merkmal und wird frisch gezeigt. Lichtscheine und Rauch schreiben keine Bewegungsdaten mehr (`ohneBewegung`). Beim Bündeln werden dafür zwei Stellen in three.js geändert; passt eine neue Fassung nicht mehr, bricht das Bündeln mit einer Meldung ab.
+  - `src/baeume.js`: Stamm und Laub genau zwischen Kamera und Figur werden durchsichtig (`U.loch`).
+  - `bau/gelaende_netz.mjs`: Der Boden besteht aus gleichmäßigen Dreiecken, ohne hauchdünne Splitter an den Plattenrändern.
+  - `bau/netz.py`: Kästen mit breiter Fase hatten an den acht Ecken kleine Löcher.
+  - `bau/packen.py`, `src/baeume.js`: Lampenlicht ganz nah an der Lampe weicher, sonst waren Wände und Laub daneben überbelichtet.
+  - `src/stadt.js`: Am Tag fällt Himmelslicht in die Zimmer hinter den Fenstern.
 
 ## Arbeitsordner neu anlegen
 `bash 3d/webgpu-glutheim/bau/einrichten.sh /ein/leerer/ordner`, dann in diesem Ordner:

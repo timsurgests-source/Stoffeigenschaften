@@ -32,9 +32,9 @@ export function bildBau(R,szene,kam){
    const tp=vec2(1).div(vec2(tiefe.size())),a=float(0).toVar();for(const x of [-1,0,1])for(const y of [-1,0,1])a.addAssign(coc(u.add(tp.mul(vec2(x,y)))).mul((2-Math.abs(x))*(2-Math.abs(y))/16));
    const h=px.mul(2.2),w=weichT.sample(u.add(h)).level(0).rgb.add(weichT.sample(u.sub(h)).level(0).rgb).add(weichT.sample(u.add(h.mul(vec2(1,-1)))).level(0).rgb).add(weichT.sample(u.add(h.mul(vec2(-1,1)))).level(0).rgb).mul(.25);
    m.assign(mix(m,w,smoothstep(.10,.42,a).mul(g.tief)))});
-  // leichte Schaerfung
-  const n=bild.sample(u.add(vec2(px.x,0))).rgb.add(bild.sample(u.sub(vec2(px.x,0))).rgb).add(bild.sample(u.add(vec2(0,px.y))).rgb).add(bild.sample(u.sub(vec2(0,px.y))).rgb).mul(.25);
-  m.assign(max(m.add(m.sub(n).clamp(-1,1).mul(float(.35).mul(g.tief.mul(.8).oneMinus()))),0));
+  // leichte Schaerfung; nie viel dunkler als der dunkelste Nachbar, sonst bekommen Funken, Lampen und Blitze schwarze Raender
+  const n=[vec2(px.x,0),vec2(px.x,0).negate(),vec2(0,px.y),vec2(0,px.y).negate()].map(d=>bild.sample(u.add(d)).rgb.toVar()),dunkel=n.reduce((a,b)=>min(a,b),m);
+  m.assign(max(m.add(m.sub(n[0].add(n[1]).add(n[2]).add(n[3]).mul(.25)).clamp(-1,1).mul(float(.35).mul(g.tief.mul(.8).oneMinus()))),dunkel.mul(.75)));
   m.assign(m.mul(.93).add(bl.rgb));
   m.addAssign(U.sonneFarbe.mul(strahlenT.sample(u).r).mul(g.strahl));
   const v=u.sub(.5).mul(vec2(1.05,.9)),d=dot(v,v);m.mulAssign(smoothstep(.95,.12,d.mul(g.vig.mul(3.2))).mul(.35).add(.65));

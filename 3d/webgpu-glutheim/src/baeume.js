@@ -1,6 +1,6 @@
 // Baeume und Straeucher: Zweigbilder auf Tafeln, Wind im Vertex-Shader, durchscheinendes Licht; ferner Wald als flache Tafeln
 import * as T from 'three/webgpu';
-import {Fn,vec2,vec3,vec4,float,int,attribute,varying,uv,mix,max,min,abs,dot,cross,smoothstep,clamp,normalize,cameraViewMatrix,cameraPosition,positionWorld,positionLocal,positionPrevious,normalLocal,normalWorldGeometry,sin,cos,step,pow,dFdx,dFdy,log2,length,texture,interleavedGradientNoise,screenCoordinate,fract,faceDirection} from 'three/tsl';
+import {Fn,vec2,vec3,vec4,float,int,bool,attribute,varying,uv,mix,max,min,abs,dot,cross,smoothstep,clamp,normalize,cameraViewMatrix,cameraPosition,positionWorld,positionLocal,positionPrevious,normalLocal,normalWorldGeometry,sin,cos,step,pow,dFdx,dFdy,log2,length,texture,interleavedGradientNoise,screenCoordinate,fract,faceDirection} from 'three/tsl';
 import {W,U,lade,zufall,klemm} from './welt.js';
 import {S,nPack,ktxBild,stapel} from './schichten.js';
 import {netzLaden,tangenten} from './netze.js';
@@ -16,13 +16,15 @@ function stellung(blatt){return Fn(()=>{
  const wind=t=>{const g=S.r.sample(o.xz.mul(1/46).sub(wv.mul(t.mul(.055)))).level(0),boe=smoothstep(.25,.85,g.r.mul(.7).add(g.g.mul(.3))).mul(U.windStaerke).toVar(),wiege=wv.mul(boe.mul(.42).add(.06)).mul(sin(t.mul(1.15).add(d.w.mul(40))).mul(.3).add(.8)).mul(i.w.mul(i.w)),v=vec3(wiege.x,0,wiege.y);
   return blatt?v.add(vec3(sin(t.mul(2.3).add(ph)),sin(t.mul(3.1).add(ph.mul(2))).mul(.8),cos(t.mul(2.7).add(ph.mul(3)))).mul(boe.mul(.075).add(.014)).mul(i.w.mul(.7).add(.3))):v};
  normalLocal.assign(n);positionPrevious.assign(p.add(wind(U.zeit.sub(U.dt))));return p.add(wind(U.zeit))})()}
-const laterne=(P,N)=>{const la=varying(lampe(),'vLampe'),l=la.xyz.sub(P),d2=dot(l,l),d=d2.div(225);return la.w.mul(max(dot(N,l).div(d2.add(.01).sqrt()).mul(.65).add(.35),0)).div(d2.add(.6)).mul(clamp(float(1).sub(d.mul(d)),0,1)).mul(LAMPE).mul(U.lampen)};
+const laterne=(P,N)=>{const la=varying(lampe(),'vLampe'),l=la.xyz.sub(P),d2=dot(l,l),d=d2.div(225);return la.w.mul(max(dot(N,l).div(d2.add(.01).sqrt()).mul(.65).add(.35),0)).div(d2.add(2.5)).mul(clamp(float(1).sub(d.mul(d)),0,1)).mul(LAMPE).mul(U.lampen)};
+// Stamm oder Laub genau zwischen Kamera und Figur wird durchsichtig, sonst steht man oft hinter einem Baum (U.loch: 0 = aus)
+const loch=P=>{const h=U.held.add(vec3(0,1.1,0)).sub(cameraPosition),q=P.sub(cameraPosition),t=clamp(dot(q,h).div(dot(h,h)),0,.9);return mix(1,smoothstep(.32,.80,length(q.sub(h.mul(t)))).mul(.88).add(.12),U.loch)};
 const deckung=(a,q,gr)=>{const x=dFdx(q.mul(gr)),y=dFdy(q.mul(gr)),l=max(log2(max(dot(x,x),dot(y,y))).mul(.5),0);return a.mul(l.mul(.12).add(1))}; // sonst verschwinden Blaetter in der Ferne
 function laubMaterial(A,N_){
  const m=new T.MeshSSSNodeMaterial({side:T.DoubleSide,roughness:.58,metalness:0});m.specularIntensity=.42;m.positionNode=stellung(true);
  const q=uv(),P=positionWorld,vT=varying(attribute('ton','vec4'),'vTonB'),vD=varying(dreh(),'vDreh'),a=A.sample(q).toVar(),nm=N_.sample(q).toVar(),t=tangenten(q);
  const V=normalize(cameraPosition.sub(P)),ng=normalize(cross(dFdx(P),dFdy(P))),schraeg=smoothstep(.06,.34,abs(dot(ng,V))),al=deckung(a.a,q,vec2(2048,1024)).mul(schraeg);
- m.maskNode=al.greaterThan(rauschStufe().mul(.42).add(.29));m.maskShadowNode=A.sample(q).a.greaterThan(.42);
+ m.maskNode=al.mul(loch(P)).greaterThan(rauschStufe().mul(.42).add(.29));m.maskShadowNode=A.sample(q).a.greaterThan(.42);
  const g=S.r.sample(P.xz.mul(1/9).add(P.y.mul(.11))).toVar(),c=a.rgb.mul(vT.rgb).mul(2).mul(mix(vec3(.86,.93,.90),vec3(1.16,1.08,.86),g.g)).mul(vD.z).toVar();
  const N=normalize(t.T.mul(nm.x.mul(2).sub(1)).add(t.B.mul(nm.y.mul(2).sub(1)).negate()).mul(.62).add(t.N)).toVar(),ao=vT.a.mul(mix(.45,1,nm.z)).toVar();
  m.colorNode=c;m.normalNode=normalize(cameraViewMatrix.mul(vec4(N,0)).xyz);m.aoNode=ao;m.emissiveNode=c.mul(laterne(P,N)).mul(ao);
@@ -30,7 +32,8 @@ function laubMaterial(A,N_){
 function holzMaterial(A,N_){
  const m=new T.MeshStandardNodeMaterial({metalness:0});m.positionNode=stellung(false);const q=uv().mul(vec2(1/1.1,1/1.4)),P=positionWorld,i=varying(attribute('info','vec4'),'vInfoH').x.mul(255).add(.5).floor().toInt(),vT=varying(attribute('ton','vec4'),'vTonH'),t=tangenten(q),a=A.sample(q).depth(i).toVar(),nn=nPack(N_.sample(q).depth(i),1.5),N=t.neu(nn).toVar();
  const g=S.r.sample(P.xz.mul(.9).add(P.y.mul(.35))).toVar(),moos=smoothstep(.45,.9,N.z.negate().mul(.35).add(g.g.mul(.8)).add(N.y.mul(.3))),c=mix(a.rgb.mul(vT.rgb).mul(1.35),vec3(.050,.066,.020),moos.mul(.55)).toVar();
- m.colorNode=c;m.roughnessNode=clamp(a.a.mul(1.05),.4,1);m.normalNode=normalize(cameraViewMatrix.mul(vec4(N,0)).xyz);m.aoNode=vT.a;m.emissiveNode=c.mul(laterne(P,N)).mul(vT.a);return m}
+ m.colorNode=c;m.roughnessNode=clamp(a.a.mul(1.05),.4,1);m.normalNode=normalize(cameraViewMatrix.mul(vec4(N,0)).xyz);m.aoNode=vT.a;m.emissiveNode=c.mul(laterne(P,N)).mul(vT.a);
+ m.maskNode=loch(P).greaterThan(rauschStufe().mul(.98).add(.01));m.maskShadowNode=bool(true);return m}
 // ferner Wald: steht dort, wo auch der Boden Waldfarbe hat
 function fernwald(szene,A,N_,anzahl){
  const g=G.fern,p=g.attributes.position,lava=g.attributes.berg,ix=g.index,d=S.r.value.image.data,r=zufall(9),aus=[],info=[],rs=(x,z,m,k)=>{const f=v=>((v/m%1)+1)%1*256|0;return d[(f(z)*256+f(x))*4+k]/255},fl=[];let su=0;const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3();

@@ -38,7 +38,7 @@ stuetzmauer(M,(-19.7,w),(-6.13,w),10.,yT);stuetzmauer(M,(6.13,w),(27.85,w),(10.,
 for a,b in (((-19.4,w-.22),(-6.45,w-.22)),((6.45,w-.22),(27.55,w-.22)),((27.55,w-.22),(27.55,-24.6))):balustrade(M,a,b,yT+.05)
 stuetzmauer(M,(-20.95,11.3),(-20.95,24.05),8.6,10.02,dick=.95);stuetzmauer(M,(-20.95,23.98),(-5.0,23.98),8.6,10.02,dick=.95);stuetzmauer(M,(-4.95,23.4),(-4.95,33.8),8.55,(9.98,9.48),dick=.6)
 balustrade(M,(-20.55,11.7),(-20.55,23.6),10.06);balustrade(M,(-20.55,23.6),(-4.75,23.6),10.06)
-for a,b in zip(*(lambda P:(P,P[1:]))([(-4.68,z) for z in (23.9,26.3,28.7,31.1,33.4)])):balustrade(M,a,b,(boden(-4.3,a[1])+boden(-4.3,b[1]))/2+.03,pf=9)
+for a,b in zip(*(lambda P:(P,P[1:]))([(-4.68,z) for z in (23.6,26.3,28.7,31.1,33.4)])):balustrade(M,a,b,(boden(-4.3,a[1])+boden(-4.3,b[1]))/2+.03,pf=9)
 INFO['feuer']=[]
 for x,z,yy in ((-5.81,-11.18,Y_MARKT+1.52),(5.81,-11.18,Y_MARKT+1.52),(-6.45,w-.22,yT+1.19),(6.45,w-.22,yT+1.19)):p=feuerkorb(M,x,yy,z,.92);INFO['feuer'].append([*ru(p),.55]);LAMPEN.append([x,yy+.95,z,.85])
 # ---------- Marktplatz ----------

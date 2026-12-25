@@ -2,7 +2,7 @@
 // Eine Flamme ist ein leuchtender Rauminhalt: In einem Kasten um sie herum wird der Blick in kleinen Schritten verfolgt. Farbe und Helligkeit haengen von der Hoehe und vom Abstand zur Mitte ab
 import * as T from 'three/webgpu';
 import {Fn,Loop,vec2,vec3,vec4,float,attribute,varying,uv,mix,max,min,smoothstep,clamp,normalize,cameraViewMatrix,cameraProjectionMatrix,cameraPosition,positionWorld,positionLocal,positionView,normalWorldGeometry,faceDirection,pow,select,uniform,length,abs,exp,fract,step,screenUV,screenCoordinate,interleavedGradientNoise} from 'three/tsl';
-import {W,U,zufall} from './welt.js';
+import {W,U,zufall,funkeln,schein} from './welt.js';
 import {S} from './schichten.js';
 import {TZ,tiefeZu} from './wasser.js';
 export const objekt=(v,k)=>uniform(v).onObjectUpdate(({object})=>object.userData[k]);
@@ -18,7 +18,7 @@ const ARTEN={
 };
 let flM=null;
 function flammenStoff(){
- if(flM)return flM;const m=flM=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,depthTest:false,fog:false,premultipliedAlpha:true,side:T.BackSide});
+ if(flM)return flM;const m=flM=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,depthTest:false,fog:false,premultipliedAlpha:true,side:T.BackSide});m.ohneBewegung=true;
  const o=objekt(v4(),'ort'),g=objekt(v4(),'mass'),f=objekt(v4(),'form'),a=objekt(v4(),'innen'),b=objekt(v4(),'aussen'),c=objekt(v4(),'fuss');   // ort = Fuss (Welt) + Staerke, mass = Radius, Hoehe, Neigung x/z
  m.outputNode=Fn(()=>{
   const V=positionWorld.sub(cameraPosition).toVar(),weit=length(V).toVar(),d=V.div(weit).toVar(),w=g.x.mul(1.75).add(max(abs(g.z),abs(g.w))),i=vec3(1).div(select(abs(d).lessThan(1e-5),vec3(1e-5),d)),ta=o.xyz.add(vec3(w.negate(),g.y.mul(-.08),w.negate())).sub(cameraPosition).mul(i),tb=o.xyz.add(vec3(w,g.y.mul(1.16),w)).sub(cameraPosition).mul(i),mn=min(ta,tb);
@@ -46,7 +46,7 @@ export const flacker=(s=0,st=1)=>1+st*(.055*Math.sin(W.t*11.3+s*3)+.040*Math.sin
 let schM=null;export class Schein{
  constructor(){if(!schM){const m=schM=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,depthTest:false,fog:false,blending:T.AdditiveBlending}),q=objekt(v4(),'schein');
    m.vertexNode=Fn(()=>{const c=cameraViewMatrix.mul(vec4(positionWorld.mul(0).add(q.xyz),1)).toVar();c.xy.addAssign(attribute('position','vec3').xy.mul(q.w));return cameraProjectionMatrix.mul(c)})();const f=objekt(v4(),'farbe');
-   m.colorNode=Fn(()=>{const r=length(uv().sub(.5)).mul(2).toVar(),s=float(1).sub(r).max(0);return vec4(f.xyz.mul(s.mul(s).mul(.35).add(exp(r.mul(-7)).mul(s))),1)})()}
+   m.colorNode=Fn(()=>{const r=length(uv().sub(.5)).mul(2).toVar(),s=float(1).sub(r).max(0);return schein(f.xyz.mul(s.mul(s).mul(.35).add(exp(r.mul(-7)).mul(s))))})();m.ohneBewegung=true}
   this.m=new T.Mesh(new T.PlaneGeometry(2,2),schM);this.m.frustumCulled=false;this.m.renderOrder=34;this.m.visible=false;this.m.userData={schein:v4(),farbe:v4()}}
  setze(x,y,z,r,f,st){const m=this.m;m.visible=st>.002;if(!m.visible)return;_v.set(x,y,z);m.parent.localToWorld(_v);m.userData.schein.set(_v.x,_v.y,_v.z,r);m.userData.farbe.set(f[0]*st,f[1]*st,f[2]*st,1)}
 }
@@ -68,7 +68,7 @@ export function mitZeit(g,f){const p=g.attributes.position,z=new Float32Array(p.
 // ---------- Funken und Blaeschen: viele kleine Punkte, die zur Kamera zeigen. f(i,r) liefert [x,y,z,Groesse,Helligkeit] oder null ----------
 let fuM=null;export class Glutfunken{
  constructor(n,farbe=[1,.45,.10]){this.n=n;this.o=new Float32Array(n*4);this.a=new Float32Array(n*3);this.farbe=farbe;const g=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(1,1));this.oA=new T.InstancedBufferAttribute(this.o,4);this.aA=new T.InstancedBufferAttribute(this.a,3);g.setAttribute('ort',this.oA);g.setAttribute('fa',this.aA);g.instanceCount=n;
-  if(!fuM){const m=fuM=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false,blending:T.AdditiveBlending}),o=attribute('ort','vec4');m.vertexNode=Fn(()=>{const c=cameraViewMatrix.mul(vec4(o.xyz,1)).toVar();c.xy.addAssign(attribute('position','vec3').xy.mul(o.w));return cameraProjectionMatrix.mul(c)})();m.colorNode=Fn(()=>{const r=length(uv().sub(.5)).mul(2);return vec4(varying(attribute('fa','vec3'),'vFu').mul(exp(r.mul(r).mul(-7)).mul(smoothstep(1,.7,r))),1)})()}
+  if(!fuM){const m=fuM=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false,blending:T.AdditiveBlending}),o=attribute('ort','vec4');m.vertexNode=Fn(()=>{const c=cameraViewMatrix.mul(vec4(o.xyz,1)).toVar();c.xy.addAssign(attribute('position','vec3').xy.mul(o.w));return cameraProjectionMatrix.mul(c)})();m.colorNode=Fn(()=>{const r=length(uv().sub(.5)).mul(2);return funkeln(varying(attribute('fa','vec3'),'vFu').mul(exp(r.mul(r).mul(-7)).mul(smoothstep(1,.7,r))))})();m.ohneBewegung=true}
   this.m=new T.Mesh(g,fuM);this.m.frustumCulled=false;this.m.renderOrder=35;this.m.visible=false;const r=zufall(41);this.r=[...Array(n)].map(()=>[r(),r(),r(),r()])}
  setze(f,an=true){const m=this.m;m.visible=an;if(!an)return;for(let i=0;i<this.n;i++){const q=f(i,this.r[i]);if(!q){this.o[i*4+3]=0;continue}_v.set(q[0],q[1],q[2]);m.parent.localToWorld(_v);this.o.set([_v.x,_v.y,_v.z,q[3]],i*4);this.a.set(this.farbe.map(c=>c*q[4]),i*3)}this.oA.needsUpdate=this.aA.needsUpdate=true}
 }
