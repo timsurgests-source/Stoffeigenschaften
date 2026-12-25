@@ -14,7 +14,7 @@ import {kapitelSzene,finale} from './szenen.js';
 import {treffen,monStand} from './stoffmon.js';
 import {labor} from './labor.js';
 import {Ton,tonWechsel,tonZeigen} from './ton.js';
-export const A={};
+export const A={kapitelSzene,finale};
 const V=(x,y,z)=>new T.Vector3(x,y,z),esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 A.kapitel=()=>K.da?K.B.kap()-1:0;                                                                   // geschaffte Kapitel 0 bis 5
 // ---------- Alltagsfunde: gleiche Regeln und gleicher Speicher wie in der bisherigen Welt ----------
