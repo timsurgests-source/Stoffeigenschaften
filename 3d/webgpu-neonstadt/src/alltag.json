@@ -1,0 +1,132 @@
+[
+ {
+  "id": "neon",
+  "n": "Leuchtreklame",
+  "ort": "Leuchtwerk",
+  "text": "Am Leuchtwerk leuchtet eine rote Reklame: „NEON“. In der Glasröhre ist nur ein bisschen Neon-Gas.",
+  "q": "Warum leuchtet die Röhre rot?",
+  "a": [
+   "Strom regt die Neon-Atome an, sie geben die Energie als rotes Licht ab",
+   "Das Neon verbrennt mit roter Flamme",
+   "In der Röhre ist rote Farbe"
+  ],
+  "why": "Neon ist ein Edelgas und reagiert nicht. Fließt Strom durch die Röhre, nehmen die Atome Energie auf und geben sie als Licht wieder ab. Jedes Element leuchtet dabei in seinen eigenen Farben, Neon rot-orange."
+ },
+ {
+  "id": "helium",
+  "n": "Heliumballons",
+  "ort": "Ballonstand auf dem Marktplatz",
+  "text": "Am Ballonstand schweben bunte Ballons. Auf der Gasflasche steht „Helium“.",
+  "q": "Warum füllt man Ballons mit Helium und nicht mit Wasserstoff?",
+  "a": [
+   "Helium ist ein Edelgas und brennt nicht",
+   "Helium ist schwerer und hält länger",
+   "Wasserstoff ist bunt"
+  ],
+  "why": "Beide Gase sind leichter als Luft. Wasserstoff brennt aber leicht und kann mit Luft explodieren. Helium ist ein Edelgas: Es reagiert praktisch gar nicht und ist deshalb sicher."
+ },
+ {
+  "id": "chlor",
+  "n": "Chlor im Schwimmbad",
+  "ort": "Schwimmbad",
+  "text": "Im Schwimmbad riecht es nach „Chlor“. Der Bademeister gibt eine Chlorverbindung ins Wasser.",
+  "q": "Wozu gibt man Chlorverbindungen ins Badewasser?",
+  "a": [
+   "Sie töten Keime ab",
+   "Sie färben das Wasser blau",
+   "Sie machen das Wasser wärmer"
+  ],
+  "why": "Chlor gehört zu den Halogenen in der 7. Hauptgruppe. Halogene reagieren sehr leicht. Chlorverbindungen zerstören Bakterien und andere Keime. Deshalb bleibt das Badewasser sauber."
+ },
+ {
+  "id": "zahnpasta",
+  "n": "Zahnpasta mit Fluorid",
+  "ort": "Drogerie-Stand",
+  "text": "Am Drogerie-Stand liegt Zahnpasta. Auf der Tube steht: „mit Natriumfluorid“.",
+  "q": "Wozu ist das Fluorid in der Zahnpasta gut?",
+  "a": [
+   "Es härtet den Zahnschmelz und schützt vor Karies",
+   "Es macht den Atem frisch",
+   "Es färbt die Zähne weiß"
+  ],
+  "why": "Fluor ist das reaktionsfreudigste Halogen. In Zahnpasta steckt es nicht als Gas, sondern als Fluorid in einer Verbindung. Fluorid baut sich in den Zahnschmelz ein und macht ihn widerstandsfähiger gegen Säuren."
+ },
+ {
+  "id": "handy",
+  "n": "Handy-Akku",
+  "ort": "Elektroladen",
+  "text": "Im Elektroladen liegt ein geöffnetes Handy. Auf dem Akku steht „Li-Ion“.",
+  "q": "In welcher Gruppe des Periodensystems steht Lithium?",
+  "a": [
+   "Bei den Alkalimetallen in der 1. Hauptgruppe",
+   "Bei den Edelgasen",
+   "Bei den Halogenen"
+  ],
+  "why": "Lithium ist das leichteste Metall und ein Alkalimetall wie Natrium und Kalium. Alkalimetalle geben ihr einziges Außenelektron leicht ab. Das nutzt man im Akku."
+ },
+ {
+  "id": "gluehbirne",
+  "n": "Glühbirne",
+  "ort": "Elektroladen",
+  "text": "Im Regal liegt eine alte Glühbirne. Auf der Packung steht: „gefüllt mit Argon“.",
+  "q": "Warum ist in der Glühbirne Argon statt Luft?",
+  "a": [
+   "Argon reagiert nicht mit dem heißen Draht, so brennt er nicht durch",
+   "Argon leuchtet besonders hell",
+   "Argon kühlt die Birne"
+  ],
+  "why": "Der Glühdraht wird über 2000 °C heiß. In Luft würde er mit dem Sauerstoff reagieren und durchbrennen. Argon ist ein Edelgas und reagiert nicht. So hält der Draht viel länger."
+ },
+ {
+  "id": "bleistift",
+  "n": "Bleistift",
+  "ort": "Elektroladen, Schreibwarenecke",
+  "text": "In der Schreibwarenecke liegen Bleistifte. Auf einem Zettel steht: „In diesem Bleistift ist kein Blei!“",
+  "q": "Was steckt in einem Bleistift?",
+  "a": [
+   "Graphit, eine Form von Kohlenstoff",
+   "Blei, nur sehr wenig davon",
+   "Silber"
+  ],
+  "why": "Die Mine besteht aus Graphit und Ton. Graphit ist reiner Kohlenstoff, wie Diamant, nur anders angeordnet. Früher dachte man, es sei Blei. Daher kommt der Name."
+ },
+ {
+  "id": "laterne",
+  "n": "Orange Straßenlaterne",
+  "ort": "Lichterstraße",
+  "text": "In der Lichterstraße leuchten alte Laternen orange-gelb. Hält man Kochsalz in eine Flamme, leuchtet sie genauso.",
+  "q": "Welches Element leuchtet in der Laterne orange-gelb?",
+  "a": [
+   "Natrium",
+   "Neon",
+   "Gold"
+  ],
+  "why": "In den alten Laternen steckt Natriumdampf. Angeregte Natrium-Atome geben gelb-oranges Licht ab. Dieselbe Farbe sieht man, wenn Kochsalz (Natriumchlorid) in eine Flamme kommt."
+ },
+ {
+  "id": "kochsalz",
+  "n": "Salzberg an der Saline",
+  "ort": "Saline",
+  "text": "Vor der Saline liegt ein Berg aus Kochsalz. Kochsalz heißt chemisch Natriumchlorid.",
+  "q": "Natrium und Chlor einzeln: Wie sind diese Elemente?",
+  "a": [
+   "Natrium ist ein heftig reagierendes Metall, Chlor ein giftiges Gas",
+   "Beide sind harmlose weiße Pulver",
+   "Beide sind Edelgase"
+  ],
+  "why": "Natrium reagiert sogar mit Wasser heftig, Chlor ist ein giftiges gelbgrünes Gas. Zusammen bilden sie Kochsalz, das wir essen. Eine Verbindung hat ganz andere Eigenschaften als ihre Elemente."
+ },
+ {
+  "id": "atom",
+  "n": "Periodensystem",
+  "ort": "Marktplatz",
+  "text": "Auf dem Marktplatz steht das große leuchtende Periodensystem. Über jedem Element steht eine kleine Zahl, die Ordnungszahl.",
+  "q": "Was gibt die Ordnungszahl an?",
+  "a": [
+   "Die Zahl der Protonen im Atomkern",
+   "Wie schwer ein Kilogramm des Elements ist",
+   "Wann das Element entdeckt wurde"
+  ],
+  "why": "Die Ordnungszahl ist die Zahl der Protonen im Kern. Im neutralen Atom gibt es genauso viele Elektronen. Danach sind die Elemente im Periodensystem geordnet: Wasserstoff hat 1, Helium 2, Lithium 3 …"
+ }
+]
