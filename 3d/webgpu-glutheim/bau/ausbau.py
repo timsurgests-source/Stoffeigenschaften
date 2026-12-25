@@ -171,10 +171,17 @@ def kiste(M,x,y,z,g,b,t,h,inhalt=None,tint=(1.05,.95,.85)):  # offene Holzkiste,
         for w in (.012,-t-.012):M.kasten(f,u-.03,u+.03,0,h,w-.012,w+.012,'balken',(.9,.8,.7))
     M.kasten(f,0,b,.0,.02,-t,0,'planken',np.array(tint)*.6,ohne='v')
     if inhalt:c=f.p(b/2,h*.72,-t/2);n=9;G=[[f.p(d+(b-2*d)*i/n,h*.70+.10*h*math.sin(math.pi*i/n)*math.sin(math.pi*j/n)*2.2,-t+d+(t-2*d)*j/n) for j in range(n+1)] for i in range(n+1)];haut(M,G,inhalt[0],inhalt[1],inhalt[2] if len(inhalt)>2 else 0,mitte=f.p(b/2,-9,-t/2))
+def lampion(M,c,ton):                             # Papierlampion unter dem Punkt c: Bahnen, die zur Mitte hin heller leuchten, dunkle Drahtringe dazwischen, Kappen aus Holz, Quaste
+    o=c-v3(0,.43,0);P=[(.056,.0),(.106,.045),(.137,.10),(.147,.155),(.137,.21),(.106,.265),(.056,.31)];ton=np.array(ton)
+    for i,q in enumerate((.60,.92,1.14,1.14,.92,.60)):
+        (r0,h0),(r1,h1)=P[i],P[i+1];u=.0045 if i else 0.;M.dreh(o,[(r0+(r1-r0)*u/(h1-h0),h0+u),(r1,h1)],12,'putz',ton*q,extra=LEUCHT)
+        if i:M.dreh(o,[(r0,h0),(r0+.004,h0+.0045)],12,'putz',ton*.30,extra=LEUCHT)
+    for h in (-.014,.306):M.dreh(o,[(0,h),(.060,h),(.060,h+.022),(0,h+.022)],10,'planken',(.45,.38,.32),glatt=False)
+    M.rohr([c,c-v3(0,.105,0)],.006,'putz',(.4,.33,.25),n=4);M.rohr([o-v3(0,.012,0),o-v3(0,.060,0)],.004,'putz',ton*.5,n=4);M.dreh(o-v3(0,.135,0),[(.019,0),(.013,.05),(.009,.075)],6,'putz',ton*.55)
 def wimpel(M,a,b,durchhang=.8,abstand=.62,laternen=True):   # Schnur mit bunten Wimpeln und Lampions
     a,b=np.array(a,float),np.array(b,float);L=np.linalg.norm(b-a);n=max(6,int(L/abstand));p=lambda t:a*(1-t)+b*t-v3(0,4*durchhang*t*(1-t),0);M.rohr([p(t) for t in np.linspace(0,1,max(9,n//2+3))],.011,'putz',(.74,.60,.40),n=4);F_=((1.25,.13,.08),(1.45,1.38,1.2),(.10,.36,.72),(1.4,.88,.10),(.12,.50,.25))
     for i in range(1,n):
         t=i/n;c=p(t);d=ein(p(t+.01)-p(t-.01));f=F(c,d,ein(v3(0,1,0)-d*d[1]));r=M.rng
-        if laternen and i%5==0:k=(i//5)%3;M.dreh(c-v3(0,.36,0),[(.0,0),(.06,.0),(.115,.06),(.135,.13),(.115,.20),(.06,.26),(0,.27)],12,'putz',((1.25,.32,.08),(1.3,.85,.18),(.35,.95,.40))[k],extra=LEUCHT);M.rohr([c,c-v3(0,.10,0)],.006,'putz',(.4,.33,.25),n=4);continue
+        if laternen and i%5==0:lampion(M,c,((1.25,.32,.08),(1.3,.85,.18),(.35,.95,.40))[(i//5)%3]);continue
         q=Polygon([(-.15,0),(.15,0),(r.uniform(-.03,.03),-.38)])
         for rk in (False,True):M.flaeche(f,q,'putz',np.array(F_[i%5])*.8,raster=9,w=0,rueck=rk)

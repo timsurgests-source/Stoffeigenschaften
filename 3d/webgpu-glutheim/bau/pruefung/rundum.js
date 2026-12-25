@@ -34,6 +34,12 @@ for(const id of ['glimmi','knalli','lufti','oxi','kalki','brandi'])await teil('F
  while(e.phase==='offer'&&n++<8){const c=ev('COND4')[e.cond],g=[...DOK().querySelectorAll('[id^=off-]:not(:disabled)')].map(b=>b.id.slice(4)),gut=g.find(s=>c.f(ev('KART4_BY')[s]));if(!gut)throw Error('kein Futter fuer '+e.cond+' unter '+g);al.push(gut);k('off-'+gut);await warteAuf(()=>ui().enc?.phase!=='catching',12000,'Fang laeuft')}
  vor(1);const p=e.phase;await kurz();if(p==='caught'||p==='fled')k('enc-ok');await reden();await aus(h,id);return e.sp+' '+p+' mit '+al+', im Team '+K.inTeam(id)});
 for(const id of ['kugeli','oxygenia'])await teil(id,async()=>{const h=await an(id);await kurz();const t=O.rede.innerText.replace(/\s+/g,' ');await zu();await aus(h,id);return t.slice(0,110)});
+// ---------- Im Team-Fenster fuettern, bis sich alle entwickeln: die Stadt zeigt dann die neue Form ----------
+await teil('Fuettern und Entwickeln',async()=>{
+ K.gift(60);ev("S.team=S.team.filter(m=>SPECIES[m.sp].c4);S.team.forEach(m=>m.lvl=1);save();0");O.buch.click();await kurz();k('mt-team');await kurz(1);const n=K.S().team.length;
+ for(let i=0;i<n;i++)for(let v=0;v<40&&K.S().team[i].lvl<3;v++){k('feed-'+i);const b=[...DOK().querySelectorAll('#feedbox button')].filter(b=>!b.disabled);if(!b.length)throw Error('kein Futter: '+DOK().querySelector('#feedbox').textContent.slice(0,90));b[v%b.length].click()}
+ k('win-close');await kurz();await reden();await pause(1500);await kurz();const M=spiel.dinge.filter(d=>d.art==='mon'),alt=M.filter(d=>K.S().team.some(m=>m.sp===d.id&&m.lvl>=3)&&d.name!==d.mon.evo),kn=figuren.liste.reduce((s,f)=>s+2*f.kn.length,0);
+ if(alt.length)falsch('nicht entwickelt',alt.map(d=>d.id));if(kn>1400)falsch('Platz fuer Knochen wird knapp',kn);return n+' gefuettert: '+M.map(d=>d.name).join(', ')+' | Knochen '+kn+' von 1536'});
 // ---------- Menues ----------
 await teil('Buch',async()=>{O.buch.click();await kurz();const r=[];for(const b of [...DOK().querySelectorAll('[role=tab]')].map(b=>b.id)){k(b);await kurz(1);r.push(DOK().getElementById(b)?.textContent.trim()+' '+(DOK().querySelector('.win').innerText.length))}k('win-close');await kurz();return r.join(', ')});
 await teil('Menue',async()=>{const r=[];for(const a of ['funde','grafik','hilfe','foto']){O.menue.click();await kurz();klick(`#tafel [data-a=${a}]`);await kurz();r.push(a+': '+(a==='foto'?'Foto-Modus '+spiel.foto+' Knopf '+!O.foto.hidden:O.tafel.innerText.replace(/\s+/g,' ').slice(0,60)));if(a==='foto')O.foto.click();else await zu();await kurz()}return r.join(' | ')});
