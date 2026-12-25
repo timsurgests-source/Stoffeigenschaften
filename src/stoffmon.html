@@ -5058,7 +5058,8 @@ function enStart() { UI.en = { phase: 'run', order: shuffle(ENERGIE3.map(d => d.
 SCREENS.energie = () => {
   const en = UI.en;
   if (!en || en.phase === 'pick') return winHTML('Energiewandler-Werkstatt · Volta', `<p class="lead">In Stoffen steckt <b>chemische Energie</b>. Bei einer Reaktion wird sie in andere Energieformen umgewandelt. Sie geht dabei nicht verloren. Wähle bei jedem Gerät alle Energieformen, die entstehen.</p>
-    <div class="row"><button type="button" class="gbtn big blue" id="en-go" data-act="enGo">${S.c3.p.energ ? 'Nochmal spielen' : 'Starten'}</button>${S.c3.p.energ ? '<span class="pill ok">✓ geschafft</span>' : ''}</div><p class="note">5 Geräte, mindestens 4 davon gleich im ersten Versuch richtig.</p>`);
+    <div class="row"><button type="button" class="gbtn big blue" id="en-go" data-act="enGo">${S.c3.p.energ ? 'Nochmal spielen' : 'Starten'}</button>${S.c3.p.energ ? '<span class="pill ok">✓ geschafft</span>' : ''}</div><p class="note">5 Geräte, mindestens 4 davon gleich im ersten Versuch richtig.</p>
+    <div class="row"><button type="button" class="gbtn" id="en-boss" data-act="enBoss"${S.c3.p.energ ? '' : ' disabled'}>Energie-Prüfung${S.c3.p.bossV ? ' ✓' : ''}</button></div>${S.c3.p.energ ? '' : '<p class="note">Die Prüfung öffnet sich, wenn du die Werkstatt geschafft hast.</p>'}`);
   if (en.phase === 'end') return winHTML('Energiewandler-Werkstatt · Volta', msgsHTML(en.msgs) + `<div class="row"><button type="button" class="gbtn big blue" id="en-again" data-act="enGo">Nochmal spielen</button><button type="button" class="gbtn white" id="en-back" data-act="enBack">Fertig</button></div>`);
   const d = ENERGIE3.find(x => x.id === en.order[en.i]);
   return winHTML('Energiewandler-Werkstatt · Volta', `<div class="data"><span>Gerät ${en.i + 1} von ${en.order.length}</span><span>im 1. Versuch richtig: ${en.firstOk}</span></div>
@@ -5069,6 +5070,7 @@ SCREENS.energie = () => {
 Object.assign(ACT3, {
   enGo() { enStart(); },
   enBack() { UI.en = { phase: 'pick' }; },
+  enBoss() { startQ3('bossV'); },
   enSel(f) { const en = UI.en, k = en.sel.indexOf(f); if (k >= 0) en.sel.splice(k, 1); else en.sel.push(f); },
   enChk() {
     const en = UI.en, d = ENERGIE3.find(x => x.id === en.order[en.i]);
