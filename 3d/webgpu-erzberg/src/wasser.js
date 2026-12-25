@@ -57,7 +57,7 @@ export async function wasserBau(szene){
   const streu=vec3(.012,.030,.030).mul(licht),koerper=unten.mul(dl).add(streu.mul(float(1).sub(dl))).toVar();
   const f1=bild(schaumT,s.mul(vec2(1,.62)).mul(.42),v.mul(.62*.42),2.2).toVar(),f2=bild(schaumT,s.mul(vec2(1.3,.8)).mul(1.15).add(.4),v.mul(.92),1.1).toVar(),ff=f1.r.mul(.6).add(f2.g.mul(.4)).toVar();
   const kante=smoothstep(.30,.0,weg).mul(.62).mul(smoothstep(.2,1.,v).mul(.8).add(.2)),strom=smoothstep(.55,.95,a.z.mul(.6).add(b.z.mul(.4))).mul(smoothstep(.7,1.9,v)).mul(.5),sm=clamp(vA.y.add(kante).add(strom),0,1).toVar(),sch=smoothstep(float(1).sub(sm).mul(.92).add(.06),float(1).sub(sm).mul(.92).add(.40),ff).mul(smoothstep(0,.15,sm)).toVar();
-  return Erg(mix(koerper.mul(float(1).sub(F)).add(him.mul(F)),licht.mul(.22),sch.mul(.86)).mul(wasser.hell),N,mix(rauh,.8,sch));
+  return Erg(mix(koerper.mul(float(1).sub(F)).add(him.mul(F)),licht.mul(ff.mul(.20).add(.085)),sch.mul(.84)).mul(wasser.hell),N,mix(rauh,.8,sch));
  })().toVar();
  m.emissiveNode=e.get('licht');m.normalNode=normalize(cameraViewMatrix.mul(vec4(e.get('n'),0)).xyz);m.roughnessNode=e.get('r');m.colorNode=vec3(0);
  const me=new T.Mesh(ge,m);me.name='Bach';me.frustumCulled=false;me.receiveShadow=true;me.renderOrder=20;szene.add(me);wasser.mesh=me;
@@ -65,8 +65,10 @@ export async function wasserBau(szene){
  const mf=new T.MeshStandardNodeMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,roughness:.5,metalness:0}),vS=varying(attribute('fall','vec3'),'vFall');
  mf.positionNode=Fn(()=>{const f=attribute('fall','vec3'),p=positionLocal.toVar(),w=sin(U.zeit.mul(5).add(f.x.mul(9)).add(f.y.mul(14)).add(f.z.mul(2))).mul(.05).mul(f.y);p.z.addAssign(w);p.x.addAssign(w.mul(.6));positionPrevious.assign(p);return p})();
  const q=Fn(()=>{const u=vS.x,t=vS.y,k=vS.z,lauf=U.zeit.mul(.92),y=pow(t.add(.02),.62),a=schaumT.sample(vec2(u.mul(.95).add(k.mul(.37)),y.mul(.62).sub(lauf.mul(.55)))).r,b=schaumT.sample(vec2(u.mul(2.4).add(k.mul(.7)),y.mul(.95).sub(lauf.mul(.9)))).g,c=S.r.sample(vec2(u.mul(1.3).add(k.mul(.21)),y.mul(.10).sub(lauf.mul(.07)))).b;
-  const f=a.mul(.5).add(b.mul(.5)),rand=smoothstep(1,.80,abs(u).add(c.sub(.5).mul(.35))),al=smoothstep(.18,.62,f.mul(.75).add(c.mul(.45)).add(t.mul(.22)).sub(k.mul(.10))).mul(rand).mul(smoothstep(0,.06,t)).mul(.93);
-  return vec4(mix(vec3(.10,.15,.165),vec3(.50,.55,.57),smoothstep(.30,.85,f.add(t.mul(.22)))),al)})().toVar();
+  // einzelne Straehnen, dazwischen schaut der Fels durch; unten reisst der Schleier zu Gischt auf
+  const f=a.mul(.5).add(b.mul(.5)).toVar(),st=S.r.sample(vec2(u.mul(.23).add(k.mul(.31)).add(.07),t.mul(.03).add(k.mul(.5)))).g,fein=S.r.sample(vec2(u.mul(.85).add(k.mul(.13)),t.mul(.05).sub(lauf.mul(.02)))).r,strang=smoothstep(.30,.62,st.mul(.62).add(fein.mul(.38)).add(k.mul(.03))).toVar(),rand=smoothstep(1,.80,abs(u).add(c.sub(.5).mul(.35))),dicht=f.mul(.62).add(c.mul(.30)).add(strang.mul(.46)).sub(.30).toVar(),riss=smoothstep(.55,1.,t).mul(.24);
+  const al=smoothstep(float(.16).add(riss),float(.56).add(riss),dicht).mul(rand).mul(smoothstep(0,.05,t)).mul(.95);
+  return vec4(mix(vec3(.055,.085,.095),vec3(.40,.44,.46),smoothstep(.22,.86,dicht.add(f.sub(.5).mul(.5)))),al)})().toVar();
  mf.colorNode=q.rgb;mf.opacityNode=q.a;mf.normalNode=normalize(cameraViewMatrix.mul(vec4(normalize(vec3(vS.x.mul(.3),.55,1)),0)).xyz);
  const mw=new T.Mesh(gf,mf);mw.name='Wasserfall';mw.renderOrder=21;mw.receiveShadow=true;szene.add(mw);wasser.fall=mw;
 }

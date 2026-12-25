@@ -65,12 +65,16 @@ def kulisse(S,boden,h,T,frei_von=()):
     streu(22,-73,-43,-101,-78,lambda x,z:True,.35,lambda x,z:stein('fels_kessel',x,z,rs.uniform(.16,.42),0,('block1','block2'),tief=.10))
     # Wasserfall: Felswaende links und rechts der Fallkante, Bloecke im Becken
     for x,z,d,s,t in ((50.6,-77.5,4,(.52,.86,.44),1.3),(69.6,-77.5,-5,(.50,.90,.44),1.6),(42.4,-78.,10,(.42,.62,.40),1.2)):setz('fels_fall','felswand',x,boden(x,z+1.4)-t,z,d,s,ton=(1.05,1.05,1.05),moos=.35,nass=wasser(x,-74)+.4)
+    for x,y,z,n,g,d in ((56.3,16.75,-79.0,'fels5',1.9,20),(58.4,16.55,-79.5,'rundling',1.25,140),(62.0,16.6,-79.35,'block3',1.35,250),(63.9,16.7,-78.9,'fels3',2.0,80),(57.6,10.0,-75.5,'rundling',1.5,30),(61.4,9.95,-75.2,'fels5',1.7,200),(59.4,9.8,-74.0,'block3',1.1,310)):   # Krone und Becken des Wasserfalls
+        setz('fels_fall',n,x,y,z,d,GR[n]*g*np.array([1,1.05,1]),rs.normal()*5,rs.normal()*5,np.array(TON.get(n,(1,1,1)))*.95,moos=.45,nass=y+.5);gesetzt.append((x,z,g*.6))
     streu(18,49,69,-77,-64,lambda x,z:-2.6<an(ufer,x,z)<1.4,.7,lambda x,z:stein('fels_fall',x,z,rs.uniform(.5,1.35),.45,('fels5','fels3','rundling','block3'),nass=wasser(x,z)))
     # Fluss entlang, im Wasser und am Ufer
     streu(26,36,66,-64,-41,lambda x,z:-1.5<an(ufer,x,z)<1.1,.8,lambda x,z:stein('fels_fluss',x,z,rs.uniform(.4,1.1),.45,('fels5','fels3','rundling'),nass=wasser(x,z)))
     streu(40,-6,56,30,124,lambda x,z:-1.6<an(ufer,x,z)<1.1,.9,lambda x,z:stein('fels_fluss',x,z,rs.uniform(.4,1.15),.50,('fels5','fels3','rundling'),nass=wasser(x,z)))
     # Erzhalde: rostrote Erzbrocken
-    streu(44,-112,-62,-48,2,lambda x,z:math.hypot((x-HALDE['x'])/HALDE['a'],(z-HALDE['z'])/HALDE['b'])<1.08 and not gras(x,z),.6,lambda x,z:stein('fels_halde',x,z,rs.uniform(.3,1.25)*(1.35 if rs.random()<.18 else 1),0,('block1','block2','block3'),ton=.92))
+    hr_=lambda x,z:math.hypot((x-HALDE['x'])/HALDE['a'],(z-HALDE['z'])/HALDE['b'])
+    streu(26,-114,-60,-50,4,lambda x,z:.62<hr_(x,z)<1.10 and not gras(x,z),1.3,lambda x,z:stein('fels_halde',x,z,rs.uniform(.95,2.1),0,('block1','block2','block3'),ton=.95))     # grosse Brocken rollen bis an den Fuss
+    streu(56,-112,-62,-48,2,lambda x,z:hr_(x,z)<1.08 and not gras(x,z),.5,lambda x,z:stein('fels_halde',x,z,rs.uniform(.28,.85),0,('block1','block2','block3'),ton=.92))
     # Waelder und Wiesen: bemooste Steine, Stuempfe, liegende Staemme
     im=lambda x,z:an(wald,x,z)>.45 and an(ufer,x,z)>1.6 and an(hang,x,z)<.6
     streu(26,-120,120,-66,120,im,1.6,lambda x,z:stein('fels_wald',x,z,rs.uniform(.5,1.5),.90))

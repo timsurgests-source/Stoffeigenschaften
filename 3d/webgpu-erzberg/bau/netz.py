@@ -137,7 +137,7 @@ class Netz:
     def rohr(s,pkt,r,layer,tint=(1,1,1),n=8,uvs=1.,extra=0):      # rundes Rohr/Seil entlang von Punkten
         pkt=[np.asarray(p,float) for p in pkt];P=[];N=[];UV=[];I=[];l=0;up=v3(0,1,0)
         for i,p in enumerate(pkt):
-            d=ein(pkt[min(i+1,len(pkt)-1)]-pkt[max(i-1,0)]);x=kr3(d,up);x=ein(x if np.linalg.norm(x)>.05 else kr3(d,v3(1,0,0)));y=kr3(x,d);rr=r[i] if hasattr(r,'__len__') else r
+            d=ein(pkt[min(i+1,len(pkt)-1)]-pkt[max(i-1,0)]);x=kr3(d,up) if i==0 else xa-d*float(xa@d);x=ein(x if np.linalg.norm(x)>.05 else kr3(d,v3(1,0,0)) if abs(d[0])<.9 else kr3(d,up));xa=x;y=kr3(x,d);rr=r[i] if hasattr(r,'__len__') else r   # Querachse mitfuehren, sonst verdreht sich ein fast senkrechtes Rohr
             if i:l+=np.linalg.norm(p-pkt[i-1])
             for j in range(n+1):t=2*math.pi*j/n;c=x*math.cos(t)+y*math.sin(t);P.append(p+c*rr);N.append(c);UV.append((2*math.pi*rr*j/n*uvs,-l))
         for i in range(len(pkt)-1):
