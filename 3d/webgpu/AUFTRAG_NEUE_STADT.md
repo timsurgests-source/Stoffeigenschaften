@@ -3,20 +3,22 @@
 Für einen neuen Claude-Chat. Ein Chat baut **eine** Stadt, vollständig spielbar, so gut wie der neue Salzhafen
 (https://timsurgests-source.github.io/Stoffeigenschaften/3d/webgpu/). Zu diesem gemeinsamen Teil gehört je Stadt ein eigenes Blatt:
 
-| Stadt | Welt | Blatt | Ordner (nur hier arbeiten) |
-|---|---|---|---|
-| Funkenstadt | 3 | `3d/webgpu/AUFTRAG_FUNKENSTADT.md` | `3d/webgpu-funkenstadt/` |
-| Glutheim | 4 | `3d/webgpu/AUFTRAG_GLUTHEIM.md` | `3d/webgpu-glutheim/` |
+| Stadt | Welt | Blatt | Ordner (nur hier arbeiten) | baut auf |
+|---|---|---|---|---|
+| Funkenstadt | 3 | `3d/webgpu/AUFTRAG_FUNKENSTADT.md` | `3d/webgpu-funkenstadt/` | neuem Salzhafen |
+| Glutheim | 4 | `3d/webgpu/AUFTRAG_GLUTHEIM.md` | `3d/webgpu-glutheim/` | neuem Salzhafen |
+| Erzberg | 5 | `3d/webgpu/AUFTRAG_ERZBERG.md` | `3d/webgpu-erzberg/` | **fertigem Glutheim** |
+| Neonstadt | 6 | `3d/webgpu/AUFTRAG_NEONSTADT.md` | `3d/webgpu-neonstadt/` | **fertigem Funkenstadt** |
 
 **Gibt es den Ordner der Stadt schon** (auf dem Hauptzweig oder auf einem Zweig, den der Nutzer nennt)? Dann hat ein früherer Chat begonnen:
 `STAND.md` darin lesen und dort weitermachen, nichts neu anfangen.
 
 ## 1. Regeln
 
-- **Es wird nichts ersetzt.** Die bisherige Stadt (`3d/welt.html?w=3` bzw. `w=4`) bleibt und läuft daneben weiter. Die neue wird im Spiel
+- **Es wird nichts ersetzt.** Die bisherige Stadt (`3d/welt.html?w=3`, `w=4` und so weiter) bleibt und läuft daneben weiter. Die neue wird im Spiel
   nicht verlinkt, solange der Nutzer das nicht möchte.
-- **Nur im eigenen Ordner arbeiten.** Ein zweiter Chat baut zur selben Zeit die andere Stadt. Nicht ändern: `index.html`, `src/`, `3d/webgpu/`,
-  `3d/welt.html`, `3d/build_welt.py`, `3d/README.md`, den Ordner der anderen Stadt. Fehler im Gerüst in der eigenen Kopie beheben und in `STAND.md` notieren.
+- **Nur im eigenen Ordner arbeiten.** Andere Chats bauen zur selben Zeit andere Städte. Nicht ändern: `index.html`, `src/`, `3d/webgpu/`,
+  `3d/welt.html`, `3d/build_welt.py`, `3d/README.md`, die Ordner der anderen Städte. Fehler im Gerüst in der eigenen Kopie beheben und in `STAND.md` notieren.
 - **Zweig:** der Zweig, den die Sitzung vorgibt, sonst `claude/webgpu-<stadt>`. Er beginnt beim Hauptzweig `claude/tender-allen-kuhb1y` (ein `main` gibt es nicht).
   Nach jedem Schritt sichern und hochladen (commit, push), denn der Rechner des Chats ist nur geliehen. Dem Nutzer den Namen des Zweigs nennen,
   damit ein neuer Chat weitermachen kann, falls dieser voll wird.
@@ -31,12 +33,17 @@ Für einen neuen Claude-Chat. Ein Chat baut **eine** Stadt, vollständig spielba
 
 ```
 git fetch origin claude/tender-allen-kuhb1y          # und den eigenen Zweig davon anlegen
-python3 3d/webgpu/bau/neue_stadt.py funkenstadt Funkenstadt 3     # bzw.  glutheim Glutheim 4
+python3 3d/webgpu/bau/neue_stadt.py funkenstadt Funkenstadt 3     # bzw.  glutheim Glutheim 4  ·  erzberg Erzberg 5 glutheim  ·  neonstadt Neonstadt 6 funkenstadt
 3d/webgpu-funkenstadt/bau/einrichten.sh <Arbeitsordner>           # außerhalb des Projekts, z. B. im Scratchpad (etwa 2 GB)
 cd <Arbeitsordner> && PY=./bl/bin/python bau/neu.sh "$PWD" seite  # bündelt src/ zu probe.js
 ```
 
-- `neue_stadt.py` legt eine **lauffähige Kopie des neuen Salzhafens** im eigenen Ordner an. Danach wird Stück für Stück umgebaut; so gibt es immer etwas, das läuft.
+- **Erzberg und Neonstadt bauen auf einer fertigen Stadt auf** (vierter Wert im Befehl). Dann ist alles schon da, was dort gebaut wurde: Verbindung zum 2D-Spiel, Fenster, Kapitelwechsel, Alltagsfunde, Labor, eigene Bilder.
+  Die Kopie läuft sofort, noch mit dem Inhalt der alten Stadt; die Liste am Ende zeigt, wo deren Weltnummer steht. Reihenfolge: zuerst die Weltnummer umstellen (dann läuft der richtige Kern), danach Lageplan, Gelände, Stadt und so weiter.
+  Was zur alten Stadt gehört und nicht mehr gebraucht wird, am Ende löschen (Bilder, Bauteile, Texte).
+- **Fehlt der Ordner der Vorlage im Hauptzweig oder ist sie laut ihrem `STAND.md` noch nicht fertig,** den Nutzer kurz fragen, ob er warten oder trotzdem anfangen möchte. Zum Anfangen den Zwischenstand vom Zweig der Vorlage holen
+  (`git fetch origin <zweig>`, `git checkout origin/<zweig> -- 3d/webgpu-<vorlage>`), `neue_stadt.py` laufen lassen und die Vorlage mit `git rm -rfq 3d/webgpu-<vorlage>` wieder herausnehmen, damit sie nicht mitgesichert wird.
+- Ohne vierten Wert legt `neue_stadt.py` eine **lauffähige Kopie des neuen Salzhafens** im eigenen Ordner an. Danach wird Stück für Stück umgebaut; so gibt es immer etwas, das läuft.
   Bilder und Netze kommen aus `../webgpu/assets/`, bis die Stadt eigene hat. `bau/uebernehmen.sh` legt nur ab, was anders ist als dort.
 - **Internet prüfen:** `python3 -I 3d/webgpu/bau/hole.py suche copper metal` muss Namen zeigen. Ist die Adresse gesperrt, dem Nutzer mit dem Werkzeug für die Cloud-Umgebung vorschlagen,
   `api.polyhaven.com`, `dl.polyhaven.org`, `cdn.polyhaven.com` und für Klänge `archive.org` freizugeben (er muss nur zustimmen). Klänge von archive.org kommen über wechselnde Server `ia….us.archive.org`.
@@ -53,7 +60,7 @@ wie in der bisherigen Stadt (`stoffmon3d-kern`). `src/kern.js` ist dafür schon 
 
 ```js
 import {loadCore} from './kern.js';
-const {B,core}=await loadCore(3,zusatz,css);        // 3 = Funkenstadt, 4 = Glutheim. Gleichzeitig mit dem Laden der Welt starten
+const {B,core}=await loadCore(3,zusatz,css);        // 3 = Funkenstadt, 4 = Glutheim, 5 = Erzberg, 6 = Neonstadt. Gleichzeitig mit dem Laden der Welt starten
 const {N,B:H,SG,chests,hots}=B.map();               // Leute, Häuser, Schilder, Truhen, Foto-Orte mit ihren Feldern im 2D-Spiel
 B.interact(n.x,n.y);                                // Person ansprechen, Schild lesen, Foto-Ort ansehen; Tür: B.interact(h.door.x,h.door.y)
 B.chest(c.i); B.chestOpen(c.i);                     // Truhe öffnen / schon offen?
@@ -81,17 +88,17 @@ Schritte und Wertung (Sicherheit, Vermutung, Versuch, Beobachtung, Protokoll ode
 
 - **Ablauf der Versuche** steht im 2D-Spiel (`src/stoffmon.html`), der Fortschritt läuft immer von 0 bis 1. Funkenstadt: In `EXPS3` als Zeitverlauf mit Aufbau `v`, Dauer `dur`, Bildtexten `cap`
   und je nach Versuch Farbe `col`, Form `form`, Brenner `burner`, Rauch `smoke`, Blasen `bubbles`, Temperatur `thermo`; der 3D-Aufbau kann diese Werte direkt lesen.
-  Glutheim: `EXPS4` nennt nur Aufbau `sc`, Dauer und Ergebnis, der Verlauf steckt in der Zeichenfunktion `burnScene(e,p)`. Dort ablesen, was wann passiert, und in 3D nachbauen.
-- Stand des Versuchs: `UI.l3` bzw. `UI.l4` mit `x` (Versuch), `phase` (`list, safety, pred, ready, run, obs, proto|deut, done`) und `p` (0 bis 1). Mit
+  Glutheim, Erzberg, Neonstadt: `EXPS4`, `EXPS5`, `EXPS6` nennen vor allem Aufbau `sc`, Dauer und Ergebnis, der Verlauf steckt in den Zeichenfunktionen `burnScene(e,p)`, `metScene(e,p)`, `elScene(e,p)`. Dort ablesen, was wann passiert, und in 3D nachbauen.
+- Stand des Versuchs: `UI.l3` bis `UI.l6` mit `x` (Versuch), `phase` (`list, safety, pred, ready, run, obs, proto|deut, done`) und `p` (0 bis 1). Mit
   `zusatz="window.B3D.ui=()=>UI;window.B3D.exps=()=>EXPS3;"` ist beides von außen lesbar (ausprobiert).
-- Das gezeichnete Bild des Kerns (`#l3-svg` bzw. `#l4-svg`) per `css` ausblenden und das Fenster schmal an die Seite rücken, damit der Tisch zu sehen ist.
+- Das gezeichnete Bild des Kerns (`#l3-svg` bis `#l6-svg`) per `css` ausblenden und das Fenster schmal an die Seite rücken, damit der Tisch zu sehen ist.
 - Raum, Glas, Flüssigkeit, Pulver, Flamme, Dampf und Blasen gibt es schon: `src/laborraum.js`, `src/stoffe.js`, `src/geraete.js`, `bau/labor.py`. Der Raum bekommt das Gesicht der Stadt.
 - Die Alltagsproben (`B.screen()` ist dann `aprobe3d`) und das Laborheft (`heft3d`) laufen als Fenster des Kerns vor dem Laborraum.
 - Chemie muss stimmen: Farben, Flammenfarbe, Rauch, Niederschläge und Anzeigen wie im echten Versuch und wie im Text des Kerns.
 
 ## 5. Arbeitsplan
 
-Nach jedem Schritt: ansehen, sichern, hochladen, `STAND.md` ergänzen, dem Nutzer ein bis drei Bilder zeigen und **ohne auf Antwort zu warten weitermachen**.
+`STAND.md` schon beim ersten Sichern anlegen. Nach jedem Schritt: ansehen, sichern, hochladen, `STAND.md` ergänzen, dem Nutzer ein bis drei Bilder zeigen und **ohne auf Antwort zu warten weitermachen**.
 
 1. **Lageplan** (`bau/plan.py`, `bau/gelaende.py`): Karte 256 × 256 m mit allen Orten des Blatts, kurze Wege (vom Marktplatz höchstens 90 Sekunden zu Fuß), Blickachsen aufs Wahrzeichen.
 2. **Stadt**: Häuser, Wahrzeichen, Straßen, Kulisse am Horizont, Bäume, Wiesen, Laternen, Kleinkram; Tag, Abend und Nacht prüfen.
@@ -173,6 +180,14 @@ Erst wenn die Dateien dort abrufbar sind, dem Nutzer den Link schicken.
 - Eine einzige MP3 mit Tabelle (`assets/klang/`). Lautstärke messen, nicht raten: Einzelgeräusche etwa −34 LUFS.
 - Nicht laden von: bigsoundbank.com, kenney.nl, opengameart.org, freesound.org, Wikimedia.
 
+**Aus Funkenstadt und Glutheim** (die Dateien liegen in deren Ordnern)
+- Neuere Testbrowser (Chromium 159) zeigen WebGPU auf Bildschirmfotos schwarz. Beide Städte holen das Bild deshalb direkt aus der Zeichenfläche: Glutheim `bau/pruefung/stueck.js` (`abzug`), Funkenstadt `bau/pruefung/foto.js`.
+- Schnell nachsehen: Glutheim `node bau/pruefung/blick.js 900 560 'name:x,y,z,zielx,ziely,zielz' …` zeigt mehrere Blicke in einem Ladevorgang.
+- Bäume von Poly Haven sind viel zu schwer (`tree_small_02` 2 Millionen Dreiecke, `fir_tree_01` 7 Millionen). Eigene Bäume mit `bau/zweige.py` und `baeume.py` bauen.
+- Licht, das im Spiel angeht: Funkenstadt gibt jeder Lampe in `bau/stadt.py` eine Gruppe, `packen.py` rechnet je Gruppe getrennt ein, `src/licht.js` und `geschichte.js` regeln sie. Das kostet beim Spielen fast nichts.
+- Treppen, Brücken, Podeste und Gänge: Glutheim schreibt feste Höhen in die Laufkarte, statt sie aus dem Gelände zu nehmen.
+- Wegweiser im Kern nennen Richtungen der alten 2D-Karte. Eigene Texte benutzen (Glutheim `src/orte.js`).
+
 ## 10. Starttexte für den Nutzer
 
 Neuen Chat mit diesem Repository öffnen und einen der Texte einfügen, je Chat eine Stadt. Ist ein Chat voll: neuen Chat öffnen, denselben Text einfügen und dazuschreiben, auf welchem Zweig der bisherige Stand liegt.
@@ -204,6 +219,42 @@ Fehlen diese Dateien, hol sie vom Zweig claude/webgpu-staedte-auftrag.
 Arbeite nur im Ordner 3d/webgpu-glutheim. In einem zweiten Chat entsteht gleichzeitig Funkenstadt.
 Gibt es den Ordner schon, lies dort STAND.md und mach an der Stelle weiter.
 Das bisherige Glutheim bleibt und läuft weiter, es wird nichts ersetzt.
+Entscheide Gestaltung und Reihenfolge selbst, sichere nach jedem Schritt und zeig mir zwischendurch Bilder.
+Frag mich, bevor du einen Pull Request anlegst oder zusammenführst.
+Antworte auf Deutsch in einfacher Sprache.
+```
+
+**Erzberg** und **Neonstadt** erst starten, wenn die Vorlage fertig und ins Projekt übernommen ist: Erzberg nach Glutheim, Neonstadt nach Funkenstadt. Dann bringen sie alles mit, was dort schon läuft.
+
+**Erzberg**
+
+```
+Bitte baue Erzberg (Welt 5) als neue WebGPU-Welt, so vollständig und so schön wie den neuen Salzhafen.
+
+Lies zuerst ganz: 3d/webgpu/AUFTRAG_NEUE_STADT.md und 3d/webgpu/AUFTRAG_ERZBERG.md
+Fehlen diese Dateien, hol sie vom Zweig claude/webgpu-staedte-5-6.
+
+Baue auf dem fertigen Glutheim auf (3d/webgpu-glutheim), wie im Auftrag beschrieben.
+Arbeite nur im Ordner 3d/webgpu-erzberg. In einem anderen Chat entsteht vielleicht gleichzeitig Neonstadt.
+Gibt es den Ordner schon, lies dort STAND.md und mach an der Stelle weiter.
+Das bisherige Erzberg bleibt und läuft weiter, es wird nichts ersetzt.
+Entscheide Gestaltung und Reihenfolge selbst, sichere nach jedem Schritt und zeig mir zwischendurch Bilder.
+Frag mich, bevor du einen Pull Request anlegst oder zusammenführst.
+Antworte auf Deutsch in einfacher Sprache.
+```
+
+**Neonstadt**
+
+```
+Bitte baue Neonstadt (Welt 6) als neue WebGPU-Welt, so vollständig und so schön wie den neuen Salzhafen.
+
+Lies zuerst ganz: 3d/webgpu/AUFTRAG_NEUE_STADT.md und 3d/webgpu/AUFTRAG_NEONSTADT.md
+Fehlen diese Dateien, hol sie vom Zweig claude/webgpu-staedte-5-6.
+
+Baue auf dem fertigen Funkenstadt auf (3d/webgpu-funkenstadt), wie im Auftrag beschrieben.
+Arbeite nur im Ordner 3d/webgpu-neonstadt. In einem anderen Chat entsteht vielleicht gleichzeitig Erzberg.
+Gibt es den Ordner schon, lies dort STAND.md und mach an der Stelle weiter.
+Das bisherige Neonstadt bleibt und läuft weiter, es wird nichts ersetzt.
 Entscheide Gestaltung und Reihenfolge selbst, sichere nach jedem Schritt und zeig mir zwischendurch Bilder.
 Frag mich, bevor du einen Pull Request anlegst oder zusammenführst.
 Antworte auf Deutsch in einfacher Sprache.

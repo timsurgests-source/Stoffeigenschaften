@@ -33,7 +33,7 @@ Vorlagen vorher laden: `python3 -I bau/hole.py schichten scans labor himmel baeu
 - Die Geräte der acht Trennverfahren stehen in `src/geraete.js`, sie brauchen keinen Bauschritt.
 
 ## Weitere Städte
-Auftrag für die nächsten Städte: `../AUFTRAG_NEUE_STADT.md`. Dafür gibt es hier `neue_stadt.py` (legt das Gerüst einer neuen Stadt an), `kern.mjs` (Brücke zum 2D-Spiel als `src/kern.js`) und
+Auftrag für die nächsten Städte: `../AUFTRAG_NEUE_STADT.md`. Dafür gibt es hier `neue_stadt.py` (legt das Gerüst einer neuen Stadt an, auf Wunsch als Kopie einer schon fertigen Stadt), `kern.mjs` (Brücke zum 2D-Spiel als `src/kern.js`) und
 `inventar.mjs` (listet Aufträge, Versuche, Leute, Stoffmon und Gegenstände einer Welt aus dem bisherigen Spiel auf).
 
 ## Prüfen
