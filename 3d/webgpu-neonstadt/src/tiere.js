@@ -25,7 +25,7 @@ function fliege(f,dt,gleitet){
 }
 // ---------- Tauben: ruhen in einer Reihe auf einer Reklame oder einem Sims; am Tag picken sie auch auf dem Pflaster. Kommt jemand angerannt oder wird es ihnen langweilig, fliegen sie weiter ----------
 // Reihen [x, y, z, bis x, Blickrichtung (0 = Sueden, 90 = Osten), bis z]: Unterkante der grossen Tafel (2), Dach der Drogerie, Elektroladen, Reklame an der Platzecke, drei Gesimse der Lichterstrasse
-const REIHEN=[[-9.4,7.44,-23.1,-5,0],[4,7.44,-23.1,8.6,0],[11.7,5.6,10.3,14.3,0],[-25.85,7.52,15.9,-25.85,90,18.4],[22.7,9.54,23.03,24.7,180],[6.7,7.65,52.4,6.7,270,53.9],[6.85,7.52,72.9,6.85,270,74.4],[-6.93,7.52,62,-6.93,90,65]]
+const REIHEN=[[-9.4,7.44,-23.1,-5,0],[4,7.44,-23.1,8.6,0],[11.7,5.587,10.3,14.3,0],[-25.85,7.5,13,-25.85,90,15.8],[22.7,9.54,23.03,24.7,180],[6.7,7.65,52.4,6.7,270,53.9],[6.85,7.52,72.9,6.85,270,74.4],[-6.93,7.568,62,-6.93,90,65]]
  .map(([x,y,z,x1,g,z1=z])=>({a:V(x,y,z),b:V(x1,y,z1),g:g*Math.PI/180,m:V((x+x1)/2,y,(z+z1)/2)}));
 const PFLASTER=[[4,9.5],[-9,3.5],[13,-4],[-3,16.5],[1,58],[-1,81],[0,33]].map(([x,z])=>({m:V(x,0,z)}));
 function schwarm(n,erste,treu=false){                    // treu: bleibt immer auf derselben Reklame

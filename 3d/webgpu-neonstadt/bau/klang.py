@@ -4,7 +4,7 @@
 import sys,os,subprocess,json,urllib.parse
 _DC='Designers-Choice-Collection-';_NJ='_Nicholas Judy_TDC.wav';_SG='-Samsung Galaxy Smartphone, ';_BS='-Blue Snowball Microphone, '
 Q={ # Name: (Sammlung auf archive.org, Datei)
-'stadt':('Red_Library_Ambience_2','R20-05-Distant Traffic in City.wav'),'bahn':('GOLD_TAPE_47_48_49_Trains','G48-15-Subway By.wav'),'bad':('GOLD_TAPE_53_54_Water','G54-26-Person Swimming.wav'),'pfuetze':(_DC+'Footsteps','FOOTSTEPS/HUMAN/FEETHmn'+_SG+'CU_Cold Puddle, Splashes'+_NJ),
+'stadt':('Red_Library_Ambience_2','R20-05-Distant Traffic in City.wav'),'bahn':('GOLD_TAPE_47_48_49_Trains','G48-15-Subway By.wav'),'bad':('GOLD_TAPE_53_54_Water','G54-26-Person Swimming.wav'),'pfuetze':('Red_Library_Footsteps_2','R10-31-Walking in Water.wav'),
 'pier':('GOLD_TAPE_53_54_Water','G54-04-Pier Lap.wav'),'grillen':(_DC+'Ambiences','AMBIENCES/INSECT/AMBInsc'+_SG+'CU_Crickets, Evening'+_NJ),
 'stein':('Red_Library_Footsteps_2','R10-50-Footsteps On Hard Stone.wav'),'kies':('Red_Library_Footsteps_4','R17-11-Walking on Gravel.wav'),'erde':('Red_Library_Footsteps_4','R19-19-Slow Footsteps Deep Dirt.wav'),
 'vogel1':('Red_Library_Animals_Birds','R30-35-Small Bird Singing.wav'),'vogel2':('Red_Library_Animals_Birds','R30-38-Small Bird Calling.wav'),'vogel3':('Red_Library_Animals_Birds','R04-34-Bird Songs.wav'),
@@ -84,7 +84,7 @@ E['knall']=[f(.0,1.7),f(1.76,1.9),f(3.86,1.6),f(5.52,1.7)];E['prasseln']=[pegel(
 E['stein']=[pegel(einsatz('stein',t,.26,90,.012,(3.30,3.52),.16),-20,.1) for t in (.128,.844,2.92,4.312,5.052,13.852)]
 E['gras']=[pegel(einsatz('erde',t,.34,120,.04,(2.15,2.42),.22,1.5,5200),-20,.1) for t in (1.504,2.60,3.72,5.90,7.78,10.05)]
 E['kies']=[pegel(einsatz('kies',t,.28,150,.03,(13.8,14.4),.16,1.5),-20,.1) for t in (10.72,14.75,15.42,16.42,22.92,24.24)]
-E['nass']=[pegel(einsatz('pfuetze',t,.36,160,.014,(5.3,5.9),.20,1.6),-22,.1) for t in (6.53,7.78,8.92,11.40,14.33,16.70,20.84,24.86)]
+E['nass']=[pegel(einsatz('pfuetze',t,.36,300,.014,(2.8,3.28),.20,1.6),-22,.1) for t in (1.924,3.355,6.482,10.133,15.595,19.245,24.708,27.428)]
 E['tuer']=[pegel(rand(hoch(lade('tuer',.02,2.12),120),.004,.5),-20,.2)]
 # --- Labor
 L['flamme']=pegel(schleife(hoch(lade('flamme',2.3,8.7),130),1),-28);L['sprudeln']=pegel(schleife(leise(hoch(lade('brause',5,14),500),hoch(lade('brause',.5,1.4),500),1.3),1),-28)
