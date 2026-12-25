@@ -13,6 +13,7 @@ import {K,kernLaden,kernTakt,merke,gemerkt} from './anschluss.js';
 import {A,ziel,stand} from './ablauf.js';
 import {monBau,monTakt} from './stoffmon.js';
 import {tiereBau,tiereTakt} from './tiere.js';
+import {gondelBau,gondelTakt} from './gondel.js';
 import {Ton} from './ton.js';
 export const spiel={an:false,fahrt:null,foto:false,kapitel:0,zeit:gemerkt.zeit};
 const V=(x,y,z)=>new T.Vector3(x,y,z),tasten=new Set(),joy={x:0,y:0},leute=[],dinge=[];
@@ -25,7 +26,7 @@ export async function spielBau(szene){
  held=spiel.held=new Figur('forscher',{s:1,dreh:s[2],fern:200,ph:0});held.nah=60;held.pos.set(s[0],steh(s[0],s[1]),s[1]);held.schnell=11;S.gier=held.dreh+Math.PI;
  const kn=K.da?K.karte.N:[];
  for(const id in o.leute){const [x,z,g]=o.leute[id],n=kn.find(q=>q.id===id),f=new Figur(id==='bus6'?'bodo_hafen':id,{s:1,dreh:blick2(g)});f.pos.set(x,steh(x,z),z);f.grund=f.dreh;f.id=id;leute.push(f);dinge.push({id,art:'leute',f,pos:f.pos,hoehe:f.hoehe,r:2.9,name:n?.name||id,feld:n&&[n.x,n.y],tun:'Sprechen'});if(!frei(x,z))console.warn('Platz gesperrt:',id)}
- A.dinge(dinge);if(K.da)A.hoeren();monBau(szene,dinge);tiereBau(held);eingabe();stand();spiel.kapitel=A.kapitel();W.takt.unshift(takt);
+ A.dinge(dinge);if(K.da)A.hoeren();monBau(szene,dinge);tiereBau(held);gondelBau();eingabe();stand();spiel.kapitel=A.kapitel();W.takt.unshift(takt);
 }
 // ---------- Eingabe ----------
 const halt=()=>{S.geh=null};
@@ -95,7 +96,7 @@ function takt(dt){
   const z=f.schaut?Math.atan2(f.schaut.x-f.pos.x,f.schaut.z-f.pos.z):d<5.5||S.redet===f?Math.atan2(dx,dz):f.grund;f.dreh+=klemm(winkel(z-f.dreh)*4,-2.4,2.4)*dt;if(d<5&&!f.gruss&&!S.redet&&!spiel.fahrt&&!blick&&f.sicht){f.gruss=2.25;f.spiele('Greet')}if(f.gruss>0){f.gruss-=dt;if(f.gruss<=0){f.gruss=-1;if(S.redet!==f)f.spiele('Idle')}}if(d>16)f.gruss=0}
  if(!spiel.fahrt)for(const e of dinge){if(e.weg)continue;const d=Math.hypot(held.pos.x-e.pos.x,held.pos.z-e.pos.z)/e.r;if(d<1&&d<best&&Math.abs(held.pos.y-e.pos.y)<3){best=d;nah=e}}
  S.zeig=(S.zeig||0)+((S.redet?1:0)-(S.zeig||0))*(1-Math.exp(-dt*3.4));if(S.redet){const f=S.redet,a=Math.atan2(f.pos.x-held.pos.x,f.pos.z-held.pos.z);held.dreh+=winkel(a-held.dreh)*(1-Math.exp(-dt*7));if(!S.ruhe){const q=winkel(a+Math.PI+.62-S.gier);S.gier+=q*(1-Math.exp(-dt*2.2));S.nick+=(.10-S.nick)*(1-Math.exp(-dt*2))}}
- monTakt(dt,held,S);tiereTakt(dt,S.tempo);A.takt?.(dt,held,S);
+ monTakt(dt,held,S);tiereTakt(dt,S.tempo);gondelTakt(dt,held,S);A.takt?.(dt,held,S);
  // Kamera
  let fz=(innerWidth<innerHeight?66:52)+sanft(3,5.6,S.tempo)*4;
  if(spiel.fahrt)spiel.fahrt.takt(dt);else if(!spiel.frei){const q=kameraZiel(dt);bw+=((blick?1:0)-bw)*(1-Math.exp(-dt*3.2));if(bw<.002&&!blick)bw=0;if(blick){const k=1-Math.exp(-dt*4);_bp.lerp(blick.p,k);_bz.lerp(blick.z,k)}if(bw){const w=sanft(0,1,bw);q.p.lerp(_bp,w);q.z.lerp(_bz,w);if(blick?.fov)fz=misch(fz,blick.fov*(innerWidth<innerHeight?1.25:1),w)}W.kamera.position.copy(q.p);W.kamera.lookAt(q.z);W.kamera.fov+=(fz-W.kamera.fov)*(blick&&bw===1?1:1-Math.exp(-dt*3));W.kamera.updateProjectionMatrix()}

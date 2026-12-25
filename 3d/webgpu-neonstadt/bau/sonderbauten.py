@@ -49,7 +49,7 @@ def elementarium(M,B,b,t,q,v,teil):
     for u0,u1 in ((8,12.4),(27.6,32)):rolltor(M,f.ab(0,0,.13),u0,u1,3.6)
     M.kasten(f,6,34,3.75,3.95,0,2.6,'beton',(.7,.7,.74),fase=.03,ohne='w',teil=2.4);[licht(M,f.p(u,3.5,1.2),.5,KALT,reich=12.,richt=(0,-1,0),schein=.6) for u in (10,20,30)]
     flachdach(M,B,b,t,H);attika(M,B,b,t,H,'beton',(.70,.71,.76),1.2,.14);[lueftung(M,B.p(u,H,-w),1.1) for u,w in ((5,6),(6,14),(34,7),(35,15))]
-    titel(teil('vor_k3',7),teil('nach_k3',8),B.ab(m,0,0));tafel(teil('tafel',5),B.ab(m,0,0));spruchband(teil('vor_k3'),B.ab(m,0,0));turm(teil('turm',9),B.ab(m-8,0,-8))
+    titel(teil('vor_k3',7),teil('nach_k3',8),B.ab(m,0,0));tafel(teil('tafel',5),B.ab(m,0,0));spruchband(teil('vor_k3'),B.ab(m,0,0));turm(teil('turm',9),B.ab(m-8,0,-8));gondel(M,teil('gondel',12),teil('gondelseil',13),teil('vor_k5',14),B.ab(m,0,0),H)
 def titel(V,N,f,text='PERIODENSYSTEM DER ELEMENTE',h=1.02,y=22.95):         # am Anfang sind viele Buchstaben kaputt, nach Kapitel 3 leuchten alle
     kaputt=dict(zip((0,3,4,8,11,13,17,20,24),(0,0,.95,0,0,.95,0,0,0)))
     with gruppe(N,3):neonschrift(N,f,text,0,y,h,WARM,w=.16,r=.034,licht_=0)
@@ -62,6 +62,31 @@ def titel(V,N,f,text='PERIODENSYSTEM DER ELEMENTE',h=1.02,y=22.95):         # am
                 for z in L:roehre(V,f,z,.16,.034,WARM)
                 if k is not None:schein(V,f,L,WARM,.02,.8,breit=1.1);roehrenlicht(V,f,L,.16,WARM,.05,vor=1.4)
         x+=b+.26
+def gondel(D,M,S,V,f,H):                          # Gondel der Fensterputzer vor der Spalte der Edelgase. Sie steht unten; nach dem Finale zieht das Spiel sie hoch (src/gondel.js) und streckt dabei die Seile. D = Haus mit den Auslegern auf dem Dach
+    X,Wv,L,T=14.45,1.56,1.28,.40;g=f.ab(X,.0,Wv);GE=(1.05,.56,.05);AL=(.60,.63,.68);RO=(.60,.07,.04);DU=(.05,.05,.06);oben=H+2.35;kopf=2.02
+    M.kasten(g,-L,L,.08,.135,-T,T,'riffel',(.62,.64,.68),fase=.008,teil=.7)
+    for w0,w1 in ((T-.025,T),(-T,-T+.025)):M.kasten(g,-L,L,.135,.30,w0,w1,'lack',GE,fase=.006,extra=LACK)
+    for u0,u1 in ((-L,-L+.025),(L-.025,L)):M.kasten(g,u0,u1,.135,.30,-T+.026,T-.026,'lack',GE,fase=.006,extra=LACK)
+    for w,h in ((T-.02,(.62,1.10)),(-T+.02,(.56,.92))):
+        for v in h:M.rohr([g.p(-L,v,w),g.p(L,v,w)],.019,'lack',AL,n=7,extra=BLANK)
+        for u in (-L+.02,-L/3,L/3,L-.02):M.rohr([g.p(u,.13,w),g.p(u,h[1],w)],.017,'lack',AL,n=6,extra=BLANK)
+    for s in (-1,1):
+        u=s*(L+.055);M.kasten(g,u-.035,u+.035,.06,kopf,-.045,.045,'lack',GE,fase=.008,extra=LACK)                                             # Buegel mit Winde
+        for v in (.60,1.02):M.kasten(g,u-.022,u+.022,v-.022,v+.022,-T+.02,T-.02,'lack',AL,ohne='',extra=BLANK)
+        M.kasten(g,u-.10,u+.10,1.10,1.46,.050,.27,'lack',RO,fase=.02,extra=LACK);M.dreh(g.p(u+s*.101,1.28,.16),[(.075,0),(.075,.03),(0,.03)],14,'lack',DU,achse=g.u*s,extra=LACK);M.dreh(g.p(u,kopf-.05,0),[(.0,0),(.05,0),(.05,.07),(.022,.10),(0,.10)],12,'lack',AL,extra=BLANK)
+        for w in (-T+.09,T-.09):
+            c=g.p(s*(L-.16),.050,w);M.dreh(c-g.w*.022,[(0,0),(.050,0),(.050,.044),(0,.044)],14,'lack',DU,achse=g.w,extra=LACK)                  # Rollen
+        M.rohr([g.p(s*.86,.70,-T+.02),g.p(s*.86,.70,-T-.09)],.014,'lack',AL,n=6,extra=BLANK);M.dreh(g.p(s*.86-.05,.70,-T-.12),[(0,0),(.055,0),(.055,.10),(0,.10)],12,'lack',DU,achse=g.u,extra=LACK)   # Abstandsrolle zur Wand
+        with gruppe(M,5,2/128):M.kasten(g,u-.06,u+.06,1.72,1.82,-.13,-.055,'lack',DU,fase=.01,extra=LACK);M.kasten(g,u-.048,u+.048,1.732,1.808,-.143,-.131,'putz',WARM,ohne='w',extra=LAMPE)
+        S.rohr([g.p(u,kopf+.04,0),g.p(u,oben-.02,0)],.016,'lack',(.36,.37,.40),n=5,extra=LACK)
+        a=f.p(X+u,H-.05,-1.3);k=f.p(X+u,H+2.35,-1.3);D.rohr([a,k],.075,'lack',GE,n=8,extra=LACK);D.rohr([k-f.w*.12,f.p(X+u,oben,Wv+.14)],.062,'lack',GE,n=8,extra=LACK);D.rohr([f.p(X+u,H+1.25,-1.27),f.p(X+u,oben-.05,-.15)],.045,'lack',GE,n=7,extra=LACK)   # Ausleger auf dem Dach
+        D.kasten(f,X+u-.30,X+u+.30,H+.0,H+.34,-1.95,-1.05,'beton',(.7,.7,.72),fase=.03,ohne='v');D.dreh(f.p(X+u-.03,oben-.02,Wv),[(0,0),(.10,0),(.085,.03),(.10,.06),(0,.06)],14,'lack',DU,achse=f.u,extra=LACK)
+    M.kasten(g,-1.08,1.08,.34,.80,T+.004,T+.030,'lack',(.15,.07,.30),fase=.008,extra=LACK);schrift(M,g,'EDELGAS-PFLEGE',0,.625,.132,'putz',(1.7,1.62,1.75),w=T+.030,d=.010,font='LiberationSans-Bold',weit=.10);schrift(M,g,'Glanz für Helium bis Oganesson',0,.440,.068,'putz',(1.35,1.15,1.70),w=T+.030,d=.008,font='LiberationSans-Bold',weit=.09)
+    e=g.p(-.84,.137,.12);M.dreh(e,[(0,.0),(.105,.0),(.135,.25),(.142,.26),(.128,.26),(.118,.20)],16,'lack',(.05,.22,.60),extra=LACK);M.dreh(e+g.v*.20,[(0,0),(.118,0)],16,'putz',(.80,.88,1.0),extra=LACK);M.kasten(g.ab(-.80,.137+.205,.15).dreh(24),-.06,.06,.0,.05,-.04,.04,'putz',(1.5,1.1,.12),fase=.012)   # Eimer mit Schwamm
+    M.rohr([g.p(.92,.14,.14),g.p(1.10,1.34,.27)],.012,'planken',(1.4,1.1,.8),n=6);M.kasten(g.ab(1.10,1.34,.27),-.14,.14,-.012,.03,-.014,.014,'lack',DU,fase=.004,extra=LACK)                                 # Abzieher
+    M.dreh(g.p(.70,.137,.20),[(0,0),(.042,0),(.042,.13),(.018,.17),(.018,.21),(0,.21)],12,'lack',(.55,.16,.80),extra=LACK)
+    q=kipp(g.ab(.42,1.12,T+.02),-4.);[V.rohr([q.p(x,-.07,.02),q.p(x,.012,.0),q.p(x,-.05,-.03)],.006,'eisen',(1,1,1),n=4) for x in (-.22,.22)];V.kasten(q,-.31,.31,-.29,-.05,.024,.042,'putz',(1.6,1.55,1.4),fase=.006);schrift(V,q,'AUSSER',0,-.12,.062,'putz',(.75,.05,.03),w=.042,d=.005,font='LiberationSans-Bold',weit=.10);schrift(V,q,'BETRIEB',0,-.22,.062,'putz',(.75,.05,.03),w=.042,d=.005,font='LiberationSans-Bold',weit=.10)
+    o=g.p(0,.135,0);INFO['gondel']=dict(x=round(float(o[0]),3),z=round(float(o[2]),3),y=round(float(o[1]),3),kopf=round(pl.BODEN+kopf+.04,3),oben=round(pl.BODEN+oben-.02,3))
 TA=dict(c=1.70,y0=4.5,y1=21.5,b=32.);TA['oben']=TA['y1']-.47               # Tafel: Kachelmass, Unter- und Oberkante ueber dem Boden, Breite
 def tafelplatz(Z):s,z=el.platz(Z);return (s-9.5)*TA['c'],TA['oben']-((z-.5) if z<8 else z-1.05)*TA['c']
 def tafel(M,f):                                   # nur Traeger, Rahmen und Fassungen; die 118 Kacheln setzt das Spiel (src/tafel.js), dort haengt sie anfangs schief

@@ -19,6 +19,7 @@ import {spielBau,spiel,fahrt,titel} from './spiel.js';
 import {fensterSetzen,stadtSetzen,geschichteBau,geschichte} from './geschichte.js';
 import {tafelBau,tafel} from './tafel.js';
 import {atomBau,atom} from './atom.js';
+import {gondel} from './gondel.js';
 import {KREIS,WELLE,HAUS,BLITZ} from './licht.js';
 import {A} from './ablauf.js';
 import {K} from './anschluss.js';
@@ -51,7 +52,7 @@ async function start(){
  let t=performance.now();
  const bild=W.bild=dt=>{W.dt=dt;W.t+=dt;U.zeit.value=W.t;U.dt.value=dt;for(const f of (W.raum||W).takt)f(dt);spiegelBild();B.takt();B.kette.render()};   // W.raum = Elementlabor, wenn man gerade drin ist
  if(q.has('s'))B.pass.setResolutionScale(+q.get('s'));
- Object.assign(window,{A,K,geschichte,stadtSetzen,ZEITEN,W,T,B,U,G,zeitSetzen,KREIS,WELLE,HAUS,BLITZ,spiegel,stadt,gras,baum,effekte,figuren,spiel,guete,funken,O,labor,Ton,tierwelt,tafel,atom});
+ Object.assign(window,{A,K,geschichte,stadtSetzen,ZEITEN,W,T,B,U,G,zeitSetzen,KREIS,WELLE,HAUS,BLITZ,spiegel,stadt,gras,baum,effekte,figuren,spiel,guete,funken,O,labor,Ton,tierwelt,tafel,atom,gondel});
  if(q.has('test')){O.lade.remove();R.info.autoReset=false;window.lauf=async n=>{const z=[];for(let i=0;i<n;i++){const a=performance.now();R.info.reset();bild(1/30);await R.backend.device.queue.onSubmittedWorkDone();z.push(Math.round(performance.now()-a))}return z};window.BEREIT=1;return}
  gueteSetzen(q.has('stufe')?+q.get('stufe'):guete.stufe);if(q.has('stufe'))guete.auto=false;
  addEventListener('resize',()=>{kam.aspect=innerWidth/innerHeight;kam.updateProjectionMatrix();gueteSetzen(guete.stufe)});

@@ -62,7 +62,7 @@ export async function finale(){
   await blende(async()=>{halt();tafel.puls=W.t;halt=fahrt([[0,12,27],[0,17,-24]],[[0,16,37],[0,18,-24]],16,64,1);feuerwerk(60,'platz',.42);await warte(500)});
   await warte(900);await rede('Neonstadt',['Neonstadt leuchtet wieder – und das Periodensystem hängt richtig!']);
  }finally{
-  await blende(async()=>{feuerwerk(0);halt?.();zurueck?.();if(e){e.pos.copy(eAlt[0]);e.sicht=eAlt[1];e.dreh=eAlt[2];e.spiele('Idle');e.neu=true}L.f.value.setRGB(0,0,0);L.p.value.set(0,-99,0);await zeitSetzen(vorher,W.szene);schau(null,true);await warte(250)});
-  W.takt.splice(W.takt.indexOf(huepf),1);spiel.szene=false;O.hud.classList.add('an');
+  await blende(async()=>{feuerwerk(0);halt?.();zurueck?.();if(e){e.pos.copy(eAlt[0]);e.sicht=eAlt[1];e.dreh=eAlt[2];e.spiele('Idle');e.neu=true}L.f.value.setRGB(0,0,0);L.p.value.set(0,-99,0);await zeitSetzen(vorher,W.szene);schau(null,true);spiel.szene=false;await warte(250)});
+  W.takt.splice(W.takt.indexOf(huepf),1);O.hud.classList.add('an');
  }
 }

@@ -46,6 +46,7 @@ export function tafelBau(szene){
    if(!flug){k.nach=null;k.jetzt=ziel;k.an=k.soll;setze(z,...ziel.slice(0,3),0,ziel[3])}
    else if(ziel.some((v,i)=>Math.abs(v-k.jetzt[i])>1e-4)){k.von=[...k.jetzt];k.nach=ziel;k.t0=(s===3?2.0:.6)+(s===3?.042:.22)*nr++;k.d=s===3?1.5+.5*schraeg[z][2]:1.7}}
   netz.instanceMatrix.needsUpdate=true;uhr=0;kipp=flug&&s===3?1:0;if(!kipp)kippe(s===3?0:SCHIEF)});
+ tafel.glanz=z=>{K[z].blitz=.8};                                                                     // frisch poliert: die Kachel blitzt kurz auf
  W.takt.push(dt=>{uhr+=dt;let bewegt=false,hell=false;
   if(kipp){const t=uhr-.3,a=t<0?SCHIEF:SCHIEF*Math.exp(-1.9*t)*Math.cos(5.2*t);if(t>4){kipp=0;kippe(0)}else kippe(a)}
   for(let z=0;z<N;z++){const k=K[z];
