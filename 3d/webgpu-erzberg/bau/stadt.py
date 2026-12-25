@@ -118,7 +118,7 @@ for x,z,g in ((-46.4,-51.6,-35),(-41.8,-49.4,-38)):ot.lore(M,x-2.2,boden(x-2.2,z
 an.karre(M,-24.6,boden(-24.6,24.8),24.8,60);an.karre(M,33.6,boden(33.6,46.6),46.6,200);an.karre(M,-61.8,boden(-61.8,21.8),21.8,185);[an.sack(M,x,boden(x,z),z,g) for x,z,g in ((-23.4,-19.2,.3),(-23.7,-20.1,1.1),(21.6,-20.6,.4),(29.2,27.4,.2),(29.4,26.7,1.4))]
 for x,z,g in ((-34.6,21.8,90),(-58.6,21.6,90),(-3.6,34.6,180),(3.6,49.,0),(-3.7,60.6,180),(-24.6,37.4,270) if 0 else (-23.4,43.4,270),(24.4,52.2,120),(57.4,-25.4,0),(53.2,12.,180),(53.4,38.6,180),(-15.4,-33.2,90) if 0 else (-16.6,-30.6,0),(33.6,-32.6,90),(66.2,53.2,150),(-70.,-41.,60)):an.bank_(M,x,boden(x,z),z,g)
 au.haltestelle(M,8.2,boden(8.2,76.6),76.6,0);an.bank_(M,14.6,boden(14.6,75.6),75.6,270)
-wegweiser(M,-4.4,boden(-4.4,26.6),26.6,'ERZBERG','ZECHENHAUS \u00b7 F\u00d6RDERTURM',(('H\u00dcTTENLABOR',24,-11),('MODELL-WERKSTATT',11,21),('HAMMERWERK',30,32),('HOCHOFEN',62,8),('WERKFEUERWEHR',58,30),('WERTSTOFFHOF',76,60),('PROBIERSTUBE',-22,-12),('GOLDSCHMIEDE',-22,0),('SCHMUCKLADEN',-22,14),('MUSEUM',-34,38),('ERZHALDE',-72,10),('STOLLEN',-53,-4)))
+wegweiser(M,-4.3,boden(-4.3,39.8),39.8,'ERZBERG','ZECHENHAUS \u00b7 F\u00d6RDERTURM',(('H\u00dcTTENLABOR',24,-11),('MODELL-WERKSTATT',11,21),('HAMMERWERK',30,32),('HOCHOFEN',62,8),('WERKFEUERWEHR',58,30),('WERTSTOFFHOF',76,60),('PROBIERSTUBE',-22,-12),('GOLDSCHMIEDE',-22,0),('SCHMUCKLADEN',-22,14),('MUSEUM',-34,38),('ERZHALDE',-72,10),('STOLLEN',-53,-4)))
 for x,z,g,t_ in ((-70.6,-3.6,120,'ERZHALDE'),(-46.8,-59.4,130,'STOLLEN')):gebietstafel(M,rahmen(x,boden(x,z),z,g),t_,('Vorsicht! Hier leben','wilde Stoffmon.'))
 FUND['kupferdach']=ru((-30.8,boden(-30.8,33.4)+1.,33.4));FUND['hochofen']=ru((63.6,Y_HOF+1.1,-4.))
 # ---------- Bus ----------

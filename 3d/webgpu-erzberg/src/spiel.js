@@ -34,7 +34,7 @@ export async function spielBau(szene,kern){
  held=spiel.held=new Figur('forscher',{s:1,dreh:o[2]??Math.PI,fern:200,ph:0});held.nah=60;held.pos.copy(auf(o[0],o[1]));held.schnell=11;S.gier=held.dreh+Math.PI;
  for(const l of LEUTE){const n=K.N.find(n=>n.id===l.id),f=new Figur(l.figur||l.id,{s:1,dreh:Math.atan2(l.d[0],l.d[1])});f.pos.copy(auf(l.x,l.z)).y+=l.hoch||0;f.grund=f.dreh;leute.push(f);dazu({id:l.id,art:'leute',f,pos:f.pos,hoehe:f.hoehe,r:2.9,name:n.name,tun:'Sprechen',fx:n.x,fy:n.y});pruef(l.id,l.x,l.z)}
  for(const h of K.B){const t=stadt.info.tueren[h.id];if(!t)continue;const s=[t[0]+t[3]*1.1,t[2]+t[4]*1.1];pruef('Tür '+h.id,...s);dazu({id:h.id,art:'tuer',pos:V(t[0]+t[3]*.35,t[1],t[2]+t[4]*.35),hoehe:2.3,r:2,stand:s,name:HAEUSER[h.id],tun:h.id==='huettenlabor'?'Eintreten':'Ansehen',fx:h.door.x,fy:h.door.y})}
- SCHILDER.forEach((h,i)=>{const s=[h.x+h.d[0]*1.5,h.z+h.d[1]*1.5],q=K.SG[i];pruef('Schild '+h.n,...s);dazu({id:'schild'+i,art:'schild',pos:auf(h.x,h.z),hoehe:h.h,r:2.4,stand:s,name:h.n,text:h.t,tun:'Lesen',fx:q.x,fy:q.y})});
+ SCHILDER.forEach((h,i)=>{const s=[h.x+h.d[0]*1.5,h.z+h.d[1]*1.5],q=K.SG[i];pruef('Schild '+h.n,...s);dazu({id:'schild'+i,art:'schild',pos:auf(h.x,h.z),hoehe:h.h,r:2.4,stand:s,name:h.n,text:h.t,weit:h.weit&&h.weit*(innerWidth<innerHeight?1.3:1),tun:'Lesen',fx:q.x,fy:q.y})});
  TRUHEN.forEach((h,i)=>{const c=K.chests[i],w=Math.atan2(h.d[0],h.d[1]),g=new T.Group(),deckel=new T.Group();g.position.copy(auf(h.x,h.z));g.rotation.y=w;deckel.position.set(0,.505,-.26);g.add(stadt.mesh('truhe_unten'),deckel);deckel.add(stadt.mesh('truhe_deckel'));szene.add(g);const s=[h.x+Math.sin(w)*1.2,h.z+Math.cos(w)*1.2];pruef('Truhe '+i,...s);
   const d=dazu({id:'truhe'+i,art:'truhe',nr:c.i,pos:g.position,hoehe:.8,r:2,stand:s,name:'Alte Truhe',tun:'Öffnen',auge:.9,offen:0,soll:0,oeffnen(){this.soll=1}});d.deckel=deckel;if(A.B.chestOpen(c.i)){d.weg=true;d.offen=d.soll=1}});
  for(const m of MON){const i=A.B.mons().find(q=>q.sp===m.sp),f=monFigur(m);f.pos.copy(auf(m.x,m.z));f.dreh=f.grund=Math.random()*6.28;tiere.push(f);dazu({id:m.sp,art:'mon',f,mon:i,selten:m.selten,pos:f.pos,hoehe:f.hoehe,r:m.selten?1.7:3.2,name:f.name===m.sp?i.n:i.evo,tun:'Ansehen'});pruef(m.sp,m.x,m.z)}
@@ -79,14 +79,14 @@ async function tu(d){halt();joy.x=joy.y=0;if(S.redet)return;try{await A.tu(d)}fi
 // ---------- Kamerafahrt am Anfang ----------
 export function titel(){ort(ZEITEN[W.zeit].name,6200);setTimeout(()=>{if(spiel.fahrt)O.tippen.classList.add('an')},1800)}
 export function fahrt(){
- const P_=[V(46,34,122),V(23,22,92.5),V(2.2,14.4,73),V(-1.4,12.2,62),V(-.1,11.6,47),V(0,11.9,38.5)],Z=[V(8,46,-120),V(6,34,-90),V(2,22,-52),V(0,17,-42),V(0,14.5,-30),V(0,12.4,8)],a=new T.CatmullRomCurve3(P_,false,'centripetal'),b=new T.CatmullRomCurve3(Z,false,'centripetal'),D=13;let t=0,w0=0;
+ const P_=[V(96,50,104),V(66,40,101),V(36,28,95),V(12,18.5,86),V(-.6,13,78),V(.4,11.2,72.2)],Z=[V(-8,34,-64),V(-8,31,-56),V(-4,26,-40),V(0,18.5,-14),V(.2,13.2,30),V(.3,10.7,58)],a=new T.CatmullRomCurve3(P_,false,'centripetal'),b=new T.CatmullRomCurve3(Z,false,'centripetal'),D=14;let t=0,w0=0;
  spiel.fahrt={ende(){if(!w0)w0=1e-4},takt(dt){if(!w0)t+=dt;const u=Math.min(1,t/D);if(u>.80&&!w0)w0=1e-4;const e=u*u*(3-2*u)*.35+u*.65,k=W.kamera,p=a.getPoint(e),z=b.getPoint(e);
   if(w0){w0=Math.min(1,w0+dt/2.6);const w=sanft(0,1,w0),q=kameraZiel(dt);p.lerp(q.p,w);z.lerp(q.z,w);O.tippen.classList.remove('an');if(w0>=1){spiel.fahrt=null;A.begruessung()}}
   k.position.copy(p);k.lookAt(z)}};
 }
 // Eigene Kameraeinstellung (Schautafel, Stoffmon, kurze Szenen): {p,z,fov}; hart = Schnitt statt Fahrt
 let blick=null,bw=0;const _bp=V(0,0,0),_bz=V(0,0,0);
-export function nahSehen(d){const h=held.pos,p=d.pos,r=d.stand?V(d.stand[0]-p.x,0,d.stand[1]-p.z):V(h.x-p.x,0,h.z-p.z);if(r.lengthSq()<.02)r.set(0,0,1);r.normalize();const m=V(p.x,p.y+(d.art==='schild'?d.hoehe*.62:d.art==='truhe'?.45:.05),p.z),w=Math.max(1.3,sicht(m,r,d.it?.r?6.5:d.art==='schild'?2.9:2.4)-.15);schau({p:m.clone().addScaledVector(r,w).add(V(r.z*.25*w*.5,d.auge??.25,-r.x*.25*w*.5)),z:m,fov:50,ohneHeld:1,tief:w})}
+export function nahSehen(d){if(d.it?.blick){const [a,b,fov]=d.it.blick(d.pos,stadt.info,betrieb),p=V(...a),z=V(...b);return schau({p,z,fov,ohneHeld:1,tief:p.distanceTo(z)})}const h=held.pos,p=d.pos,r=d.stand?V(d.stand[0]-p.x,0,d.stand[1]-p.z):V(h.x-p.x,0,h.z-p.z);if(r.lengthSq()<.02)r.set(0,0,1);r.normalize();const m=V(p.x,p.y+(d.art==='schild'?d.hoehe*.62:d.art==='truhe'?.45:.05),p.z),w=Math.max(1.3,sicht(m,r,d.it?.r?6.5:d.art==='schild'?d.weit||2.9:2.4)-.15);schau({p:m.clone().addScaledVector(r,w).add(V(r.z*.25*w*.5,d.auge??.25,-r.x*.25*w*.5)),z:m,fov:50,ohneHeld:1,tief:w})}
 export function schau(b,hart=false){if(b){if(!blick||hart){_bp.copy(b.p);_bz.copy(b.z)}blick=b;if(hart){bw=1;B.neustart?.()}}else{blick=null;if(hart){bw=0;augeDa=false;B.neustart?.()}}}
 // ---------- Takt ----------
 const auge=V(0,0,0);let augeDa=false;
@@ -147,4 +147,4 @@ function anzeige(){
  let n=0;for(const e of dinge){if(e===z||e===nah||!A.wartet(e))continue;const d=held.pos.distanceTo(e.pos);if(d>42)continue;const q=bildort(_w.copy(e.pos).setY(e.pos.y+e.hoehe+.35));if(q.hinter||q.x<-20||q.x>innerWidth+20)continue;const m=marken[n]||(marken[n]=O.marke());n++;m.ding=e;m.onclick=()=>hin(m.ding);m.style.display='';m.style.opacity=klemm((42-d)/8,0,1)*.95;m.style.transform=`translate(-50%,-100%) translate(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px) scale(${klemm(1.25-d/60,.7,1.15).toFixed(2)})`}
  for(;n<marken.length;n++)marken[n].style.display='none';
 }
-spiel.auge=()=>{augeDa=false};Object.assign(spiel,{S,leute,tiere,dinge,joy,tat,tu,hin,takt,merken,frei_:frei,steh});
+spiel.auge=()=>{augeDa=false};Object.assign(spiel,{anflug:fahrt,S,leute,tiere,dinge,joy,tat,tu,hin,takt,merken,frei_:frei,steh});

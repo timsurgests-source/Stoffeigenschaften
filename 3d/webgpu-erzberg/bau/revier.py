@@ -104,14 +104,14 @@ def eisengelaender(M,P,h=1.02,pf=2.2,ton=(.16,.20,.19)):                        
             p,q=a+d*i,a+d*(i+1);M.dreh(p,[(.055,0),(.055,.10),(.035,.13),(.032,h-.05),(.045,h-.02),(.045,h+.02),(.02,h+.05)],8,'eisen',ton);M.dreh(p+UP*(h+.03),[(0,0),(.05,.03),(.055,.06),(.04,.10),(0,.115)],8,'eisen',np.array(ton)*1.3);[M.rohr([p+UP*v,q+UP*v],r,'eisen',ton,n=6) for v,r in ((h-.06,.028),(.16,.020))];k=max(2,round(np.linalg.norm(d)/.17));[M.balken(p+(q-p)*(j+.5)/k+UP*.16,p+(q-p)*(j+.5)/k+UP*(h-.07),.016,.016,hoch=w,layer='eisen',tint=ton,fase=0,ohne='vV') for j in range(k)]
     M.dreh(P[-1],[(.055,0),(.055,.10),(.035,.13),(.032,h-.05),(.045,h-.02),(.045,h+.02),(.02,h+.05)],8,'eisen',ton);M.dreh(P[-1]+UP*(h+.03),[(0,0),(.05,.03),(.055,.06),(.04,.10),(0,.115)],8,'eisen',np.array(ton)*1.3)
 def stahlzaun(M,p,boden,h=1.15,pf=2.6,tor=None):                                        # verzinkter Weidezaun: silbergraue Rohre mit grauen Flecken
-    zk=np.array((.80,.86,.92));r=np.random.default_rng(8);Z=[]
+    zk=np.array((.50,.53,.565));r=np.random.default_rng(8);Z=[]
     for (x0,z0),(x1,z1) in zip(p,p[1:]):
         n=max(1,round(math.dist((x0,z0),(x1,z1))/pf))
         for i in range(n):
-            a,b=[(x0+(x1-x0)*t,z0+(z1-z0)*t) for t in (i/n,(i+1)/n)];A,B=v3(a[0],boden(*a),a[1]),v3(b[0],boden(*b),b[1]);M.rohr([A-UP*.2,A+UP*(h+.06)],.038,'eisen',zk*1.9*r.uniform(.9,1.1),n=8);M.dreh(A+UP*(h+.05),[(.046,0),(.046,.03),(0,.045)],8,'eisen',zk*1.7)
-            if tor!=(len(Z)):[M.rohr([A+UP*v,B+UP*v],.024,'eisen',zk*1.9*r.uniform(.9,1.1),n=7) for v in (h-.03,h*.66,h*.33)]
+            a,b=[(x0+(x1-x0)*t,z0+(z1-z0)*t) for t in (i/n,(i+1)/n)];A,B=v3(a[0],boden(*a),a[1]),v3(b[0],boden(*b),b[1]);M.rohr([A-UP*.2,A+UP*(h+.06)],.038,'putz',zk*r.uniform(.85,1.15),n=8);M.dreh(A+UP*(h+.05),[(.046,0),(.046,.03),(0,.045)],8,'putz',zk)
+            if tor!=(len(Z)):[M.rohr([A+UP*v,B+UP*v],.024,'putz',zk*r.uniform(.85,1.15),n=7) for v in (h-.03,h*.66,h*.33)]
             Z.append((A,B))
-    A=v3(p[-1][0],boden(*p[-1]),p[-1][1]);M.rohr([A-UP*.2,A+UP*(h+.06)],.038,'eisen',zk*1.8,n=8);return Z
+    A=v3(p[-1][0],boden(*p[-1]),p[-1][1]);M.rohr([A-UP*.2,A+UP*(h+.06)],.038,'putz',zk,n=8);return Z
 def ziegenstall(M,B,b=5.2,t=4.2):                                                     # Bretterhuette mit offener Tuer, Heu und Futterraufe
     M.off=(0,.4);S,N_,R=seiten(B,b,t);tr,gi=2.3,1.5;ho=(.86,.72,.60);M.flaeche(B,Box(0,-.3,b,tr).difference(Box(1.7,0,3.5,2.0)),'planken_grau',ho,raster=1.2);M.flaeche(B,Polygon([(0,tr),(b,tr),(b/2,tr+gi)]),'planken_grau',ho,raster=1.2);[M.flaeche(f,Box(0,-.3,w,tr),'planken_grau',ho,raster=1.4) for f,w in ((S,t),(N_,t),(R,b))];M.flaeche(R,Polygon([(0,tr),(b,tr),(b/2,tr+gi)]),'planken_grau',ho,raster=1.2)
     iw=(.36,.30,.25);M.flaeche(F(B.p(.05,0,-t+.06),B.u,UP),Box(0,0,b-.1,tr+.3),'planken_grau',iw,raster=2);[M.flaeche(f,Box(0,0,t-.1,tr),'planken_grau',iw,raster=2) for f in (F(B.p(.05,0,-.05),-B.w,UP),F(B.p(b-.05,0,-t+.05),B.w,UP))];M.quad(B.p(0,.03,0),B.p(b,.03,0),B.p(b,.03,-t),B.p(0,.03,-t),'putz',(1.0,.72,.28),teil=1.)

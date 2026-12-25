@@ -1,7 +1,7 @@
 // Der Betrieb: alles, was sich in Erzberg bewegt. Foerderung mit Seilscheiben und Trommel, Turmuhr und Schichtglocke, Wetterhahn, Erzbahn, Hammerwerk, Schraegaufzug, Magnetkran und der Abstich am Hochofen
 // Was laeuft, haengt am Kapitel (stadt.info.kap, ablauf.js): 2 = Foerderung und Erzbahn, 3 = goldener Hahn, 4 = Hammerwerk, 5 = Bahn faehrt ueber die Bruecke, Abstiche, 6 = Kran raeumt auf
 import * as T from 'three/webgpu';
-import {Fn,vec2,vec3,vec4,float,attribute,varying,uniform,mix,smoothstep,sin,abs,positionWorld,positionLocal,texture,normalize,cross,dFdx,dFdy,cameraViewMatrix} from 'three/tsl';
+import {Fn,vec2,vec3,vec4,float,attribute,varying,uniform,mix,smoothstep,sin,abs,positionWorld,positionLocal,texture,normalize,cross,dFdx,dFdy,cameraViewMatrix,step,max} from 'three/tsl';
 import {W,U,klemm,misch,sanft} from './welt.js';
 import {S} from './schichten.js';
 import {stadt} from './stadt.js';
@@ -33,8 +33,8 @@ function zug(dt){
 const HUB={t:22,w:0,v:0};
 // ---------- Schichtglocke ----------
 let glockeBis=-1,glockeA=-9,glockeN=0;export const bimmeln=(s=9)=>{glockeA=W.t;glockeBis=W.t+s;glockeN=0};
-// ---------- Abstich: das Eisen laeuft durch die Rinne in die Masselformen; vorn = wie weit (m), hell = Glut ----------
-const vorn=uniform(0),hell=uniform(0),AB={t:-1,dauer:46,pause:70};
+// ---------- Abstich: das Eisen laeuft durch die Rinne in die Masselformen; vorn = wie weit (m), hell = Glut. Dazwischen glueht der letzte Guss dunkelrot weiter (REST) ----------
+const REST=.17,vorn=uniform(0),hell=uniform(REST),AB={t:-1,dauer:46,pause:70};
 export const abstich=(dauer=46)=>{AB.t=0;AB.dauer=dauer};betrieb.abstich=abstich;
 function gussBau(szene){
  const R=stadt.info.rinne,P=[],E=[],I=[],q=(a,b,br,s0,s1,quer)=>{const n=P.length/3;for(const [p,s] of [[a,s0],[b,s1]])for(const k of [-1,1]){P.push(p[0]+(quer?k*br:0),p[1],p[2]+(quer?0:k*br));E.push(s,k,quer?1:0)}I.push(n,n+1,n+2,n+1,n+3,n+2)};let s=0;
@@ -43,10 +43,9 @@ function gussBau(szene){
  for(let i=0;i<I.length;i+=3){const a=I[i]*3,b=I[i+1]*3,c=I[i+2]*3,n=(P[b+2]-P[a+2])*(P[c]-P[a])-(P[b]-P[a])*(P[c+2]-P[a+2]);if(n<0){const t=I[i+1];I[i+1]=I[i+2];I[i+2]=t}}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('guss',new T.Float32BufferAttribute(E,3));g.setIndex(I);
  const m=new T.MeshBasicNodeMaterial({fog:false}),e=varying(attribute('guss','vec3'),'vGuss');
- m.maskNode=e.x.lessThan(vorn);
- m.colorNode=Fn(()=>{const t=U.zeit,p=positionWorld.xz,n=S.r.sample(vec2(p.x.mul(.45).add(t.mul(.42)),p.y.mul(.9))).r.mul(.6).add(S.r.sample(p.mul(1.7).add(vec2(t.mul(.25),0))).g.mul(.4)).toVar(),kante=smoothstep(1,.55,abs(e.y)),kr=smoothstep(.34,.62,n.add(hell.mul(.35)).sub(.18)).toVar(),spitze=smoothstep(1.3,0,vorn.sub(e.x));
-  return mix(vec3(.05,.012,.006),mix(vec3(1.5,.20,.015),vec3(3.6,1.75,.55),kr.mul(kante)),smoothstep(0,.35,hell.mul(kr.mul(.6).add(.55)))).mul(hell.mul(.9).add(.1)).add(vec3(2,.8,.2).mul(spitze).mul(hell)).mul(U.fensterHell.mul(1.5).add(.2))})();
- const x=new T.Mesh(g,m);x.name='Guss';x.visible=false;szene.add(x);return x;
+ m.colorNode=Fn(()=>{const hell_=mix(float(REST),hell,step(e.x,vorn)).toVar(),t=U.zeit,p=positionWorld.xz,n=S.r.sample(vec2(p.x.mul(.45).add(t.mul(.42)),p.y.mul(.9))).r.mul(.6).add(S.r.sample(p.mul(1.7).add(vec2(t.mul(.25),0))).g.mul(.4)).toVar(),kante=smoothstep(1,.55,abs(e.y)),kr=smoothstep(.34,.62,n.add(hell_.mul(.35)).sub(.18)).toVar(),spitze=smoothstep(1.3,0,vorn.sub(e.x));
+  return mix(vec3(.05,.012,.006),mix(vec3(1.5,.20,.015),vec3(3.6,1.75,.55),kr.mul(kante)),smoothstep(0,.35,hell_.mul(kr.mul(.6).add(.55)))).mul(hell_.mul(.9).add(.1)).add(vec3(2,.8,.2).mul(spitze).mul(step(e.x,vorn)).mul(max(hell.sub(REST),0))).mul(U.fensterHell.mul(1.5).add(.2))})();
+ const x=new T.Mesh(g,m);x.name='Guss';szene.add(x);return x;
 }
 // Bergmannsfahne auf dem Foerderturm: Schwarz ueber Gruen, darauf golden Schlaegel und Eisen. Im dichten Nebel haengt sie fast schlaff
 function fahne(szene,o){
@@ -81,13 +80,13 @@ export function betriebBau(szene){
  W.takt.push(dt=>{const v=kt;kt=(kt+dt)%62;const s=kt<27?sanft(2,27,kt):kt<33?1:1-sanft(33,55,kt);kb.position.lerpVectors(ka,ke,s);kb.rotation.x=nei+.85*sanft(27,28.4,kt)*(1-sanft(31,32.6,kt));i.kuebelOrt=[kb.position.x,kb.position.y,kb.position.z,kt>2&&kt<27||kt>33&&kt<55?1:0];if(v<28.6&&kt>=28.6){C_.copy(ke);C_.y+=1.4;puff(C_,{s:1.1,art:3,d:4});puff(C_,{s:1.5,art:2,d:5});ton('kippen',C_,.7)}});
  // Magnetkran
  const ar=lose('kranarm',i.kran),mg=lose('magnet'),la=lose('last'),se=new T.Mesh(new T.CylinderGeometry(.028,.028,1,6),new T.MeshStandardNodeMaterial({color:0x1b1b1d,roughness:.5}));se.castShadow=true;szene.add(se);
- const HOL=Math.atan2(8.2,-8.1),AB_=Math.atan2(-9.4,5.6),K=[[0,HOL,4.6,0],[4,HOL,10.5,0],[5.5,HOL,10.5,1],[10,HOL,4.4,1],[21,AB_,4.4,1],[25,AB_,9.0,1],[26,AB_,9.0,0],[30,AB_,4.4,0],[41,HOL,4.6,0]],f=betrieb.kran={t:0,winkel:1.75,seil:5.2,last:false,frei:false};
- W.takt.push(dt=>{if(!f.frei){if(kap()>5){const v=f.t;f.t=(f.t+dt)%41;let j=0;while(K[j+1][0]<=f.t)j++;const a=K[j],b=K[j+1],u=sanft(a[0],b[0],f.t);f.winkel=misch(a[1],b[1],u);f.seil=misch(a[2],b[2],u);const l=!!a[3];if(l!==f.last){ton(l?'magnet':'schrott',mg.position);if(!l)puff(C_.copy(mg.position).setY(mg.position.y-1.6),{s:.7,art:3,d:3})}f.last=l;i.kranAn=1}else{f.winkel=1.75+Math.sin(W.t*.05)*.02;f.seil=5.2;f.last=false;i.kranAn=0}}
+ const HOL=Math.atan2(8.2,-8.1),AB_=Math.atan2(-9.4,5.6),K=[[0,HOL,4.6,0],[4,HOL,10.5,0],[5.5,HOL,10.5,1],[10,HOL,4.4,1],[21,AB_,4.4,1],[25,AB_,9.0,1],[26,AB_,9.0,0],[30,AB_,4.4,0],[41,HOL,4.6,0]],f=betrieb.kran={t:0,winkel:1.75,seil:7.6,ort:mg.position,last:false,frei:false};
+ W.takt.push(dt=>{if(!f.frei){if(kap()>5){const v=f.t;f.t=(f.t+dt)%41;let j=0;while(K[j+1][0]<=f.t)j++;const a=K[j],b=K[j+1],u=sanft(a[0],b[0],f.t);f.winkel=misch(a[1],b[1],u);f.seil=misch(a[2],b[2],u);const l=!!a[3];if(l!==f.last){ton(l?'magnet':'schrott',mg.position);if(!l)puff(C_.copy(mg.position).setY(mg.position.y-1.6),{s:.7,art:3,d:3})}f.last=l;i.kranAn=1}else{f.winkel=1.75+Math.sin(W.t*.05)*.02;f.seil=7.6;f.last=true;i.kranAn=0}}
   const c=Math.cos(f.winkel),s=Math.sin(f.winkel),px=i.kran[0]+c*11.2+s*.45,pz=i.kran[2]+s*11.2-c*.45,py=i.kran[1]+3.05,w=Math.sin(W.t*1.1)*.012*f.seil/5;ar.rotation.y=-f.winkel;mg.position.set(px+w,py-f.seil,pz+w*.6);la.position.copy(mg.position);la.position.y-=1.36;la.rotation.y=mg.rotation.y=-f.winkel;la.visible=f.last;se.position.set(px+w/2,py-f.seil/2,pz+w*.3);se.scale.y=f.seil});
  // Abstich: alle paar Minuten, sobald Kapitel 4 geschafft ist
- const gu=gussBau(szene),tap=V(...i.abstich),lang=1.6+81.6-66;let sp=0;
- W.takt.push(dt=>{if(AB.t<0){if(kap()>4&&(AB.pause-=dt)<0){abstich();AB.pause=95}else{hell.value=Math.max(0,hell.value-dt*.05);U.schale.value=hell.value*.55;U.abstich.value=0;gu.visible=hell.value>.004;return}}
-  AB.t+=dt;const t=AB.t,d=AB.dauer;gu.visible=true;vorn.value=t<1?0:(t-1)*1.35+2;hell.value=sanft(.4,2.5,t)*(t>d?0:1)||hell.value;U.abstich.value=sanft(0,2,t)*(1-sanft(d-5,d,t));U.schale.value=hell.value*.8;
+ gussBau(szene);const tap=V(...i.abstich),lang=1.6+81.6-66;let sp=0;
+ W.takt.push(dt=>{if(AB.t<0){if(kap()>4&&(AB.pause-=dt)<0){abstich();AB.pause=95}else{hell.value=Math.max(REST,hell.value-dt*.05);U.schale.value=hell.value*.55;U.abstich.value=0;return}}
+  AB.t+=dt;const t=AB.t,d=AB.dauer;vorn.value=t<1?0:(t-1)*1.35+2;if(t<=d)hell.value=Math.max(REST,sanft(.4,2.5,t));U.abstich.value=sanft(0,2,t)*(1-sanft(d-5,d,t));U.schale.value=hell.value*.8;
   if((sp-=dt)<0&&t<d-3){sp=.30;spritzer(tap,{weit:1.5,richt:[-1.5,.4,0],n:1});if(Math.random()<.35)puff(C_.copy(tap).add(V(-1,.8,0)),{s:1.4,art:2,d:6})}
   if(t>d){AB.t=-1}});
 }
