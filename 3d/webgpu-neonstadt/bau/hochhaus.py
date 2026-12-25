@@ -240,7 +240,7 @@ def wandschmuck(M,f,l,verdeckt=(),dicht=1.):      # geschlossene Seitenwand im E
             if k==0:
                 for i in (0,1):plakat(M,f,u+.05+i*1.32,u+1.27+i*1.32,.85,.85+1.22*1.46,PLAKATE[(bi+i)%8],w=.02,leucht=.75 if i==0 else 0.)
                 bi+=3
-            elif k==1:M.kasten(f,u-.12,u+b+.12,-.1,3.25,-.02,.10,'beton',(.62,.62,.66),fase=.02,ohne='w',teil=2.) if 0 else None;rolltor(M,f.ab(0,0,.13),u,u+b,3.1);licht(M,f.p(m,3.1,.7),.30,(1.,.72,.42),reich=10.,richt=f.w*.3-f.v,schein=.4);M.dreh(f.p(m,3.35,.02),[(.09,0),(.13,.04),(.10,.12),(0,.14)],10,'putz',(1.,.72,.42),achse=f.w,extra=LAMPE)
+            elif k==1:rolltor(M,f.ab(0,0,.13),u,u+b,3.1);licht(M,f.p(m,3.1,.7),.30,(1.,.72,.42),reich=10.,richt=f.w*.3-f.v,schein=.4);M.dreh(f.p(m,3.35,.02),[(.09,0),(.13,.04),(.10,.12),(0,.14)],10,'putz',(1.,.72,.42),achse=f.w,extra=LAMPE)
             elif k==2:
                 M.kasten(f,u-.10,u+b+.10,1.45,1.55,-.02,.16,'quader',(.9,.9,.9),fase=.012,ohne='w');zimmerfenster(M,f,u,u+b,1.55,2.85,.012,0.);rahmen_(M,f,u-.04,u+b+.04,1.55,2.89,.02,(.09,.09,.10),br=.07,d=.04);[M.rohr([f.p(u+b*(i+.5)/9,1.55,.13),f.p(u+b*(i+.5)/9,2.87,.13)],.011,'eisen',(.55,.55,.6),n=4) for i in range(9)];[M.rohr([f.p(u-.03,y,.13),f.p(u+b+.03,y,.13)],.013,'eisen',(.55,.55,.6),n=4) for y in (1.8,2.6)]
             elif k==3:haustuer(M,f,m,2.35,1.05,[(.10,.12,.14),(.16,.07,.05),(.06,.12,.10)][int(r.integers(3))])

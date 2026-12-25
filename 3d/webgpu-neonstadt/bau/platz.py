@@ -232,13 +232,13 @@ def salzberg(M):
     with gruppe(M,2):                              # Flutlicht: der Berg strahlt weiss und blau ueber die Stadt
         for x,z,fa,s in ((-73.,-9.,(.55,.80,1.),4.),(-73.,13.,(.55,.80,1.),4.),(-86.,-25.,(.75,.50,1.),4.),(-86.,23.5,(.75,.50,1.),4.),(-79.,-19.,(.55,.80,1.),4.),(-79.,18.,(.55,.80,1.),4.)):
             d=ein(v3(pl.SALZBERG['x']-x,9.,pl.SALZBERG['z']-z));o=v2(x,z)+v3(0,.35,0);k=F(o,ein(np.cross(v3(0,1,0),d)),v3(0,1,0));M.kasten(k,-.32,.32,-.35,.30,-.22,.22,'lack',(.2,.2,.22),fase=.03);M.quad(k.p(-.27,-.18,.225),k.p(.27,-.18,.225),k.p(.27,.26,.225),k.p(-.27,.26,.225),'putz',fa,extra=LAMPE);licht(M,o+d*1.4+v3(0,.9,0),s*2.2,fa,reich=44.,richt=d,schein=0,weich=.06);licht(M,o+d*.5,.05,fa,schein=1.5,reich=3.)
-def wuerfelgruppe(M,o,s,seed,farbe=(1.,.93,.92),leucht=None,n=6):       # Steinsalz: verwachsene Wuerfel
+def wuerfelgruppe(M,o,s,seed,farbe=(1.,.93,.92),leucht=None,n=6,hin=(0,0,0)):       # Steinsalz: verwachsene Wuerfel
     q=np.random.default_rng(seed);o=np.asarray(o,float)
     for i in range(n):
         k=s*q.uniform(.35,1.) if i else s;d=v3(q.uniform(-1,1),0,q.uniform(-1,1))*s*(.9 if i else 0);a=q.uniform(0,6.28);h=ein(v3(q.uniform(-.35,.35),1,q.uniform(-.35,.35)));x=ein(np.cross(h,v3(math.cos(a),0,math.sin(a))));f=F(o+d+v3(0,k*.32,0),x,h);M.kasten(f,-k/2,k/2,-k/2,k/2,-k/2,k/2,'salzfels',np.array(farbe)*q.uniform(.9,1.1),fase=k*.04,extra=SALZ)
-    if leucht:farbe_,g,st=leucht;[M.kasten(F(o+v3(q.uniform(-.5,.5)*s,s*.18,q.uniform(-.5,.5)*s),(math.cos(j),0,math.sin(j)),(.15,1,.1)),-.16*s,.16*s,-.1,s*(1.15+.3*j),-.16*s,.16*s,'salzfels',np.array(farbe_)*.42,fase=.02,extra=LEUCHT) for j in range(3)] if g==0 else None
+    if leucht:farbe_,g,st=leucht;[M.kasten(F(o+v3(u*s,h*s,w*s),(math.cos(j*2.1+seed),0,math.sin(j*2.1+seed)),ein(v3(.22*math.cos(j*2.),1,.22*math.sin(j*2.)))),-k*s,k*s,-k*s,k*s,-k*s,k*s,'salzfels',np.array(farbe_)*.42,fase=.02,extra=LEUCHT) for j,(u,h,w,k) in enumerate(((.05,.78,-.05,.36),(-.42,.58,.30,.25),(.44,.50,.26,.21),(.10,1.18,.02,.15)))]
     if leucht:
-        with gruppe(M,g):licht(M,o+v3(0,s*1.25,0),st,farbe_,reich=15.,schein=s*1.3,weich=.10,frei=.6)
+        with gruppe(M,g):licht(M,o+v3(0,s*1.35,0)+np.asarray(hin,float),st*.6,farbe_,reich=15.,schein=s*1.3,weich=.16,frei=.6)
 def hoehle(M):                                    # Halle unter dem Salzberg: Kuppel aus Salzfels, Saeulen, Wuerfelkristalle in drei Farben
     H_=pl.HOEHLE;f=_rausch(11);cx,cz=H_['x'],H_['z'];na,ne=104,18;ruhig=lambda a:min(1.,max(0.,(abs((a+math.pi)%(2*math.pi)-math.pi)-.30)/.45));P=np.zeros((ne+1,na+1,3));A_n=np.linspace(0,2*math.pi,na+1);E=np.linspace(0,math.pi/2,ne+1)
     for j,e in enumerate(E):
@@ -251,11 +251,11 @@ def hoehle(M):                                    # Halle unter dem Salzberg: Ku
             c=P[j:j+2,i:i+2].reshape(-1,3).mean(0)
             if c[0]>-88 and abs(c[2]-tz)<tb+.45 and c[1]<Y+th+.4:continue
             a,b_,c_,d=j*(na+1)+i,j*(na+1)+i+1,(j+1)*(na+1)+i+1,(j+1)*(na+1)+i;I+=[a,b_,c_,a,c_,d]
-    Q=P.reshape(-1,3);Nn=N_.reshape(-1,3);t=Q[I[:3]];k=np.cross(t[1]-t[0],t[2]-t[0]);I=np.array(I).reshape(-1,3);I=I if k@Nn[I[0,0]]>0 else I[:,::-1];sch=np.clip(.86+.25*np.array([float(f(p[1]*2.2+p[0]*.12,p[2]*.1)) for p in Q]),.55,1.2)[:,None];M.add(Q,Nn,np.stack([np.arctan2(Q[:,2]-cz,Q[:,0]-cx)*12.,-Q[:,1]*1.0-np.hypot(Q[:,0]-cx,Q[:,2]-cz)*.35],1),I,'salzfels',np.array([1.04,.94,.92])*sch,SALZ)
+    L_=np.cumsum(np.linalg.norm(np.diff(P[::-1],axis=0,prepend=P[-1:]),axis=-1).mean(1))[::-1].repeat(na+1);Q=P.reshape(-1,3);W_=np.tile(A_n,ne+1);Nn=N_.reshape(-1,3);t=Q[I[:3]];k=np.cross(t[1]-t[0],t[2]-t[0]);I=np.array(I).reshape(-1,3);I=I if k@Nn[I[0,0]]>0 else I[:,::-1];sch=np.clip(.86+.25*np.array([float(f(p[1]*2.2+p[0]*.12,p[2]*.1)) for p in Q]),.55,1.2)[:,None];M.add(Q,Nn,np.stack([np.cos(W_)*L_,np.sin(W_)*L_],1),I,'salzfels',np.array([1.04,.94,.92])*sch,SALZ)
     xs=np.linspace(TOR['x']-.85,TOR['innen'],8);G=[]       # Gang von der Stirnwand bis in die Halle
     for x in xs:
         r_=0. if x in (xs[0],xs[-1]) else 1.;G.append([v3(x,Y+v,tz-u)+v3(0,1,0)*float(f(x*1.1+u,v*1.3))*.25*(v>.5)*r_+v3(0,0,1)*float(f(x*1.3,v*1.1+u))*.35*(-1 if u<0 else 1)*r_ for u,v in torprofil()])
-    haut(M,G,'salzfels',(1.02,.93,.91),SALZ,uvs=1.,rueck=0) if 0 else None;Gp=np.array(G);nr,nk=Gp.shape[:2];du=np.gradient(Gp,axis=0);dv=np.gradient(Gp,axis=1);Nn=np.cross(du,dv);Nn/=np.linalg.norm(Nn,axis=-1,keepdims=True)+1e-9;Nn*=np.sign(((np.array([0,Y+1.8,tz])*np.array([0,1,1])+Gp*np.array([1,0,0])-Gp)*Nn).sum(-1,keepdims=True))+1e-9;I=[]
+    Gp=np.array(G);nr,nk=Gp.shape[:2];du=np.gradient(Gp,axis=0);dv=np.gradient(Gp,axis=1);Nn=np.cross(du,dv);Nn/=np.linalg.norm(Nn,axis=-1,keepdims=True)+1e-9;Nn*=np.sign(((np.array([0,Y+1.8,tz])*np.array([0,1,1])+Gp*np.array([1,0,0])-Gp)*Nn).sum(-1,keepdims=True))+1e-9;I=[]
     for j in range(nr-1):
         for i in range(nk-1):a=j*nk+i;I+=[[a,a+1,a+nk+1],[a,a+nk+1,a+nk]]
     Q=Gp.reshape(-1,3);I=np.array(I);k=np.cross(Q[I[0,1]]-Q[I[0,0]],Q[I[0,2]]-Q[I[0,0]]);I=I if k@Nn.reshape(-1,3)[I[0,0]]>0 else I[:,::-1];M.add(Q,Nn.reshape(-1,3),np.stack([Q[:,0],Q[:,1]+Q[:,2]],1),I,'salzfels',(1.02,.93,.91),SALZ)
@@ -265,12 +265,12 @@ def hoehle(M):                                    # Halle unter dem Salzberg: Ku
         M.balken(v3(x,Y+3.35,tz-tb+.15),v3(x,Y+3.35,tz+tb-.15),.24,.24,layer='planken',tint=(1.1,.9,.72));o=v3(x,Y+3.2,tz);M.rohr([o,o-v3(0,.25,0)],.012,'eisen',(.5,.5,.5),n=4);M.dreh(o-v3(0,.52,0),[(.0,0),(.09,.03),(.10,.20),(.05,.27)],10,'putz',(1.,.62,.30),extra=LAMPE);licht(M,o-v3(0,.45,0),.34,WARM,reich=10.,schein=.8,frei=.3)
     q=np.random.default_rng(3);rand=[]
     for i,a in enumerate(np.linspace(.42,2*math.pi-.42,17)):        # Kristallgruppen am Rand der Halle
-        r=q.uniform(.86,.95);p=(cx+math.cos(a)*H_['rx']*r,Y-.1,cz+math.sin(a)*H_['rz']*r);fa,g,st=((NATRIUM,0,.26),((.55,.12,1.),0,.30),((1.,.07,.03),0,.25),((.35,.75,1.),2,.36),((1.,.40,.55),2,.36))[i%5];wuerfelgruppe(M,p,q.uniform(.75,1.35),40+i,(1.03,.95,.94),(fa,g,st),7)
+        r=q.uniform(.86,.95);p=(cx+math.cos(a)*H_['rx']*r,Y-.1,cz+math.sin(a)*H_['rz']*r);fa,g,st=((NATRIUM,0,.26),((.55,.12,1.),0,.30),((1.,.07,.03),0,.25),((.35,.75,1.),2,.36),((1.,.40,.55),2,.36))[i%5];wuerfelgruppe(M,p,q.uniform(.75,1.35),40+i,(1.03,.95,.94),(fa,g,st),7,(-math.cos(a)*1.5,.2,-math.sin(a)*1.5))
     for i,(x,z,s) in enumerate(((-101.5,-4.5,1.25),(-90.5,-5.,1.0),(-98.,5.2,1.1),(-105.,2.5,.9))):wuerfelgruppe(M,(x,Y-.05,z),s,80+i,(1.05,.92,.90),(((.55,.12,1.),NATRIUM,(1.,.07,.03),(.35,.75,1.))[i],0,.30),6)
     for i in range(26):                           # Zapfen an der Decke
         a,r=q.uniform(0,6.28),q.uniform(.1,.74);x,z=cx+math.cos(a)*H_['rx']*r,cz+math.sin(a)*H_['rz']*r;y=Y+H_['h']*(1-r**2.6)**.5*.97;l=q.uniform(.5,1.8);M.dreh((x,y-l,z),[(0,0),(.05,l*.25),(.13,l*.7),(.30,l+.15)],8,'salzfels',(1.08,1.0,.98),extra=SALZ)
     for x,z,r in ((-104.8,-6.6,.62),(-88.6,5.6,.55),(-107.2,4.6,.5)):M.dreh((x,Y-.1,z),[(r*1.9,0),(r*1.2,.7),(r*.8,2.2),(r*.75,3.6),(r*1.0,5.0),(r*2.0,6.6)],14,'salzfels',(1.04,.95,.93),extra=SALZ,umf=6.)
-    with gruppe(M,2):licht(M,(cx,Y+5.6,cz),.9,(1.,.66,.55),reich=26.,schein=0,frei=1.2)
+    with gruppe(M,2):licht(M,(cx,Y+6.2,cz),.8,(1.,.66,.55),reich=26.,richt=(0,-1,0),schein=0,frei=1.2,weich=.16)
     licht(M,(cx,Y+4.6,cz),.24,(.80,.62,1.),reich=22.,schein=0,frei=1.2);lore(M,-86.4,-3.4,20)
 def lore(M,x,z,g):                                # Grubenwagen voll Salz auf einem Stueck Gleis
     f=rahmen(x,Y,z,g);[M.kasten(f,-2.4,2.4,.02,.10,s*.35-.03,s*.35+.03,'eisen',(.7,.6,.55)) for s in (-1,1)];[M.kasten(f,-2.2+i*.75,-2.0+i*.75,-.02,.05,-.55,.55,'planken',(.9,.75,.6)) for i in range(7)]
@@ -288,7 +288,7 @@ def baue(teil,soll,boden):
         for x,z,g in ((-18.6,-7.2,0),(18.6,-7.2,0),(-17.,17.4,0),(17.,17.4,0),(-9.4,2.2,90),(9.4,2.2,90)):kugellampe(M,x,z,g)
         for x,z,g in ((-17.,-1.,180),(17.,-1.,0),(-17.,3.6,180),(17.,5.4,0),(-5.,-7.2,270),(5.,-7.2,270),(-21.8,16.,180)):parkbank(M,x,z,g)
         for x,z in ((-17.,1.3),(17.,1.9),(7.6,-7.6),(-11.4,20.8),(11.4,20.8)):eimer(M,x,z)
-        zeitungskiosk(M,-19.4,20.2,270) if 0 else None;litfass_(M,-19.2,8.6);telefon(M,23.9,4.6 if 0 else 6.2,0);hydrant(M,-8.6,22.6);hydrant(M,24.2,-21.)
+        litfass_(M,-19.2,8.6);telefon(M,23.9,6.2,0);hydrant(M,-8.6,22.6);hydrant(M,24.2,-21.)
         for x0,x1,z0,z1 in pl.BEETE:                # Pflanzbeete an der Tafelwand
             f=F((0,Y,0),(1,0,0),(0,1,0));[M.kasten(f,a,b,-.05,.46,c,d,'granit',(1.2,1.2,1.2),fase=.03,ohne='v',teil=1.4) for a,b,c,d in ((x0,x1,z0,z0+.22),(x0,x1,z1-.22,z1),(x0,x0+.22,z0,z1),(x1-.22,x1,z0,z1))];M.quad(v3(x0,Y+.38,z1),v3(x1,Y+.38,z1),v3(x1,Y+.38,z0),v3(x0,Y+.38,z0),'erde',(.8,.8,.8),teil=1.);r=M.rng;[busch(M,v3(r.uniform(x0+.5,x1-.5),Y+.38,r.uniform(z0+.4,z1-.4)),r.uniform(.25,.5),n=14) for _ in range(10)]
         leuchtstele(M,*orte.SCHILDER['wegweiser'],90,'NEONSTADT',[('o','ELEMENTARIUM'),('r','ELEMENTLABOR'),('r','ARCHIV'),('r','ATOMSCHMIEDE'),('r','KERNLABOR'),('l','LEUCHTWERK'),('l','ELEKTROLADEN'),('l','SALINE + SALZHÖHLE')],[('o','LICHTERSTRASSE'),('o','ROHSTOFFAMT'),('o','BUS LINIE 7'),('r','SCHWIMMBAD'),('l','NEONFELD'),('u','ELEMENTARIUM')])
@@ -302,22 +302,22 @@ def baue(teil,soll,boden):
         for x,z in ((2.2,44.),(-2.,63.),(1.5,84.)):gullideckel(M,x,Y+.004,z)
         for x,z,g in ((-6.,34.6,180),(6.1,39.2,0),(-6.1,66.,180),(6.1,75.6,0)):parkbank(M,x,z,g)
         for x,z in ((-6.2,36.2),(6.2,37.6),(-6.2,67.8),(6.2,60.2),(6.3,77.4)):eimer(M,x,z)
-        zeitungskiosk(M,-5.75,50. if 0 else 72.8,180) if 0 else None;hydrant(M,-4.9,46.6);hydrant(M,4.9,64.4);telefon(M,-6.2,58.9,180) if 0 else None;muell(M,-9.2,55.3,270);muell(M,10.4,55.6,90);muell(M,9.6,60.2,270) if 0 else None
+        hydrant(M,-4.9,46.6);hydrant(M,4.9,64.4);muell(M,-9.2,55.3,270);muell(M,10.4,55.6,90)
         auto(M,-3.0,Y,44.,270,(.05,.20,.26),(.40,.38,.33));auto(M,3.0,Y,68.6,90,(.36,.040,.045),(.42,.38,.31));auto(M,3.05,Y,79.,90,(.46,.31,.045),(.10,.10,.11))
         M=teil('strasse_g',64)                      # grosse Strasse im Sueden
         for i,x in enumerate((-96.,-72.,-48.,-24.,24.,48.,72.,96.)):mastleuchte(M,x,103.0 if i%2 else 90.9,270 if i%2 else 90)
         for x0,x1 in ((-106.,-30.6),(-27.4,-7.),(7.,28.3),(31.7,102.)):bordstein(M,[(x0,91.4),(x1,91.4)],boden,h=.07,b=.18,seite=-1)
         bordstein(M,[(-106.,102.6),(102.,102.6)],boden,h=.07,b=.18,seite=1);absperrung(M,103.6,97.,11.,0);absperrung(M,-107.2,97.,11.,0)
-        haltestelle(M,8.4,Y,91.0,90);wartehaus(M,pl.HALTE['x']+5.4,pl.HALTE['z']-.2,90);litfass_(M,-10.6,88.6) if 0 else None;eimer(M,20.6,89.4);fahrradstaender(M,25.4,Y,88.6,90,5)
+        haltestelle(M,8.4,Y,91.0,90);wartehaus(M,pl.HALTE['x']+5.4,pl.HALTE['z']-.2,90);eimer(M,20.6,89.4);fahrradstaender(M,25.4,Y,88.6,90,5)
         for x,g,c,d in ((-20.,180,(.42,.04,.035),(.42,.38,.31)),(-38.,180,(.04,.16,.32),(.38,.39,.40)),(37.,180,(.38,.36,.31),(.08,.08,.09)),(52.,180,(.05,.24,.17),(.40,.38,.32))):auto(M,x,Y,93.0 if x<0 else 93.0,g,c,d)
         for x in (-31.,33.,70.):gullydampf(M,x,97.,1.2)
-        leuchtstele(M,-6.4,89.6,90,'LINIE 7',[('o','LICHTERSTRASSE'),('o','ELEMENTARIUM'),('l','SCHWIMMBAD'),('r','NEONFELD')],farbe=GELB,h=2.0) if 0 else None
+        
         M=teil('strasse_o',65)                      # Oststrasse zur Atomschmiede, Weg zum Kernlabor
-        for x,z in ((31.,-.4),(43.,6.4),(57.5,-.4),(69.,6.4)):kugellampe(M,x,z,90,4.4,1.,False) if 0 else kugellampe(M,x,z,0)
-        for x,z in ((33.,-26.4),(48.,-26.2),(61.,-31.) if 0 else (59.6,-30.6),(74.4,-14.)):kugellampe(M,x,z,0)
+        for x,z in ((31.,-.4),(43.,6.4),(57.5,-.4),(69.,6.4)):kugellampe(M,x,z,0)
+        for x,z in ((33.,-26.4),(48.,-26.2),(59.6,-30.6),(74.4,-14.)):kugellampe(M,x,z,0)
         for s,L in ((1,((27.,.4),(73.,.4))),(-1,((27.,5.6),(73.,5.6)))):bordstein(M,[*L],boden,h=.07,b=.16,seite=s)
         for x,z in ((38.,3.4),):gullydampf(M,x,z)
-        auto(M,60.5,Y,1.75,180,(.05,.22,.24),(.40,.38,.33));muell(M,41.2,-1.4,90);eimer(M,57.2,-.2);parkbank(M,55.6,6.3,270) if 0 else None
+        auto(M,60.5,Y,1.75,180,(.05,.22,.24),(.40,.38,.33));muell(M,41.2,-1.4,90);eimer(M,57.2,-.2)
         M=teil('strasse_w',66)
         for x,z in ((-31.,-.6),(-43.,6.3),(-55.6,-.7),(-68.,6.3)):kugellampe(M,x,z,0)
         for x,z in ((-34.,-26.6),(-48.8,-14.),(-51.6,-33.)):kugellampe(M,x,z,0)
