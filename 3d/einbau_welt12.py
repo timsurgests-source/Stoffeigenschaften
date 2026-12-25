@@ -56,6 +56,16 @@ def einbau(datei, w):
     nach('function paint(){', 'if(window.GFX_BEREIT)gfxMessen(performance.now());')
     nach('compositor.buffer.setSize(v.x,v.y);', 'if(window.GFX_BEREIT)gfxFit();')
     nach('function animateWorld(t){', 'if(window.GFX_BEREIT)gfxGrasTakt();')
+    # Leute gehen umher und setzen sich auf Bänke (gleiche Datei wie in welt.html)
+    vor('function valid(x,z){', open(os.path.join(R, '3d', 'leute.js'), encoding='utf8').read())
+    vor('near=null;let best=', 'leuteSchritt(dt);')
+    nach("else if(a.kind==='npc'){let w=(", 'a.blick!=null?a.blick:')
+    if w == 1:
+        nach('\n if(d<5&&', '!a.pose&&')
+        nach('if(d<27)v.animate(dt,', 'a.pose?a.pose:')
+    else:
+        nach('if(f.npc){const within=', '!f.a.pose&&')
+        nach('f.near=within;f.play(dt,', 'f.a.pose?f.a.pose:')
     # Effekte aus dem Spiel melden
     nach("sfx('catch');", "try{window.FX12&&window.FX12('fang')}catch(e){}")
     nach('function toast(t) {', "try{window.FX12&&window.FX12('toast',t)}catch(e){}")

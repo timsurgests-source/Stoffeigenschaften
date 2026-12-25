@@ -4,7 +4,7 @@
 // Teil 1 lädt, Teil 2 macht Boden und Bäume (vor dem Einbacken), Teil 3 bringt Tiere, Wolken und Effekte.
 var leben12Fn=null;
 const B12_BILDER=['gras','weg','schnee','erde','fels','sand'],umg12Bytes={},bild12={},leb12Bytes={},FX12_NAMEN='funke stern glitzer blase dampf flamme tropfen kristall blitz ring'.split(' ');
-const UMG12='laubbaum_1 laubbaum_2 laubbaum_3 nadelbaum_1 nadelbaum_2 nadelbaum_schnee laterne'.split(' ');
+const UMG12='laubbaum_1 laubbaum_2 laubbaum_3 nadelbaum_1 nadelbaum_2 nadelbaum_schnee laterne bank'.split(' ');
 const WZ12=W12===1?['kolbenhausen_wahrzeichen','kolbenhausen_kulisse']:['salzhafen_wahrzeichen','salzhafen_kulisse','salzhafen_schiffe'];
 const TIER12=('vogel schmetterling ente fisch katze hase eichhoernchen wolke_1 wolke_2 wolke_3 '+(W12===1?'frosch schneehase salamander maulwurf':'taube')).split(' ');
 await Promise.all([

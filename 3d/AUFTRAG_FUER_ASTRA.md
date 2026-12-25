@@ -331,6 +331,8 @@ Den Platz auf der Karte sucht Claude aus.
 
 ## Neu 21.12.2026: Gehen und Sitzen für alle Figuren
 
+**Stand 25.12.2026: geliefert (PR 44) und eingebaut (`3d/leute.js`). Danke!**
+
 Die Welten sollen lebendiger wirken. Bäume wiegen sich jetzt im Wind, Pollen schweben, mehr Tiere laufen an den Wegen.
 Code dazu: `3d/wind.js`, `3d/leben.js`, `3d/welt12_leben.js`. Die Leute stehen aber noch immer an einer festen Stelle.
 Damit sie über den Platz schlendern und sich auf Bänke setzen können, brauchen alle Figuren zwei neue Animationen.
