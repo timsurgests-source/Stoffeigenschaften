@@ -182,6 +182,7 @@ for i,(x0,x1,z0,z1) in enumerate(be):
     for j in range(2):zc=z0+1.35+j*2.7;xc=(x0+x1)/2;hochbeet(M,xc,boden(xc,zc)-.02,zc,90,b=3.9,t=1.6,art=(i+j*2)%4)
 zaun(M,[(G_['x0']-.6,G_['z0']-.6),(G_['x1']+.4,G_['z0']-.6),(G_['x1']+.4,G_['z1']+.4),(G_['x0']-.6,G_['z1']+.4),(G_['x0']-.6,G_['z0']-.6)],boden=boden,luecken=[(-71.8,G_['z1']+.4,2.6)])
 licht(gewaechshaus(M,-91.6,boden(-91.6,-10.6),-10.9,270),.8);schuppen(M,-85.4,boden(-85.4,-10.6),-10.4,270);kp=kompost(M,-79.9,boden(-79.9,-11.2),-11.2,180);OA['kompost']=kp.tolist();vogelscheuche(M,-81.4,boden(-81.4,-21.9),-21.9,200)
+for x,z in ((-87.5,-21.8),(-75.1,-21.8),(-77.4,-12.4)):gas(M,x,z,.8)
 # Morgenwiese: Halme mit Tropfen
 tx_,_,tz_=FO['h_tau'][:3];r=M.rng
 for i in range(70):

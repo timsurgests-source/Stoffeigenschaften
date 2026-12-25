@@ -324,7 +324,7 @@ def wegweiser(M,x,y,z,g,titel,zeilen):                              # Tafel zwis
 def salat(M,p,r,farbe,n=8,h=.5,rng=None):
     p=np.asarray(p,float);a0=(rng or M.rng).uniform(0,6)
     for k in range(n):
-        a=a0+k*2*math.pi/n*1.0;q=1. if k%2 else .68;d=v3(math.cos(a),0,math.sin(a));s=v3(-d[2],0,d[0]);R_=r*q;P=[p,p+d*R_*.55+s*R_*.38+v3(0,R_*h*(.9 if k%2 else 1.6),0),p+d*R_*1.05+v3(0,R_*h*(.8 if k%2 else 1.9),0),p+d*R_*.55-s*R_*.38+v3(0,R_*h*(.9 if k%2 else 1.6),0)];nn=ein(v3(0,1,0)-d*.35);c=A_(*farbe)*(1. if k%2 else 1.18);M.add(P,nn,[(0,0),(.3,.1),(.5,0),(.3,-.1)],[0,1,2,0,2,3],'putz',c);M.add(P,-nn,[(0,0),(.3,.1),(.5,0),(.3,-.1)],[0,2,1,0,3,2],'putz',c*.6)
+        a=a0+k*2*math.pi/n*1.0;q=1. if k%2 else .68;d=v3(math.cos(a),0,math.sin(a));s=v3(-d[2],0,d[0]);R_=r*q;P=[p,p+d*R_*.55+s*R_*.38+v3(0,R_*h*(.9 if k%2 else 1.6),0),p+d*R_*1.05+v3(0,R_*h*(.8 if k%2 else 1.9),0),p+d*R_*.55-s*R_*.38+v3(0,R_*h*(.9 if k%2 else 1.6),0)];nn=ein(v3(0,1,0)-d*.35);c=A_(*farbe)*(1. if k%2 else 1.18);M.add(P,nn,[(0,0),(.3,.1),(.5,0),(.3,-.1)],[0,1,2,0,2,3],'putz',c);M.add(P,ein(d*.75+v3(0,.65,0)),[(0,0),(.3,.1),(.5,0),(.3,-.1)],[0,2,1,0,3,2],'putz',c*.8)   # Rueckseite: Licht scheint durch das Blatt
 def hochbeet(M,x,y,z,g,b=3.4,t=1.7,art=0):
     f=rahmen(x,y,z,g);h=.42;q=f.ab(-b/2,0,t/2);r=M.rng
     for i in range(2):v0,v1=h*i/2,h*(i+1)/2-.01;M.kasten(q,0,b,v0-.1*(i==0),v1,-.05,0,'planken',HOLZ,fase=.006,teil=.9);M.kasten(q,0,b,v0-.1*(i==0),v1,-t,-t+.05,'planken',HOLZ,fase=.006,teil=.9);M.kasten(q,0,.05,v0-.1*(i==0),v1,-t+.05,-.05,'planken',A_(*HOLZ)*.92,teil=.9);M.kasten(q,b-.05,b,v0-.1*(i==0),v1,-t+.05,-.05,'planken',A_(*HOLZ)*.92,teil=.9)

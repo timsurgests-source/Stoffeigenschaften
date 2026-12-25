@@ -3,8 +3,8 @@ import * as T from 'three/webgpu';
 import {MeshoptDecoder as M} from 'three/addons/libs/meshopt_decoder.module.js';
 import {normalWorldGeometry,positionWorld,normalize,dFdx,dFdy,sign,dot,vec3} from 'three/tsl';
 import {W,entpacke} from './welt.js';
-// Ab 40 m Abstand (beim Heranzoomen entsprechend mehr) zeichnet ein Teil nur noch seine sparsame Fassung: zweiter Abschnitt im selben Index
-const ferne=[];W.takt.push(()=>{const k=W.kamera,z=18.7/Math.tan(k.fov*Math.PI/360);for(const f of ferne){const w=f.box.distanceToPoint(k.position)>z*(f.fern?1:1.1);if(w!==f.fern){f.fern=w;f.g.setDrawRange(...(w?f.weit:f.nah))}}});
+// Ab 35 m Abstand (beim Heranzoomen entsprechend mehr) zeichnet ein Teil nur noch seine sparsame Fassung: zweiter Abschnitt im selben Index
+const ferne=[];W.takt.push(()=>{const k=W.kamera,z=16.5/Math.tan(k.fov*Math.PI/360);for(const f of ferne){const w=f.box.distanceToPoint(k.position)>z*(f.fern?1:1.1);if(w!==f.fern){f.fern=w;f.g.setDrawRange(...(w?f.weit:f.nah))}}});
 export async function netzLaden(name,gewicht=1){
  const [ab]=await Promise.all([entpacke(name,gewicht),M.ready]),kl=new DataView(ab).getUint32(0,true),K=JSON.parse(new TextDecoder().decode(new Uint8Array(ab,4,kl))),o=4+kl,aus={};
  for(const k of K){
