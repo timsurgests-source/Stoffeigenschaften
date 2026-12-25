@@ -1,5 +1,6 @@
 # Orte rund um den Markt: Muehle, Wetterstation, Uebungshaus der Feuerwehr, Koehlerei, Grillplatz, Steinbruch, Feuerwehrauto, Marktdinge
 from wahrzeichen import *
+from shapely.geometry import Point
 from anlagen import marktstand,sack,windpumpe,bank_
 LEDER=(.34,.14,.08);LAUB=(.62,.95,.42)
 kugel=lambda M,p,r,layer,ton,n=8,extra=0,flach=1.:M.dreh(np.asarray(p,float)-UP*r*flach,[(r*math.sin(t),r*flach*(1-math.cos(t))) for t in np.linspace(0,math.pi,max(4,n//2+1))],n,layer,ton,extra=extra)
@@ -261,11 +262,41 @@ def korb(M,x,y,z,g=0,s=1.,voll='apfel',n=20,ringe=6): # geflochtener Korb mit He
     else:
         for i in range(13):
             w,r=(i*2.4,.155*math.sqrt((i+.5)/9)) if i<9 else (i*1.6,.06);T_=dict(apfel=(.62,.07,.045) if i%3 else (.45,.50,.10),kohle=(.045,.043,.045),brot=(.70,.40,.15))[voll];kugel(M,welt(math.cos(w)*r*1.2,.165+.058*(i>8),math.sin(w)*r*.9),(.044 if voll!='kohle' else q.uniform(.034,.05))*s,'putz',np.array(T_)*q.uniform(.85,1.15),n=7 if voll!='kohle' else 5,extra=LACK if voll=='apfel' else 0,flach=.88)
+def dauben(M,o,prof,n,ton,g=0.,innen=0.,fuge=.0035): # Gefaess aus Brettern: Profil [(r,h)...], jedes Brett fuer sich, Fugen dunkel hinterlegt
+    q=np.random.default_rng(int(abs(o[0]*7+o[2]*13)*10));t=np.array(ton);p=lambda r,h,a:o+v3(math.cos(a)*r,h,math.sin(a)*r);L=np.r_[0,np.cumsum([math.dist(a,b) for a,b in zip(prof,prof[1:])])]
+    for i in range(n):
+        a,b=g+2*math.pi*i/n,g+2*math.pi*(i+1)/n;m=(a+b)/2;f=t*q.uniform(.78,1.18);u=q.random()*3;v=q.random()*3;P=[];N=[];U=[];I=[];k=3
+        for j,(r,h) in enumerate(prof):
+            r0,h0=prof[max(0,j-1)];r1,h1=prof[min(len(prof)-1,j+1)];d=ein(v3(h1-h0,-(r1-r0),0))
+            for w,e in ((a+fuge/r,0.),(m,.0022),(b-fuge/r,0.)):P.append(p(r+e,h,w));z=m+(w-m)*1.25;N.append(v3(math.cos(z)*d[0],d[1],math.sin(z)*d[0]));U.append((u+(w-m)*r,v-L[j]))
+        for j in range(len(prof)-1):
+            for e in range(k-1):c=j*k+e;I+=[c,c+k,c+1,c+1,c+k,c+k+1]
+        M.add(P,N,U,I,'planken',f)
+        if innen:r,h=prof[-1];M.quad(p(r+.001,h,a),p(r-innen,h,a),p(r-innen,h,b),p(r+.001,h,b),'planken',f*1.1)
+    M.dreh(o,[(r-.006,h) for r,h in prof],n,'putz',(.05,.035,.022))
+def reifen(M,o,r0,h0,r1,h1,n=20,ton=(.62,.60,.60)):M.dreh(o,[(r0,h0),(r0+.007,h0),(r1+.007,h1),(r1,h1)],n,'eisen',ton,glatt=False)
+def fass(M,x,y,z,g=0.,s=1.,ton=(.80,.50,.27)):           # Holzfass mit vier Eisenreifen, der Deckel liegt etwas tiefer
+    o=v3(x,y,z);H=.86*s;R=lambda t:(.262+.070*(1-(2*t-1)**2))*s;pr=[(R(t),H*t) for t in (0,.12,.3,.5,.7,.88,1)];dauben(M,o,pr,16,ton,math.radians(g),innen=.022*s)
+    for t in (.035,.25,.75,.965):h=.021/.86;reifen(M,o,R(t-h),H*(t-h),R(t+h),H*(t+h))
+    r=R(1)-.022*s;h=H-.030*s;q=math.radians(g);f=F(o+v3(0,h,0),v3(math.cos(q),0,math.sin(q)),v3(math.sin(q),0,-math.cos(q)));M.dreh(o,[(r,H),(r,h)],16,'planken',np.array(ton)*.55)
+    for i in range(5):a,b=-r+i*2*r/5+.002,-r+(i+1)*2*r/5-.002;M.flaeche(f,Point(0,0).buffer(r,8).intersection(Box(a,-r,b,r)),'planken',np.array(ton)*M.rng.uniform(.85,1.2),raster=9,off=(M.rng.random()*2,M.rng.random()*2),rueck=False)
+def eimer(M,x,y,z,g=0.,s=1.,ton=(1.0,.70,.42),voll=True): # Holzeimer mit Buegel, halb voll Wasser
+    o=v3(x,y,z);H=.31*s;R=lambda t:(.118+.040*t)*s;q=math.radians(g);dauben(M,o,[(R(t),H*t) for t in (0,.33,.67,1)],12,ton,q,innen=.013*s,fuge=.002);[reifen(M,o,R(a),H*a,R(b),H*b,14) for a,b in ((.12,.20),(.76,.84))]
+    r=R(1)-.013*s;M.dreh(o,[(r,H),(R(.72)-.013*s,H*.72)],12,'planken',np.array(ton)*.6);M.dreh(o,[(R(.74)-.012*s,H*.74),(0,H*.74)],12,'putz',(.10,.12,.13),extra=LACK)
+    c,d=math.cos(q),math.sin(q);[M.kasten(F(o+v3(c*R(1)*e,H,d*R(1)*e),v3(-d,0,c)*e,UP),-.022,.022,-.03,.045,-.010,.006,'planken',np.array(ton)*.95,fase=.004) for e in (-1,1)]
+    M.rohr([o+v3(c*R(1)*math.cos(t),H+.022+math.sin(t)*.045*s,d*R(1)*math.cos(t))+v3(-d,0,c)*math.sin(t)*.125*s for t in np.linspace(0,math.pi,9)],.0045*s,'eisen',(.5,.5,.5),n=5)
 def brotware(M,f):
     q=np.random.default_rng(6)
     for i in range(6):
         c=f.p(.28+i*.41,.88,-.22);M.dreh(c,[(.14,0),(.17,.10),(.165,.11),(0,.05)],12,'putz_alt',(.95,.70,.42));n=4 if i%2 else 3
         for k in range(n):a=k*6.28/n;p=c+v3(math.cos(a)*.07,.10,math.sin(a)*.07);(M.dreh(p,[(0,-.035),(.06,-.02),(.068,.01),(.045,.045),(0,.055)],10,'putz',np.array((.85,.45,.15))*q.uniform(.8,1.15)) if i%2 else M.rohr([p+v3(-.13,.0,.02),p+v3(-.05,.03,0),p+v3(.05,.03,0),p+v3(.13,.0,-.02)],[.02,.045,.045,.02],'putz',np.array((.80,.40,.13))*q.uniform(.85,1.15),n=8))
+def obstware(M,f):                                # Aepfel, Birnen, Kuerbisse, Pflaumen und Kartoffeln in flachen Holzkisten
+    q=np.random.default_rng(8);h=(1.25,.95,.62)
+    for i,(t,r,fl,x) in enumerate((((.60,.07,.045),.047,.92,LACK),((.50,.52,.10),.044,1.12,0),((.85,.33,.05),.088,.70,0),((.17,.06,.19),.041,.95,LACK),((.44,.31,.17),.046,.78,0))):
+        u=.30+i*.50;M.kasten(f,u-.225,u+.225,.88,.895,-.46,-.08,'planken',h);[M.kasten(f,u-.225,u+.225,.895,.965,w,w+.014,'planken',np.array(h)*q.uniform(.9,1.1)) for w in (-.46,-.094)];[M.kasten(f,a,a+.014,.895,.965,-.446,-.094,'planken',np.array(h)*q.uniform(.9,1.1)) for a in (u-.225,u+.211)]
+        nx,nz=int(.42/(2*r)),int(.35/(2*r))
+        for a in range(nx):
+            for b in range(nz):kugel(M,f.p(u+(a-(nx-1)/2)*.42/nx+q.normal()*.004,.895+r*fl+q.uniform(0,.018),-.27+(b-(nz-1)/2)*.35/nz+q.normal()*.004),r*q.uniform(.92,1.04),'putz',np.array(t)*q.uniform(.78,1.2),n=7 if r>.06 else 6,extra=x,flach=fl)
 def brezel(M,f,s=1.):                          # goldene Brezel (Zeichen der Baeckerei), Mitte (0,0)
     P=np.array([(.17,-.17),(.12,-.06),(0,.10),(-.16,.27),(-.33,.20),(-.37,0),(-.24,-.22),(0,-.31),(.24,-.22),(.37,0),(.33,.20),(.16,.27),(0,.10),(-.12,-.06),(-.17,-.17)]);Q=np.vstack([2*P[0]-P[1],P,2*P[-1]-P[-2]]);k=5;q=[.5*(2*Q[i]+(Q[i+1]-Q[i-1])*t+(2*Q[i-1]-5*Q[i]+4*Q[i+1]-Q[i+2])*t*t+(3*Q[i]-Q[i-1]-3*Q[i+1]+Q[i+2])*t**3) for i in range(1,len(P)) for t in np.arange(k)/k]+[P[-1]];n=len(q)-1
     M.rohr([f.p(a*s,b*s,.035*s*math.cos(math.pi*i/n)) for i,(a,b) in enumerate(q)],[(.028+.040*math.sin(math.pi*i/n)**2)*s for i in range(n+1)],'kupfer',(1.25,.75,.25),n=8,extra=BLANK)

@@ -16,6 +16,13 @@ export async function netzLaden(name,gewicht=1){
   g.userData=k;aus[k.name]=g}
  return aus;
 }
+// Zerlegt Netze, die ueber die ganze Stadt reichen, in Felder: gleiche Punkte, eigene Dreieckslisten. So wird nur gezeichnet, was im Bild ist
+export function teilen(g,feld){
+ const p=g.attributes.position,k=g.userData,s=k.s??1,mi=k.mi??[0,0,0],ix=g.index.array,l={},v=new T.Vector3();
+ for(let i=0;i<ix.length;i+=3){let x=0,z=0;for(let j=0;j<3;j++){x+=p.getX(ix[i+j]);z+=p.getZ(ix[i+j])}(l[feld(x/3*s+mi[0],z/3*s+mi[2])]??=[]).push(ix[i],ix[i+1],ix[i+2])}
+ return Object.fromEntries(Object.entries(l).map(([n,q])=>{const h=new T.BufferGeometry(),b=h.boundingBox=new T.Box3();for(const a in g.attributes)h.setAttribute(a,g.attributes[a]);h.setIndex(new T.BufferAttribute(new ix.constructor(q),1));h.userData=k;for(const i of q)b.expandByPoint(v.fromBufferAttribute(p,i));h.boundingSphere=b.getBoundingSphere(new T.Sphere());return[n,h]}));
+}
+export const zerlegen=(N,...namen)=>{for(const n of namen)if(N[n]){const t=teilen(N[n],(x,z)=>n+' '+Math.round(x/64)+' '+Math.round(z/64));delete N[n];Object.assign(N,t)}return N};
 export function netzSetzen(m){const k=m.geometry.userData;m.scale.setScalar(k.s);m.position.set(...k.mi);m.updateMatrix();return m}
 // Tangenten aus den Bildschirm-Ableitungen: T entlang u, B entlang v (im Bild nach unten). q = Texturkoordinate (toVar)
 export function tangenten(q){

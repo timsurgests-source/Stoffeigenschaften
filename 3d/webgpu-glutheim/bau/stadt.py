@@ -46,7 +46,7 @@ M=teil('markt',8);SF=feuerschale(M,*SCHALE,Y_MARKT);INFO['schale']=ru(SF);BRUNNE
 WF=schauwaage(M,*SCHAUWAAGE,Y_MARKT,0);INFO['schauwaage']=ru(WF.o)
 an.marktstand(M,KERZEN[0]+1.3,Y_MARKT,KERZEN[1],270,(.85,.16,.10),ot.kerzenware);INFO['kerzenstand']=[KERZEN[0],Y_MARKT+.88,KERZEN[1]]
 an.marktstand(M,-15.9,Y_MARKT,3.8,180,(.95,.62,.16),ot.brotware);INFO['ofen']=ru(ot.maronenofen(M,-3.9,Y_MARKT,19.6,30));LAMPEN.append([-3.8,10.9,19.2,.18]);INFO['stahlwolle']=ru(ot.stahlwolletisch(M,*[STAHLWOLLE[0],Y_MARKT,STAHLWOLLE[1]],150))
-an.marktstand(M,13.2,Y_MARKT,-9.0,60,(.20,.40,.50))
+an.marktstand(M,13.2,Y_MARKT,-9.0,60,(.20,.40,.50),ot.obstware)
 [ot.korb(M,x,Y_MARKT+h,z,g,1.25,v) for x,z,g,h,v in ((12.3,-10.6,20,0,'apfel'),(11.8,-9.8,70,0,'brot'),(13.45,19.85,15,.34,'apfel'),(-16.9,1.6,30,0,'brot'),(-17.5,2.4,80,0,'apfel'),(-3.2,20.6,110,0,'holz'))];litfass(M,-14.6,Y_MARKT,-9.2);litfass(M,4.95,Y_MARKT,21.2)
 for x,z,g in ((-12.6,12.5,0),(-9.,16.2,90),(-19.3,14.8,0),(-19.3,19.6,0),(-13.,22.4,270),(-8.,22.4,270),(16.8,17.4,180),(-3.4,11.4,40),(4.6,10.9,130)):an.bank_(M,x,Y_MARKT,z,(g+180)%360 if 0 else g)
 # ---------- Oestliche Gassen ----------
@@ -90,7 +90,7 @@ an.karre(M,17.6,Y_MARKT,2.7,95);an.karre(M,-32.4,boden(-32.4,13.2),13.2,200);an.
 for n,u0,u1,s in (('kerzen',.8,3.,'S'),('sued_ost',1.2,4.,'R'),('gg2',1.4,4.4,'S'),('wg1',.8,3.6,'N'),('ob1',.8,3.4,'S'),('nw1',5.2,8.6,'N'),('hg1',1.,3.4,'N')):
     f,b,t=front(n);f=dict(zip('SNR',seiten(f,b,t)))[s];M.rng=np.random.default_rng(len(n)+int(u0*10));hs.holzstapel(M,F(f.p(0,0,.10),f.u,UP),u0,u1,1.45)
 for x,z,g in ((-14.,-26.,90),(14.,-26.,90),(-9.5,-18.6,270),(9.5,-18.6,270),(-41.4,10.,40),(66.5,-11.4,270),(58.6,-59.,220),(10.8,-54.6,90)):an.bank_(M,x,boden(x,z),z,g)
-INFO['loescher']=ru(ot.feuerloescher(M,-9.0,yT-.02,-35.2,90))
+INFO['loescher']=ru(ot.feuerloescher(M,-8.05,yT-.02,-36.15,90))
 au.haltestelle(M,10.6,boden(10.6,53.3),53.3,0);an.bank_(M,13.,boden(13.,53.1),53.1,270);yl=lambda x,z:boden(x,z)
 wegweiser(M,-3.6,boden(-3.6,26.),26.,'GLUTHEIM','FEUERWACHE \u00b7 ASCHEFELD',(('BRENNLABOR',20,-5),('ATOM-WERKSTATT',20,12.6),('GASPR\u00dcFSTELLE',64,-19),('WETTERSTATION',64,-72),('STEINBRUCH',100,-5),('APOTHEKE',-20,-6.5),('WASSERWERK',-41.7,-50),('M\u00dcHLE',-36.6,20.6)))
 for x,z,g,t in ((3.,-76.,90,'ASCHEFELD'),(83.6,-10.4,14,'STEINBRUCH')):gebietstafel(M,rahmen(x,boden(x,z),z,g),t,('Vorsicht! Hier leben','wilde Stoffmon.'))
@@ -121,7 +121,9 @@ M=teil('brunnenwasser',51);kr=[(math.cos(a)*1.71,math.sin(a)*1.71) for a in np.l
 FREI=('windrad','becher','wetterfahne','muehlrad','ballons','truhe_unten','truhe_deckel','waagbalken','waagschale','wolle','gluehwolle','brunnenwasser');INFO['ballons']=[ru(GS.p(2.7,1.15,.75)),ru(v3(16.9,Y_MARKT+.9,3.4))]
 # ---------- gescannte Modelle (scan_roh/, Texturen in scan_tex.py): S = Teile fuer scan.netz ----------
 S={}
-if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)),'kulisse.py')):from kulisse import kulisse;kulisse(S,boden,h)
+if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)),'kulisse.py')):
+    from kulisse import kulisse,GEFAESSE;kulisse(S,boden,h)
+    for a,x,y,z,g,s,t in GEFAESSE:ot.fass(T['klein'],x,y,z,g,s) if a=='fass' else ot.eimer(T['klein'],x,y,z,g,s,(1.5,.16,.09) if t[0]>1.2 else (1.0,.70,.42))
 D={k:m.daten() for k,m in T.items()};wechsel=lambda k:next((w for w in k.replace('s:','').split(':') if w[:4] in('vor_','nach')),'')
 for k,q in S.items():D['s:'+k]=dict(P=np.concatenate(q['P']).astype(np.float32),N=np.concatenate(q['N']).astype(np.float32),UV=np.concatenate(q['UV']).astype(np.float32),T=np.concatenate(q['T']).astype(np.float32),L=np.concatenate(q['L']),X=np.concatenate(q['X']),Z=np.concatenate(q['Z']),I=np.concatenate(q['I']))
 print('gebaut',round(time.time()-t0,1),'s; Dreiecke',{k:len(d['I']) for k,d in D.items()},'gesamt',sum(len(d['I']) for d in D.values()),'Laternen',len(LAMPEN))

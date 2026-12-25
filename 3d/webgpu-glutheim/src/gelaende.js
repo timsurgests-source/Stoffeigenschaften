@@ -2,6 +2,7 @@
 import * as T from 'three/webgpu';
 import {Fn,If,vec2,vec3,vec4,float,int,texture,mix,max,min,dot,smoothstep,clamp,positionWorld,normalize,dFdx,dFdy,cameraViewMatrix,cameraPosition,select,step,sin,length,abs,varying,uniform,struct,attribute,normalWorldGeometry,atan,specularColor,specularColorBlended,specularF90} from 'three/tsl';
 import {W,U,lade,entpacke} from './welt.js';
+import {teilen} from './netze.js';
 import {S,nPack} from './schichten.js';
 async function bildTextur(name,linear=true){
  const bm=await createImageBitmap(await lade(name,'blob'),{colorSpaceConversion:'none',premultiplyAlpha:'none'});
@@ -30,10 +31,17 @@ export async function gelaendeBau(szene){
   const p=new Float32Array(nv*3);for(let i=0;i<nv;i++){const q=ids[i];p[i*3]=(q%N)/2-HW;p[i*3+1]=H[q];p[i*3+2]=((q/N)|0)/2-HW}
   const ge=new T.BufferGeometry();ge.setAttribute('position',new T.BufferAttribute(p,3));ge.setIndex(new T.BufferAttribute(ix,1));ge.computeBoundingSphere();ge.computeBoundingBox();
   const m=new T.Mesh(ge,mat);m.receiveShadow=true;m.castShadow=true;m.matrixAutoUpdate=false;g.add(m);G.kacheln.push(m)});
- szene.add(g);
+ szene.add(g);schattenLand(szene);
  // fernes Land mit dem Glutberg: je Punkt x y z, Lavagestein, Glut
  const [fv,fi]=inf.fern,fg=new T.BufferGeometry(),fp=new T.InterleavedBuffer(new Float32Array(fb.slice(0,fv*20)),5);fg.setAttribute('position',new T.InterleavedBufferAttribute(fp,3,0));fg.setAttribute('berg',new T.InterleavedBufferAttribute(fp,2,3));fg.setIndex(new T.BufferAttribute(new Uint16Array(fb.slice(fv*20)),1));fg.computeVertexNormals();
- const fm=new T.Mesh(fg,fernMaterial());fm.name='Fern';fm.frustumCulled=false;fm.receiveShadow=false;szene.add(fm);G.fern=fm;
+ const fm=fernMaterial();G.fern=fg;for(const q of Object.values(teilen(fg,(x,z)=>Math.floor(Math.atan2(z,x)*4/Math.PI)))){const m=new T.Mesh(q,fm);m.name='Fern';m.matrixAutoUpdate=false;szene.add(m)}   // acht Himmelsrichtungen
+}
+// Grobes Gelaende (2 m) nur fuer den fernen Schatten: je Punkt die tiefste Stelle der Umgebung, damit nichts ueber den echten Boden ragt; flaches Land wirft keinen Schatten und fehlt
+function schattenLand(szene){
+ const z=4,n=(N-1)/z+1,p=new Float32Array(n*n*3),hoch=new Float32Array(n*n),ix=[];
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){let a=1e9,b=-1e9;for(let v=Math.max(0,j*z-z);v<=Math.min(N-1,j*z+z);v++)for(let u=Math.max(0,i*z-z);u<=Math.min(N-1,i*z+z);u++){const h=H[v*N+u];a=Math.min(a,h);b=Math.max(b,h)}const q=j*n+i;hoch[q]=b-a;p.set([i*z/2-HW,a,j*z/2-HW],q*3)}
+ for(let j=0;j<n-1;j++)for(let i=0;i<n-1;i++){const a=j*n+i;if(Math.max(hoch[a],hoch[a+1],hoch[a+n],hoch[a+n+1])>.5)ix.push(a,a+n,a+1,a+1,a+n,a+n+1)}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setIndex(ix);const m=new T.Mesh(g,new T.MeshBasicNodeMaterial());m.castShadow=true;m.layers.set(3);m.matrixAutoUpdate=false;m.name='Schatten Land';szene.add(m);
 }
 // Wo stehen Pfuetzen, wo ist das Pflaster nass? (gemeinsam fuer Boden und Spiegelschicht)
 export function pfuetzenMaske(p,by,h,pfl,weg,gross,fein){

@@ -106,7 +106,7 @@ function umzug(hinein){
 async function rein(){
  fensterBild();for(const l of LICHTER)merk[l]=U[l].value.clone?.()??U[l].value;
  const s=raum.szene;raumLicht(W.zeit);U.himmel.value.multiplyScalar(.10);U.sonne.value.copy(raum.L.richtung.value);U.sonneFarbe.value.multiplyScalar(.15);U.lampen.value=0;
- if(!tisch){tisch=new T.Group();tisch.position.set(1.60,.90,0);tisch.rotation.y=Math.PI/2;s.add(tisch);tisch.updateMatrixWorld(true);raum.takt.push(takt);for(const l of [raum.sonne,raum.lampe])l.shadow.camera.layers.enable(1)}
+ if(!tisch){tisch=new T.Group();tisch.position.set(1.60,.90,0);tisch.rotation.y=Math.PI/2;s.add(tisch);tisch.updateMatrixWorld(true);raum.takt.push(takt);for(const l of [raum.sonne,raum.lampe])l.shadow.camera.layers.enable(2)}
  B.pass.scene=s;W.raum=raum;stimmung(raum.z);figuren.leucht.value=.8/raum.z.belichtung;B.g.strahl.value=B.g.tief.value=0;raumSpiegel();umzug(true);war='';O.lab.classList.add('da');kameraStart();
  if(!labor.warm){vorwaermen();labor.warm=true}B.neustart();bilder(3);await W.R.backend.device.queue.onSubmittedWorkDone();kameraStart();
 }
@@ -125,7 +125,7 @@ async function betreten(){
 }
 // Nur zum Pruefen (bau/pruefung/labor.js): einen Versuch ohne Stadt und 2D-Spiel zeigen. x = Versuch, q = Fortschritt, bild = freier Bildteil
 async function pruefen(x,q,zeit,bild){
- await raumBau();if(!tisch){tisch=new T.Group();tisch.position.set(1.60,.90,0);tisch.rotation.y=Math.PI/2;raum.szene.add(tisch);tisch.updateMatrixWorld(true);W.raum=raum;B.pass.scene=raum.szene;for(const l of [raum.sonne,raum.lampe])l.shadow.camera.layers.enable(1);figuren.leucht.value=.8;raum.takt.push(dt=>{raum.brenner.intensity=0;if(A){A.hell=1;A.takt(p)}raumHell(A?.hell??1);kamera(dt)})}
+ await raumBau();if(!tisch){tisch=new T.Group();tisch.position.set(1.60,.90,0);tisch.rotation.y=Math.PI/2;raum.szene.add(tisch);tisch.updateMatrixWorld(true);W.raum=raum;B.pass.scene=raum.szene;for(const l of [raum.sonne,raum.lampe])l.shadow.camera.layers.enable(2);figuren.leucht.value=.8;raum.takt.push(dt=>{raum.brenner.intensity=0;if(A){A.hell=1;A.takt(p)}raumHell(A?.hell??1);kamera(dt)})}
  raumLicht(zeit);U.himmel.value.set(.05,.05,.05);U.sonneFarbe.value.setScalar(0);U.sonne.value.copy(raum.L.richtung.value);U.lampen.value=0;stimmung(raum.z);B.g.strahl.value=B.g.tief.value=0;if(pruefen.zeit!==zeit){pruefen.zeit=zeit;A?.weg();A=null;raumSpiegel()}
  A?.weg();A=VERSUCHE[x]?.()||null;if(A){tisch.add(A.gruppe);tisch.updateMatrixWorld(true);for(let i=0;i<=20;i++)A.takt(q*i/20)}p=q;pruefen.frei=bild?.length===4?bild:null;zieh.g=zieh.n=0;zieh.z=1;kameraStart();for(let i=0;i<9;i++)kamera(1);B.neustart();
 }

@@ -33,8 +33,8 @@ export class Figur{
   this.ab=naechst;naechst+=this.kn.length;if(naechst>PLATZ)throw Error('zu viele Knochen');
   const g=N[name],k=g.userData;this.ent=new T.Matrix4().compose(new T.Vector3(...k.mi),new T.Quaternion(),new T.Vector3(k.s,k.s,k.s));
   const kug=new T.Sphere(new T.Vector3(),this.hoehe*.85),lampe=new T.Vector4(0,1,0,0),netz=(g,ab)=>{const m=new T.Mesh(g,mat);m.name='Figur '+name;m.receiveShadow=true;m.matrixAutoUpdate=false;m.boundingSphere=kug;m.userData={ab,gr:g.userData.s,lampe};this.szene.add(m);return m},m=this.netz=netz(g,this.ab);
-  // grobe Stufe: fuer die Ferne und immer fuer den Schatten (Ebene 1 sieht nur die Schattenkamera)
-  const g1=N[name+'_1'],k1=g1.userData;this.ab1=naechst;naechst+=this.kn.length;if(naechst>PLATZ)throw Error('zu viele Knochen');this.ent1=new T.Matrix4().compose(new T.Vector3(...k1.mi),new T.Quaternion(),new T.Vector3(k1.s,k1.s,k1.s));this.grob=netz(g1,this.ab1);this.grob.castShadow=true;this.grob.layers.set(1);this.sicht=true;
+  // grobe Stufe: fuer die Ferne und immer fuer den Schatten (Ebene 2 sieht nur der nahe Schatten)
+  const g1=N[name+'_1'],k1=g1.userData;this.ab1=naechst;naechst+=this.kn.length;if(naechst>PLATZ)throw Error('zu viele Knochen');this.ent1=new T.Matrix4().compose(new T.Vector3(...k1.mi),new T.Quaternion(),new T.Vector3(k1.s,k1.s,k1.s));this.grob=netz(g1,this.ab1);this.grob.castShadow=true;this.grob.layers.set(2);this.wurf=o.wurf||60;this.sicht=true;
   this.misch=new T.AnimationMixer(this.wurzel);this.akt={};
   for(const c of d.clips){const spur=c.k.map(q=>q.p==='r'?new T.QuaternionKeyframeTrack(this.kn[q.b].name+'.quaternion',q.t,q.v):new T.VectorKeyframeTrack(this.kn[q.b].name+(q.p==='s'?'.scale':'.position'),q.t,q.v)),a=this.misch.clipAction(new T.AnimationClip(c.n,-1,spur));a.play();a.setEffectiveWeight(c.n==='Idle'?1:0);this.akt[c.n]=a}
   this.misch.update((o.ph??Math.random())*3);this.gew={};this.ziel='Idle';this.tempo=1;this.augen=this.kn.filter(b=>b.name.startsWith('Eye'));this.blink=Math.random()*5;this.pos=new T.Vector3();this.dreh=o.dreh||0;this.fern=o.fern||75;figuren.liste.push(this);this.neu=true;
@@ -43,7 +43,7 @@ export class Figur{
  spiele(n){if(n!==this.ziel&&this.akt[n]){this.ziel=n;this.akt[n].reset().play()}}
  takt(dt){
   if(this.szene!==(figuren.szene||W.szene)){this.da=false;this.neu=true;return}
-  const w=this.wurzel,k=W.kamera.position,weit=k.distanceTo(this.pos),da=weit<this.fern&&this.sicht;this.da=da;const nah=weit<(this.nah||15);this.netz.visible=da&&nah;this.grob.visible=da;if(nah)this.grob.layers.disable(0);else this.grob.layers.enable(0);if(!da&&!this.neu)return;
+  const w=this.wurzel,k=W.kamera.position,weit=k.distanceTo(this.pos),da=weit<this.fern&&this.sicht;this.da=da;const nah=weit<(this.nah||15);this.netz.visible=da&&nah;this.grob.visible=da;this.grob.castShadow=weit<this.wurf;if(nah)this.grob.layers.disable(0);else this.grob.layers.enable(0);if(!da&&!this.neu)return;
   w.position.copy(this.pos);w.rotation.y=this.dreh;
   let s=0;for(const n in this.akt){const z=n===this.ziel?1:0,g=this.gew[n]=(this.gew[n]??(n==='Idle'?1:0))+((z-(this.gew[n]??(n==='Idle'?1:0)))*(1-Math.exp(-dt*(this.schnell||8))));this.akt[n].setEffectiveWeight(g);s+=g}
   if(this.akt[this.ziel])this.akt[this.ziel].timeScale=this.tempo;this.misch.update(dt);

@@ -9,7 +9,7 @@ import {Ton} from './ton.js';
 const V=(x,y,z)=>new T.Vector3(x,y,z),zuf=(a,b)=>a+Math.random()*(b-a),winkel=a=>Math.atan2(Math.sin(a),Math.cos(a)),eins=l=>l[Math.random()*l.length|0];
 let held,rennt=0;const lebt=[];
 export const tierwelt={figuren:[]};
-const tier=(name,x,y,z,o={})=>{const f=new Figur(name,{fern:o.fern||42,dreh:o.dreh??zuf(0,6.28),s:o.s});f.nah=o.nah||9;f.schnell=o.schnell||8;f.schatten=o.schatten??.9;f.pos.set(x,y,z);f.wurzel.rotation.order='YXZ';f.z=zuf(0,3);tierwelt.figuren.push(f);return f};
+const tier=(name,x,y,z,o={})=>{const f=new Figur(name,{fern:o.fern||42,dreh:o.dreh??zuf(0,6.28),s:o.s});f.nah=o.nah||9;f.wurf=o.wurf||16;f.schnell=o.schnell||8;f.schatten=o.schatten??.9;f.pos.set(x,y,z);f.wurzel.rotation.order='YXZ';f.z=zuf(0,3);tierwelt.figuren.push(f);return f};
 const weit=f=>Math.hypot(held.pos.x-f.pos.x,held.pos.z-f.pos.z),wende=(f,w,dt,k=5)=>{f.dreh+=winkel(w-f.dreh)*(1-Math.exp(-dt*k))},gerade=(f,dt)=>{const r=f.wurzel.rotation,k=Math.exp(-dt*9);r.x*=k;r.z*=k};
 // am Hang: Koerper nach dem Boden neigen (e = halbe Koerperlaenge)
 const neige=(f,dt,e,quer=0)=>{const {x,z}=f.pos,nx=steh(x-e,z)-steh(x+e,z),nz=steh(x,z-e)-steh(x,z+e),s=Math.sin(f.dreh),c=Math.cos(f.dreh),r=f.wurzel.rotation,k=1-Math.exp(-dt*8);r.x+=(Math.atan((nx*s+nz*c)/(2*e))-r.x)*k;if(quer)r.z+=(-Math.atan((nx*c-nz*s)/(2*e))-r.z)*k};

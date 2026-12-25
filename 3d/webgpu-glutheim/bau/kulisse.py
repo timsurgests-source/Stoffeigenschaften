@@ -7,6 +7,7 @@ _c={}
 def scan(n):
     if n not in _c:k=json.load(open(f'scan_roh/{n}.json'));b=open(f'scan_roh/{n}.bin','rb').read();_c[n]=(np.frombuffer(b,np.float32,k['nv']*8).reshape(-1,8),np.frombuffer(b,np.uint32,k['ni'],k['nv']*32).reshape(-1,3),k)
     return _c[n]
+GEFAESSE=[]                                        # Faesser und Eimer: Art, x, y, z, Drehung, Groesse, Farbton
 KAESTEN=[]                                         # Pflanzkaesten: baeume.py setzt Straeucher hinein
 # mittlere Groesse der Steine im Scan auf etwa 1 m bringen
 GR=dict(basalt1=11.,basalt2=5.,basalt3=.68,fels5=.62,fels2=.36,fels3=.36)
@@ -19,6 +20,8 @@ def kulisse(S,boden,h):
         def rot(a,i,j,V):c,q=math.cos(math.radians(a)),math.sin(math.radians(a));V=V.copy();a_,b_=V[:,i].copy(),V[:,j].copy();V[:,i]=c*a_-q*b_;V[:,j]=q*a_+c*b_;return V
         for a,i,j in ((ax,1,2),(az,0,1),(dreh,2,0)):
             if a:P=rot(a,i,j,P);N=rot(a,i,j,N)
+        if n in ('stumpf','totholz'):   # am Hang mitkippen, sonst haengt eine Seite in der Luft
+            u=np.array([boden(x-.9,z)-boden(x+.9,z),1.8,boden(x,z-.9)-boden(x,z+.9)]);u/=np.linalg.norm(u);K_=np.array([[0,u[0],0],[-u[0],0,-u[2]],[0,u[2],0]]);R_=np.eye(3)+K_+K_@K_/(1+u[1]);P=P@R_.T;N=N@R_.T
         P=P*np.broadcast_to(np.asarray(s,float),(3,))+np.array([x,y,z]);q=S.setdefault(teil,dict(P=[],N=[],UV=[],T=[],L=[],X=[],Z=[],I=[],n=0));m=len(P)
         for a,b in (('P',P),('N',N),('UV',F_[:,6:8]),('T',np.broadcast_to(np.asarray(ton,float),(m,3))),('L',np.full(m,SK.index(n))),('X',np.full(m,round(moos*255))),('Z',np.zeros(m) if nass is None else np.clip((nass+.22-P[:,1])/.3,0,1)),('I',I+q['n'])):q[a].append(b)
         q['n']+=m
@@ -51,7 +54,10 @@ def kulisse(S,boden,h):
     for x,z,g in ((44.,-92.,70),(97.,-52.,10),(88.,-62.,140)):setz('holz_ost','totholz',x,boden(x,z)+.18,z,g,1.1)
     for x,z in ((47.,-86.),(87.,-55.),(101.,-60.),(70.,-88.),(77.5,30.),(82.,44.)):setz('holz_ost','stumpf',x,boden(x,z)+.10,z,rs.uniform(0,360),rs.uniform(.9,1.2),ton=(1.1,1.1,1.05))
     # ---- Kleinkram in der Stadt
-    def stand(n,x,z,g=None,s=1.,y=0.,teil='kram',**k):setz(teil,n,x,boden(x,z)+y,z,rs.uniform(0,360) if g is None else g,s,**k)
+    def stand(n,x,z,g=None,s=1.,y=0.,teil='kram',**k):
+        g=rs.uniform(0,360) if g is None else g
+        if n[:4]=='fass' or n=='eimer':GEFAESSE.append((n[:4],x,boden(x,z)+y,z,g,s,k.get('ton',(1,1,1))))   # selbst gebaut (orte.py), stadt.py stellt sie auf
+        else:setz(teil,n,x,boden(x,z)+y,z,g,s,**k)
     M_='kram';F_='kram_nord'
     for x,z in ((-12.4,-36.3),(-11.6,-36.25),(8.55,-36.3)):stand('fass1' if x<-12 else 'fass2',x,z,teil=F_)               # Loeschwasser an der Feuerwache
     for x,z in ((-10.95,-36.35),(-10.5,-36.05),(7.95,-36.2)):stand('eimer',x,z,teil=F_,ton=(1.5,.55,.45))                    # rote Loescheimer

@@ -39,7 +39,7 @@ async function start(){
  const sonne=W.sonne=new SunLight(0xffffff,1);sonne.castShadow=true;sonne.shadow.camera.far=+q.get('sf')||150;sonne.shadow.camera.near=.5;sonne.shadow.mapSize.setScalar(+q.get('sm')||2048);sonne.shadow.normalBias=.04;sonne.shadow.radius=1.6;szene.add(sonne);
  sonne.shadow.autoUpdate=false;let nr=0;W.schattenTakt=1;W.takt.push(()=>{if(nr++%W.schattenTakt===0)sonne.shadow.needsUpdate=true});
  rauschBild();ladeText('Stadt, Berge und Himmel werden geladen …');const ohne=(q.get('ohne')||'').split(','),mit=(n,f,x)=>ohne.includes(n)?0:f(szene,x),kern=mit('spiel',kernLaden);   // ?ohne=stadt,baum,... laesst zum Pruefen Teile weg
- await Promise.all([himmelBau(szene,R),schichtenLaden()]);await Promise.all([gelaendeBau(szene),schattenLaden()]);sonne.shadow._cameras.forEach(c=>c.layers.enable(1));
+ await Promise.all([himmelBau(szene,R),schichtenLaden()]);await Promise.all([gelaendeBau(szene),schattenLaden()]);sonne.shadow._cameras[0].layers.enable(2);sonne.shadow._cameras[1].layers.set(3);   // naher und ferner Schatten zeichnen verschiedene Netze (scan.js)
  await Promise.all([mit('wasser',wasserBau),mit('stadt',stadtBau),mit('scan',scanBau),mit('baum',baumBau)]);mit('gras',grasBau);mit('pfuetzen',pfuetzenBau);mit('effekte',effekteBau);await mit('spiel',spielBau,kern);
  szene.fogNode=nebelKnoten();
  bildBau(R,szene,kam);W.zeitGesetzt=z=>{stimmung(z);B.neustart();figuren.leucht.value=(W.zeit==='nacht'?1.1:.8)/z.belichtung};

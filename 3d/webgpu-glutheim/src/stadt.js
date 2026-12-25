@@ -3,13 +3,13 @@ import * as T from 'three/webgpu';
 import {Fn,If,texture,vec2,vec3,vec4,float,int,attribute,varying,uv,mix,max,min,dot,cross,sign,smoothstep,clamp,normalize,dFdx,dFdy,cameraViewMatrix,cameraPosition,positionWorld,normalWorldGeometry,struct,abs,floor,fract,sin,pow,reflect,exp,step,select,hash,positionLocal,cameraProjectionMatrix,modelWorldMatrix,length} from 'three/tsl';
 import {W,U,lade} from './welt.js';
 import {S,nPack,NAMEN} from './schichten.js';
-import {netzLaden,netzSetzen} from './netze.js';
+import {netzLaden,netzSetzen,zerlegen} from './netze.js';
 import {himmelFarbe,himmelGrob} from './himmel.js';
 import {schattenDazu} from './scan.js';
 import {LAMPE,schalenLicht} from './gelaende.js';
 const Erg=struct({c:'vec3',r:'float',n:'vec3',e:'vec3',ao:'float'},'Stadt'),L=n=>NAMEN.indexOf(n);
 export const stadt={wechsel:{}};   // wechsel[kapitel]={vor:[…],nach:[…]}: Dinge, die sich nach einem Kapitel (k1 bis k5) aendern
-export function wechselDazu(n,...l){const t=/^(vor|nach)_(k\d)s?$/.exec(n);if(t)((stadt.wechsel[t[2]]??={vor:[],nach:[]})[t[1]]).push(...l.filter(Boolean))}
+export function wechselDazu(n,...l){const t=/^(vor|nach)_(k\d)s?$/.exec(n);if(t)((stadt.wechsel[t[2]]??={vor:[],nach:[]})[t[1]]).push(...l)}
 export function wechselSetzen(id,fertig){const w=stadt.wechsel[id];if(w){for(const m of w.vor)m.visible=!fertig;for(const m of w.nach)m.visible=fertig}}
 // Zimmer hinter der Scheibe: Strahl gegen eine Kiste, einfache Waende, warmes Licht von oben
 const zimmer=Fn(([q,vt,z,an])=>{ // q = Ort auf der Fassade (m), vt = Blick im Fensterraum (x rechts, y hoch, z hinein)
@@ -72,9 +72,9 @@ function material(){
 // Dr. Phlogos Plakate: verbrennen mit gluehendem Rand, sobald U.plakat von 0 nach 1 laeuft (Kapitel 4)
 function plakate(){const m=material(),n=Fn(()=>{const q=vec2(positionWorld.x.add(positionWorld.z),positionWorld.y);return S.r.sample(q.mul(.55)).r.mul(.65).add(S.r.sample(q.mul(1.9)).g.mul(.35)).sub(U.plakat.mul(1.1)).add(.02)})();m.maskNode=n.greaterThan(0);m.emissiveNode=m.emissiveNode.add(vec3(6,1.5,.15).mul(smoothstep(.055,.0,n)).mul(step(.001,U.plakat)));return m}
 export async function stadtBau(szene){
- const [N,inf]=await Promise.all([netzLaden('stadt.netz',3),lade('stadt.json','json')]);stadt.info=inf;const m=material();stadt.mat=m;
+ const [N,inf]=await Promise.all([netzLaden('stadt.netz',3),lade('stadt.json','json')]);stadt.info=inf;zerlegen(N,'klein','laternen');const m=material();stadt.mat=m;
  const mesh=n=>{const x=netzSetzen(new T.Mesh(N[n],m));x.name='Stadt '+n;x.castShadow=x.receiveShadow=true;return x},LOSE=['windrad','becher','wetterfahne','muehlrad','ballons','truhe_unten','truhe_deckel','waagbalken','waagschale','wolle','gluehwolle','brunnenwasser'];stadt.mesh=mesh;
- for(const n in N)if(!LOSE.includes(n)){const x=mesh(n);if(n==='vor_k4')x.material=plakate();x.matrixAutoUpdate=false;szene.add(x);const s=schattenDazu(x,n);wechselDazu(n,x,s===x?null:s)}
+ for(const n in N)if(!LOSE.includes(n)){const x=mesh(n);if(n==='vor_k4')x.material=plakate();x.matrixAutoUpdate=false;szene.add(x);wechselDazu(n,x,...schattenDazu(x,n))}
  const lose=(n,p)=>{const g=new T.Group(),x=mesh(n);g.add(x);schattenDazu(x,n);g.position.set(...p);szene.add(g);return g},w=inf.wetter;
  // Muehlrad laeuft immer, Windrad, Windmesser und Wetterfahne erst, wenn die Wetterstation arbeitet (Kapitel 1)
  const mr=lose('muehlrad',inf.muehlrad),wr=lose('windrad',w.windrad),be=lose('becher',w.becher),wf=lose('wetterfahne',w.fahne),bs=inf.ballons.map(p=>lose('ballons',p));
