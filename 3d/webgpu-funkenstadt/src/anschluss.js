@@ -16,6 +16,8 @@ mag:sp=>Object.keys(ENC).some(c=>encTable(c).some(e=>e[0]===sp)),triff(sp){const
 const zeig0=renderScreen;renderScreen=function(){const d=document.body.dataset,s=UI.screen||'',p=s==='lab3'&&UI.l3?UI.l3.phase:s==='enc'&&UI.enc?UI.enc.phase:'';d.neu=s!==d.s||s==='lab3'&&p!==d.p?1:0;d.s=s;d.p=p;return zeig0.apply(null,arguments)};
 let gefeiert=false;const auf0=openScreen;openScreen=function(n){if(n==='c3end'&&B.onFinale&&!gefeiert){gefeiert=true;UI.screen=null;renderScreen();B.onFinale(()=>auf0(n));return}auf0(n);if(B.onScreen)B.onScreen(n)};
 const neu0=c3Flush;c3Flush=function(){if(WORLD!==3||DLG||UI.screen||!S.c3.news.length||!B.onNeu)return neu0();B.onNeu(neu0)};
+// Im 2D-Spiel ruft nichts startQ3('bossV') auf: Voltas Energie-Pruefung ist dort nicht erreichbar und Kapitel 3 nicht zu schaffen. Deshalb hier der fehlende Knopf, gebaut wie bei Flora
+if(!ACT.enBoss){const en0=SCREENS.energie;ACT.enBoss=()=>{startQ3('bossV')};SCREENS.energie=()=>{const h=en0(),p=S.c3.p;if(UI.en&&UI.en.phase!=='pick')return h;return h.replace('<p class="note">','<div class="row"><button type="button" class="gbtn" id="en-boss" data-act="enBoss"'+(p.energ?'':' disabled')+'>Energie-Prüfung'+(p.bossV?' ✓':'')+'</button></div>'+(p.energ?'':'<p class="note">Die Prüfung ist offen, sobald du die Werkstatt geschafft hast.</p>')+'<p class="note">')}}
 const tts0=TTS.speak,aus0=TTS.stop;TTS.speak=t=>{if(B.onRede)B.onRede(true);return tts0(t)};TTS.stop=()=>{if(B.onRede)B.onRede(false);return aus0()};}
 `;
 const spielstand=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};

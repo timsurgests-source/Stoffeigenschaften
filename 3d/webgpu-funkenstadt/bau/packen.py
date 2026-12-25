@@ -32,7 +32,7 @@ def lampenlicht(s,P,N,L,reich=15.):                # Beleuchtungsstaerke durch L
         l=np.asarray(l[:4],np.float32) if len(l)>3 else np.array([*l,1.],np.float32);v=l[:3]-P;d2=(v*v).sum(1);c=(v*N).sum(1)/np.sqrt(d2+1e-6);m=np.where((d2<reich*reich)&(c>0))[0]
         if not len(m):continue
         d=np.sqrt(d2[m]);r=v[m]/d[:,None];t=s.run((P[m]+N[m]*.02+r*.01).astype(np.float32),r.astype(np.float32),query='DISTANCE');t=np.where(t<0,1e9,t);frei=t>d-.42
-        E[m]+=l[3]*frei*c[m]/(d2[m]+.25)*np.clip(1-(d/reich)**4,0,1)
+        E[m]+=l[3]*frei*c[m]/(d2[m]+min(max(l[3],.35),2.5))*np.clip(1-(d/reich)**4,0,1)
     return E
 def bodenbild():                                  # Bodenlicht (bau/stadt.py) x Schatten der Baeume (bau/baeume.py) -> schatten.webp: R Himmel, G Gaslicht, B Strom (Wurzel)
     import cv2,os

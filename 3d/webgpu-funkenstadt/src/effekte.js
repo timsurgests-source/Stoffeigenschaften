@@ -128,6 +128,19 @@ function funkenBau(szene){
  m.colorNode=Fn(()=>{const u=abs(vU),st=max(float(1).sub(length(vU)),0),k=smoothstep(.16,0,min(u.x,u.y)).mul(st);return vec4(vec3(1,.62,.20).mul(pow(st,3).mul(3).add(k.mul(1.5))).mul(vA).mul(U.sonneFarbe.r.mul(.18).add(.45)),1)})();
  const me=new T.Mesh(g,m);me.name='Funken';me.frustumCulled=false;me.renderOrder=31;me.visible=false;szene.add(me);effekte.funken=me;W.takt.push(()=>{if(me.visible&&W.t-ft.value>3.4)me.visible=false});
 }
+// Lichtball mit Schweif: loest sich im Finale aus der Turmkugel und schwebt in einer Spirale um den Turm zum Ziel
+const LN=170,LD=2.5,lz=uniform(new T.Vector3()),lp=uniform(new T.Vector2()),lt=uniform(-99);
+export function lichtbahn(ziel){const k=stadt.info.kugel,x=ziel.x-k[0],z=ziel.z-k[2];lz.value.copy(ziel);lp.value.set(Math.atan2(x,z),Math.hypot(x,z));lt.value=W.t;effekte.bahn.visible=true}
+function bahnBau(szene){
+ const I=stadt.info.kugel,m=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false,blending:T.AdditiveBlending}),vU=varying(vec2(0),'vBahnU'),vF=varying(vec3(0),'vBahnF');
+ m.vertexNode=Fn(()=>{
+  const i=instanceIndex,k=i.toFloat().div(LN).toVar(),spaet=k.mul(1.15).toVar(),t=U.zeit.sub(lt).sub(spaet).toVar(),u=clamp(t.div(LD),0,1),w=u.mul(u).mul(float(3).sub(u.mul(2))).toVar(),a=lp.x.add(float(1).sub(w).mul(7.6)),r=mix(3.3,lp.y,smoothstep(.5,1,w)),zu=vec3(hash(i.add(5)),hash(i.add(301)),hash(i.add(911))).sub(.5);
+  const P=vec3(float(I[0]).add(sin(a).mul(r)),mix(float(I[1]),lz.y,w),float(I[2]).add(cos(a).mul(r))).add(zu.mul(spaet.mul(1.7).add(.04))).sub(vec3(0,spaet.mul(spaet).mul(.8),0)),kopf=step(k,.024);
+  vU.assign(positionLocal.xy);vF.assign(mix(vec3(1,.90,.66),vec3(1,.50,.16),k).mul(step(0,t)).mul(smoothstep(LD+.7,LD,t)).mul(mix(pow(float(1).sub(k),1.6).mul(sin(U.zeit.mul(21).add(zu.x.mul(80))).mul(.4).add(.6)),.5,kopf)));
+  return cameraProjectionMatrix.mul(zurKamera(P,positionLocal.xy.mul(mix(mix(.24,.09,k),.75,kopf))))})();
+ m.colorNode=Fn(()=>vec4(vF.mul(pow(max(float(1).sub(length(vU)),0),2.4)).mul(4.2),1))();
+ const me=new T.Mesh(tafel(LN),m);me.name='Lichtbahn';me.frustumCulled=false;me.renderOrder=32;me.visible=false;szene.add(me);effekte.bahn=me;W.takt.push(()=>{if(me.visible&&W.t-lt.value>LD+2.2)me.visible=false});
+}
 // Schlagfunken: spritzen bei jedem Hammerschlag flach zur Seite, fallen im Bogen und huepfen einmal auf dem Boden (zwei Schlaege gleichzeitig unterwegs)
 const SF=70,so=uniform(new T.Vector3(0,-99,0)),sh=uniform(.9),st0=uniform(-99),st1=uniform(-99);let schlagNr=0;
 export function schlagfunken(){(schlagNr++%2?st1:st0).value=W.t;effekte.schlag.visible=true}
@@ -170,4 +183,4 @@ function feuerwerkBau(szene){
   else{K.getWorldDirection(_v3);const h=K.fov*Math.PI/360,w=Math.atan2(_v3.x,_v3.z)+(r()*2-1)*Math.atan(Math.tan(h)*K.aspect)*.82,d=58+r()*44;fw.m.array[i].set(K.position.x+Math.sin(w)*d,K.position.y+d*Math.tan(Math.asin(_v3.y)+h*(.12+r()*.6)),K.position.z+Math.cos(w)*d,W.t+1.15)}
   fw.f.array[i].set(...f);fw.naechste=W.t+(.26+r()*.5)*fw.takt;effekte.rakete?.(W.kamera.position.distanceTo(_v3.set(fw.m.array[i].x,fw.m.array[i].y,fw.m.array[i].z)))}});
 }
-export function effekteBau(szene){rauch(szene);feuer(szene);blitze(szene);voegel(szene);motten(szene);falter(szene);staub(szene);funkenBau(szene);schlagBau(szene);futterBau(szene);feuerwerkBau(szene);effekte.feuerwerk=feuerwerk;W.takt.push(()=>{effekte.nacht.value=W.zeit==='nacht'?1:0})}
+export function effekteBau(szene){rauch(szene);feuer(szene);blitze(szene);voegel(szene);motten(szene);falter(szene);staub(szene);funkenBau(szene);schlagBau(szene);bahnBau(szene);futterBau(szene);feuerwerkBau(szene);effekte.feuerwerk=feuerwerk;W.takt.push(()=>{effekte.nacht.value=W.zeit==='nacht'?1:0})}

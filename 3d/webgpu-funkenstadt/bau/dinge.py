@@ -98,7 +98,7 @@ def kissenwaren(M,f,T_,ht,r):
             c=f.p(-1.0+i*.33,T_,-.28+j*.36);a=r.uniform(-.3,.3);u=f.u*math.cos(a)+f.w*math.sin(a);kissen_(M,c,u,np.cross(u,v3(0,1,0)),.24,.17,.055,fa[(i+j*2)%5] if not (i==4 and j==1) else (1.7,1.75,1.8));M.dreh(c+v3(0,.052,0)+u*.06,[(.022,0),(.022,.006),(0,.008)],10,'lack',STAHL,extra=BLANK)
     kissen_(M,f.p(-.15,T_+.05,-.45),f.u,ein(f.v*.8-f.w*.5),.42,.30,.08,(1.5,.12,.10))
 def imbiss(M,x,y,z,g,farbe=(.42,1.0,.98)):                    # runder Anhaenger mit Klappe; Front = Verkaufsseite
-    f=rahmen(x,y,z,g);l,t,h0,h1=3.7,1.95,.48,2.62;fa=A_(*farbe);n=15;u0,u1=-l/2,l/2;cr=A_(*CREME)
+    f=rahmen(x,y,z,g);l,t,h0,h1=3.7,1.95,.48,2.62;fa=A_(*farbe);n=15;u0,u1=-l/2,l/2;cr=A_(*CREME)*.58
     pr=lambda k:[(-l/2*k*math.copysign(abs(math.cos(a))**.55,math.cos(a)),(h0+h1)/2+(h1-h0)/2*k*math.copysign(abs(math.sin(a))**.55,math.sin(a))) for a in np.linspace(0,2*math.pi,41)[:-1]]
     P=Polygon(pr(1.));oe=Box(-1.05,1.20,1.25,2.20)
     for s,ww in ((1,t/2),(-1,-t/2)):

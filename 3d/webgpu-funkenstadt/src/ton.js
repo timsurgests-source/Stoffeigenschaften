@@ -39,11 +39,16 @@ const K={
 // ---------- Waehrend im Kern jemand spricht, werden Musik und Geraeusche leiser ----------
 const leiser=d=>{if(c){musik?.gain.setTargetAtTime(d?.10:.42,c.currentTime,.25);umw?.gain.setTargetAtTime(d?.45:1,c.currentTime,.25)}};
 Kern.laut=leiser;
-// ---------- Melodie: Akkorde und Zupfmuster aus dem alten Salzhafen, hier weich gezupft und mit Pausen ----------
-const hz=n=>440*2**((n-69)/12),TAKTE=[[48,[64,67,72,67,76,72,67,72]],[45,[64,69,72,69,76,72,69,72]],[41,[65,69,72,69,77,72,69,72]],[43,[62,67,71,67,74,71,67,74]],[48,[72,76,79,76,72,67,64,67]],[45,[72,76,81,76,72,69,64,69]],[41,[69,72,77,72,69,65,60,65]],[43,[67,71,74,71,79,74,71,67]]];
+// ---------- Melodie der blauen Stunde: langsamer Dreiertakt, weich gezupft und mit Pausen. Acht Takte nachdenklich (a-Moll), dann acht helle (C-Dur), sobald in der Baeckerei wieder Feuer brennt ----------
+const hz=n=>440*2**((n-69)/12),
+ TAKTE=[[45,[69,72,76,81,76,72]],[41,[69,72,76,77,76,72]],[48,[67,72,76,79,76,72]],[43,[67,71,74,79,74,71]],[38,[69,74,77,81,77,74]],[45,[69,72,76,84,81,76]],[40,[68,71,76,80,76,71]],[45,[69,72,76,81,76,69]],
+  [41,[69,72,77,81,84,81]],[43,[71,74,79,83,86,83]],[48,[72,76,79,84,88,84]],[45,[72,76,81,84,81,76]],[41,[69,72,77,84,81,77]],[43,[67,74,79,83,79,74]],[48,[72,76,79,84,79,76]],[48,[67,72,76,79,84,72]]];
 let dann=0,takt=0;function melodie(){
  if(!c||c.state!=='running'||!an)return;if(!musik)musik=gain(.42,aus);if(dann<c.currentTime)dann=c.currentTime+.2;
- while(dann<c.currentTime+1.6){const p=takt%24;if(p<16){const [b,l]=TAKTE[p%8],t=dann-c.currentTime,s=.36;ton(hz(b),t,s*7,.085,'weich',musik);ton(hz(b+7),t+s*4,s*4,.045,'weich',musik);l.forEach((n,i)=>{if(p<8||i%2===0||p%2)ton(hz(n),t+i*s+Math.random()*.012,1.5,(i%4?.030:.048)*(p<8?1:.85),'zupf',musik)})}dann+=.36*8;takt++}
+ while(dann<c.currentTime+1.6){const p=takt%24,hell=p>7;
+  if(p<8||p<16&&geschichte.n>0){const [b,l]=TAKTE[p],t=dann-c.currentTime,s=.41;ton(hz(b),t,s*6,.085,'weich',musik);ton(hz(b+(hell?12:7)),t+s*3,s*3,.04,'weich',musik);
+   l.forEach((n,i)=>{if(hell||i%3===0||p%2)ton(hz(n),t+i*s+Math.random()*.014,1.7,(i%3?.028:.046)*(hell?.9:1),'zupf',musik)})}
+  dann+=.41*6;takt++}
 }
 // ---------- Aufnahmen: eine einzige Datei, die Tabelle nennt Anfang und Laenge jedes Stuecks (bau/klang.py) ----------
 let probe=null,tab={},vor=0,holt=null;const zuletzt={};

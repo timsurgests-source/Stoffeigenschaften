@@ -10,7 +10,7 @@ export const ZEITEN={
   nebel:{dichte:.0011,hoehe:40,farbe:[.52,.60,.72],sonne:[.9,.85,.75]},strahlen:.35,nass:.25,lampen:0,strom:0,fenster:0,see:[.010,.045,.048],scheibe:1,
   grad:{kontrast:1.07,satt:1.2,warm:[1.015,1.0,.985],schatten:[.99,1.0,1.02]}},
  nacht:{name:'Sternennacht',az:150,hoehe:34,sonne:[.34,.44,.62],himmel:.13,umgebung:.17,belichtung:2.1,
-  nebel:{dichte:.0022,hoehe:22,farbe:[.045,.060,.085],sonne:[.10,.13,.18]},strahlen:.7,nass:.72,lampen:.62,strom:.62,fenster:1.3,see:[.003,.008,.012],scheibe:0,
+  nebel:{dichte:.0022,hoehe:22,farbe:[.045,.060,.085],sonne:[.10,.13,.18]},strahlen:.7,nass:.72,lampen:.46,strom:.42,fenster:1.3,see:[.003,.008,.012],scheibe:0,
   grad:{kontrast:1.06,satt:1.04,warm:[1.0,1.0,1.0],schatten:[.96,.99,1.05]}},
 };
 export const REIHE=['abend','nacht','mittag','abendrot'];
