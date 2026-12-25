@@ -29,7 +29,7 @@ export async function gelaendeBau(szene){
  inf.kacheln.forEach(([nv,ni])=>{const ids=u32.length*4>=by+nv*4&&by%4===0?new Uint32Array(nb,by,nv):new Uint32Array(nb.slice(by,by+nv*4));by+=nv*4;const ix=new Uint16Array(nb.slice(by,by+ni*2));by+=ni*2;
   const p=new Float32Array(nv*3);for(let i=0;i<nv;i++){const q=ids[i];p[i*3]=(q%N)/2-HW;p[i*3+1]=H[q];p[i*3+2]=((q/N)|0)/2-HW}
   const ge=new T.BufferGeometry();ge.setAttribute('position',new T.BufferAttribute(p,3));ge.setIndex(new T.BufferAttribute(ix,1));ge.computeBoundingSphere();ge.computeBoundingBox();
-  const m=new T.Mesh(ge,mat);m.receiveShadow=true;m.castShadow=true;m.matrixAutoUpdate=false;g.add(m);G.kacheln.push(m)});
+  const m=new T.Mesh(ge,mat);m.receiveShadow=true;m.matrixAutoUpdate=false;g.add(m);G.kacheln.push(m)});
  szene.add(g);
  // fernes Land
  const [fv,fi]=inf.fern,fg=new T.BufferGeometry();fg.setAttribute('position',new T.BufferAttribute(new Float32Array(fb.slice(0,fv*12)),3));fg.setIndex(new T.BufferAttribute(new Uint16Array(fb.slice(fv*12)),1));fg.computeVertexNormals();

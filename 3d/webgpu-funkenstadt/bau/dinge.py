@@ -124,7 +124,7 @@ def imbiss(M,x,y,z,g,farbe=(.42,1.0,.98)):                    # runder Anhaenger
     M.kasten(f,-l/2+.3,l/2-.3,.40,.52,-t/2+.2,t/2-.2,'eisen',(.4,.4,.45));M.rohr([f.p(l/2-.3,.46,.5),f.p(l/2+.95,.44,0),f.p(l/2-.3,.46,-.5)],.035,'eisen',(.5,.5,.55),n=6);M.dreh(f.p(l/2+.95,.44,0),[(0,-.05),(.06,-.03),(.06,.05),(0,.07)],10,'eisen',(.5,.5,.55));M.rohr([f.p(l/2+.7,.46,0),f.p(l/2+.7,.0,0)],.028,'eisen',(.5,.5,.55),n=6)
     li=schirm(M,F_.p(.1,2.0,-.55),.16,fa*.6,extra=LAMPE);return li,o
 def automat(M,x,y,z,g,text='HANDWÄRMER',farbe=ROT_):            # Warenautomat
-    f=rahmen(x,y,z,g);b,t,h=1.05,.78,1.98;fa=A_(*farbe);k=f.ab(-b/2,0,0);M.kasten(k,0,b,.06,h,-t,0,'lack',fa,fase=.035,extra=LACK,ohne='wvW');M.kasten(k,.06,b-.06,.0,.08,-t+.04,-.06,'eisen',(.3,.3,.33))
+    f=rahmen(x,y,z,g);b,t,h=1.05,.78,1.98;fa=A_(*farbe)*.72;k=f.ab(-b/2,0,0);M.kasten(k,0,b,.06,h,-t,0,'lack',fa,fase=.035,extra=LACK,ohne='wvW');M.kasten(k,.06,b-.06,.0,.08,-t+.04,-.06,'eisen',(.3,.3,.33))
     fe=Box(.09,.62,.74,1.62);fr=Box(.0,.06,b,h);M.flaeche(k,fr.buffer(-.03).difference(fe),'lack',fa,raster=2,w=.001,extra=LACK);M.leibung(k,fe,0,-.30,'lack',(.9,.9,.9));M.flaeche(k,fe,'putz',(1.15,1.25,1.3),raster=9,w=-.30,extra=STROM)
     platte(M,k,fe.buffer(.03,join_style=1).difference(fe),0,.02,'lack',STAHL,extra=BLANK,rueck=False);M.kasten(k,.10,b-.10,1.70,1.90,0,.015,'lack',(.06,.06,.08),ohne='w');leuchtschrift(M,k,text,b/2,1.80,.072,(2.,1.35,.4),w=.01,weit=.12)
     for i in range(4):
@@ -338,7 +338,7 @@ def hochbeet(M,x,y,z,g,b=3.4,t=1.7,art=0):
             for j in range(2):
                 c=W(.32+i*.55,.45+j*.8);M.rohr([c,c+v3(0,1.35,0)],.012,'balken',(1.4,1.2,.9),n=5)
                 for k in range(9):a=r.uniform(0,6.28);h_=.12+k*.13;salat(M,c+v3(math.cos(a)*.05,h_,math.sin(a)*.05),.17,(.28,.62,.16),n=4,h=.3)
-                for k in range(5):a=r.uniform(0,6.28);kugel(M,c+v3(math.cos(a)*.10,r.uniform(.3,1.05),math.sin(a)*.10),.038,(1.45,.16,.06) if k else (1.4,.75,.1),n=6,extra=LACK)
+                for k in range(5):a=r.uniform(0,6.28);kugel(M,c+v3(math.cos(a)*.10,r.uniform(.3,1.05),math.sin(a)*.10),.038,(1.45,.16,.06) if k else (1.4,.75,.1),n=4,extra=LACK)
     else:                                          # Moehren: Kraut
         for i in range(int((b-.2)/.2)):
             for j in range(4):
