@@ -174,6 +174,8 @@ for x,z,g in ((90.,46.,0),(91.,56.,0),(95.,51.,0)):moerser(M,x,boden(x,z),z,g)
 sx,sz=70.2,51.4;steuerpult(M,sx,boden(sx,sz),sz,0);sandwall(M,sx+1.15,boden(sx+1,sz),sz,0,3.4,5);sandwall(M,sx+.2,boden(sx,sz+2.4),sz+2.5,270,2.4,5);warnschild(M,65.6,boden(65.6,47.),46.6,0,('TESTFELD','ABSTAND HALTEN'));warnschild(M,65.8,boden(65.6,56.),55.8,0,('ZÜNDEN NUR','MIT MEISTERIN'),b=1.5);FO['h_rakete'][:3]=[sx,1.0,sz]
 M.rohr([(sx+.3,boden(sx,sz)+.05,sz),(sx+2,boden(sx+2,sz)+.02,sz-1.2),(75.,boden(75,47)+.02,47.),(77.,boden(77,45)+.05,45.)],.018,'putz',(1.2,.10,.08),n=4)
 fx,fz=61.,47.4;tp=v3(fx,boden(fx,fz)+.755,fz);flasche_geplatzt(M,tp+v3(.0,0,.25),rahmen(0,0,0,0));glas_(M,tp+v3(.15,0,-.35),.035,.12,(1.5,1.6,1.6));FO['h_flasche'][:3]=[fx,.85,fz+.2]
+for x,z in ((67.4,43.6),(67.6,57.4)):gas(M,x,z)
+for x,z,g in ((80.,39.8,90),(84.6,61.6,270)):bogen_(M,x,z,g)
 # ---------- Gemeinschaftsgarten ----------
 M=teil('garten',28);G_=GARTEN;be=json.load(open('welt_roh/beete.json'))
 for i,(x0,x1,z0,z1) in enumerate(be):

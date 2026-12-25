@@ -518,7 +518,9 @@ def bordstein(M,punkte,boden,h=.10,b=.16,seite=1):                # Kante entlan
     for (x0,z0),(x1,z1) in zip(punkte,punkte[1:]):
         L=math.hypot(x1-x0,z1-z0);n=max(1,round(L/1.1));dx,dz=(x1-x0)/L,(z1-z0)/L
         for i in range(n):s0,s1=L*i/n+.006,L*(i+1)/n-.006;p=v3(x0+dx*s0,boden(x0+dx*s0,z0+dz*s0),z0+dz*s0);f=F(p,(dx,0,dz),(0,1,0));M.kasten(f,0,s1-s0,-.12,h,-b/2,b/2,'quader',A_(.95,.93,.90)*r.uniform(.88,1.08),fase=.02,ohne='v')
-def gullideckel(M,x,y,z,r=.34):M.dreh((x,y,z),[(r+.05,.0),(r+.05,.008),(r,.008),(r,.004),(0,.006)],22,'riffel',(.75,.74,.74))
+def gullideckel(M,x,y,z,r=.34):                                 # Gusseisen: Rahmen, versenkter Deckel mit Rippen
+    g=A_(.30,.30,.33);M.dreh((x,y,z),[(r+.06,0),(r+.055,.012),(r+.01,.012),(r,.002)],22,'eisen',g);M.dreh((x,y,z),[(r-.012,.0),(r-.02,.006),(0,.006)],22,'eisen',g*.62);f=F((x,y+.006,z),(1,0,0),(0,0,-1))
+    for v in np.linspace(-.24,.24,7):l=math.sqrt((r-.05)**2-v*v);M.kasten(f,-l,l,v-.014,v+.014,0,.007,'eisen',g*1.5,ohne='w')
 def briefkasten(M,x,y,z,g):f=rahmen(x,y,z,g);M.dreh(f.o,[(.10,0),(.05,.05),(.045,.75)],10,'eisen',(.3,.3,.33));M.kasten(f,-.24,.24,.72,1.22,-.16,.16,'lack',(1.65,1.05,.08),fase=.03,extra=LACK);M.kasten(f,-.17,.17,1.08,1.12,.16,.175,'lack',(.04,.04,.05),ohne='w');M.dreh(f.p(0,.90,.16),[(.07,0),(.07,.008),(.05,.008)],16,'lack',(.04,.04,.05),achse=f.w)
 def rundbank(M,x,y,z,r=1.5):                                      # Bank rund um Baum oder Lampe
     n=12
