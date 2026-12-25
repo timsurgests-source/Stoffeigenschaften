@@ -55,7 +55,7 @@ export function grasBau(szene){
    c.assign(mix(c,mix(vec3(.075,.085,.036),mix(vec3(.30,.33,.16),vec3(.52,.46,.26),r),t),hf));
    return c;
   })().toVar();
-  m.colorNode=farbe;const N=normalize(vN.mul(faceDirection).mul([.75,.55,.25][k]).add(vec3(0,[.62,.78,.95][k],0)));   // ferne Halme aehnlich beleuchtet wie der Bodenm.normalNode=normalize(cameraViewMatrix.mul(vec4(N,0)).xyz);
+  m.colorNode=farbe;const N=normalize(vN.mul(faceDirection).mul([.75,.55,.25][k]).add(vec3(0,[.62,.78,.95][k],0)));m.normalNode=normalize(cameraViewMatrix.mul(vec4(N,0)).xyz);   // ferne Halme aehnlich beleuchtet wie der Boden
   m.aoNode=vL.x.mul(mix([.35,.5,.85][k],1,vF.x));m.emissiveNode=farbe.mul(vL.y.mul(vL.y)).mul(LAMPE).mul(U.lampen).mul(.8);
   m.thicknessColorNode=farbe.mul(vec3(1.15,1.2,.55)).mul(smoothstep(.05,.7,vF.x));m.thicknessDistortionNode=float(.25);m.thicknessAmbientNode=float(.04);m.thicknessAttenuationNode=float(.9);m.thicknessPowerNode=float(3.2);m.thicknessScaleNode=float(1.35);
   const me=new T.Mesh(g,m);me.name='Gras '+k;me.frustumCulled=false;me.receiveShadow=true;me.castShadow=false;szene.add(me);
