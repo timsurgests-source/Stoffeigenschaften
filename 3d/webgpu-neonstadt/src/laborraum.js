@@ -12,7 +12,7 @@ export const raum={szene:null,takt:[],an:false,flammen:[],info:null,umgebung:uni
 export const LICHT={
  nacht:{hoehe:22,sonne:[.62,.22,.42],him:[.62,.34,.80],lampe:.42,tisch:.95,draussen:1.6,strahl:.55,belichtung:1.4,grad:{kontrast:1.06,satt:1.08,warm:[1.01,1,.99],schatten:[.97,.99,1.05]}},
  abend:{hoehe:11,sonne:[1.7,.74,.44],him:[1.5,1.35,2.0],lampe:.40,tisch:.90,draussen:1.0,strahl:1.2,belichtung:1.4,grad:{kontrast:1.07,satt:1.08,warm:[1.01,1,.98],schatten:[.97,1,1.05]}},
- mittag:{hoehe:34,sonne:[8.0,7.6,6.8],him:[4.6,5.2,5.9],lampe:.16,tisch:.40,draussen:.50,strahl:.35,belichtung:1.3,grad:{kontrast:1.06,satt:1.12,warm:[1.01,1,.99],schatten:[.99,1,1.02]}},
+ mittag:{hoehe:34,sonne:[8.0,7.6,6.8],him:[4.6,5.2,5.9],lampe:.16,tisch:.40,draussen:1.05,strahl:.35,belichtung:1.3,grad:{kontrast:1.06,satt:1.12,warm:[1.01,1,.99],schatten:[.99,1,1.02]}},
  abendrot:{hoehe:8,sonne:[3.6,1.45,.55],him:[2.2,1.5,1.5],lampe:.36,tisch:.85,draussen:.55,strahl:.7,belichtung:1.4,grad:{kontrast:1.06,satt:1.08,warm:[1.02,1,.97],schatten:[1,.99,1.03]}},
 };
 const L={him:uniform(new T.Color()),sonne:uniform(new T.Color()),lampe:uniform(new T.Color()),tisch:uniform(new T.Color()),richtung:uniform(V(-1,.2,.3)),strahl:uniform(1),draussen:uniform(1),streu:uniform(new T.Color()),dimm:uniform(1),weich:uniform(0)};raum.L=L;   // streu = Licht, das ein weisses Ding mitten auf dem Tisch zurueckwirft

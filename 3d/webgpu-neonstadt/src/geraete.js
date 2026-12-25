@@ -100,11 +100,12 @@ export const GERAETE={
  // Lithium, Natrium und Kalium nebeneinander: von links nach rechts immer heftiger
  drei_wasser(){
   const A=new Aufbau([-.32,.32,-.03,.17],[.04,.48],[-.30,.30,-.03,.125]),{b}=A,X=[-.200,0,.200],y0=.0062,MENGE=6.0,FA=['#e4572e','#e4572e','#e4572e'],N=[['Li','Lithium'],['Na','Natrium'],['K','Kalium']];b.kiste(.64,.006,.355,V(0,.003,-.062),KACHEL,.22,0);
-  const B=X.map(x=>A.gef('schale',x,y0)),pe=y0+B[0].hoehe(MENGE),st=X.map((x,i)=>{const s=natriumStueck([.0100,.0085,.0085][i],.0072,-.0046,.0046,1,11+i);s.userData.matt=1;A.dazu(s);return s}),k=[1,2].map(()=>{const m=perle();A.dazu(m);return m}),d=[new Dampf(14),new Dampf(22),new Dampf(26)],bl=new Blasen(70),f=farbflamme(.060,.021,KA,1.15),fu=new Glimmer(26);A.dazu(...d,bl,f,fu);X.forEach((x,i)=>karte(A,x,.140,N[i][0],N[i][1],FA[i]));
+  const B=X.map(x=>A.gef('schale',x,y0)),pe=y0+B[0].hoehe(MENGE),st=X.map((x,i)=>{const s=natriumStueck([.0100,.0085,.0085][i],.0072,-.0046,.0046,1,11+i);s.userData.matt=1;A.dazu(s);return s}),k=[1,2].map(()=>{const m=perle();A.dazu(m);return m}),zange=X.map(()=>{const m=pinzette();A.dazu(m);return m}),d=[new Dampf(14),new Dampf(22),new Dampf(26)],bl=new Blasen(70),f=farbflamme(.060,.021,KA,1.15),fu=new Glimmer(26);A.dazu(...d,bl,f,fu);X.forEach((x,i)=>karte(A,x,.140,N[i][0],N[i][1],FA[i]));
   A.teile=[];A.klang=[['platsch',.075,.10],['sprudeln',.12,1],['zischen',.13,.95],['flamme',.20,.90]];
-  return A.fertig(p=>{const s=Math.max(0,p-.10)*8,on=sanft(.10,.14,p),pos=[lauf(s,.030,.35,.6),lauf(s,.062,1.05,1.4),lauf(s,.064,1.75,2.6)],fall=sanft(.02,.085,p),br=an(.20,.90,p,.03);
+  return A.fertig(p=>{const s=Math.max(0,p-.10)*8,on=sanft(.10,.14,p),auf=sanft(.085,.10,p),weg=sanft(.10,.17,p),pos=[lauf(s,.030,.35,.6),lauf(s,.062,1.05,1.4),lauf(s,.064,1.75,2.6)],fall=sanft(.02,.085,p),br=an(.20,.90,p,.03);
    for(let i=0;i<3;i++){const ab=lin(.10,.95,p)*(.40+i*.25),[x,z]=pos[i],K=i?k[i-1]:null,r=.0050*(1-ab)**.6,rest=i<2?1:1-sanft(.90,.93,p),pk=lin(.15,.9,p)*(.5+.2*i);
     st[i].visible=!K||p<.155;st[i].position.set(X[i]+x,pe-.0028+.07*(1-fall)+(i?0:.0009),z);st[i].rotation.y=i?0:s*.4;st[i].scale.setScalar(K?1-.5*sanft(.11,.155,p):1-ab*.8);if(K){K.visible=p>.12&&rest>.05;K.scale.set(r*1.08,r*.92,r*1.08).multiplyScalar(sanft(.11,.16,p)*rest);K.position.set(X[i]+x,pe+r*.42,z)}
+    const Z=zange[i];Z.visible=p<.17;Z.position.set(X[i]+.001+.05*weg,pe+.0008+.07*(1-fall)+.10*weg,0);Z.rotation.set(0,0,-.55);Z.scale.set(1+.6*auf,1,1);
     const [vx,vz]=lauf(Math.max(0,s-.30),[.030,.062,.064][i],[.35,1.05,1.75][i],[.6,1.4,2.6][i]);lauge(A,B[i],MENGE,pk,[X[i]+vx,vz],on*rest*(.75+.2*i)*(1-.4*pk),on*(1-sanft(.75,1,p)*.8));
     d[i].setze(w=>A.welt(X[i]+x+(w[2]-.5)*.012,pe+.004,z+(w[3]-.5)*.012),on*rest*[.14,.42,.55][i],[.05,.08,.12][i],[.28,.40,.50][i])}
    bl.setze((i,q)=>{if(q[3]>on)return null;const li=i<46,[x,z]=pos[li?0:1],a=q[2]*6.3+i,t=(W.t*(li?.9+q[0]*.7:1.8)+q[1])%1,R=li?.0035+.014*t:.004+.005*t;return[X[li?0:1]+x+Math.cos(a)*R,li&&i%2?pe-.010*(1-t):pe-.0003,z+Math.sin(a)*R,(li?.0013:.0009)*(li&&i%2?1:1-t*.7)]});
@@ -113,7 +114,7 @@ export const GERAETE={
  },
  // Flammenfaerbung: drei Brenner, drei Magnesiastaebchen mit Salz
  flamme(){
-  const A=new Aufbau([-.30,.32,0,.31],[.04,.14],[-.275,.285,.035,.295]),X=[-.20,0,.20],F=[LI,NA,KA],feuer=X.map((x,i)=>brenner(A,x,HAEHNE[i+1])),fl=F.map((f,i)=>{const q=farbflamme(.140,.031,f,[1.45,1.10,1.10][i]);q.position.set(X[i],.146,0);A.dazu(q);return q}),gl=new Glimmer(3);A.dazu(gl);
+  const A=new Aufbau([-.30,.32,0,.31],[.04,.14],[-.275,.285,-.020,.295]),X=[-.20,0,.20],F=[LI,NA,KA],feuer=X.map((x,i)=>brenner(A,x,HAEHNE[i+1])),fl=F.map((f,i)=>{const q=farbflamme(.140,.031,f,[1.45,1.10,1.10][i]);q.position.set(X[i],.146,0);A.dazu(q);return q}),gl=new Glimmer(3);A.dazu(gl);
   const N=[['Li','Lithium','Lithiumsalz'],['Na','Natrium','Natriumsalz'],['K','Kalium','Kaliumsalz']],stab=X.map((x,i)=>{const b=new Bau();b.stab(V(0,0,0),V(0,.095,0),.0017,[.70,.70,.68],.85,0);b.add(new T.SphereGeometry(.0030,12,9).scale(1,1.7,1),[.74,.74,.74],.8,0,new T.Matrix4().makeTranslation(0,.003,0));b.stab(V(0,.090,0),V(0,.165,0),.0060,HOLZ,.7,0);b.stab(V(0,.088,0),V(0,.093,0),.0064,MESSING,.3,1);const m=b.netz();A.dazu(m);
    const g=new T.Group(),q=new Gefaess('porzellan',{ohneFuss:true}),s=new Fuellung('porzellan',{stoffe:[[[.68,.68,.69],1]],vor:[.0040,.5,0,.5]});s.setze(.020,{hu:.10});g.add(q.g,s.m);g.scale.setScalar(.40);g.position.set(x-.062,.0005,.098);A.dazu(g);karte(A,x+.020,.118,N[i][0],N[i][1],'#e4572e');return m});
   A.teile=X.map((x,i)=>[N[i][2],[x-.085,.022,.098]]);A.klang=[['zuenden',0,.03],['flamme',.02,1]];
