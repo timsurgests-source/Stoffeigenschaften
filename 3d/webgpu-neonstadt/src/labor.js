@@ -104,7 +104,7 @@ function takt(dt){
  const weich=raum.L.weich;weich.value+=((A&&lage.ph!=='neben'?1:.12)-weich.value)*(1-Math.exp(-dt*3));kamera(dt);figurenTakt(dt);schilderTakt();anzeige();
 }
 // ---------- Hinein und hinaus ----------
-const LICHTER=['himmel','sonne','sonneFarbe','lampen','strom'];let merk={},blitMat=null;
+const LICHTER=['himmel','sonne','sonneFarbe','lampen'];let merk={},blitMat=null;
 // Mehrere Bilder hintereinander zeichnen. three.js rechnet pro Bildnummer nur einmal, darum wird sie hier selbst weitergezaehlt
 const zaehl=()=>W.R.updateFrame(),bilder=n=>{for(let i=0;i<n;i++){zaehl();W.bild(1/60)}};
 // Ein frisches Bild vom Markt fuer den Blick aus dem Fenster: Die Kamera steht dafuer oben am Labor und schaut zum Funkenturm
@@ -131,7 +131,7 @@ function umzug(hinein){
 const imKern=an=>{if(an)K.rahmen.contentDocument.body.dataset.raum=1;else delete K.rahmen.contentDocument.body.dataset.raum};
 async function rein(){
  fensterBild();for(const k of LICHTER)merk[k]=U[k].value.clone?.()??U[k].value;
- const s=raum.szene;raumLicht(W.zeit);U.himmel.value.multiplyScalar(.10);U.sonne.value.copy(raum.L.richtung.value);U.sonneFarbe.value.multiplyScalar(.15);U.lampen.value=U.strom.value=0;
+ const s=raum.szene;raumLicht(W.zeit);U.himmel.value.multiplyScalar(.10);U.sonne.value.copy(raum.L.richtung.value);U.sonneFarbe.value.multiplyScalar(.15);U.lampen.value=0;
  if(!tisch){tisch=new T.Group();tisch.position.set(1.60,.90,0);tisch.rotation.y=Math.PI/2;s.add(tisch);tisch.updateMatrixWorld(true);raum.takt.push(takt);for(const l of [raum.sonne,raum.lampe])l.shadow.camera.layers.enable(1)}
  B.pass.scene=s;W.raum=raum;stimmung(raum.z);figuren.leucht.value=.8/raum.z.belichtung;B.g.strahl.value=B.g.tief.value=0;raumSpiegel();umzug(true);
  schluessel=zuletzt='';A=null;lage=lesen();imKern(true);O.lab.classList.add('an');kameraStart();

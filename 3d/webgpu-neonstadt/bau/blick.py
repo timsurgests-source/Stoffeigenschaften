@@ -1,14 +1,11 @@
-# Fuer jeden Foto-Ort, Alltagsfund und jede Truhe den besten freien Kamera-Standpunkt suchen (Strahlen gegen die fertige Stadt) -> "blick" in fertig/orte.json. Nach karte.py aufrufen
+# Fuer jeden Alltagsfund und jede Truhe den besten freien Kamera-Standpunkt suchen (Strahlen gegen die fertige Stadt) -> "blick" in fertig/orte.json. Nach karte.py aufrufen
 import numpy as np,json,os,sys,gzip,math
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));import packen as pk,orte
-def roh(f):
-    K=json.load(open(f'welt_roh/{f}.json'));b=open(f'welt_roh/{f}.roh','rb').read();o=0
-    for k in K:n=k['nv'];V=np.frombuffer(b,np.float32,n*16,o).reshape(n,16);o+=n*64;I=np.frombuffer(b,np.uint32,k['ni'],o).reshape(-1,3);o+=k['ni']*4;yield k['name'],V[:,:3],I
 def kiste(x,z,y0,y1,r):
     P=np.array([[x+a*r,y,z+b*r] for y in (y0,y1) for a,b in ((-1,-1),(1,-1),(1,1),(-1,1))],np.float32);return P,np.array([[0,1,5],[0,5,4],[1,2,6],[1,6,5],[2,3,7],[2,7,6],[3,0,4],[3,4,7],[4,5,6],[4,6,7],[0,2,1],[0,3,2]])
 h=np.load('welt_roh/h.npy');boden=lambda x,z:h[np.clip(((np.asarray(z)+128)*4).round().astype(int),0,1024),np.clip(((np.asarray(x)+128)*4).round().astype(int),0,1024)]
 O=json.load(open('fertig/orte.json'));B=json.load(open('fertig/baum.json'));s4=h[::2,::2];n=len(s4);g=np.linspace(-128,128,n);X,Z=np.meshgrid(g,g);a=(np.arange(n-1)[:,None]*n+np.arange(n-1)).ravel()
-N=[(P,I) for f in ('stadt','scan') for k,P,I in roh(f) if k not in ('zug','kraftwerk','strom') and not k.startswith('nach_t')]+[(np.stack([X,s4,Z],-1).reshape(-1,3),np.stack([a,a+n,a+1,a+1,a+n,a+n+1],1).reshape(-1,3))]
+N=[(a[:,:3],i) for f in ('stadt','scan') for k,a,_,i in pk.lies(f) if k!='schein' and not k.startswith('nach_')]+[(np.stack([X,s4,Z],-1).reshape(-1,3),np.stack([a,a+n,a+1,a+1,a+n,a+n+1],1).reshape(-1,3))]
 N+=[kiste(o[1],o[3],o[2]-.2,o[2]+2.4*o[4],.28*o[4]) for o in B['orte']]+[kiste(o[1],o[3],o[2]+2.6*o[4],o[2]+6.*o[4],1.7*o[4]) for o in B['orte']]+[kiste(x,z,boden(x,z),boden(x,z)+1.75,.3) for x,z,_ in O['leute'].values()]
 S=pk.szene(N);v=np.frombuffer(gzip.open('fertig/karte.gz').read()[:1<<20],np.uint8).reshape(1024,1024);frei=lambda x,z:v[np.clip(((z+128)*4).astype(int),0,1023),np.clip(((x+128)*4).astype(int),0,1023)]>0
 def strahl(o,d):r=S.run(o.astype(np.float32),d.astype(np.float32),output=True);return np.where(r['primID']<0,1e3,r['tfar'])
@@ -25,10 +22,6 @@ def suche(m,D,E,fleck=.28,seite=None,sw=.55):
     i=int(wert.argmax());return [round(float(x),2) for x in p[i]],round(float(wert[i]),2),round(float(sicht[i]),2)
 if __name__=='__main__':
     A={};schlecht=[]
-    for i,(x,hh,z,r) in O['foto'].items():
-        if i in orte.STAND:(x0,h0,z0),(x1,h1,z1)=orte.STAND[i];y=float(boden(x0,z0));A[i]=([x0,round(y+h0,2),z0,x1,round(y+h1,2),z1],9,1)
-        elif i in orte.ZIEL:A[i]=suche(orte.ZIEL[i],(15,17,19,21),(-8,-7,-6),1.6,orte.SEITE.get(i));A[i][0].extend(orte.ZIEL[i])
-        else:A[i]=suche((x,float(boden(x,z))+hh,z),(2.1,2.6,3.1,3.7),(.05,.3,.6,.95,1.3),.28,orte.SEITE.get(i))
     for i,(x,y,z) in O['alltag'].items():A['a_'+i]=suche((x,y,z),(.85,1.05,1.3,1.6),(.15,.35,.6,.9),.10)
     for i,(x,z,g) in O['truhen'].items():A['c'+i]=suche((x,float(boden(x,z))+.45,z),(2.,2.4,2.9),(.7,1.,1.3),.3,g,2.2)          # Truhen von vorn
     for i,(p,w,s) in A.items():

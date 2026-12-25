@@ -4,7 +4,7 @@ import {Fn,If,Loop,vec2,vec3,vec4,float,attribute,varying,uv,mix,max,min,dot,smo
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {W,U,klemm,zufall,funkeln} from './welt.js';
 import {S} from './schichten.js';
-import {SZ,TZ,tiefeZu} from './wasser.js';
+import {SZ,TZ,tiefeZu} from './tiefe.js';
 import {spiegel,kasten,raumFarben as L} from './laborraum.js';
 export const V=(x,y,z)=>new T.Vector3(x,y,z);const PI=Math.PI,MITTE=vec3(1.6,1.22,0);
 const objekt=(v,k)=>uniform(v).onObjectUpdate(({object})=>object.userData[k]);

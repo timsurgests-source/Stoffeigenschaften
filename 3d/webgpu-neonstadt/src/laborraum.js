@@ -5,7 +5,7 @@ import {Fn,If,Loop,vec2,vec3,vec4,float,int,attribute,varying,uv,mix,max,min,dot
 import {W,U,lade} from './welt.js';
 import {S,nPack,ktxBild,stapel,METER} from './schichten.js';
 import {netzLaden,netzSetzen,tangenten} from './netze.js';
-import {TZ,tiefeZu} from './wasser.js';
+import {TZ,tiefeZu} from './tiefe.js';
 const V=(x,y,z)=>new T.Vector3(x,y,z),GRAD=Math.PI/180;
 export const raum={szene:null,takt:[],an:false,brenner:null,info:null,umgebung:uniform(1)};
 // Licht je Tageszeit: Sonnenhoehe, Farben, Lampen, Faktor fuer den Blick aus dem Fenster, Belichtung, Farbstimmung

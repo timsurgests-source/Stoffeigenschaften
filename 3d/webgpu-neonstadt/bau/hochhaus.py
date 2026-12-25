@@ -72,9 +72,9 @@ def dachkachel(M,f,Z,s=2.6,h=1.0,g=5):               # Schild mit dem Elementsym
         M.kasten(f,-s/2-.08,s/2+.08,h,h+s+.16,-.22,-.02,'lack',(.05,.05,.06),fase=.03);elementkachel(M,f,0,h+s/2+.08,s,Z,w=.0);farbe=el.FARBE[el.familie(Z)];schein(M,f,[[(-s/2,h+.08),(s/2,h+.08),(s/2,h+s+.08),(-s/2,h+s+.08),(-s/2,h+.08)]],farbe,.03,.5,breit=1.3);licht(M,f.p(0,h+s/2,.8),1.1,farbe,reich=22.,richt=f.w,schein=0,weich=.04)
         for u in (-s*.36,s*.36):M.kasten(f,u-.05,u+.05,-.1,h,-.17,-.07,'eisen',(.45,.44,.48));M.balken(f.p(u,h+s*.7,-.2),f.p(u,0,-1.5),.06,.06,layer='eisen',tint=(.45,.44,.48),fase=0)
 # ---------- Laeden im Erdgeschoss ----------
-def laden(M,f,u0,u1,h,art,farbe,name=None,schrift_=None,tuer=None,seed=.5,hell=1.,layer='lack',tief=.34,felder=None,neonh=.52,stil='roehre',licht_=1.):
+def laden(M,f,u0,u1,h,art,farbe,name=None,schrift_=None,tuer=None,seed=.5,hell=1.,layer='lack',tief=.34,felder=None,neonh=.66,stil='roehre',licht_=1.):
     # Schaufensterfront mit Tuer; dahinter rechnet das Spiel einen Laden (art: 0 bunt, 1 Bar/Cafe, 2 Buecher/Papier, 3 Technik, 4 Kleider, 5 Werkstatt)
-    fa=np.asarray(farbe,float);b=u1-u0;kb=h-1.05;n=felder or max(1,round(b/2.3));tw=1.7;t0=None if tuer is None else u0+b*tuer;M.f=seed
+    fa=np.asarray(farbe,float);b=u1-u0;kb=h-1.22;alt=M.f;n=felder or max(1,round(b/2.3));tw=1.7;t0=None if tuer is None else u0+b*tuer;M.f=seed
     def glas(a,c,v0,v1,w):M.add([f.p(a,v0,w),f.p(c,v0,w),f.p(c,v1,w),f.p(a,v1,w)],f.w,[(a-u0,v0),(c-u0,v0),(c-u0,v1),(a-u0,v1)],[0,1,2,0,2,3],'putz',(min(2.,b/16.),art/8.+.02,hell),LADEN)
     M.kasten(f,u0,u1,kb,h-.05,-tief,.12,layer,fa,fase=.02,ohne='w',teil=1.6);M.kasten(f,u0-.05,u1+.05,h-.12,h,-.1,.20,layer,fa*.8,fase=.02,ohne='w',teil=2.)
     teile=[(u0,u1)] if t0 is None else [(u0,t0-tw/2),(t0+tw/2,u1)]
@@ -89,9 +89,9 @@ def laden(M,f,u0,u1,h,art,farbe,name=None,schrift_=None,tuer=None,seed=.5,hell=1
         a,c=t0-tw/2,t0+tw/2;g=f.ab(0,0,-.55);M.quad(f.p(a,.004,0),f.p(c,.004,0),f.p(c,.004,-.55),f.p(a,.004,-.55),'granit',(1.2,1.2,1.2));[M.quad(*q,layer,fa*.8) for q in ((f.p(a,0,0),f.p(a,0,-.55),f.p(a,kb,-.55),f.p(a,kb,0)),(f.p(c,0,-.55),f.p(c,0,0),f.p(c,kb,0),f.p(c,kb,-.55)),(f.p(a,kb,-.55),f.p(c,kb,-.55),f.p(c,kb,0),f.p(a,kb,0)))]
         for s in (0,1):x0=a+s*tw/2;x1=x0+tw/2;glas(x0+.10,x1-.10,.30,2.28,-.57);rahmen_(M,g,x0+.01,x1-.01,.02,2.38,0,fa*1.05,br=.10,d=.045,layer=layer);M.kasten(g,x0+.10,x1-.10,.10,.30,-.02,.03,layer,fa*.9,ohne='w');M.rohr([g.p(x1-.17 if s==0 else x0+.17,.95,.10),g.p(x1-.17 if s==0 else x0+.17,1.45,.10)],.018,'eisen',(1.9,1.8,1.7),n=6,extra=BLANK)
         glas(a+.05,c-.05,2.44,kb-.04,-.57);M.kasten(g,a,c,2.38,2.44,-.02,.05,layer,fa,ohne='w')
-    m=max(1,round(b/2.6));[licht(M,f.p(u0+b*(i+.5)/m,1.9,.35),.34*hell*licht_*(b/m)/2.6,WARM if art!=3 else (.8,.85,1.),reich=13.,richt=f.w*.86-f.v*.5,schein=0,weich=.10) for i in range(m)];M.f=0.
+    m=max(1,round(b/2.6));[licht(M,f.p(u0+b*(i+.5)/m,1.9,.35),.34*hell*licht_*(b/m)/2.6,WARM if art!=3 else (.8,.85,1.),reich=13.,richt=f.w*.86-f.v*.5,schein=0,weich=.10) for i in range(m)];M.f=alt
     if name:
-        s=schrift_ or {};fa_=s.get('farbe',NEON);v=(kb+h-.12)/2;hh=min(neonh,(b-.7)/max(textbreite(name),.1))
+        s=schrift_ or {};fa_=s.get('farbe',NEON);v=(kb+h-.12)/2;hh=min(neonh,.80,(b-.6)/max(textbreite(name),.1))
         if stil=='roehre':neonschrift(M,f,name,(u0+u1)/2,v,hh,fa_,w=.24,hinten=.135,licht_=s.get('licht',1.))
         else:blockschrift(M,f,name,(u0+u1)/2,v,hh*1.02,fa_,w=.13,d=.10,doppelt=False,innen=.06,licht_=s.get('licht',1.))
 def rolltor(M,f,u0,u1,h,ton=(.8,.8,.82)):
@@ -222,13 +222,12 @@ def hochhaus(M,B,b,t,q,verdeckt=((),(),(),()),stil='ziegel',Z=1,laeden=None,schi
 FARBEN_N=(NEON,ARGON,XENON,HELIUM,GRUEN,ROSA,TUERKIS,GELB)
 NAMEN_N=('BAR','WASCHSALON','IMBISS','BLUMEN','OPTIK','MUSIK','REPARATUR','SPÄTKAUF','NUDELN','RADIO','UHREN','PIZZA','KEBAB','DRUCKEREI','TEE','BÜCHER','SCHUHE','ANTIK','FOTO','EIS','SPIELE','SUSHI','TANZ','TAXI')
 def nachbar(M,B,b,t,q,verdeckt,Z,nr,nah=True):
-    r=M.rng;H=q['h'];n=max(3,int((H-EG)//OG));y1=EG+n*OG;w_=('beton','ziegel','rippen','ziegel2','kacheln','streifen','mosaik','staebe')[int(r.integers(8))];cw,fb,fh=((2.6,.52,.56),(3.0,.62,.52),(2.2,.60,.58),(1.8,.80,.74),(3.4,.70,.50))[int(r.integers(5))];ton=r.random();stufe=abgestuft(q)
+    r=M.rng;H=q['h'];n=max(3,int((H-EG)//OG));y1=EG+n*OG;w_=('beton','ziegel','rippen','ziegel2','kacheln','streifen','mosaik','staebe')[int(r.integers(8))];cw,fb,fh=((2.6,.52,.56),(3.0,.62,.52),(2.2,.60,.58),(1.8,.80,.74),(3.4,.70,.50))[int(r.integers(5))];stufe=abgestuft(q)
     def fass(f,l,a,e,v):                          # Fassadenflaeche: uv in Metern, Farbe traegt Fensterraster
         nx=max(1,round(l/cw));c=l/nx;p=Box(0,a,l,e);weg=[Box(x0,a-1,x1,h) for x0,x1,h in v if h>a];p=p.difference(unary_union(weg)) if weg else p
         if p.is_empty:return
-        k=len(M.P);M.f=ton;M.flaeche(f,p,w_,((c-1.6)/2.4*2,fb*2,fh*2),raster=2.6,extra=FASSADE);
+        k=len(M.P);M.flaeche(f,p,w_,((c-1.6)/2.4*2,fb*2,fh*2),raster=2.6,extra=FASSADE);
         if len(M.P)>k:M.UV[-1]=np.stack([(M.P[-1]-f.o)@f.u,(M.P[-1]-f.o)@f.v-EG],1)
-        M.f=0.
     ym=EG+int(n*.62)*OG if stufe else y1
     for i in range(4):
         f,l=seite(B,b,t,i);v=verdeckt[i]
@@ -247,6 +246,6 @@ def nachbar(M,B,b,t,q,verdeckt,Z,nr,nah=True):
     dachkachel(M,B.ab(b*.5,y1,-.9 if not stufe else -2.7),Z,3.2,1.1)
     if nah:                                       # Erdgeschoss mit zwei Laeden
         k=b/2;namen=[NAMEN_N[(nr*2+i)%len(NAMEN_N)] for i in (0,1)]
-        for i in (0,1):laden(M,B,i*k+.35,(i+1)*k-.35,EG-.1,int(r.integers(6)),[(.10,.07,.06),(.05,.09,.10),(.07,.06,.10),(.11,.10,.08)][int(r.integers(4))],namen[i],dict(farbe=FARBEN_N[(nr*3+i*5)%8],licht=.8),tuer=.5,seed=r.random(),felder=2,neonh=.62)
+        for i in (0,1):laden(M,B,i*k+.35,(i+1)*k-.35,EG-.1,int(r.integers(6)),[(.10,.07,.06),(.05,.09,.10),(.07,.06,.10),(.11,.10,.08)][int(r.integers(4))],namen[i],dict(farbe=FARBEN_N[(nr*3+i*5)%8],licht=.8),tuer=.5,seed=r.random(),felder=2,neonh=.72)
         for a,c in ((0,.35),(k-.35,k+.35),(b-.35,b)):M.kasten(B,a,c,-.15,EG-.05,-.4,.06,'beton',(.7,.7,.74),ohne='wv',teil=1.6)
     else:wandnetz(M,B,b,-.15,EG,[],'beton',(.6,.6,.64),verdeckt[0],raster=2.6)

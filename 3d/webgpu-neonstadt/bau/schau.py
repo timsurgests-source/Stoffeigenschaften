@@ -5,14 +5,6 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import packen as pk
 from netz import *
 MITTEL=[(.082,.086,.098),(.06,.078,.022),(.15,.148,.15),(.05,.052,.058),(.19,.172,.15),(.33,.30,.255),(.74,.70,.71),(.085,.058,.036),(.088,.057,.045),(.225,.078,.045),(.30,.29,.28),(.60,.58,.53),(.105,.107,.119),(.11,.128,.118),(.30,.31,.31),(.15,.088,.066),(.105,.066,.044),(.33,.30,.26),(.42,.42,.42),(.30,.28,.254),(.694,.614,.624),(.084,.058,.043),(.60,.60,.58),(.149,.151,.157)]
-def lies(name,ohne=()):
-    kopf=json.load(open(f'welt_roh/{name}.json'));r=open(f'welt_roh/{name}.roh','rb').read();o=0;T=[]
-    for k in kopf:
-        n=k['nv'];a=np.frombuffer(r,np.float32,n*16,o).reshape(n,16);o+=n*64;li=None
-        if k.get('licht'):li=(np.frombuffer(r,np.uint8,n*18,o).reshape(n,6,3)/255.)**2*pk.EMAX;o+=n*18+(-n*18)%4
-        i=np.frombuffer(r,np.uint32,k['ni'],o).reshape(-1,3);o+=k['ni']*4
-        if k['name'] not in ohne:T.append((k['name'],a,li,i))
-    return T
 def bilde(T,ansichten,ziel,B=960,H=600,kap=5,tag=False,spalten=2,lampen=.46*30,bel=2.1):
     haupt=[t for t in T if t[0]!='schein'];S=[t for t in T if t[0]=='schein'];A=np.concatenate([t[1] for t in haupt]);L=np.concatenate([t[2] for t in haupt]);I=[];o=0
     for t in haupt:I.append(t[3]+o);o+=len(t[1])
@@ -62,4 +54,4 @@ def bilde(T,ansichten,ziel,B=960,H=600,kap=5,tag=False,spalten=2,lampen=.46*30,b
         b=schuss(np.broadcast_to(a,D.shape).copy(),D).reshape(H,B,3)*(bel if not tag else 1.);b=b/(1+b*.55);aus.append((np.clip(b,0,1)**(1/2.2)*255).astype(np.uint8)[...,::-1])
     aus+=[np.zeros_like(aus[0])]*(-len(aus)%spalten);cv2.imwrite(ziel,np.vstack([np.hstack(aus[i:i+spalten]) for i in range(0,len(aus),spalten)]),[cv2.IMWRITE_JPEG_QUALITY,88]);print(ziel,'Dreiecke',len(I))
 if __name__=='__main__':
-    T=lies(sys.argv[2],set(os.environ.get('OHNE','').split(',')));V=[[float(v) for v in a.split(',')] for a in sys.argv[3:]];bilde(T,V,sys.argv[1],kap=int(os.environ.get('KAP','5')),tag=os.environ.get('TAG')=='1',spalten=min(2,len(V)),B=int(os.environ.get('B','960')),H=int(os.environ.get('H','600')))
+    weg=set(os.environ.get('OHNE','').split(','));T=[t for t in pk.lies(sys.argv[2]) if t[0] not in weg];V=[[float(v) for v in a.split(',')] for a in sys.argv[3:]];bilde(T,V,sys.argv[1],kap=int(os.environ.get('KAP','5')),tag=os.environ.get('TAG')=='1',spalten=min(2,len(V)),B=int(os.environ.get('B','960')),H=int(os.environ.get('H','600')))

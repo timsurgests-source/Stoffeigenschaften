@@ -139,68 +139,25 @@ if __name__=='__main__':
         for k in sorted(a):T.append(dict(name=f'{n}_{k}',info=dict(h=H),**a[k]))
         print(n,{k:len(a[k]['I'])//(3 if a[k]['I'].ndim==1 else 1) for k in sorted(a)},end=' | ')
     print();pk.schreib('welt_roh/baum',T);print(round(time.time()-t0,1),'s')
-# --- Standorte
+# --- Standorte: alle Baeume und Buesche stehen in plan.py; hier kommen Bodenhoehe und Schatten dazu
 def standorte():
     import cv2,plan as p
-    h=np.load('welt_roh/h.npy');n=h.shape[0]-1;boden=lambda x,z:float(cv2.remap(h.astype(np.float32),np.float32([[(x+128)*n/256]]),np.float32([[(z+128)*n/256]]),cv2.INTER_LINEAR)[0,0]);g=cv2.imread('welt_roh/gras.png');gs=g.shape[0];gras=lambda x,z:g[int(np.clip((z+128)/256*gs,0,gs-1)),int(np.clip((x+128)/256*gs,0,gs-1))]/255.
-    rng=np.random.default_rng(4);O=[];frei=np.ones((512,512),np.uint8);q=lambda v:int((v+128)*2);L=json.load(open('fertig/stadt.json'))['lampen']
-    def sperr(x0,x1,z0,z1,r=2.):cv2.rectangle(frei,(q(x0-r),q(z0-r)),(q(x1+r),q(z1+r)),0,-1)
-    for b in p.HAEUSER+p.NEBEN:sperr(*p.rechteck(b),1.6)
-    for d in (p.PARKPLATZ,p.GARTEN,p.UMSPANN,p.TESTFELD,p.GUETERHOF):sperr(d['x0'],d['x1'],d['z0'],d['z1'],1.5)
-    S_=p.SPORT;sperr(S_['x0'],S_['x1'],S_['z0'],S_['z1'],3.5);sperr(-128,128,p.VIADUKT['z0'],p.VIADUKT['z1'],2.);sperr(p.KANAL['x0'],p.KANAL['x1'],-128,p.KANAL['z1'],2.)
-    for x0,x1,z0,z1 in ((-27,9,-96,-76),(19,49,-101,-83),(-74,-46,-95,-78),(56,92,-116,-96),(58,97,-90,-65),(-91,-81,-89,-79),(-22,-18,-103,-99),(-6,1,-106,-100),(30,36,-109,-103),(-63,-57,-104,-98),(71,77,-124,-118)):sperr(x0,x1,z0,z1,2.)
-    cv2.circle(frei,(q(p.PAVILLON[0]),q(p.PAVILLON[1])),25,0,-1);cv2.circle(frei,(q(p.GRILL[0]),q(p.GRILL[1])),14,0,-1)
-    for a,w,b in p.WEGE+p.STRASSEN:cv2.polylines(frei,[np.int32([[q(x),q(z)] for x,z in w])],False,0,int(2*(b+1.0)*2))
-    for l in L:cv2.circle(frei,(q(l[0]),q(l[2])),3,0,-1)
-    def setz(a,x,z,s=1.,dreh=None,tief=.06):O.append([a,round(x,2),round(boden(x,z)-tief,3),round(z,2),round(s,3),round(float(rng.random()*6.283 if dreh is None else dreh),3)])
-    def nah(x,z,d,arten):return any((o[1]-x)**2+(o[3]-z)**2<d*d and o[0][:4] in arten for o in O)
-    # von Hand: Platz, Allee zum Park, Ufer, Strassen, Park, Teich
-    for a,x,z,s in p.BAEUME:setz(a,x,z,s)
-    # Waldrand rings um die Stadt; im Osten bleibt der Blick auf das Kraftwerk frei
-    f=lambda x,z:math.sin(x*.071+1.3)*math.sin(z*.063+.4)+.6*math.sin(x*.027-z*.041);k=0
-    for _ in range(14000):
-        x,z=rng.uniform(-126,126,2);w=max(np.clip((-x-96)/22,0,1),np.clip((z-104)/16,0,1),np.clip((-z-104)/14,0,1)*.9,np.clip((x-108)/12,0,1)*np.clip((abs(z+6)-30)/14,0,1))*1.05+f(x,z)*.40-.14
-        if rng.random()>w or gras(x,z)[2]<.45 or gras(x,z)[1]>.35 or not frei[q(z)%512,q(x)%512] or nah(x,z,3.8+2.0*rng.random(),('lind','kief')):continue
-        r=rng.random();setz('kiefer%d'%(r*20%2) if r<(.45 if z<-60 else .22) else 'linde%d'%(r*30%3),x,z,rng.uniform(.74,1.2));k+=1
-        if k>=135:break
-    for a,x,z,s in p.BUESCHE:setz(a,x,z,s,tief=.10)
-    k=0
-    for _ in range(9000):
-        x,z=rng.uniform(-122,122,2);gr=gras(x,z)
-        if not frei[q(z),q(x)] or max(gr[2],gr[1])<.3 or boden(x,z)<2.2:continue
-        rand=min((math.hypot(o[1]-x,o[3]-z) for o in O if o[0][:4] in ('lind','kief')),default=99);fabrik=z<-64
-        if rng.random()>(.80 if 1.4<rand<4.5 else .10 if fabrik else .03) or nah(x,z,2.0,('busc','blue')):continue
-        setz('busch%d'%(rng.random()<.35),x,z,rng.uniform(.7,1.45),tief=.12);k+=1
-        if k>=190:break
-    aus=[]                                                     # naechste Lampe; negative Staerke = elektrisch (Gruppe 1)
-    for o in O:
-        d=sorted(((l[0]-o[1])**2+(l[1]-o[2]-2.)**2+(l[2]-o[3])**2,l) for l in L if l[3]<8)[0];l=d[1];aus.append(o+([*l[:3],min(l[3],2.5)*(-1 if l[4] else 1)] if d[0]<15*15 else [0,0,0,0]))
-    # weicher Schatten unter Kronen fuer den Boden
-    S=np.ones((1024,1024),np.float32);gx=(np.arange(1024)+.5)/4-128
+    h=np.load('welt_roh/h.npy');n=h.shape[0]-1;boden=lambda x,z:float(cv2.remap(h.astype(np.float32),np.float32([[(x+128)*n/256]]),np.float32([[(z+128)*n/256]]),cv2.INTER_LINEAR)[0,0]);rng=np.random.default_rng(4)
+    O=[[a,round(x,2),round(boden(x,z)-t,3),round(z,2),round(s,3),round(float(rng.random()*6.283),3)] for l,t in ((p.BAEUME,.06),(p.BUESCHE,.10)) for a,x,z,s in l]
+    S=np.ones((1024,1024),np.float32);gx=(np.arange(1024)+.5)/4-128      # weicher Schatten unter Kronen fuer den Boden
     for o in O:
         r=(3.3 if o[0][:4]=='lind' else 2.4 if o[0][:4]=='kief' else .95)*o[4];x,z=o[1],o[3];a,b=np.clip([int((x-r*2+128)*4),int((x+r*2+128)*4)+1],0,1024);c,d=np.clip([int((z-r*2+128)*4),int((z+r*2+128)*4)+1],0,1024);X,Z=np.meshgrid(gx[a:b],gx[c:d]);dd=((X-x)**2+(Z-z)**2)/r**2;S[c:d,a:b]*=1-(.42*np.exp(-dd*.9)+(.35*np.exp(-dd*22) if o[0][:4] in ('lind','kief') else 0))
-    np.save('welt_roh/baumschatten.npy',S);return aus,frei
-def karte(O,frei):
-    import cv2,plan as p;m=np.full((1024,1024,3),235,np.uint8);h=cv2.resize(np.load('welt_roh/h.npy'),(1024,1024));m[h<0]=(230,190,140);m[(h>=0)&(cv2.resize(frei,(1024,1024),interpolation=0)==0)]=(190,190,200);q=lambda v:int((v+128)*4)
-    for o in O:cv2.circle(m,(q(o[1]),q(o[3])),int((3.3 if o[0][:4]=='lind' else 2.4 if o[0][:4]=='kief' else 1)*o[4]*4),{'l':(60,170,60),'k':(60,100,30),'b':(120,190,160)}[o[0][0]] if o[0]!='bluete' else (200,90,220),-1 if o[0][0]!='k' else 3)
-    cv2.imwrite('bl2.png',m)
+    np.save('welt_roh/baumschatten.npy',S);return O
 if __name__=='__main__':
-    O,frei=standorte();json.dump(dict(arten=list(ARTEN),orte=[[list(ARTEN).index(o[0]),*o[1:]] for o in O]),open('fertig/baum.json','w'),separators=(',',':'));karte(O,frei);pk.bodenbild();from collections import Counter;print(Counter(o[0] for o in O))
-# --- Bilder: Rinde und ferne Baeume (flache Tafeln)
+    O=standorte();json.dump(dict(arten=list(ARTEN),orte=[[list(ARTEN).index(o[0]),*o[1:]] for o in O]),open('fertig/baum.json','w'),separators=(',',':'));pk.bodenbild();from collections import Counter;print(Counter(o[0] for o in O))
+# --- Bilder: Rinde
 def rinde():
     import cv2
     for i,(d,n_,f) in enumerate((('tree_small_02/textures/tree_small_02_branch','diff',(1.15,1.05,.95)),('pine_tree_01/textures/pine_tree_01_bark','diff',(2.3,1.75,1.35)))):
         from zweige import lin,srgb
         a=lin(cv2.imread(f'ph/{d}_diff_1k.jpg')[...,::-1]/255.)*np.array(f);r=cv2.imread(f'ph/{d}_arm_1k.jpg')[...,1]/255.;n=cv2.imread(f'ph/{d}_nor_gl_1k.jpg')[...,::-1]/255.
         k=lambda x:cv2.resize(x.astype(np.float32),(512,512),interpolation=cv2.INTER_AREA);a,r,n=k(a),k(r),k(n);cv2.imwrite(f'roh_tex/rinde{i}_a.png',(np.dstack([srgb(a)[...,::-1],r]).clip(0,1)*255+.5).astype(np.uint8));cv2.imwrite(f'roh_tex/rinde{i}_n.png',(np.dstack([n[...,0]]*3+[n[...,1]]).clip(0,1)*255+.5).astype(np.uint8))
-def _fern(x):
-    from zweige import srgb
-    i,(n,w)=x;a,H=ARTEN[n]();t=[a['l0'],dict(a['h0'],holz=1)];g=H*1.08;C,N,A,m=bild(t,w,256,g,g,0.,tafel=TF,ss=3,rinde=((.13,.10,.075),(0,0,0)));return i,srgb(C).clip(0,1),N,A,m,H
 if __name__=='__main__' and len(sys.argv)>1 and sys.argv[1]=='bilder':
-    import cv2;from zweige import ablegen;rinde();TF=tafel()
-    X=list(enumerate([('linde0',(0,.05,1)),('linde1',(0,.05,1)),('linde2',(0,.05,1)),('linde0',(1,.05,.2)),('kiefer0',(0,.05,1)),('kiefer1',(0,.05,1)),('kiefer0',(.7,.05,-.7)),('kiefer1',(-1,.05,.3))]))
-    with Pool(4) as p:B=sorted(p.imap_unordered(_fern,X),key=lambda b:b[0])
-    ablegen([b[:5] for b in B],'roh_tex/fern');z=cv2.imread('roh_tex/zweig_n.png');cv2.imwrite('roh_tex/zweig_n2.png',cv2.resize(z,(1024,512),interpolation=cv2.INTER_AREA))
-    J=[dict(ein='roh_tex/zweig_a.png',aus='ktx/baum/zweig_a.ktx2',art='farbe',q=190),dict(ein='roh_tex/zweig_n2.png',aus='ktx/baum/zweig_n.ktx2',art='daten',q=170),dict(ein='roh_tex/fern_a.png',aus='ktx/baum/fern_a.ktx2',art='farbe',q=170),dict(ein='roh_tex/fern_n.png',aus='ktx/baum/fern_n.ktx2',art='daten',q=150)]
+    import cv2;rinde();z=cv2.imread('roh_tex/zweig_n.png');cv2.imwrite('roh_tex/zweig_n2.png',cv2.resize(z,(1024,512),interpolation=cv2.INTER_AREA));J=[dict(ein='roh_tex/zweig_a.png',aus='ktx/baum/zweig_a.ktx2',art='farbe',q=190),dict(ein='roh_tex/zweig_n2.png',aus='ktx/baum/zweig_n.ktx2',art='daten',q=170)]
     for i in (0,1):J+=[dict(ein=f'roh_tex/rinde{i}_a.png',aus=f'ktx/baum/rinde{i}_a.ktx2',art='farbe',q=140),dict(ein=f'roh_tex/rinde{i}_n.png',aus=f'ktx/baum/rinde{i}_n.ktx2',art='normal',q=140)]
     json.dump(J,open('auftrag_baum.json','w'))

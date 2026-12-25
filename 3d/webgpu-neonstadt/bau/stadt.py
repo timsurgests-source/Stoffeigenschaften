@@ -43,12 +43,15 @@ def rand_an(M,q,a,**k):B=rahmen(q['cx'],BODEN,q['cz'],q['g']).ab(-q['b']/2,0,0);
 for q in plan.HAEUSER:
     if not soll(q['n']):continue
     M=teil(q['n'],10+plan.HAEUSER.index(q));B=rand_an(M,q,0);v=seitenfrei(q,ALLE)
-    if q['typ']=='hochhaus':k=dict(HOCH[q['n']]);hochhaus(M,B,q['b'],q['t'],q,v,**k)
-    else:so.BAU[q['typ']](M,B,q['b'],q['t'],q,v,teil)
+    with gruppe(M,0,FEST_Z[q['n']]/128):
+        if q['typ']=='hochhaus':k=dict(HOCH[q['n']]);hochhaus(M,B,q['b'],q['t'],q,v,**k)
+        else:so.BAU[q['typ']](M,B,q['b'],q['t'],q,v,teil)
 reihe=sorted(plan.NEBEN,key=lambda q:math.hypot(q['cx'],q['cz']))
 for nr,q in enumerate(reihe):                     # Nachbarn in Gruppen nach Himmelsrichtung, nahe Reihen getrennt
     n='nb_'+('n' if q['cz']<-50 else 's' if q['cz']>70 else 'o' if q['cx']>0 else 'w')+('w' if q['cx']<-34 else 'o' if q['cx']>34 else 'm')+('2' if q['cz']<-82 or q['cz']>100 else '1');FEST_Z[q['n']]=frei_z[nr]
-    if soll('nachbarn'):M=teil(n,60);M.rng=np.random.default_rng(300+nr);nachbar(M,rand_an(M,q,0),q['b'],q['t'],q,seitenfrei(q,ALLE),frei_z[nr],nr,nah=abs(q['cx'])<100 and -82<q['cz']<108)
+    if not soll('nachbarn'):continue
+    M=teil(n,60);M.rng=np.random.default_rng(300+nr)
+    with gruppe(M,0,frei_z[nr]/128):nachbar(M,rand_an(M,q,0),q['b'],q['t'],q,seitenfrei(q,ALLE),frei_z[nr],nr,nah=abs(q['cx'])<100 and -82<q['cz']<108)
 pz.baue(teil,soll,boden,rahmen,licht)
 if SCHEIN:scheinbogen(teil('schein',99))
 # ---------- Alles zusammen ----------

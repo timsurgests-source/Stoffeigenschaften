@@ -8,6 +8,9 @@ const palette=(h,...f)=>f.slice(1).reduce((a,c,i)=>select(h.mul(f.length).lessTh
 export const fensterAn=(z,f)=>smoothstep(0,.02,U.fenster.add(BLITZ.mul(smoothstep(-.5,.5,HAUS.sub(f.mul(128)))).mul(.55)).sub(z));
 export const fensterTon=h=>select(h.lessThan(.66),mix(vec3(1.0,.58,.24),vec3(1.0,.72,.42),h.mul(1.5)),select(h.lessThan(.82),vec3(.92,.94,.92),select(h.lessThan(.91),vec3(.40,.62,1.0),select(h.lessThan(.96),vec3(1.0,.34,.62),vec3(.55,.42,1.0)))));   // meist warm, manche neutral, blau, rosa, violett
 // Naechtliche Stadt als Spiegelbild in Glas und blankem Metall: Himmel, darunter Reihen heller Fenster und Leuchtschilder
+// Lichtfarbe eines Zimmers aus seinen beiden Zufallswerten (dieselbe wie in zimmer)
+const wuerfel=s=>floor(s.x.mul(255).add(.5)).add(floor(s.y.mul(255).add(.5)).mul(256));
+export const zimmerFarbe=s=>{const h3=hash(wuerfel(s).add(3*65536));return mix(fensterTon(h3.mul(1.04)),vec3(.24,.40,.74),step(.86,h3))};
 export const nachtGlanz=Fn(([R])=>{
  const hz=length(R.xz).max(.02),el=R.y.div(hz).toVar(),az=atan(R.z,R.x).mul(9.0).toVar(),him=himmelFarbe(normalize(vec3(R.x,max(R.y,.02),R.z))).toVar();
  const u=vec2(az,el.mul(8.5)).toVar(),z=floor(u.mul(vec2(1.7,2.2))).toVar(),f=fract(u.mul(vec2(1.7,2.2))).sub(.5).toVar(),h1=hash(z.x.add(40).mul(131).add(z.y.add(20))).toVar(),h2=hash(z.x.add(40).mul(57).add(z.y.add(20).mul(311))).toVar(),turm=hash(floor(az.mul(.62)).add(77)).mul(.85).add(.25).toVar();
@@ -16,7 +19,7 @@ export const nachtGlanz=Fn(([R])=>{
  return mix(dunkel.add(fa.mul(an).mul(U.fensterHell.mul(1.7)).mul(U.lampen.mul(2).min(1))),vec3(.10,.07,.09).mul(U.lampen.mul(.35).add(U.sonneFarbe.g.mul(.10))),boden)});
 // Zimmer: q = Lage auf der Scheibe (x von der linken Zimmerwand, y vom Fussboden), v = Blick (x rechts, y hoch, z hinein), s = zwei Zufallswerte, an = Licht
 export const zimmer=Fn(([q,v,s,an])=>{
- const G=vec3(3.2,2.85,4.3),sd=floor(s.x.mul(255).add(.5)).add(floor(s.y.mul(255).add(.5)).mul(256)).toVar(),h=k=>hash(sd.add(k*65536)),h1=h(1).toVar(),h2=h(2).toVar(),h3=h(3).toVar(),h4=h(4).toVar();
+ const G=vec3(3.2,2.85,4.3),sd=wuerfel(s).toVar(),h=k=>hash(sd.add(k*65536)),h1=h(1).toVar(),h2=h(2).toVar(),h3=h(3).toVar(),h4=h(4).toVar();
  const p=vec3(clamp(q.x,.01,3.19),clamp(q.y,.02,2.83),0).toVar(),d=vec3(select(abs(v.x).lessThan(.001),float(.001),v.x),select(abs(v.y).lessThan(.001),float(.001),v.y),max(v.z,.06)).toVar();
  const tx=select(d.x.greaterThan(0),G.x.sub(p.x),p.x.negate()).div(d.x).toVar(),ty=select(d.y.greaterThan(0),G.y.sub(p.y),p.y.negate()).div(d.y).toVar(),tz=G.z.div(d.z).toVar(),t=min(tx,min(ty,tz)).toVar(),o=p.add(d.mul(t)).toVar(),hinten=step(tz,t.add(.001)).toVar(),decke=step(ty,t.add(.001)).mul(step(0,d.y)).toVar(),unten=step(ty,t.add(.001)).mul(step(d.y,0)).toVar();
  const tapete=palette(h1,[.62,.50,.36],[.46,.52,.44],[.60,.36,.26],[.40,.44,.56],[.66,.60,.50],[.48,.30,.40]).toVar(),c=tapete.toVar();

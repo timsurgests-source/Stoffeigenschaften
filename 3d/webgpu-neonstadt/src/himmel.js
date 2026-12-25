@@ -3,6 +3,7 @@ import * as T from 'three/webgpu';
 import {Fn,vec2,vec3,vec4,float,texture,uniform,atan,asin,exp2,exp,fract,mix,max,dot,pow,smoothstep,clamp,positionWorld,cameraPosition,normalize,fog,abs,select,positionLocal,length,sin,cos} from 'three/tsl';
 import {W,U,lade,klemm} from './welt.js';
 import {ZEITEN} from './licht.js';
+import {S} from './schichten.js';
 const GRAD=Math.PI/180,bilder={};let meta;
 const leer=new T.DataTexture(new Uint16Array(4),1,1,T.RGBAFormat,T.HalfFloatType);leer.needsUpdate=true;
 const grob=texture(leer),fein=texture(leer),spanne=uniform(1),stufen=uniform(2.5),hub=uniform(0);
@@ -18,13 +19,17 @@ const huv=d=>{const phi=atan(d.z,d.x).sub(U.drehung);return vec2(phi.div(Math.PI
 // Abendrot: dunkle Himmelsseite aufhellen, grelle Stelle um die Sonne daempfen
 const heben=c=>c.mul(pow(max(dot(c,vec3(.2126,.7152,.0722)),.004).div(.5),hub.negate()));
 // nur das grobe Bild: fuer Nebel, matte Spiegelungen
-export const himmelGrob=Fn(([d])=>heben(grob.sample(huv(d)).level(0).rgb.toVar()).mul(U.himmel));
+// Lichterglocke der Stadt: am Horizont rosa bis violett, darueber von unten angestrahlte Wolkenfetzen
+const glocke=d=>mix(vec3(.052,.030,.062),vec3(.105,.045,.052),smoothstep(.22,.0,d.y)).mul(exp(d.y.max(0).mul(-4.6))).mul(U.lampen);
+const wolken=d=>{const p=d.xz.div(d.y.max(0).add(.16)),t=U.zeit.mul(.0016),a=S.r.sample(p.mul(.055).add(vec2(t,t.mul(.4)))).level(0),b=S.r.sample(p.mul(.17).add(vec2(t.mul(2.1),t))).level(0);return smoothstep(.44,.80,a.r.mul(.62).add(b.g.mul(.27)).add(b.a.mul(.11))).mul(smoothstep(.0,.16,d.y))};
+export const himmelGrob=Fn(([d])=>heben(grob.sample(huv(d)).level(0).rgb.toVar()).mul(U.himmel).add(glocke(d)));
 export const himmelFarbe=Fn(([d])=>{
  const uv=huv(d).toVar(),hoch=smoothstep(.03,.6,d.y);
  const lauf=U.zeit.mul(.0115),p0=fract(lauf),p1=fract(lauf.add(.5)),weg=vec2(.020,.0012).mul(hoch.mul(.8).add(.2));
  const a=fein.sample(uv.sub(weg.mul(p0.sub(.5)))).level(0).rgb,b=fein.sample(uv.sub(weg.mul(p1.sub(.5)))).level(0).rgb;
  const z=mix(a,b,abs(p0.mul(2).sub(1))).sub(.5).mul(2).mul(stufen);
- return heben(grob.sample(uv).level(0).rgb.toVar()).mul(exp2(z)).mul(U.himmel);
+ const c=heben(grob.sample(uv).level(0).rgb.toVar()).mul(exp2(z)).mul(U.himmel).add(glocke(d)).toVar(),w=wolken(d).mul(smoothstep(.02,.2,U.lampen)).toVar();
+ return mix(c,c.mul(.35).add(mix(vec3(.020,.013,.026),vec3(.050,.022,.030),smoothstep(.55,.05,d.y)).mul(U.lampen.mul(2))),w.mul(.85));
 });
 // Hoehennebel mit Sonnenschein: Farbe = Himmel am Horizont in Blickrichtung
 export const nebelFarbe=Fn(([d])=>{
@@ -58,7 +63,7 @@ export async function zeitSetzen(n,szene){
  const az=z.az*GRAD,ho=z.hoehe*GRAD;U.sonne.value.set(Math.cos(az)*Math.cos(ho),Math.sin(ho),Math.sin(az)*Math.cos(ho));
  U.drehung.value=az-(m.sonne_u-.5)*Math.PI*2;U.himmel.value.setRGB(...(z.himmelTon||[1,1,1]).map(v=>v*z.himmel));U.sonneFarbe.value.setRGB(...z.sonne);
  const b=z.nebel;U.nebelDichte.value=b.dichte;U.nebelHoehe.value=b.hoehe;U.nebelFarbe.value.setRGB(...b.farbe);U.nebelSonne.value.setRGB(...b.sonne);
- U.nass.value=z.nass;U.lampen.value=z.lampen;U.fenster.value=z.fenster;U.fensterHell.value=Math.min(1,.52/z.belichtung);U.see.value.setRGB(...z.see);U.scheibe.value=z.scheibe;U.umgebung.value=z.umgebung/z.himmel;
+ U.nass.value=z.nass;U.lampen.value=z.lampen;U.fenster.value=z.fenster;U.fensterHell.value=Math.min(1,.52/z.belichtung);U.scheibe.value=z.scheibe;U.umgebung.value=z.umgebung/z.himmel;
  if(W.sonne){W.sonne.color.setRGB(1,1,1);const s=Math.max(...z.sonne);W.sonne.color.setRGB(z.sonne[0]/s,z.sonne[1]/s,z.sonne[2]/s);W.sonne.intensity=s;W.sonne.position.copy(U.sonne.value).multiplyScalar(100)}
  const sh=Math.sin(ho);bodenFarbe.value.setRGB(...[.17,.145,.11].map((a,i)=>a/Math.PI*(z.sonne[i]*sh*.8+m.E[i]*z.himmel)));
  const alt=umRT;umRT=pm.fromScene(umScene,.02,.1,50);szene.environment=umRT.texture;szene.environmentIntensity=z.umgebung/z.himmel;if(alt)alt.dispose();

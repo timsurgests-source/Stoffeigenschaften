@@ -46,9 +46,9 @@ def farblicht(s,P,N,L,A=None):                    # farbiges Licht je Punkt: (Pu
 def bodenbild():                                  # Bodenlicht (bau/stadt.py) x Schatten der Baeume (bau/baeume.py) -> himmel.webp (Sicht zum Himmel) und licht0..5.webp (farbiges Licht je Kapitel)
     import cv2,os
     if not os.path.exists('welt_roh/bodenlicht.npz'):return
-    q=np.load('welt_roh/bodenlicht.npz');b='welt_roh/baumschatten.npy';sA=q['sA']*(np.load(b) if os.path.exists(b) else 1);os.makedirs('fertig/gelaende',exist_ok=True);art=[cv2.IMWRITE_WEBP_QUALITY,88]
+    q=np.load('welt_roh/bodenlicht.npz');b='welt_roh/baumschatten.npy';gr=lambda x:cv2.resize(x,(1024,1024),interpolation=cv2.INTER_LINEAR);sA=gr(q['sA'])*(np.load(b) if os.path.exists(b) else 1);os.makedirs('fertig/gelaende',exist_ok=True);art=[cv2.IMWRITE_WEBP_QUALITY,88]
     cv2.imwrite('fertig/gelaende/himmel.webp',(np.clip(sA,0,1)*255).astype(np.uint8),art)
-    for g in range(6):cv2.imwrite(f'fertig/gelaende/licht{g}.webp',(np.sqrt(np.clip(q['sL'][g]/EMAX,0,1))*255+.5).astype(np.uint8)[...,::-1],art)
+    for g in range(6):cv2.imwrite(f'fertig/gelaende/licht{g}.webp',(np.sqrt(np.clip(gr(q['sL'][g])/EMAX,0,1))*255+.5).astype(np.uint8)[...,::-1],art)
 def innen(P,I,grenze=.16):                        # Messpunkte etwas zur Flaechenmitte ziehen (gegen schwarze Ecken)
     t=I.reshape(-1,3);c=P[t].mean(1);S=np.zeros_like(P);k=np.zeros(len(P))
     for j in range(3):np.add.at(S,t[:,j],c);np.add.at(k,t[:,j],1)
@@ -63,3 +63,10 @@ def schreib(pfad,teile):                          # teile: Liste aus dict(name,P
         roh.append(i.tobytes())
     json.dump(kopf,open(pfad+'.json','w'));open(pfad+'.roh','wb').write(b''.join(roh))
     print(pfad,'Teile',len(teile),'Punkte',sum(k['nv'] for k in kopf),'Dreiecke',sum(k['ni'] for k in kopf)//3)
+def lies(name):                                   # Rohdatei wieder lesen: [(Name, Punkte x 16, Licht (n,6,3) oder None, Dreiecke)]
+    r=open(f'welt_roh/{name}.roh','rb').read();o=0;T=[]
+    for k in json.load(open(f'welt_roh/{name}.json')):
+        n=k['nv'];a=np.frombuffer(r,np.float32,n*16,o).reshape(n,16);o+=n*64;li=None
+        if k.get('licht'):li=(np.frombuffer(r,np.uint8,n*18,o).reshape(n,6,3)/255.)**2*EMAX;o+=n*18+(-n*18)%4
+        i=np.frombuffer(r,np.uint32,k['ni'],o).reshape(-1,3);o+=k['ni']*4;T.append((k['name'],a,li,i))
+    return T

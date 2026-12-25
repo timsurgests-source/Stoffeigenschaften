@@ -5,7 +5,7 @@ import {W,U} from './welt.js';
 import {MITTEL} from './schichten.js';
 import {stadtLicht,leuchtet,STAERKE} from './licht.js';
 import {himmelFarbe,himmelGrob,nebelKnoten} from './himmel.js';
-import {fensterAn,fensterTon,fassadeMaske} from './raeume.js';
+import {fensterAn,zimmerFarbe,fassadeMaske} from './raeume.js';
 import {schild} from './stadt.js';
 export const H=3;
 export const spiegel={szene:new T.Scene(),teil:.5,takt:1,an:uniform(1),vp:uniform(new T.Matrix4()),zoom:uniform(2),seite:uniform(1.7),hoch:uniform(400),n:uniform(7),paare:[],naechst:0};
@@ -22,12 +22,12 @@ function stadtMaterial(){
   const i=vI.x.mul(255).add(.5).floor().toInt().toVar(),art=vI.y.mul(255).add(.5).floor().toInt().toVar(),t=vT.rgb.mul(2).toVar(),q=uv().toVar(),hell=U.fensterHell.toVar(),umg=himmelGrob(normalize(normalWorldGeometry.add(vec3(0,.6,0)))).mul(.9).add(U.sonneFarbe.mul(max(dot(normalWorldGeometry,U.sonne),0)).mul(.32)),licht=vL.mul(U.lampen.mul(STAERKE)).toVar();
   const w=mi.element(min(i,int(23))).mul(t).toVar(),c=w.mul(licht.add(umg.mul(vT.a))).toVar();
   If(art.greaterThan(0),()=>{
-   If(art.equal(1),()=>{c.assign(mix(vec3(.010,.012,.018).add(umg.mul(.15)),fensterTon(vT.b).mul(vec3(.62,.52,.44)).mul(hell.mul(1.5)),fensterAn(vT.r,vI.w)))});
+   If(art.equal(1),()=>{c.assign(mix(vec3(.010,.012,.018).add(umg.mul(.15)),zimmerFarbe(vT.gb).mul(vec3(.62,.52,.44)).mul(hell.mul(2.3)),fensterAn(vT.r,vI.w)))});
    If(art.equal(2).or(art.equal(5)).or(art.equal(11)).or(art.equal(13)).or(art.equal(3)).or(art.equal(10)),()=>{c.assign(t.mul(vA.mul(hell).mul(art.equal(11).select(float(5.5),float(3.2)))))});
    If(art.equal(4),()=>{c.assign(vec3(.02,.30,.34).mul(hell.mul(vA)))});
    If(art.equal(8),()=>{c.assign(vec3(.70,.62,.63).mul(licht.add(umg.mul(vT.a))))});
    If(art.equal(12),()=>{c.assign(vec3(1,.74,.48).mul(hell.mul(vT.b).mul(3.0)).mul(mix(.55,1.1,smoothstep(.3,2.6,q.y))))});
-   If(art.equal(14),()=>{const f=fassadeMaske(q,vT.r.mul(3.2).add(1.6),vT.g,vT.b,vI.w);c.assign(mix(mi.element(min(i,int(23))).mul(licht.add(umg.mul(vT.a))),mix(vec3(.010,.012,.018).add(umg.mul(.12)),fensterTon(fract(f.h.mul(37))).mul(hell.mul(.95)),f.an),f.in_))});
+   If(art.equal(14),()=>{const f=fassadeMaske(q,vT.r.mul(2.4).add(1.6),vT.g,vT.b,vI.w);c.assign(mix(mi.element(min(i,int(23))).mul(licht.add(umg.mul(vT.a))),mix(vec3(.010,.012,.018).add(umg.mul(.12)),zimmerFarbe(vec2(fract(f.h.mul(91)),fract(f.h.mul(37)))).mul(vec3(.62,.52,.44)).mul(hell.mul(2.0)),f.an),f.in_))});
    If(art.equal(15).or(art.equal(16)),()=>{const u=q.div(64),leu=art.equal(16),z=schild.zeichen.sample(u).level(2),p=schild.plakate.sample(u).level(3).rgb,b=select(i.equal(0),t.mul(z.g.mul(.8)).add(z.r.mul(.9)),p).toVar();c.assign(select(leu,b.mul(t.mul(select(i.equal(0),float(0),float(1))).add(select(i.equal(0),float(1),float(0)))).mul(hell.mul(3.2).mul(vA)).add(b.mul(licht).mul(.4)),b.mul(licht.add(umg))))});
   });
   return vec4(min(c,vec3(12)),1)})();
@@ -44,7 +44,7 @@ let nr=0;
 export function spiegelBild(){                    // vor jedem Bild: Kamera spiegeln und die Spiegelszene zeichnen
  if(!spiegel.an.value||W.raum||nr++%spiegel.takt)return;const R=W.R,k=W.kamera;k.updateMatrixWorld();if(k.position.y<H+.05)return;
  R.getDrawingBufferSize(gr);const b=Math.max(8,Math.round(gr.x*spiegel.teil)),h=Math.max(8,Math.round(gr.y*spiegel.teil));if(rt.width!==b||rt.height!==h)rt.setSize(b,h);
- kam.fov=k.fov;kam.aspect=k.aspect;kam.near=k.near;kam.far=k.far;kam.coordinateSystem=k.coordinateSystem;kam.reversedDepth=k.reversedDepth;kam.updateProjectionMatrix();
+ kam.fov=k.fov;kam.aspect=k.aspect;kam.near=k.near;kam.far=k.far;kam.coordinateSystem=k.coordinateSystem;kam._reversedDepth=W.R.reversedDepthBuffer;kam.updateProjectionMatrix();
  kam.matrixWorld.multiplyMatrices(um,k.matrixWorld).multiply(dreh);kam.matrixWorldInverse.copy(kam.matrixWorld).invert();kam.matrixWorld.decompose(kam.position,kam.quaternion,kam.scale);
  spiegel.vp.value.multiplyMatrices(kam.projectionMatrix,kam.matrixWorldInverse);spiegel.zoom.value=1/Math.tan(k.fov*Math.PI/360);spiegel.seite.value=k.aspect;spiegel.hoch.value=h;
  for(const [m,o] of spiegel.paare)m.visible=sichtbar(o);
