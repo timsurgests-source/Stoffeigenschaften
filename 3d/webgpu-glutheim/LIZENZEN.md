@@ -2,7 +2,7 @@
 
 ## Eigene Teile
 Gelände, Glutberg, Bergbach und Wasserfall, alle Häuser, Rathaus, Feuerwache mit Schlauchturm, Apotheke, Brennlabor, Atom-Werkstatt, Wasserwerk, Mühle,
-Gasstelle, Wetterstation, Köhlerei, Feuerschale, Schauwaage, Laternen, Wegweiser, Tafeln, Bus, das Labor mit allen Geräten, die Flammen, Funken und der Rauch
+Gasstelle, Wetterstation, Köhlerei, Feuerschale, Schauwaage, Laternen, Wegweiser, Tafeln, Bus, Körbe, Fässer, Eimer, das Labor mit allen Geräten, die Flammen, Funken und der Rauch
 sind für diese Welt selbst gebaut (Bauprogramme in `bau/`, Geräte und Versuche in `src/geraete.js`, `src/versuche.js` und `src/feuer.js`).
 Die Figuren und Stoffmon stammen aus `3d/models/`, die Stimmen, die Melodie und die Klänge der Knöpfe aus dem bisherigen Spiel.
 
@@ -13,7 +13,7 @@ Die Figuren und Stoffmon stammen aus `3d/models/`, die Stimmen, die Melodie und 
 - Oberflächen (aus dem neuen Salzhafen mitbenutzt): blue_painted_planks, ganges_river_pebbles, green_metal_rust, large_sandstone_blocks_01, leafy_grass,
   painted_plaster_wall, red_bricks_04, rough_wood, rust_coarse_01, weathered_planks, white_rough_plaster, wood_planks_grey
 - Modelle: barrel_stove, coast_land_rocks_02, coast_land_rocks_03, coast_rocks_05, dead_tree_trunk_02, fire_hydrant, namaqualand_boulder_02, planter_box_01,
-  rock_07, rock_09, tree_stump_01, wicker_basket_01, wooden_barrels_01, wooden_bucket_01, wooden_crate_01, wooden_crate_02
+  rock_07, rock_09, tree_stump_01, wooden_crate_01, wooden_crate_02
 - Zweige und Rinde der Bäume: fern_02, fir_sapling_medium, island_tree_02, pine_tree_01, tree_small_02
 - Brennlabor, Oberflächen: wood_cabinet_worn_long, wood_floor_worn, wood_table_worn
 - Brennlabor, Modelle: binder_notebook, book_encyclopedia_set_01, brass_pot_01, bunsen_burner, ceramic_pot, industrial_pipe_lamp,

@@ -2,7 +2,7 @@
 # S = Teile fuer scan.netz; X = Moos (0..255), Z = Naesse (0..1)
 import numpy as np,json,math,cv2,os
 from plan import *
-from scan_tex import K as SK
+from scan_tex import LAGE
 _c={}
 def scan(n):
     if n not in _c:k=json.load(open(f'scan_roh/{n}.json'));b=open(f'scan_roh/{n}.bin','rb').read();_c[n]=(np.frombuffer(b,np.float32,k['nv']*8).reshape(-1,8),np.frombuffer(b,np.uint32,k['ni'],k['nv']*32).reshape(-1,3),k)
@@ -23,7 +23,7 @@ def kulisse(S,boden,h):
         if n in ('stumpf','totholz'):   # am Hang mitkippen, sonst haengt eine Seite in der Luft
             u=np.array([boden(x-.9,z)-boden(x+.9,z),1.8,boden(x,z-.9)-boden(x,z+.9)]);u/=np.linalg.norm(u);K_=np.array([[0,u[0],0],[-u[0],0,-u[2]],[0,u[2],0]]);R_=np.eye(3)+K_+K_@K_/(1+u[1]);P=P@R_.T;N=N@R_.T
         P=P*np.broadcast_to(np.asarray(s,float),(3,))+np.array([x,y,z]);q=S.setdefault(teil,dict(P=[],N=[],UV=[],T=[],L=[],X=[],Z=[],I=[],n=0));m=len(P)
-        for a,b in (('P',P),('N',N),('UV',F_[:,6:8]),('T',np.broadcast_to(np.asarray(ton,float),(m,3))),('L',np.full(m,SK.index(n))),('X',np.full(m,round(moos*255))),('Z',np.zeros(m) if nass is None else np.clip((nass+.22-P[:,1])/.3,0,1)),('I',I+q['n'])):q[a].append(b)
+        for a,b in (('P',P),('N',N),('UV',F_[:,6:8]),('T',np.broadcast_to(np.asarray(ton,float),(m,3))),('L',np.full(m,LAGE[n])),('X',np.full(m,round(moos*255))),('Z',np.zeros(m) if nass is None else np.clip((nass+.22-P[:,1])/.3,0,1)),('I',I+q['n'])):q[a].append(b)
         q['n']+=m
     lies=lambda f:cv2.imread(f'welt_roh/{f}.png').astype(np.float32)/255;m0,m1,m2=lies('misch0'),lies('misch1'),lies('misch2');px=lambda v:int(np.clip((v+128)*4,0,1023));an=lambda A,x,z:float(A[px(z),px(x)])
     wald,asche,riss=m1[...,2],m0[...,0],m2[...,0];ufer=cv2.resize(np.load('welt_roh/ufer.npy').astype(np.float32),(1024,1024));strasse=cv2.distanceTransform(((m0[...,2]+m1[...,0]+m2[...,1])<.40).astype(np.uint8),cv2.DIST_L2,5)/4
