@@ -43,7 +43,7 @@ O.kern=()=>frei&&B.busy();                                                      
 A.takt=()=>{
  if(!B)return;szenenTakt(W.dt);fangTakt(W.dt);if(frei&&!szene&&A.g.kap>gesehen&&!O.offen()&&!spiel.S.redet&&!spiel.fahrt&&!spiel.foto&&!labor.an)neuesKapitel();
  if(frei&&!labor.an&&B.fenster()==='lab4'&&!labor.kaputt)labor.betreten();
- const b=O.kern();if(b===war)return;war=b;core.style.pointerEvents=b?'auto':'none';
+ const b=O.kern();if(b===war&&(b||!fertig.length))return;war=b;   // zweite Bedingung: Gespraech ging zwischen zwei Bildern auf und wieder zucore.style.pointerEvents=b?'auto':'none';
  if(b){O.hud.classList.remove('an');return}
  labor.kaputt=false;window.focus();teamZurueck(B.S().team);stand();formen();for(const f of fertig.splice(0))f();if(!O.offen()&&!spiel.fahrt&&!szene&&!labor.an)O.hud.classList.add('an');
 };
