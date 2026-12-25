@@ -1,0 +1,121 @@
+// Ton: weiche Klaenge und leise Melodie (im Browser erzeugt), Geraeusche der Stadt (freie Aufnahmen, siehe LIZENZEN.md). Die Stimmen der Leute spielt das 2D-Spiel selbst
+import {W,lade,klemm} from './welt.js';
+import {O,zeichen} from './oberflaeche.js';
+import {A} from './ablauf.js';
+import {effekte} from './effekte.js';
+import {G} from './gelaende.js';
+import {gebaut} from './karte.js';
+import {stadt} from './stadt.js';
+import {GERAEUSCHE} from './orte.js';
+let c=null,aus=null,hall=null,musik=null,umw=null,haus=null,tisch=null,an=true;try{an=localStorage.getItem('stoffmon-ton')!=='0'}catch{}
+export const Ton={get an(){return an},get bereit(){return !!probe},grund,spiel(n){if(an&&ac()&&K[n])try{K[n]()}catch{}},schritt,raum,geraete,tier,zisch(...a){if(an&&ac())zisch(...a)},probe(n,o){if(an&&probe)stueck(n,{ziel:aus,h:.15,...o})},
+ // Knall, der dreimal leiser und dumpfer vom Glutberg zurueckkommt
+ knall(v=1){if(!an||!ac())return;if(!berg){berg=c.createBiquadFilter();berg.type='lowpass';berg.frequency.value=720;berg.connect(aus);berg.connect(gain(.8,hall))}if(!probe)return zisch(0,.6,160,.7,.5*v,50,'lowpass');stueck('knall',{v:.9*v,h:.25,ziel:aus});[[.95,.42],[1.75,.22],[2.8,.11]].forEach(([t,a],i)=>stueck('knall',{v:a*v,k:.94-.05*i,pan:i%2?.5:-.5,t,ziel:berg}))}};let berg=null;
+// ---------- Grundgeruest ----------
+function ac(){
+ if(!c){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;try{c=new A()}catch{return null}
+  aus=c.createDynamicsCompressor();aus.threshold.value=-14;aus.ratio.value=4;const g=c.createGain();g.gain.value=.8;aus.connect(g);g.connect(c.destination);
+  // Nachhall aus abklingendem Rauschen
+  const n=c.sampleRate*1.9|0,b=c.createBuffer(2,n,c.sampleRate);for(let k=0;k<2;k++){const d=b.getChannelData(k);let t=0;for(let i=0;i<n;i++){t+=(Math.random()*2-1-t)*.45;d[i]=t*Math.pow(1-i/n,3.2)}}hall=c.createConvolver();hall.buffer=b;const h=c.createGain();h.gain.value=.55;hall.connect(h);h.connect(aus)}
+ if(c.state!=='running'&&!document.hidden)c.resume().catch(()=>{});return c}
+function gain(v,ziel){const g=c.createGain();g.gain.value=v;g.connect(ziel);return g}
+// Glockenton: Grundton + schnell verklingender Oberton, dazu etwas Hall
+function ton(f,t=0,d=.6,v=.12,art='glocke',ziel=aus){
+ const n=c.currentTime+t,teile=art==='glocke'?[[1,1,1],[2.76,.28,.35],[5.4,.10,.16]]:art==='holz'?[[1,1,.55],[3.9,.35,.12]]:[[1,1,1],[2,.22,.6]];
+ for(const [m,s,l] of teile){const o=c.createOscillator(),g=c.createGain();o.type=art==='weich'?'triangle':'sine';o.frequency.value=f*m;g.gain.setValueAtTime(1e-4,n);g.gain.exponentialRampToValueAtTime(Math.max(v*s,2e-4),n+(art==='weich'?.03:.006));g.gain.exponentialRampToValueAtTime(1e-4,n+d*l);o.connect(g);g.connect(ziel);const w=c.createGain();w.gain.value=.4;g.connect(w);w.connect(hall);o.start(n);o.stop(n+d*l+.05)}
+}
+const folge=(l,s,d,v,a)=>l.forEach((f,i)=>ton(f,i*s,d,v,a));
+let weiss=null;function rauschen(){if(!weiss){const n=c.sampleRate*2|0;weiss=c.createBuffer(1,n,c.sampleRate);const d=weiss.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1}const s=c.createBufferSource();s.buffer=weiss;s.loop=true;s.loopStart=0;return s}
+export function zisch(t,d,f,q,v,f2,art='bandpass'){const n=c.currentTime+t,s=rauschen(),b=c.createBiquadFilter(),g=c.createGain();b.type=art;b.frequency.setValueAtTime(f,n);if(f2)b.frequency.exponentialRampToValueAtTime(f2,n+d);b.Q.value=q;g.gain.setValueAtTime(1e-4,n);g.gain.linearRampToValueAtTime(v,n+Math.min(.05,d*.2));g.gain.exponentialRampToValueAtTime(1e-4,n+d);s.connect(b);b.connect(g);g.connect(aus);s.start(n,Math.random());s.stop(n+d+.05)}
+const K={
+ click(){ton(880,0,.10,.045,'holz')},hit(){zisch(0,.16,900,1.4,.14,220);ton(262,0,.2,.10,'holz')},hurt(){zisch(0,.28,260,1.2,.16,90,'lowpass');ton(147,0,.35,.12,'holz')},tick(){folge([660,990],.08,.5,.10)},
+ ok(){folge([523,659,784,1047],.075,.8,.10)},bad(){ton(233,0,.35,.16,'holz');ton(185,.13,.45,.16,'holz')},
+ item(){folge([784,988,1175,1568],.08,.9,.10)},enc(){zisch(0,.5,500,1.2,.10,2400);folge([392,587,880],.10,.9,.09,'weich')},
+ catch(){folge([523,659,784,659,784,1047,1319],.09,.9,.10)},fanfare(){folge([523,659,784],.11,.8,.10);for(const f of [523,784,1047])ton(f,.40,1.5,.08,'weich')},
+ win(){folge([392,523,659,784,1047],.12,.9,.10);for(const f of [523,659,784,1047])ton(f,.68,2.2,.07,'weich')},lose(){folge([392,330,262],.2,.7,.10,'weich')},
+ spark(){folge([1320,1760,2093],.05,.5,.05)},travel(){zisch(0,1.1,120,.8,.22,700);folge([196,262],.18,.6,.08,'weich')},
+ tuer(){if(probe)stueck('tuer',{v:.55,ziel:aus,h:.15});else{zisch(0,.22,320,3,.20,160);ton(130,.16,.25,.18,'holz')}},glas(){if(probe)stueck('klirren',{v:.7,ziel:aus,k:.95+Math.random()*.12});else K.tick()},
+};
+// Spricht im 2D-Spiel gerade jemand, werden Musik und Umgebung leiser
+export const leiser=d=>{if(c){musik?.gain.setTargetAtTime(d?.10:.42,c.currentTime,.25);umw?.gain.setTargetAtTime(d?.45:1,c.currentTime,.25)}};
+// ---------- Melodie: warme Akkorde in a-Moll und F-Dur, weich gezupft und mit Pausen ----------
+const hz=n=>440*2**((n-69)/12),TAKTE=[[45,[64,69,72,76,72,69,71,72]],[41,[65,69,72,77,72,69,67,69]],[48,[64,67,72,76,74,72,67,64]],[43,[62,67,71,74,71,67,69,71]],[45,[69,72,76,81,79,76,72,69]],[38,[65,69,74,77,74,69,65,69]],[40,[64,68,71,76,74,71,68,71]],[45,[69,72,76,72,69,64,69,69]]];
+let dann=0,takt=0;function melodie(){
+ if(!c||c.state!=='running'||!an)return;if(!musik)musik=gain(.42,aus);if(dann<c.currentTime)dann=c.currentTime+.2;
+ while(dann<c.currentTime+1.6){const p=takt%24;if(p<16){const [b,l]=TAKTE[p%8],t=dann-c.currentTime,s=.36;ton(hz(b),t,s*7,.085,'weich',musik);ton(hz(b+7),t+s*4,s*4,.045,'weich',musik);l.forEach((n,i)=>{if(p<8||i%2===0||p%2)ton(hz(n),t+i*s+Math.random()*.012,1.5,(i%4?.030:.048)*(p<8?1:.85),'zupf',musik)})}dann+=.36*8;takt++}
+}
+// ---------- Aufnahmen: eine einzige Datei, die Tabelle nennt Anfang und Laenge jedes Stuecks (bau/klang.py) ----------
+let probe=null,tab={},vor=0,holt=null;const zuletzt={};
+async function proben(){
+ const [j,b]=await Promise.all([lade('klang/klang.json','json',0),lade('klang/klang.mp3','arrayBuffer',0)]),p=await c.decodeAudioData(b),d=p.getChannelData(0);
+ let i=0;while(i<d.length&&Math.abs(d[i])<.3)i++;vor=i/p.sampleRate;tab=j;probe=p;                    // Merkton am Anfang: Browser schneiden MP3-Dateien verschieden an
+ lauf.grillen=schleife('grillen',umw,[-.65,.65]);for(const [n,,,k] of GERAEUSCHE)lauf[n]=schleife(n,umw,[0],k);lauf.uhr=schleife('uhr',haus,[.35]);for(const n in GERAET)lauf['g_'+n]=schleife(n,tisch,[0],GERAET[n][1]);
+ raum(drin?'labor':'stadt');if(!drin)turm();
+}
+// Einzelklang: v Lautstaerke, k Tempo und Tonhoehe, h Hall
+function stueck(n,{v=1,k=1,pan=0,t=0,h=0,ziel=umw}={}){
+ if(!probe)return;const l=tab[n];let i=Math.random()*l.length|0;if(l.length>1&&i===zuletzt[n])i=(i+1)%l.length;zuletzt[n]=i;
+ const s=c.createBufferSource(),p=c.createStereoPanner(),g=gain(v,p);s.buffer=probe;s.playbackRate.value=k;p.pan.value=klemm(pan,-1,1);s.connect(g);p.connect(ziel);if(h)p.connect(gain(h,hall));s.start(c.currentTime+t,vor+l[i][0],l[i][1]);
+}
+// Dauerklang: laeuft stumm mit und wird nur lauter und leiser gestellt. Zwei Stimmen an verschiedenen Stellen klingen breit
+const lauf={};
+function schleife(n,ziel,pan,k=1){
+ const g=gain(0,ziel),[a,d]=tab[n][0],q=pan.map((x,i)=>{const s=c.createBufferSource(),p=c.createStereoPanner();s.buffer=probe;s.loop=true;s.loopStart=vor+a;s.loopEnd=vor+a+d;s.playbackRate.value=k;p.pan.value=x;s.connect(p);p.connect(g);s.start(0,vor+a+d*(i/pan.length+Math.random()*.2));return{s,p}});
+ return{g,q,setze(v,traege=.6){g.gain.setTargetAtTime(v,c.currentTime,traege)}};
+}
+// ---------- Stadt: was man hoert, haengt davon ab, wo man steht. Je Geraeusch zaehlt die lauteste Quelle (Liste in orte.js) ----------
+let blatt=null,drin=false;
+// Seite, auf der ein Ort liegt (-1 links bis 1 rechts), von der Kamera aus gesehen
+const seite=(x,z)=>{const e=W.kamera.matrixWorld.elements,l=Math.hypot(x,z)||1;return(e[0]*x+e[2]*z)/l};
+function umgebung(){
+ if(!probe||W.raum||!W.kamera)return;const {x,y,z}=W.kamera.position,nacht=W.zeit==='nacht';
+ for(const [n,l,v,,quellen] of GERAEUSCHE){let best=0,px=0;for(const q of quellen(stadt.info)){if(!q)continue;const d=Math.hypot(q[0]-x,(q[1]-y)*.7,q[2]-z),r=q[3]||l,a=1/(1+(d/r*2)**2)*klemm((r*4-d)/r,0,1);if(a>best){best=a;px=seite(q[0]-x,q[2]-z)*klemm(d/6,0,.8)}}lauf[n].setze(v*best);lauf[n].q[0].p.pan.setTargetAtTime(px,c.currentTime,.3)}
+ const wald=klemm((Math.hypot(x,z)-45)/40,0,1);lauf.grillen.setze(nacht?.10+.20*wald:0,1.5);vonFern(nacht,wald);
+ if(!blatt){const q=rauschen(),f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=520;f.Q.value=.5;blatt=gain(0,umw);q.connect(f);f.connect(blatt);q.start()}
+ blatt.gain.setTargetAtTime((.008+.022*Math.random()**2)*(.6+.9*wald),c.currentTime,1.6);                    // Wind in den Blaettern
+}
+// Schritte: Stein auf Treppen und Pflaster, sonst je nach Boden
+const BODEN=['kies','gras','stein','kies','stein','gras','kies','stein','kies'];                              // Reihenfolge der Mischbilder: Asche, Wiese, Pflaster | Weg, Fels, Wald | Risse, Platten, Kiesel
+let bodenBild=null;
+function grund(x,z){
+ if(gebaut(x,z))return'stein';
+ if(!bodenBild)bodenBild=G.misch.map(t=>{const e=document.createElement('canvas');e.width=e.height=256;const q=e.getContext('2d',{willReadFrequently:true});q.drawImage(t.value.image,0,0,256,256);return q.getImageData(0,0,256,256).data});
+ const i=((klemm(z+128,0,255)|0)*256+(klemm(x+128,0,255)|0))*4,w=BODEN.map((_,k)=>bodenBild[k/3|0][i+k%3]);return BODEN[w.indexOf(Math.max(...w))];
+}
+function schritt(x,z,tempo,fuss){if(!an||!probe)return;const n=grund(x,z);stueck(n,{v:{stein:.42,holz:.25,gras:.36,kies:.36}[n]*(.55+.45*tempo/5.6)*(.85+.3*Math.random()),k:.95+.1*Math.random(),pan:fuss*.14})}
+// Tierlaute: [Lautstaerke, Meter bis zur halben Lautstaerke, Hall, Versatz im Bild der Bewegung]
+const TIER={flattern:[.50,6,.04,0],dohle:[.40,10,.16,.12],hund:[.55,11,.14,.17],hecheln:[.34,3.5,0,0]};
+function tier(n,x,z,weit){
+ if(!an||!probe||W.raum||!W.kamera)return;const [l,q,h,t]=TIER[n],r=weit||q,p=W.kamera.position,d=Math.hypot(x-p.x,z-p.z),v=l/(1+(d/r)**2),pan=seite(x-p.x,z-p.z)*klemm(d/4,0,.8);if(v<.012)return;
+ const o={v,pan,h,k:.96+Math.random()*.08};stueck(n,{...o,t});if(n==='hund')stueck(n,{...o,t:t+.50});if(n==='dohle'&&Math.random()<.5)stueck(n,{...o,v:v*.8,t:t+.36})}
+// Von weit her: Turmuhr, Feuerglocke, Dohlen am Schlauchturm und nachts eine Eule im Wald
+function turm(n='glocke',mal=1){const [x,,z]=stadt.info.turm,p=W.kamera.position,d=Math.hypot(x-p.x,z-p.z);for(let i=0;i<mal;i++)stueck(n,{v:.42/(1+(d/60)**2)*(n==='glocke'?1:.5),pan:seite(x-p.x,z-p.z)*.6,h:.5,t:i*2.6})}
+let uhrT=90,fernT=4;
+function vonFern(nacht,wald){
+ if((uhrT-=.3)<0){uhrT=150+Math.random()*150;if(Math.random()<.7||nacht)turm('glocke',2);else turm('feuerglocke')}
+ if((fernT-=.3)<0){if(nacht){fernT=14+Math.random()*26;stueck('eule',{v:.07+.16*wald,pan:Math.random()*1.4-.7,h:.6})}else{fernT=4+Math.random()*12;const [x,,z]=stadt.info.turm;tier('dohle',x,z+6,24)}}
+}
+// ---------- Brennlabor: die Stadt klingt nur noch gedaempft durch das Fenster ----------
+const GERAET={giessen:[.42,1],kochen:[.34,1.3],flamme:[.26,1.2],rieseln:[.36,1],klicken:[.55,1]};let bisher=new Set,seit={},naechsterTropfen=0;
+function raum(n){
+ drin=n==='labor';if(!c||!umw)return;const t=c.currentTime;umw.dumpf.frequency.setTargetAtTime(drin?430:18000,t,.12);umw.tuer.gain.setTargetAtTime(drin?.26:.55,t,.15);if(probe)lauf.uhr.setze(drin?.4:0,.2);
+}
+function geraete(jetzt,p){
+ if(!c||!probe||!an)return;const t=c.currentTime;
+ for(const n of jetzt)if(!bisher.has(n)){seit[n]=p;if(n==='zuenden')stueck(n,{v:.8,ziel:tisch});lauf['g_'+n]?.setze(GERAET[n][0],n==='kochen'?.9:.09)}
+ for(const n of bisher)if(!jetzt.has(n))lauf['g_'+n]?.setze(0,.10);
+ if(jetzt.has('giessen'))for(const q of lauf.g_giessen.q)q.s.playbackRate.setTargetAtTime(.92+.45*(p-seit.giessen),t,.1);      // ein volleres Gefaess klingt hoeher
+ if(jetzt.has('tropfen')&&t>naechsterTropfen){naechsterTropfen=t+.42+Math.random()*.30;stueck('tropfen',{v:.34+Math.random()*.16,k:1.05+Math.random()*.18,pan:.1,h:.06,ziel:tisch})}
+ bisher=jetzt;
+}
+function los(){
+ if(!an||!ac())return;
+ if(!umw){umw=c.createGain();umw.dumpf=c.createBiquadFilter();umw.dumpf.type='lowpass';umw.dumpf.frequency.value=18000;umw.dumpf.Q.value=.3;umw.tuer=gain(.55,aus);umw.connect(umw.dumpf);umw.dumpf.connect(umw.tuer);haus=gain(1,aus);tisch=gain(1.5,aus);tisch.connect(gain(.07,hall))}
+ melodie();if(!los.uhr)los.uhr=setInterval(()=>{melodie();umgebung()},300);holt??=proben().catch(e=>{console.warn('Geräusche fehlen',e)});
+}
+effekte.rakete=l=>{if(!an||!c)return;const t=1.15+l/340,v=klemm(60/l,.2,1),pan=Math.random()*1.2-.6;zisch(.05,1,500,2.5,.018*v,2600);
+ if(probe){stueck('knall',{v:.95*v,k:.85+Math.random()*.3,pan,t,h:.5});stueck('prasseln',{v:.55*v,k:.9+Math.random()*.25,pan,t:t+.30,h:.12})}else{zisch(t,.9,150,.7,.5*v,50,'lowpass');zisch(t+.35,.9,3400,.6,.05*v,1800)}};
+export const tonZeigen=()=>{O.ton.innerHTML=zeichen(an?'ton':'stumm');O.ton.setAttribute('aria-pressed',an);O.ton.title=an?'Ton ist an':'Ton ist aus';O.ton.style.opacity=an?1:.6};
+export function tonWechsel(){an=!an;try{localStorage.setItem('stoffmon-ton',an?'1':'0')}catch{}A.B?.ton(an);if(an){los();Ton.spiel('ok')}else c?.suspend();tonZeigen()}
+for(const e of ['pointerup','keydown','touchend'])addEventListener(e,()=>{if(an)los()},{passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)c?.suspend();else if(an)c?.resume()});
