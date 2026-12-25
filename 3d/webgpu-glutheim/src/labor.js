@@ -20,10 +20,9 @@ const CSS=`
 #lab-lauf{position:absolute;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,24px);opacity:0;width:max-content;max-width:calc(100vw - 32px);padding:12px 24px;border-radius:26px;background:rgba(12,18,26,.80);border:1px solid var(--rand);text-align:center;font-size:18px}#lab-lauf span{display:block;font-size:13.5px;opacity:.75}#lab.lauf #lab-lauf{opacity:1;transform:translate(-50%,0)}
 .schild{position:absolute;left:0;top:0;padding:4px 11px;border-radius:12px;background:rgba(12,18,26,.74);border:1px solid rgba(255,232,196,.22);font-size:14px;font-weight:600;white-space:nowrap;will-change:transform;animation:lab-auf .4s}.schild.stoff{font-size:15px;background:rgba(255,213,150,.94);color:#2b1a08;border:0}@keyframes lab-auf{from{opacity:0}}
 #blende span{position:absolute;inset:0;display:grid;place-items:center;font-size:19px;color:#e9dcc8;opacity:0;transition:opacity .4s}#blende span.an{opacity:.9}
-#core{transition:opacity .3s}#core.labor{inset:calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) auto auto!important;width:min(430px,44vw)!important;height:calc(100% - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;border-radius:24px}
+#core{transition:opacity .3s}
 #core.lauf{opacity:0;pointer-events:none!important}
-@media(orientation:portrait){#core.labor{inset:auto calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) auto!important;width:calc(100% - 20px - env(safe-area-inset-left) - env(safe-area-inset-right))!important;height:min(51vh,51dvh)!important}}
-@media(max-width:700px),(max-height:520px){#lab-zu{left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));padding:9px 15px 9px 9px;font-size:15px}#lab-lauf{font-size:16px;padding:10px 18px}.schild{font-size:12px;padding:3px 8px}.schild.stoff{font-size:13px}#core.labor{border-radius:20px}}
+@media(max-width:700px),(max-height:520px){#lab-zu{left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));padding:9px 15px 9px 9px;font-size:15px}#lab-lauf{font-size:16px;padding:10px 18px}.schild{font-size:12px;padding:3px 8px}.schild.stoff{font-size:13px}}
 `;
 function anzeigeBau(){
  const s=document.createElement('style');s.textContent=CSS;document.head.append(s);const e=O.lab=document.createElement('div');e.id='lab';
@@ -33,7 +32,7 @@ function anzeigeBau(){
 // ---------- Wo steht das 2D-Spiel gerade? ----------
 function lesen(){const s=K.B.fenster(),l=K.B.ui().l4||{},an=s==='lab4';return{an,x:an?l.x||'':k.x||'',ph:an?l.phase:k.ph,p:l.phase==='run'?l.p:/obs|deut|done/.test(l.phase)?1:0}}
 function folgen(){
- k=lesen();const laeuft=k.an&&k.ph==='run',c=K.core;c.classList.toggle('labor',k.an);c.classList.toggle('lauf',laeuft);c.contentDocument.body.classList.toggle('labor',k.an);O.lab.classList.toggle('lauf',laeuft);O.lab.classList.toggle('fern',!k.an);
+ k=lesen();const laeuft=k.an&&k.ph==='run',c=K.core;c.classList.toggle('rand',k.an);c.classList.toggle('lauf',laeuft);c.contentDocument.body.classList.toggle('rand',k.an);O.lab.classList.toggle('lauf',laeuft);O.lab.classList.toggle('fern',!k.an);
  if(k.x!==A?.id){A?.weg();A=null;zieh.g=zieh.n=0;zieh.z=1;if(VERSUCHE[k.x]){A=VERSUCHE[k.x]();A.id=k.x;tisch.add(A.gruppe);tisch.updateMatrixWorld(true)}}
  p=k.p;if(laeuft){const t=c.contentDocument.querySelector('#l4-svg>text:last-of-type')?.textContent;if(t)$('#lab-lauf b').textContent=t}
  const n=[k.x,k.ph,innerWidth,innerHeight].join();if(n!==war){war=n;if(laeuft){zieh.g=zieh.n=0;zieh.z=1}schilderNeu();kreide()}
@@ -112,7 +111,7 @@ async function rein(){
  if(!labor.warm){vorwaermen();labor.warm=true}B.neustart();bilder(3);await W.R.backend.device.queue.onSubmittedWorkDone();kameraStart();
 }
 function raus(){
- Ton.geraete(new Set,0);Ton.raum('stadt');A?.weg();A=null;k={ph:'list'};O.lab.classList.remove('an','da','lauf');const c=K.core;c.classList.remove('labor','lauf');c.contentDocument.body.classList.remove('labor');for(const l of LICHTER){const v=merk[l];if(v.copy)U[l].value.copy(v);else U[l].value=v}
+ Ton.geraete(new Set,0);Ton.raum('stadt');A?.weg();A=null;k={ph:'list'};O.lab.classList.remove('an','da','lauf');const c=K.core;c.classList.remove('rand','lauf');c.contentDocument.body.classList.remove('rand');for(const l of LICHTER){const v=merk[l];if(v.copy)U[l].value.copy(v);else U[l].value=v}
  umzug(false);W.raum=null;B.pass.scene=W.szene;W.zeitGesetzt(W.z);spiel.drin=false;schau(null,true);
 }
 // Betreten, sobald das 2D-Spiel sein Laborfenster oeffnet. Laesst sich der Raum nicht laden, bleibt das Fenster des 2D-Spiels: Forschen geht dann trotzdem

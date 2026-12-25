@@ -21,8 +21,14 @@ export const spiel={an:false,fahrt:null,foto:false};
 const V=(x,y,z)=>new T.Vector3(x,y,z),tasten=new Set(),joy={x:0,y:0},leute=[],tiere=[],dinge=[];
 const S={gier:.06,nick:.15,weit:4.5,ist:4.5,ruhe:0,redet:null,tempo:0,zeig:0,geh:null};let letzt=null;let held,nah=null;
 const winkel=a=>Math.atan2(Math.sin(a),Math.cos(a));
+// Ab Teamstufe 3 steht ein Stoffmon in seiner entwickelten Form in der Stadt
+const gross=sp=>A.B.S().team.some(m=>m.sp===sp&&m.lvl>=3),monFigur=m=>{const g=gross(m.sp);return Object.assign(new Figur(g?GROSS[m.sp]:m.sp,{s:m.s*(g?.82:1)}),{m,t:Math.random()*4,schatten:m.art==='schweb'?.7:.9})};
+export async function formen(){
+ const L=()=>dinge.filter(d=>d.art==='mon'&&d.f.name===d.id&&gross(d.id));if(!L().length)return;await grosseLaden();
+ for(const d of L()){const a=d.f,f=monFigur(a.m);f.pos.copy(a.pos);f.dreh=f.grund=a.dreh;f.sicht=a.sicht;a.sicht=false;tiere[tiere.indexOf(a)]=f;Object.assign(d,{f,pos:f.pos,hoehe:f.hoehe,name:d.mon.evo})}
+}
 export async function spielBau(szene,kern){
- await Promise.all([kern,karteLaden(),figurenLaden(szene)]);const K=A.B.map(),gross=sp=>A.B.S().team.some(m=>m.sp===sp&&m.lvl>=3);if(MON.some(m=>gross(m.sp)))await grosseLaden();
+ await Promise.all([kern,karteLaden(),figurenLaden(szene)]);const K=A.B.map();if(MON.some(m=>gross(m.sp)))await grosseLaden();
  const o=N.ort&&frei(N.ort[0],N.ort[1])?N.ort:START,auf=(x,z)=>V(x,steh(x,z),z),dazu=d=>{dinge.push(d);return d},pruef=(n,x,z)=>{if(!frei(x,z))console.warn('Platz gesperrt:',n)};
  held=spiel.held=new Figur('forscher',{s:1,dreh:o[2]??Math.PI,fern:200,ph:0});held.nah=60;held.pos.copy(auf(o[0],o[1]));held.schnell=11;S.gier=held.dreh+Math.PI;
  for(const l of LEUTE){const n=K.N.find(n=>n.id===l.id),f=new Figur(l.figur||l.id,{s:1,dreh:Math.atan2(l.d[0],l.d[1])});f.pos.copy(auf(l.x,l.z)).y+=l.hoch||0;f.grund=f.dreh;leute.push(f);dazu({id:l.id,art:'leute',f,pos:f.pos,hoehe:f.hoehe,r:2.9,name:n.name,tun:'Sprechen',fx:n.x,fy:n.y});pruef(l.id,l.x,l.z)}
@@ -30,7 +36,7 @@ export async function spielBau(szene,kern){
  SCHILDER.forEach((h,i)=>{const s=[h.x+h.d[0]*1.5,h.z+h.d[1]*1.5],q=K.SG[i];pruef('Schild '+h.n,...s);dazu({id:'schild'+i,art:'schild',pos:auf(h.x,h.z),hoehe:h.h,r:2.4,stand:s,name:h.n,text:h.t,tun:'Lesen',fx:q.x,fy:q.y})});
  TRUHEN.forEach((h,i)=>{const c=K.chests[i],w=Math.atan2(h.d[0],h.d[1]),g=new T.Group(),deckel=new T.Group();g.position.copy(auf(h.x,h.z));g.rotation.y=w;deckel.position.set(0,.505,-.26);g.add(stadt.mesh('truhe_unten'),deckel);deckel.add(stadt.mesh('truhe_deckel'));szene.add(g);const s=[h.x+Math.sin(w)*1.2,h.z+Math.cos(w)*1.2];pruef('Truhe '+i,...s);
   const d=dazu({id:'truhe'+i,art:'truhe',nr:c.i,pos:g.position,hoehe:.8,r:2,stand:s,name:'Alte Truhe',tun:'Öffnen',auge:.9,offen:0,soll:0,oeffnen(){this.soll=1}});d.deckel=deckel;if(A.B.chestOpen(c.i)){d.weg=true;d.offen=d.soll=1}});
- for(const m of MON){const i=A.B.mons().find(q=>q.sp===m.sp),g=gross(m.sp),f=new Figur(g?GROSS[m.sp]:m.sp,{s:m.s*(g?.82:1)});f.pos.copy(auf(m.x,m.z));Object.assign(f,{m,t:Math.random()*4,schatten:m.art==='schweb'?.7:.9});f.dreh=f.grund=Math.random()*6.28;tiere.push(f);dazu({id:m.sp,art:'mon',f,mon:i,selten:m.selten,pos:f.pos,hoehe:f.hoehe,r:m.selten?1.7:3.2,name:g?i.evo:i.n,tun:'Ansehen'});pruef(m.sp,m.x,m.z)}
+ for(const m of MON){const i=A.B.mons().find(q=>q.sp===m.sp),f=monFigur(m);f.pos.copy(auf(m.x,m.z));f.dreh=f.grund=Math.random()*6.28;tiere.push(f);dazu({id:m.sp,art:'mon',f,mon:i,selten:m.selten,pos:f.pos,hoehe:f.hoehe,r:m.selten?1.7:3.2,name:f.name===m.sp?i.n:i.evo,tun:'Ansehen'});pruef(m.sp,m.x,m.z)}
  for(const it of ALLTAG){const p=it.p(stadt.info);dazu({id:'fund_'+it.id,art:'alltag',it,pos:V(...p),hoehe:.55,r:it.r||2.2,name:it.n,tun:'Ansehen',auge:.45,kugel:!funde()[it.id]})}
  kugelnBau(szene);tiereBau(held);eingabe();stand();W.takt.unshift(takt);
 }

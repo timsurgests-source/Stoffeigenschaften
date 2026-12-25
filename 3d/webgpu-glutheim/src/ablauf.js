@@ -8,24 +8,26 @@ import {N,sichern,lies,funde,punkte,fundDazu,urne,teamZurueck} from './stand.js'
 import {ALLTAG,TIPP,THEMA,HOCHGRAS} from './orte.js';
 import {O,auftrag,fortschrittZeigen,tafel,tafelZu,rede,melden,warte,punkt,zeichen} from './oberflaeche.js';
 import {hilfe} from './buch.js';
-import {spiel,schau,nahSehen} from './spiel.js';
+import {spiel,schau,nahSehen,formen} from './spiel.js';
 import {stadt,wechselSetzen} from './stadt.js';
 import {kapitelSzene,szenenTakt} from './szenen.js';
 import {funken} from './effekte.js';
 import {Ton,leiser} from './ton.js';
 import {labor} from './labor.js';
+import {fangTakt} from './fang.js';
 export const A={B:null,g:null,neu:false};const V=(x,y,z)=>new T.Vector3(x,y,z);
 let B=null,core=null,frei=false,war=false,z=null,fertig=[],feld=null,gesehen=0,szene=false;   // gesehen = Kapitel, das die Stadt gerade zeigt
 // Laeuft im Innern des 2D-Spiels: Stand der Welt 4 herausgeben, Toene und Stimmen nach draussen melden (das 2D-Spiel selbst bleibt unveraendert)
 const ZUSATZ=`(function(){
 const B=window.B3D,ruf=(n,v)=>{try{B[n]&&B[n](v)}catch(e){console.warn(e)}};
 window.AudioContext=window.webkitAudioContext=undefined;
-SFX.play=n=>{if(n==='catch')ruf('onFx','fang');if(SFX.on)ruf('onTon',n)};
+SFX.play=n=>{if(SFX.on)ruf('onTon',n)};
 B.ton=v=>{if(SFX.on!==v)SFX.toggle();if(!v)TTS.stop()};
 const p0=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){if(!this.gemeldet){this.gemeldet=1;this.addEventListener('playing',()=>ruf('onStimme',true));for(const e of['pause','ended','error'])this.addEventListener(e,()=>ruf('onStimme',false))}return p0.apply(this,arguments)};
 const f0=c4Flush;c4Flush=()=>{if(!(B.halt&&B.halt()))f0()};B.flush=()=>f0();B.urkunde=()=>openScreen('c4end');   // neues Kapitel erst ansagen, wenn die 3D-Szene gelaufen ist
 ACT.phEnd=()=>{UI.screen=null;renderScreen();if(!(B.halt&&B.halt()))openScreen('c4end');return 'keep'};
 B.rede=()=>DLG;B.fenster=()=>UI.screen;B.ui=()=>UI;B.versuche=()=>EXPS4;B.ueberspringen=()=>finishAnim();
+B.begegne=sp=>{for(const ch in ENC){const l=encTable(ch).filter(e=>e[0]===sp);if(l.length){startEncounter(ch,l);return true}}return false};   // ein bestimmtes Stoffmon anlocken; false = noch kein passendes Futter in der Stoffkartei
 B.glut=()=>{const k=c4Ch(),t=TASKS4.find(t=>t.ch===k&&!c4Done(t.id));return{kap:k,titel:CH4[Math.min(k,5)].n,kart:kartCount(),kartN:KART4.length,mon:caughtC4(),monN:SP4.length,medal:S.c4.medal,wer:t?t.npc:''}};
 })();
 `;
@@ -33,17 +35,17 @@ export async function kernLaden(){
  A.neu=!lies('stoffmon3d-kern')?.c4?.arrived;const frag=window.prompt;window.prompt=()=>'';                                     // nach dem Namen fragt die neue Stadt selbst (begruessung)
  try{({B,core}=await loadCore(4,ZUSATZ,FENSTER))}finally{window.prompt=frag}
  A.B=B;A.core=core;core.style.visibility='hidden';                                                                              // erst nach dem Anflug zu sehen
- B.halt=()=>frei&&gesehen&&B.glut().kap>gesehen;B.onTon=n=>Ton.spiel(n);B.onStimme=leiser;B.onFx=k=>A.fx(k);B.ton(Ton.an);
+ B.halt=()=>frei&&gesehen&&B.glut().kap>gesehen;B.onTon=n=>Ton.spiel(n);B.onStimme=leiser;B.ton(Ton.an);
  B.onTravel=w=>{teamZurueck(B.S().team);spiel.merken();O.blende.style.opacity=1;setTimeout(()=>{location.href=w===1?'../kolbenhausen.html':w===2?'../salzhafen.html':'../welt.html?w='+w},450)};
 }
 O.kern=()=>frei&&B.busy();                                                                                                      // gerade ist ein Gespraech oder Fenster des Kerns offen
 // ---------- Jedes Bild: oeffnet oder schliesst sich im Kern etwas? ----------
 A.takt=()=>{
- if(!B)return;szenenTakt(W.dt);if(frei&&!szene&&A.g.kap>gesehen&&!O.offen()&&!spiel.S.redet&&!spiel.fahrt&&!spiel.foto&&!labor.an)neuesKapitel();
+ if(!B)return;szenenTakt(W.dt);fangTakt(W.dt);if(frei&&!szene&&A.g.kap>gesehen&&!O.offen()&&!spiel.S.redet&&!spiel.fahrt&&!spiel.foto&&!labor.an)neuesKapitel();
  if(frei&&!labor.an&&B.fenster()==='lab4'&&!labor.kaputt)labor.betreten();
  const b=O.kern();if(b===war)return;war=b;core.style.pointerEvents=b?'auto':'none';
  if(b){O.hud.classList.remove('an');return}
- labor.kaputt=false;window.focus();teamZurueck(B.S().team);stand();for(const f of fertig.splice(0))f();if(!O.offen()&&!spiel.fahrt&&!szene&&!labor.an)O.hud.classList.add('an');
+ labor.kaputt=false;window.focus();teamZurueck(B.S().team);stand();formen();for(const f of fertig.splice(0))f();if(!O.offen()&&!spiel.fahrt&&!szene&&!labor.an)O.hud.classList.add('an');
 };
 // Ein Kapitel ist geschafft: erst zeigt eine kurze Szene, was sich in der Stadt getan hat, dann spricht das 2D-Spiel weiter
 async function neuesKapitel(){
@@ -68,7 +70,6 @@ function stadtbild(kap){
  w.verbrannt=kap>4;w.soll=kap>4?.19:0;if(!w.an){w.an=1;w.ist=w.soll}U.plakat.value=0;U.schale.value=U.brunnen.value=+(kap>5);
  if(kap>5&&!p.fertig){p.fertig=1;p.pos.set(10.4,spiel.steh(10.4,13.4),13.4);p.dreh=p.grund=1.2;p.neu=true}                          // Dr. Phlogo steht jetzt staunend vor der Schauwaage
 }
-A.fx=()=>{};
 // ---------- Etwas ansprechen ----------
 A.tu=async d=>{
  if(d.art==='alltag')return fund(d);if(d.art==='mon')return stoffmon(d);if(d.art==='truhe')return truhe(d);
@@ -79,7 +80,12 @@ A.tu=async d=>{
 A.insLabor=async()=>{B.lab();await ruhe()};                                                                                      // der 3D-Raum oeffnet sich von selbst, sobald im 2D-Spiel das Laborfenster offen ist (labor.js)
 async function stoffmon(d){
  const m=d.mon,f=d.f;f.fest=true;f.spiele(d.gruss||'Idle');spiel.S.redet=f;
- try{await rede(d.name,[d.selten?`${m.n} gehört zu deinem Team und wartet hier auf dich.`:`Lebensraum: ${m.hab}. ${B.inTeam(m.sp)?'Es ist schon in deinem Team.':'Wenn du durch das hohe Gras läufst, kann es dir begegnen.'}`],{unter:`Typ: ${m.typ}${m.rare?' · '+m.rare:''}`})}finally{f.fest=false}
+ let ja='';const unter=`Typ: ${m.typ}${m.rare?' · '+m.rare:''}`,wild=!d.selten&&f.name===m.sp;
+ try{
+  if(!wild)await rede(d.name,[d.selten?`${m.n} gehört zu deinem Team und wartet hier auf dich.`:`${d.name} hat sich aus ${m.n} entwickelt. Lebensraum: ${m.hab}.`],{unter});
+  else ja=await rede(d.name,[`Lebensraum: ${m.hab}. ${B.inTeam(m.sp)?'Eins davon ist schon in deinem Team.':'Es schaut dich neugierig an.'} Möchtest du ihm Futter anbieten?`],{unter,wahl:[['Futter anbieten','ja'],['Weitergehen','']]});
+  if(ja&&!B.begegne(m.sp))await rede(d.name,[`${m.n} schnuppert, aber du hast noch kein passendes Futter dabei. Untersuche erst Stoffe im Brennlabor oder bei Lu.`],{unter});
+ }finally{f.fest=false}
 }
 async function truhe(d){
  nahSehen(d);try{Ton.spiel('tuer');d.oeffnen();await warte(650);funken(V(d.pos.x,d.pos.y+.7,d.pos.z));B.chest(d.nr);await ruhe();d.weg=true}finally{schau(null)}

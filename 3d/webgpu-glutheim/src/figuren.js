@@ -60,7 +60,7 @@ export async function figurenLaden(szene){
  flecken=new T.InstancedMesh(g,fm,56);flecken.count=0;flecken.frustumCulled=false;flecken.renderOrder=17;flecken.name='Schattenflecken';szene.add(flecken);figuren.flecken=flecken;
 }
 // entwickelte Formen der Stoffmon: nur laden, wenn jemand eine im Team hat
-export async function grosseLaden(){const [a,b]=await Promise.all([netzLaden('figuren_gross.netz',.4),lade('figuren_gross.json','json')]);Object.assign(N,a);Object.assign(D,b)}
+let grosse;export const grosseLaden=()=>grosse||=Promise.all([netzLaden('figuren_gross.netz',.4),lade('figuren_gross.json','json')]).then(([a,b])=>{Object.assign(N,a);Object.assign(D,b)})
 const _q=new T.Quaternion(),_o=new T.Vector3(0,1,0),_m=new T.Matrix4(),_s=new T.Vector3(),_p=new T.Vector3();
 export function figurenTakt(dt){
  VB.set(JB);let n=0;for(const f of figuren.liste){f.takt(dt);if(f.da&&f.schatten!==0){const s=f.hoehe*(f.schatten||.55);_q.setFromUnitVectors(_o,f.boden||_o);_m.compose(_p.copy(f.pos).setY((f.fussY??f.pos.y)+.03),_q,_s.set(s,1,s));flecken.setMatrixAt(n++,_m)}}
