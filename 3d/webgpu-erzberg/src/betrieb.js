@@ -1,7 +1,7 @@
 // Der Betrieb: alles, was sich in Erzberg bewegt. Foerderung mit Seilscheiben und Trommel, Turmuhr und Schichtglocke, Wetterhahn, Erzbahn, Hammerwerk, Schraegaufzug, Magnetkran und der Abstich am Hochofen
 // Was laeuft, haengt am Kapitel (stadt.info.kap, ablauf.js): 2 = Foerderung und Erzbahn, 3 = goldener Hahn, 4 = Hammerwerk, 5 = Bahn faehrt ueber die Bruecke, Abstiche, 6 = Kran raeumt auf
 import * as T from 'three/webgpu';
-import {Fn,vec2,vec3,float,attribute,varying,uniform,mix,smoothstep,sin,abs,positionWorld} from 'three/tsl';
+import {Fn,vec2,vec3,vec4,float,attribute,varying,uniform,mix,smoothstep,sin,abs,positionWorld,positionLocal,texture,normalize,cross,dFdx,dFdy,cameraViewMatrix} from 'three/tsl';
 import {W,U,klemm,misch,sanft} from './welt.js';
 import {S} from './schichten.js';
 import {stadt} from './stadt.js';
@@ -48,9 +48,21 @@ function gussBau(szene){
   return mix(vec3(.05,.012,.006),mix(vec3(1.5,.20,.015),vec3(3.6,1.75,.55),kr.mul(kante)),smoothstep(0,.35,hell.mul(kr.mul(.6).add(.55)))).mul(hell.mul(.9).add(.1)).add(vec3(2,.8,.2).mul(spitze).mul(hell)).mul(U.fensterHell.mul(1.5).add(.2))})();
  const x=new T.Mesh(g,m);x.name='Guss';x.visible=false;szene.add(x);return x;
 }
+// Bergmannsfahne auf dem Foerderturm: Schwarz ueber Gruen, darauf golden Schlaegel und Eisen. Im dichten Nebel haengt sie fast schlaff
+function fahne(szene,o){
+ const c=document.createElement('canvas');c.width=384;c.height=240;const g=c.getContext('2d');g.fillStyle='#17150f';g.fillRect(0,0,384,120);g.fillStyle='#0e6a33';g.fillRect(0,120,384,120);g.fillStyle='#e6b033';
+ for(const q of [-1,1]){g.save();g.translate(192,124);g.rotate(q*Math.PI/4);g.fillRect(-6,-74,12,156);g.beginPath();for(const [x,y] of q>0?[[-31,-92],[31,-92],[31,-60],[-31,-60]]:[[-26,-90],[12,-92],[46,-74],[12,-60],[-26,-62]])g.lineTo(x,y);g.fill();g.restore()}
+ const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=4;const nx=16,ny=6,L=2.9,H=1.8,p=[],u=[],ix=[];
+ for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){p.push(...o);u.push(i/nx,1-j/ny)}for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i;ix.push(a,a+nx+1,a+1,a+1,a+nx+1,a+nx+2)}
+ const ge=new T.BufferGeometry();ge.setAttribute('position',new T.Float32BufferAttribute(p,3));ge.setAttribute('uv',new T.Float32BufferAttribute(u,2));ge.setIndex(ix);const m=new T.MeshStandardNodeMaterial({side:T.DoubleSide,roughness:.85,metalness:0}),e=attribute('uv','vec2');
+ m.positionNode=Fn(()=>{const s=e.x.toVar(),h=float(1).sub(e.y),t=U.zeit,w=normalize(vec3(U.wind.x,0,U.wind.z)),q=vec3(w.z.negate(),0,w.x),a=sin(s.mul(8.5).sub(t.mul(6.4)).add(h.mul(.9))).mul(s.mul(.20).add(.015)).add(sin(s.mul(17).sub(t.mul(10))).mul(s).mul(.045));
+  const weht=w.mul(s.mul(L*.965)).add(q.mul(a)).add(vec3(0,h.mul(H).negate().sub(s.mul(s).mul(.24)).add(sin(t.mul(2.1).add(s.mul(3))).mul(s).mul(.08)),0)),matt=w.mul(s.mul(L*.24)).add(q.mul(sin(s.mul(15).add(h.mul(2)).add(t.mul(.6))).mul(.08).mul(s.add(.2)))).add(vec3(0,h.mul(H*.94).negate().sub(s.mul(L*.60)),0));return positionLocal.add(mix(weht,matt,smoothstep(.5,1.,U.dunst)))})();
+ m.colorNode=texture(tx).rgb;const P=positionWorld;m.normalNode=normalize(cameraViewMatrix.mul(vec4(normalize(cross(dFdx(P),dFdy(P))),0)).xyz);const x=new T.Mesh(ge,m);x.name='Fahne';x.castShadow=true;x.frustumCulled=false;szene.add(x);
+}
 export function betriebBau(szene){
  const i=stadt.info,lose=stadt.lose;bahn=i.bahn;L=[0];for(let k=1;k<bahn.length;k++)L.push(L[k-1]+Math.hypot(...[0,1,2].map(j=>bahn[k][j]-bahn[k-1][j])));ENDE=[i.luecke[0]-3.4,L.at(-1)-2.6];i.kap||=1;
  betrieb.fahrzeuge=[lose('lok'),...ABST.slice(1).map(()=>lose('wagen'))];betrieb.leer=ABST.slice(1).map(()=>lose('wagen_leer'));Z.s=Z.ziel=LADEN;
+ fahne(szene,i.fahne);
  // Foerderung
  const s0=lose('seilscheibe',i.scheiben[0]),s1=lose('seilscheibe',i.scheiben[1]),tr=lose('trommel',i.trommel);
  W.takt.push(dt=>{const an=U.k1.value;HUB.t=(HUB.t+dt)%56;const h=HUB.t%28,r=HUB.t<28?1:-1;HUB.v=h<20?Math.sin(h/20*Math.PI)**.6*5.2*r*an:0;HUB.w+=HUB.v*dt;s0.rotation.z=HUB.w/2.5;s1.rotation.z=-HUB.w/2.5;tr.rotation.z=HUB.w/1.25;i.hub=[i.scheiben[0][0],i.scheiben[0][1],i.scheiben[0][2],Math.abs(HUB.v)/5.2]});
