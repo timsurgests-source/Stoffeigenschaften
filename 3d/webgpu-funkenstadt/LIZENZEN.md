@@ -24,6 +24,16 @@ Dateien, die mit denen des neuen Salzhafens gleich sind, liegen nur einmal in `3
 - Vom neuen Salzhafen mitbenutzt (`3d/webgpu/assets/`): die übrigen Oberflächen, Zweige und Rinde der Bäume (tree_small_02, island_tree_02,
   pine_tree_01, periwinkle_plant); die vollständige Liste steht in `3d/webgpu/LIZENZEN.md`
 
+## Geräusche (`assets/klang`), Lizenz CC0 1.0 (gemeinfrei)
+Alle Aufnahmen stammen aus Sammlungen auf https://archive.org, die dort ausdrücklich unter CC0 1.0
+(https://creativecommons.org/publicdomain/zero/1.0/) stehen. `bau/klang.py` lädt sie und schneidet sie zu; dort steht auch jede einzelne Datei.
+- „The Designer's Choice UCS Collection“ von Nicholas A. Judy: Designers-Choice-Collection-Ambiences, -Animals, -Clocks, -Doors, -Electricity,
+  -Fire, -Fireworks, -Mechanical, -Metal, -Objects, -Water, -Wings
+- „Red Library“ und „Gold Tape“ (USC Cinema / Sunset Editorial): GOLD_TAPE_32_Electricity, GOLD_TAPE_39_Miscellaneous, GOLD_TAPE_47_48_49_Trains, GOLD_TAPE_53_54_Water,
+  Red_Library_Air_Industry, Red_Library_Animals_Birds, Red_Library_Fire, Red_Library_Foley_Props_1, Red_Library_Footsteps_2, Red_Library_Footsteps_4,
+  Red_Library_Trains
+- Selbst berechnet: Rieseln, Klicken, Rühren; Hammerschläge und Feuerwerk mit Stücken der Aufnahmen oben
+
 ## Programme im Bündel `probe.js`
 - three.js r188 (darin ktx-parse und zstddec) – MIT-Lizenz
 - meshoptimizer (Entpacker) – MIT-Lizenz, Copyright © 2016-2026 Arseny Kapoulkine

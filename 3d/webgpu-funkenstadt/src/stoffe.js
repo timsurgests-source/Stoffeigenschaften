@@ -8,7 +8,7 @@ import {SZ,TZ,tiefeZu} from './wasser.js';
 import {spiegel,kasten,raumFarben as L} from './laborraum.js';
 export const V=(x,y,z)=>new T.Vector3(x,y,z);const PI=Math.PI,MITTE=vec3(1.6,1.22,0);
 const objekt=(v,k)=>uniform(v).onObjectUpdate(({object})=>object.userData[k]);
-export const FARBE={eisen:[.070,.074,.084],schwefel:[.52,.375,.028],kies:[.33,.29,.25],sand:[.47,.34,.20],salz:[.60,.60,.62]};
+export const FARBE={eisen:[.070,.074,.084],schwefel:[.56,.49,.085],kies:[.33,.29,.25],sand:[.47,.34,.20],salz:[.60,.60,.62]};
 // ---------- Formen ----------
 // Drehkoerper aus einem Umriss [[Radius,Hoehe],…]; Knicke ueber 40 Grad bleiben scharf
 export function dreh(pr,n=44){

@@ -104,7 +104,7 @@ body:is([data-s=enc],[data-s=hot],[data-raum][data-s=lab3]) .win{width:min(470px
 /* Reaktionslabor: Der Versuch steht in 3D auf dem Tisch, die Zeichnung faellt weg. Waehrend er laeuft, ist das Fenster ganz weg */
 body[data-raum] .screen{touch-action:none}body[data-raum] .win{touch-action:pan-y;overscroll-behavior:contain}body[data-raum][data-s=lab3] #screen{background:none}
 body[data-raum][data-s=lab3] .stage{display:none}body[data-raum][data-s=lab3][data-p=run] .win{animation:hinaus .32s ease-in forwards;pointer-events:none}@keyframes hinaus{to{opacity:0;transform:translateX(12%)}}
-body[data-raum][data-s=lab3] table.dex.wrap th{font-size:11px;letter-spacing:0;padding:8px 7px;hyphens:none;overflow-wrap:normal}body[data-raum][data-s=lab3] .stoffs{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+body[data-raum][data-s=lab3] table.dex.wrap td{overflow-wrap:break-word;word-break:normal;hyphens:auto}body[data-raum][data-s=lab3] table.dex.wrap th{font-size:11px;letter-spacing:0;padding:8px 7px;hyphens:none;overflow-wrap:normal}body[data-raum][data-s=lab3] .stoffs{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
 @media (orientation:portrait){@keyframes hinaus{to{opacity:0;transform:translateY(20%)}}}
 /* Liga-Kampf */
 .bfield{border-bottom:1px solid var(--line);background:linear-gradient(#33405f 0,#6b5a72 46%,#4a4150 50%,#2b2836 100%)}

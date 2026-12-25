@@ -128,6 +128,20 @@ function funkenBau(szene){
  m.colorNode=Fn(()=>{const u=abs(vU),st=max(float(1).sub(length(vU)),0),k=smoothstep(.16,0,min(u.x,u.y)).mul(st);return vec4(vec3(1,.62,.20).mul(pow(st,3).mul(3).add(k.mul(1.5))).mul(vA).mul(U.sonneFarbe.r.mul(.18).add(.45)),1)})();
  const me=new T.Mesh(g,m);me.name='Funken';me.frustumCulled=false;me.renderOrder=31;me.visible=false;szene.add(me);effekte.funken=me;W.takt.push(()=>{if(me.visible&&W.t-ft.value>3.4)me.visible=false});
 }
+// Schlagfunken: spritzen bei jedem Hammerschlag flach zur Seite, fallen im Bogen und huepfen einmal auf dem Boden (zwei Schlaege gleichzeitig unterwegs)
+const SF=70,so=uniform(new T.Vector3(0,-99,0)),sh=uniform(.9),st0=uniform(-99),st1=uniform(-99);let schlagNr=0;
+export function schlagfunken(){(schlagNr++%2?st1:st0).value=W.t;effekte.schlag.visible=true}
+function schlagBau(szene){
+ const I=stadt.info.hammer;so.value.set(...I.p);sh.value=I.p[1]-3.03;
+ const g=tafel(SF*2),m=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false,blending:T.AdditiveBlending,side:T.DoubleSide}),vU=varying(vec3(0),'vSchlag');
+ m.vertexNode=Fn(()=>{
+  const i=instanceIndex,b=i.toFloat().mod(2),h1=hash(i),h2=hash(i.add(171)),h3=hash(i.add(733)),h4=hash(i.add(2011)),l=U.zeit.sub(mix(st0,st1,b)).toVar(),d=mix(.28,.95,h2).toVar(),a=h1.mul(6.283),v=mix(1.3,4.6,h3).toVar(),vy=mix(-.2,2.5,h4.mul(h4)).toVar();
+  const ort=t_=>{const t=max(t_,0),y=vy.mul(t).sub(t.mul(t).mul(4.9)).toVar(),tb=vy.add(vy.mul(vy).add(sh.mul(19.6)).sqrt()).div(9.8),n=max(t.sub(tb),0),hy=select(n.greaterThan(0),n.mul(1.5).sub(n.mul(n).mul(4.9)).max(0).sub(sh),y),r=v.mul(t.sub(n.mul(.55)));return so.add(vec3(cos(a).mul(r),hy.add(.02),sin(a).mul(r)))};
+  const P=ort(l).toVar(),Q=ort(l.sub(.022)).toVar(),R=normalize(P.sub(Q).add(vec3(1e-4,1e-4,0))).toVar(),V=normalize(P.sub(cameraPosition)),q=normalize(cross(R,V)),an=step(0,l).mul(step(l,d)).toVar(),br=mix(.0045,.009,h4).add(length(P.sub(cameraPosition)).mul(.0007));
+  vU.assign(vec3(positionLocal.xy,an.mul(float(1).sub(l.div(d)))));return cameraProjectionMatrix.mul(cameraViewMatrix.mul(vec4(mix(Q,P,positionLocal.y.mul(.5).add(.5)).add(q.mul(positionLocal.x.mul(br).mul(an))),1)))})();
+ m.colorNode=Fn(()=>vec4(mix(vec3(2.2,.55,.08),vec3(3.2,1.9,.75),vU.z).mul(smoothstep(1,.3,abs(vU.x))).mul(smoothstep(0,.35,vU.z)).mul(U.fensterHell.mul(1.6)),1))();
+ const me=new T.Mesh(g,m);me.name='Schlagfunken';me.frustumCulled=false;me.renderOrder=29;me.visible=false;szene.add(me);effekte.schlag=me;W.takt.push(()=>{if(me.visible&&W.t-Math.max(st0.value,st1.value)>1.1)me.visible=false});
+}
 // Futter fliegt im Bogen vom Forscher zum Stoffmon
 let futter=null;const _m4=new T.Matrix4(),_v3=new T.Vector3(),_q4=new T.Quaternion(),_e3=new T.Euler(),_s3=new T.Vector3();
 export function futterFlug(von,nach,farbe){futter.t=0;futter.von.copy(von);futter.nach.copy(nach);futter.mesh.material.color.set(farbe);futter.mesh.visible=true}
@@ -156,4 +170,4 @@ function feuerwerkBau(szene){
   else{K.getWorldDirection(_v3);const h=K.fov*Math.PI/360,w=Math.atan2(_v3.x,_v3.z)+(r()*2-1)*Math.atan(Math.tan(h)*K.aspect)*.82,d=58+r()*44;fw.m.array[i].set(K.position.x+Math.sin(w)*d,K.position.y+d*Math.tan(Math.asin(_v3.y)+h*(.12+r()*.6)),K.position.z+Math.cos(w)*d,W.t+1.15)}
   fw.f.array[i].set(...f);fw.naechste=W.t+(.26+r()*.5)*fw.takt;effekte.rakete?.(W.kamera.position.distanceTo(_v3.set(fw.m.array[i].x,fw.m.array[i].y,fw.m.array[i].z)))}});
 }
-export function effekteBau(szene){rauch(szene);feuer(szene);blitze(szene);voegel(szene);motten(szene);falter(szene);staub(szene);funkenBau(szene);futterBau(szene);feuerwerkBau(szene);effekte.feuerwerk=feuerwerk;W.takt.push(()=>{effekte.nacht.value=W.zeit==='nacht'?1:0})}
+export function effekteBau(szene){rauch(szene);feuer(szene);blitze(szene);voegel(szene);motten(szene);falter(szene);staub(szene);funkenBau(szene);schlagBau(szene);futterBau(szene);feuerwerkBau(szene);effekte.feuerwerk=feuerwerk;W.takt.push(()=>{effekte.nacht.value=W.zeit==='nacht'?1:0})}

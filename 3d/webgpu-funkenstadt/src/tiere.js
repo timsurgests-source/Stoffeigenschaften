@@ -1,4 +1,4 @@
-// Tiere im Hafen: Moewen auf Pfaehlen und Pollern, Tauben auf dem Kai, Enten, springende Fische, Katzen, Hasen (Netze und Bewegungen: bau/tiere.py)
+// Tiere in Funkenstadt: Tauben auf dem Markt, Enten auf dem Teich, Katze an der Baeckerei und eine vor der warmen Esse, Igel im Garten, Hasen (Netze und Bewegungen: bau/tiere.py)
 import * as T from 'three/webgpu';
 import {W,klemm,sanft} from './welt.js';
 import {hoehe} from './gelaende.js';
@@ -6,6 +6,7 @@ import {frei,steh} from './karte.js';
 import {Figur} from './figuren.js';
 import {stadt} from './stadt.js';
 import {Ton} from './ton.js';
+import {geschichte} from './geschichte.js';
 const V=(x,y,z)=>new T.Vector3(x,y,z),zuf=(a,b)=>a+Math.random()*(b-a),winkel=a=>Math.atan2(Math.sin(a),Math.cos(a)),eins=l=>l[Math.random()*l.length|0];
 let held,rennt=0;const lebt=[];
 export const tierwelt={figuren:[]};
@@ -23,7 +24,7 @@ function fliege(f,dt,gleitet){
  f.fussY=frei(p.x,p.z)?steh(p.x,p.z):hoehe(p.x,p.z);f.spiele(gleitet&&x>.24&&x<.82&&_d.y<h*.22?'Gleit':'Flug');
  if(x<1)return false;f.flug=null;f.fussY=undefined;f.spiele('Idle');f.z=zuf(1,4);return true;
 }
-// ---------- Tauben: ein Schwarm, der pickt und laeuft; rennt jemand hinein, fliegt er im Bogen uebers Wasser zu einem anderen Platz ----------
+// ---------- Tauben: ein Schwarm, der pickt und laeuft; rennt jemand hinein, fliegt er im Bogen zu einem anderen Platz ----------
 const PLAETZE=[[6,15],[-11,2.5],[24,-3],[2,-13],[-24,-9]];
 function schwarm(n){
  let ort=0;const F=[],punkt=r=>{for(let i=0;i<20;i++){const a=zuf(0,6.28),l=Math.sqrt(Math.random())*r,x=PLAETZE[ort][0]+Math.cos(a)*l,z=PLAETZE[ort][1]+Math.sin(a)*l;if(frei(x,z)&&F.every(f=>Math.hypot((f.flug?.b||f.pos).x-x,(f.flug?.b||f.pos).z-z)>.34))return V(x,steh(x,z),z)}return V(PLAETZE[ort][0],1.8,PLAETZE[ort][1])};
@@ -31,7 +32,7 @@ function schwarm(n){
  const auf=()=>{const w=PLAETZE.map((p,i)=>i).filter(i=>i!==ort&&Math.hypot(PLAETZE[i][0]-held.pos.x,PLAETZE[i][1]-held.pos.z)>13);if(!w.length)return;ort=eins(w);for(const f of F)starte(f,punkt(1.9),{hoch:zuf(3.2,5.5),dx:-zuf(7,12),tempo:zuf(8.5,10.5),warte:Math.min(.6,Math.max(0,weit(f)-1.2)*.16)+zuf(0,.12)})};
  lebt.push(dt=>{
   const nacht=W.zeit==='nacht';for(const f of F)f.sicht=!nacht;if(nacht)return;
-  if(!F.some(f=>f.flug)&&F.some(f=>weit(f)<(rennt>2.2?2.4:.75)))auf();
+  if(Math.random()<dt*.05&&weit(F[0])<16)Ton.tier('gurren',F[0].pos.x,F[0].pos.z);if(!F.some(f=>f.flug)&&F.some(f=>weit(f)<(rennt>2.2?2.4:.75)))auf();
   for(const f of F){if(f.flug){fliege(f,dt,false);continue}
    gerade(f,dt);f.z-=dt;const d=weit(f),scheu=d<1.9;
    if(scheu&&!f.weg){const a=Math.atan2(f.pos.x-held.pos.x,f.pos.z-held.pos.z)+zuf(-.5,.5);f.weg=V(f.pos.x+Math.sin(a)*1.3,0,f.pos.z+Math.cos(a)*1.3);f.eilig=true;f.z=2.4}
@@ -43,15 +44,25 @@ function enten(){
  const M=[-25,49],R=[7,8],ort=s=>[M[0]+Math.cos(s)*R[0]+Math.sin(s*2.3)*.5,M[1]+Math.sin(s)*R[1]],F=['erpel','ente','ente'].map((n,i)=>{const f=tier(n,0,0,0,{fern:60,nah:11,schatten:0});f.s=-i*.24;f.see=true;f.tauch=zuf(6,22);return f});
  lebt.push(dt=>F.forEach((f,i)=>{
   const soll=i?F[i-1].s-.24:null;f.tauch-=dt;let v=.055*(i?klemm(1+(soll-f.s)*7,.15,2.4):F.some(q=>q.ziel==='Tauch')?.35:1);
-  if(f.ziel==='Tauch'){v=0;if(f.tauch<0){f.spiele('Swim');f.tauch=zuf(14,36)}}else if(f.tauch<0){f.spiele('Tauch');f.tauch=4.5}else f.spiele(v>.02?'Swim':'Idle');
+  if(f.ziel==='Tauch'){v=0;if(f.tauch<0){f.spiele('Swim');f.tauch=zuf(14,36)}}else if(f.tauch<0){f.spiele('Tauch');f.tauch=4.5;Ton.tier('platsch',f.pos.x,f.pos.z)}if(Math.random()<dt*.022&&weit(f)<30)Ton.tier('quaken',f.pos.x,f.pos.z);if(f.ziel==='Tauch'){}else f.spiele(v>.02?'Swim':'Idle');
   f.s+=v*dt;const [x,z]=ort(f.s),[x1,z1]=ort(f.s+.02);f.pos.set(x,1.538,z);wende(f,Math.atan2(x1-x,z1-z),dt,4)}));
 }
-// ---------- Katzen: eine sitzt und schaut dem Forscher nach, zwei schlafen ----------
+// ---------- Katzen: eine sitzt vor der Baeckerei und schaut dem Forscher nach, eine schlaeft vor der Esse, sobald dort wieder Feuer brennt ----------
 function katzen(){
- for(const [n,x,y,z,w] of [['katze_sitzt',-44.2,3.,-21.8,1.6]]
- ){
+ for(const [n,x,y,z,w] of [['katze_sitzt',-44.2,3.,-21.8,1.6],['katze_schlaeft',-55.9,3.03,15.2,1.2]]){
   const f=tier(n,x,y,z,{dreh:w,fern:34,nah:11,schatten:.75}),k=f.kn.find(b=>b.name==='Kopf'),h=new T.Object3D();h.position.copy(k.position);h.rotation.order='YXZ';k.parent.add(h);h.add(k);k.position.set(0,0,0);f.z=zuf(4,14);
+  if(n==='katze_schlaeft')lebt.push(()=>{f.sicht=geschichte.n>=2});
   if(n==='katze_sitzt')lebt.push(dt=>{f.z-=dt;const d=weit(f),da=d<8&&f.ziel==='Idle',s=1-Math.exp(-dt*3.2);h.rotation.y+=((da?klemm(winkel(Math.atan2(held.pos.x-f.pos.x,held.pos.z-f.pos.z)-f.dreh),-1.35,1.35):0)-h.rotation.y)*s;h.rotation.x+=((da?klemm(-Math.atan2(held.pos.y+1.1-f.pos.y-.36,Math.max(d,.5))*.75,-.6,.35):0)-h.rotation.x)*s;if(f.z<0){if(f.ziel==='Idle'&&d>4){f.spiele('Putz');f.z=5.95}else{f.spiele('Idle');f.z=zuf(8,20)}}})}
+}
+// ---------- Igel: trippelt abends und nachts schnueffelnd durch den Garten und rollt sich ein, wenn man ihm zu nahe kommt ----------
+function igel(hx,hz){
+ const f=tier('igel',hx,steh(hx,hz),hz,{fern:26,nah:8});let nach=null,schreck=0;const gut=(x,z)=>frei(x,z)&&Math.hypot(x-hx,z-hz)<7;
+ lebt.push(dt=>{
+  f.sicht=W.zeit!=='mittag';if(!f.sicht)return;f.z-=dt;const d=weit(f);if(d<(rennt>2.2?3.2:1.9))schreck=2.6;schreck-=dt;
+  if(schreck>0){nach=null;f.spiele('Roll');f.z=1}
+  else if(nach){const x=nach[0]-f.pos.x,z=nach[1]-f.pos.z,l=Math.hypot(x,z);f.spiele('Walk');wende(f,Math.atan2(x,z),dt,3);const nx=f.pos.x+Math.sin(f.dreh)*.26*dt,nz=f.pos.z+Math.cos(f.dreh)*.26*dt;if(l<.12||f.z<0||!frei(nx,nz)){nach=null;f.z=zuf(2,5)}else{f.pos.x=nx;f.pos.z=nz}}
+  else{f.spiele('Idle');if(f.z<0){for(let i=0;i<8&&!nach;i++){const a=f.dreh+zuf(-1.6,1.6),l=zuf(.8,2.8),x=f.pos.x+Math.sin(a)*l,z=f.pos.z+Math.cos(a)*l;if(gut(x,z)&&gut((x+f.pos.x)/2,(z+f.pos.z)/2))nach=[x,z]}f.z=nach?14:1}}
+  f.pos.y=steh(f.pos.x,f.pos.z)});
 }
 // ---------- Hasen: fressen auf der Wiese, hoppeln herum und laufen weg, wenn man naeher kommt ----------
 function hase(hx,hz){
@@ -64,6 +75,6 @@ function hase(hx,hz){
   else if(f.z<0){const r=Math.random();if(r<.52){f.spiele('Fress');f.z=2.4*(1+(Math.random()*2.4|0))}else if(r<.76){f.spiele('Idle');f.z=zuf(2,6)}else{const a=zuf(0,6.28),l=zuf(.8,2.6),x=hx+Math.sin(a)*l,z=hz+Math.cos(a)*l;if(gut(x,z)){nach=[x,z];f.z=5}else f.z=1}}
   f.pos.y=steh(f.pos.x,f.pos.z);const e=.35,nx=hoehe(f.pos.x-e,f.pos.z)-hoehe(f.pos.x+e,f.pos.z),nz=hoehe(f.pos.x,f.pos.z-e)-hoehe(f.pos.x,f.pos.z+e),s=Math.sin(f.dreh),c=Math.cos(f.dreh),r=f.wurzel.rotation,k=1-Math.exp(-dt*8);r.x+=(Math.atan((nx*s+nz*c)/(2*e))-r.x)*k});
 }
-export function tiereBau(h){held=h;schwarm(6);enten();katzen();for(const p of HASEN)hase(...p)}
-const HASEN=[[36,96],[-80,56],[-60,70]];
+export function tiereBau(h){held=h;schwarm(6);enten();katzen();igel(...IGEL);for(const p of HASEN)hase(...p)}
+const IGEL=[-82,-19],HASEN=[[36,96],[-80,56],[-60,70]];
 export function tiereTakt(dt,tempo){rennt=tempo;for(const f of lebt)f(dt)}

@@ -25,8 +25,8 @@ for u in (6.55,11.45):arm(M,B.p(u,2.9,.05),B.w,.8)
 M=teil('rathaus',2);B,_=haus(M,'rathaus')
 for u in (9.3,14.7):arm(M,B.p(u,3.3,.05),B.w,.8)
 M=teil('west_n',3);B,_=haus(M,'baeckerei');[arm(M,B.p(u,3.05,.09),B.w,.7) for u in (.22,12.78)];Bk,(kf,kr,KW,KT)=haus(M,'kueche');arm(M,Bk.p(1.88,2.75,.07),Bk.w,.6)
-M=teil('west_s',4);haus(M,'w1',og=2,ton=(1.6,1.32,.98),farbe=(.35,.62,.55),putzig=True,frei=(1,1),laden='TEE & KAFFEE',ladenfarbe=(.12,.30,.24),markise_=((.20,.55,.38),(1.7,1.62,1.5)));Bs,(esse,amb,dachamb)=haus(M,'schmiede');haus(M,'w2',og=2,ton=(.92,.88,.90),frei=(1,1),laden='EISENWAREN',ladenfarbe=(.30,.10,.08));Be,tuete=haus(M,'eisdiele')
-arm(M,Bs.p(6.75,3.3,.10),Bs.w,.9);arm(M,Bs.p(1.2,3.3,.10),Bs.w,.8);arm(M,Be.p(2.05,2.75,.02),Be.w,.6);INFO.update(esse=R3(esse),amboss=R3(amb),dachamboss=R3(dachamb),tuete=R3(tuete))
+M=teil('west_s',4);haus(M,'w1',og=2,ton=(1.6,1.32,.98),farbe=(.35,.62,.55),putzig=True,frei=(1,1),laden='TEE & KAFFEE',ladenfarbe=(.12,.30,.24),markise_=((.20,.55,.38),(1.7,1.62,1.5)));HAM=(teil('hammer',46),teil('hammerrad',47));Bs,(esse,amb,dachamb,(hamf,hp,hc,hx),hl)=haus(M,'schmiede',ham=HAM);[licht(q,1.0) for q in hl];haus(M,'w2',og=2,ton=(.92,.88,.90),frei=(1,1),laden='EISENWAREN',ladenfarbe=(.30,.10,.08));Be,tuete=haus(M,'eisdiele')
+arm(M,Bs.p(6.75,3.3,.10),Bs.w,.9);arm(M,Bs.p(1.2,3.3,.10),Bs.w,.8);arm(M,Be.p(2.05,2.75,.02),Be.w,.6);INFO.update(hammer=dict(p=R3(hp),rad=R3(hc),achse=R3(hx),hub=HUB),esse=R3(esse),amboss=R3(amb),dachamboss=R3(dachamb),tuete=R3(tuete))
 B=BR['w1'];arm(M,B.p(.18,3.0,.06),B.w,.5)
 M=teil('ost',5);haus(M,'ne1',og=2,ton=(1.05,.92,.86),frei=(1,0),laden='BÜCHER',ladenfarbe=(.10,.20,.38),erker=True);haus(M,'ne2',og=3,ton=(1.42,1.46,1.50),farbe=(.30,.42,.60),putzig=True,frei=(0,1),laden='UHREN',ladenfarbe=(.10,.12,.14));haus(M,'kino');haus(M,'n1',og=2,ton=(.95,.86,.86),frei=(1,1),laden='WÄSCHE',ladenfarbe=(.42,.30,.10))
 arm(M,BR['ne2'].p(6.85,3.0,.06),BR['ne2'].w,.6);arm(M,BR['kino'].p(.35,2.9,.10),BR['kino'].w,.6)
@@ -130,6 +130,7 @@ M=teil('nach_k2',41);r2=M.rng
 for i in range(26):a,q=r2.uniform(0,6.28),r2.uniform(0,.48);kugel(M,esse+v3(math.cos(a)*q,.02+.06*(1-q/.5),math.sin(a)*q),r2.uniform(.04,.07),(1.9,.5,.1),extra=FEUER,n=5)
 for a,q,b,hh in ((0,0,.30,.86),(.6,.24,.22,.60),(2.7,.24,.22,.66),(4.4,.24,.20,.52)):feuer(esse+v3(math.cos(a)*q,.04,math.sin(a)*q),b,hh,'k2')
 f=rahmen(*(amb+v3(0,.012,0)),180);M.kasten(f,-.02,.42,0,.03,-.022,.022,'eisen',(.5,.5,.55),fase=.004);M.kasten(f,-.24,-.02,0,.03,-.022,.022,'putz',(2.,.62,.10),fase=.004,extra=LEUCHT)
+f=hamf.ab(0,.918,.50);M.kasten(f,-.028,.028,0,.045,.30,1.35,'eisen',(.5,.5,.55),fase=.004);M.kasten(f,-.028,.028,0,.045,-.10,.30,'putz',(2.,.62,.10),fase=.004,extra=LEUCHT)
 M=teil('vor_k2',42);[kugel(M,esse+v3(r2.uniform(-.4,.4),.03,r2.uniform(-.4,.4)),r2.uniform(.05,.08),(.06,.055,.055),layer='erde',n=5) for _ in range(20)]
 # ---------- Eisdiele: Eisstaender, Milchkanne ----------
 M=T['west_s'];tx_,tz_=-45.2,33.7;f=rahmen(tx_,boden(tx_,tz_),tz_,180);au.tisch(M,f,.72,.55,.92,(1.6,1.1,1.2));eisstaender(M,f.p(0,.92,.02),180);FO['h_eis'][:3]=[tx_,1.08,tz_];milchkanne(M,-46.0,boden(-46,30.7),30.7,1.05);milchkanne(M,-46.45,boden(-46,30.2),31.35,.9);FO['h_milch'][:3]=[-46.,.5,30.8]

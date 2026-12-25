@@ -322,10 +322,40 @@ def kueche(M,B,b,t,**k):
     for i,tx in enumerate(('KARAMELL','ZUCKER','+ WÄRME')):schrift(M,sd,tx,2.40,2.22-i*.32,.15,'putz',(1.4,1.35,1.2),w=.057,d=.002,font='LiberationSans-Regular')
     return f,rw,W,T_
 # ---------- Schmiede: dunkler Backstein, zwei Schornsteine, offenes Tor mit Esse ----------
+# Maschinenhammer: M steht fest, BA = Baer (geht auf und ab, hier ganz oben), R = Schwungrad. f: Mitte am Boden, w = vorn. h = Hoehe der Transmission. Rueckgabe: Amboss-Bahn, Radmitte, Radachse
+HUB=.36
+def lufthammer(M,BA,R,f,h=4.1):
+    gr=(.11,.27,.22);ei=(.50,.50,.54);hell=A_(*STAHL)*.62;s=F(f.o,f.w,f.v)
+    P=Polygon([(-1.02,.22),(.02,.22),(-.10,.50),(-.20,.95),(-.17,1.34),(.0,1.60),(.24,1.70),(.24,2.52),(-.08,2.66),(-.52,2.62),(-.84,2.34),(-.98,1.75),(-1.04,1.0)]).buffer(-.07,join_style=1).buffer(.07,join_style=1)
+    platte(M,s,P,-.15,.15,'putz',gr,raster=.28,extra=LACK);rd=P.difference(P.buffer(-.075));platte(M,s,Polygon(rd.exterior,[q for q in rd.interiors]),-.21,.21,'putz',A_(*gr)*.85,raster=.4,extra=LACK)
+    M.kasten(f,-.50,.50,-.03,.16,-1.16,.92,'eisen',ei,fase=.02,ohne='v');M.kasten(f,-.38,.38,.16,.25,-1.08,.82,'eisen',ei,fase=.02,ohne='v')
+    for u in (-.43,.43):
+        for w in (-1.05,-.1,.80):M.dreh(f.p(u,.16,w),[(.045,0),(.045,.035),(.02,.04),(.02,.07),(0,.07)],6,'eisen',ei,glatt=False)
+    M.dreh(f.p(0,.25,.50),[(.30,0),(.27,.10),(.20,.18),(.19,.46),(.21,.52),(0,.52)],20,'eisen',ei);M.kasten(f,-.13,.13,.77,.915,.37,.63,'lack',hell,fase=.012,ohne='v',extra=BLANK)
+    M.dreh(f.p(0,1.60,.50),[(.13,0),(.26,.0),(.26,.07),(.215,.08),(.215,.98),(.26,.99),(.26,1.06),(.20,1.08),(.12,1.13),(.05,1.13),(.05,1.20),(0,1.20)],22,'putz',gr,extra=LACK)
+    for a in range(8):q=a*math.pi/4;M.dreh(f.p(.238*math.cos(q),2.66,.50+.238*math.sin(q)),[(.018,0),(.018,.025),(0,.028)],6,'eisen',ei,glatt=False)
+    M.kasten(f,-.13,.13,1.95,2.12,.70,.745,'lack',KUPFER,fase=.006,extra=BLANK);M.rohr([f.p(-.30,2.5,-.2),f.p(-.33,2.72,.1),f.p(-.16,2.78,.42)],.025,'lack',KUPFER,n=8,extra=BLANK)
+    # Tritt und Oeler
+    M.rohr([f.p(-.42,.30,-.4),f.p(-.46,.30,1.02),f.p(.46,.30,1.02),f.p(.42,.30,-.4)],.022,'eisen',ei,n=7)
+    # Baer: Kolbenstange und Hammerbahn
+    BA.kasten(f,-.13,.13,.965+HUB,1.115+HUB,.37,.63,'lack',hell,fase=.012,extra=BLANK);BA.dreh(f.p(0,1.115+HUB,.50),[(.16,0),(.16,.05),(.115,.09),(.115,.95),(0,.95)],18,'lack',hell,extra=BLANK)
+    # Schwungrad rechts, Welle, Riemen zur Transmission unter der Decke
+    c=f.p(.40,1.95,-.42);x=f.u;r=.50;R.dreh(c-x*.06,[(r-.07,0),(r,.0),(r+.012,.06),(r,.12),(r-.07,.12),(r-.07,0)],36,'eisen',ei,achse=x,umf=8);R.dreh(c-x*.09,[(0,0),(.09,0),(.09,.18),(.05,.20),(.05,.23),(0,.23)],14,'eisen',ei,achse=x)
+    for i in range(5):a=i*2*math.pi/5;d=f.v*math.cos(a)+f.w*math.sin(a);R.balken(c+d*.07,c+d*(r-.05),.075,.035,layer='eisen',tint=ei,fase=0)
+    M.rohr([c-x*.22,c+x*.02],.05,'eisen',ei,n=9)
+    t=f.p(.40,h,-.42);le=(.62,.36,.20);r2=.20
+    for sg in (-1,1):riemen(M,c+f.w*sg*(r+.014),t+f.w*sg*(r2+.012),x,.10,le)
+    return f.p(0,.918,.50),c,x,t
+def riemen(M,a,b,x,br,farbe):
+    d=ein(b-a);n=np.cross(x,d);M.kasten(F(a,x,d),-br/2,br/2,0,float(np.linalg.norm(b-a)),-.006,.006,'planken',farbe,fase=0,quer=True)
+def transmission(M,a,b,scheiben,decke):            # Welle unter der Decke mit Haengelagern und Riemenscheiben
+    a,b=v3(*a),v3(*b);x=ein(b-a);l=float(np.linalg.norm(b-a));M.rohr([a,b],.035,'lack',STAHL,n=10,extra=BLANK)
+    for q in np.linspace(.35,l-.35,max(2,round(l/3.2)+1)):p=a+x*q;M.dreh(p-x*.07,[(0,0),(.085,0),(.085,.14),(0,.14)],12,'eisen',(.5,.5,.54),achse=x);M.balken(p,v3(p[0],decke,p[2]),.07,.09,layer='eisen',tint=(.5,.5,.54),fase=0)
+    for p,r in scheiben:M.dreh(v3(*p)-x*.075,[(0,0),(.055,0),(.055,.02),(r-.03,.02),(r-.03,0),(r,0),(r+.01,.075),(r,.15),(r-.03,.15),(r-.03,.13),(.055,.13),(.055,.15),(0,.15)],26,'eisen',(.55,.55,.6),achse=x)
 def amboss(M,f,s,farbe=(.62,.60,.62),ohne_fuss=False):                       # f: Mitte unten, u laengs
     P=[(-.30,0),(.30,0),(.26,.10),(.13,.16),(.13,.30),(.34,.40),(.34,.56),(-.36,.56),(-.36,.42),(-.14,.32),(-.14,.16),(-.26,.10)];g=f;platte(M,g,Polygon([(x*s,y*s) for x,y in P]),-.13*s,.13*s,'eisen',farbe)
     M.dreh(g.p(.34*s,.475*s,0),[(.10*s,0),(.085*s,.18*s),(.055*s,.32*s),(0,.42*s)],10,'eisen',farbe,achse=g.u);M.kasten(g,-.44*s,-.34*s,.46*s,.56*s,-.13*s,.13*s,'eisen',farbe,fase=.01)
-def schmiede(M,B,b,t,**k):
+def schmiede(M,B,b,t,**kw):
     M.off=(1.7,2.3);S,N_,R=seiten(B,b,t);tw=A_(.52,.52,.56);st='ziegel2';tr=5.4;gi=3.6;to=bogen(3.9,-.05,4.4,4.1,1.5,16);fe=[(q,1.05,1.35,2.5,.5,(3,4)) for q in (8.2,10.2,12.2)];hz=(.45,.36,.30)
     M.flaeche(B,Box(0,-.4,b,tr).difference(unary_union([bogen(*q[:5]) for q in fe]+[to])),st,tw,raster=1.,off=M.off);M.leibung(B,to,0,-.45,st,tw*.9,offen=[lambda m,d:m[1]<.0])
     for q in fe:M.leibung(B,bogen(*q[:5]),0,-.3,st,tw*.9);fen(M,B,*q[:5],spr=q[5],farbe=(.10,.10,.11),ring='ziegel',rt=(.62,.55,.55),licht=6)
@@ -359,6 +389,12 @@ def schmiede(M,B,b,t,**k):
     for i in range(3):j=(i+1)%4 if i<2 else 3;a_,c_=(0,1) if i==0 else (1,2) if i==1 else (3,0);M.quad(P0[a_],P0[c_],P1[c_],P1[a_],'eisen',(.95,.90,.90),teil=.8)
     M.kasten(e,-1.68,1.68,2.22,2.34,1.52,1.64,'lack',KUPFER,extra=BLANK);M.kasten(e,-.6,.6,3.9,4.58,0,.75,'eisen',(.7,.68,.68),ohne='wvV')
     am=f.ab(3.1,.03,-T_+3.9);M.dreh(am.p(0,0,0),[(.36,0),(.34,.30),(.33,.52)],14,'balken',(1.1,1.,.9));M.quad(am.p(-.33,.52,.33)*0+am.p(-.30,.521,.30),am.p(.30,.521,.30),am.p(.30,.521,-.30),am.p(-.30,.521,-.30),'balken',(1.1,1.,.9));amboss(M,am.ab(0,.52,0),1.0,(1.2,1.2,1.3))
+    # Maschinenhammer mit Transmission, Bock fuer das Werkstueck, zwei Haengelampen
+    hf=f.ab(7.32,.03,-T_+3.9).dreh(-90);hp,hc,hx,ht=lufthammer(M,*kw['ham'],hf,h=3.98);transmission(M,f.p(7.74,4.01,-.25),f.p(7.74,4.01,-T_+.25),[(ht,.20),(f.p(7.74,4.01,-T_+7.6),.26)],f.p(0,4.30,0)[1])
+    bo=hf.ab(0,0,1.55);M.dreh(bo.o,[(.22,0),(.20,.03),(.035,.06),(.03,.84),(0,.84)],12,'eisen',(.6,.6,.64));M.rohr([bo.p(-.16,.885,0),bo.p(.16,.885,0)],.03,'eisen',(.8,.8,.85),n=8)
+    lp=[f.p(4.9,3.1,-3.4),f.p(9.6,3.1,-5.6)]
+    from dinge import schirm
+    for p in lp:schirm(M,p,.24,(.16,.26,.24));M.rohr([p+v3(0,.18,0),v3(p[0],f.p(0,4.42,0)[1],p[2])],.012,'eisen',(.4,.4,.45),n=5)
     wb=F(f.p(W,0,-T_+.4),f.w,f.v);M.kasten(wb,.3,4.6,.80,.90,.0,.78,'planken',(1.2,1.0,.85),fase=.012,ohne='w',teil=.8)
     for u in (.4,2.4,4.4):M.balken(wb.p(u,0,.68),wb.p(u,.8,.68),.12,.12,tint=hz)
     M.kasten(wb,.5,4.4,1.45,2.35,.0,.03,'planken',(.8,.7,.62),ohne='w',teil=1.)
@@ -366,7 +402,7 @@ def schmiede(M,B,b,t,**k):
         u=.75+i*.42;l=M.rng.uniform(.38,.62);M.balken(wb.p(u,2.18-l,.06),wb.p(u,2.18,.06),.032,.032,tint=(1.4,1.1,.8),fase=0)
         if i%3!=2:M.kasten(wb,u-.075,u+.075,2.12,2.20,.035,.095,'eisen',(1.1,1.1,1.2),fase=.008)
         else:M.rohr([wb.p(u-.05,2.24,.06),wb.p(u-.06,2.14,.06),wb.p(u,2.08,.06),wb.p(u+.06,2.14,.06),wb.p(u+.05,2.24,.06)],.016,'eisen',(1.1,1.1,1.2),n=5)
-    return e.p(0,1.06,.82),am.p(0,1.09,0),k.p(0,1.0,-.05)
+    return e.p(0,1.06,.82),am.p(0,1.09,0),k.p(0,1.0,-.05),(hf,hp,hc,hx),lp
 # ---------- Eisdiele: Pavillon mit runden Ecken und Riesen-Eistuete ----------
 def eistuete(M,o,s):                             # o: Spitze der Waffel
     M.dreh(o,[(.03,0),(.30*s,1.0*s),(.60*s,2.0*s),(.64*s,2.12*s),(.70*s,2.14*s),(.70*s,2.40*s),(.62*s,2.44*s)],26,'putz',(1.18,.66,.26),glatt=True)
