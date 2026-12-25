@@ -386,4 +386,4 @@ Sie steht **neben** dem bisherigen Salzhafen (`3d/salzhafen.html`) und ist im Sp
 - **Voraussetzung:** ein Browser mit WebGPU (Safari ab iOS/iPadOS 26, Chrome, Edge). Sonst zeigt die Seite einen Hinweis mit dem Weg zum bisherigen Salzhafen.
 - **Größe:** etwa 49 MB, beim zweiten Besuch meist schon gespeichert. Die Grafikstufe stellt sich von selbst ein (Menü → Grafik).
 - Bauen und Prüfen: `3d/webgpu/bau/LIESMICH.md`, Herkunft der Vorlagen: `3d/webgpu/LIZENZEN.md`.
-- Weitere Städte in dieser Technik (als Nächstes Funkenstadt und Glutheim, je ein eigener Chat und Ordner): `3d/webgpu/AUFTRAG_NEUE_STADT.md`.
+- Weitere Städte in dieser Technik (als Nächstes Funkenstadt und Glutheim, danach Erzberg und Neonstadt, je ein eigener Chat und Ordner): `3d/webgpu/AUFTRAG_NEUE_STADT.md`.

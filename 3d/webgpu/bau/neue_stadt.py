@@ -2,10 +2,30 @@
 # Legt das Geruest fuer eine neue Stadt an:   python3 3d/webgpu/bau/neue_stadt.py funkenstadt Funkenstadt 3        -> 3d/webgpu-funkenstadt/
 # Es ist eine lauffaehige Kopie des neuen Salzhafens: src/ und bau/ gehoeren danach der neuen Stadt und werden Stueck fuer Stueck umgebaut.
 # Bilder und Netze kommen aus ../webgpu/assets, bis die Stadt eigene hat (bau/uebernehmen.sh legt nur ab, was anders ist als dort).
+# Auf einer fertigen Stadt aufbauen, mit allem was sie kann:   python3 3d/webgpu/bau/neue_stadt.py neonstadt Neonstadt 6 funkenstadt
 import os,re,shutil,subprocess,sys
-if len(sys.argv)!=4 or not re.fullmatch('[a-z]+',sys.argv[1]):sys.exit(open(__file__).read().split('import os')[0])
-kurz,name,nr=sys.argv[1:];A=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));Z=A+'-'+kurz
+if len(sys.argv) not in (4,5) or not re.fullmatch('[a-z]+',sys.argv[1]):sys.exit(open(__file__).read().split('import os')[0])
+kurz,name,nr,*vorlage=sys.argv[1:];A=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));Z=A+'-'+kurz
 if os.path.exists(Z):sys.exit('Gibt es schon: '+Z)
+if vorlage:   # ganzer Ordner der fertigen Stadt samt Bildern. Sie laeuft sofort, noch mit dem Inhalt der alten Welt; wo deren Nummer steht, zeigt die Liste am Ende
+    alt=vorlage[0];V=A+'-'+alt
+    if not os.path.isdir(V):sys.exit('Die Vorlage fehlt noch: '+V)
+    shutil.copytree(V,Z,ignore=shutil.ignore_patterns('__pycache__','STAND.md','README.md'));texte={}
+    for d,_,fs in os.walk(Z):
+        for f in fs:
+            if f.endswith(('.js','.mjs','.py','.sh','.json','.html','.md')):
+                p=os.path.join(d,f);s=open(p,encoding='utf8').read();n=s.replace('webgpu-'+alt,'webgpu-'+kurz)
+                if f=='index.html':n=re.sub('<title>.*?</title>',f'<title>Stoffmon · {name}</title>',n)
+                if f=='buendeln.mjs':n=re.sub(r'Stoffmon \w+ \(WebGPU\)',f'Stoffmon {name} (WebGPU)',n)
+                if n!=s:open(p,'w',encoding='utf8').write(n)
+                texte[os.path.relpath(p,Z)]=n
+    subprocess.run(['node',f'{Z}/bau/kern.mjs'],check=True);print(f'Angelegt: 3d/webgpu-{kurz}/ nach dem Vorbild von 3d/webgpu-{alt}/. Weiter:  3d/webgpu-{kurz}/bau/einrichten.sh <Arbeitsordner>')
+    a=re.search(r'loadCore\((\d+),',''.join(t for p,t in texte.items() if p.startswith('src/') and p!='src/kern.js')).group(1);spiel=set(re.findall(r'\w+',open(f'{A}/../../index.html',encoding='utf8').read()))
+    print(f'Hier steht noch die alte Welt {a}, gebraucht wird {nr} (ausserdem alles, was es nur in der alten Welt gab):')
+    for p,t in sorted(texte.items()):
+        w=set(re.findall(rf'loadCore\({a}|webgpu-{a}\b',t))|{x for x in re.findall(rf'\b(?!mp)(?:[clmuw]|[A-Za-z_]{{2,}}){a}(?:[A-Z_]\w*|end)?\b',t) if x.replace(a,nr) in spiel}
+        if w and p.startswith(('src/','bau/')) and p!='src/kern.js':print('  '+p+': '+' '.join(sorted(w)))
+    sys.exit()
 for d in ('src','bau'):shutil.copytree(f'{A}/{d}',f'{Z}/{d}',ignore=shutil.ignore_patterns('__pycache__','neue_stadt.py','inventar.mjs','vergleich.mjs','durch.js','durch_vergleich.py','LIESMICH.md'))
 shutil.copy(f'{A}/index.html',f'{Z}/index.html');os.makedirs(f'{Z}/assets')
 def rep(datei,*paare):
