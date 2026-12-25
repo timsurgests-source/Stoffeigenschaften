@@ -110,7 +110,7 @@ function tier(n,x,z){
 // ---------- Reaktionslabor: die Stadt klingt nur noch gedaempft durch das Fenster ----------
 const GERAET={kochen:[.34,1.3],flamme:[.26,1.2],sprudeln:[.60,1],rieseln:[.36,1],klicken:[.55,1],ruehren:[.50,1]},EINMAL={zuenden:.8,zischen:.7,platsch:.8,knacken:.8,schalter:.8};let bisher=new Set;
 function raum(n){
- drin=n==='labor';if(!c||!umw)return;const t=c.currentTime;umw.dumpf.frequency.setTargetAtTime(drin?430:18000,t,.12);umw.tuer.gain.setTargetAtTime(drin?.26:.55,t,.15);if(probe)lauf.uhr.setze(drin?.4:0,.2);
+ drin=n==='labor';if(!c||!umw)return;const t=c.currentTime;umw.dumpf.frequency.setTargetAtTime(drin?430:18000,t,.12);umw.tuer.gain.setTargetAtTime(drin?.42:.95,t,.15);if(probe)lauf.uhr.setze(drin?.4:0,.2);
 }
 function geraete(jetzt){
  if(!c||!probe||!an)return;
@@ -120,7 +120,7 @@ function geraete(jetzt){
 }
 function los(){
  if(!an||!ac())return;
- if(!umw){umw=c.createGain();umw.dumpf=c.createBiquadFilter();umw.dumpf.type='lowpass';umw.dumpf.frequency.value=18000;umw.dumpf.Q.value=.3;umw.tuer=gain(.55,aus);umw.connect(umw.dumpf);umw.dumpf.connect(umw.tuer);haus=gain(1,aus);tisch=gain(1.5,aus);tisch.connect(gain(.07,hall))}
+ if(!umw){umw=c.createGain();umw.dumpf=c.createBiquadFilter();umw.dumpf.type='lowpass';umw.dumpf.frequency.value=18000;umw.dumpf.Q.value=.3;umw.tuer=gain(.95,aus);umw.connect(umw.dumpf);umw.dumpf.connect(umw.tuer);haus=gain(1,aus);tisch=gain(1.5,aus);tisch.connect(gain(.07,hall))}
  melodie();if(!los.uhr)los.uhr=setInterval(()=>{melodie();stadtklang()},300);holt??=proben().catch(e=>{console.warn('Geräusche fehlen',e)});
 }
 effekte.rakete=l=>{if(!an||!c)return;const t=1.15+l/340,v=klemm(60/l,.2,1),pan=Math.random()*1.2-.6;zisch(.05,1,500,2.5,.018*v,2600);

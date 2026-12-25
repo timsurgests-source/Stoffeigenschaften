@@ -35,7 +35,7 @@ const T=(id,p)=>['tu',id,p||{}],V=(...ids)=>['labor',ids],KAP={
     if(rt.phase==='facts'){const n=rt.order.findIndex(i=>s.facts[i][1]&&!rt.sel.includes(i));return k(n>=0?'#rt-f'+n:'#rt-fchk')}if(rt.phase==='dec')return k('#rt-d'+(plan.rat%2));if(rt.phase==='why')return k('#rt-r'+rt.rorder.findIndex(i=>s.dec[rt.dec].r[i][1]==='fakt'));k('.ask [data-act=rtBack]')},
    finale(){const fi=ui().fi;if(fi.phase==='win')return k('#fi-end');if(fi.phase==='lose')throw Error('Finale verloren');k('#fi-o'+fi.opts.findIndex(o=>o[1]==='f'))},
    c3end(){aus.push('ABZEICHEN '+text(doc().querySelector('.win h2')));k('#c3end-on')},
-   lab3(){const L=ui().l3;if(L.phase==='list'){const x=plan.versuche?.shift();if(x)aus.push('VERSUCH '+x);return x?k('#x-'+x):k('.win-head .x:last-child')}
+   lab3(){const L=ui().l3;if(L.phase==='list'){if(plan.proben?.length)return k('#ap-'+plan.proben.shift());if(ab('heft'))return k('[data-act=heftOpen]');const x=plan.versuche?.shift();if(x)aus.push('VERSUCH '+x);return x?k('#x-'+x):k('.win-head .x:last-child')}
     if(L.phase==='safety'){const n=ev('SAFE3[EXP3_BY[UI.l3.x].safety].ok.map(t=>UI.l3.sOpts.indexOf(t))').find(i=>!L.sel.includes(i));return k(n===undefined?'#sf-ok':'#sf-'+n)}if(L.phase==='pred')return k('#pd-'+ev('EXP3_BY[UI.l3.x].predOk'));if(L.phase==='ready')return k('#l3-run');if(L.phase==='run')return;
     if(L.phase==='obs'){const t=ev('EXP3_BY[UI.l3.x].tests')?.find(t=>!L.seen[t.id]);if(t)return k('#t-'+t.id);if(L.test&&L.tp<1)return;return k('#l3-proto')}
     if(L.phase==='proto'){const r=ev('REAK_BY[EXP3_BY[UI.l3.x].reak]'),a=L.ans,sc=ev('UI.l3.schOpts.length?UI.l3.schOpts.indexOf(schemaText(EXP3_BY[UI.l3.x].reak)):-1');if(a.neu===null)return k('#pa-neu-'+(r.chem?'ja':'nein'));for(const x of r.en.length?r.en:['keine'])if(!a.en.includes(x))return k(`[data-act=l3En][data-arg="${x}"]`);if(r.chem&&!a.start)return k('#pa-st-'+r.start);if(sc>=0&&!a.schema)return k('#pa-sc-'+sc);return k('#l3-check')}
@@ -43,7 +43,8 @@ const T=(id,p)=>['tu',id,p||{}],V=(...ids)=>['labor',ids],KAP={
    enc(){const E=ui().enc;if(E.phase==='offer'){if(plan.weg){plan.weg=0;return k('#enc-flee')}const f=ev('REAK.filter(r=>S.c3.book[r.id]&&'+(plan.falsch?'!':'')+'(r.chem&&COND3[UI.enc.cond].f(r))).map(r=>r.id)');if(!f.length){aus.push('NICHTS PASST '+E.sp+' '+E.cond);return k('#enc-flee')}return k('#off-'+f[0])}if(E.phase==='catching')return;aus.push('FANG '+E.sp+' '+E.phase);k('#enc-ok')},
    duel(){const D=ui().duel;if(D.phase==='team'){if(!D.pick.length)return k('#dp-0');return k('#du-go')}if(D.phase==='act')return k('#du-typ');if(D.phase==='why')return k('#dw-'+D.why.findIndex(o=>+o[1]));if(D.phase==='event')return k('#de-'+D.evq.opts[0]);if(D.phase==='fb')return k('#du-next');if(D.phase==='pick')return k('[id^=dsw-]');aus.push('KAMPF '+D.phase);k('#du-end')},
    travel(){aus.push('BUS '+[...doc().querySelectorAll('.gbtn')].map(text).join(', '));k(doc().querySelector('#tr-no')?'#tr-no':'#win-close')},
-   aprobe3d(){throw Error('Alltagsprobe: eigener Schritt')},
+   aprobe3d(){const a=ui().ap;if(a.ph==='run')return;if(a.ph==='deut'){const i=a.ans.findIndex(x=>x===null);return k(i<0?'#ap-check':`#apq-${i}-0`)}if(a.ph==='done')aus.push('PROBE '+a.id);k({pred:'#apd-0',ready:'#ap-run',obs:'#ap-deut',done:'#ap-more'}[a.ph])},
+   heft3d(){aus.push('HEFT '+text(doc().querySelector('.lead')));k('[data-act=apBack]')},
   };
   // Ein Schritt weiter: Sprechblase der 3D-Welt, Tafel der 3D-Welt, Gespraech oder Fenster des Kerns
   const zustand=()=>JSON.stringify({rede:O.rede.classList.contains('an')&&redeText,tafel:O.tafel.classList.contains('an')&&text(O.tafel).slice(0,80),busy:K.B.busy(),fenster:ui().screen,rede2:ev('DLG?DLG.lines?.[DLG.i]?.t||"ja":""'),labor:labor.an,l3:ui().screen==='lab3'&&{...ui().l3,schOpts:0,sOpts:0,msgs:ui().l3.msgs?.length},blende:O.blende.style.opacity,plan});
@@ -65,7 +66,7 @@ const T=(id,p)=>['tu',id,p||{}],V=(...ids)=>['labor',ids],KAP={
    async rest(){aus.push('Kapitel '+K.B.kap())},
    async funde(){for(const d of spiel.dinge.filter(d=>d.art==='alltag')){plan={};await tun(d);if(!d.da)throw Error('Fund fehlt '+d.id)}},
    async truhen(){for(const d of spiel.dinge.filter(d=>d.art==='truhe')){plan={};if(K.B.chestOpen(d.nr))continue;await tun(d);if(!K.B.chestOpen(d.nr))throw Error('Truhe zu '+d.id)}},
-   async proben(){aus.push('Alltagsproben: '+JSON.stringify(ev('Object.keys(JSON.parse(localStorage.getItem("stoffmon3d-alltag")||"{}").w3||{}).length')))},
+   async proben(){plan={versuche:[],proben:['apfel','backpulver','toast','schoko'],heft:1};O.labor.click();await bis(()=>labor.an,'Labor an');await ruhe()},
    async fang(){const l=spiel.dinge.filter(d=>d.art==='mon'&&!d.weg);aus.push('Stoffmon '+l.map(d=>d.id).join(' '));for(const d of l){plan={};await tun(d)}if(l[0]){plan={weg:1};await tun(l[0]);plan={falsch:1};await tun(l[0])}},
   };
   window.mach=async([art,...a])=>{aus=[];await MACH[art](...a);await ruhe();const c=K.B.S().c3;return{aus,kap:K.B.kap(),bild:geschichte.n,p:{...c.p},buch:Object.keys(c.book).length,fotos:Object.keys(c.fotos).length,medal:c.medal,ziel:document.querySelector('#auftrag span')?.textContent,beutel:K.B.beutel(),team:K.B.S().team.map(m=>m.sp+m.lvl).join(' '),fehler:W.fehler||''}};

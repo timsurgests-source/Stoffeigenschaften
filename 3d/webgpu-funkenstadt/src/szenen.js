@@ -19,7 +19,7 @@ const BILD={ // Ort der Funken; Einstellungen: von [Ort, Blickpunkt] nach [Ort, 
 // Schnitt auf den ersten Ort, dann langsam weiter zum zweiten. Gibt eine Funktion zurueck, die die Fahrt beendet
 function fahrt([p0,z0],[p1,z1],sek,fov,mitHeld){
  const a=V(p0),b=V(p1),c=V(z0),d=V(z1),k={p:a.clone(),z:c.clone(),fov,ohneHeld:!mitHeld};let t=0;schau(k,true);
- const f=dt=>{t=Math.min(1,t+dt/sek);const w=t*t*(3-2*t);k.p.lerpVectors(a,b,w);k.z.lerpVectors(c,d,w)};W.takt.push(f);return()=>W.takt.splice(W.takt.indexOf(f),1);
+ const f=dt=>{t=Math.min(1,t+dt/sek);const w=t*t*(3-2*t);k.p.lerpVectors(a,b,w);k.z.lerpVectors(c,d,w)};W.takt.push(f);return()=>{const i=W.takt.indexOf(f);if(i>=0)W.takt.splice(i,1)};
 }
 export async function kapitelSzene(k){
  const [f,...bilder]=BILD[k];let halt;spiel.szene=true;O.hud.classList.remove('an');
@@ -47,7 +47,7 @@ export async function finale(){
   await warte(1500);turm();Ton.spiel('strom');jubel=1;for(const f of spiel.leute)f.spiele('Greet');await warte(2200);await rede('Funkenstadt',['Der Funkenturm erwacht. Blitze springen über, und hoch oben brennt das Ewige Licht!']);
   // 2. Ein Lichtball loest sich aus der Kugel, gleitet herab und wird zu Energeon
   const [x,z]=LICHT,y=steh(x,z),ort=V([x,y+.6,z]);
-  await blende(async()=>{halt();{const [a,b]=freierOrt([-2.3,11.4]),h=spiel.held;h.pos.set(a,steh(a,b),b);h.dreh=Math.atan2(x-a,z-b);h.schaut=ort;h.neu=true}halt=fahrt([[-1.5,4.1,16.6],[0,8.4,8]],[[-.9,3.95,13.6],[.15,3.05,9.6]],3.6,50,1);await warte(300)});
+  await blende(async()=>{halt();{const [a,b]=freierOrt([-2.3,11.4]),h=spiel.held;h.pos.set(a,steh(a,b),b);h.dreh=Math.atan2(x-a,z-b);h.schaut=ort;h.neu=true}halt=fahrt([[-1.5,4.1,16.6],[0,8.4,8]],[[-.9,3.95,13.6],[.15,2.5,9.6]],3.6,50,1);await warte(300)});
   lichtbahn(ort);await warte(2500);if(e){e.pos.set(x,y,z);e.dreh=Math.atan2(-.9,3.8);e.sicht=true;e.neu=true;e.spiele('Greet');GLUT[2].p.value.set(x-.8,y+2.3,z+1.9)}funken(ort,1.8);Ton.spiel('catch');await warte(1100);
   await rede('Funkenstadt',['Aus dem Licht tritt Energeon hervor. Es gehört jetzt zu deinem Team.']);
   // 3. Blick ueber die ganze Stadt mit grossem Feuerwerk
