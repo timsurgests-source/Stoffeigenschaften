@@ -254,10 +254,19 @@ def auto(M,x,y,z,g,farbe=(.62,.055,.04),dach=(.78,.72,.58),heben=0.):         # 
     # Kabine
     K=[(-1.22,.40,.96,1.06),(-1.02,.54,.95,1.26),(-.72,.58,.95,1.38),(-.30,.60,.95,1.43),(.10,.60,.95,1.42),(.42,.575,.95,1.34),(.66,.54,.95,1.18),(.86,.50,.95,1.02)];ko=lambda b,u0,o,n=16:[(-(b+(1-abs(math.sin(a)))*.10)*math.copysign(abs(math.cos(a))**.55,math.cos(a)),u0+(o-u0)*abs(math.sin(a))**.62) for a in np.linspace(0,math.pi,n+1)]
     haut(M,[[P(u,v,w) for w,v in ko(b,a,o)] for u,b,a,o in K],'putz',A_(*dach),LACK,mitte=P(-.2,1.0,0))
-    def scheibe(Q,nr):                              # Glas dicht vor der Kabine: Q=[u0,u1,v0,v1] je Seite
-        q=[P(*p) for p in Q];c=sum(q)/len(q);nn=ein(np.cross(q[1]-q[0],q[2]-q[0]));nn=nn if nn@(c-P(-.2,1.1,0))>0 else -nn;q=[p+nn*.014 for p in q];q=q if np.cross(q[1]-q[0],q[2]-q[0])@nn>0 else q[::-1];M.add(q,nn,[(0,0)]*len(q),sum([[0,i,i+1] for i in range(1,len(q)-1)],[]),'putz',(.9,1.,.5),DUNKEL);M.rohr(q+[q[0]],.012,'lack',ch,n=4,extra=BLANK)
-    for s in (-1,1):scheibe([(-.16,1.05,s*.665),(.52,1.05,s*.63),(.30,1.30,s*.575),(-.12,1.34,s*.59)],s);scheibe([(-.24,1.05,s*.665),(-.86,1.05,s*.62),(-.72,1.27,s*.575),(-.22,1.34,s*.59)],s)
-    scheibe([(.80,1.03,-.42),(.80,1.03,.42),(.50,1.29,.40),(.50,1.29,-.40)],0);scheibe([(-1.17,1.07,-.32),(-1.17,1.07,.32),(-.93,1.27,.34),(-.93,1.27,-.34)],0)
+    # Glas liegt gewoelbt dicht auf der Kabine: haut_w = halbe Breite in Hoehe v, haut_v = Hoehe im Abstand w von der Mitte
+    form=lambda u:[float(np.interp(u,[k[0] for k in K],[k[i] for k in K])) for i in (1,2,3)]
+    def haut_w(u,v):b_,u0,o=form(u);q=min(1.,max(0.,(v-u0)/(o-u0)))**(1/.62);return (b_+(1-q)*.10)*max(0.,1-q*q)**.275
+    def haut_v(u,w):b_,u0,o=form(u);a=np.linspace(0,math.pi/2,160);q=np.sin(a);return u0+(o-u0)*float(np.interp(-abs(w),-(b_+(1-q)*.10)*np.cos(a)**.55,q**.62))
+    def scheibe(Q,punkt,n=5,m=4):                   # Q = vier Ecken, die punkt auf die Kabine legt
+        G=np.array([[P(*punkt(*[(1-j/m)*((1-i/n)*Q[0][k]+i/n*Q[1][k])+j/m*((1-i/n)*Q[3][k]+i/n*Q[2][k]) for k in (0,1)])) for i in range(n+1)] for j in range(m+1)]);N_=np.cross(np.gradient(G,axis=1),np.gradient(G,axis=0));N_/=np.linalg.norm(N_,axis=-1,keepdims=True)+1e-9;r_=np.sign(((G-P(-.2,1.0,0))*N_).sum());N_*=r_;G=G+N_*.014
+        I=[]
+        for j in range(m):
+            for i in range(n):a=j*(n+1)+i;I+=[a,a+1,a+n+2,a,a+n+2,a+n+1]
+        I=np.array(I).reshape(-1,3);M.add(G.reshape(-1,3),N_.reshape(-1,3),[(i/n*.7,j/m*.3) for j in range(m+1) for i in range(n+1)],I if r_>0 else I[:,::-1],'putz',(.9,1.,.5),DUNKEL);M.rohr([*G[0],*G[1:,-1],*G[-1,::-1][1:],*G[::-1,0][1:]],.012,'lack',ch,n=4,extra=BLANK)
+    for s in (-1,1):
+        for Q in ([(-.16,1.07),(.56,1.07),(.32,1.29),(-.14,1.345)],[(-.24,1.07),(-.88,1.07),(-.72,1.29),(-.23,1.345)]):scheibe(Q,lambda u,v:(u,v,s*haut_w(u,v)))
+    scheibe([(.80,-.40),(.80,.40),(.47,.37),(.47,-.37)],lambda u,w:(u,haut_v(u,w),w),8);scheibe([(-1.16,-.32),(-1.16,.32),(-.90,.34),(-.90,-.34)],lambda u,w:(u,haut_v(u,w),w),6)
     for u in (-1.02,1.06):
         for s in (-1,1):
             haut(M,[[P(u+math.cos(a)*(.335+d),.32+math.sin(a)*(.335+d),s*w) for w,d in ((.56,.05),(.70,.055),(.79,.035),(.815,-.02))] for a in np.linspace(-.25,math.pi+.25,15)],'putz',fa*.95,LACK,mitte=P(u,.32,s*.6),rueck=.35);o=P(u,.285,s*.62);ax=f.w*s;M.dreh(o,[(0,-.05),(.24,-.05),(.28,-.03),(.285,.0),(.285,.10),(.27,.13),(.19,.14)],20,'putz',sw,achse=ax);M.dreh(o,[(.19,.135),(.15,.11),(.10,.13),(.05,.155),(0,.16)],16,'lack',ch,achse=ax,extra=BLANK)
@@ -265,7 +274,7 @@ def auto(M,x,y,z,g,farbe=(.62,.055,.04),dach=(.78,.72,.58),heben=0.):         # 
         o=P(1.50,.72,s*.47);M.dreh(o,[(0,-.10),(.09,-.06),(.11,.0),(.115,.05),(.10,.06)],16,'lack',ch,achse=f.u,extra=BLANK);M.dreh(o,[(.10,.05),(.08,.075),(0,.09)],14,'putz',(1.7,1.6,1.35),achse=f.u,extra=LACK);M.dreh(P(-1.60,.70,s*.44),[(.055,0),(.045,.035),(0,.045)],12,'putz',(1.3,.08,.05),achse=-f.u,extra=LACK)
         M.rohr([P(-.40,.80,s*.758),P(-.28,.80,s*.765)],.012,'lack',ch,n=6,extra=BLANK)
     for u,s in ((1.74,1),(-1.76,-1)):M.rohr([P(u-s*.22,.42,-.66),P(u,.42,-.45),P(u+s*.03,.42,0),P(u,.42,.45),P(u-s*.22,.42,.66)],.035,'lack',ch,n=8,extra=BLANK)
-    q=F(P(1.72,.60,0),-f.w*1.,f.v);M.kasten(q,-.17,.17,-.05,.03,-.02,.03,'lack',ch,fase=.01,extra=BLANK);q=F(P(-1.735,.54,0),f.w,f.v);M.kasten(q,-.20,.20,-.05,.05,0,.012,'putz',WEISS_,ohne='w');schrift(M,q,'FU · 2 O',0,0,.055,'putz',(.03,.03,.03),w=.012,d=.002,font=SANS)
+    q=F(P(1.72,.60,0),-f.w*1.,f.v);M.kasten(q,-.17,.17,-.05,.03,-.02,.03,'lack',ch,fase=.01,extra=BLANK);q=F(P(-1.735,.54,0),f.w,f.v);M.kasten(q,-.20,.20,-.05,.05,0,.012,'putz',WEISS_,ohne='w');schrift(M,q,'NE · 10',0,0,.055,'putz',(.03,.03,.03),w=.012,d=.002,font=SANS)
     # Auspuff mit Katalysator unter dem Heck
     M.rohr([P(.3,.27,.18),P(-.55,.25,.20)],.028,'lack',(.55,.54,.52),n=8);M.dreh(P(-.55,.25,.20),[(.03,0),(.10,.07),(.115,.12),(.115,.44),(.10,.49),(.03,.56)],14,'lack',(1.05,.78,.42),achse=-f.u,extra=BLANK);M.rohr([P(-1.1,.25,.20),P(-1.45,.26,.24),P(-1.86,.27,.24)],.028,'lack',(.55,.54,.52),n=8);return P(-.85,.25,.20)
 # ---------- Park ----------

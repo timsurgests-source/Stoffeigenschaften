@@ -15,7 +15,7 @@ def natriumlaterne(M,x,z,g,f):                    # sechseckiger Fuss, schlanker
     b=[o+v3(0,5.4,0)]+[o+d*(1.45*(1-math.cos(a)))+v3(0,5.4+.95*math.sin(a),0) for a in np.linspace(0,1.45,8)[1:]]+[o+d*1.62+v3(0,6.32,0)];M.rohr(b,.045,'lack',EISEN,n=8,extra=LACK);M.rohr([o+v3(0,5.0,0),o+d*.35+v3(0,5.55,0),o+d*.75+v3(0,6.02,0)],.018,'lack',(.5,.35,.18),n=5,extra=BLANK)
     k=o+d*1.75+v3(0,6.02,0);M.dreh(k,[(.47,.0),(.49,.05),(.30,.23),(.10,.31),(.07,.42),(0,.46)],6,'lack',EISEN,extra=LACK,glatt=False);M.dreh(k,[(.46,.0),(.28,.20),(0,.24)][::-1],6,'lack',(1.2,.8,.35),glatt=False)
     with gruppe(M,1,f):M.dreh(k,[(0,-.25),(.18,-.21),(.31,-.11),(.365,.02)],12,'putz',NATRIUM,extra=LAMPE);licht(M,k+v3(0,-.32,0),2.3,NATRIUM,reich=26.,richt=(d[0]*.12,-1,0),schein=1.5,weich=.14)
-    M.kasten(rahmen(x,Y,z,0),-.11,.11,.30,.62,.24,.262,'lack',(.16,.16,.18),fase=.004,ohne='w')
+    k=rahmen(x,Y,z,90);M.kasten(F(k.p(0,.12,.294),k.u,ein(k.v*.74-k.w*.121)),-.10,.10,.14,.48,-.01,.016,'lack',(.16,.16,.18),fase=.004,ohne='w')     # Klappe auf einer Seite des sechseckigen Fusses
     q=rahmen(x,Y,z,180 if g==0 else 0);M.kasten(q,-.17,.17,1.63,1.97,.05,.095,'lack',(.05,.05,.06),fase=.01)                  # Schild mit der Kachel des Natriums, der Strasse zugewandt
     with gruppe(M,1,f):elementkachel(M,q,0,1.80,.32,11,w=.098,farbe=NATRIUM)
     if abs(x-orte.ALLTAG['laterne'][0])<.2 and abs(z-orte.ALLTAG['laterne'][2])<.2:ALLTAG['laterne']=q.p(0,1.80,.10)
@@ -230,7 +230,7 @@ def salzberg(M):
     f=rahmen(TOR['x'],Y,TOR['z'],180);b,h=TOR['b'],TOR['h'];oben=lambda u:float(bergform(TOR['x']-.05,TOR['z']-u))+.25     # Stirnwand mit Tor
     U=np.linspace(-6.4,6.4,33);p=Polygon([(-6.4,-.2)]+[(6.4,-.2)]+[(u,max(.3,oben(u))) for u in U[::-1]]).buffer(0);q_=Polygon(torprofil());M.flaeche(f,p.difference(unary_union([q_,Box(-b/2,-.3,b/2,0)])),'quader',(1.15,1.08,1.06),raster=1.2);M.leibung(f,q_,0,-.85,'quader',(1.0,.95,.93))
     for u,v in zip(U[::2],U[2::2]):M.kasten(F(f.p(u,oben(u),-.15),ein(f.u*(v-u)+f.v*(oben(v)-oben(u))),(0,1,0)),0,math.hypot(v-u,oben(v)-oben(u)),-.10,.18,-.25,.32,'quader',(1.25,1.2,1.18),fase=.03,ohne='w')
-    for s in (-1,1):M.kasten(f,s*(b/2+.32)-.26,s*(b/2+.32)+.26,-.1,3.2,-.1,.24,'quader',(1.3,1.25,1.2),fase=.03,ohne='wv');so.werke.wandlampe(M,f.p(s*(b/2+1.4),2.7,0),f.w,LAMPE,1.3);licht(M,f.p(s*(b/2+1.4),2.2,.9),.8,WARM,reich=12.,richt=f.w*.4-f.v,schein=.7)
+    for s in (-1,1):M.kasten(f,s*(b/2+.32)-.26,s*(b/2+.32)+.26,-.1,3.2,-.1,.24,'quader',(1.3,1.25,1.2),fase=.03,ohne='wv');so.werke.wandlampe(M,f.p(s*(b/2+1.4),2.7,0),f.w,LAMPE,1.3);licht(M,f.p(s*(b/2+1.4),2.2,.9),.42,WARM,reich=12.,richt=f.w*.4-f.v,schein=.7)
     with gruppe(M,0):M.kasten(f,-3.6,3.6,4.55,5.55,.02,.18,'lack',(.05,.05,.06),fase=.03,ohne='w');neonschrift(M,f.ab(0,0,.18),'SALZHÖHLE',0,5.02,.62,(1.,.52,.42),w=.07,licht_=1.5,hinten=.012)
     with gruppe(M,2):                              # Flutlicht: der Berg strahlt weiss und blau ueber die Stadt
         for x,z,fa,s in ((-73.,-9.,(.55,.80,1.),4.),(-73.,13.,(.55,.80,1.),4.),(-86.,-25.,(.75,.50,1.),4.),(-86.,23.5,(.75,.50,1.),4.),(-79.,-19.,(.55,.80,1.),4.),(-79.,18.,(.55,.80,1.),4.)):
@@ -267,7 +267,7 @@ def hoehle(M):                                    # Halle unter dem Salzberg: Ku
     q_=Polygon(torprofil(.02));g=rahmen(TOR['innen']-.25,Y,tz,0);a_=Polygon([(-tb-1.3,-.2),(tb+1.3,-.2),(tb+1.3,2.6),(tb+.5,th+1.1),(-tb-.5,th+1.1),(-tb-1.3,2.6)]);M.flaeche(g,a_.difference(unary_union([q_,Box(-tb-.05,-.3,tb+.05,0)])),'quader',(1.10,1.02,1.0),raster=1.);M.leibung(g,q_,0,-.3,'quader',(1.0,.95,.93));M.leibung(g,a_,0,-2.6,'quader',(1.05,.98,.96),aussen=True)      # gemauerter Bogen am Eingang der Halle
     for x in (-76.4,-79.6,-82.1):                 # Holzausbau im Gang
         for s in (-1,1):M.balken(v3(x,Y-.1,tz+s*(tb-.28)),v3(x,Y+3.3,tz+s*(tb-.42)),.22,.22,layer='planken',tint=(1.1,.9,.72))
-        M.balken(v3(x,Y+3.35,tz-tb+.15),v3(x,Y+3.35,tz+tb-.15),.24,.24,layer='planken',tint=(1.1,.9,.72));o=v3(x,Y+3.2,tz);M.rohr([o,o-v3(0,.25,0)],.012,'eisen',(.5,.5,.5),n=4);M.dreh(o-v3(0,.52,0),[(.0,0),(.09,.03),(.10,.20),(.05,.27)],10,'putz',(1.,.62,.30),extra=LAMPE);licht(M,o-v3(0,.45,0),.34,WARM,reich=10.,schein=.8,frei=.3)
+        M.balken(v3(x,Y+3.35,tz-tb+.15),v3(x,Y+3.35,tz+tb-.15),.24,.24,layer='planken',tint=(1.1,.9,.72));o=v3(x,Y+3.2,tz);M.rohr([o,o-v3(0,.25,0)],.012,'eisen',(.5,.5,.5),n=4);M.dreh(o-v3(0,.52,0),[(.0,0),(.09,.03),(.10,.20),(.05,.27)],10,'putz',(1.,.62,.30),extra=LAMPE);licht(M,o-v3(0,.45,0),.12,WARM,reich=10.,schein=.8,frei=.3)
     q=np.random.default_rng(3);rand=[]
     for i,a in enumerate(np.linspace(.42,2*math.pi-.42,17)):        # Kristallgruppen am Rand der Halle
         r=q.uniform(.86,.95);p=(cx+math.cos(a)*H_['rx']*r,Y-.1,cz+math.sin(a)*H_['rz']*r);fa,g,st=((NATRIUM,0,.26),((.55,.12,1.),0,.30),((1.,.07,.03),0,.25),((.35,.75,1.),2,.36),((1.,.40,.55),2,.36))[i%5];wuerfelgruppe(M,p,q.uniform(.75,1.35),40+i,(1.03,.95,.94),(fa,g,st),7,(-math.cos(a)*1.5,.2,-math.sin(a)*1.5))
@@ -329,7 +329,7 @@ def baue(teil,soll,boden):
         for s,L in ((-1,((-27.,.4),(-43.6,.4))),(-1,((-48.4,.4),(-71.,.4))),(1,((-27.,5.6),(-71.,5.6)))):bordstein(M,[*L],boden,h=.07,b=.16,seite=s)
         auto(M,-35.5,Y,1.75,0,(.42,.25,.05),(.40,.38,.33));gullydampf(M,-52.5,3.2);muell(M,-37.8,8.2,180);salzlager(M)
     if soll('feld'):M=teil('feld',67);neonfeld(M);[kugellampe(M,x,z,0,3.6,.7) for x,z in ((20.4,54.4),(60.2,29.))]
-    if soll('bad'):schwimmbad(teil('bad',68));M=teil('bad');[kugellampe(M,x,z,0,3.6,.7) for x,z in ((-17.,49.4),(-27.,80.))]
+    if soll('bad'):schwimmbad(teil('bad',68));M=teil('bad');[kugellampe(M,x,z,0,3.6,.7) for x,z in ((-17.,49.4),(-27.,80.),(-53.,39.),(-36.,39.))]
     if soll('salz'):salzberg(teil('salzberg',69));hoehle(teil('hoehle',70))
     if soll('bus'):bus(teil('bus',23),F((pl.BUS['x'],Y+.02,pl.BUS['z']-.0),(1,0,0),(0,1,0)))
     for i,(x,z,g) in orte.TRUHEN.items():
