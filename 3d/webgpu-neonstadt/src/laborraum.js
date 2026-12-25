@@ -10,7 +10,7 @@ const V=(x,y,z)=>new T.Vector3(x,y,z),GRAD=Math.PI/180;
 export const raum={szene:null,takt:[],an:false,flammen:[],info:null,umgebung:uniform(1)};
 // Licht je Tageszeit: Sonnenhoehe, Farben, Raumleuchten, Tischlampe, Faktor fuer den Blick aus dem Fenster, Belichtung, Farbstimmung
 export const LICHT={
- nacht:{hoehe:22,sonne:[.95,.34,.62],him:[.62,.34,.80],lampe:.42,tisch:.95,draussen:1.6,strahl:.55,belichtung:1.4,grad:{kontrast:1.06,satt:1.08,warm:[1.01,1,.99],schatten:[.97,.99,1.05]}},
+ nacht:{hoehe:22,sonne:[.62,.22,.42],him:[.62,.34,.80],lampe:.42,tisch:.95,draussen:1.6,strahl:.55,belichtung:1.4,grad:{kontrast:1.06,satt:1.08,warm:[1.01,1,.99],schatten:[.97,.99,1.05]}},
  abend:{hoehe:11,sonne:[1.7,.74,.44],him:[1.5,1.35,2.0],lampe:.40,tisch:.90,draussen:1.0,strahl:1.2,belichtung:1.4,grad:{kontrast:1.07,satt:1.08,warm:[1.01,1,.98],schatten:[.97,1,1.05]}},
  mittag:{hoehe:34,sonne:[8.0,7.6,6.8],him:[4.6,5.2,5.9],lampe:.16,tisch:.40,draussen:.50,strahl:.35,belichtung:1.3,grad:{kontrast:1.06,satt:1.12,warm:[1.01,1,.99],schatten:[.99,1,1.02]}},
  abendrot:{hoehe:8,sonne:[3.6,1.45,.55],him:[2.2,1.5,1.5],lampe:.36,tisch:.85,draussen:.55,strahl:.7,belichtung:1.4,grad:{kontrast:1.06,satt:1.08,warm:[1.02,1,.97],schatten:[1,.99,1.03]}},
@@ -46,7 +46,7 @@ function wandMaterial(A_,N_,tafelT){
   .ElseIf(art.equal(4),()=>{const k=tafelT.sample(q).grad(t.dx,t.dy).toVar();em.assign(k.rgb.mul(k.a).mul(1.15).mul(L.dimm));r.assign(mix(.05,.16,f.g))})   // schwarzes Glas, mit Leuchtstift beschrieben
   .ElseIf(art.equal(6),()=>{const k=fliese(q,vec2(.20,.10),.5,.0016,.007,.10);c.assign(mix(c.mul(mix(.72,1.35,k.h)).mul(mix(.85,1.1,f.g)),vec3(.12,.155,.165).mul(mix(.6,1.1,f.r)),k.fg));r.assign(mix(mix(.10,.24,k.h2),.9,k.fg));n.assign(t.neu(k.n))})
   .ElseIf(art.equal(7),()=>{const k=fliese(q,vec2(.60),0,.0016,.004,.012),d=S.r.sample(P.xz.mul(.9)).toVar();c.assign(mix(c.mul(mix(.86,1.10,k.h)).mul(mix(.86,1.06,d.r)),vec3(.030,.036,.044),k.fg));r.assign(mix(mix(.11,.30,d.g),.9,k.fg));n.assign(t.neu(k.n))})   // grosse, glatte Bodenplatten
-  .ElseIf(art.equal(8),()=>{const g=P.xz.add(P.y.mul(.7)),a=S.r.sample(g.mul(3.1)).toVar(),b=S.r.sample(g.mul(17)).toVar();c.mulAssign(mix(.93,1.05,a.r).mul(mix(1,.62,smoothstep(.70,.82,b.b))).mul(mix(1,1.35,smoothstep(.72,.84,b.a))));r.assign(mix(.15,.30,a.g))})   // Keramikplatte mit feinen Punkten
+  .ElseIf(art.equal(8),()=>{const g=P.xz.add(P.y.mul(.7)),a=S.r.sample(g.mul(3.1)).toVar(),b=S.r.sample(g.mul(29)).toVar();c.mulAssign(mix(.93,1.05,a.r).mul(mix(1,.76,smoothstep(.70,.82,b.b))).mul(mix(1,1.22,smoothstep(.72,.84,b.a))));r.assign(mix(.24,.40,a.g))})   // Keramikplatte mit feinen Punkten
   .ElseIf(art.equal(9),()=>{const v=abs(dot(t.N,V_)).toVar();em.assign(c.mul(mix(.9,3.4,pow(v,1.6))).add(vec3(.5).mul(smoothstep(.80,1,v)).mul(luminance(c))).mul(L.dimm));c.assign(vec3(.03));r.assign(.10)})   // Leuchtroehre
   .ElseIf(art.equal(10),()=>{const v=abs(dot(t.N,V_)).toVar();em.assign(c.mul(mix(.16,.62,v)).mul(mix(.8,1.15,f.r)).mul(L.dimm));c.mulAssign(.10);r.assign(.05)})   // leuchtende Loesung im Glas
   .ElseIf(art.greaterThanEqual(128),()=>{r.assign(mix(.20,.42,f.b))});
@@ -130,7 +130,7 @@ function kreideTafel(){
 }
 // ---------- Licht nach Tageszeit ----------
 export function raumLicht(n){
- const z=raum.z=LICHT[n]||LICHT.abend,h=z.hoehe*GRAD,az=161*GRAD,d=L.richtung.value.set(Math.cos(az)*Math.cos(h),Math.sin(h),Math.sin(az)*Math.cos(h));
+ const z=raum.z=LICHT[n]||LICHT.abend,h=z.hoehe*GRAD,az=138*GRAD,d=L.richtung.value.set(Math.cos(az)*Math.cos(h),Math.sin(h),Math.sin(az)*Math.cos(h));
  raum.sonne.position.copy(raum.sonne.target.position).addScaledVector(d,7);const s=Math.max(...z.sonne);raum.sonne.color.setRGB(...z.sonne.map(v=>v/s));L.sonne.value.setRGB(...z.sonne);L.him.value.setRGB(...z.him);
  L.lampe.value.copy(ROEHREN).multiplyScalar(z.lampe*2.4);L.tisch.value.copy(LAMPE).multiplyScalar(z.tisch);L.strahl.value=z.strahl;L.draussen.value=z.draussen;
  const [a,b,c]=raum.tischLicht;for(const q of ['r','g','b'])L.streu.value[q]=L.him.value[q]*a+L.sonne.value[q]*(b+.02)+L.lampe.value[q]*c+L.tisch.value[q]*.42;raum.streu0=L.streu.value.clone();raum.s0=s;raumDimmen(1,1);

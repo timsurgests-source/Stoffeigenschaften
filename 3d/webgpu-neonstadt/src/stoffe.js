@@ -1,6 +1,6 @@
-// Reaktionslabor: wie Glas, Fluessigkeiten, Koerner, Dampf, Glut und Flammen aussehen. Dazu Gefaesse, die ihren Inhalt selbst richtig hoch fuellen
+// Elementlabor: wie Glas, Fluessigkeiten, Gase, Dampf, Alkalimetalle, Iod und Flammen aussehen. Dazu Gefaesse, die ihren Inhalt selbst richtig hoch fuellen
 import * as T from 'three/webgpu';
-import {Fn,If,Loop,vec2,vec3,vec4,float,attribute,varying,uv,mix,max,min,dot,smoothstep,clamp,normalize,cameraViewMatrix,cameraProjectionMatrix,cameraPosition,positionWorld,positionLocal,positionView,normalWorldGeometry,normalLocal,modelWorldMatrix,faceDirection,pow,select,uniform,reflect,refract,length,abs,exp,sin,cos,fract,floor,hash,screenUV,atan,sqrt,step,vertexColor,dFdx,dFdy,struct} from 'three/tsl';
+import {Fn,If,Loop,vec2,vec3,vec4,float,attribute,varying,uv,mix,max,min,dot,smoothstep,clamp,normalize,cameraViewMatrix,cameraProjectionMatrix,cameraPosition,positionWorld,positionLocal,positionView,normalWorldGeometry,normalLocal,modelWorldMatrix,modelWorldMatrixInverse,interleavedGradientNoise,screenCoordinate,luminance,faceDirection,pow,select,uniform,reflect,refract,length,abs,exp,sin,cos,fract,floor,hash,screenUV,atan,sqrt,step,vertexColor,dFdx,dFdy,struct} from 'three/tsl';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {W,U,klemm,zufall,funkeln} from './welt.js';
 import {S} from './schichten.js';
@@ -59,7 +59,7 @@ let _glas=[];export function glas(voll=0){if(_glas[voll])return _glas[voll];cons
 // Volumen als geschlossenes Netz; alles ueber dem Pegel wird weggelassen, durch die Oeffnung sieht man dann die Oberflaeche. Der Hintergrund wird wie durch eine runde Linse gebrochen
 let _fl;export function fluessig(){if(_fl)return _fl;const m=_fl=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:true,side:T.DoubleSide,fog:false});m.blending=T.NoBlending;
  // peg = Pegel (Welt), Schichtgrenze, Kochen, fester Radius | a1/a2 = Schluckvermoegen unten/oben + Truebung | tr = Farbe der Truebung + Hoehe, ab der es klar ist | ex = Emulsion, Wirbel, Schlieren, 1 = Kugelform
- const v4=()=>new T.Vector4(),peg=objekt(v4(),'peg'),a1=objekt(v4(),'a1'),a2=objekt(v4(),'a2'),tr=objekt(v4(),'tr'),ex=objekt(v4(),'ex'),lok=varying(positionLocal,'vFlLok');
+ const v4=()=>new T.Vector4(),peg=objekt(v4(),'peg'),a1=objekt(v4(),'a1'),a2=objekt(v4(),'a2'),tr=objekt(v4(),'tr'),ex=objekt(v4(),'ex'),fk=objekt(v4(),'fk'),fa=objekt(v4(),'fa'),lok=varying(positionLocal,'vFlLok');   // fk = Farbwolke: Ort x/z (Welt), Groesse, Staerke | fa = was sie schluckt, w = wie ungleich die Farbe verteilt ist
  m.outputNode=Fn(()=>{const P=positionWorld,t_=U.zeit,win=atan(lok.x,lok.z).toVar(),n0=S.r.sample(P.xz.mul(7.1).add(vec2(t_.mul(.35),t_.mul(.27)))).toVar(),well=n0.g.sub(.5).mul(peg.z.mul(.012).add(ex.y.mul(.004)));P.y.greaterThan(peg.x.add(well)).discard();
   const d=normalize(P.sub(cameraPosition)).toVar(),vorn=faceDirection.greaterThan(0).toVar(),oben=vorn.not(),Eo=cameraPosition.add(d.mul(peg.x.sub(cameraPosition.y).div(d.y.min(-.0001)))).toVar(),E=select(oben,Eo,P).toVar();
   const rip=S.r.sample(Eo.xz.mul(5.3).add(vec2(t_.mul(.5),t_.mul(-.4)))).rg.sub(.5).mul(peg.z.mul(1.5).add(ex.y.mul(.5)).add(.03)),Ng=normalize(normalWorldGeometry).toVar(),N=select(oben,normalize(vec3(rip.x,1,rip.y)),Ng).toVar();
@@ -72,6 +72,9 @@ let _fl;export function fluessig(){if(_fl)return _fl;const m=_fl=new T.MeshBasic
   const y=E.y.add(select(oben,float(-.0005),float(0))),ob=smoothstep(-.0006,.0006,y.sub(peg.y)).toVar(),a=mix(a1,a2,ob).toVar(),q=vec2(win.mul(.052),lok.y).toVar();
   const zelle=(k,v,s)=>{const p=q.mul(k).add(vec2(t_.mul(v).add(ex.y.mul(t_).mul(k*.05)),t_.mul(s))).toVar(),i=floor(p),f=fract(p).sub(.5),j=i.sub(floor(i.div(97)).mul(97)),h=hash(j.dot(vec2(1,97)).add(k)),o=vec2(h.sub(.5),fract(h.mul(17.3)).sub(.5)).mul(.5),r=mix(.10,.42,fract(h.mul(91.7)));return vec2(smoothstep(r,r.mul(.6),length(f.sub(o))),fract(h.mul(7.7)))};
   const em=ex.x.toVar(),tf=vec2(0).toVar();If(em.greaterThan(.004),()=>{const b1=zelle(95,.10,-.05),b2=zelle(210,-.13,.09);tf.assign(vec2(max(b1.x,b2.x),b1.y));const g=mix(vec4(1.3,3.2,15,34),vec4(1.1,3.2,18,9),tf.x);a.assign(mix(a,g,em))});
+  // Farbe, die sich gerade erst verteilt: Wolke um einen Ort und Schlieren
+  const Fo=E.xz.add(di.xz.mul(weg.min(.09).mul(.5))).toVar(),w1=S.r.sample(Fo.mul(8.5).add(vec2(t_.mul(.05),t_.mul(-.04)))).toVar(),w2=S.r.sample(Fo.mul(23).add(w1.rg.mul(.35))).toVar(),ab_=Fo.sub(fk.xy).add(w2.rg.sub(.5).mul(.045)).div(fk.z.max(.001)),wo=exp(dot(ab_,ab_).negate()).mul(fk.w);
+  a.assign(vec4(a.xyz.mul(float(1).add(w1.r.mul(.65).add(w2.g.mul(.35)).sub(.5).mul(3.2).mul(fa.w)).max(.04)).add(fa.xyz.mul(wo)),a.w));
   // Schwebstoffe: ziehende Schlieren, oben zuerst klar
   const s1=S.r.sample(vec2(q.x.mul(6).add(ex.y.mul(t_).mul(.55)),q.y.mul(7).add(t_.mul(.02)))).toVar(),s2=S.r.sample(vec2(q.x.mul(17).add(ex.y.mul(t_).mul(1.1)),q.y.mul(13).sub(t_.mul(.05)))).toVar(),klar=smoothstep(tr.w.add(.012),tr.w.sub(.010),y.add(s1.g.sub(.5).mul(.016))),sig=a.w.mul(klar).mul(mix(.55,1.5,s1.r.mul(.6).add(s2.g.mul(.4)))).toVar();
   const korn=zelle(330,.05,.35),tief=exp(a.xyz.negate().mul(weg)).toVar(),st=float(1).sub(exp(sig.negate().mul(weg))).toVar(),tc=mix(tr.xyz,vec3(.80,.70,.42),em).mul(mix(1,1.32,korn.x.mul(korn.y).mul(st).mul(select(em.greaterThan(.01),float(0),float(1))))).mul(mix(float(1),float(.86).add(tf.x.mul(.22)),em)).toVar();
@@ -108,7 +111,10 @@ const FORM={ // innen = Hohlraum, aussen = sichtbare Wand
  kolben:{innen:[...kreis(.057,.060,0,PI*.905,18),[.0165,.122],[.0165,.186]],aussen:[...kreis(.060,.060,0,PI*.90,20),[.0190,.124],[.0188,.186],[.0215,.189],[.0210,.191],[.0168,.187]]},
  scheide:{innen:[[0,0],[.0045,.0005],[.009,.018],[.026,.050],[.048,.090],[.0605,.130],[.0605,.156],[.049,.182],[.028,.200],[.016,.212],[.0155,.236]],aussen:[[.0045,-.012],[.0070,-.001],[.0115,.017],[.0285,.049],[.0505,.089],[.0632,.130],[.0632,.157],[.0512,.184],[.030,.2025],[.0185,.214],[.0180,.236],[.0205,.239],[.0155,.238]]},
  trichter:{innen:[[0,.0005],[.003,.002],[.0555,.080]],aussen:[[.0045,-.100],[.0050,-.0995],[.0062,-.012],[.0085,-.002],[.0655,.088],[.0675,.0885],[.0670,.0905],[.0635,.0885]]},
- sieb:{innen:[[0,.0015],[.099,.0015],[.100,.050]]},
+ // Standzylinder fuer Gase, Weithalsflasche fuer Natrium in Petroleum, flache Wanne fuer Versuche mit Wasser
+ zylinder:{innen:[[0,.0065],[.0335,.0065],[.0340,.0085],[.0340,.199]],aussen:[[0,0],[.0465,0],[.0480,.0025],[.0470,.0065],[.0385,.0095],[.0366,.0150],[.0366,.1910],[.0445,.1950],[.0445,.2000],[.0343,.2000],[.0340,.0068],[0,.0064]]},
+ weithals:{innen:[[0,.005],[.0310,.005],[.0330,.010],[.0330,.070],[.0260,.080],[.0225,.085],[.0225,.098]],aussen:[[0,0],[.0330,0],[.0355,.0040],[.0355,.0710],[.0275,.0830],[.0247,.0870],[.0247,.0940],[.0272,.0955],[.0272,.0990],[.0227,.0995]]},
+ wanne:{innen:[[0,.005],[.0920,.005],[.0970,.010],[.0980,.060]],aussen:[[0,0],[.0940,0],[.1005,.0050],[.1012,.0120],[.1015,.0580],[.1040,.0605],[.1030,.0625],[.0985,.0605],[.0975,.0100],[.0920,.0052],[0,.0052]]},
 };
 export const EINHEIT=1.25e-4;                                            // 1 Mengeneinheit = 125 ml
 const MASS={eisen:.55,schwefel:1,kies:1.1,sand:1,salz:.8};
@@ -125,7 +131,7 @@ export class Gefaess{
   const n=this.n=80;this.vol=[0];for(let i=1;i<=n;i++){const r=rad(pr,y0+(ymax-y0)*(i-.5)/n);this.vol.push(this.vol[i-1]+PI*r*r*(ymax-y0)/n)}
   if(f.aussen){const g=dreh(f.aussen,56);if(art==='reagenz'){const p=g.attributes.position,d=g.attributes.dick;for(let i=0;i<d.count;i++)if(p.getY(i)<.197)d.setX(i,0)}if(f.tuelle){const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),r=Math.hypot(x,z),a=Math.atan2(z,x),k=Math.exp(-((a/.30)**2))*klemm((y-ymax+.022)/.022,0,1);if(r>.03&&k>.001){p.setXYZ(i,x+k*.0095,y-k*.002,z*(1-.25*k))}}g.computeVertexNormals&&0}
    if(f.fest){const b=new Bau();b.add(g,f.fest[0],f.fest[1],0);this.wand=b.netz()}else{this.wand=new T.Mesh(g,glas());this.wand.renderOrder=26}this.g.add(this.wand)}
-  const fg=dreh(pr.map(([r,y])=>[Math.max(0,r-.0006),y+.0002]),48);this.fl=new T.Mesh(fg,fluessig());this.fl.renderOrder=24;this.fl.userData={peg:new T.Vector4(),a1:new T.Vector4(),a2:new T.Vector4(),tr:new T.Vector4(),ex:new T.Vector4()};this.fl.visible=false;this.g.add(this.fl);
+  const fg=dreh(pr.map(([r,y])=>[Math.max(0,r-.0006),y+.0002]),48);this.fl=new T.Mesh(fg,fluessig());this.fl.renderOrder=24;this.fl.userData={peg:new T.Vector4(),a1:new T.Vector4(),a2:new T.Vector4(),tr:new T.Vector4(),ex:new T.Vector4(),fk:new T.Vector4(0,0,1,0),fa:new T.Vector4()};this.fl.visible=false;this.g.add(this.fl);
   // Schuettgut: Seitenringe + Deckel, Hoehe wird bei Bedarf neu gesetzt
   const S_=40,R_=17,p=new Float32Array((S_+1)*R_*3),ix=[];for(let r=0;r<R_-1;r++)for(let s=0;s<S_;s++){const a=r*(S_+1)+s,b=a+1,c=a+S_+1,d=c+1;ix.push(a,b,c,b,d,c)}const kg=new T.BufferGeometry();kg.setAttribute('position',new T.BufferAttribute(p,3));kg.setAttribute('normal',new T.BufferAttribute(new Float32Array(p.length),3));kg.setIndex(ix);
   this.ko=new T.Mesh(kg,korn());this.ko.userData={k1:new T.Vector4(),k2:new T.Vector4(),k3:new T.Vector4(),kg:new T.Vector4()};this.ko.castShadow=this.ko.receiveShadow=true;this.ko.frustumCulled=false;this.ko.visible=false;this.g.add(this.ko);
@@ -146,13 +152,13 @@ export class Gefaess{
    const wel=[...Array(6)].map(()=>[rn()*6.3,rn()*3+2]);for(let r=0;r<R_;r++){const seite=r<9,t=seite?r/8:(r-8)/8,y=seite?this.y0+(hf-this.y0)*t:hf,rr=seite?rad(pr,y)-.0008:(R-.0008)*(1-t);for(let s=0;s<=S_;s++){const a=s/S_*PI*2,q=1-t,buck=seite?(r===8?0:0):hu*R*(1-q*q)*(1+.10*Math.sin(a*2+wel[0][0]))+.0016*Math.sin(a*3+wel[1][0]+q*7)*(1-q);if(ke){const u=1-r/(R_-1),w=ke*u*(1+.07*Math.sin(a*3+wel[2][0])+.05*Math.sin(a*5+wel[3][0]));p.setXYZ(r*(S_+1)+s,w*Math.sin(a),this.y0+.0004+ke*.42*(1-u**1.5)*(1+.10*Math.sin(a*4+u*9)*u),w*Math.cos(a))}else p.setXYZ(r*(S_+1)+s,rr*Math.sin(a),y+buck,rr*Math.cos(a))}}p.needsUpdate=true;this.ko.geometry.computeVertexNormals();const no=this.ko.geometry.attributes.normal;for(let s=0;s<=S_;s++)no.setXYZ((R_-1)*(S_+1)+s,0,1,0)}
   if(zeig){let s=0;const K=this.ko.userData,l=fv.map(([k,m])=>{s+=m/vf;return[...FARBE[k],s]});while(l.length<3)l.push([...l.at(-1)]);l[2][3]=1;if(fv.length<3)l[1][3]=1;K.k1.set(...l[0]);K.k2.set(...l[1]);K.k3.set(...l[2]);const salz=(z.salz||0)/vf;K.kg.set(fv.length===1&&fv[0][0]==='schwefel'?.0016:.0025,z.nass??(fluss>.05?.8:0),fv[0][0]==='eisen'?1:0,salz)}
   this.kiesel(kies,vf>.05?hf:null);
-  if(this.fu)this.fu.visible=!kipp&&this.g.position.y<.004;
+  if(this.fu)this.fu.visible=!kipp;
   // Fluessigkeit
   this.fl.visible=fluss>.012;if(this.fl.visible){
    const g=this.g,wy=g.getWorldPosition(_p).y,v=fluss+vk*(z.kies||vf?.75:0),hv=kipp?this.kippPegel(v,kipp):this.hoehe(v),hw=z.oel&&z.wasser?this.hoehe(z.wasser+vk*.75):z.oel?-9:99;this.pegel=wy+hv;
    T_.peg.set(wy+hv,z.oel&&z.wasser?wy+hw:z.oel?-9:99,z.kocht||0,0);const alle=FEST.reduce((a,k)=>a+(k==='salz'?0:z[k]||0),0),st=alle*(z.klar!==undefined?.9:sw),tb=st/fluss*150,f=[0,0,0];if(alle>.001)for(const k of FEST)if(k!=='salz'&&z[k])FARBE[k].forEach((c,i)=>{f[i]+=c*z[k]/alle});
    const sch=this.sch,ga=tb+sch,mi=i=>(f[i]*.85*tb+[.34,.62,.80][i]*sch)/ga;T_.a1.set(5.5,1.9,.9,ga);T_.a2.set(1.1,4.2,26,tb);T_.tr.set(mi(0),mi(1),mi(2),z.klar!==undefined?wy+this.y0+(hv+.03-this.y0)*(1-z.klar):99);T_.ex.set(z.em||0,z.wirbel||0,z.schlieren||0,this.art==='kolben'?1:0);
-   if(z.saft){const q=z.saft;T_.a1.set(...q.a,q.trueb||0);T_.a2.copy(T_.a1);T_.tr.set(...(q.tr||[.6,.6,.6]),99)}                                        // eigene Farbe: Schluckvermoegen, Truebung und deren Farbe
+   if(z.saft){const q=z.saft;T_.a1.set(...q.a,q.trueb||0);T_.a2.copy(T_.a1);T_.tr.set(...(q.tr||[.6,.6,.6]),99);T_.fk.set(...(q.wolke||[0,0,1,0]));T_.fa.set(...(q.wa||[0,0,0]),q.ungleich||0)}                                        // eigene Farbe: Schluckvermoegen, Truebung und deren Farbe
    if(this.fu)this.fu.userData.fuss.set(...(z.oel?[1,.72,.22]:[.92,.98,1]),Math.max(0,1-st*.8-(z.em||0)))}
   else if(this.fu)this.fu.userData.fuss.set(1,1,1,this.f.fest?0:.35);
  }
@@ -166,6 +172,11 @@ export class Kristalle{
  constructor(n,ort){wuerfelM||=(()=>{const q=new T.MeshStandardNodeMaterial({roughness:.16,metalness:0});q.colorNode=vec3(.93,.94,.96);q.emissiveNode=L.streu.mul(.10);return q})();const r=zufall(5);this.m=new T.InstancedMesh(new T.BoxGeometry(1,1,1),wuerfelM,n);this.m.castShadow=this.m.receiveShadow=true;this.m.frustumCulled=false;this.l=[...Array(n)].map((_,i)=>({p:ort(r,i),d:[r()*6,r()*6,r()*6],s:.0024+r()**2*.0058,t:r()}))}
  setze(w){let n=0;for(const k of this.l){const s=k.s*klemm((w*1.35-k.t*.35)*1.6,0,1);if(s<1e-4)continue;_m.compose(k.p,_q.setFromEuler(_e.set(...k.d)),_s.setScalar(s));this.m.setMatrixAt(n++,_m)}this.m.count=n;this.m.visible=n>0;this.m.instanceMatrix.needsUpdate=true}
 }
+// Iod: duenne, dunkle Blaettchen mit Metallglanz
+let iodM=null;export class Blaettchen{
+ constructor(n,ort,gr=[.0035,.0052]){iodM||=new T.MeshStandardNodeMaterial({color:0x2b2633,metalness:.72,roughness:.24});const r=zufall(11),g=new T.CylinderGeometry(1,1,.16,6,1);{const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setXYZ(i,p.getX(i)*1.45,p.getY(i),p.getZ(i)*.72)}g.computeVertexNormals();this.m=new T.InstancedMesh(g,iodM,n);this.m.castShadow=this.m.receiveShadow=true;this.m.frustumCulled=false;this.l=[...Array(n)].map((_,i)=>{const o=ort(r,i);return{p:o.p,d:o.d,s:gr[0]+r()**1.6*gr[1],t:r()}})}
+ setze(w){let n=0;for(const k of this.l){const s=k.s*klemm((w*1.35-k.t*.35)*1.5,0,1);if(s<2e-4)continue;_m.compose(k.p,_q.setFromEuler(_e.set(...k.d)),_s.setScalar(s));this.m.setMatrixAt(n++,_m)}this.m.count=n;this.m.visible=n>0;this.m.instanceMatrix.needsUpdate=true}
+}
 // Fliegende Koerner: f(i) liefert [x,y,z,Groesse] oder null
 let koernerM=null;export class Koerner{
  constructor(n,farben){this.n=n;this.fl=farben;const m=koernerM||=new T.MeshStandardNodeMaterial({roughness:.6,metalness:0});this.m=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),m,n);this.m.castShadow=true;this.m.frustumCulled=false;const r=zufall(31);this.r=[...Array(n)].map(()=>[r(),r(),r(),r()]);this.r.forEach((w,i)=>{const f=farben[i%farben.length],k=.75+w[3]*.5;this.m.setColorAt(i,_c.setRGB(f[0]*k,f[1]*k,f[2]*k))})}
@@ -175,7 +186,7 @@ let koernerM=null;export class Koerner{
 }
 // Strahl: duenner Fluessigkeitsfaden entlang einer Bahn; Tropfen: kleine Kugeln aus demselben Stoff
 const _a=V(0,0,0),_b=V(0,0,0),_t=V(0,0,0),_n=V(0,0,0),_u=V(0,0,1);
-const stoffDaten=o=>({peg:new T.Vector4(99,99,0,o.r||.003),a1:new T.Vector4(9,3,1.5,26),a2:new T.Vector4(9,3,1.5,26),tr:new T.Vector4(.42,.66,.80,99),ex:new T.Vector4(0,0,0,0)});
+const stoffDaten=o=>({peg:new T.Vector4(99,99,0,o.r||.003),a1:new T.Vector4(9,3,1.5,26),a2:new T.Vector4(9,3,1.5,26),tr:new T.Vector4(.42,.66,.80,99),ex:new T.Vector4(0,0,0,0),fk:new T.Vector4(0,0,1,0),fa:new T.Vector4()});
 export class Strahl{
  constructor(r=.0032){this.R=20;this.S=9;const p=new Float32Array(this.R*(this.S+1)*3),ix=[];for(let i=0;i<this.R-1;i++)for(let s=0;s<this.S;s++){const a=i*(this.S+1)+s,b=a+1,c=a+this.S+1,d=c+1;ix.push(a,c,b,b,c,d)}const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.BufferAttribute(new Float32Array(p.length),3));g.setIndex(ix);this.m=new T.Mesh(g,fluessig());this.m.renderOrder=25;this.m.frustumCulled=false;this.m.visible=false;this.r=r;this.m.userData=stoffDaten({r:.006})}
  stoff(z){const st=FEST.reduce((a,k)=>a+(z[k]||0)*(z.sw||0),0),D=this.m.userData;if(z.oel&&!z.wasser)D.a1.set(6,22,130,0);else{D.a1.set(9,3,1.5,26);D.tr.set(.42,.66,.80,99)}if(z.em){D.a1.set(4,10,60,90);D.tr.set(.80,.70,.42,99)}if(st>.01){D.a1.w=160;const f=[0,0,0];for(const k of FEST)if(k!=='salz'&&z[k])FARBE[k].forEach((c,i)=>{f[i]+=c*z[k]*z.sw/st});D.tr.set(...f,99)}D.a2.copy(D.a1);return this}
@@ -197,15 +208,58 @@ let dampfM=null;export class Dampf{
  // quelle(i) liefert Weltpunkt; st = Staerke, h = Steighoehe
  setze(quelle,st,h=.34,breit=1){this.m.visible=st>.01;if(!this.m.visible)return;for(let i=0;i<this.n;i++){const w=this.w[i],t=(W.t*(.20+w[0]*.07)+w[1])%1,p=quelle(w);this.o.set([p.x+Math.sin(W.t*.7+w[2]*9)*.03*t+(w[2]-.5)*.05*t,p.y+t*h,p.z+Math.cos(W.t*.6+w[3]*9)*.03*t,(.045+t*.15)*breit],i*4);this.a.set([st*.55*Math.min(1,t*7)*(1-t)**1.4,w[3]],i*2)}this.oA.needsUpdate=this.aA.needsUpdate=true}
 }
-// Brennerflamme: blauer Mantel mit hellem Innenkegel
+// Brennerflamme: blauer Mantel mit hellem Innenkegel. userData.st = Staerke, fa = Farbe eines Salzes darin + Anteil
 let flammeM=null;export function flamme(h=.074){
- const g=dreh([[.0065,0],[.0085,.10*h],[.0105,.30*h],[.0100,.52*h],[.0072,.76*h],[.0030,.93*h],[0,h]],24),neu=!flammeM,m=flammeM||=Object.assign(new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false,premultipliedAlpha:true,side:T.DoubleSide}),{staerke:uniform(0)}),st=m.staerke,lok=varying(positionLocal,'vFlamme');
- st.value=0;if(neu){m.positionNode=Fn(()=>{const y=positionLocal.y.div(h),t=U.zeit,q=sin(t.mul(17).add(y.mul(6))).mul(.5).add(sin(t.mul(29).add(y.mul(11))).mul(.5)).mul(y.mul(y)).mul(.0022);return vec3(positionLocal.x.mul(mix(.7,1,st)).add(q),positionLocal.y.mul(st.mul(.85).add(.15)),positionLocal.z.mul(mix(.7,1,st)).add(q.mul(.6)))})();
- m.outputNode=Fn(()=>{const N=normalize(normalWorldGeometry),d=normalize(positionWorld.sub(cameraPosition)),c=abs(dot(N,d)).toVar(),y=lok.y.div(h).toVar(),rand=pow(float(1).sub(c),1.4),kern=smoothstep(.52,.36,y).mul(smoothstep(.10,.9,c)),aus=smoothstep(1.02,.45,y);
-  const f=vec3(.05,.16,1.0).mul(rand.mul(.85).add(.20)).mul(aus).add(vec3(.10,.55,1.15).mul(kern.mul(.55))).add(vec3(.9,.30,.10).mul(smoothstep(.6,1,y)).mul(.07));return vec4(f.mul(st).mul(.75),rand.mul(.5).add(.22).mul(aus).mul(st).mul(.55))})()}
- const x=new T.Mesh(g,m);x.renderOrder=33;x.frustumCulled=false;x.staerke=st;return x;
+ const g=dreh([[.0065,0],[.0085,.10*h],[.0105,.30*h],[.0100,.52*h],[.0072,.76*h],[.0030,.93*h],[0,h]],24);
+ if(!flammeM){const m=flammeM=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false,premultipliedAlpha:true,side:T.DoubleSide}),st=objekt(0,'st'),fa=objekt(new T.Vector4(),'fa'),lok=varying(positionLocal,'vFlamme');
+ m.positionNode=Fn(()=>{const y=positionLocal.y.div(h),t=U.zeit,q=sin(t.mul(17).add(y.mul(6))).mul(.5).add(sin(t.mul(29).add(y.mul(11))).mul(.5)).mul(y.mul(y)).mul(.0022);return vec3(positionLocal.x.mul(mix(.7,1,st)).add(q),positionLocal.y.mul(st.mul(.85).add(.15)),positionLocal.z.mul(mix(.7,1,st)).add(q.mul(.6)))})();
+ m.outputNode=Fn(()=>{const N=normalize(normalWorldGeometry),d=normalize(positionWorld.sub(cameraPosition)),c=abs(dot(N,d)).toVar(),y=lok.y.div(h).toVar(),rand=pow(float(1).sub(c),1.4).toVar(),kern=smoothstep(.52,.36,y).mul(smoothstep(.10,.9,c)),aus=smoothstep(1.02,.45,y);
+  const f=vec3(.05,.16,1.0).mul(rand.mul(.85).add(.20)).mul(aus).add(vec3(.10,.55,1.15).mul(kern.mul(.55))).add(vec3(.9,.30,.10).mul(smoothstep(.6,1,y)).mul(.07)).toVar(),salz=smoothstep(.34,.66,y).mul(fa.w).toVar();f.assign(mix(f,fa.xyz.mul(rand.mul(.9).add(.75)).mul(smoothstep(1.04,.80,y)),salz));return vec4(f.mul(st).mul(.75),mix(rand.mul(.5).add(.22).mul(aus),float(.45),salz).mul(st).mul(.55))})()}
+ const x=new T.Mesh(g,flammeM);x.userData={st:0,fa:new T.Vector4()};x.renderOrder=33;x.frustumCulled=false;return x;
 }
-
+// ---------- Farbige Flamme (Flammenfaerbung, Kalium auf Wasser, Natrium in Chlor): immer zur Kamera gedreht, Farbe je Flamme ----------
+let farbM=null;export function farbflamme(h,b,farbe,hell=1.35){
+ const g=new T.PlaneGeometry(1,1);g.translate(0,.5,0);
+ if(!farbM){const m=farbM=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false,premultipliedAlpha:true,side:T.DoubleSide}),fl=objekt(new T.Vector4(),'fl'),fa=objekt(new T.Vector4(),'fa');   // Hoehe, Breite, Staerke, Phase | Farbe, Helligkeit
+  m.vertexNode=Fn(()=>{const p=attribute('position','vec3'),c=cameraViewMatrix.mul(modelWorldMatrix.mul(vec4(0,0,0,1))).toVar(),o=cameraViewMatrix.mul(vec4(0,1,0,0)).xyz;c.xyz.addAssign(o.mul(p.y.mul(fl.x)));c.x.addAssign(p.x.mul(fl.y).mul(2.6));return cameraProjectionMatrix.mul(c)})();
+  m.outputNode=Fn(()=>{const u=uv(),y=u.y.toVar(),t=U.zeit.add(fl.w.mul(7)).toVar(),n=S.r.sample(vec2(u.x.mul(.36).add(fl.w.mul(3.1)),y.mul(.30).sub(t.mul(.50)))).toVar(),n2=S.r.sample(vec2(u.x.mul(1.0).sub(fl.w),y.mul(.75).sub(t.mul(1.05)))).toVar();
+   const x=u.x.sub(.5).mul(2.6).add(n.r.sub(.5).mul(y).mul(.95)).add(n2.g.sub(.5).mul(y).mul(.40)).toVar(),b=pow(y.max(.0001),.40).mul(pow(float(1).sub(y).max(0),.66)).mul(1.16).max(.0001),d=abs(x).div(b).add(n2.r.sub(.5).mul(.55).mul(y)).toVar();
+   const k=smoothstep(1.06,.42,d).mul(smoothstep(0,.07,y)).mul(smoothstep(1,.72,y)).toVar(),kern=smoothstep(.70,.05,d).mul(smoothstep(.02,.18,y)).mul(smoothstep(.98,.35,y)).toVar();
+   return vec4(fa.xyz.mul(k.mul(.62).add(kern.mul(.95))).add(vec3(.16).mul(kern.mul(kern)).mul(luminance(fa.xyz))).mul(fa.w).mul(fl.z),k.mul(.42).add(kern.mul(.38)).mul(fl.z).clamp(0,1))})()}
+ const x=new T.Mesh(g,farbM);x.userData={fl:new T.Vector4(h,b,0,Math.random()),fa:new T.Vector4(...farbe,hell)};x.frustumCulled=false;x.renderOrder=34;x.visible=false;
+ x.setze=(s,gr=1)=>{x.visible=s>.01;const w=1+.06*Math.sin(W.t*10.3+x.userData.fl.w*9)+.05*Math.sin(W.t*16.7);x.userData.fl.set(h*gr*w*(.35+.65*Math.min(1,s)),b*gr*(.6+.4*Math.min(1,s)),Math.min(1,s),x.userData.fl.w)};return x;
+}
+// ---------- Farbige Gase und Rauch in einem Zylinder: schlucken Licht (ga), streuen es zurueck (gs) ----------
+let gasM=null;function gasStoff(){
+ if(gasM)return gasM;const v4=()=>new T.Vector4(),ga=objekt(v4(),'ga'),gs=objekt(v4(),'gs'),gf=objekt(v4(),'gf'),gh=objekt(v4(),'gh');   // ga = Schluckvermoegen + Rauch | gs = Farbe des Rauchs + Zug nach oben | gf = Radius, unten, oben | gh = Dichte oben, Fuellhoehe, Ungleichheit
+ const tau=Fn(()=>{const d=normalize(positionWorld.sub(cameraPosition)).toVar(),o=modelWorldMatrixInverse.mul(vec4(cameraPosition,1)).xyz.toVar(),e=modelWorldMatrixInverse.mul(vec4(d,0)).xyz.toVar(),A=dot(e.xz,e.xz).max(1e-6),B=dot(o.xz,e.xz),D=B.mul(B).sub(A.mul(dot(o.xz,o.xz).sub(gf.x.mul(gf.x)))).max(0).sqrt(),ey=select(abs(e.y).lessThan(1e-5),float(1e-5),e.y),a=gf.y.sub(o.y).div(ey),b=gf.z.sub(o.y).div(ey);
+  const kos=positionView.z.negate().div(length(positionWorld.sub(cameraPosition))),zS=tiefeZu(TZ.sample(screenUV).level(0).r).negate().div(kos),t0=max(B.negate().sub(D).div(A),min(a,b)).toVar(),t1=min(min(B.negate().add(D).div(A),max(a,b)),zS).toVar(),l=t1.sub(t0).max(0).toVar(),j=interleavedGradientNoise(screenCoordinate.add(fract(U.zeit.mul(5.7)).mul(91))),s=float(0).toVar();
+  Loop(7,({i})=>{const p=o.add(e.mul(t0.add(l.mul(float(i).add(j).div(7))))).toVar(),h=p.y.sub(gf.y).div(gf.z.sub(gf.y)).toVar(),n=S.r.sample(vec2(p.x.add(p.z.mul(.6)).mul(7.5),p.y.mul(5).sub(U.zeit.mul(gs.w)))),m=S.r.sample(vec2(p.z.sub(p.x.mul(.4)).mul(17),p.y.mul(12).sub(U.zeit.mul(gs.w).mul(2.1)).add(.37)));s.addAssign(mix(float(1),gh.x,h).mul(smoothstep(gh.y.add(.06),gh.y.sub(.10),h.add(n.g.sub(.5).mul(.22)))).mul(mix(float(1),n.r.mul(1.25).add(m.r.mul(.75)),gh.z)))});return s.mul(l).div(7)});
+ const bau=(r)=>{const m=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false});m.blending=T.CustomBlending;m.blendEquation=T.AddEquation;m.blendSrc=r?T.OneFactor:T.ZeroFactor;m.blendDst=r?T.OneFactor:T.SrcColorFactor;m.blendSrcAlpha=T.ZeroFactor;m.blendDstAlpha=T.OneFactor;m.ohneBewegung=true;return m},M1=bau(0),M2=bau(1);
+ M1.outputNode=Fn(()=>{const t=tau().toVar();return vec4(exp(ga.xyz.mul(t).negate()).mul(exp(ga.w.mul(t).negate())),1)})();
+ M2.outputNode=Fn(()=>vec4(gs.xyz.mul(L.streu).mul(float(1).sub(exp(ga.w.mul(tau()).negate()))),1))();return gasM=[M1,M2]}
+export class Gas{
+ constructor(r,y0,y1){const g=new T.CylinderGeometry(r,r,y1-y0,40,1);g.translate(0,(y0+y1)/2,0);g.deleteAttribute('uv');this.m=new T.Group();const D={ga:new T.Vector4(),gs:new T.Vector4(1,1,1,.05),gf:new T.Vector4(r,y0,y1,0),gh:new T.Vector4(1,2,.5,0)};this.D=D;this.t=gasStoff().map((q,i)=>{const m=new T.Mesh(g,q);m.userData=D;m.renderOrder=25+i*.1;this.m.add(m);return m})}
+ // a = Schluckvermoegen je Meter [r,g,b], rauch = Truebung je Meter, farbe des Rauchs
+ setze(a,rauch=0,farbe=[1,1,1],{oben=1,hoch=2,ungleich=.5,zug=.05}={}){this.D.ga.set(...a,rauch);this.D.gs.set(...farbe,zug);this.D.gh.set(oben,hoch,ungleich,0);this.t[0].visible=rauch>.01||Math.max(...a)>.01;this.t[1].visible=rauch>.01}
+}
+// ---------- Leuchtende Flaeche und leuchtendes Gas in einer Roehre: Farbe und Staerke je Teil ----------
+let feldM=null;export function leuchtfeld(b,h,farbe=[.80,.90,1]){feldM||=(()=>{const m=new T.MeshBasicNodeMaterial({fog:false}),q=objekt(new T.Vector4(),'le'),a=uv().sub(.5).abs().mul(2);m.colorNode=q.xyz.mul(q.w).mul(mix(1,.72,pow(a.x,4))).mul(mix(1,.72,pow(a.y,4))).add(vec3(.012,.015,.018));return m})();const m=new T.Mesh(new T.PlaneGeometry(b,h),feldM);m.userData={le:new T.Vector4(...farbe,0)};m.hell=s=>{m.userData.le.w=s*.62};return m}
+let roehM=null;export function leuchtgas(g,farbe){roehM||=(()=>{const m=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false,blending:T.AdditiveBlending}),q=objekt(new T.Vector4(),'le');m.colorNode=Fn(()=>{const c=abs(dot(normalize(normalWorldGeometry),normalize(positionWorld.sub(cameraPosition)))).mul(mix(1.7,.62,smoothstep(.0028,.0080,length(positionLocal.xz)))).toVar(),f=S.r.sample(vec2(positionLocal.y.mul(3).add(U.zeit.mul(.9)),U.zeit.mul(.31))).r;return vec4(q.xyz.mul(q.w).mul(mix(.35,1.25,c)).mul(f.mul(.3).add(.85)).add(vec3(.22).mul(smoothstep(.75,1,c)).mul(q.w).mul(luminance(q.xyz))),1)})();m.ohneBewegung=true;return m})();const m=new T.Mesh(g,roehM);m.userData={le:new T.Vector4(...farbe,0)};m.renderOrder=25.5;m.visible=false;m.hell=s=>{m.userData.le.w=s;m.visible=s>.01};return m}
+// ---------- Alkalimetall: matte graue Kruste, frische Schnittflaeche silbrig. userData.matt 0 = glaenzt, 1 = angelaufen ----------
+let naM=null;function naStoff(){if(naM)return naM;const m=naM=new T.MeshStandardNodeMaterial(),matt=objekt(0,'matt'),sch=varying(attribute('schnitt','float'),'vSchnitt'),f=S.r.sample(positionLocal.xy.mul(19).add(positionLocal.z.mul(13))),g=S.r.sample(vec2(positionLocal.x.mul(9),positionLocal.y.mul(150))),k=S.r.sample(positionLocal.xz.mul(41).add(positionLocal.y.mul(29))),an=smoothstep(f.r.mul(.75),f.r.mul(.75).add(.30),matt.mul(1.05)),q=mix(float(1),an,sch);
+ m.colorNode=mix(vec3(.95,.94,.92),mix(vec3(.24,.24,.235),vec3(.47,.455,.40),f.g.mul(.65).add(k.r.mul(.35))),q);m.metalnessNode=float(.55).mul(float(1).sub(q));m.roughnessNode=mix(mix(.13,.30,g.r),float(.88),q);return m}
+// Riegel entlang z von z0 bis z1; die Schnittflaeche liegt bei z0 (seite -1) oder z1 (seite 1), das andere Ende ist rund
+export function natriumStueck(b,h,z0,z1,seite=1,saat=1){
+ const r=zufall(saat),w=[...Array(8)].map(()=>r()*6.3),P=[],D=[],I=[],n=36,K=16,q=(a,m)=>Math.sign(m)*Math.abs(m)**.62,rund=t=>Math.sqrt(Math.max(0,1-(1-Math.min(1,t/.16))**2)),ring=(z,s,sch)=>{for(let i=0;i<=n;i++){const a=i/n*PI*2,j=1+.035*Math.sin(a*3+w[0]+z*260)+.030*Math.sin(a*5+w[1]-z*190)+.02*Math.sin(a*2+w[2]+z*90);P.push(q(0,Math.sin(a))*b/2*s*j,h/2+q(0,Math.cos(a))*h/2*s*j,z);D.push(sch)}};
+ for(let k=0;k<=K;k++){const t=k/K,u=seite>0?t:1-t;ring(z0+(z1-z0)*t,.25+.75*rund(u*1.0+.004),0)}
+ for(let k=0;k<K;k++)for(let i=0;i<n;i++){const a=k*(n+1)+i,c=a+n+1;I.push(a,c,a+1,a+1,c,c+1)}
+ const zs=seite>0?z1:z0;for(const s of [1,.75,.5,.25,.001]){ring(zs,s,1)}const o=(K+1)*(n+1);for(let k=0;k<4;k++)for(let i=0;i<n;i++){const a=o+k*(n+1)+i,c=a+n+1;seite>0?I.push(a,c,a+1,a+1,c,c+1):I.push(a,a+1,c,a+1,c+1,c)}
+ const e=seite>0?0:K*(n+1),m=P.length/3;P.push(0,h/2,seite>0?z0:z1);D.push(0);for(let i=0;i<n;i++)seite>0?I.push(m,e+i,e+i+1):I.push(m,e+i+1,e+i);
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('schnitt',new T.Float32BufferAttribute(D,1));g.setIndex(I);g.computeVertexNormals();const x=new T.Mesh(g,naStoff());x.userData={matt:0};x.castShadow=x.receiveShadow=true;return x;
+}
+// geschmolzene Kugel, spiegelt wie Quecksilber
+let perleM=null;export function perle(){perleM||=new T.MeshStandardNodeMaterial({color:0xf4f3ee,metalness:.62,roughness:.10});const m=new T.Mesh(new T.SphereGeometry(1,28,20),perleM);m.castShadow=true;return m}
 // ---------- Feste Fuellung, die reagiert: bis zu drei Kornsorten, eine Reaktionsfront, darunter der neue Stoff, an der Front Glut ----------
 const MasseErg=struct({c:'vec3',n:'vec3',r:'float',e:'vec3',me:'float'},'Masse');
 let _masse;export function masse(){if(_masse)return _masse;const m=_masse=new T.MeshStandardNodeMaterial({side:T.DoubleSide}),v4=()=>new T.Vector4(),k1=objekt(v4(),'k1'),k2=objekt(v4(),'k2'),k3=objekt(v4(),'k3'),vor=objekt(v4(),'vor'),neu=objekt(v4(),'neu'),nach=objekt(v4(),'nach'),front=objekt(v4(),'front'),glut=objekt(v4(),'glut'),lok=varying(positionLocal,'vMaLok'),ln=varying(normalLocal,'vMaN');
