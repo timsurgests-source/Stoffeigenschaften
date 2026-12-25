@@ -457,9 +457,9 @@ async function openExpedition(){
 # Der Modell-Lader kann auch unbewegte Gebäude an eine beliebige Stelle setzen
 rep("function makeResearcher(buffer){", "function makeResearcher(buffer,parent,scale=1.216){")
 rep(" let speed=0;\n return function animateCharacter(dt,walking,time){\n   speed+=((walking?1:0)-speed)*(1-Math.exp(-dt*17));\n   actions[0].setEffectiveWeight(1-speed); actions[1].setEffectiveWeight(speed);\n",
-    " let speed=0,mode=0,explain=0;\n return function animateCharacter(dt,walking,time){\n   if(actions.length===3){ // Ruhe + zwei Gesten (Bewohner): walking ist 0, 1 oder 2\n     const gesture=Number(walking);\n     if(gesture!==mode&&gesture)actions[gesture].reset().play();\n     mode=gesture;\n     const k=1-Math.exp(-dt*9);\n     speed+=((mode===1?1:0)-speed)*k;\n     explain+=((mode===2?1:0)-explain)*k;\n     actions[0].setEffectiveWeight(Math.max(0,1-speed-explain));\n     actions[1].setEffectiveWeight(speed);actions[2].setEffectiveWeight(explain);\n   }else if(actions.length){\n   speed+=((walking?1:0)-speed)*(1-Math.exp(-dt*17));\n   actions[0].setEffectiveWeight(1-speed); actions[1].setEffectiveWeight(speed);\n   }\n")
+    " let speed=0,mode=0;const weights=actions.map(()=>0);\n return function animateCharacter(dt,walking,time){\n   if(actions.length>=3){ // Ruhe + Gesten: walking ist 0, 1 oder 2, bei Leuten auch 3 (Gehen) oder 4 (Sitzen)\n     const gesture=actions[Number(walking)]?Number(walking):0;\n     if(gesture!==mode&&gesture)actions[gesture].reset().play();\n     mode=gesture;\n     const k=1-Math.exp(-Math.max(0,dt)*9);let rest=1; // das erste Bild kann eine negative Zeit melden\n     for(let i=1;i<actions.length;i++){weights[i]+=((mode===i?1:0)-weights[i])*k;actions[i].setEffectiveWeight(weights[i]);rest-=weights[i]}\n     actions[0].setEffectiveWeight(Math.max(0,rest));\n   }else if(actions.length){\n   speed+=((walking?1:0)-speed)*(1-Math.exp(-dt*17));\n   actions[0].setEffectiveWeight(1-speed); actions[1].setEffectiveWeight(speed);\n   }\n")
 # Bewohner grüßen, wenn man näher kommt, und erklären, solange man bei ihnen steht
-rep("animateResearcher(dt,!!len,elapsed);", "animateResearcher(dt,!!len,elapsed);for(const f of figs){if(f.a.gone)continue;const d=dist(f.a);if(d>=38)continue;if(f.mon){f.play(dt,d<3?2:d<7?1:0,elapsed);continue}const within=d<5.4;if(within&&!f.near)f.greet=2.3;f.near=within;f.play(dt,f.greet>0?1:within?2:0,elapsed);f.greet=Math.max(0,f.greet-dt)}")
+rep("animateResearcher(dt,!!len,elapsed);", "animateResearcher(dt,!!len,elapsed);for(const f of figs){if(f.a.gone)continue;const d=dist(f.a);if(d>=38)continue;if(f.mon){f.play(dt,d<3?2:d<7?1:0,elapsed);continue}const within=!f.a.pose&&d<5.4;if(within&&!f.near)f.greet=2.3;f.near=within;f.play(dt,f.a.pose?f.a.pose:f.greet>0?1:within?2:0,elapsed);f.greet=Math.max(0,f.greet-dt)}")
 rep("const root=nodes[0];hero.add(root);\n root.scale.setScalar(1.216);", "const root=nodes[0];(parent||hero).add(root);\n root.scale.setScalar(scale);")
 rep("const actions=gltf.animations.map(", "const actions=(gltf.animations||[]).map(")
 
@@ -703,6 +703,11 @@ rep("let o=new T.Mesh(geo,key==='sky'?inkSky:painted);o.userData.fixed=true;o.us
 rep("const waterInfo=brook.geometry.attributes;", "const waterInfo=brook.geometry.attributes;wasserBild(brook);")
 rep("\nbake();\n", "\n" + open(os.path.join(R, '3d', 'welt_gepraege.js')).read() + "bake();\n")
 rep("function animateWorld(t){\n wave(t);", "function animateWorld(t){\n wave(t);windTakt(t);for(const f of movers)f(t);")
+
+# ---------- Leute gehen umher und setzen sich auf Bänke (leute.js, auch in Kolbenhausen und Salzhafen) ----------
+rep("function valid(x,z){let i=TXI(x)", open(os.path.join(R, '3d', 'leute.js'), encoding='utf8').read() + "function valid(x,z){let i=TXI(x)")
+rep("\nnear=null;let best=", "\nleuteSchritt(dt);near=null;let best=")
+rep("else if(a.kind==='npc'){let w=(", "else if(a.kind==='npc'){let w=(a.blick!=null?a.blick:")
 
 # ---------- Wegsuche: nicht an Hauskanten hängen bleiben ----------
 # Rasterpunkte lagen genau auf Kachelgrenzen; die Figur rutschte um Bruchteile in die Wand und trat auf der Stelle.
