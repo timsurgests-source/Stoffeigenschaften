@@ -250,6 +250,7 @@ def auto(M,x,y,z,g,farbe=(.62,.055,.04),dach=(.78,.72,.58),heben=0.):         # 
     se=lambda b,u0,o,n=22:[(-b*math.copysign(abs(math.cos(a))**.62,math.cos(a)),(u0+o)/2+(o-u0)/2*math.copysign(abs(math.sin(a))**.72,math.sin(a))) for a in np.linspace(0,2*math.pi,n+1)]
     MI=P(0,.6,0);haut(M,[[P(u,v,w) for w,v in se(b,a,o)] for u,b,a,o in S],'putz',fa,LACK,mitte=MI)
     for (u,b,a,o),s in ((S[0],-1),(S[-1],1)):c=se(b,a,o)[:-1];q=[P(u,v,w) for w,v in c];n=len(q);m=P(u,(a+o)/2,0);nn=f.u*s;t=[[0,i+1,(i+1)%n+1] for i in range(n)];t=[k if np.cross(q[1]-m,q[2]-m)@nn*0+np.cross(([m]+q)[k[1]]-m,([m]+q)[k[2]]-m)@nn>0 else [k[0],k[2],k[1]] for k in t];M.add([m]+q,nn,[(0,0)]*(n+1),sum(t,[]),'putz',fa,LACK)
+    M.quad(P(-1.4,.275,-.56),P(1.4,.275,-.56),P(1.4,.275,.56),P(-1.4,.275,.56),'lack',(.03,.03,.035))          # Unterseite, im nassen Boden zu sehen
     # Kabine
     K=[(-1.22,.40,.96,1.06),(-1.02,.54,.95,1.26),(-.72,.58,.95,1.38),(-.30,.60,.95,1.43),(.10,.60,.95,1.42),(.42,.575,.95,1.34),(.66,.54,.95,1.18),(.86,.50,.95,1.02)];ko=lambda b,u0,o,n=16:[(-(b+(1-abs(math.sin(a)))*.10)*math.copysign(abs(math.cos(a))**.55,math.cos(a)),u0+(o-u0)*abs(math.sin(a))**.62) for a in np.linspace(0,math.pi,n+1)]
     haut(M,[[P(u,v,w) for w,v in ko(b,a,o)] for u,b,a,o in K],'putz',A_(*dach),LACK,mitte=P(-.2,1.0,0))

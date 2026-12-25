@@ -108,6 +108,7 @@ def bus(M,f):                                  # f: u nach vorn, v hoch, w nach 
     pe,cr,ch,sw=(FARBE[k] for k in ('petrol','creme','chrom','schwarz'));W=1.08;BO,GU,DA=.52,1.40,2.62;P=lambda u,v,w:f.p(u,v,w)
     st=[(.92-.92*math.sin(a),W-.40*(1-math.cos(a)),DA-.50*(1-math.cos(a))) for a in np.linspace(1.5,0,9)]+[(u,W,DA) for u in np.linspace(1.3,4.6,8)]+[(4.68+.46*math.sin(a),W-.26*(1-math.cos(a)),DA-.24*(1-math.cos(a))) for a in np.linspace(.0,1.5,8)]
     se=lambda W_,D_,n=23,e=4.6:[(-W_*math.copysign(abs(math.cos(t))**(2/e),math.cos(t)),GU+(D_-GU)*abs(math.sin(t))**(2/e)) for t in np.linspace(0,math.pi,n)]
+    M.quad(P(.05,.50,-1.02),P(5.1,.50,-1.02),P(5.1,.50,1.02),P(.05,.50,1.02),'lack',(.03,.03,.035))              # Unterseite, im nassen Boden zu sehen
     MI=P(2.8,1.3,0);haut(M,[[P(u,v,w) for w,v in se(W_,D_)] for u,W_,D_ in st],'putz',cr,LACK,mitte=MI)
     for s in (-1,1):haut(M,[[P(u,v,s*W_*k) for v,k in ((GU,1),(1.1,1.012),(.8,1.0),(BO,.975))] for u,W_,_ in st],'putz',pe,LACK,mitte=MI)
     for (u,W_,D_),um in ((st[0],1),(st[-1],0)):

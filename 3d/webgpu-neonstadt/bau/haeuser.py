@@ -1,7 +1,7 @@
 # Haus-Typen fuer den Salzhafen: Backstein-Speicher, Fachwerkhaus, Reetdach-Kate, Kirche, Siederei
 from netz import *
 from shapely.ops import unary_union
-WEISS=(1.75,1.72,1.62);GRUEN=(.34,.55,.42);BLAU=(.30,.48,.68);ROT=(.85,.26,.20);OCKER=(1.25,.95,.5);DUNKEL=(.55,.5,.46)
+WEISS=(1.75,1.72,1.62);GRUEN=(.34,.55,.42);BLAU=(.30,.48,.68);ROT=(.85,.26,.20);OCKER=(1.25,.95,.5);GRAUBRAUN=(.55,.5,.46)
 def seiten(B,b,t):                     # Rahmen fuer Sued-, Nord-, Rueckseite zum Frontrahmen B
     return F(B.p(b,0,0),-B.w,B.v),F(B.p(0,0,-t),B.w,B.v),F(B.p(b,0,-t),-B.u,B.v)
 def fenster(M,f,u,v0,b,h,stich=None,tiefe=.17,farbe=WEISS,spr=(2,3),bank='quader',laden=None,licht=None,rahm=.065):
@@ -56,7 +56,7 @@ def schornstein(M,p,h,b=.62,t=.62,layer='ziegel2',tint=(.9,.85,.85)):
 def speicher(M,B,b,t,tr,gi,st='ziegel',giebel='treppe',farbe=None,uhr=0,frei=(0,0),laden=None,schild=0,dachton=None,**k):
     r=M.rng;tw=np.array(farbe if farbe else (1,1,1))*(1.0 if farbe else r.uniform(.92,1.08));M.off=(r.random()*5,r.random()*5);steinf=(1.02,1.0,.96)
     um,kap=(treppengiebel if giebel=='treppe' else volutengiebel)(b,tr,gi);S,N_,R=seiten(B,b,t);auf=[];fe=[];eg=3.55
-    put=st=='putz';laden=laden if laden is not None else [GRUEN,BLAU,ROT,DUNKEL][int(r.integers(4))];rf=WEISS
+    put=st=='putz';laden=laden if laden is not None else [GRUEN,BLAU,ROT,GRAUBRAUN][int(r.integers(4))];rf=WEISS
     d=dict(u=b/2,v0=.16,b=2.1,h=3.0,s=1.05);auf.append(d)
     for q in (.17,.83):fe.append((b*q,1.05,1.15,1.75,.24,(2,4)))
     v=eg;ge=0

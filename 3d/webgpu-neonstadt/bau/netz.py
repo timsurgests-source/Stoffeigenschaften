@@ -9,9 +9,10 @@ ID.update({a:ID[b] for a,b in dict(balken='planken',planken_grau='planken',kupfe
 # Sonderwerte (extra), Bedeutung in src/stadt.js: Fenster mit Zimmer, Lampenglas, Glut, Leuchtflaeche, Autolack, blankes Metall, Salzkristall, dunkles Glas, Bildschirm, Leuchtroehre, Schaufenster, Glasgefaess mit Leuchtgas, gerechnete Fassade, Bild, leuchtendes Bild
 GLAS,LAMPE,FEUER,WASSER,LEUCHT,LACK,BLANK,SALZ,DUNKEL,SCHIRM,ROEHRE,LADEN,GEFAESS,FASSADE,BILD,LBILD=range(1,17)
 v3=lambda *a:np.array(a,float)
-def ein(v):return v/max(1e-9,np.linalg.norm(v))
+def ein(v):return v/max(1e-9,math.sqrt(v@v))
+def kreuz(a,b):a0,a1,a2=a.tolist();b0,b1,b2=b.tolist();return np.array((a1*b2-a2*b1,a2*b0-a0*b2,a0*b1-a1*b0))   # Kreuzprodukt zweier einzelner Vektoren, viel schneller als np.cross
 class F:                                # Rahmen: Ursprung + Achsen u (rechts), v (hoch), w (nach aussen)
-    def __init__(s,o,u,v,w=None):s.o=np.array(o,float);s.u=ein(np.array(u,float));s.v=ein(np.array(v,float));s.w=np.cross(s.u,s.v) if w is None else ein(np.array(w,float))
+    def __init__(s,o,u,v,w=None):s.o=np.array(o,float);s.u=ein(np.array(u,float));s.v=ein(np.array(v,float));s.w=kreuz(s.u,s.v) if w is None else ein(np.array(w,float))
     def p(s,u,v,w=0):return s.o+s.u*u+s.v*v+s.w*w
     def ab(s,u,v,w=0):return F(s.p(u,v,w),s.u,s.v,s.w)
     def dreh(s,g):c,n=math.cos(math.radians(g)),math.sin(math.radians(g));return F(s.o,s.u*c+s.w*-n if 0 else s.u*c-s.w*n,s.v)
@@ -21,9 +22,9 @@ class Netz:
         P=np.asarray(P,float);k=len(P);N=np.asarray(N,float);N=np.broadcast_to(N,(k,3)) if N.ndim==1 else N
         s.P.append(P);s.N.append(N);s.UV.append(np.asarray(UV,float));s.L.append(np.full(k,ID[layer] if isinstance(layer,str) else layer));s.T.append(np.broadcast_to(np.asarray(tint,float),(k,3)));s.X.append(np.full(k,extra) if np.isscalar(extra) else extra);s.G.append(np.full(k,s.g));s.F.append(np.full(k,s.f));s.I.append(np.asarray(I).reshape(-1,3)+s.n);s.n+=k
     def quad(s,a,b,c,d,layer,tint=(1,1,1),uv=None,extra=0,teil=0,off=None): # a unten links, b unten rechts, c oben rechts, d oben links (von aussen)
-        a,b,c,d=map(lambda q:np.asarray(q,float),(a,b,c,d));n=np.cross(b-a,d-a);n=ein(n if np.linalg.norm(n)>1e-9 else np.cross(c-b,a-b))
+        a,b,c,d=map(lambda q:np.asarray(q,float),(a,b,c,d));n=kreuz(b-a,d-a);n=ein(n if n@n>1e-18 else kreuz(c-b,a-b))
         if n@n<.5:return                       # Flaeche ohne Ausdehnung
-        lu=np.linalg.norm(b-a);lv=np.linalg.norm(d-a);ox,oy=s.off if off is None else off
+        lu=math.sqrt((b-a)@(b-a));lv=math.sqrt((d-a)@(d-a));ox,oy=s.off if off is None else off
         if uv is None:uv=[(ox,oy),(ox+lu,oy),(ox+lu,oy-lv),(ox,oy-lv)]
         if teil and max(lu,lv)>teil*1.3:
             nu,nv=max(1,round(lu/teil)),max(1,round(lv/teil));P=[];U=[];uv=np.array(uv,float)
@@ -117,28 +118,27 @@ class Netz:
         nn=[]
         for i in range(len(pr)):
             a=pr[max(0,i-1)];b=pr[min(len(pr)-1,i+1)];d=b-a;nn.append(ein(np.array([d[1],-d[0]])))
-        m=n+1;reihen=[(i,nn[i]) for i in range(len(pr))] if glatt else sum([[(i,None),(i+1,None)] for i in range(len(pr)-1)],[])
+        m=n+1;tt=von+(bis-von)*np.arange(m)/n;C=np.cos(tt)[:,None]*x+np.sin(tt)[:,None]*z;uu=U*np.arange(m)/n*(bis-von)/(2*math.pi);reihen=[(i,nn[i]) for i in range(len(pr))] if glatt else sum([[(i,None),(i+1,None)] for i in range(len(pr)-1)],[])
         ls=[0]
         for i in range(1,len(pr)):ls.append(ls[-1]+math.hypot(*(pr[i]-pr[i-1])))
         for k,(i,q) in enumerate(reihen):
             if q is None:j=i if k%2==0 else i-1;d=pr[j+1]-pr[j];q=ein(np.array([d[1],-d[0]]))
-            for j in range(m):
-                t=von+(bis-von)*j/n;c=x*math.cos(t)+z*math.sin(t);P.append(o+c*pr[i][0]+y*pr[i][1]);N.append(ein(c*q[0]+y*q[1]));UV.append((U*j/n*(bis-von)/(2*math.pi),oy-ls[i]))
+            e=C*q[0]+y*q[1];P.append(o+C*pr[i][0]+y*pr[i][1]);N.append(e/np.maximum(1e-9,np.sqrt((e*e).sum(1,keepdims=True))));UV.append(np.stack([uu,np.full(m,oy-ls[i])],1))
         for k in range(len(reihen)-1):
             if not glatt and k%2:continue
             for j in range(n):a=k*m+j;I+=[a,a+m,a+1,a+1,a+m,a+m+1]
-        s.add(P,N,UV,I,layer,tint,extra)
+        s.add(np.concatenate(P),np.concatenate(N),np.concatenate(UV),I,layer,tint,extra)
         if deckel:
             r,h=prof[-1];c=o+y*h;q=[c+(x*math.cos(t)+z*math.sin(t))*r for t in np.linspace(von,bis,n,endpoint=False)];s.add(q+[c],y,[(p@x,p@z) for p in q]+[(c@x,c@z)],sum([[n,(i+1)%n,i] for i in range(n)],[]),layer,tint,extra)
     def rohr(s,pkt,r,layer,tint=(1,1,1),n=8,uvs=1.,extra=0):      # rundes Rohr/Seil entlang von Punkten
-        pkt=[np.asarray(p,float) for p in pkt];P=[];N=[];UV=[];I=[];l=0;up=v3(0,1,0)
+        pkt=[np.asarray(p,float) for p in pkt];P=[];N=[];UV=[];I=[];l=0;up=v3(0,1,0);tt=2*math.pi*np.arange(n+1)/n;co,si=np.cos(tt)[:,None],np.sin(tt)[:,None]
         for i,p in enumerate(pkt):
-            d=ein(pkt[min(i+1,len(pkt)-1)]-pkt[max(i-1,0)]);x=np.cross(d,up);x=ein(x if np.linalg.norm(x)>.05 else np.cross(d,v3(1,0,0)));y=np.cross(x,d);rr=r[i] if hasattr(r,'__len__') else r
+            d=ein(pkt[min(i+1,len(pkt)-1)]-pkt[max(i-1,0)]);x=kreuz(d,up);x=ein(x if x@x>.0025 else kreuz(d,v3(1,0,0)));y=kreuz(x,d);rr=r[i] if hasattr(r,'__len__') else r
             if i:l+=np.linalg.norm(p-pkt[i-1])
-            for j in range(n+1):t=2*math.pi*j/n;c=x*math.cos(t)+y*math.sin(t);P.append(p+c*rr);N.append(c);UV.append((2*math.pi*rr*j/n*uvs,-l))
+            c=co*x+si*y;P.append(p+c*rr);N.append(c);UV.append(np.stack([tt*rr*uvs,np.full(n+1,-l)],1))
         for i in range(len(pkt)-1):
             for j in range(n):a=i*(n+1)+j;I+=[a,a+n+1,a+1,a+1,a+n+1,a+n+2]
-        s.add(P,N,UV,I,layer,tint,extra)
+        s.add(np.concatenate(P),np.concatenate(N),np.concatenate(UV),I,layer,tint,extra)
     def daten(s):
         for i,n in enumerate(s.N):               # Punkte ohne Richtung (entartete Dreiecke) zeigen nach oben
             m=(n*n).sum(1)<.25

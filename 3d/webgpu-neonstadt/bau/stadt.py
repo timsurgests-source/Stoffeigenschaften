@@ -39,26 +39,38 @@ HOCH=dict(
  nw2=dict(stil='beton',Z=3,laeden=[[.4,9.0,dict(art=3,farbe=(.13,.04,.05),name='LITHIUM AKKUS',schrift_=dict(farbe=LITHIUM),tuer=.5,seed=.33)],[9.6,13.6,dict(typ='wand',bilder=[(.4,2.1,.55,3.1,'lithium',1.),(2.4,3.6,.8,2.6,'games')])]]),
  ne1=dict(stil='glas',Z=6,laeden=[[.4,11.6,dict(art=5,farbe=(.05,.05,.055),name='CARBON RADSPORT',schrift_=dict(farbe=GRUEN),tuer=.5,seed=.61)]],krone=GRUEN))
 FEST_Z={k:v['Z'] for k,v in HOCH.items()};FEST_Z.update(so.ORDNUNG);frei_z=[z for z in range(1,93) if z not in FEST_Z.values()]
-def rand_an(M,q,a,**k):B=rahmen(q['cx'],BODEN,q['cz'],q['g']).ab(-q['b']/2,0,0);return B
-for q in plan.HAEUSER:
-    if not soll(q['n']):continue
-    M=teil(q['n'],10+plan.HAEUSER.index(q));B=rand_an(M,q,0);v=seitenfrei(q,ALLE)
-    with gruppe(M,0,FEST_Z[q['n']]/128):
-        if q['typ']=='hochhaus':k=dict(HOCH[q['n']]);hochhaus(M,B,q['b'],q['t'],q,v,**k)
-        else:so.BAU[q['typ']](M,B,q['b'],q['t'],q,v,teil)
-reihe=sorted(plan.NEBEN,key=lambda q:math.hypot(q['cx'],q['cz']))
-for nr,q in enumerate(reihe):                     # Nachbarn in Gruppen nach Himmelsrichtung, nahe Reihen getrennt
-    n='nb_'+('n' if q['cz']<-50 else 's' if q['cz']>70 else 'o' if q['cx']>0 else 'w')+('w' if q['cx']<-34 else 'o' if q['cx']>34 else 'm')+('2' if q['cz']<-82 or q['cz']>100 else '1');FEST_Z[q['n']]=frei_z[nr]
-    if not soll('nachbarn'):continue
-    M=teil(n,60);M.rng=np.random.default_rng(300+nr)
-    with gruppe(M,0,frei_z[nr]/128):nachbar(M,rand_an(M,q,0),q['b'],q['t'],q,seitenfrei(q,ALLE),frei_z[nr],nr,nah=abs(q['cx'])<100 and -82<q['cz']<108)
-pz.baue(teil,soll,boden,rahmen,licht)
-if SCHEIN:scheinbogen(teil('schein',99))
+rand_an=lambda q:rahmen(q['cx'],BODEN,q['cz'],q['g']).ab(-q['b']/2,0,0)
+def haus(n):
+    q=plan.HAUS[n];M=teil(n,10+plan.HAEUSER.index(q));v=seitenfrei(q,ALLE)
+    with gruppe(M,0,FEST_Z[n]/128):
+        if q['typ']=='hochhaus':hochhaus(M,rand_an(q),q['b'],q['t'],q,v,**HOCH[n])
+        else:so.BAU[q['typ']](M,rand_an(q),q['b'],q['t'],q,v,teil)
+REIHE=sorted(plan.NEBEN,key=lambda q:math.hypot(q['cx'],q['cz']));BLOCK={}       # Nachbarn in Gruppen nach Himmelsrichtung, nahe Reihen getrennt
+for nr,q in enumerate(REIHE):BLOCK.setdefault('nb_'+('n' if q['cz']<-50 else 's' if q['cz']>70 else 'o' if q['cx']>0 else 'w')+('w' if q['cx']<-34 else 'o' if q['cx']>34 else 'm')+('2' if q['cz']<-82 or q['cz']>100 else '1'),[]).append(nr);FEST_Z[q['n']]=frei_z[nr]
+def block(n):
+    M=teil(n,60)
+    for nr in BLOCK[n]:
+        q=REIHE[nr];M.rng=np.random.default_rng(300+nr)
+        with gruppe(M,0,frei_z[nr]/128):nachbar(M,rand_an(q),q['b'],q['t'],q,seitenfrei(q,ALLE),frei_z[nr],nr,nah=abs(q['cx'])<100 and -82<q['cz']<108)
+def aufgabe(j):                                   # baut in einem eigenen Prozess ein Haus, eine Gruppe Nachbarn oder ein Stueck Platz
+    for x in (T,LAMPEN,SCHEIN,ALLTAG,SCANS,INFO):x.clear()
+    INFO.update(rauch=[],flammen=[],scans=dict(g=[],k=[]));haus(j[1]) if j[0]=='h' else block(j[1]) if j[0]=='b' else pz.baue(teil,lambda n:n in j[1],boden);return {k:m.daten() for k,m in T.items() if m.P},LAMPEN,SCHEIN,INFO,ALLTAG,{k:{a:np.concatenate(v) for a,v in q.items()} for k,q in SCANS.items()}
+AUF=[('p',(n,)) for n in ('mitte','strassen','feld','bad','salz','bus','truhen') if soll(n)]+([('p',('reklame',))] if soll('l6') or soll('l3') else [])+[('h',q['n']) for q in plan.HAEUSER if soll(q['n'])]+[('b',n) for n in BLOCK if soll('nachbarn')]
+with Pool(4) as p:TEILE=p.map(aufgabe,AUF,chunksize=1)
+D={};S_={}
+for d,la,sc,inf,al,sn in TEILE:
+    D.update(d);LAMPEN+=la;SCHEIN+=sc;ALLTAG.update(al)
+    for k,v in inf.items():
+        if isinstance(v,list):INFO.setdefault(k,[]).extend(v)
+        elif k=='scans':[INFO[k][g].extend(w) for g,w in v.items()]
+        else:INFO[k]=v
+    for k,q in sn.items():S_.setdefault(k,[]).append(q)
+if SCHEIN:scheinbogen(teil('schein',99));D['schein']=T['schein'].daten()
 # ---------- Alles zusammen ----------
 wechsel=lambda k:k.replace('s:','').rstrip('s') if 'vor_' in k or 'nach_' in k else ''
-D={k:m.daten() for k,m in T.items() if m.P}
-for k,q in pz.SCANS.items():D['s:'+k]={a:(np.concatenate(q[a]).astype(np.float32) if a in 'P N UV T'.split() else np.concatenate(q[a])) for a in ('P','N','UV','T','L','X','I')}
+for k,q in S_.items():D['s:'+k]={a:np.concatenate([x[a] for x in q]).astype(np.float32 if a in ('P','N','UV','T') else q[0][a].dtype) for a in ('P','N','UV','T','L','X','I')}
 n3={k:len(np.asarray(d['I']).reshape(-1,3)) for k,d in D.items()};print('gebaut',round(time.time()-t0,1),'s; Dreiecke',sum(n3.values()),n3,'Lampen',len(LAMPEN),'davon mit Schein',sum(l['schein']>0 for l in LAMPEN))
+if os.environ.get('NETZ'):np.savez(os.environ['NETZ'],**{k+'/'+a:v for k,d in D.items() for a,v in d.items()});sys.exit()        # nur die Netze, ohne Licht (zum Vergleichen)
 def bodennetz():
     s=h[::2,::2];n=len(s);g=np.linspace(-128,128,n);X,Z=np.meshgrid(g,g);P=np.stack([X,s,Z],-1).reshape(-1,3);a=(np.arange(n-1)[:,None]*n+np.arange(n-1)).ravel();I=np.stack([a,a+n,a+1,a+1,a+n,a+n+1],1).reshape(-1,3);return P,I
 FREI=('schein',);FEST=[(d['P'],d['I']) for k,d in D.items() if k not in FREI and not wechsel(k)]+[bodennetz()]
@@ -92,6 +104,6 @@ if __name__=='__main__':
     sA=cv2.GaussianBlur(sA.reshape(n_,n_),(3,3),.7);sL=sL.reshape(n_,n_,6,3).transpose(2,0,1,3)
     np.savez_compressed('welt_roh/bodenlicht.npz',sA=sA,sL=sL);pk.bodenbild()
     pk.schreib('welt_roh/stadt',[dict(name=k,**d) for k,d in D.items() if k[:2]!='s:']);pk.schreib('welt_roh/scan',[dict(name=k[2:],**d) for k,d in D.items() if k[:2]=='s:'])
-    json.dump(dict(lampen=[[*l['p'],round(l['st'],3),*[round(v,3) for v in l['f']],l['g'],l['t'],l['schein']] for l in LAMPEN if l['weich']>0 or l['schein']],ordnung=FEST_Z,**pz.INFO),open('fertig/stadt.json','w'),separators=(',',':'))
-    json.dump(dict(leute=orte.LEUTE,foto={},alltag={k:R3(v) for k,v in pz.ALLTAG.items()},truhen=orte.TRUHEN,schilder=orte.SCHILDER,tueren=orte.TUEREN,start=orte.START,gras=[[*plan.GRAS[a],a] for a in 'uk'],selten=orte.SELTEN,blick={}),open('fertig/orte.json','w'))
+    json.dump(dict(lampen=[[*l['p'],round(l['st'],3),*[round(v,3) for v in l['f']],l['g'],l['t'],l['schein']] for l in LAMPEN if l['weich']>0 or l['schein']],ordnung=FEST_Z,**INFO),open('fertig/stadt.json','w'),separators=(',',':'))
+    json.dump(dict(leute=orte.LEUTE,foto={},alltag={k:R3(v) for k,v in ALLTAG.items()},truhen=orte.TRUHEN,schilder=orte.SCHILDER,tueren=orte.TUEREN,start=orte.START,gras=[[*plan.GRAS[a],a] for a in 'uk'],selten=orte.SELTEN,blick={}),open('fertig/orte.json','w'))
     print('fertig',round(time.time()-t0,1),'s; Licht max je Gruppe',sL.reshape(6,-1).max(1).round(2),'Mittel',(sL.reshape(6,-1).mean(1)*1000).round(2))

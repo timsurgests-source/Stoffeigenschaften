@@ -82,13 +82,13 @@ def laden(M,f,u0,u1,h,art,farbe,name=None,schrift_=None,tuer=None,seed=.5,hell=1
         if c-a<.5:continue
         k=max(1,round((c-a)/(b/n)));M.kasten(f,a,c,-.1,.42,-tief,.02,layer,fa*.8,fase=.012,ohne='wv',teil=1.4)
         for i in range(k):
-            x0,x1=a+(c-a)*i/k,a+(c-a)*(i+1)/k;glas(x0+.05,x1-.05,.48,kb-.05,-.16);M.kasten(f,x0-.05,x0+.05,.42,kb,-.24,.0,layer,fa,ohne='wvV')
+            x0,x1=a+(c-a)*i/k,a+(c-a)*(i+1)/k;glas(x0+.04,x1-.04,.47,kb+.03,-.16);M.kasten(f,x0-.05,x0+.05,.42,kb,-.24,.0,layer,fa,ohne='wvV')
             M.kasten(f,x0+.05,x1-.05,2.62,2.68,-.20,-.08,layer,fa,ohne='wuU')
         M.kasten(f,c-.05,c+.05,.42,kb,-.24,.0,layer,fa,ohne='wvV');M.kasten(f,a,c,.42,.48,-.24,.03,layer,fa*1.1,ohne='w')
     if t0 is not None:                            # Tuer etwas zurueckgesetzt
-        a,c=t0-tw/2,t0+tw/2;g=f.ab(0,0,-.55);M.quad(f.p(a,.004,0),f.p(c,.004,0),f.p(c,.004,-.55),f.p(a,.004,-.55),'granit',(1.2,1.2,1.2));[M.quad(*q,layer,fa*.8) for q in ((f.p(a,0,0),f.p(a,0,-.55),f.p(a,kb,-.55),f.p(a,kb,0)),(f.p(c,0,-.55),f.p(c,0,0),f.p(c,kb,0),f.p(c,kb,-.55)),(f.p(a,kb,-.55),f.p(c,kb,-.55),f.p(c,kb,0),f.p(a,kb,0)))]
-        for s in (0,1):x0=a+s*tw/2;x1=x0+tw/2;glas(x0+.10,x1-.10,.30,2.28,-.57);rahmen_(M,g,x0+.01,x1-.01,.02,2.38,0,fa*1.05,br=.10,d=.045,layer=layer);M.kasten(g,x0+.10,x1-.10,.10,.30,-.02,.03,layer,fa*.9,ohne='w');M.rohr([g.p(x1-.17 if s==0 else x0+.17,.95,.10),g.p(x1-.17 if s==0 else x0+.17,1.45,.10)],.018,'eisen',(1.9,1.8,1.7),n=6,extra=BLANK)
-        glas(a+.05,c-.05,2.44,kb-.04,-.57);M.kasten(g,a,c,2.38,2.44,-.02,.05,layer,fa,ohne='w')
+        a,c=t0-tw/2,t0+tw/2;g=f.ab(0,0,-.55);M.quad(f.p(a,0,-.60),f.p(c,0,-.60),f.p(c,kb,-.60),f.p(a,kb,-.60),'putz',(.01,.01,.01),extra=DUNKEL);M.quad(f.p(a,.004,0),f.p(c,.004,0),f.p(c,.004,-.55),f.p(a,.004,-.55),'granit',(1.2,1.2,1.2));[M.quad(*q,layer,fa*.8) for q in ((f.p(a,0,0),f.p(a,0,-.55),f.p(a,kb,-.55),f.p(a,kb,0)),(f.p(c,0,-.55),f.p(c,0,0),f.p(c,kb,0),f.p(c,kb,-.55)),(f.p(a,kb,-.55),f.p(c,kb,-.55),f.p(c,kb,0),f.p(a,kb,0)))]
+        for s in (0,1):x0=a+s*tw/2;x1=x0+tw/2;glas(x0+.10,x1-.10,.30,2.28,-.57);rahmen_(M,g,x0+.004,x1-.004,.02,2.38,0,fa*1.05,br=.10,d=.045,layer=layer);M.kasten(g,x0+.10,x1-.10,.10,.30,-.02,.03,layer,fa*.9,ohne='w');M.rohr([g.p(x1-.17 if s==0 else x0+.17,.95,.10),g.p(x1-.17 if s==0 else x0+.17,1.45,.10)],.018,'eisen',(1.9,1.8,1.7),n=6,extra=BLANK)
+        glas(a,c,2.43,kb+.01,-.57);M.kasten(g,a,c,2.38,2.44,-.02,.05,layer,fa,ohne='w')
     m=max(1,round(b/2.6));[licht(M,f.p(u0+b*(i+.5)/m,1.9,.35),.34*hell*licht_*(b/m)/2.6,WARM if art!=3 else (.8,.85,1.),reich=13.,richt=f.w*.86-f.v*.5,schein=0,weich=.10) for i in range(m)];M.f=alt
     if name:
         s=schrift_ or {};fa_=s.get('farbe',NEON);v=(kb+h-.12)/2;hh=min(neonh,.80,(b-.6)/max(textbreite(name),.1))
@@ -142,10 +142,10 @@ def obergeschosse(M,f,b,y0,n,stil,verdeckt,vorne=True,klimas=.10,balkon=(),extra
     if stil=='deko':                              # Lisenen und geriffelte Bruestungen
         for k in range(len(X)+1):
             u=.75+ab*k
-            if not zu(verdeckt,u-.35,u+.35,y0+1):M.kasten(f,u-.26,u+.26,y0-.02,y1+.35,-.05,.30,layer,tint*1.06,fase=.05,ohne='wv',teil=1.6);M.kasten(f,u-.10,u+.10,y0-.02,y1+.8,.28,.40,layer,tint*1.12,fase=.03,ohne='wv',teil=1.6)
+            if not zu(verdeckt,u-.35,u+.35,y0+1):M.kasten(f,u-.26,u+.26,y0-.02,y1+.35,-.05,.30,layer,tint*1.06,fase=.05,ohne='w',teil=1.6);M.kasten(f,u-.10,u+.10,y0-.02,y1+.8,.28,.40,layer,tint*1.12,fase=.03,ohne='w',teil=1.6)
         for i in range(n):
             for u in X:
-                if not zu(verdeckt,u-ab/2,u+ab/2,y0+i*OG):[M.kasten(f,u+x-.05,u+x+.05,y0+i*OG-.30,y0+i*OG+bz-.08,-.02,.07,layer,tint*.95,ohne='wvV') for x in np.linspace(-fb/2+.1,fb/2-.1,6)]
+                if not zu(verdeckt,u-ab/2,u+ab/2,y0+i*OG):[M.kasten(f,u+x-.05,u+x+.05,y0+i*OG-.30,y0+i*OG+bz-.08,-.02,.07,layer,tint*.95,ohne='wV') for x in np.linspace(-fb/2+.1,fb/2-.1,6)]
     if stil in('kacheln','beton','streifen'):     # Baender je Geschoss
         for i in range(n+1):
             y=y0+i*OG;frei_=[(0,b)]
@@ -184,6 +184,7 @@ def hochhaus(M,B,b,t,q,verdeckt=((),(),(),()),stil='ziegel',Z=1,laeden=None,schi
         if i and not (i in (1,2) and seitenladen and i in seitenladen):       # geschlossene Erdgeschosswand
             wandnetz(M,f,l,-.15,eg,[],sockel[0],sockel[1],v,raster=1.25)
             if not zu(v,0,l,1.):M.kasten(f,-.05,l+.05,eg-.32,eg-.05,-.02,.12,'quader',(.9,.9,.92),fase=.02,ohne='w',teil=2.)
+            wandschmuck(M,f,l,v)
         obergeschosse(M,f,l,eg,n,stil,v,vorne=i<3,klimas=klimas if i else klimas*.5,balkon=balkone if i==0 else ())
     # Dach: Flaeche, Bruestung, Technik
     M.quad(B.p(0,y1+.02,0),B.p(b,y1+.02,0),B.p(b,y1+.02,-t),B.p(0,y1+.02,-t),'beton',(.55,.56,.6),teil=2.2)
@@ -221,6 +222,33 @@ def hochhaus(M,B,b,t,q,verdeckt=((),(),(),()),stil='ziegel',Z=1,laeden=None,schi
 # ---------- Nachbarbloecke: wenige Flaechen, Fenster rechnet das Spiel ----------
 FARBEN_N=(NEON,ARGON,XENON,HELIUM,GRUEN,ROSA,TUERKIS,GELB)
 NAMEN_N=('BAR','WASCHSALON','IMBISS','BLUMEN','OPTIK','MUSIK','REPARATUR','SPÄTKAUF','NUDELN','RADIO','UHREN','PIZZA','KEBAB','DRUCKEREI','TEE','BÜCHER','SCHUHE','ANTIK','FOTO','EIS','SPIELE','SUSHI','TANZ','TAXI')
+PLAKATE=('kino','helium','magnesia','sauerstoff','carbon','lithium','games','gold')
+def wandschmuck(M,f,l,verdeckt=(),dicht=1.):      # geschlossene Seitenwand im Erdgeschoss beleben: Plakate im Leuchtkasten, Rolltor, Gitterfenster, Stahltuer, Schaltschrank, Rohre, kleiner Neonhinweis
+    r=M.rng;weg=sorted((max(0,a),min(l,e)) for a,e,h in verdeckt if h>2.5);frei_=[];u=0
+    for a,e in weg:
+        if a-u>2.6:frei_.append((u,a))
+        u=max(u,e)
+    if l-u>2.6:frei_.append((u,l))
+    folge=[int(k) for k in r.permutation(6)];nr=0;bi=int(r.integers(8))
+    for a,e in frei_:
+        u=a+.7
+        while True:
+            k=folge[nr%6];b=(2.7,3.2,1.9,1.7,1.5,1.3)[k];nr+=1
+            if u+b>e-.5:break
+            if r.random()>dicht:u+=b+1.2;continue
+            m=u+b/2
+            if k==0:
+                for i in (0,1):plakat(M,f,u+.05+i*1.32,u+1.27+i*1.32,.85,.85+1.22*1.46,PLAKATE[(bi+i)%8],w=.02,leucht=.75 if i==0 else 0.)
+                bi+=3
+            elif k==1:M.kasten(f,u-.12,u+b+.12,-.1,3.25,-.02,.10,'beton',(.62,.62,.66),fase=.02,ohne='w',teil=2.) if 0 else None;rolltor(M,f.ab(0,0,.13),u,u+b,3.1);licht(M,f.p(m,3.1,.7),.30,(1.,.72,.42),reich=10.,richt=f.w*.3-f.v,schein=.4);M.dreh(f.p(m,3.35,.02),[(.09,0),(.13,.04),(.10,.12),(0,.14)],10,'putz',(1.,.72,.42),achse=f.w,extra=LAMPE)
+            elif k==2:
+                M.kasten(f,u-.10,u+b+.10,1.45,1.55,-.02,.16,'quader',(.9,.9,.9),fase=.012,ohne='w');zimmerfenster(M,f,u,u+b,1.55,2.85,.012,0.);rahmen_(M,f,u-.04,u+b+.04,1.55,2.89,.02,(.09,.09,.10),br=.07,d=.04);[M.rohr([f.p(u+b*(i+.5)/9,1.55,.13),f.p(u+b*(i+.5)/9,2.87,.13)],.011,'eisen',(.55,.55,.6),n=4) for i in range(9)];[M.rohr([f.p(u-.03,y,.13),f.p(u+b+.03,y,.13)],.013,'eisen',(.55,.55,.6),n=4) for y in (1.8,2.6)]
+            elif k==3:haustuer(M,f,m,2.35,1.05,[(.10,.12,.14),(.16,.07,.05),(.06,.12,.10)][int(r.integers(3))])
+            elif k==4:
+                M.kasten(f,u,u+.62,.0,1.45,.0,.34,'lack',(.36,.39,.38),fase=.02,ohne='wv');M.kasten(f,u+.72,u+1.30,.35,1.15,.0,.22,'lack',(.40,.41,.38),fase=.02,ohne='w');[M.rohr([f.p(u+x,h0,.10),f.p(u+x,EG-.1,.10)],.030,'eisen',(.7,.7,.74),n=6) for x,h0 in ((.16,1.45),(.30,1.45),(1.0,1.15))];[M.kasten(f,u+.08,u+.54,.95+i*.07,.98+i*.07,.34,.352,'lack',(.15,.16,.16),ohne='w') for i in range(4)];M.quad(f.p(u+.18,.45,.3415),f.p(u+.44,.45,.3415),f.p(u+.31,.70,.3415),f.p(u+.31,.70,.3415),'putz',(1.6,1.0,.05))
+            else:
+                fa=(ROSA,TUERKIS,NATRIUM,GRUEN)[int(r.integers(4))];t=('BAR','LICHT','GAS','TAXI','WC')[int(r.integers(5))];h=.34;M.kasten(f,m-.62,m+.62,2.15,2.75,.02,.10,'lack',(.03,.03,.038),fase=.015,ohne='w');neonschrift(M,f,t,m,2.45,h,fa,w=.15,r=.013,hinten=.105,licht_=1.);[M.rohr([f.p(m-.5+i*.5,0,.09),f.p(m-.5+i*.5,1.2+i*.3,.09),f.p(m-.5+i*.5,1.3+i*.3,.0)],.045,'eisen',(.6,.6,.64),n=7) for i in range(2)]
+            u+=b+r.uniform(.8,2.4)/dicht
 def nachbar(M,B,b,t,q,verdeckt,Z,nr,nah=True):
     r=M.rng;H=q['h'];n=max(3,int((H-EG)//OG));y1=EG+n*OG;w_=('beton','ziegel','rippen','ziegel2','kacheln','streifen','mosaik','staebe')[int(r.integers(8))];cw,fb,fh=((2.6,.52,.56),(3.0,.62,.52),(2.2,.60,.58),(1.8,.80,.74),(3.4,.70,.50))[int(r.integers(5))];stufe=abgestuft(q)
     def fass(f,l,a,e,v):                          # Fassadenflaeche: uv in Metern, Farbe traegt Fensterraster
@@ -233,7 +261,9 @@ def nachbar(M,B,b,t,q,verdeckt,Z,nr,nah=True):
         f,l=seite(B,b,t,i);v=verdeckt[i]
         if any(a<.3 and e>l-.3 and h>=ym-.2 for a,e,h in v):continue
         fass(f,l,EG,ym,v)
-        if i:wandnetz(M,f,l,-.15,EG,[],'beton',(.6,.6,.64),v,raster=2.6)
+        if i:
+            wandnetz(M,f,l,-.15,EG,[],'beton',(.6,.6,.64),v,raster=2.6)
+            if nah:wandschmuck(M,f,l,v,.5)
         if not zu(v,.3,l-.3,ym-1):M.kasten(f,-.05,l+.05,ym-.1,ym+.7,-.25,.12,'beton',(.7,.7,.74),ohne='w',teil=3.)
         if not zu(v,.3,l-.3,EG+1):M.kasten(f,-.05,l+.05,EG-.25,EG+.05,-.1,.18,'beton',(.7,.7,.74),ohne='w',teil=3.)
     M.quad(B.p(0,ym,0),B.p(b,ym,0),B.p(b,ym,-t),B.p(0,ym,-t),'beton',(.5,.5,.54),teil=5.)
