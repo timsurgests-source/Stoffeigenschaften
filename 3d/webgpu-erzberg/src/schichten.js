@@ -3,8 +3,8 @@ import * as T from 'three/webgpu';
 import {KTX2Loader} from 'three/addons/loaders/KTX2Loader.js';
 import {texture,uniformArray,vec2,vec3} from 'three/tsl';
 import {W,lade,schritt} from './welt.js';
-export const NAMEN=['pflaster','wiese','asche','wald','fels','weg','kiesel','platten','basalt','ziegel','putz_alt','putz','pfannen','schiefer','schindel','balken','planken','planken_grau','lack','quader','saeulen','eisen','kupfer','rinde'];
-export const METER=[2.4,2.4,2.2,3.0,3.6,2.2,2.2,1.8,2.0,2.5,3.0,2.0,2.6,3.0,3.0,.9,2.0,1.5,1.2,3.0,1.6,1.5,1.5,1.0];   // wie bau/schichten.json
+export const NAMEN=['pflaster','wiese','halde','wald','fels','weg','kiesel','platten','bruch','ziegel','putz_alt','putz','blech','schiefer','schindel','balken','planken','planken_grau','lack','quader','rost','eisen','kupfer','rinde'];
+export const METER=[2.6,2.4,2.2,2.4,5.2,2.6,2.2,2.4,2.4,2.5,3.0,2.0,1.6,3.0,2.6,.9,2.0,1.5,1.2,3.0,2.2,1.5,1.5,.9];   // wie bau/schichten.json
 export const S={};let ktx;
 export function ktxLader(){if(!ktx){ktx=new KTX2Loader().setTranscoderPath(new URL('../webgpu/lib/basis/',document.baseURI).href).setWorkerLimit(4);ktx.detectSupport(W.R)}return ktx}
 export async function ktxBild(name,gewicht=1){const b=await lade(name,'arrayBuffer',gewicht);return new Promise((ok,f)=>ktxLader().parse(b,ok,f))}

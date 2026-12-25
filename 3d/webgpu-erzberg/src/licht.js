@@ -1,16 +1,16 @@
-// Tageszeiten: Sonnenstand (Welt: x Osten, z Sueden), Lichtfarben, Nebel, Belichtung, Farbstimmung
+// Tageszeiten: Sonnenstand (Welt: x Osten, z Sueden), Lichtfarben, Nebel (dunst = Talnebel, lichtet sich mit den Kapiteln), Belichtung, Farbstimmung
 export const ZEITEN={
- abend:{name:'Goldener Abend',az:139,hoehe:11.5,sonne:[10.0,6.0,2.8],himmel:1,umgebung:1.95,belichtung:.46,
-  nebel:{dichte:.0015,hoehe:26,farbe:[1.02,.80,.66],sonne:[1.7,.85,.30]},strahlen:1,nass:.62,lampen:.55,fenster:.75,see:[.010,.034,.040],scheibe:0,
-  grad:{kontrast:1.14,satt:1.12,warm:[1.03,1.0,.955],schatten:[.96,.995,1.05]}},
- abendrot:{name:'Abendrot',az:139,hoehe:5.6,sonne:[7.5,2.6,.8],himmel:.38,himmelTon:[1.09,.75,.60],hub:.45,umgebung:1.02,belichtung:.60,
-  nebel:{dichte:.0024,hoehe:24,farbe:[.75,.38,.30],sonne:[.75,.22,.05]},strahlen:.6,nass:.7,lampen:1,fenster:1,see:[.010,.022,.034],scheibe:0,
-  grad:{kontrast:1.08,satt:1.12,warm:[1.03,.99,.97],schatten:[1.0,.985,1.04]}},
- mittag:{name:'Mittag',az:118,hoehe:46,sonne:[9.6,9.0,8.0],himmel:1.4,umgebung:2.1,belichtung:.64,
-  nebel:{dichte:.0011,hoehe:40,farbe:[.52,.60,.72],sonne:[.9,.85,.75]},strahlen:.35,nass:.25,lampen:0,fenster:0,see:[.008,.050,.062],scheibe:1,
-  grad:{kontrast:1.07,satt:1.2,warm:[1.015,1.0,.985],schatten:[.99,1.0,1.02]}},
- nacht:{name:'Mondnacht',az:128,hoehe:24,sonne:[.34,.44,.62],himmel:.13,umgebung:.17,belichtung:2.1,
-  nebel:{dichte:.0024,hoehe:22,farbe:[.045,.060,.085],sonne:[.10,.13,.18]},strahlen:.8,nass:.75,lampen:.86,fenster:1.3,see:[.003,.008,.013],scheibe:0,
+ morgen:{name:'Nebelmorgen',az:19,hoehe:10.5,sonne:[11.6,7.2,3.6],himmel:1.0,hub:.50,umgebung:2.15,belichtung:.52,
+  nebel:{dichte:.0016,hoehe:30,farbe:[.86,.80,.80],sonne:[.82,.50,.23],dunst:.034,dunstHoehe:13},strahlen:.5,nass:.72,lampen:.60,fenster:.75,see:[.014,.030,.032],scheibe:.6,
+  grad:{kontrast:1.12,satt:1.06,warm:[1.025,1.0,.965],schatten:[.965,.995,1.045]}},
+ mittag:{name:'Goldener Herbsttag',az:74,hoehe:33,sonne:[10.2,8.7,6.5],himmel:1.25,umgebung:2.0,belichtung:.60,
+  nebel:{dichte:.0011,hoehe:44,farbe:[.60,.62,.68],sonne:[1.0,.82,.58],dunst:.0125,dunstHoehe:16},strahlen:.4,nass:.30,lampen:0,fenster:0,see:[.012,.040,.044],scheibe:1,
+  grad:{kontrast:1.08,satt:1.10,warm:[1.02,1.0,.975],schatten:[.985,1.0,1.025]}},
+ abend:{name:'Abendglut',az:160,hoehe:9.5,sonne:[10.4,5.2,2.1],himmel:.95,umgebung:1.85,belichtung:.49,
+  nebel:{dichte:.0016,hoehe:28,farbe:[1.02,.74,.60],sonne:[1.75,.78,.26],dunst:.017,dunstHoehe:12},strahlen:1,nass:.55,lampen:.70,fenster:.9,see:[.012,.028,.034],scheibe:0,
+  grad:{kontrast:1.12,satt:1.08,warm:[1.03,1.0,.955],schatten:[.96,.995,1.05]}},
+ nacht:{name:'Mondnacht',az:128,hoehe:27,sonne:[.34,.44,.62],himmel:.13,umgebung:.17,belichtung:2.1,
+  nebel:{dichte:.0022,hoehe:24,farbe:[.045,.060,.085],sonne:[.10,.13,.18],dunst:.022,dunstHoehe:11},strahlen:.8,nass:.70,lampen:.86,fenster:1.3,see:[.003,.008,.013],scheibe:0,
   grad:{kontrast:1.06,satt:1.02,warm:[1.0,1.0,1.0],schatten:[.96,.99,1.05]}},
 };
-export const REIHE=['mittag','abend','abendrot','nacht'];
+export const REIHE=['morgen','mittag','abend','nacht'];

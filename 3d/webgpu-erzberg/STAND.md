@@ -7,8 +7,10 @@ Diese Datei reicht, um in einem neuen Chat weiterzumachen. Gearbeitet wird nur i
 ## Fertig
 1. **Gerüst**: Kopie des fertigen Glutheim (`python3 3d/webgpu/bau/neue_stadt.py erzberg Erzberg 5 glutheim`), auf Welt 5 umgestellt. Kern, Leute, Stoffmon, Schilder, Truhen, Alltagsfunde, Texte und Speicher sind die von Erzberg (`src/orte.js`, `src/ablauf.js`, `src/stand.js`). Seite startet ohne Fehler. Gelände, Häuser und Szenen sind noch die von Glutheim.
 
+2. **Lageplan, Gelände, Oberflächen, Himmel** (`bau/plan.py`, `gelaende.py`, `bach.py`, `schichten.json`, `src/gelaende.js`, `src/himmel.js`, `src/licht.js`): Stufenberg aus einer Formel (nah und fern gleich), Fluss mit Wasserfall, Kessel und Stollengraben, Erzhalde, Herbstwiese, Laub auf dem Pflaster, vier Tageszeiten (Nebelmorgen, Goldener Herbsttag, Abendglut, Mondnacht), Talnebel in Stufen.
+
 ## Als Nächstes
-2. Lageplan, Stufenberg, Fluss, Gelände, Oberflächen · 3. Stadt · 4. Himmel und Nebel · 5. Spielen · 6. Geschichte · 7. Hüttenlabor mit 9 Versuchen · 8. Stoffmon · 9. Tiere und Ton · 10. Prüfen, aufräumen, Unterlagen
+3. Stadt (`bau/erzberg.py` neu, `bau/stadt.py`, `kulisse.py`, `karte.py`, `baeume.py` stehen noch auf Glutheim und laufen erst nach dem Umbau) · 5. Spielen · 6. Geschichte · 7. Hüttenlabor mit 9 Versuchen · 8. Stoffmon · 9. Tiere und Ton · 10. Prüfen, aufräumen, Unterlagen
 
 ## Entscheidungen
 - Anfangszeit ist ein Nebelmorgen im Herbst. Der Nebel lichtet sich mit jedem Kapitel (`DUNST` in `src/ablauf.js`, `U.dunst` in `src/welt.js`: 1 = dichter Nebel, 0 = klar).

@@ -41,7 +41,7 @@ def kulisse(S,boden,h):
     # am Bach entlang, im Wasser und am Ufer
     streu(46,-70,-44,-120,70,lambda x,z:-1.5<an(ufer,x,z)<1.0 and not -73<z<-60,1.3,lambda x,z:stein('fels_bach',x,z,rs.uniform(.45,1.25),(1.15,1.12,1.10),.55,nass=wasser(x,z)))
     # Aschefeld und Lavazungen
-    streu(34,-40,40,-124,-72,lambda x,z:an(asche,x,z)>.4 and an(riss,x,z)<.1 and all(math.hypot(x-a,z-b)>c*.75 for a,b,c in HOCHGRAS['asche']),1.8,lambda x,z:stein('fels_nord',x,z,rs.uniform(.4,1.5)*(1.25 if rs.random()<.25 else 1),(1.05,1.0,.98),0,('basalt1','basalt2','basalt3')))
+    streu(34,-40,40,-124,-72,lambda x,z:an(asche,x,z)>.4 and an(riss,x,z)<.1 and all(math.hypot(x-a,z-b)>c*.75 for a,b,c in HOCHGRAS['halde']),1.8,lambda x,z:stein('fels_nord',x,z,rs.uniform(.4,1.5)*(1.25 if rs.random()<.25 else 1),(1.05,1.0,.98),0,('basalt1','basalt2','basalt3')))
     # Wetterhuegel und Hang
     for x,z,g in ((57.4,-79.8,1.5),(59.,-82.4,1.1),(72.2,-80.6,1.7),(74.4,-74.,1.0),(55.6,-71.4,1.2),(70.4,-66.4,.9),(47.2,-45.6,1.1),(52.2,-44.4,.9),(60.8,-51.2,1.0),(26.4,-31.6,.7)):stein('fels_ost',x,z,g,(1.2,1.15,1.1),.45)
     # Steinbruch: Bloecke am Fuss der Waende

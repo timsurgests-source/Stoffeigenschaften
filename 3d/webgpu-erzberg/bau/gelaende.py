@@ -1,4 +1,4 @@
-# Gelaende von Glutheim: Hoehen (513x513, 0,5 m), Bodenmischung (1024x1024, 0,25 m), Grasdichte, fernes Land mit dem Glutberg; dazu Vorschau vor/_karte.png
+# Gelaende von Erzberg: Hoehen (513x513, 0,5 m), Bodenmischung (1024x1024, 0,25 m), Grasdichte, fernes Land mit dem Stufenberg; dazu Vorschau vor/_karte.png
 import numpy as np,cv2,json,os,sys
 from scipy.ndimage import gaussian_filter as weich,distance_transform_edt as edt
 from scipy.interpolate import RBFInterpolator
@@ -35,11 +35,29 @@ def recht(a,b,c,d):
 def grundriss(a):                               # Abstand zum (gedrehten) Grundriss eines Hauses
     c,s=np.cos(np.radians(a['g'])),np.sin(np.radians(a['g']));n=(-c,s);q=(s,c);u=(X-a['fx'])*q[0]+(ZZ-a['fz'])*q[1];w=-((X-a['fx'])*n[0]+(ZZ-a['fz'])*n[1])
     du=abs(u)-a['b']/2;dw=np.maximum(-w,w-a['t']);return np.hypot(np.maximum(du,0),np.maximum(dw,0))+np.minimum(np.maximum(du,dw),0)
+def welle(x,z,w,k,n=14):                         # Summe weniger Sinuswellen als ruhiges Rauschen fuer beliebige Punkte (nah und fern gleich)
+    q=np.random.default_rng(k);s=0
+    for i in range(n):a=q.random()*6.283;f=6.283/w*q.uniform(.6,2.2);s=s+np.sin((np.cos(a)*x+np.sin(a)*z)*f+q.random()*6.283)/(.6+f*w/6.283)
+    return s/3.2
+# --- Der Stufenberg: s = Meter hinter dem Bergfuss, alle BERG['stufe'] Meter eine neue Wand. Nah und fern dieselbe Form
+B_=BERG;ST_,WA_=B_['stufe'],B_['wand']
+def fuss(p):                                     # Halbmesser des Bergfusses je Richtung (0 = Sueden, plus = Osten)
+    r=B_['r']+5*np.sin(p*9+1.)+3*np.sin(p*23)+13.*np.exp(-((p+.0655)/.026)**2)        # Vorsprung am Mundloch des Stollens
+    return r-ss(.07,.30,p)*105-ss(.4,1.4,-p)*70                                        # im Osten weicht der Berg zurueck: dort kommt der Fluss herunter
+def berg_s(x,z):
+    dx,dz=x-B_['x'],z-B_['z'];r=np.hypot(dx,dz);p=np.arctan2(dx,dz);s=fuss(p)-r;return s+4.2*welle(x,z,95,77)*ss(10,70,s)
+def berg_y(s,x,z,boden):                         # Hoehe zu s; unter der ersten Wand liegt der Boden der Umgebung
+    k=np.clip(np.floor(s/ST_),0,B_['n']);f=s-ST_*k;t=np.clip(f/WA_,0,1);t=t+.10*np.sin(t*np.pi*2)
+    un=np.where(k<1,boden,B_['y']+B_['dy']*k+.35);ob=B_['y']+B_['dy']*(k+1);y=mix(un,ob,t)+.35*ss(WA_,ST_,f)+1.5*ss(ST_-5.5,ST_,f)*np.clip(.55+.6*welle(x,z,26,78),0,1)
+    return np.where(s<=0,boden,np.where(k>=B_['n'],B_['y']+B_['dy']*B_['n']+.35+1.2*welle(x,z,60,79),y))
 # --- Grundform: weiche Flaeche durch Stuetzpunkte (freie Landschaft + Wege + Plaetze)
-FREI=[(-128,128,4),(-100,112,4.6),(-62,126,6.8),(-20,128,7),(24,128,7.4),(72,128,9),(128,128,14),(-128,88,6),(-128,58,15),(-128,20,25),(-128,-30,31),(-128,-80,38),(-128,-128,47),(-96,48,9),(-104,28,15),(-76,14,11.5),(-62,14,9.6),(-104,-34,20),(-80,-40,17),(-66,-22,13),(-66,-50,17.5),(-72,-72,23.6),(-78,-94,26),(-92,-116,33),
- (-46,-78,19.5),(-48,-98,25),(-50,-126,31),(-30,-128,30),(0,-128,29),(30,-128,31),(64,-128,37),(100,-128,43),(128,-128,50),(-36,-72,18.6),(40,-60,17.8),(44,-100,25.5),(66,-100,28.5),(92,-84,30),(84,-60,24),(128,-84,42),(128,-44,38),(128,0,34),(128,36,28),(128,58,14),(112,46,17),(96,36,14),(84,30,11.4),(74,20,10.6),(80,-26,12.7),(82,-40,16.5),(96,-46,24),(112,-48,31),
- (-14,-54,13.6),(16,-54,14.4),(-30,-50,13.8),(-32,-42,13),(40,-42,14.6),(62,-36,14.6),(-24,30,8.6),(-22,18,9.0),(-40,34,7.7),(-38,50,6.9),(-44,66,6.4),(-24,70,7.0),(0,72,7.6),(0,100,7.0),(-36,96,5.8),(-70,100,5.0),(36,76,8.4),(60,86,9.3),(92,92,11),(40,108,8.0),(56,48,9.5),(70,50,9.6),(20,44,9.1),(-20,46,8.4),(66,6,11),(52,4,10.4)]
-ST=list(FREI)+[(MARKT[0],0,Y_MARKT),(MARKT[1],0,Y_MARKT),(0,0,Y_MARKT),(-10,18,Y_MARKT),(WETTER['x'],WETTER['z'],WETTER['y']),(KOEHLEREI['x'],KOEHLEREI['z'],KOEHLEREI['y']),(GRILL['x'],GRILL['z'],GRILL['y'])]
+FREI=[(-128,-100,24),(-128,-74,23),(-128,-50,21.6),(-128,-25,20.4),(-128,0,19.4),(-128,30,18.4),(-128,55,16.6),(-128,70,12.4),(-128,90,12.4),(-128,110,17),(-128,128,20.5),(-113,-52,17.6),(-113,-28,16),(-113,30,14.4),(-113,50,13.4),(-100,-50,15.4),(-100,-70,17.4),
+ (-108,42,13.2),(-90,42,11.8),(-72,42,10.5),(-72,54,9.8),(-90,56,10.8),(-72,30,10.6),(-92,30,12),(-84,2,11.9),(-56,-24,11.9),(-58,-40,13.4),(-70,-54,14.4),(-84,-62,15.4),(-108,-10,15.2),
+ (-43,5,10.5),(-55,3,10.7),(-36,-10,10.3),(-40,-25,11.2),(-36,-34,12.2),(-52,-44,13.8),(-36,-60,14.),(-20,-66,14.1),(-10,-62,13.7),(10,-62,13.7),(30,-62,13.6),(30,-48,13.),(6,-48,12.9),(38,-50,13.1),(20,-44,12.7),(38,-66,14.2),(46,-72,15.4),(48,-88,19.6),(52,-104,22),(60,-122,24.5),(46,-66,13.6),
+ (-20,31,9.75),(-14,50,9.3),(14,50,9.25),(20,40,9.5),(18,60,9.),(-22,56,9.2),(-50,56,9.4),(-60,64,9.1),(-50,32,9.9),(-56,45,9.8),(-18,64,8.9),(-40,86,8.7),(-60,92,9.8),(-22,86,8.1),(-8,86,7.9),(-20,100,8.8),(-32,112,11.5),(-60,110,14.5),(-90,100,13.5),(-92,128,21),(-50,128,18.6),(-28,128,13.5),
+ (24,100,8.7),(18,114,8.4),(16,128,8.6),(40,100,12.5),(60,100,16),(60,128,23),(36,128,16),(90,100,17),(92,128,24),(128,128,27),(128,100,21),(128,80,16),(128,60,13),(128,30,13),(128,0,14),(128,-30,16.4),(128,-60,23),(128,-90,31),(128,-128,40),(100,-50,16.4),(100,-70,22.5),(104,-100,31),(104,-128,36),(90,-50,14.6),(76,-64,16.8),(80,-80,21.5),(88,-100,27),(94,-120,31),(70,-72,17.),
+ (70,40,10.1),(84,40,10.),(110,39,10.3),(66,66,9.4),(82,78,10.2),(56,68,8.6),(48,76,8.4),(52,-52,13.6),(60,-46,13.2),(72,-52,14.)]
+ST=list(FREI)+[(0,0,Y_MARKT),(-20,-18,Y_MARKT),(20,18,Y_MARKT),(36,12,10),(-20,14,Y_MARKT)]+[(x,z,Y_HOF) for x in (64,90,118) for z in (-26,0,26)]+[(x,z,Y_SCHROTT) for x in (98,119) for z in (56,80)]
 WG=[dict(w,k=glatt(w['p'],10)) for w in WEGE]
 for w in WG:
     for p in w['p']:
@@ -47,148 +65,146 @@ for w in WG:
 P=np.array(ST,float);_,i=np.unique(np.round(P[:,:2]),axis=0,return_index=True);P=P[i]
 gg=np.linspace(-H,H,129);GX,GZ=np.meshgrid(gg,gg);r=RBFInterpolator(P[:,:2],P[:,2],kernel='thin_plate_spline',smoothing=2.)(np.stack([GX.ravel(),GZ.ravel()],1)).reshape(129,129)
 h=cv2.remap(r.astype(np.float32),((X+H)/2).astype(np.float32),((ZZ+H)/2).astype(np.float32),cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE).astype(np.float64);h=weich(h,4)
-# --- Bachlauf
-bo,bu=glatt(BACH_OBEN,10),glatt(BACH,10)
-do,yo=linie(bo,bo[:,2]);_,ho_=linie(bo,bo[:,3]);du,yu=linie(bu,bu[:,2]);_,hu_=linie(bu,bu[:,3])
-oben=ZZ<-69.6;bd=np.where(oben,do,du);by=np.where(oben,yo,yu);bh=np.where(oben,ho_,hu_);am=bd-bh          # am = Abstand vom Ufer, im Wasser negativ
+innen=ss(127,114,np.maximum(abs(X),abs(ZZ)))    # 0 am Rand: dort gilt nur, was auch das ferne Land kennt
+# --- Fluss
+bo,bu=glatt(FLUSS_OBEN,10),glatt(FLUSS,10);bu_=bu[bu[:,1]<150]
+do,yo=linie(bo,bo[:,2]);_,ho_=linie(bo,bo[:,3]);du,yu=linie(bu_,bu_[:,2]);_,hu_=linie(bu_,bu_[:,3])
+oben=ZZ<FALLKANTE;bd=np.where(oben,do,du);by=np.where(oben,yo,yu);bh=np.where(oben,ho_,hu_);am=bd-bh          # am = Abstand vom Ufer, im Wasser negativ
+fx_=np.interp(ZZ[:,0],bu[:,1],bu[:,0])[:,None];westufer=X<fx_                                              # Seite der Stadt
 haus=[grundriss(a) for a in HAEUSER];hd=np.minimum.reduce(haus);wegd=np.minimum.reduce([linie(w['k'])-w['b'] for w in WG])
-dorf=1-ss(0,16,recht(-48,66,-50,56));wild=ss(1.5,14,np.minimum(np.minimum(wegd,hd),am*1.4))*(1-dorf*.8)
+dorf=1-ss(0,16,np.minimum(recht(-34,56,-40,72),recht(56,122,-44,84)));wild=ss(1.5,14,np.minimum(np.minimum(wegd,hd),am*1.4))*(1-dorf*.8)
 wald=np.zeros((N,N))
 for poly,_ in WALD:wald=np.maximum(wald,ss(4,-5,sdf(maske(poly))))
-h+=wild*(fbm(30,4,40)*1.6+fbm(9,3,50)*.45)*(.55+wald*.9)+ss(0,10,am)*fbm(5,3,55)*.10*(1-dorf*.7)
-h+=ss(70,128,np.maximum(X,-ZZ))*wild*fbm(30,3,60)*1.6                                                      # im Norden und Osten bewegter
+h+=wild*innen*(fbm(30,4,40)*1.5+fbm(9,3,50)*.4)*(.5+wald*.9)+ss(0,10,am)*fbm(5,3,55)*.09*(1-dorf*.7)
 # --- Plaetze eben ziehen
 def platz(d,y,rand):
     global h;h=mix(h,y,1-ss(0,rand,d))
+hr=np.hypot((X-HALDE['x'])/HALDE['a'],(ZZ-HALDE['z'])/HALDE['b'])+rausch(16,70)*.13+rausch(6,71)*.05;h+=HALDE['h']*ss(1.02,.36,hr)+ss(1.,.7,hr)*fbm(4,3,72)*.28                      # Erzhalde
 for w in WG:
-    d,y=linie(w['k'],w['k'][:,2]);h=mix(h,y,1-ss(w['b']*.95,w['b']+(3.2 if w['art']==0 else 2.2),d))
+    d,y=linie(w['k'],w['k'][:,2]);h=mix(h,y,1-ss(w['b']*.95,w['b']+(3.2 if w['art']==0 else 2.4),d))
+eb,ey=linie(ERZBAHN,[p[2] for p in ERZBAHN]);h=mix(h,ey,1-ss(1.7,4.4,eb))
 for a,d in zip(HAEUSER,haus):
     if 'y' not in a:n=(-np.cos(np.radians(a['g'])),np.sin(np.radians(a['g'])));i=int(round((a['fz']+n[1]*.6+H)*4)),int(round((a['fx']+n[0]*.6+H)*4));a['y']=round(float(h[i]),2)
     platz(d,a['y'],5.)
-platz(recht(UEBUNGSPLATZ[0],UEBUNGSPLATZ[1],UEBUNGSPLATZ[2],UEBUNGSPLATZ[3]),Y_UEB,8)
-platz(np.hypot(X-GASOMETER[0],ZZ-GASOMETER[1])-GASOMETER[2]-1.2,12.6,5)
-platz(np.hypot(X-WETTER['x'],ZZ-WETTER['z'])-WETTER['r'],WETTER['y'],9);platz(np.hypot(X-KOEHLEREI['x'],ZZ-KOEHLEREI['z'])+rausch(6,71)*1.2-KOEHLEREI['r'],KOEHLEREI['y'],15);platz(np.hypot(X-GRILL['x'],ZZ-GRILL['z'])-GRILL['r'],GRILL['y'],6)
-platz(recht(*TERRASSE),Y_TERR,6);nord=recht(TERRASSE[0],TERRASSE[1],-52,-36);platz(nord,Y_TERR,5)
-# Markt mit Stuetzmauern: im Norden die Terrasse, im Suedwesten faellt das Gelaende zum Bachtal ab
-md=recht(*MARKT);h=np.where((ZZ>TERRASSE[3]+.35)|(X<TERRASSE[0]-.2)|(X>TERRASSE[1]+.2),mix(h,Y_MARKT,1-ss(0,3.5,md)),h)
-sw=ss(.35,.9,np.maximum(MARKT[0]-X,ZZ-MARKT[3]))*ss(-19.5,-21.5,X)*(ZZ>11.3)*(ZZ<31);sued=ss(23.35,23.9,ZZ)*(X>-21)*(X<-4.6)*(ZZ<34)
-tief=8.55+.35*ss(30,24,ZZ)*0-ss(-22,-34,X)*.5-ss(26,40,ZZ)*.3;h=mix(h,np.minimum(h,tief),np.maximum(sw*ss(-34,-26,X),sued*ss(33.6,31,ZZ)))
-kante=(X>TERRASSE[0]-.6)&(X<TERRASSE[1]+.2)&(ZZ>TERRASSE[3]+.35)&(ZZ<-10);h=np.where(kante&(X>MARKT[0])&(X<27.4),mix(Y_MARKT+.3*ss(20,30,X),h,ss(25.2,27.4,X)),h)
-for w in WG[1:3]:                               # Ostgasse und Auffahrt schneiden in den Rand der Terrasse ein (dort steht eine Stuetzmauer)
-    d,y=linie(w['k'],w['k'][:,2]);h=np.where((X>24.9)&((ZZ>-17.2)|(X>27.7)),mix(h,y,1-ss(w['b']*.95,w['b']+2.4,d)),h)
-h=np.where((X>24.4)&(X<=27.7)&(ZZ<=-17.2)&(ZZ>-26),Y_TERR,h)
-T_=TREPPE;tr=(X>T_['x0']-.2)&(X<T_['x1']+.2)&(ZZ>T_['z0']-.4)&(ZZ<T_['z1']);h=np.where(tr,np.minimum(h,mix(Y_MARKT,Y_TERR,ss(0,1,(T_['z1']-ZZ)/(T_['z1']-T_['z0'])))-.55),h)
-# --- Bach einschneiden: Bett, Ufer; auf der Dorfseite steht spaeter eine Mauer
-bett=by-.12-.62*np.sqrt(np.clip(1-(bd/np.maximum(bh,1e-3))**2,0,1))-rausch(1.6,72)*.10;ufer=by-.12+np.clip(am,0,40)*(.46+.18*fbm(8,2,73))+ss(0,1.2,am)*.12
-nahe=ss(16,7,am);h=np.where(am<0,bett,mix(h,np.minimum(h,ufer),nahe));h=np.where((am>0)&(am<30),np.maximum(h,by-.12+ss(.0,1.6,am)*.42-np.clip(am-2.5,0,60)*.21),h)
-stau=recht(-70,-46,-71.2,-68.6);h=np.where((am<14)&(ZZ>-70.2)&(ZZ<-67.6)&(X>-68)&(X<-49),np.minimum(h,mix(22.4,13.2,ss(-70.0,-69.2,ZZ))),h)
-# --- Steinbruch: ebener Grund, dahinter senkrechte Stufen
-sb=sdf(maske(STEINBRUCH))+rausch(7,74)*.6;ein=ss(-1.,3.5,X-88+0*ZZ);offen=ss(6,-3,abs(ZZ+5)-6)*ss(97,88,X)           # Einfahrt im Westen offen lassen
-sh=12.5+fbm(12,2,75)*.10+ss(-3.2,-.6,sb)*.5;stu=12.5+4.6*ss(-.2,.5,sb)+4.4*ss(3.4,4.2,sb+rausch(5,76)*.8)+4.4*ss(7.6,8.6,sb+rausch(6,77))+4.2*ss(12.5,13.6,sb)
-h=np.where(sb<0,sh,np.where(sb<18,mix(mix(np.minimum(h,stu),stu,ss(100,108,X)*ss(16,10,sb)*(h>stu-2)),h,offen),h))
-# --- Aschefeld: Wellen aus Asche, dazu erstarrte Lavazungen
-af=sdf(maske(ASCHEFELD))+rausch(8,78)*1.6;ai=ss(2,-6,af);h+=ai*(rausch(9,79)*.55+np.abs(rausch(4.5,80))*-.35+.2)*ss(0,2.5,wegd)
-zunge=np.zeros((N,N))
-for q,br in (([(-34,-131),(-30,-118),(-33,-104),(-25,-95),(-27,-86)],3.4),([(34,-131),(30,-119),(33,-108),(27,-98),(30,-88),(25,-81)],3.0),([(6,-131),(3,-122),(7,-114)],3.2)):
-    d=linie(glatt(q,8))+rausch(2.4,81)*.8;zunge=np.maximum(zunge,ss(br,br-1.1,d))
-zunge*=ss(.6,2.,wegd);h+=zunge*(1.15+np.abs(rausch(1.9,82))*.9)
-hz,hx=np.gradient(h,.25);stei=np.hypot(hx,hz);np.save(f'{Z}/ufer.npy',am.astype(np.float16))
-# --- Bodenmischung (0 pflaster 1 wiese 2 asche 3 wald 4 fels 5 weg 6 kiesel 7 platten)
-b=np.zeros((8,N,N),np.float32);n1=fbm(3,3,140);n2=fbm(11,3,150);n3=rausch(1,160);b[1]=1
+platz(recht(HUETTENHOF[0]+1,HUETTENHOF[1],HUETTENHOF[2]+1,HUETTENHOF[3]),Y_HOF,5.);platz(recht(*SCHROTTPLATZ),Y_SCHROTT,4.);platz(np.hypot(X-BUS['x'],ZZ-BUS['z'])-4.5,8.6,5.)
+platz(recht(MARKT[0],MARKT[1]+1.,MARKT[2],MARKT[3]),Y_MARKT,3.5);h=np.where(X<fx_-2,mix(h,Y_MARKT,1-ss(0,3.5,recht(MARKT[1]-1,44,TERRASSE[2]-3,TERRASSE[3]+1))),h)
+# --- Fluss einschneiden: Bett, Ufer; auf der Stadtseite steht zwischen den Bruecken eine Mauer
+mauer=westufer*(ZZ>UFERMAUER[0]-6)*(ZZ<UFERMAUER[1]+.5)
+bett=by-.12-.75*np.sqrt(np.clip(1-(bd/np.maximum(bh,1e-3))**2,0,1))-rausch(1.6,73)*.10;ufer=by-.12+np.clip(am,0,40)*(np.where(oben,.85,.46)+.18*fbm(8,2,74))+ss(0,1.2,am)*.12
+nahe=ss(17,7,am)*(1-mauer);natur=np.where(am<0,bett,mix(h,np.minimum(h,ufer),nahe));natur=np.where((am>0)&(am<30),np.maximum(natur,by-.12+ss(.0,1.6,am)*.42-np.clip(am-2.5,0,60)*.21),natur)
+h=np.where(mauer>0,np.where(am<.30,np.where(am<0,bett,by-.4),h),natur)
+def widerlager(b,rand,halb):                     # Strasse bis an die Bruecke fuehren, die Seiten steil (dort stehen Mauern)
+    global h;(ax,az),(bx,bz)=b['a'],b['b'];l=np.hypot(bx-ax,bz-az);u=((X-ax)*(bx-ax)+(ZZ-az)*(bz-az))/l;q=abs((X-ax)*(bz-az)-(ZZ-az)*(bx-ax))/l;aussen=np.maximum(-u,u-l)
+    m=(aussen>.0)*(aussen<rand);h=np.where(m>0,mix(h,np.maximum(h,b['y']),(1-ss(halb,halb+.7,q))*(1-ss(rand*.6,rand,aussen))),h)
+widerlager(BRUECKEN['oben'],7.,3.5);widerlager(BRUECKEN['unten'],7.,4.)
+# --- Stufenberg mit Kessel und Stollen
+bs=berg_s(X,ZZ)+innen*(rausch(7,75)*.75+rausch(2.4,76)*.30);h=berg_y(bs,X,ZZ,h)+np.where(bs>0,innen*(rausch(3,77)*.16+rausch(1.2,78)*.07),0);h=np.where(bs>WA_,h+0,h)
+ks=sdf(maske(KESSEL))+rausch(6,79)*.7+rausch(2.2,80)*.2;grund=Y_KESSEL+fbm(9,3,81)*.35+ss(-3.4,-.4,ks)*.8;rand_=Y_KESSEL+.8+10.4*ss(-.3,2.3,ks)+12.6*ss(5.4,7.8,ks+rausch(5,82)*.6)+14*ss(11,13.4,ks)+30*ss(15,20,ks);h=np.where(ks<0,grund,np.where(bs>0,np.minimum(h,rand_),h))
+sk=glatt([(*p,0) for p in STOLLEN['p']],10);sd,sy=linie(sk,np.linspace(STOLLEN['y0'],STOLLEN['y1'],len(sk)));np.save(f'{Z}/h_vor.npy',h.astype(np.float32))
+gang=(sd<STOLLEN['b']+.3)&(ZZ<STOLLEN['p'][0][1])&(ZZ>STOLLEN['p'][-1][1]);h=np.where(gang,sy,h);h=np.where((sd<3.4)&(ZZ>=STOLLEN['p'][0][1])&(ZZ<-55.5),np.minimum(h,14.62),h);h=np.where((sd<4.5)&(ZZ<=-76)&(ks<2.4)&(ZZ>-84),mix(h,np.minimum(h,15.05),ss(4.5,2.9,sd)),h)
+hz,hx=np.gradient(h,.25);stei=np.hypot(hx,hz);np.save(f'{Z}/ufer.npy',am.astype(np.float16));np.save(f'{Z}/berg.npy',bs.astype(np.float16))
+# --- Bodenmischung (0 pflaster 1 wiese 2 halde 3 wald 4 fels 5 weg 6 kiesel 7 platten)
+b=np.zeros((8,N,N),np.float32);n1=fbm(3,3,140);n2=fbm(11,3,150);n3=rausch(1,160);b[1]=1;drin=ss(-.6,.6,bs)
 def leg(i,t):
     t=np.clip(t,0,1)
     for k in range(8):b[k]*=1-t
     b[i]+=t
-leg(3,wald*ss(-.55,.1,n2+.35)*.96);leg(5,ss(.55,.9,n1+n2*.3)*.35*(1-wald)*(1-ai))
-fels=ss(.72,1.05,stei+n1*.10)*ss(-1.,1.5,am);leg(4,fels);leg(4,zunge*.98)
-leg(2,ai*(1-zunge)*(1-ss(.9,1.3,stei)*.7));leg(1,ai*(1-zunge)*ss(.15,.7,n2+n1*.35-.05)*.55)
-leg(2,ss(1,-3,np.hypot(X-KOEHLEREI['x'],ZZ-KOEHLEREI['z'])-11+n1*2.5)*.55);leg(2,ss(2.2,.2,np.hypot(X-MEILER[0],ZZ-MEILER[1])-3.6+n3*.5)*.95)
-leg(4,ss(.5,-.5,sb)*.55*ss(-.2,.5,n2+n3*.3));leg(5,ss(.5,-.8,sb)*ss(.1,-.45,n2+n3*.2)*.85);leg(1,ss(-1.5,-4,sb)*ss(.05,.6,n1+n2*.3)*.8)
-wm=np.zeros((N,N));sm=np.zeros((N,N))
+leg(3,wald*ss(-.55,.1,n2+.35)*.96);leg(5,ss(.5,.9,n1+n2*.3)*.35*(1-wald))
+nord=ss(-28,-40,ZZ+n2*4)*ss(-126,-116,X)*ss(66,54,X);leg(5,nord*ss(-.35,.25,n1+n2*.6)*.62);leg(2,nord*ss(.1,.6,n2-n1*.3)*.5)      # Erzstaub zwischen Bahn und Berg
+leg(5,drin*.96);leg(2,drin*ss(-.35,.25,n2+n1*.4)*.9);leg(1,drin*ss(.05,.5,n1*.5-n2)*.62);leg(3,drin*ss(.35,.75,n2*.8-n1*.5)*.55)       # Stufen: rote Erde, Geroell, etwas Gruen
+leg(2,ss(1.05,.86,hr)*.97);leg(5,ss(1.,.8,hr)*ss(.05,.5,n1-n2*.3)*.7);leg(1,ss(1.1,.8,hr)*ss(.25,.7,n2+n1*.3)*.55)
+fels=ss(.78,1.15,stei+n1*.12)*ss(-1.,1.5,am);leg(4,fels*np.maximum(drin,ss(.95,1.35,stei+n1*.12)))
+leg(5,ss(.4,-1.2,ks)*.9);leg(2,ss(.4,-1.,ks)*ss(-.2,.4,n2+n3*.2)*.8);leg(1,ss(-1.,-4,ks)*ss(-.35,.3,n1+n2*.4)*.72);leg(2,(gang*1.)*.9)
+wm=np.zeros((N,N));sm=np.zeros((N,N));pm=np.zeros((N,N));land_=ss(-.1,.4,am)
 for w in WG:
-    d=linie(w['k']);t=1-ss(w['b']*.80,w['b']*1.12+.15,d+rausch(1.2,120)*(.30 if w['art']==5 else .12))
+    d=linie(w['k']);t=(1-ss(w['b']*.80,w['b']*1.12+.15,d+rausch(1.2,120)*(.30 if w['art']==5 else .12)))*land_
     if w['art']==5:leg(5,t*.97);wm=np.maximum(wm,t)
+    elif w['art']==7:pm=np.maximum(pm,t)
     else:sm=np.maximum(sm,t)
-hof=1-ss(0,3.0,hd+n1*.8+n3*.3);leg(5,hof*.72*(1-ss(0,3,recht(-60,90,-66,60))));leg(5,(1-ss(-.4,1.4,recht(*UEBUNGSPLATZ)+n1*.6))*.95);leg(5,(1-ss(-1.5,1.5,np.hypot(X-WETTER['x'],ZZ-WETTER['z'])-5+n1*1.6))*.9);leg(5,(1-ss(-1,2.5,np.hypot(X-GRILL['x'],ZZ-GRILL['z'])-4.6+n1*1.5))*.9)
-leg(5,(1-ss(-.5,1.8,np.hypot(X-GASOMETER[0],ZZ-GASOMETER[1])-GASOMETER[2]-1.+n1*.8))*.9);leg(5,(1-ss(0,1.6,recht(56,85,-18.6,-12.6)+n1*.7))*.85)
-leg(0,(1-ss(-.1,.5,md+n3*.25))*((ZZ>-17.4)));leg(0,sm);leg(0,(1-ss(-.2,.7,recht(7,24,51.4,57.5)+n3*.3)))                         # Markt, Strassen, Haltestelle
-leg(7,(1-ss(-.1,.35,recht(*TERRASSE)))*(ZZ<TERRASSE[3]+.2));r_=np.hypot(X-SCHALE[0],ZZ-SCHALE[1]);leg(7,ss(3.1,2.95,r_)+ss(6.05,6.2,r_)*ss(7.5,7.35,r_));w_=np.arctan2(ZZ-SCHALE[1],X-SCHALE[0])
-strahl_=(abs(((w_/(np.pi/4)+.5)%1)-.5)*np.pi/4*r_<.42)&(r_>7.4)&(md<-.3);leg(7,strahl_*1.)
-leg(6,ss(.55,.05,am+n1*.35)*1.);leg(4,ss(.15,-.1,am)*ss(.25,.6,rausch(1.8,161)+.1)*.8)
+hof=1-ss(0,3.0,hd+n1*.8+n3*.3);leg(5,hof*.72)
+hh=1-ss(-1.,1.6,recht(*HUETTENHOF)+n1*1.2);leg(5,hh*.95);leg(2,hh*ss(-.1,.45,n2+n1*.5)*.75);sp=1-ss(-1.2,1.4,recht(*SCHROTTPLATZ)+n1*1.2);leg(5,sp*.95);leg(2,sp*ss(0,.5,n1+n2*.5)*.8)
+leg(5,(1-ss(-.6,1.,recht(4,36,-41,-20)+n1*.8))*.9);leg(2,(1-ss(-.6,1.,recht(4,36,-41,-22)+n1*.8))*ss(0,.5,n2+n1*.4)*.7)                                    # Hof am Schacht
+gl=1-ss(1.05,1.6,eb+n3*.2);leg(6,gl*land_*.55);leg(2,gl*land_*.62)                                                                                         # Schotter der Erzbahn
+leg(0,1-ss(-.1,.5,recht(*MARKT)+n3*.25));leg(0,sm*(X<fx_));leg(0,sm);leg(0,1-ss(-.2,.7,np.minimum(recht(3,16,72,81.4),recht(57,63.4,19,43))+n3*.3))                              # Markt, Strassen, Haltestelle, Hof der Feuerwehr
+leg(7,(1-ss(-.1,.35,recht(TERRASSE[0]+.2,42.,TERRASSE[2],TERRASSE[3])))*land_);leg(7,(1-ss(-.1,.4,recht(-35.6,-24.,31.,49.)+n3*.2))*.98);leg(7,pm);leg(0,(1-ss(-.1,.6,recht(57.4,63.,-14.4,6.4)+n3*.3))*.97)
+r_=np.hypot(X,ZZ-1.);leg(7,ss(4.4,4.25,r_)*ss(3.1,3.25,r_));leg(7,(abs(abs(X)-15.)<.32)*(1-ss(-.6,-.3,recht(*MARKT)))*1.);leg(7,(abs(abs(ZZ-1)-14.)<.32)*(1-ss(-.6,-.3,recht(*MARKT)))*1.)
+leg(6,ss(.55,.05,am+n1*.35)*1.);leg(4,ss(.15,-.1,am)*ss(.25,.6,rausch(1.8,161)+.1)*.8);leg(4,(mauer>0)*ss(.6,.2,am)*(am>0)*.9)
 b/=b.sum(0)
-# --- warme Risse im Aschefeld (Dampf und Restwaerme): Zellgrenzen
-q=np.random.default_rng(9);Pk=q.uniform([-46,-128],[42,-68],(120,2));D=np.full((2,N,N),1e9);WX,WZ=X+rausch(3,83)*1.3,ZZ+rausch(3,84)*1.3
-for px,pz in Pk:
-    d=np.hypot(WX-px,WZ-pz);D[1]=np.where(d<D[0],D[0],np.minimum(D[1],d));D[0]=np.minimum(D[0],d)
-riss=ss(.34,.05,D[1]-D[0])*ss(-2,-7,af)*ss(-.15,.45,n2)*ss(.4,1.6,wegd)*(1-zunge)
+# --- Laub: unter den Birken und am Waldrand liegen gelbe Blaetter, auch auf dem Pflaster
+laub=np.zeros((N,N))
+for x,z,g_ in BIRKEN:laub=np.maximum(laub,ss(6.4*g_,1.2,np.hypot(X-x-1.1,ZZ-z)+n1*1.6)*.95)
+laub=np.maximum(laub,ss(0,1.,wald)*.75);laub=np.maximum(laub,sum(ss(.9,.1,d)*.55 for d in haus)*ss(-.2,.5,n2));laub*=ss(-.2,.8,am)*(1-drin*.4)
 # --- Gras: Wiese dicht; trockenes hohes Gras in den beiden Stoffmon-Gebieten
 hoch=np.zeros((N,N))
 for k in HOCHGRAS:
     for x,z,rr in HOCHGRAS[k]:hoch=np.maximum(hoch,ss(rr,rr-1.6,np.hypot(X-x,ZZ-z)+n1*1.4))
-frei_=ss(.0,.7,hd)*ss(.1,1.1,am)*(1-sm)*(1-wm)*ss(-.1,.5,md)*ss(0,.8,recht(*UEBUNGSPLATZ))*ss(0,.8,np.hypot(X-KOEHLERHAUS['x'],ZZ-KOEHLERHAUS['z'])-4)*ss(-.2,1.,np.hypot(X-MEILER[0],ZZ-MEILER[1])-4.4)
-gras=b[1]*(1-ss(.85,1.2,stei))*frei_;gras*=1-.75*wald;hafer=hoch*frei_*(1-zunge)*(1-ss(.9,1.3,stei));gras=np.maximum(gras*(1-hoch*.9),0)
+gleis_=ss(1.3,2.,eb);frei_=ss(.0,.7,hd)*ss(.1,1.1,am)*(1-sm)*(1-wm)*(1-pm)*ss(-.1,.5,recht(*MARKT))*ss(-.1,.5,recht(*TERRASSE))*gleis_*(1-gang)*ss(0,.7,recht(-35.6,-24.,31.,49.))*ss(0,.7,recht(3,16,72,81.4))*ss(-2,1.5,recht(*HUETTENHOF))*ss(-2,1.5,recht(*SCHROTTPLATZ))
+gras=b[1]*(1-ss(.85,1.2,stei))*frei_;gras*=1-.75*wald;hafer=hoch*frei_*(1-ss(.9,1.3,stei));gras=np.maximum(gras*(1-hoch*.9),0)
 lang=ss(-.2,.6,fbm(7,3,180))*(1-dorf*.75);lang=np.maximum(lang,hoch)
 np.save(f'{Z}/h.npy',h.astype(np.float32));json.dump({a['n']:a['y'] for a in HAEUSER},open(f'{Z}/hausboden.json','w'))
 h5=h[::2,::2];mn,mx=float(h5.min()),float(h5.max());np.round((h5-mn)/(mx-mn)*65535).astype(np.uint16).tofile(f'{Z}/hoehe.bin')
 k=lambda a:cv2.resize(a.astype(np.float32),(1024,1024),interpolation=cv2.INTER_AREA)
 B=np.stack([k(x) for x in b]);B/=B.sum(0);U=np.round(B*255).astype(np.uint8)
-cv2.imwrite(f'{Z}/misch0.png',np.dstack([U[2],U[1],U[0]]));cv2.imwrite(f'{Z}/misch1.png',np.dstack([U[5],U[4],U[3]]));cv2.imwrite(f'{Z}/misch2.png',np.dstack([(k(riss)*255).clip(0,255).astype(np.uint8),U[7],U[6]]))
+cv2.imwrite(f'{Z}/misch0.png',np.dstack([U[2],U[1],U[0]]));cv2.imwrite(f'{Z}/misch1.png',np.dstack([U[5],U[4],U[3]]));cv2.imwrite(f'{Z}/misch2.png',np.dstack([(k(laub)*255).clip(0,255).astype(np.uint8),U[7],U[6]]))
 cv2.imwrite(f'{Z}/gras.png',np.dstack([k(lang)*255,k(hafer)*255,k(gras)*255]).clip(0,255).astype(np.uint8))
 json.dump(dict(min=mn,max=mx,n=513,h=H),open(f'{Z}/hoehe.json','w'))
 print('Hoehe',round(mn,2),round(mx,2),'steil max',round(float(stei.max()),1),'Hausboden',{a['n']:a['y'] for a in HAEUSER})
-# --- Fernes Land: Ring bis 1700 m, am Innenrand an die feinen Hoehen angeschlossen; der Glutberg als eigenes, feineres Netz darin
-def welle(x,z,w,k,n=14):                         # Summe weniger Sinuswellen als ruhiges Rauschen fuer beliebige Punkte
-    q=np.random.default_rng(k);s=0
-    for i in range(n):a=q.random()*6.283;f=6.283/w*q.uniform(.6,2.2);s=s+np.sin((np.cos(a)*x+np.sin(a)*z)*f+q.random()*6.283)/(.6+f*w/6.283)
-    return s/3.2
+# --- Fernes Land: Ring bis 1700 m, am Innenrand an die feinen Hoehen angeschlossen; der Stufenberg als eigenes, feineres Netz darin
 def kamm(x,z,w,k,n=3):                           # Gratrauschen: scharfe Bergruecken
     s=0;a=1.;g_=0
     for i in range(n):v=1.12-np.sqrt(welle(x,z,w/2**i,k+i,9)**2*2.+.015);s=s+np.clip(v,0,1)**1.5*a;g_+=a;a*=.42
     return s/g_
-V_=GLUTBERG;RB,HB,KR=V_['r'],V_['h'],V_['krater']
-def talrichtung(x,z):w=np.arctan2(z,x);return np.maximum(0,np.cos(w-np.radians(138)))**2.2        # 1 = Richtung Abendsonne (Suedwest): dort bleibt das Tal offen
+def tal(x,z):w=np.arctan2(z,x);return np.maximum(np.maximum(0,np.cos(w-np.radians(20)))**3.,np.maximum(0,np.cos(w-np.radians(158)))**3.)     # 1 = Richtung der Morgen- und der Abendsonne: dort bleibt das Tal offen
+def linie_fern(x,z,p):
+    d=np.full(np.shape(x),1e4);y=np.zeros(np.shape(x))
+    for (ax,az,ay),(bx,bz,b_) in zip(p,p[1:]):vx,vz=bx-ax,bz-az;t=np.clip(((x-ax)*vx+(z-az)*vz)/(vx*vx+vz*vz),0,1);e=np.hypot(x-ax-t*vx,z-az-t*vz);n=e<d;d=np.where(n,e,d);y=np.where(n,mix(ay,b_,t),y)
+    return d,y
+UNTEN=[(p[0],p[1],p[2]) for p in FLUSS if p[1]>=98];OBEN=[(84,-140,21.4),(98,-190,26),(138,-262,33),(214,-330,42),(320,-400,56)]
 def land(x,z):
-    r=np.hypot(x,z);t=talrichtung(x,z);berg=ss(150,900,r)*(135*kamm(x,z,760,21)+22*welle(x,z,300,31))*(1-.93*t)*(1+.5*ss(0,-900,z))
-    hang=ss(120,420,r)*(26+14*welle(x,z,240,8))*(1-.9*t);sued=ss(40,400,z)*(1-ss(300,900,r))*14
-    bachtal=linie_fern(x,z);y=9+berg+hang-sued*(1-t)+welle(x,z,110,9)*4*ss(130,260,r)*(1-.6*t);y=y-t*ss(128,500,r)*7
-    return mix(y,y-8,bachtal)
-def linie_fern(x,z):d=np.abs((x+134)*.72+(z-120)*.69);return ss(60,14,d)*(x<-120)*(z>100)
-def vulkan(x,z):                                 # Hoehe des Glutbergs ueber dem Land, dazu Masken: Lavagestein, Glut
-    dx,dz=x-V_['x'],z-V_['z'];r=np.hypot(dx,dz);w=np.arctan2(dz,dx);t=np.clip(1-r/RB,0,1);spalt=np.exp(-((np.angle(np.exp(1j*(w-1.27))))/.42)**2)          # Scharte im Kraterrand, dem Dorf zugewandt
-    rippe=lambda f,p:np.abs(np.sin(w*f+p+.6*np.sin(r*.012+p)+.35*np.sin(w*3+p)))
-    k=HB*t**1.72;gr=(rippe(9,.4)*.55+rippe(17,1.7)*.3+rippe(31,.9)*.15);k=k-(1-gr)*26*ss(RB*.98,RB*.45,r)*ss(KR*1.05,KR*2.2,r)-(1-rippe(47,2.2))*5*ss(RB*.9,RB*.3,r)*ss(KR,KR*1.5,r)
-    rand=HB*(1-KR/RB)**1.72*(1+.022*np.sin(w*2+1)+.012*np.sin(w*5+2)+.007*np.sin(w*11));rand=rand-spalt*40
-    innen=rand-62*(1-(np.clip(r/KR,0,1))**2.2);k=np.where(r<KR,innen,np.minimum(k,rand-(r-KR)*.10))
-    s1=np.zeros_like(r)
-    for w0,am_,br in ((1.27,.05,26),(1.02,.10,17),(1.62,.09,15),(.55,.12,14),(2.25,.1,16)):       # erstarrte Lavastroeme vom Kraterrand hinab
-        d=np.abs(np.angle(np.exp(1j*(w-w0-am_*np.sin(r*.013+w0*5)-.03*np.sin(r*.04)))))*r;s1=np.maximum(s1,ss(br*(1+.5*ss(300,560,r)),br*.45,d)*ss(KR*.9,KR*1.5,r)*ss(RB*(.72+.2*np.sin(w0*9)),RB*(.62+.2*np.sin(w0*9)),r))
-    k=k+s1*7;fels_=np.clip(ss(RB*.70,RB*.44,r+40*np.sin(w*5+1)+22*np.sin(w*11))+s1,0,1);glut=ss(KR*2.1,KR*.9,r+s1*-26)*ss(KR*.25,KR*.8,r)*(.35+.65*spalt)+s1*spalt*ss(KR*2.9,KR*1.1,r)
-    return k*(r<RB),fels_,np.clip(glut,0,1)
+    r=np.hypot(x,z);t=tal(x,z);be=ss(170,950,r)*(150*kamm(x,z,760,21)+22*welle(x,z,300,31))*(1-.93*t)*(1+.55*ss(0,-900,z));hang=ss(120,430,r)*(34+15*welle(x,z,240,8))*(1-.88*t)
+    y=16+be+hang+welle(x,z,110,9)*4*ss(130,260,r)*(1-.6*t)-t*ss(128,520,r)*9
+    d,q=linie_fern(x,z,UNTEN);y=np.minimum(y,q-1.4+np.clip(d-5,0,1e4)*.30+ss(6,40,d)*1.5);d,q=linie_fern(x,z,OBEN);return np.minimum(y,q-1+np.clip(d-5,0,1e4)*.55)
 R=np.concatenate([-np.geomspace(1700,122,52),np.linspace(-115,115,24),np.geomspace(122,1700,52)]);FX,FZ=np.meshgrid(R,R)
-ix=np.clip(((FX+H)*4).round().astype(int),0,N-1);iz=np.clip(((FZ+H)*4).round().astype(int),0,N-1);rand0=h[iz,ix];aus=np.maximum(np.abs(FX),np.abs(FZ))-H
-def ganz(x,z,r0,a):l=land(x,z);v,f_,gl=vulkan(x,z);y=l*(1-ss(0,.5,v/HB)*.8)+v;return np.where(a<=0,r0,mix(r0,y,ss(0,170,a))),f_,gl
-fh,ff,fg=ganz(FX,FZ,rand0,aus);dv=np.hypot(FX-V_['x'],FZ-V_['z']);fh=np.where(dv<RB*.80,fh-30,fh)           # unter dem feinen Bergnetz etwas tiefer
+ix=np.clip(((FX+H)*4).round().astype(int),0,N-1);iz=np.clip(((FZ+H)*4).round().astype(int),0,N-1);rand0=np.where(bs[iz,ix]>0,14,h[iz,ix]);aus=np.maximum(np.abs(FX),np.abs(FZ))-H
+def ganz(x,z,r0,a):return np.where(a<=0,r0,mix(r0,land(x,z),ss(0,170,a)))
+fh=ganz(FX,FZ,rand0,aus);fs=berg_s(FX,FZ);wald_=ss(150,60,np.abs(FX)+np.abs(FZ))*0
+fy=np.where(fs>-4,fh-np.clip(fs+4,0,40),fh)       # unter dem feinen Bergnetz tiefer
 Fi=[];n_=len(R)
 for i in range(n_-1):
     for j in range(n_-1):
         if max(abs(R[j]),abs(R[j+1]))<=123 and max(abs(R[i]),abs(R[i+1]))<=123:continue
-        if dv[i:i+2,j:j+2].max()<RB*.72:continue
+        if fs[i:i+2,j:j+2].min()>45:continue
         a,b_,c_,d_=i*n_+j,i*n_+j+1,(i+1)*n_+j,(i+1)*n_+j+1;Fi+=[a,c_,b_,b_,c_,d_]
-u=np.unique(Fi);um=np.full(n_*n_,-1);um[u]=np.arange(len(u));V=np.stack([FX.ravel(),fh.ravel(),FZ.ravel(),ff.ravel(),fg.ravel()],1)[u];Fi=um[np.array(Fi)]
-nw,nr=220,64;rr=np.concatenate([[0,KR*.35,KR*.62,KR*.82,KR*.94],np.geomspace(KR,RB*.985,nr-5)]);wi=np.linspace(0,2*np.pi,nw,endpoint=False);RR,WW=np.meshgrid(rr,wi,indexing='ij');BX,BZ=V_['x']+RR*np.cos(WW),V_['z']+RR*np.sin(WW)
-by_,bf,bg=ganz(BX,BZ,np.zeros_like(BX),np.full_like(BX,1e3));aus2=np.maximum(np.abs(BX),np.abs(BZ))-H;by_=np.where(aus2<170,ganz(BX,BZ,h[np.clip(((BZ+H)*4).round().astype(int),0,N-1),np.clip(((BX+H)*4).round().astype(int),0,N-1)],aus2)[0],by_)
-o=len(V);V=np.vstack([V,np.stack([BX.ravel(),by_.ravel()+ .5,BZ.ravel(),bf.ravel(),bg.ravel()],1)]);I2=[]
+u=np.unique(Fi);um=np.full(n_*n_,-1);um[u]=np.arange(len(u));V=np.stack([FX.ravel(),fy.ravel(),FZ.ravel(),0*fy.ravel(),0*fy.ravel()-1],1)[u];Fi=um[np.array(Fi)]
+# Netz des Stufenbergs: Ringe genau an den Kanten, jede Kante doppelt (eine fuer die Wand, eine fuer die Stufe), damit sie scharf bleibt
+pw=np.concatenate([np.linspace(-1.9,-.62,46,endpoint=False),np.linspace(-.62,.62,232,endpoint=False),np.linspace(.62,1.75,42)]);ri=[(-5.,0,0.)]                                    # (Lage s, Wand?, Stufe + Anteil der Wandhoehe)
+for k_ in range(B_['n']):o=k_*ST_;ri+=[(o+.001,1,k_+.02),(o+WA_*.5,1,k_+.48),(o+WA_,1,k_+.96),(o+WA_+.01,0,k_+.97),(o+(WA_+ST_)/2,0,k_+.97),(o+ST_-.02,0,k_+.97)]
+ri+=[(B_['n']*ST_+30,0,B_['n']-.03),(B_['n']*ST_+120,0,B_['n']-.03)];BXs,BYs,BZs,BM=[],[],[],[]
+for p_ in pw:
+    q=np.linspace(-8,480,2400);rr=fuss(p_)-q;x_=B_['x']+rr*np.sin(p_);z_=B_['z']+rr*np.cos(p_);s_=np.maximum.accumulate(berg_s(x_,z_)+np.arange(2400)*1e-6);qq=np.interp([v[0] for v in ri],s_,q);rr=fuss(p_)-qq;BXs.append(B_['x']+rr*np.sin(p_));BZs.append(B_['z']+rr*np.cos(p_))
+BX,BZ=np.array(BXs).T,np.array(BZs).T;S_=np.array([v[0] for v in ri])[:,None]*np.ones_like(BX);ausB=np.maximum(np.abs(BX),np.abs(BZ))-H
+gr=ganz(BX,BZ,h[np.clip(((BZ+H)*4).round().astype(int),0,N-1),np.clip(((BX+H)*4).round().astype(int),0,N-1)],ausB);BY=berg_y(S_,BX,BZ,np.where(ausB<0,14,gr));BY=np.where(S_<0,BY-4,BY)-np.where(ausB<3,.6,0);BM=np.array([v[1] for v in ri])[:,None]*np.ones_like(BX);BK=np.array([v[2] for v in ri])[:,None]*np.ones_like(BX)
+nr,nw=BX.shape;o=len(V);weg_=ausB<-9;V=np.vstack([V,np.stack([BX.ravel(),BY.ravel(),BZ.ravel(),BM.ravel(),BK.ravel()],1)]);I2=[]
 for i in range(nr-1):
-    for j in range(nw):a,b_,c_,d_=o+i*nw+j,o+i*nw+(j+1)%nw,o+(i+1)*nw+j,o+(i+1)*nw+(j+1)%nw;I2+=[a,b_,c_,b_,d_,c_]
-F=np.concatenate([Fi,I2]);assert len(V)<65536;V.astype(np.float32).tofile(f'{Z}/fern_v.bin');F.astype(np.uint16).tofile(f'{Z}/fern_i.bin');np.save(f'{Z}/fern_v.npy',V);np.save(f'{Z}/fern_i.npy',F);print('fern',len(V),len(F)//3,'Glutberg',round(float(V[o:,1].max())))
+    if ri[i+1][0]-ri[i][0]<.011:continue
+    for j in range(nw-1):
+        if weg_[i:i+2,j:j+2].all():continue
+        a,b_,c_,d_=o+i*nw+j,o+i*nw+j+1,o+(i+1)*nw+j,o+(i+1)*nw+j+1;I2+=[a,b_,c_,b_,d_,c_]
+F=np.concatenate([Fi,I2]);u=np.unique(F);um=np.full(len(V),-1);um[u]=np.arange(len(u));V=V[u];F=um[F];assert len(V)<65536,len(V);V.astype(np.float32).tofile(f'{Z}/fern_v.bin');F.astype(np.uint16).tofile(f'{Z}/fern_i.bin');np.save(f'{Z}/fern_v.npy',V);np.save(f'{Z}/fern_i.npy',F);print('fern',len(V),len(F)//3,'Stufenberg bis',round(float(BY.max())),'m')
 # --- Vorschau: Relief mit Farben
-F_=np.array([[.45,.43,.42],[.24,.36,.12],[.24,.22,.21],[.16,.22,.09],[.20,.20,.22],[.46,.38,.28],[.5,.47,.43],[.62,.56,.52]]);c=np.einsum('khw,kc->hwc',b,F_);c=c*(1-hafer[...,None]*.5)+hafer[...,None]*np.array([.7,.6,.25])*.5;c=np.where(riss[...,None]>.4,np.array([1.,.35,.1]),c)
+F_=np.array([[.45,.43,.42],[.34,.36,.12],[.42,.24,.16],[.50,.34,.10],[.52,.30,.18],[.55,.30,.20],[.5,.47,.43],[.36,.38,.42]]);c=np.einsum('khw,kc->hwc',b,F_);c=c*(1-hafer[...,None]*.5)+hafer[...,None]*np.array([.7,.6,.25])*.5;c=mix(c,np.array([.85,.62,.12]),laub[...,None]*.35)
 nn=np.dstack([-hx,np.ones_like(h),-hz]);nn/=np.linalg.norm(nn,axis=2,keepdims=True);l=np.clip(nn@np.array([-.55,.70,.46]),0,1)*1.0+.25;c=c*l[...,None]*1.35
 c=np.where((am<0)[...,None],np.array([.16,.34,.42]),c);im=(np.clip(c,0,1)**.8*255).astype(np.uint8)[...,::-1].copy();px=lambda x,z:(int((x+H)*4),int((z+H)*4))
-for lv in np.arange(4,50,2):
-    m=((h[:-1,:-1]<lv)!=(h[1:,:-1]<lv))|((h[:-1,:-1]<lv)!=(h[:-1,1:]<lv));im[:-1,:-1][m]=(im[:-1,:-1][m]*.72).astype(np.uint8)
+for lv in np.arange(4,60,1):
+    m=((h[:-1,:-1]<lv)!=(h[1:,:-1]<lv))|((h[:-1,:-1]<lv)!=(h[:-1,1:]<lv));im[:-1,:-1][m]=(im[:-1,:-1][m]*(.70 if lv%2==0 else .86)).astype(np.uint8)
 for a in HAEUSER:
     cc,s=np.cos(np.radians(a['g'])),np.sin(np.radians(a['g']));n=np.array([-cc,s]);q=np.array([s,cc]);f=np.array([a['fx'],a['fz']]);e=[f+q*a['b']/2,f-q*a['b']/2,f-q*a['b']/2-n*a['t'],f+q*a['b']/2-n*a['t']];cv2.fillPoly(im,[np.array([px(*v) for v in e])],(50,50,170));cv2.line(im,px(*e[0]),px(*e[1]),(120,220,255),2);cv2.putText(im,a['n'][:9],px(f[0]-n[0]*a['t']/2-5,f[1]-n[1]*a['t']/2),0,.36,(255,255,255),1)
-cv2.rectangle(im,px(TURM['x0'],TURM['z0']),px(TURM['x1'],TURM['z1']),(30,30,220),-1);cv2.rectangle(im,px(-TOR['b']/2,TOR['z0']),px(TOR['b']/2,TOR['z1']),(90,60,130),-1);cv2.circle(im,px(*SCHALE),8,(0,140,255),-1)
-for x,z,t in ((WETTER['x'],WETTER['z'],'Wetter'),(KOEHLEREI['x'],KOEHLEREI['z'],'Koehlerei'),(GRILL['x'],GRILL['z'],'Grill'),(BUS['x'],BUS['z'],'Bus'),(104,-5,'Steinbruch'),(-4,-100,'Aschefeld')):cv2.putText(im,t,px(x-6,z),0,.45,(80,255,255),1)
+for art,x,z,r_,_ in HUETTE:cv2.circle(im,px(x,z),int(r_*4),(60,60,60),-1)
+cv2.circle(im,px(TURM[0],TURM[1]),12,(30,30,220),3);cv2.polylines(im,[np.array([px(p[0],p[1]) for p in ERZBAHN])],False,(30,30,30),2)
+for b_ in BRUECKEN.values():cv2.line(im,px(*b_['a']),px(*b_['b']),(60,60,200),int(b_['br']*4))
+for x,z,g_ in BIRKEN:cv2.circle(im,px(x,z),6,(40,210,240),1)
+import re
+O=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../src/orte.js')).read();O=O[:O.index('TIPPS')] if 'TIPPS' in O else O
+for n_,x,z in re.findall(r"id:'(\w+)'[^\n]*?x:(-?[\d.]+),z:(-?[\d.]+)",O):cv2.circle(im,px(float(x),float(z)),4,(255,255,0),-1);cv2.putText(im,n_,px(float(x)+1.3,float(z)+1),0,.34,(255,255,0),1)
+for x,z,t in ((BUS['x'],BUS['z'],'Bus'),(-84,-24,'Erzhalde'),(-60,-90,'Kessel'),(90,20,'Huettenhof'),(108,66,'Schrottplatz'),(-90,44,'Weide'),(60,-90,'Wasserfall')):cv2.putText(im,t,px(x-6,z),0,.45,(80,255,255),1)
 cv2.imwrite('vor/_karte.png',im)

@@ -31,10 +31,11 @@ export const nebelFarbe=Fn(([d])=>{
  const h=normalize(vec3(d.x,max(d.y,.035),d.z)),g=himmelGrob(h),s=max(dot(d,U.sonne),0);
  return mix(g,U.nebelFarbe,.42).add(U.nebelSonne.mul(pow(s,9).mul(.55).add(pow(s,60).mul(.45))));
 });
+// Zwei Schichten: der Fernnebel der Tageszeit und der Talnebel (U.dunst: 1 = Anfang der Geschichte, 0 = alles geschafft). Schwaden ziehen langsam nach Westen
+const schicht=(l,dy,cy,D,H)=>{const k=dy.div(H).toVar();return l.mul(D).mul(exp(cy.max(0).negate().div(H))).mul(select(abs(k).greaterThan(.001),float(1).sub(exp(k.negate())).div(k),float(1)))};
 export const nebelMenge=Fn(([p,c])=>{
- const v=p.sub(c),l=length(v),H=U.nebelHoehe,dy=v.y,a=exp(c.y.max(0).negate().div(H)),k=dy.div(H);
- const m=select(abs(k).greaterThan(.001),float(1).sub(exp(k.negate())).div(k),float(1));
- return float(1).sub(exp(l.mul(U.nebelDichte).mul(a).mul(m).negate()));
+ const v=p.sub(c).toVar(),l=length(v).toVar(),t=U.zeit,s=sin(p.x.mul(.031).add(t.mul(.055)).add(sin(p.z.mul(.021)).mul(1.7))).mul(sin(p.z.mul(.037).sub(t.mul(.021)).add(p.x.mul(.009)))).mul(.42).add(1);
+ return float(1).sub(exp(schicht(l,v.y,c.y,U.nebelDichte,U.nebelHoehe).add(schicht(l,v.y,c.y.sub(8),U.dunstDichte.mul(U.dunst),U.dunstHoehe).mul(s)).negate()));
 });
 export function nebelKnoten(){const d=normalize(positionWorld.sub(cameraPosition));return fog(nebelFarbe(d),nebelMenge(positionWorld,cameraPosition))}
 
@@ -57,7 +58,7 @@ export async function zeitSetzen(n,szene){
  grob.value=g;fein.value=f;spanne.value=(90-m.unten)*GRAD;hub.value=z.hub||0;stufen.value=m.stufen;
  const az=z.az*GRAD,ho=z.hoehe*GRAD;U.sonne.value.set(Math.cos(az)*Math.cos(ho),Math.sin(ho),Math.sin(az)*Math.cos(ho));
  U.drehung.value=az-(m.sonne_u-.5)*Math.PI*2;U.himmel.value.setRGB(...(z.himmelTon||[1,1,1]).map(v=>v*z.himmel));U.sonneFarbe.value.setRGB(...z.sonne);
- const b=z.nebel;U.nebelDichte.value=b.dichte;U.nebelHoehe.value=b.hoehe;U.nebelFarbe.value.setRGB(...b.farbe);U.nebelSonne.value.setRGB(...b.sonne);
+ const b=z.nebel;U.nebelDichte.value=b.dichte;U.dunstDichte.value=b.dunst;U.dunstHoehe.value=b.dunstHoehe;U.nebelHoehe.value=b.hoehe;U.nebelFarbe.value.setRGB(...b.farbe);U.nebelSonne.value.setRGB(...b.sonne);
  U.nass.value=z.nass;U.lampen.value=z.lampen;U.fenster.value=z.fenster;U.fensterHell.value=Math.min(1,.52/z.belichtung);U.see.value.setRGB(...z.see);U.scheibe.value=z.scheibe;U.umgebung.value=z.umgebung/z.himmel;
  if(W.sonne){W.sonne.color.setRGB(1,1,1);const s=Math.max(...z.sonne);W.sonne.color.setRGB(z.sonne[0]/s,z.sonne[1]/s,z.sonne[2]/s);W.sonne.intensity=s;W.sonne.position.copy(U.sonne.value).multiplyScalar(100)}
  const sh=Math.sin(ho);bodenFarbe.value.setRGB(...[.17,.145,.11].map((a,i)=>a/Math.PI*(z.sonne[i]*sh*.8+m.E[i]*z.himmel)));

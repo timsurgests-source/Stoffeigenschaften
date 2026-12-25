@@ -84,5 +84,5 @@ def mauer(M,pkt,h=.85,d=.42):          # Feldsteinmauer entlang von Punkten, fol
         for i in range(n):
             y0,y1=(a[1]+(b[1]-a[1])*(i+k)/n-a[1] for k in (0,1));u0,u1=L*i/n,L*(i+1)/n;hh=h*(1+.0*r.random());w=d/2
             q=lambda uu,vv,ww:f.p(uu,vv,ww);k0,k1=h+.05*math.sin(i*2.1),h+.05*math.sin((i+1)*2.1);o0,o1=y0+k0,y1+k1
-            M.quad(q(u0,y0-.35,w),q(u1,y1-.35,w),q(u1,o1,w*.8),q(u0,o0,w*.8),'basalt',uv=[(u0,.35),(u1,.35),(u1,-k1),(u0,-k0)]);M.quad(q(u1,y1-.35,-w),q(u0,y0-.35,-w),q(u0,o0,-w*.8),q(u1,o1,-w*.8),'basalt',uv=[(-u1,.35),(-u0,.35),(-u0,-k0),(-u1,-k1)])
-            M.quad(q(u0,o0,w*.8),q(u1,o1,w*.8),q(u1,o1,-w*.8),q(u0,o0,-w*.8),'basalt',(.95,1.02,.9),uv=[(u0,0),(u1,0),(u1,-d),(u0,-d)])
+            M.quad(q(u0,y0-.35,w),q(u1,y1-.35,w),q(u1,o1,w*.8),q(u0,o0,w*.8),'bruch',uv=[(u0,.35),(u1,.35),(u1,-k1),(u0,-k0)]);M.quad(q(u1,y1-.35,-w),q(u0,y0-.35,-w),q(u0,o0,-w*.8),q(u1,o1,-w*.8),'bruch',uv=[(-u1,.35),(-u0,.35),(-u0,-k0),(-u1,-k1)])
+            M.quad(q(u0,o0,w*.8),q(u1,o1,w*.8),q(u1,o1,-w*.8),q(u0,o0,-w*.8),'bruch',(.95,1.02,.9),uv=[(u0,0),(u1,0),(u1,-d),(u0,-d)])

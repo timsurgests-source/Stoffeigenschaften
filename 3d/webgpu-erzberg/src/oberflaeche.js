@@ -60,8 +60,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 const I={ // eigene Strichzeichen
  stern:'<path d="M12 1.5 14.8 9.2 22.5 12l-7.7 2.8L12 22.5l-2.8-7.7L1.5 12l7.7-2.8Z" fill="currentColor"/>',
  mittag:'<circle cx="12" cy="12" r="4.6"/><path d="M12 1.8v2.6M12 19.6v2.6M1.8 12h2.6M19.6 12h2.6M4.8 4.8l1.9 1.9M17.3 17.3l1.9 1.9M4.8 19.2l1.9-1.9M17.3 6.7l1.9-1.9"/>',
+ morgen:'<path d="M2 15h20M4.5 18.5h15M8 22h8M7.4 15a4.6 4.6 0 0 1 9.2 0M12 7.8v-5M9.6 5.1 12 2.7l2.4 2.4"/>',
  abend:'<path d="M2 17.5h20M5.5 21h13M6.6 17.5a5.4 5.4 0 0 1 10.8 0M12 5v3.2M4.6 9.6l2 1.9M19.4 9.6l-2 1.9"/>',
- abendrot:'<path d="M2 15h20M4.5 18.5h15M8 22h8M7.4 15a4.6 4.6 0 0 1 9.2 0M12 2.5v5M9.6 5.4 12 7.8l2.4-2.4"/>',
  nacht:'<path d="M20.2 14.6A8.8 8.8 0 0 1 9.4 3.8a8.8 8.8 0 1 0 10.8 10.8Z"/>',
  foto:'<path d="M3 7.6h4l1.7-2.6h6.6L17 7.6h4v11.6H3Z"/><circle cx="12" cy="13" r="3.7"/>',
  zurueck:'<path d="M14.5 5 7.5 12l7 7"/>',

@@ -1,7 +1,7 @@
 # Himmel aus CC0-HDRIs: obere Halbkugel als grobes HDR-Bild (float16, 256 breit) x feine Zeichnung (WebP, log-kodiert +-2.5 Blenden)
 import cv2,numpy as np,json,os,sys
 Z=os.environ.get('ZIEL','fertig/himmel');os.makedirs(Z,exist_ok=True);RES=os.environ.get('RES','8k');B=6144
-L=dict(abend='kloppenheim_06_puresky',abendrot='belfast_sunset_puresky',mittag='kloofendal_48d_partly_cloudy_puresky',nacht='kloppenheim_02_puresky')
+L=dict(morgen='rocky_ridge_puresky',abend='kloppenheim_06_puresky',mittag='kloofendal_48d_partly_cloudy_puresky',nacht='kloppenheim_02_puresky')
 UNTEN=-3.;ST=2.5                        # Grad unter dem Horizont im Bild; Blenden der Feinzeichnung
 nur=sys.argv[1:] or list(L);p=f'{Z}/himmel.json';info=json.load(open(p)) if os.path.exists(p) else {}
 for n in nur:

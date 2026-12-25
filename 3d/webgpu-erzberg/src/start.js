@@ -43,7 +43,7 @@ async function start(){
  await Promise.all([mit('wasser',wasserBau),mit('stadt',stadtBau),mit('scan',scanBau),mit('baum',baumBau)]);mit('gras',grasBau);mit('pfuetzen',pfuetzenBau);mit('effekte',effekteBau);await mit('spiel',spielBau,kern);
  szene.fogNode=nebelKnoten();
  bildBau(R,szene,kam);W.zeitGesetzt=z=>{stimmung(z);B.neustart();figuren.leucht.value=(W.zeit==='nacht'?1.1:.8)/z.belichtung};
- const zeit=[q.get('zeit'),N.zeit].find(z=>ZEITEN[z])||'abend';await zeitSetzen(zeit,szene);
+ const zeit=[q.get('zeit'),N.zeit].find(z=>ZEITEN[z])||'morgen';await zeitSetzen(zeit,szene);
  spiel.frei=q.has('kam')||q.has('test')&&!q.has('spiel');if(q.has('kam')){const K=q.get('kam').split(',').map(Number);kam.position.set(K[0],K[1],K[2]);kam.lookAt(K[3],K[4],K[5])}
  let t=performance.now();
  const bild=W.bild=dt=>{W.dt=dt;W.t+=dt;U.zeit.value=W.t;U.dt.value=dt;for(const f of (W.raum||W).takt)f(dt);B.takt();B.kette.render()};   // W.raum = Huettenlabor, wenn man gerade drin ist

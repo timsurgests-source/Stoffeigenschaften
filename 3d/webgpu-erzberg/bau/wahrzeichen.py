@@ -44,12 +44,12 @@ def feuerwache(M,B,b=22.,t=12.5):
     M.off=(1.,2.);S,N_,R=seiten(B,b,t);eg,og,gi=5.1,3.0,5.4;holz=HOLZ*.92;tore=(8.,13.,18.);oe=[dict(u=u,v=.03,b=3.7,h=4.05,s=.85) for u in tore]+[dict(u=3.6,v=.16,b=1.3,h=2.6,s=.3),dict(u=1.5,v=1.15,b=1.1,h=1.75,s=.25),dict(u=5.15,v=1.15,b=.9,h=1.75,s=.2)]
     mauer_wand(M,B,b,-.6,eg,oe);[tor(M,B,u,.03,3.7,4.05,.85) for u in tore];tuer(M,B,3.6,.16,1.3,2.6,.3,layer='lack',tint=ROT,zwei=False)
     for o in oe[4:]:fenster(M,B,o['u'],o['v'],o['b'],o['h'],o['s'],spr=(2,3))
-    for u in (10.5,15.5):M.kasten(B,u-.42,u+.42,-.6,4.2,-.05,.20,'basalt',(.86,.86,.88),fase=.03,ohne='wv',teil=1.2);M.kasten(B,u-.5,u+.5,4.2,4.42,-.05,.28,'quader',TUFF,fase=.03,ohne='w')
+    for u in (10.5,15.5):M.kasten(B,u-.42,u+.42,-.6,4.2,-.05,.20,'bruch',(.86,.86,.88),fase=.03,ohne='wv',teil=1.2);M.kasten(B,u-.5,u+.5,4.2,4.42,-.05,.28,'quader',TUFF,fase=.03,ohne='w')
     for f,w in ((N_,t),(S,t),(R,b)):
         q=[dict(u=w*(i+.5)/round(w/3),v=1.3,b=1.1,h=1.75,s=.25) for i in range(round(w/3))] if f is not S else [];mauer_wand(M,f,w,-.6,eg,q,raster=1.4)
         for o in q:fenster(M,f,o['u'],o['v'],o['b'],o['h'],o['s'],spr=(2,3))
-    for f,w in ((B,b),(N_,t),(R,b)):ecken(M,f,w,.5,eg-.1,rechts=0 if f is B else 1,fein=f is B);f is B or M.kasten(f,-.03,w+.03,-.7,.45,-.05,.09,'basalt',(.72,.72,.74),fase=.02,ohne='wv',teil=1.5)
-    for a,c in ((0,.9),(2.05,2.94),(4.26,6.),):M.kasten(B,a,c,-.7,.45,-.05,.09,'basalt',(.72,.72,.74),fase=.02,ohne='wv',teil=1.5)
+    for f,w in ((B,b),(N_,t),(R,b)):ecken(M,f,w,.5,eg-.1,rechts=0 if f is B else 1,fein=f is B);f is B or M.kasten(f,-.03,w+.03,-.7,.45,-.05,.09,'bruch',(.72,.72,.74),fase=.02,ohne='wv',teil=1.5)
+    for a,c in ((0,.9),(2.05,2.94),(4.26,6.),):M.kasten(B,a,c,-.7,.45,-.05,.09,'bruch',(.72,.72,.74),fase=.02,ohne='wv',teil=1.5)
     k=.34;C=B.ab(0,0,k);T=t+k;S,N_,R=seiten(C,b,T);tr=eg+og
     for i in range(24):x=.1+(b-.2)*i/23;M.balken(C.p(x,eg-.09,-k-.2),C.p(x,eg-.09,.08),.16,.20,tint=holz)
     M.quad(C.p(0,eg-.005,-k-.1),C.p(b,eg-.005,-k-.1),C.p(b,eg-.005,0),C.p(0,eg-.005,0),'planken',(.5,.43,.38))
@@ -79,7 +79,7 @@ def schlauchturm(M,x0,x1,z1,y,h1=12.4):       # Turm zum Trocknen der Schlaeuche
         mauer_wand(M,f,b,-.8,h1,fe,raster=1.25)
         for o in fe[:2]:fenster(M,f,o['u'],o['v'],o['b'],o['h'],o['s'],spr=(2,4))
         if i==0:tuer(M,f,b/2,.16,1.4,2.7,.5,layer='lack',tint=ROT,zwei=False)
-        e=.012*(0<i<3);ecken(M,f,b,.7,h1-.2,fein=False);M.kasten(f,-.10,b+.10,-.8,.65-e,-.05,.14,'basalt',(.72,.72,.74),fase=.03,ohne='wv',teil=1.4)
+        e=.012*(0<i<3);ecken(M,f,b,.7,h1-.2,fein=False);M.kasten(f,-.10,b+.10,-.8,.65-e,-.05,.14,'bruch',(.72,.72,.74),fase=.03,ohne='wv',teil=1.4)
         for v,w in ((h1-.18,.16-e),(3.9,.09-e)):M.kasten(f,-w,b+w,v+e,v+.18-e,-.05,w,'quader',TUFF,fase=.02,ohne='w',teil=2.)
     k=.42;C=F(B.p(-k,h1,k),B.u,UP);b2=b+2*k;v1=3.0;v2=v1+2.7;sd=(C,*seiten(C,b2,b2))
     for nr,f in enumerate(sd):
@@ -123,11 +123,11 @@ def halle(M,B,b,t,tr,gi,front,seite_=(1,1,1),ton=(1.,.95,.93),dachart='schiefer'
         if an:
             for j in range(m+1):x=min(max(w*j/m,.3),w-.3);M.kasten(f,x-.3,x+.3,-.6,tr-.5,0,.14,'ziegel',np.array(ton)*.97,ohne='wv',teil=1.5);M.kasten(f,x-.34,x+.34,tr-.5,tr-.36-.012*(i<2),0,.2,'quader',TUFF,ohne='w')
             M.kasten(f,0,w,tr-.30,tr-.05,0,.14,'quader',TUFF,ohne='w',teil=2.5) if f is not R else None
-        M.kasten(f,-.05,w+.05,-.7,.9-.012*(i<2),-.05,.17,'basalt',(.80,.80,.82),fase=.03,ohne='wv',teil=1.5) if an else None
+        M.kasten(f,-.05,w+.05,-.7,.9-.012*(i<2),-.05,.17,'bruch',(.80,.80,.82),fase=.03,ohne='wv',teil=1.5) if an else None
     x=0
     for o in sorted(front,key=lambda o:o['u']):
-        if o['v']<.9:M.kasten(B,x-.05 if x==0 else x,o['u']-o['b']/2-.16,-.7,.9,-.05,.17,'basalt',(.80,.80,.82),fase=.03,ohne='wv',teil=1.5);x=o['u']+o['b']/2+.16
-    M.kasten(B,x-(.05 if x==0 else 0),b+.05,-.7,.9,-.05,.17,'basalt',(.80,.80,.82),fase=.03,ohne='wv',teil=1.5)
+        if o['v']<.9:M.kasten(B,x-.05 if x==0 else x,o['u']-o['b']/2-.16,-.7,.9,-.05,.17,'bruch',(.80,.80,.82),fase=.03,ohne='wv',teil=1.5);x=o['u']+o['b']/2+.16
+    M.kasten(B,x-(.05 if x==0 else 0),b+.05,-.7,.9,-.05,.17,'bruch',(.80,.80,.82),fase=.03,ohne='wv',teil=1.5)
     fl=satteldach(M,B.p(0,tr,-.42),-B.w,B.u,t-.42,b,gi,dachart,dachton,ue=.42,og=(0,.3),sparren=(seite_[0],seite_[1]),dick=.10)
     if laterne_:                              # verglaster Aufsatz auf dem First
         a,c,w,h=laterne_;y=tr+gi-w*gi/b+.05
@@ -155,10 +155,10 @@ def atomzeichen(M,f,u,v,r):                   # drei Bahnen, Kern und Elektronen
         e=P[int(5+k*13)%36];M.dreh(e-f.w*.0-UP*.12*r/1.6,[(.12*r/1.6*math.sin(t),.12*r/1.6*(1-math.cos(t))) for t in np.linspace(0,math.pi,8)],12,'putz',(.30,1.0,1.5),extra=LEUCHT)
     for i,(x,y,z) in enumerate(((0,.13,.0),(.13,-.02,.02),(-.12,.02,.02),(.02,-.13,.02),(0,0,.15),(.10,.10,.10),(-.09,-.09,.10))):s=.115*r/1.6;M.dreh(c+(f.u*x+f.v*y)*r/1.6+f.w*(.20+z)-UP*s,[(s*math.sin(t),s*(1-math.cos(t))) for t in np.linspace(0,math.pi,8)],12,'putz',((1.45,.28,.10),(1.5,1.1,.4))[i%2],extra=LEUCHT)
 def atomwerk(M,B,b=12.4,t=14.):
-    K=halle(M,B,b,t,6.3,6.0,[dict(u=2.35,v=1.25,b=2.5,h=2.9,s=.5,spr=(5,5)),dict(u=6.2,v=.03,b=2.7,h=3.5,s=.75,art='tor',ton=(.30,.19,.10)),dict(u=10.05,v=1.25,b=2.5,h=2.9,s=.5,spr=(5,5))],(0,1,1),(.86,.80,.80),'pfannen',(1.,.95,.92),n=4,fb=1.9,fh=3.0,fv=1.6)
+    K=halle(M,B,b,t,6.3,6.0,[dict(u=2.35,v=1.25,b=2.5,h=2.9,s=.5,spr=(5,5)),dict(u=6.2,v=.03,b=2.7,h=3.5,s=.75,art='tor',ton=(.30,.19,.10)),dict(u=10.05,v=1.25,b=2.5,h=2.9,s=.5,spr=(5,5))],(0,1,1),(.86,.80,.80),'schiefer',(1.,.95,.92),n=4,fb=1.9,fh=3.0,fv=1.6)
     atomzeichen(M,B,b/2,8.15,1.62);schild(M,B.ab(0,0,.13),'ATOM-WERKSTATT',b/2,5.05,5.1,.60,(.055,.13,.16),gr=.50);schornstein(M,K['fl'][1].p(K['fl'][1].sg*5.,4.6,-.1),2.3,b=.8,t=.8);return K
 # ---------- Apotheke (Front nach Osten) ----------
-def erker(M,f,u,v0,b,h,tief,farbe,holz,layer='pfannen',ton=(1,1,1)):  # Kastenerker auf Konsolen
+def erker(M,f,u,v0,b,h,tief,farbe,holz,layer='schiefer',ton=(1,1,1)):  # Kastenerker auf Konsolen
     q=f.ab(u-b/2,v0,tief);S,N_,_=seiten(q,b,tief);n=3;fachwand(M,q,b,0,h,farbe,holz,fe=[0,1,2],n=3,spr=(2,3));[fachwand(M,g,tief,0,h,farbe,holz,fe=[],n=1) for g in (S,N_)];M.quad(q.p(0,-.008,-tief),q.p(b,-.008,-tief),q.p(b,-.008,0),q.p(0,-.008,0),'planken',(.5,.43,.38))
     for x in (.12,b/2,b-.12):M.balken(q.p(x,-.85,-tief+.02),q.p(x,-.1,-.12),.14,.14,tint=holz)
     M.balken(q.p(0,-.08,0),q.p(b,-.08,0),.16,.16,tint=holz);o=[q.p(-.25,h-.03,.25),q.p(b+.25,h-.03,.25),q.p(b+.25,h-.03,-tief),q.p(-.25,h-.03,-tief)];t0,t1=q.p(.45,h+.85,-tief),q.p(b-.45,h+.85,-tief)
@@ -174,7 +174,7 @@ def apotheke(M,B,K,b=10.):
     for u in (b*.17,b*.83):
         for i in range(6):flasche(M,B.p(u-.75+i*.30,.925,-.09),r.uniform(.055,.075),r.uniform(.22,.40),((.05,.18,.75),(.75,.30,.03),(.04,.42,.16),(1.1,.95,.6),(.55,.05,.25),(.05,.40,.50))[(i+int(u))%6])
 # ---------- Mauern, Treppen, Gelaender ----------
-def stuetzmauer(M,a,b,y0,y1,layer='saeulen',ton=(1,1,1),kopf=True,neig=.05,dick=.5):   # a,b = (x,z) von links nach rechts gesehen (von der Talseite), y0/y1 = Fuss und Krone (Zahl oder zwei Werte)
+def stuetzmauer(M,a,b,y0,y1,layer='rost',ton=(1,1,1),kopf=True,neig=.05,dick=.5):   # a,b = (x,z) von links nach rechts gesehen (von der Talseite), y0/y1 = Fuss und Krone (Zahl oder zwei Werte)
     A,C=v3(a[0],0,a[1]),v3(b[0],0,b[1]);L=np.linalg.norm(C-A);f=F(A,C-A,UP);n=max(1,round(L/1.2));zw=lambda q:q if hasattr(q,'__len__') else (q,q);u0,u1=zw(y0);o0,o1=zw(y1);q=M.rng.random(2)*4;Y0=lambda s:u0+(u1-u0)*s;Y1=lambda s:o0+(o1-o0)*s
     m=max(1,round((max(o0,o1)-min(u0,u1))/1.1));P=[];U=[];I=[]
     for j in range(m+1):
@@ -193,7 +193,7 @@ def balustrade(M,a,b,y,h=.95,pf=2.4,eisen=True):        # Pfeiler aus Tuff mit e
     A,C=v3(a[0],y,a[1]),v3(b[0],y,b[1]);L=np.linalg.norm(C-A);f=F(A,C-A,UP);n=max(1,round(L/pf))
     for i in range(n+1):
         u=L*i/n
-        if M.neu(f.p(u,0),.3):M.kasten(f,u-.19,u+.19,0,h+.05,-.19,.19,'basalt',(.95,.95,.97),fase=.02,ohne='v',teil=.7);M.kasten(f,u-.25,u+.25,h+.05,h+.19,-.25,.25,'quader',TUFF,fase=.03)
+        if M.neu(f.p(u,0),.3):M.kasten(f,u-.19,u+.19,0,h+.05,-.19,.19,'bruch',(.95,.95,.97),fase=.02,ohne='v',teil=.7);M.kasten(f,u-.25,u+.25,h+.05,h+.19,-.25,.25,'quader',TUFF,fase=.03)
         if i<n:
             u1=L*(i+1)/n;k=round((u1-u-.4)/.17)
             for v,r in ((.12,.018),(h-.02,.028)):M.rohr([f.p(u+.17,v,0),f.p(u1-.17,v,0)],r,'eisen',EIS,n=6)
@@ -205,10 +205,10 @@ def treppenlauf(M,T_,y0,y1):                 # breite Freitreppe vom Markt zur F
         while x<x1-.01:l=min(x1-x,r.uniform(1.4,2.3));l=x1-x if x1-x-l<.6 else l;M.kasten(F((x,y0+i*hh-.4,z),(1,0,0),UP),.004+.003*(i%2),l-.004-.003*(i%2),0,.4+hh,-tt-.10,0,'quader',np.array((.86,.84,.82))*r.uniform(.86,1.06),fase=.016,ohne='vw');x+=l
     for s,x in ((-1,x0),(1,x1)):
         f=F((x+(-.62 if s<0 else 0),y0,z1+.35),(1,0,0),UP);g=F((x+(0 if s<0 else .62),0,z1+.35),(0,0,-1),UP);L=z1-z0+.35;po=Polygon([(0,y0-.6),(L,y0-.6),(L,y1+.62),(1.2,y0+.95),(0,y0+.95)])
-        for w,rk in ((0,False),(-.62,True)):M.flaeche(g,po,'basalt',(1,1,1),raster=1.1,w=w,rueck=rk)
-        M.quad(f.p(0,-.6,0),f.p(.62,-.6,0),f.p(.62,.95,0),f.p(0,.95,0),'basalt')
+        for w,rk in ((0,False),(-.62,True)):M.flaeche(g,po,'bruch',(1,1,1),raster=1.1,w=w,rueck=rk)
+        M.quad(f.p(0,-.6,0),f.p(.62,-.6,0),f.p(.62,.95,0),f.p(0,.95,0),'bruch')
         d=v3(0,y1+.62-(y0+.95),-(L-1.2));M.balken(v3(x+s*.31,y0+.99,z1+.42),v3(x+s*.31,y0+.99,z1+.35-1.2),.78,.13,layer='quader',tint=TUFF,fase=.02);M.balken(v3(x+s*.31,y0+.99,z1+.35-1.2),v3(x+s*.31,y0+.99,z1+.35-1.2)+d,.78,.13,layer='quader',tint=TUFF,fase=.02)
-        M.kasten(F((x+s*.31,y0,z1+.02),(1,0,0),UP),-.46,.46,-.5,1.35,-.46,.46,'basalt',(.92,.92,.94),fase=.03,ohne='v',teil=.8);M.kasten(F((x+s*.31,y0,z1+.02),(1,0,0),UP),-.54,.54,1.35,1.52,-.54,.54,'quader',TUFF,fase=.035)
+        M.kasten(F((x+s*.31,y0,z1+.02),(1,0,0),UP),-.46,.46,-.5,1.35,-.46,.46,'bruch',(.92,.92,.94),fase=.03,ohne='v',teil=.8);M.kasten(F((x+s*.31,y0,z1+.02),(1,0,0),UP),-.54,.54,1.35,1.52,-.54,.54,'quader',TUFF,fase=.035)
 def feuerkorb(M,x,y,z,s=1.):                 # kleine Feuerschale auf Sockel oder Boden; liefert Ort der Flamme
     M.dreh((x,y,z),[(.10*s,0),(.13*s,.03*s),(.05*s,.10*s),(.05*s,.20*s),(.20*s,.27*s),(.38*s,.42*s),(.42*s,.55*s),(.39*s,.55*s),(.30*s,.42*s),(0,.38*s)],16,'eisen',EIS);r=np.random.default_rng(int(abs(x*7+z*3)))
     for i in range(9):a,q=r.uniform(0,6.28),.20*s*math.sqrt(r.random());M.kasten(F((x+math.cos(a)*q,y+.44*s,z+math.sin(a)*q),(math.cos(a*3),0,math.sin(a*3)),UP),-.07*s,.07*s,-.03,.07*s+.004*i,-.05*s,.05*s,'putz',(1.3,.24,.03) if i%2 else (.05,.045,.045),extra=LEUCHT if i%2 else 0,fase=.012)
@@ -227,10 +227,10 @@ def gasstelle(M,B,b=13.,t=10.):
 GASE=(((.25,.85,1.6),'Sauerstoff'),((1.55,.95,.35),'Wasserstoff'),((1.35,.25,.18),'Kohlenstoffdioxid'),((.55,1.45,.55),'Stickstoff'),((1.2,.45,1.5),'Edelgas'))
 def glasroehren(M,f,us,v0=.95,h=2.35,an=True):   # hohe Glasroehren mit leuchtendem Gas, je Gas ein Ort laengs der Wand
     for u,(c,_) in zip(us,GASE):
-        o=f.p(u,v0,.42);[M.dreh(o+UP*(-.10 if k==0 else h),[(.0,0),(.17,.0),(.17,.05),(.14,.10),(0,.10)],14,'kupfer',MESS,extra=BLANK) for k in (0,1)];M.dreh(o,[(.125,0),(.125,h)],14,'putz',c if an else (.10,.12,.13),extra=LEUCHT if an else LACK,umf=1.);M.kasten(f,u-.22,u+.22,-.3,v0-.10,.12,.70,'basalt',(.95,.95,.98),fase=.02,ohne='v',teil=.8)
+        o=f.p(u,v0,.42);[M.dreh(o+UP*(-.10 if k==0 else h),[(.0,0),(.17,.0),(.17,.05),(.14,.10),(0,.10)],14,'kupfer',MESS,extra=BLANK) for k in (0,1)];M.dreh(o,[(.125,0),(.125,h)],14,'putz',c if an else (.10,.12,.13),extra=LEUCHT if an else LACK,umf=1.);M.kasten(f,u-.22,u+.22,-.3,v0-.10,.12,.70,'bruch',(.95,.95,.98),fase=.02,ohne='v',teil=.8)
         for v in (.25,h-.25):M.rohr([f.p(u,v0+v,.02),f.p(u,v0+v,.30)],.02,'eisen',EIS,n=5);M.dreh(o+UP*(v-.03),[(.135,0),(.145,.0),(.145,.06),(.135,.06)],14,'eisen',EIS)
 def gasometer(M,x,z,r,y):
-    c=v3(x,y,z);n=36;M.dreh(c,[(r+.25,-1.5),(r+.25,.75),(r+.05,.90),(r-.35,.90),(r-.35,.35)],n,'basalt',(1,1,1),umf=2*math.pi*r);g=np.array((.36,.44,.40));R=r-.55;H=4.7;M.dreh(c,[(R,.3),(R,H)],n,'lack',g,umf=2*math.pi*r);M.dreh(c,[(R+.10,H-.10),(R+.12,H),(R+.02,H+.08),(R*.75,H+.55),(R*.4,H+.86),(0,H+.95)],n,'lack',g*1.05,umf=20);M.dreh(c+UP*(H+.9),[(.35,0),(.35,.12),(.12,.18),(.12,.42),(0,.45)],12,'eisen',EIS)
+    c=v3(x,y,z);n=36;M.dreh(c,[(r+.25,-1.5),(r+.25,.75),(r+.05,.90),(r-.35,.90),(r-.35,.35)],n,'bruch',(1,1,1),umf=2*math.pi*r);g=np.array((.36,.44,.40));R=r-.55;H=4.7;M.dreh(c,[(R,.3),(R,H)],n,'lack',g,umf=2*math.pi*r);M.dreh(c,[(R+.10,H-.10),(R+.12,H),(R+.02,H+.08),(R*.75,H+.55),(R*.4,H+.86),(0,H+.95)],n,'lack',g*1.05,umf=20);M.dreh(c+UP*(H+.9),[(.35,0),(.35,.12),(.12,.18),(.12,.42),(0,.45)],12,'eisen',EIS)
     for i in range(18):t=2*math.pi*i/18;d=v3(math.cos(t),0,math.sin(t));M.balken(c+d*(R+.02)+UP*.4,c+d*(R+.02)+UP*(H-.05),.09,.07,hoch=d,layer='lack',tint=g*.82,fase=0,ohne='w')
     for h in (1.6,3.1):M.dreh(c,[(R+.01,h-.05),(R+.05,h-.04),(R+.05,h+.04),(R+.01,h+.05)],n,'lack',g*.82)
     m=10;S=8.6;P=[c+v3(math.cos(2*math.pi*i/m)*(r-.02),0,math.sin(2*math.pi*i/m)*(r-.02)) for i in range(m)];e=(.34,.33,.33)
@@ -246,18 +246,18 @@ def wasserwerk(M,B,b=12.,t=10.):
     for o in oe[:3]:fenster(M,B,o['u'],o['v'],o['b'],o['h'],o['s'],spr=(3,5),farbe=(.34,.40,.44),rahm=.05)
     for f,w in ((N_,t),(S,t),(R,b)):
         q=[dict(u=w*(i+.5)/3,v=1.3,b=1.4,h=3.0,s=.7) for i in range(3)];mauer_wand(M,f,w,-1.2,tr,q,raster=1.3);[fenster(M,f,o['u'],o['v'],o['b'],o['h'],o['s'],spr=(3,5),farbe=(.34,.40,.44),rahm=.05) for o in q]
-    for f,w in ((B,b),(N_,t),(S,t),(R,b)):ecken(M,f,w,.5,tr-.3,fein=f is B);M.kasten(f,-.05,w+.05,tr-.26,tr,-.05,.12,'quader',TUFF,fase=.02,ohne='w',teil=2);[M.kasten(f,a,c,-1.3,.5,-.05,.10,'basalt',(.74,.74,.76),fase=.02,ohne='wv',teil=1.5) for a,c in (((-.05,6.15),(8.45,w+.05)) if f is B else ((-.05,w+.05),))]
+    for f,w in ((B,b),(N_,t),(S,t),(R,b)):ecken(M,f,w,.5,tr-.3,fein=f is B);M.kasten(f,-.05,w+.05,tr-.26,tr,-.05,.12,'quader',TUFF,fase=.02,ohne='w',teil=2);[M.kasten(f,a,c,-1.3,.5,-.05,.10,'bruch',(.74,.74,.76),fase=.02,ohne='wv',teil=1.5) for a,c in (((-.05,6.15),(8.45,w+.05)) if f is B else ((-.05,w+.05),))]
     fl=satteldach(M,B.p(0,tr,0),B.u,-B.w,b,t,gi,'schiefer',(1,.98,.98),walm=(1.,1.),og=(.5,.5),ue=.6);schild(M,B,'WASSERWERK',b/2-1.,4.80,4.2,.44,(.05,.13,.22));c=B.p(b/2,tr+gi+.05,-t/2);M.dreh(c,[(.9,-.5),(.9,.6),(1.15,.65),(.85,1.1),(.10,1.9),(.10,2.1),(.2,2.3),(0,2.5)],8,'kupfer',(1,1,1),glatt=False)
     f=B.ab(.2,0,1.6);r=(.10,.30,.50);M.dreh(f.p(0,.0,0),[(.5,-.4),(.5,.25),(.30,.30),(.30,1.2),(.40,1.22),(.40,1.32),(.0,1.40)],16,'lack',r);ventilrad(M,F(f.p(0,1.72,0),B.u,-B.w),0,0,0,.42,ROTL);M.dreh(f.p(0,1.05,.30),[(.0,0),(.15,.0),(.15,.06),(.12,.08),(0,.07)],16,'kupfer',MESS,achse=B.w,extra=BLANK)
 def staumauer(M,S_,ub,wl):                  # ub = Mitte des Ueberlaufs (x), wl = Wasserspiegel oben
     a,b=S_['a'],S_['b'];y1=S_['y'];yo=S_['unten']-1.;z=(a[1]+b[1])/2;f=F((a[0]-3,0,z+.55),(1,0,0),UP);L=b[0]-a[0]+9.;u=ub-a[0]+3;w=3.75;n=.05;ue=wl-.12;pol=Polygon([(0,yo),(L,yo),(L,y1),(u+w,y1),(u+w,ue),(u-w,ue),(u-w,y1),(0,y1)])
-    P=F(f.o,f.u,ein(UP-f.w*n));M.flaeche(P,pol,'basalt',(.92,.92,.95),raster=1.25);T=1.5;R=F(f.p(L,0,-T),-f.u,UP);M.flaeche(R,Polygon([(L-x,y) for x,y in pol.exterior.coords]),'basalt',(.8,.8,.82),raster=2.5);M.quad(f.p(u-w,ue,-T),f.p(u-w,ue,0),f.p(u+w,ue,0),f.p(u+w,ue,-T),'quader',(.55,.56,.55),teil=1.2)
-    for s in (-1,1):q=[f.p(u+s*w,ue-.3,-T),f.p(u+s*w,ue-.3,0),f.p(u+s*w,y1,0),f.p(u+s*w,y1,-T)];M.quad(*(q if s<0 else [q[1],q[0],q[3],q[2]]),'basalt')
+    P=F(f.o,f.u,ein(UP-f.w*n));M.flaeche(P,pol,'bruch',(.92,.92,.95),raster=1.25);T=1.5;R=F(f.p(L,0,-T),-f.u,UP);M.flaeche(R,Polygon([(L-x,y) for x,y in pol.exterior.coords]),'bruch',(.8,.8,.82),raster=2.5);M.quad(f.p(u-w,ue,-T),f.p(u-w,ue,0),f.p(u+w,ue,0),f.p(u+w,ue,-T),'quader',(.55,.56,.55),teil=1.2)
+    for s in (-1,1):q=[f.p(u+s*w,ue-.3,-T),f.p(u+s*w,ue-.3,0),f.p(u+s*w,y1,0),f.p(u+s*w,y1,-T)];M.quad(*(q if s<0 else [q[1],q[0],q[3],q[2]]),'bruch')
     for x0,x1 in ((0,u-w),(u+w,L)):
         M.kasten(f,x0,x1,y1-.02,y1+.16,-T-.12,.14,'quader',TUFF*.92,fase=.03,teil=1.3);k=max(1,round((x1-x0)/2.6))
         for i in range(k+1):
             x=x0+(x1-x0)*i/k
-            if i<k+0 or 1:M.kasten(f,min(max(x,x0+.35),x1-.35)-.35,min(max(x,x0+.35),x1-.35)+.35,yo,y1-1.1,-.2,.55,'basalt',(.8,.8,.83),fase=.03,ohne='wv',teil=1.5)
+            if i<k+0 or 1:M.kasten(f,min(max(x,x0+.35),x1-.35)-.35,min(max(x,x0+.35),x1-.35)+.35,yo,y1-1.1,-.2,.55,'bruch',(.8,.8,.83),fase=.03,ohne='wv',teil=1.5)
     M.kasten(f,u-w-.4,u+w+.4,y1+.10,y1+.19,-1.15,-.05,'planken_grau',(.95,.9,.85),teil=1.2,quer=True)
     for zz in (-T,.02):
         for i in range(round(L/1.9)+1):x=L*i/round(L/1.9);M.rohr([f.p(x,y1+.12,zz),f.p(x,y1+1.12,zz)],.024,'eisen',EIS,n=6)
@@ -271,11 +271,11 @@ def rohrleitung(M,p,r,ton=(.10,.27,.42)):      # dickes Rohr mit Flanschen und S
 def bogenbruecke(M,a,b,y,br,wl):              # Steinbogen, Fahrbahn auf Hoehe y, Wasser bei wl
     A,C=v3(a[0],0,a[1]),v3(b[0],0,b[1]);L=np.linalg.norm(C-A);M.off=(0,1);f=F(A,C-A,UP);W=br/2;o=bogen(L/2,wl-1.6,5.0,y-wl+1.35,1.35,14);p=Polygon([(-1.2,wl-1.6),(L+1.2,wl-1.6),(L+1.2,y+.02),(-1.2,y+.02)]).difference(o)
     for s in (1,-1):
-        g=F(f.p(0,0,W*s),f.u*s,UP) if s>0 else F(f.p(L,0,-W),-f.u,UP);M.flaeche(g,p if s>0 else Polygon([(L-x,z) for x,z in p.exterior.coords]),'basalt',(1,1,1),raster=.95);bogenring(M,g,L/2,wl-1.6,5.0,y-wl+1.35,1.35,'quader',TUFF,breite=.42,vor=.05)
-        M.kasten(F(f.p(0,y,W*s-(.36 if s>0 else 0)),f.u,UP),-1.3,L+1.3,.02,.78,0,.36,'basalt',(1,1,1),ohne='vV',teil=1.);x=-1.4
+        g=F(f.p(0,0,W*s),f.u*s,UP) if s>0 else F(f.p(L,0,-W),-f.u,UP);M.flaeche(g,p if s>0 else Polygon([(L-x,z) for x,z in p.exterior.coords]),'bruch',(1,1,1),raster=.95);bogenring(M,g,L/2,wl-1.6,5.0,y-wl+1.35,1.35,'quader',TUFF,breite=.42,vor=.05)
+        M.kasten(F(f.p(0,y,W*s-(.36 if s>0 else 0)),f.u,UP),-1.3,L+1.3,.02,.78,0,.36,'bruch',(1,1,1),ohne='vV',teil=1.);x=-1.4
         while x<L+1.35:l=M.rng.uniform(.8,1.2);x1=min(L+1.4,x+l);M.kasten(F(f.p(0,y,W*s-(.36 if s>0 else 0)),f.u,UP),x+.006,x1-.006,.78,.93,-.07,.43,'quader',TUFF*M.rng.uniform(.86,1.05),fase=.02);x=x1
-        for x in (-1.3,L+1.3):M.kasten(F(f.p(x,y,W*s-.18*s),f.u,UP),-.32,.32,-.3,1.25,-.32,.32,'basalt',(.9,.9,.93),fase=.03,ohne='v');M.kasten(F(f.p(x,y,W*s-.18*s),f.u,UP),-.40,.40,1.25,1.42,-.40,.40,'quader',TUFF,fase=.035)
-    M.leibung(f,o,W,-W,'basalt',(.8,.8,.82),teil=1.2);M.quad(f.p(-1.4,y+.02,W-.3),f.p(L+1.4,y+.02,W-.3),f.p(L+1.4,y+.02,-W+.3),f.p(-1.4,y+.02,-W+.3),'pflaster',teil=1.)
+        for x in (-1.3,L+1.3):M.kasten(F(f.p(x,y,W*s-.18*s),f.u,UP),-.32,.32,-.3,1.25,-.32,.32,'bruch',(.9,.9,.93),fase=.03,ohne='v');M.kasten(F(f.p(x,y,W*s-.18*s),f.u,UP),-.40,.40,1.25,1.42,-.40,.40,'quader',TUFF,fase=.035)
+    M.leibung(f,o,W,-W,'bruch',(.8,.8,.82),teil=1.2);M.quad(f.p(-1.4,y+.02,W-.3),f.p(L+1.4,y+.02,W-.3),f.p(L+1.4,y+.02,-W+.3),f.p(-1.4,y+.02,-W+.3),'pflaster',teil=1.)
     return [f.p(x,y+1.42,W*s-.18*s) for x in (-1.3,L+1.3) for s in (1,-1)]
 def muehlrad(M,r=2.35,w=1.25,n=14):           # Achse = x, Mitte im Ursprung
     h=np.array((.92,.80,.70));A=v3(1,0,0)
@@ -289,7 +289,7 @@ def warnschild(M,f,u,v,zeichen,text=None,s=.62):   # gelbes Warndreieck
     p=Polygon([(u-s/2,v),(u+s/2,v),(u,v+s*.88)]).buffer(.03,quad_segs=3);platte(M,f,p,.0,.022,'putz',(.03,.03,.03),rueck=False);M.flaeche(f,p.buffer(-.045,join_style=2),'putz',FARBE['gelb'],raster=9,w=.026,extra=LACK);zeichen(M,f.ab(u,v+s*.10,.028))
     if text:M.kasten(f,u-s*.75,u+s*.75,v-.34,v-.08,.0,.02,'putz',FARBE['gelb'],extra=LACK,ohne='w');[schrift(M,f,z,u,v-.16-i*.10 if len(text)>1 else v-.21,.070,'putz',(.03,.03,.03),w=.02,d=.003,font='LiberationSans-Bold') for i,z in enumerate(text)]
 def wegweiser(M,x,y,z,titel,geradeaus,ziele):  # Pfosten mit Ortstafel (zeigt nach Sueden) und Pfeilbrettern: (Text, Zielort x, z). Bretter hoechstens 35 Grad aus der Tafelebene gedreht, damit man sie von vorn lesen kann
-    cr=(1.5,1.38,1.08);ho=(.80,.62,.48);M.dreh((x,y,z),[(.34,-.2),(.34,.10),(.24,.22),(.15,.27)],10,'basalt',(1,1,1));M.balken((x,y+.2,z),(x,y+3.02,z),.16,.16,tint=ho);M.dreh((x,y+3.0,z),[(.15,0),(.15,.05),(.05,.16),(.045,.20),(.0,.26)],10,'kupfer',KUPF)
+    cr=(1.5,1.38,1.08);ho=(.80,.62,.48);M.dreh((x,y,z),[(.34,-.2),(.34,.10),(.24,.22),(.15,.27)],10,'bruch',(1,1,1));M.balken((x,y+.2,z),(x,y+3.02,z),.16,.16,tint=ho);M.dreh((x,y+3.0,z),[(.15,0),(.15,.05),(.05,.16),(.045,.20),(.0,.26)],10,'kupfer',KUPF)
     f=rahmen(x,y,z,90);M.kasten(f,-.98,.98,2.36,2.92,.09,.14,'planken',(.42,.24,.17),fase=.012);p=Box(-.94,2.40,.94,2.88);platte(M,f,p.difference(p.buffer(-.022,join_style=2)),.14,.15,'kupfer',MESS,extra=BLANK,rueck=False);schrift(M,f,titel,0,2.72,.17,'putz',MESS,w=.14,d=.014,extra=BLANK,weit=.14)
     q=min(.095,1.52/breite(geradeaus));br=breite(geradeaus)*q/2;schrift(M,f,geradeaus,.07,2.50,q,'putz',cr,w=.14,d=.006);M.flaeche(f,Polygon([(-br-.05,2.44),(-br-.02,2.44),(-br-.02,2.52),(-br+.03,2.52),(-br-.035,2.575),(-br-.10,2.52),(-br-.05,2.52)]),'putz',cr,raster=9,w=.146)
     hoch={1:2.16,-1:2.16}
@@ -297,7 +297,7 @@ def wegweiser(M,x,y,z,titel,geradeaus,ziele):  # Pfosten mit Ortstafel (zeigt na
         a=math.atan2(zz-z,zx-x);s=1 if math.cos(a)>0 else -1;a=max(-.61,min(.61,math.atan2(zz-z,abs(zx-x))));d=v3(math.cos(a)*s,0,math.sin(a));v=hoch[s];hoch[s]-=.27;g=F(v3(x,y+v,z),d,UP);l=breite(t)*.095+.36;b_=Polygon([(.02,-.105),(l-.16,-.105),(l,0),(l-.16,.105),(.02,.105)]);w=.09 if s>0 else -.09
         platte(M,g,b_,w-.02,w+.02,'planken',(.42,.24,.17) if s>0 else (.24,.30,.22),raster=.6);schrift(M,F(g.o+g.w*(w+.02),g.u,UP),t,(l-.02)/2,0,.095,'putz',cr,w=0,d=.005);schrift(M,F(g.o+g.w*(w-.02),-g.u,UP),t,-(l-.02)/2,0,.095,'putz',cr,w=0,d=.005)
 def gebietstafel(M,f,titel,zeile,b=1.95):      # Holztafel zwischen zwei Pfosten mit Warndreieck: hier leben wilde Stoffmon
-    cr=(1.5,1.38,1.08);ho=(.80,.62,.48);[(M.balken(f.p(s*(b/2+.07),-.3,0),f.p(s*(b/2+.07),2.06,0),.13,.13,tint=ho),M.dreh(f.p(s*(b/2+.07),-.05,0),[(.20,0),(.16,.12),(.07,.17)],9,'basalt',(1,1,1))) for s in (-1,1)]
+    cr=(1.5,1.38,1.08);ho=(.80,.62,.48);[(M.balken(f.p(s*(b/2+.07),-.3,0),f.p(s*(b/2+.07),2.06,0),.13,.13,tint=ho),M.dreh(f.p(s*(b/2+.07),-.05,0),[(.20,0),(.16,.12),(.07,.17)],9,'bruch',(1,1,1))) for s in (-1,1)]
     M.kasten(f,-b/2,b/2,.98,1.86,-.03,.03,'planken',(.46,.33,.25),fase=.008,teil=.7);[M.balken(f.p(-b/2-.2,v,0),f.p(b/2+.2,v,0),.075,.09,tint=ho) for v in (.95,1.89)]
     warnschild(M,f.ab(0,0,.03),-b/2+.39,1.20,lambda M,q:(M.flaeche(q,Polygon([(-.030,.13),(.030,.13),(.042,.36),(-.042,.36)]),'putz',(.03,.03,.03),raster=9,w=.004),M.flaeche(q,kreis(0,.065,.038),'putz',(.03,.03,.03),raster=9,w=.004)),s=.52);u=.30
     schrift(M,f,titel,u,1.61,min(.165,1.18/breite(titel,weit=.10)),'putz',MESS,w=.03,d=.012,extra=BLANK,weit=.10);[schrift(M,f,t,u,1.36-i*.17,.088,'putz',cr,w=.03,d=.005) for i,t in enumerate(zeile)]
@@ -305,17 +305,17 @@ def gebietstafel(M,f,titel,zeile,b=1.95):      # Holztafel zwischen zwei Pfosten
 def stadttor(M,T_,y):
     b,t=T_['b'],T_['z1']-T_['z0'];B=F((T_['x']-b/2,y,T_['z1']),(1,0,0),UP);M.off=(1,1);H=6.4;oh=5.0;ob=4.5;S,N_,R=seiten(B,b,t);holz=HOLZ*.95
     for f in (B,R):
-        o=bogen(b/2,-.4,ob,oh+.4,2.0,14);M.flaeche(f,Box(0,-.8,b,H).difference(o),'basalt',raster=1.05,off=M.off);bogenring(M,f,b/2,-.4,ob,oh+.4,2.0,'quader',TUFF,breite=.46,vor=.07)
+        o=bogen(b/2,-.4,ob,oh+.4,2.0,14);M.flaeche(f,Box(0,-.8,b,H).difference(o),'bruch',raster=1.05,off=M.off);bogenring(M,f,b/2,-.4,ob,oh+.4,2.0,'quader',TUFF,breite=.46,vor=.07)
         for s in (-1,1):M.kasten(f,b/2+s*(ob/2+.23)-.23,b/2+s*(ob/2+.23)+.23,-.5,oh-2.0,-.02,.08,'quader',TUFF,fase=.02,ohne='wv',teil=.8);M.kasten(f,b/2+s*(ob/2+.2)-.34,b/2+s*(ob/2+.2)+.34,oh-2.02,oh-1.82,-.02,.14,'quader',TUFF,fase=.025,ohne='w')
-        ecken(M,f,b,.6,H-.25);[M.kasten(f,a,c,-.9,.6,-.05,.14,'basalt',(.74,.74,.76),fase=.03,ohne='wv',teil=1.3) for a,c in ((-.1,b/2-ob/2-.46),(b/2+ob/2+.46,b+.1))];q=F(f.p(b/2,oh+.78,.03),f.u,UP);w=Polygon([(-.52,.55),(.52,.55),(.52,-.05),(.40,-.38),(0,-.68),(-.40,-.38),(-.52,-.05)]).buffer(.03);platte(M,q,w,0,.07,'kupfer',MESS,extra=BLANK,rueck=False);M.flaeche(q,w.buffer(-.075),'lack',(.10,.10,.12),raster=9,w=.074);flammenzeichen(M,q,0,-.42,.74,.078)
-    for f in (S,N_):M.flaeche(f,Box(0,-.8,t,H),'basalt',raster=1.2,off=M.off);ecken(M,f,t,.6,H-.25,fein=False);M.kasten(f,-.1,t+.1,-.9,.588,-.05,.14,'basalt',(.74,.74,.76),fase=.03,ohne='wv',teil=1.3)
-    M.leibung(B,bogen(b/2,-.4,ob,oh+.4,2.0,14),0,-t,'basalt',(.92,.92,.94),teil=1.1)
+        ecken(M,f,b,.6,H-.25);[M.kasten(f,a,c,-.9,.6,-.05,.14,'bruch',(.74,.74,.76),fase=.03,ohne='wv',teil=1.3) for a,c in ((-.1,b/2-ob/2-.46),(b/2+ob/2+.46,b+.1))];q=F(f.p(b/2,oh+.78,.03),f.u,UP);w=Polygon([(-.52,.55),(.52,.55),(.52,-.05),(.40,-.38),(0,-.68),(-.40,-.38),(-.52,-.05)]).buffer(.03);platte(M,q,w,0,.07,'kupfer',MESS,extra=BLANK,rueck=False);M.flaeche(q,w.buffer(-.075),'lack',(.10,.10,.12),raster=9,w=.074);flammenzeichen(M,q,0,-.42,.74,.078)
+    for f in (S,N_):M.flaeche(f,Box(0,-.8,t,H),'bruch',raster=1.2,off=M.off);ecken(M,f,t,.6,H-.25,fein=False);M.kasten(f,-.1,t+.1,-.9,.588,-.05,.14,'bruch',(.74,.74,.76),fase=.03,ohne='wv',teil=1.3)
+    M.leibung(B,bogen(b/2,-.4,ob,oh+.4,2.0,14),0,-t,'bruch',(.92,.92,.94),teil=1.1)
     k=.40;C=F(B.p(-k,H,k),B.u,UP);b2,t2=b+2*k,t+2*k;og=2.75;sd=((C,b2),(N_:=seiten(C,b2,t2)[1],t2),(seiten(C,b2,t2)[0],t2),(seiten(C,b2,t2)[2],b2))
     for nr,(f,w) in enumerate(sd):
         n=round(w/.95);uk=-.005-.006*(0<nr<3)
         for i in range(n+1):x=.1+(w-.2)*i/n;M.balken(f.p(x,-.10,-k-.1),f.p(x,-.10,.07),.15,.19,tint=holz);M.balken(f.p(x,-.70,-k+.02),f.p(x,-.18,-.05),.12,.12,tint=holz)
         M.quad(f.p(0,uk,-k-.1),f.p(w,uk,-k-.1),f.p(w,uk,0),f.p(0,uk,0),'planken',(.5,.43,.38));fachwand(M,f,w,0,og,CREME,holz)
-    satteldach(M,C.p(0,og,0),C.u,-C.w,b2,t2,3.9,'pfannen',(1,.96,.92),og=(.5,.5),walm=(1.,1.),holz=holz);f=C.ab(0,0,.02);schild(M,f,'GLUTHEIM',b2/2,.47,4.0,.70,(.10,.09,.09),gr=.62);schild(M,F(sd[3][0].o,sd[3][0].u,UP),'GL\u00dcCK AUF',b2/2,.47,3.6,.62,(.10,.09,.09),gr=.60)
+    satteldach(M,C.p(0,og,0),C.u,-C.w,b2,t2,3.9,'schiefer',(1,.96,.92),og=(.5,.5),walm=(1.,1.),holz=holz);f=C.ab(0,0,.02);schild(M,f,'GLUTHEIM',b2/2,.47,4.0,.70,(.10,.09,.09),gr=.62);schild(M,F(sd[3][0].o,sd[3][0].u,UP),'GL\u00dcCK AUF',b2/2,.47,3.6,.62,(.10,.09,.09),gr=.60)
     for s in (-1,1):                          # offene Torfluegel an den Wangen
         g=F(B.p(b/2+s*(ob/2-.06),0,-.9),-B.w,UP);L=2.15;M.kasten(g,0,L,-.05,3.1,-.05,.05,'planken',(.85,.72,.62),fase=.01,teil=1.);[M.kasten(g,.02,L-.02,v-.06,v+.06,-.075,.075,'eisen',(.4,.38,.38),fase=.01) for v in (.4,1.5,2.7)]
     return B
@@ -323,16 +323,16 @@ def stadtmauer(M,a,b,ya,yb,h=3.3):            # Mauerstueck mit Deckplatten und 
     A,C=v3(a[0],0,a[1]),v3(b[0],0,b[1]);L=np.linalg.norm(C-A);f=F(A,C-A,UP);n=max(1,round(L/1.3));Y=lambda x:ya+(yb-ya)*x/L
     for s in (1,-1):
         for i in range(n):
-            x0,x1=L*i/n,L*(i+1)/n;g=lambda x,v:f.p(x,Y(x)+v,.33*s);P=[g(x0,-.8),g(x1,-.8),g(x1,h),g(x0,h)];uv=[(x0,.8),(x1,.8),(x1,-h),(x0,-h)];P,uv=(P,uv) if s>0 else ([P[1],P[0],P[3],P[2]],[uv[1],uv[0],uv[3],uv[2]]);M.quad(*P,'basalt',uv=uv,teil=1.2)
+            x0,x1=L*i/n,L*(i+1)/n;g=lambda x,v:f.p(x,Y(x)+v,.33*s);P=[g(x0,-.8),g(x1,-.8),g(x1,h),g(x0,h)];uv=[(x0,.8),(x1,.8),(x1,-h),(x0,-h)];P,uv=(P,uv) if s>0 else ([P[1],P[0],P[3],P[2]],[uv[1],uv[0],uv[3],uv[2]]);M.quad(*P,'bruch',uv=uv,teil=1.2)
     for i in range(n):x0,x1=L*i/n,L*(i+1)/n;M.balken(f.p(x0+.01,Y(x0)+h+.06,0),f.p(x1-.01,Y(x1)+h+.06,0),.86,.14,layer='quader',tint=TUFF*M.rng.uniform(.86,1.04),fase=.025)
     for x in (0,L):
-        if M.neu(f.p(x,Y(x),0),.3):M.kasten(F(f.p(x,Y(x),0),f.u,UP),-.45,.45,-.8,h+.35,-.45,.45,'basalt',(.9,.9,.93),fase=.03,ohne='v',teil=1.1);M.kasten(F(f.p(x,Y(x),0),f.u,UP),-.54,.54,h+.35,h+.55,-.54,.54,'quader',TUFF,fase=.04)
+        if M.neu(f.p(x,Y(x),0),.3):M.kasten(F(f.p(x,Y(x),0),f.u,UP),-.45,.45,-.8,h+.35,-.45,.45,'bruch',(.9,.9,.93),fase=.03,ohne='v',teil=1.1);M.kasten(F(f.p(x,Y(x),0),f.u,UP),-.54,.54,h+.35,h+.55,-.54,.54,'quader',TUFF,fase=.04)
 # ---------- Marktplatz ----------
 def feuerschale(M,x,z,y):                    # grosse Kupferschale auf Stufen; liefert Ort der Flamme
     c=v3(x,y,z)
     for r,h0,h1 in ((3.0,-.3,.20),(2.35,.20,.42)):
         for i in range(12):a0,a1=2*math.pi*i/12+.006,2*math.pi*(i+1)/12-.006;p=lambda a,q,h:c+v3(math.cos(a)*q,h,math.sin(a)*q);t=TUFF*M.rng.uniform(.80,.98);M.quad(p(a1,r,h0),p(a0,r,h0),p(a0,r,h1-.03),p(a1,r,h1-.03),'quader',t,teil=.8);M.quad(p(a1,r,h1-.03),p(a0,r,h1-.03),p(a0,r-.03,h1),p(a1,r-.03,h1),'quader',t*1.06);M.quad(p(a1,r-.03,h1),p(a0,r-.03,h1),p(a0,r-1.,h1),p(a1,r-1.,h1),'quader',t,teil=.8)
-    M.dreh(c,[(1.5,.42),(1.5,.55),(.85,.72),(.62,.95),(.62,1.05),(.95,1.18)],12,'basalt',(.95,.95,.98),glatt=False,umf=6.);M.dreh(c,[(.0,1.12),(.7,1.13),(1.35,1.30),(1.82,1.62),(1.98,1.92),(2.02,1.95),(2.02,2.02),(1.92,2.02),(1.72,1.74),(1.2,1.50),(0,1.42)],40,'kupfer',(1.0,.62,.42),extra=BLANK)
+    M.dreh(c,[(1.5,.42),(1.5,.55),(.85,.72),(.62,.95),(.62,1.05),(.95,1.18)],12,'bruch',(.95,.95,.98),glatt=False,umf=6.);M.dreh(c,[(.0,1.12),(.7,1.13),(1.35,1.30),(1.82,1.62),(1.98,1.92),(2.02,1.95),(2.02,2.02),(1.92,2.02),(1.72,1.74),(1.2,1.50),(0,1.42)],40,'kupfer',(1.0,.62,.42),extra=BLANK)
     for i in range(6):a=2*math.pi*i/6;d=v3(math.cos(a),0,math.sin(a));q=np.cross(UP,d);g=F(c+d*1.60+UP*1.58,q,UP);flammenform=flamme(0,-.17,.33);M.flaeche(F(c+d*1.80+UP*1.62-q*0,q,ein(UP*.75+d*.45)),flammenform,'kupfer',MESS,raster=9,w=.05,extra=BLANK)
     return [x,y+1.80,z]
 def scheite(M,x,y,z,r,n,saat=3,kohle=False):  # aufgeschichtete Holzscheite
@@ -340,13 +340,13 @@ def scheite(M,x,y,z,r,n,saat=3,kohle=False):  # aufgeschichtete Holzscheite
     for i in range(n):a=q.uniform(0,6.28);b=v3(x+math.cos(a)*r,y+.04,z+math.sin(a)*r);t=v3(x+math.cos(a+2.6)*r*.22,y+r*q.uniform(.45,.75),z+math.sin(a+2.6)*r*.22);rr=q.uniform(.05,.085);M.rohr([b,t],rr,'rinde',(.16,.14,.14) if kohle else (1.,.92,.85),n=7);d=ein(t-b);M.dreh(t-d*.005,[(rr,0),(0,.012)],7,'balken',(.12,.11,.11) if kohle else (1.6,1.35,1.),achse=d)
 def brunnen(M,x,z,y):
     c=v3(x,y,z);n=8;M.dreh(c,[(2.35,-.4),(2.35,.14),(2.2,.18)],n,'quader',TUFF*.86,glatt=False,umf=15,deckel=True);M.dreh(c,[(1.85,.16),(1.85,.30),(1.72,.36),(1.72,.86),(1.88,.90),(1.90,1.02),(1.52,1.02),(1.52,.40)],n,'quader',TUFF,glatt=False,umf=12);M.add([c+v3(0,.42,0)]+[c+v3(math.cos(a)*1.55,.42,math.sin(a)*1.55) for a in np.linspace(0,2*math.pi,24,endpoint=False)],(0,1,0),[(0,0)]+[(math.cos(a)*1.5,math.sin(a)*1.5) for a in np.linspace(0,2*math.pi,24,endpoint=False)],sum([[0,(i+1)%24+1,i+1] for i in range(24)],[]),'kiesel',(.55,.56,.52))
-    M.dreh(c,[(.42,.4),(.42,.62),(.30,.70),(.28,1.75),(.36,1.82),(.42,1.95),(.30,2.02)],8,'basalt',(.95,.95,.98),glatt=False,umf=2.4);M.dreh(c+UP*2.0,[(.16,0),(.30,.10),(.34,.28),(.20,.42),(.12,.46)],16,'kupfer',(1.0,.62,.42),extra=BLANK);[platte(M,F(c+UP*2.42,v3(math.cos(a),0,math.sin(a)),UP),flamme(0,-.02,.52),-.02,.02,'kupfer',MESS,extra=BLANK) for a in (.4,1.97)]
+    M.dreh(c,[(.42,.4),(.42,.62),(.30,.70),(.28,1.75),(.36,1.82),(.42,1.95),(.30,2.02)],8,'bruch',(.95,.95,.98),glatt=False,umf=2.4);M.dreh(c+UP*2.0,[(.16,0),(.30,.10),(.34,.28),(.20,.42),(.12,.46)],16,'kupfer',(1.0,.62,.42),extra=BLANK);[platte(M,F(c+UP*2.42,v3(math.cos(a),0,math.sin(a)),UP),flamme(0,-.02,.52),-.02,.02,'kupfer',MESS,extra=BLANK) for a in (.4,1.97)]
     aus=[]
     for i in range(4):a=math.pi/4+i*math.pi/2;d=v3(math.cos(a),0,math.sin(a));M.dreh(c+d*.26+UP*1.45,[(.13,0),(.13,.05),(.07,.09)],12,'kupfer',MESS,achse=d,extra=BLANK);M.rohr([c+d*.30+UP*1.45,c+d*.52+UP*1.50,c+d*.66+UP*1.44,c+d*.68+UP*1.38],.036,'kupfer',MESS,n=8,extra=BLANK);aus.append((c+d*.69+UP*1.36,d))
     return c,aus
 def scheibe(M,c,r,layer,ton,extra=0,n=24):M.add([c]+[c+v3(math.cos(a)*r,0,math.sin(a)*r) for a in np.linspace(0,2*math.pi,n,endpoint=False)],(0,1,0),[(0,0)]+[(math.cos(a)*r,math.sin(a)*r) for a in np.linspace(0,2*math.pi,n,endpoint=False)],sum([[0,(i+1)%n+1,i+1] for i in range(n)],[]),layer,ton,extra=extra)
 def schauwaage(M,x,z,y,g):                    # grosse Balkenwaage (feste Teile); liefert Rahmen am Lager des Balkens
-    f=rahmen(x,y,z,g);M.kasten(f,-1.35,1.35,-.3,.22,-.62,.62,'basalt',(.92,.92,.95),fase=.04,ohne='v',teil=.9);M.kasten(f,-1.45,1.45,.22,.34,-.72,.72,'quader',TUFF,fase=.03,teil=.9);M.dreh(f.p(0,.34,0),[(.34,0),(.34,.10),(.20,.18),(.13,.40),(.11,2.35),(.17,2.45),(.17,2.56),(.09,2.62),(.09,2.95)],18,'kupfer',(1.0,.62,.42),extra=BLANK);M.dreh(f.p(0,3.42,0),[(0,0),(.05,.0),(.085,.08),(.05,.16),(.02,.24),(0,.30)],12,'kupfer',MESS,extra=BLANK)
+    f=rahmen(x,y,z,g);M.kasten(f,-1.35,1.35,-.3,.22,-.62,.62,'bruch',(.92,.92,.95),fase=.04,ohne='v',teil=.9);M.kasten(f,-1.45,1.45,.22,.34,-.72,.72,'quader',TUFF,fase=.03,teil=.9);M.dreh(f.p(0,.34,0),[(.34,0),(.34,.10),(.20,.18),(.13,.40),(.11,2.35),(.17,2.45),(.17,2.56),(.09,2.62),(.09,2.95)],18,'kupfer',(1.0,.62,.42),extra=BLANK);M.dreh(f.p(0,3.42,0),[(0,0),(.05,.0),(.085,.08),(.05,.16),(.02,.24),(0,.30)],12,'kupfer',MESS,extra=BLANK)
     for s in (-1,1):M.kasten(f,-.075,.075,2.90,3.44,s*.115-.02,s*.115+.02,'kupfer',MESS,extra=BLANK)
     sk=F(f.p(0,2.18,.16),f.u,UP);platte(M,sk,Polygon([(math.sin(a)*.62,-math.cos(a)*.62+.10) for a in np.linspace(-.62,.62,13)]+[(math.sin(a)*.46,-math.cos(a)*.46+.10) for a in np.linspace(.62,-.62,13)]),0,.02,'putz',(1.4,1.32,1.1));[M.balken(sk.p(math.sin(a)*.50,-math.cos(a)*.50+.10,.024),sk.p(math.sin(a)*(.60),-math.cos(a)*(.60)+.10,.024),.014,.008,hoch=sk.w,layer='eisen',tint=SCHWARZ,fase=0) for a in np.linspace(-.5,.5,9)];return F(f.p(0,3.2,0),f.u,UP)
 def waagbalken(M):                              # beweglicher Balken der Schauwaage, Lager im Ursprung, laengs der z-Achse

@@ -18,8 +18,8 @@ def ziel(c,mittel,satt=1.,kontrast=1.):  # auf Ziel-Mittelfarbe (linear, RGB) br
     l=grau(d);d=np.maximum(l+(d-l)*satt,0);return np.clip((d**kontrast)*m,0,1)
 def wellen(h,sig):return h-weich(h,sig,mode='wrap')
 # leere Quelle = Schicht kommt aus dem gemeinsamen Vorrat des Salzhafens
-TON=dict(pflaster=((.150,.142,.135),.55,1.08),asche=((.120,.108,.098),.75,.95),wald=((.095,.080,.040),.85,1.),fels=((.082,.080,.082),.8,.95),weg=((.165,.138,.108),.75,.95),platten=((.105,.094,.088),.7,1.05),
- basalt=((.098,.097,.100),.6,1.05),pfannen=((.250,.078,.040),1.,1.),schiefer=((.082,.088,.100),.7,1.),schindel=((.150,.128,.102),.8,1.05),saeulen=((.120,.116,.113),.6,1.05),rinde=((.120,.085,.058),.85,1.1))
+TON=dict(pflaster=((.150,.140,.130),.60,1.08),halde=((.168,.092,.060),.95,1.),wald=((.172,.108,.050),.95,1.),fels=((.178,.100,.070),.78,1.10),weg=((.205,.105,.068),.90,.95),platten=((.088,.092,.102),.7,1.05),
+ bruch=((.235,.205,.168),.75,1.05),blech=((.300,.310,.320),.6,1.),schiefer=((.082,.088,.100),.7,1.),schindel=((.098,.094,.090),.7,1.),rost=((.360,.215,.125),1.05,1.),rinde=((.470,.455,.425),.25,1.))
 for i,s in enumerate(L):
     k=s['quelle']
     if not k:continue
@@ -33,8 +33,9 @@ for i,s in enumerate(L):
     if ao is None and h is not None:ao=np.clip(1+wellen(h,14)*1.6,.35,1)
     if ao is not None:a=a*(.45+.55*ao[...,None])
     nm=s['name']
+    if nm=='blech':a=a*(.42+.58*h[...,None])                  # Wellblech: in den Taelern dunkler
     if nm in TON:a=ziel(a,*TON[nm])
-    if nm=='pfannen':a=np.clip(a*(1+.30*(weich(np.random.default_rng(5).random((S,S)).astype(np.float32),26,mode='wrap')[...,None]-.5)*22),0,1)   # Ziegel verschieden stark gebrannt
+    if nm=='rinde':g_=grau(a)/grau(a).mean();dun=np.clip((.88-cv2.GaussianBlur(g_[...,0],(0,0),1.2))*5,0,1)[...,None];a=a*(1-dun*.86)   # Birke: weisse Rinde mit dunklen Querstreifen
     col=srgb(a);out=np.dstack([col,r]);cv2.imwrite(f'{Z}/{i:02d}_a.png',(out*255+.5).clip(0,255).astype(np.uint8))
     nn=np.dstack([n[...,0]]*3+[n[...,1]]);cv2.imwrite(f'{Z}/{i:02d}_n.png',(nn*255+.5).clip(0,255).astype(np.uint8))
     if h is not None and i<8:cv2.imwrite(f'{Z}/{i:02d}_h.png',(cv2.resize(h,(512,512),interpolation=cv2.INTER_AREA)*255+.5).astype(np.uint8))

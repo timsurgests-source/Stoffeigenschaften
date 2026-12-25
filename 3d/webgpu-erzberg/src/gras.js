@@ -21,7 +21,7 @@ export function grasBau(szene){
    const xz=z.add(vec2(r1,r2)).mul(s.d).toVar(),di=length(xz.sub(kam.xz)).toVar();
    If(di.lessThan(s.r).and(max(abs(xz.x),abs(xz.y)).lessThan(HW-1)),()=>{
     const uv=xz.add(HW).div(HW*2).toVar(),m=G.gras.sample(uv).level(0).rgb.toVar(),aus=smoothstep(s.r,s.r*.78,di),ein=innen?smoothstep(innen*.74,innen*.98,di):float(1);
-    const bw=S.r.sample(xz.mul(1/19)).level(0).toVar(),bw2=S.r.sample(xz.mul(1/7.3)).level(0).toVar(),wiese=m.r.mul(.96),hafer=m.g.mul(smoothstep(.34,.62,bw2.b.mul(.7).add(bw2.r.mul(.3)))).mul(.62),dich=(BL?m.r.mul(smoothstep(.50,.74,bw.g.mul(.6).add(bw2.r.mul(.4)))).mul(.62):max(wiese,hafer)).mul(aus).mul(ein).mul(dichteU);
+    const bw=S.r.sample(xz.mul(1/19)).level(0).toVar(),bw2=S.r.sample(xz.mul(1/7.3)).level(0).toVar(),wiese=m.r.mul(.96),hafer=m.g.mul(smoothstep(.34,.62,bw2.b.mul(.7).add(bw2.r.mul(.3)))).mul(.62),dich=(BL?m.r.mul(smoothstep(.52,.76,bw.g.mul(.6).add(bw2.r.mul(.4)))).mul(.40):max(wiese,hafer)).mul(aus).mul(ein).mul(dichteU);
     If(r3.lessThan(dich),()=>{
      const y=G.hoeheT.sample(xz.add(HW+.25).div(HW*2+.5)).level(0).r.toVar(),c=vp.mul(vec4(xz.x,y.add(.2),xz.y,1)).toVar(),w=c.w.add(1.1);
      If(c.w.greaterThan(-.6).and(abs(c.x).lessThan(w)).and(abs(c.y).lessThan(w)),()=>{
@@ -51,8 +51,8 @@ export function grasBau(szene){
   m.receivedShadowPositionNode=positionWorld.add(U.sonne.mul([.08,.6,1.8][k]));   // sonst wirft der grobe Bodenschatten bei tiefer Sonne dunkle Tupfen auf ferne Halme
   const farbe=Fn(()=>{
    const t=vF.x,art=vF.y,gr=vF.z,r=vF.w,hf=step(.5,art);
-   const gruen=mix(vec3(.052,.070,.015),mix(vec3(.098,.142,.028),vec3(.160,.178,.046),r),pow(t,.8)),trocken=mix(vec3(.060,.058,.018),vec3(.255,.215,.095),t),c=mix(gruen,trocken,clamp(smoothstep(.45,.85,gr).mul(.55).add(step(.86,r).mul(.5)),0,1)).toVar();
-   c.assign(mix(c,mix(vec3(.075,.085,.036),mix(vec3(.30,.33,.16),vec3(.52,.46,.26),r),t),hf));
+   const gruen=mix(vec3(.054,.062,.015),mix(vec3(.108,.122,.028),vec3(.176,.160,.046),r),pow(t,.8)),trocken=mix(vec3(.062,.056,.018),vec3(.275,.215,.090),t),c=mix(gruen,trocken,clamp(smoothstep(.40,.80,gr).mul(.70).add(step(.78,r).mul(.55)),0,1)).toVar();
+   c.assign(mix(c,mix(vec3(.075,.085,.036),mix(vec3(.36,.30,.14),vec3(.54,.42,.21),r),t),hf));
    return c;
   })().toVar();
   m.colorNode=farbe;const N=normalize(vN.mul(faceDirection).mul([.75,.55,.25][k]).add(vec3(0,[.62,.78,.95][k],0)));m.normalNode=normalize(cameraViewMatrix.mul(vec4(N,0)).xyz);   // ferne Halme aehnlich beleuchtet wie der Boden
@@ -75,7 +75,7 @@ function blumen(szene,g,D,E){
   const kopf=step(1.5,q.z),rad=length(q.xy),bl=o.add(a.mul(q.x).add(b.mul(q.y)).mul(gr)).add(n.mul(rad.mul(rad).mul(gr).mul(.35))),st=select(q.z.greaterThan(.5),o,vec3(d.x.add(q.x.mul(.0035)),d.y,d.z)),p=mix(st,bl,kopf).toVar();
   vA.assign(vec4(q.z,art,r,rad));vN.assign(mix(vec3(0,1,0),n,kopf));vL.assign(e.xy);positionPrevious.assign(p);return p;
  })();
- const farbe=Fn(()=>{const art=vA.y,k=step(1.5,vA.x),f=select(art.equal(0),vec3(.82,.80,.74),select(art.equal(1),vec3(.86,.58,.04),select(art.equal(2),vec3(.78,.075,.03),select(art.equal(3),vec3(.40,.20,.66),vec3(.78,.30,.46))))),mi=select(art.equal(2),vec3(.03,.02,.02),vec3(.75,.48,.05));return mix(vec3(.07,.12,.03),mix(f,mi,smoothstep(.42,.2,vA.w)),k)})().toVar();
+ const farbe=Fn(()=>{const art=vA.y,k=step(1.5,vA.x),f=select(art.equal(0),vec3(.80,.78,.72),select(art.equal(1),vec3(.84,.56,.05),select(art.equal(2),vec3(.42,.24,.62),select(art.equal(3),vec3(.56,.30,.62),vec3(.70,.42,.60))))),mi=vec3(.75,.48,.05);return mix(vec3(.07,.12,.03),mix(f,mi,smoothstep(.42,.2,vA.w)),k)})().toVar();
  m.colorNode=farbe;m.normalNode=normalize(cameraViewMatrix.mul(vec4(normalize(vN.mul(faceDirection).add(vec3(0,.5,0))),0)).xyz);m.aoNode=vL.x;m.emissiveNode=farbe.mul(vL.y.mul(vL.y)).mul(LAMPE).mul(U.lampen).mul(.8);
  m.thicknessColorNode=farbe;m.thicknessDistortionNode=float(.2);m.thicknessAmbientNode=float(.05);m.thicknessAttenuationNode=float(.9);m.thicknessPowerNode=float(2.5);m.thicknessScaleNode=float(1.1);
  const me=new T.Mesh(g,m);me.name='Blumen';me.frustumCulled=false;me.receiveShadow=true;szene.add(me);g.mesh=me;

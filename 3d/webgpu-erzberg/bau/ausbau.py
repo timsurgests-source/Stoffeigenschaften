@@ -50,7 +50,7 @@ def herd(M,x,y,z,g):
     M.flaeche(f,v,'ziegel',(1.02,.95,.92),raster=.4)
     for p in ob:M.leibung(f,p,0,-.30,'ziegel',(.6,.45,.4),teil=.4);x0,y0,x1,y1=p.bounds;M.quad(f.p(x0,y0,-.14),f.p(x1,y0,-.14),f.p(x1,y1,-.14),f.p(x0,y1,-.14),'putz',(1,1,1),uv=[(x0*2.2,0),(x1*2.2,0),(x1*2.2,-1),(x0*2.2,-1)],extra=FEUER);bogenring(M,f,(x0+x1)/2,y0,x1-x0,y1-y0,.16,'ziegel',(1.05,1,1),breite=.10,vor=.012)
     for a,c,d in ((F(f.p(b,0,0),-f.w,f.v),t,0),(F(f.p(0,0,-t),f.w,f.v),t,0),(F(f.p(b,0,-t),-f.u,f.v),b,0)):M.flaeche(a,Box(0,0,c,h),'ziegel',(1,.95,.92),raster=.45)
-    M.kasten(f,-.05,b+.05,h,h+.07,-t-.05,.05,'quader',(1.0,.97,.92),fase=.015,teil=.5);M.kasten(f,-.04,b+.04,-.1,.07,-t-.04,.04,'basalt',(1,1,1),fase=.015,ohne='v')
+    M.kasten(f,-.05,b+.05,h,h+.07,-t-.05,.05,'quader',(1.0,.97,.92),fase=.015,teil=.5);M.kasten(f,-.04,b+.04,-.1,.07,-t-.04,.04,'bruch',(1,1,1),fase=.015,ohne='v')
     c=f.p(b/2,h+.07,-t/2);ku=FARBE['kupfer'];M.dreh(c,[(.0,.0),(.24,.01),(.40,.08),(.49,.22),(.50,.36),(.46,.48),(.435,.52),(.47,.545),(.475,.57),(.44,.575),(.42,.52),(.42,.44)],30,'kupfer',ku,extra=BLANK)
     for s in (-1,1):M.rohr([c+f.u*s*(.47+.10*math.sin(a))+f.w*.14*math.cos(a)+v3(0,.46+.03*math.sin(a),0) for a in np.linspace(0,math.pi,9)],.016,'eisen',(.35,.36,.4),n=6)
     return c
@@ -141,7 +141,7 @@ def sinnbild(art):
 def schautafel(M,x,y,z,g,titel,art):
     from shapely.affinity import translate
     f=rahmen(x,y,z,g);b=1.50;ho=(.95,.82,.70)
-    for s in (-1,1):M.balken(f.p(s*b/2,-.3,0),f.p(s*b/2,2.12,0),.11,.11,tint=ho);M.dreh(f.p(s*b/2,-.05,0),[(.17,0),(.14,.10),(.06,.14)],9,'basalt',(1,1,1))
+    for s in (-1,1):M.balken(f.p(s*b/2,-.3,0),f.p(s*b/2,2.12,0),.11,.11,tint=ho);M.dreh(f.p(s*b/2,-.05,0),[(.17,0),(.14,.10),(.06,.14)],9,'bruch',(1,1,1))
     M.kasten(f,-b/2+.04,b/2-.04,.86,1.92,-.03,.03,'planken',(.85,.72,.62),fase=.006,teil=.8)
     for v in (.84,1.90):M.balken(f.p(-b/2,v,.02),f.p(b/2,v,.02),.06,.08,tint=ho)
     p=Box(-.60,.95,.60,1.82);platte(M,f,p.buffer(-.03).buffer(.03),.03,.042,'putz',(1.28,1.20,.98),rueck=False,raster=.5);schrift(M,f,titel,0,1.70,.105 if len(titel)<10 else .088,'putz',(.16,.11,.07),w=.042,d=.003,weit=.09);M.flaeche(f,Box(-.50,1.605,.50,1.612),'putz',(.45,.30,.16),raster=9,w=.044)
@@ -150,7 +150,7 @@ def schautafel(M,x,y,z,g,titel,art):
         for i in range(4):M.flaeche(f,Box(q-.085,1.42-i*.075,q+.085-(.05 if i%2 else 0),1.432-i*.075),'putz',(.55,.45,.34),raster=9,w=.044)
     for s in (1,-1):a=ein(f.v*.45-f.w*s*.9);q=F(f.p(-(b/2+.16)*s,2.06,s*.34),f.u*s,a);M.kasten(q,0,b+.32,0,.40,-.03,0,'planken_grau',(.95,.88,.80),fase=.004,quer=False)
 # ---------- Haufen, Kleinkram ----------
-def haufen(M,x,y,z,r,h,layer='asche',tint=(1,1,1),saat=1,misch=None,flach=1.25,extra=0):   # misch: zweite Farbe in Flecken
+def haufen(M,x,y,z,r,h,layer='halde',tint=(1,1,1),saat=1,misch=None,flach=1.25,extra=0):   # misch: zweite Farbe in Flecken
     q=np.random.default_rng(saat);n,rings=28,9;P=[];U=[];I=[];TT=[];ph=q.random(8)*6.28
     for j in range(rings+1):
         t=j/rings

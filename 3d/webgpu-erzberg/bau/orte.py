@@ -18,14 +18,14 @@ def blumenkasten(M,f,u,v,b,ton=None):          # Kasten mit Geranien vor dem Fen
 def knall(M,f):                                # Zeichen fuer Explosion
     M.flaeche(f,Polygon([((.075 if i%2 else .155)*math.cos(i*math.pi/9+.2),.115+(.075 if i%2 else .155)*math.sin(i*math.pi/9+.2)*.9) for i in range(18)]).buffer(0),'putz',(.03,.03,.03),raster=9,w=.003)
 def muehle(M,B,b=10.,t=9.):
-    K=haus(M,B,b,t,eg=3.3,og=2.9,gi=4.9,first='w',unten='basalt',oben='planken',uton=(1.,.93,.86),giebel='bretter',dachart='schindel',laden=(.22,.36,.30),frei=(1,1,1),kragen=0,tuer_u=.44,fenster_eg=(.69,.893),vor=1);C=K['C'];tr=K['tr'];h=HOLZ
+    K=haus(M,B,b,t,eg=3.3,og=2.9,gi=4.9,first='w',unten='bruch',oben='planken',uton=(1.,.93,.86),giebel='bretter',dachart='schindel',laden=(.22,.36,.30),frei=(1,1,1),kragen=0,tuer_u=.44,fenster_eg=(.69,.893),vor=1);C=K['C'];tr=K['tr'];h=HOLZ
     schild(M,C.ab(0,0,.02),'M\u00dcHLE',b*.44,3.68,2.5,.52,(.20,.10,.05));y=tr+3.55;M.balken(C.p(b/2,y,-1.2),C.p(b/2,y,1.35),.20,.24,tint=h);M.balken(C.p(b/2,y-.75,.03),C.p(b/2,y-.12,.85),.13,.13,tint=h);M.dreh(C.p(b/2-.05,y-.28,1.15),[(.0,0),(.14,0),(.10,.05),(.14,.10),(0,.10)],14,'eisen',EIS,achse=C.u)
     M.rohr([C.p(b/2,y-.42,1.15),C.p(b/2,5.2,1.15)],.014,'putz',(.74,.60,.40),n=5);sack(M,*C.p(b/2,4.55,1.15),.3,l=.52,b=.46,h=.62,ton=(1.2,1.08,.88));warnschild(M,B,2.05,1.62,knall,['VORSICHT','MEHLSTAUB'],.86)
     for u,w,d in ((5.75,.55,.2),(6.35,.75,1.1),(6.05,.62,.6)):sack(M,*B.p(u,0 if d!=.6 else .25,w),d,ton=(1.25,1.14,.94))
     return K
 # ---------- Wetterstation (Tuer nach Sueden) ----------
 def wetterstation(M,x,z,y):                    # liefert Orte der bewegten Teile
-    c=v3(x,y,z);r=2.7;k8=1/math.cos(math.pi/8);W=2*r*math.tan(math.pi/8);ok=dict(von=math.pi/8,bis=2*math.pi+math.pi/8);holz=HOLZ*1.05;M.dreh(c,[((r+.5)*k8,-1.4),((r+.5)*k8,.28),((r+.38)*k8,.34)],8,'basalt',(.95,.95,.98),glatt=False,umf=19,deckel=True,**ok)
+    c=v3(x,y,z);r=2.7;k8=1/math.cos(math.pi/8);W=2*r*math.tan(math.pi/8);ok=dict(von=math.pi/8,bis=2*math.pi+math.pi/8);holz=HOLZ*1.05;M.dreh(c,[((r+.5)*k8,-1.4),((r+.5)*k8,.28),((r+.38)*k8,.34)],8,'bruch',(.95,.95,.98),glatt=False,umf=19,deckel=True,**ok)
     for i in range(8):
         a=math.pi/4*i;n=v3(math.cos(a),0,math.sin(a));u=v3(math.sin(a),0,-math.cos(a));f=F(c+n*r-u*W/2+UP*.34,u,UP)
         if i==2:mauer_wand(M,f,W,0,2.75,[dict(u=W/2,v=.01,b=1.0,h=2.1,s=0)],'planken',(1.15,1.02,.90),einf=False);tuer(M,f,W/2,.01,1.0,2.1,.02,tiefe=.10,layer='lack',tint=(.20,.40,.52),zwei=False);tuerf=f
@@ -35,7 +35,7 @@ def wetterstation(M,x,z,y):                    # liefert Orte der bewegten Teile
     for i in range(8):a=math.pi/4*i;n=v3(math.cos(a),0,math.sin(a));u=v3(math.sin(a),0,-math.cos(a));f=F(c+n*1.02-u*.42+UP*4.7,u,UP);M.quad(f.p(.05,.08,0),f.p(.79,.08,0),f.p(.79,.78,0),f.p(.05,.78,0),'putz',(.8,1.,M.rng.random()),extra=GLAS);M.balken(f.p(0,0,0),f.p(0,.9,0),.10,.10,tint=(.6,.5,.42));[M.balken(f.p(0,h,0),f.p(.845,h,0),.09,.09,tint=(.6,.5,.42)) for h in (.03,.84)]
     M.dreh(c,[(1.30*k8,5.55),(1.22*k8,5.66),(.80*k8,6.15),(.20,6.42),(.08,6.5),(.05,6.9)],8,'kupfer',(1,1,1),**ok);schild(M,tuerf.ab(0,0,.02),'WETTERSTATION',W/2,2.42,2.12,.34,(.06,.15,.24),gr=.46)
     g=F(c+v3(-.75,0,r+1.1),(1,0,0),UP);[M.kasten(g,0,1.5,-.4,.17*(2-i),-.35*(i+1),-.35*i-.01,'quader',TUFF*.9,fase=.02,ohne='v') for i in range(2)]
-    m=c+v3(5.2,0,-1.4);M.kasten(F(m,(1,0,0),UP),-.45,.45,-.4,.35,-.45,.45,'basalt',fase=.03,ohne='v');M.dreh(m,[(.11,.3),(.09,3.),(.075,6.),(.05,9.2)],10,'lack',(1.5,1.45,1.35));[M.rohr([m+UP*6.4,m+v3(math.cos(a)*3.4,-.05,math.sin(a)*3.4)],.010,'eisen',EIS,n=4) for a in (.6,2.7,4.8)]
+    m=c+v3(5.2,0,-1.4);M.kasten(F(m,(1,0,0),UP),-.45,.45,-.4,.35,-.45,.45,'bruch',fase=.03,ohne='v');M.dreh(m,[(.11,.3),(.09,3.),(.075,6.),(.05,9.2)],10,'lack',(1.5,1.45,1.35));[M.rohr([m+UP*6.4,m+v3(math.cos(a)*3.4,-.05,math.sin(a)*3.4)],.010,'eisen',EIS,n=4) for a in (.6,2.7,4.8)]
     M.balken(m+v3(-1.0,8.3,0),m+v3(1.0,8.3,0),.06,.06,layer='eisen',tint=EIS);M.dreh(m+v3(-1.0,8.3,0),[(.03,0),(.03,.32)],8,'eisen',EIS);M.dreh(m+v3(1.0,8.3,0),[(.03,0),(.03,.32)],8,'eisen',EIS)
     q=F(c+v3(-4.7,0,-3.0),(1,0,0),UP);weiss=(1.6,1.55,1.45)                       # Wetterhuette mit Lamellen
     for a in (0,1.0):[M.balken(q.p(a,-.2,s),q.p(a,1.15,s),.08,.08,layer='lack',tint=weiss) for s in (0,-.8)]
@@ -69,8 +69,8 @@ def uebungshaus(M,B,b=13.,t=6.6):               # liefert Orte: herd, pfanne, de
     M.kasten(B,-.25,b+.25,-.7,fv,-t-.1,.55,'quader',TUFF*.86,fase=.03,ohne='v',teil=1.2)
     # Aussenwaende
     fe=[dict(u=t*(i+.5)/3,v=1.2,b=1.0,h=1.4,s=.15) for i in range(3)]
-    for f,w in ((N_,t),(S,t)):mauer_wand(M,f,w,-.6,eg,[],'basalt',raster=1.4);ecken(M,f,w,.3,eg-.05,1+(f is S),1+(f is N_),fein=False)
-    mauer_wand(M,R,b,-.6,eg,[dict(u=b-2.6,v=1.25,b=1.5,h=1.25,s=.12)],'basalt',raster=1.5);ecken(M,R,b,.3,eg-.05,fein=False)
+    for f,w in ((N_,t),(S,t)):mauer_wand(M,f,w,-.6,eg,[],'bruch',raster=1.4);ecken(M,f,w,.3,eg-.05,1+(f is S),1+(f is N_),fein=False)
+    mauer_wand(M,R,b,-.6,eg,[dict(u=b-2.6,v=1.25,b=1.5,h=1.25,s=.12)],'bruch',raster=1.5);ecken(M,R,b,.3,eg-.05,fein=False)
     # Zimmer: Boden, Waende, Decke
     for (u0,u1),(bl,bt),wt in zip(zip(X,X[1:]),(('platten',(1.55,1.45,1.25)),('platten',(1.05,.72,.55)),('planken',(1.25,.95,.72))),((1.45,1.42,1.28),(1.30,1.02,.62),(1.02,.55,.40))):
         a0=u0+(.16 if u0 else wd);a1=u1-(.16 if u1<b else wd);wt=np.array(wt);M.quad(B.p(a0,fv+.006,0),B.p(a1,fv+.006,0),B.p(a1,fv+.006,-d),B.p(a0,fv+.006,-d),bl,bt,teil=1.);M.quad(B.p(a0,eg-.12,-d),B.p(a1,eg-.12,-d),B.p(a1,eg-.12,0),B.p(a0,eg-.12,0),'putz',(1.3,1.24,1.12),teil=1.3)
@@ -105,7 +105,7 @@ def uebungshaus(M,B,b=13.,t=6.6):               # liefert Orte: herd, pfanne, de
     M.add(*[[f.p(1.30-.20,1.62,.05),f.p(1.30+.20,1.62,.05),f.p(1.30+.26,.92,.06),f.p(1.30-.26,.92,.06),f.p(1.30-.12,1.66,.17),f.p(1.30+.12,1.66,.17),f.p(1.30+.22,.92,.22),f.p(1.30-.22,.92,.22)],[-f.u,f.u,f.u,-f.u,f.w,f.w,f.w,f.w],[(0,0),(.4,0),(.5,.7),(0,.7),(.1,0),(.3,0),(.45,.7),(.05,.7)],[7,6,5,7,5,4,3,7,4,3,4,0,6,2,1,6,1,5]],'putz_alt',(.20,.22,.30));[M.kasten(f.ab(1.30,0,.13),-.21,.21,v,v+.05,.07,.10,'putz',(1.4,1.35,.35),extra=LEUCHT if 0 else 0) for v in (1.02,1.28)]
     M.dreh(f.p(1.72,1.72,.13),[(.19,0),(.17,.02),(.13,.03),(.125,.10),(.08,.16),(0,.18)],16,'lack',(.95,.10,.05),extra=LACK);M.quad(B.p(5.55,fv+.012,-.6),B.p(7.25,fv+.012,-.6),B.p(7.25,fv+.012,-2.9),B.p(5.55,fv+.012,-2.9),'putz_alt',(.62,.13,.09));g=F(B.p(7.64,fv,-d),B.w,UP);M.kasten(g,3.1,4.3,.70,.76,0,.34,'planken',(1.1,.85,.65),fase=.01,ohne='w');[M.balken(g.p(u,0,.28),g.p(u,.72,.28),.05,.05,tint=(1,.8,.65)) for u in (3.18,4.22)];platte(M,g.ab(0,0,.02),kreis(3.7,1.62,.34,28,.45),0,.03,'kupfer',MESS,extra=BLANK,rueck=False);M.flaeche(g,kreis(3.7,1.62,.30,28,.41),'putz',(.75,.80,.85),raster=9,w=.054,extra=BLANK)
     # Wohnzimmer: Kamin an der Rueckwand
-    k0,k1=9.35,11.75;km=(k0+k1)/2;p=Box(k0,0,k1,1.42);o=bogen(km,.10,1.25,.88,.22,10);K=B.ab(0,fv,-d+.55);M.flaeche(K,p.difference(o),'basalt',(1.02,1.0,1.02),raster=.6);M.leibung(K,p,0,-.55,'basalt',aussen=True,offen=[lambda m,d_:m[1]<.01],teil=.8);M.leibung(K,o,0,-.50,'ziegel',(.32,.26,.24),teil=.5);bogenring(M,K,km,.10,1.25,.88,.22,'quader',TUFF,breite=.20,vor=.03);M.flaeche(K,o,'ziegel',(.10,.09,.09),raster=.6,w=-.50);M.kasten(K,k0-.12,k1+.12,1.42,1.54,-.55,.14,'balken',holz*1.3,fase=.02,ohne='w',quer=True);M.kasten(K,k0-.1,k1+.1,0,.10,-.1,.42,'quader',TUFF*.85,fase=.02,ohne='v')
+    k0,k1=9.35,11.75;km=(k0+k1)/2;p=Box(k0,0,k1,1.42);o=bogen(km,.10,1.25,.88,.22,10);K=B.ab(0,fv,-d+.55);M.flaeche(K,p.difference(o),'bruch',(1.02,1.0,1.02),raster=.6);M.leibung(K,p,0,-.55,'bruch',aussen=True,offen=[lambda m,d_:m[1]<.01],teil=.8);M.leibung(K,o,0,-.50,'ziegel',(.32,.26,.24),teil=.5);bogenring(M,K,km,.10,1.25,.88,.22,'quader',TUFF,breite=.20,vor=.03);M.flaeche(K,o,'ziegel',(.10,.09,.09),raster=.6,w=-.50);M.kasten(K,k0-.12,k1+.12,1.42,1.54,-.55,.14,'balken',holz*1.3,fase=.02,ohne='w',quer=True);M.kasten(K,k0-.1,k1+.1,0,.10,-.1,.42,'quader',TUFF*.85,fase=.02,ohne='v')
     M.kasten(K,km-.62,km+.62,1.54,eg-.12-fv,-.55,-.08,'putz',(1.35,1.28,1.12),ohne='wvV',teil=.8)
     for i,(u,w_,r_) in enumerate(((-.24,-.22,.07),(.02,-.20,.075),(.24,-.24,.065))):M.rohr([K.p(km+u-.24,.17,w_),K.p(km+u+.24,.17+.02*(i%2),w_-.04)],r_,'rinde',(.35,.30,.28),n=8)
     M.rohr([K.p(km-.30,.29,-.20),K.p(km+.28,.31,-.26)],.065,'rinde',(.45,.38,.34),n=8);[M.kasten(K,km+u-.03,km+u+.03,.11,.16,w_-.03,w_+.03,'putz',(1.5,.30,.03),extra=LEUCHT,fase=.01) for u,w_ in ((-.3,-.1),(-.12,-.12),(.08,-.08),(.26,-.13),(.0,-.28),(.36,-.3),(-.4,-.3))];aus['kamin']=K.p(km,.24,-.23)
@@ -143,7 +143,7 @@ def sofa(M,f,b,ton):                           # Polstermoebel, Front f.w
     [M.dreh(f.p(s*(b/2-.12),0,w),[(.02,0),(.03,.10)],8,'balken',(.8,.6,.5)) for s in (-1,1) for w in (-.36,.30)]
 # ---------- Koehlerei ----------
 def koehlerhuette(M,B,b=6.4,t=5.4):            # Blockhuette mit Schindeldach
-    S,N_,R=seiten(B,b,t);r=.135;n=17;h=.12+n*2*r*.92;hz=np.array((1.15,.98,.84));M.kasten(B,-.25,b+.25,-.8,.12,-t-.25,.25,'basalt',(.9,.9,.92),fase=.03,ohne='v',teil=1.2);oe={id(B):[(b*.36,1.05,2.05,0),(b*.76,.9,1.75,.95)],id(R):[(b*.5,.9,1.75,.95)],id(S):[(t*.5,.9,1.75,.95)],id(N_):[]}
+    S,N_,R=seiten(B,b,t);r=.135;n=17;h=.12+n*2*r*.92;hz=np.array((1.15,.98,.84));M.kasten(B,-.25,b+.25,-.8,.12,-t-.25,.25,'bruch',(.9,.9,.92),fase=.03,ohne='v',teil=1.2);oe={id(B):[(b*.36,1.05,2.05,0),(b*.76,.9,1.75,.95)],id(R):[(b*.5,.9,1.75,.95)],id(S):[(t*.5,.9,1.75,.95)],id(N_):[]}
     for f,w,o_ in ((B,b,0),(R,b,0),(N_,t,1),(S,t,1)):
         for i in range(n):
             y=.12+r+i*2*r*.92+(r*.92 if o_ else 0);st=[(-.30,w+.30)]
@@ -155,24 +155,24 @@ def koehlerhuette(M,B,b=6.4,t=5.4):            # Blockhuette mit Schindeldach
         for u,br,ob,un in oe[id(f)]:
             if un:fenster(M,f,u,un+.02,br,ob-un+.04,None,tiefe=.12,farbe=HOLZ*2.2,spr=(2,2),bank='planken')
     for f,w in ((N_,t),(S,t)):gi_=2.2;M.flaeche(f,Polygon([(0,h),(w,h),(w/2,h+gi_)]),'planken',(.95,.80,.68),raster=1.1)
-    K=satteldach(M,B.p(0,h,0),B.u,-B.w,b,t,2.2,'schindel',(1.02,.95,.90),ue=.75,og=(.6,.6));schornstein(M,K[1].p(K[1].sg*1.4,2.1,-.1),1.35,b=.7,t=.7,layer='basalt',tint=(1,1,1));holzstapel(M,F(S.p(.2,0,.05),S.u,UP),.1,2.0,1.5);return h
+    K=satteldach(M,B.p(0,h,0),B.u,-B.w,b,t,2.2,'schindel',(1.02,.95,.90),ue=.75,og=(.6,.6));schornstein(M,K[1].p(K[1].sg*1.4,2.1,-.1),1.35,b=.7,t=.7,layer='bruch',tint=(1,1,1));holzstapel(M,F(S.p(.2,0,.05),S.u,UP),.1,2.0,1.5);return h
 def meiler(M,x,y,z,r=3.0,h=2.5):               # Kohlenmeiler; liefert Ort der Rauchloecher
     q=np.random.default_rng(8);n=30;pr=[(r+.25,-.05),(r+.05,.32),(r*.93,.75),(r*.78,1.30),(r*.56,1.85),(r*.30,h*.92),(r*.12,h),(0,h+.02)];P=[];U=[];I=[]
     for j,(a,b) in enumerate(pr):
         for i in range(n+1):t=2*math.pi*i/n;k=1+.035*math.sin(3*t+j)+.025*math.sin(7*t+j*2.1);P.append((x+math.cos(t)*a*k,y+b+(.05*math.sin(5*t+j*1.7) if 0<j<7 else 0),z+math.sin(t)*a*k));U.append((t*r*.9,-j*.5))
     for j in range(len(pr)-1):
         for i in range(n):a=j*(n+1)+i;I+=[a,a+n+1,a+1,a+1,a+n+1,a+n+2]
-    P=np.array(P);t=np.array(I).reshape(-1,3);fn=np.cross(P[t[:,1]]-P[t[:,0]],P[t[:,2]]-P[t[:,0]]);nn=np.zeros_like(P);[np.add.at(nn,t[:,k],fn) for k in range(3)];nn[n::n+1]+=nn[0::n+1];nn[0::n+1]=nn[n::n+1];M.add(P,nn/np.maximum(np.linalg.norm(nn,axis=1,keepdims=True),1e-9),U,I,'asche',(.86,.74,.66))
+    P=np.array(P);t=np.array(I).reshape(-1,3);fn=np.cross(P[t[:,1]]-P[t[:,0]],P[t[:,2]]-P[t[:,0]]);nn=np.zeros_like(P);[np.add.at(nn,t[:,k],fn) for k in range(3)];nn[n::n+1]+=nn[0::n+1];nn[0::n+1]=nn[n::n+1];M.add(P,nn/np.maximum(np.linalg.norm(nn,axis=1,keepdims=True),1e-9),U,I,'halde',(.86,.74,.66))
     for i in range(34):t=2*math.pi*i/34;d=v3(math.cos(t),0,math.sin(t));e=ein(-d*.62+UP);M.rohr([v3(x,y-.05,z)+d*(r+.42),v3(x,y-.05,z)+d*(r+.42)+e*q.uniform(.75,1.05)],q.uniform(.06,.09),'rinde',np.array((1.,.9,.8))*q.uniform(.7,1.1),n=6)
     lo=[]
-    for i in range(7):t=2*math.pi*i/7+.3;d=v3(math.cos(t),0,math.sin(t));p=v3(x,y+1.28,z)+d*r*.80;M.dreh(p-d*.02,[(.0,.02),(.07,.03),(.11,.07),(.15,.03)],8,'asche',(.5,.4,.36),achse=ein(d+UP*.5));M.dreh(p,[(0,.035),(.065,.034)][::-1],8,'putz',(1.4,.30,.04),achse=ein(d+UP*.5),extra=LEUCHT);lo.append(p)
+    for i in range(7):t=2*math.pi*i/7+.3;d=v3(math.cos(t),0,math.sin(t));p=v3(x,y+1.28,z)+d*r*.80;M.dreh(p-d*.02,[(.0,.02),(.07,.03),(.11,.07),(.15,.03)],8,'halde',(.5,.4,.36),achse=ein(d+UP*.5));M.dreh(p,[(0,.035),(.065,.034)][::-1],8,'putz',(1.4,.30,.04),achse=ein(d+UP*.5),extra=LEUCHT);lo.append(p)
     for s in (-.22,.22):M.balken(v3(x+s,y-.1,z+r+1.15),v3(x+s,y+h+.35,z+.45),.07,.07,tint=(1.4,1.15,.9))
     for i in range(9):k=(i+.8)/9.4;M.rohr([v3(x-.24,y-.1+(h+.45)*k,z+r+1.15+(.45-r-1.15)*k),v3(x+.24,y-.1+(h+.45)*k,z+r+1.15+(.45-r-1.15)*k)],.022,'balken',(1.4,1.15,.9),n=6)
     return [x,y+h+.05,z]
-def kohlehaufen(M,x,y,z,r,h,saat=4):haufen(M,x,y,z,r,h,'asche',(.36,.35,.37),saat);q=np.random.default_rng(saat);[M.kasten(F((x+math.cos(a)*d,y+h*max(0,1-d/r)**.8-.03,z+math.sin(a)*d),(math.cos(a*5),.2,math.sin(a*5)),(.2*math.sin(a*3),1,.1)),-s,s,0,s*1.3,-s*.8,s*.8,'putz',np.array((.050,.048,.052))*q.uniform(.7,1.5),fase=s*.25,ohne='v') for a,d,s in zip(q.uniform(0,6.28,60),r*1.12*np.sqrt(q.random(60)),q.uniform(.035,.085,60))]
+def kohlehaufen(M,x,y,z,r,h,saat=4):haufen(M,x,y,z,r,h,'halde',(.36,.35,.37),saat);q=np.random.default_rng(saat);[M.kasten(F((x+math.cos(a)*d,y+h*max(0,1-d/r)**.8-.03,z+math.sin(a)*d),(math.cos(a*5),.2,math.sin(a*5)),(.2*math.sin(a*3),1,.1)),-s,s,0,s*1.3,-s*.8,s*.8,'putz',np.array((.050,.048,.052))*q.uniform(.7,1.5),fase=s*.25,ohne='v') for a,d,s in zip(q.uniform(0,6.28,60),r*1.12*np.sqrt(q.random(60)),q.uniform(.035,.085,60))]
 # ---------- Grillplatz ----------
 def grill(M,x,y,z,g):                          # gemauerter Grill mit Rost und Glut; liefert Ort der Glut
-    f=rahmen(x,y,z,g);b,t=1.7,.95;M.kasten(f,-b/2,b/2,-.3,.72,-t/2,t/2,'basalt',(1,1,1),fase=.02,ohne='vV',teil=.8);[M.kasten(f,a,c,.72,.98,-t/2,t/2 if a==-b/2 or c==b/2 else -t/2+.2,'basalt',(1,1,1),fase=.02,ohne='v',teil=.8) for a,c in ((-b/2,-b/2+.22),(b/2-.22,b/2),(-b/2+.22,b/2-.22))];M.quad(f.p(-b/2,.72,t/2),f.p(b/2,.72,t/2),f.p(b/2,.72,-t/2),f.p(-b/2,.72,-t/2),'asche',(.8,.8,.8),teil=.5);q=np.random.default_rng(3)
+    f=rahmen(x,y,z,g);b,t=1.7,.95;M.kasten(f,-b/2,b/2,-.3,.72,-t/2,t/2,'bruch',(1,1,1),fase=.02,ohne='vV',teil=.8);[M.kasten(f,a,c,.72,.98,-t/2,t/2 if a==-b/2 or c==b/2 else -t/2+.2,'bruch',(1,1,1),fase=.02,ohne='v',teil=.8) for a,c in ((-b/2,-b/2+.22),(b/2-.22,b/2),(-b/2+.22,b/2-.22))];M.quad(f.p(-b/2,.72,t/2),f.p(b/2,.72,t/2),f.p(b/2,.72,-t/2),f.p(-b/2,.72,-t/2),'halde',(.8,.8,.8),teil=.5);q=np.random.default_rng(3)
     for i in range(75):u,w,s=q.uniform(-.58,.58),q.uniform(-.26,.44),q.uniform(.025,.05);gl=q.random()<.45;M.kasten(F(f.p(u,.73,w),(math.cos(i),.1,math.sin(i)),UP),-s,s,0,s*1.4,-s,s,'putz',(1.5,.30,.03) if gl else (.05,.045,.045),extra=LEUCHT if gl else 0,fase=s*.3,ohne='v')
     for i in range(19):M.rohr([f.p(-.63,1.0,-.25+i*.038),f.p(.63,1.0,-.25+i*.038)],.0065,'eisen',(.6,.6,.62),n=4,extra=BLANK)
     for i,(u,w) in enumerate(((-.42,.0),(-.42,.14),(-.40,.28),(-.12,.05),(-.10,.20),(.42,.02))):M.rohr([f.p(u-.09,1.02,w),f.p(u-.03,1.032,w+.012),f.p(u+.03,1.032,w+.012),f.p(u+.09,1.02,w)],[.012,.019,.019,.012],'putz',(.62,.22,.09),n=7,extra=LACK)
