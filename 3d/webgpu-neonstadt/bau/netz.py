@@ -19,8 +19,9 @@ class F:                                # Rahmen: Ursprung + Achsen u (rechts), 
 class Netz:
     def __init__(s):s.P=[];s.N=[];s.UV=[];s.L=[];s.T=[];s.X=[];s.I=[];s.G=[];s.F=[];s.n=0;s.rng=np.random.default_rng(1);s.off=(0.,0.);s.g=0;s.f=0.   # g = Lichtgruppe dessen, was leuchtet (0 immer, 1-5 ab diesem Kapitel); f = freier Wert 0..1 (Takt, Ordnungszahl/128)
     def add(s,P,N,UV,I,layer,tint=(1,1,1),extra=0):
-        P=np.asarray(P,float);k=len(P);N=np.asarray(N,float);N=np.broadcast_to(N,(k,3)) if N.ndim==1 else N
-        s.P.append(P);s.N.append(N);s.UV.append(np.asarray(UV,float));s.L.append(np.full(k,ID[layer] if isinstance(layer,str) else layer));s.T.append(np.broadcast_to(np.asarray(tint,float),(k,3)));s.X.append(np.full(k,extra) if np.isscalar(extra) else extra);s.G.append(np.full(k,s.g));s.F.append(np.full(k,s.f));s.I.append(np.asarray(I).reshape(-1,3)+s.n);s.n+=k
+        P=np.asarray(P,float);k=len(P);N=np.asarray(N,float);N=np.broadcast_to(N,(k,3)) if N.ndim==1 else N;UV=np.asarray(UV,float)
+        if not UV.any():a=ein(np.cross((0,1,0) if abs(N[0][1])<.9 else (0,0,1),N[0]));UV=np.c_[P@a,-(P@np.cross(N[0],a))]   # ohne Musterkoordinaten wuerfelt die Grafikkarte das Licht aus
+        s.P.append(P);s.N.append(N);s.UV.append(UV);s.L.append(np.full(k,ID[layer] if isinstance(layer,str) else layer));s.T.append(np.broadcast_to(np.asarray(tint,float),(k,3)));s.X.append(np.full(k,extra) if np.isscalar(extra) else extra);s.G.append(np.full(k,s.g));s.F.append(np.full(k,s.f));s.I.append(np.asarray(I).reshape(-1,3)+s.n);s.n+=k
     def quad(s,a,b,c,d,layer,tint=(1,1,1),uv=None,extra=0,teil=0,off=None): # a unten links, b unten rechts, c oben rechts, d oben links (von aussen)
         a,b,c,d=map(lambda q:np.asarray(q,float),(a,b,c,d));n=kreuz(b-a,d-a);n=ein(n if n@n>1e-18 else kreuz(c-b,a-b))
         if n@n<.5:return                       # Flaeche ohne Ausdehnung
