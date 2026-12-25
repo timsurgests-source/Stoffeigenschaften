@@ -111,11 +111,11 @@ def flaechig(M,o,a,vv,pts,layer,ton,raster=1.1,off=None,w=0.):     # Dachflaeche
     f.o=f.o+f.w*w;M.flaeche(f,Polygon([(sg*x,y) for x,y in pts]).buffer(0),layer,ton,raster=raster,off=tuple(M.rng.random(2)*3) if off is None else off);f.sg=sg;return f
 def satteldach(M,o,a,c,L,Q,gi,layer='schiefer',ton=(1,1,1),ue=.55,og=(.45,.45),walm=(0,0),holz=HOLZ,sparren=(1,1),dick=.12,raster=1.1,first=True):
     # o = Ecke auf Traufhoehe, a = Firstrichtung (Laenge L), c = quer dazu (Breite Q); walm = Anteil der Giebelhoehe, der abgewalmt ist (Anfang, Ende)
-    o,a,c=(np.asarray(q,float) for q in (o,a,c));sl=math.hypot(Q/2,gi);co,si=Q/2/sl,gi/sl;ta=gi/(Q/2);aus=[];ton=np.array(ton,float);y0=[(gi*(1-w)-g*ta)/si if w else sl for w,g in zip(walm,og)];dk=[w*Q/2 if w else -g for w,g in zip(walm,og)]
+    o,a,c=(np.asarray(q,float) for q in (o,a,c));sl=math.hypot(Q/2,gi);co,si=Q/2/sl,gi/sl;ta=gi/(Q/2);aus=[];ton=np.array(ton,float);og=tuple(ue*co if w>=1 else g for w,g in zip(walm,og));y0=[(gi*(1-w)-g*ta)/si if w else sl for w,g in zip(walm,og)];dk=[w*Q/2 if w else -g for w,g in zip(walm,og)]
     for s in (0,1):
         cc=c if s==0 else -c;e=o if s==0 else o+c*Q;vv=cc*co+UP*si;p=[(-og[0],-ue),(L+og[1],-ue),(L+og[1],y0[1]),(L-dk[1],sl),(dk[0],sl),(-og[0],y0[0])];p=[q for i,q in enumerate(p) if q!=p[i-1]]
         f=flaechig(M,e,a,vv,p,layer,ton,raster=raster,w=dick);sg=f.sg;M.flaeche(f,Polygon([(sg*x,y) for x,y in p]).buffer(0),'planken',(.50,.43,.38),raster=2.4,w=-dick,rueck=True);K=lambda x0,x1,*r,**k:M.kasten(f,min(sg*x0,sg*x1),max(sg*x0,sg*x1),*r,**k)
-        for x,y1,r in ((-og[0],y0[0],-1),(L+og[1],y0[1],1)):K(x-r*.008*s,x+r*(.045+.012*s),-ue-.02,y1,-dick-.13,.035,'balken',holz*1.05,teil=2.5)
+        for x,y1,r in ((-og[0],y0[0],-1),(L+og[1],y0[1],1)):y1>-ue+.05 and K(x-r*.008*s,x+r*(.045+.012*s),-ue-.02,y1,-dick-.13,.035,'balken',holz*1.05,teil=2.5)
         K(-og[0],L+og[1],-ue-.035,-ue,-dick-.02,-.01,'balken',holz,ohne='V',quer=True)
         if sparren[s]:
             n=max(3,round((L+og[0]+og[1])/.85))
@@ -126,8 +126,8 @@ def satteldach(M,o,a,c,L,Q,gi,layer='schiefer',ton=(1,1,1),ue=.55,og=(.45,.45),w
     for k in (0,1):
         if not walm[k]:continue
         A=aus[0].p(aus[0].sg*(-og[0] if k==0 else L+og[1]),y0[k]);C=aus[1].p(aus[1].sg*(-og[0] if k==0 else L+og[1]),y0[k]);D=fi(dk[0] if k==0 else L-dk[1],-.05);u=ein(C-A);W=np.linalg.norm(C-A);mi=(A+C)/2;vv=ein(D-mi);hh=np.linalg.norm(D-mi)
-        f=flaechig(M,mi,u,vv,[(-W/2,-.25),(W/2,-.25),(W/2,0),(0,hh),(-W/2,0)],layer,ton,raster=.9);M.flaeche(f,Polygon([(-W/2,-.25),(W/2,-.25),(0,hh)]),'planken',(.5,.43,.38),raster=2.4,w=-dick,rueck=True);M.kasten(f,-W/2,W/2,-.29,-.25,-dick,-.01,'balken',holz,ohne='V',quer=True)
-        for z in (A,C):m=6;M.rohr([z*(1-i/m)+D*i/m+UP*.03 for i in range(m+1)],[.095+.014*(i%2) for i in range(m+1)],layer,ton*.92,n=7)
+        ex=.25 if y0[k]>-ue+.05 else 0;f=flaechig(M,mi,u,vv,[(-W/2,-ex),(W/2,-ex),(W/2,0),(0,hh),(-W/2,0)] if ex else [(-W/2,0),(W/2,0),(0,hh)],layer,ton,raster=.9);M.flaeche(f,Polygon([(-W/2,-ex),(W/2,-ex),(0,hh)]),'planken',(.5,.43,.38),raster=2.4,w=-dick,rueck=True);M.kasten(f,-W/2,W/2,-ex-.04,-ex,-dick,-.01,'balken',holz,ohne='V',quer=True)
+        for z in (A,C):m=6;M.rohr([z-(D-z)*.004+UP*.03]+[z*(1-i/m)+D*i/m+UP*.03 for i in range(m+1)],[.004]+[.095+.014*(i%2) for i in range(m+1)],layer,ton*.92,n=7)
     return aus
 def gaube(M,f,s,v,b=1.25,h=1.15,gh=.55,layer='schiefer',ton=(1,1,1),farbe=CREME,holz=HOLZ,licht=None):  # Giebelgaube auf der Dachflaeche f; s = Ort laengs, v = hangauf
     hz=math.hypot(f.v[0],f.v[2]);ta=f.v[1]/hz;d1,d2=h/ta,(h+gh)/ta;q=F(f.p(f.sg*s-b/2,v,0),f.u,UP);fe=Box(.17,.12,b-.17,h-.12);M.flaeche(q,Polygon([(0,-.1),(b,-.1),(b,h),(b/2,h+gh),(0,h)]).difference(fe),'putz',farbe,raster=1.,off=M.off);fenster(M,q,b/2,.12,b-.34,h-.24,tiefe=.03,spr=(2,2),bank=None,licht=licht)
@@ -165,14 +165,14 @@ def holzstapel(M,f,u0,u1,h,tief=.42,r=.085,dach_=True):          # Brennholz an 
     for u in (u0-.02,u1+.02):M.balken(f.p(u,-.1,tief*.5),f.p(u,h+.18,tief*.5),.09,.09,tint=HOLZ*1.3)
     if dach_:g=F(f.p(u0-.18,h+.12,tief+.22),f.u,ein(UP*.16-f.w*(tief+.24)));M.kasten(g,0,u1-u0+.36,0,tief+.28,-.03,.0,'schindel',(1,.95,.9))
 def haus(M,B,b,t,eg=3.05,og=2.65,ng=1,gi=4.4,first='w',unten='bruch',uton=(1,1,1),oben='fach',giebel='fach',farbe=CREME,holz=None,dachart='schiefer',dachton=None,laden=None,frei=(1,1,1),kragen=.28,walm=(0,0),
-         gauben=(0,0),schlote=1,tuer_u=.5,tuer_ton=None,laden_eg=0,lauben=None,vor=1,fenster_eg=None,licht=None):
+         gauben=(0,0),schlote=1,tuer_u=.5,tuer_ton=None,laden_eg=0,lauben=None,vor=1,fenster_eg=None,licht=None,nischen=(),og1=None):
     # B = Rahmen der Front; frei = (links, rechts, hinten) sichtbar; first w = Giebel zur Strasse, u = Traufe zur Strasse; laden_eg = grosse Ladenfenster
     r=M.rng;M.off=tuple(r.random(2)*4);holz=HOLZ*r.uniform(.8,1.25) if holz is None else np.array(holz);laden=[GRUEN,ROT,BLAU,DUNKEL][int(r.integers(4))] if laden is None else laden;dachton=np.array((1,1,1))*r.uniform(.86,1.10) if dachton is None else np.array(dachton);uton=np.array(uton,float);farbe=np.array(farbe)
     S,N_,R=seiten(B,b,t);tu=b*tuer_u;oe=[dict(u=tu,v=.16,b=1.14,h=2.22,s=.16)];W=[]
     if fenster_eg is None:
         n=max(2,round(b/(3.1 if laden_eg else 2.35)));W=[b*(i+.5)/n for i in range(n)];W=[u for u in W if abs(u-tu)>(1.85 if laden_eg else 1.35)]
     else:W=[b*q for q in fenster_eg]
-    fw,fh=(1.85,1.62) if laden_eg else (.98,1.32);oe+=[dict(u=u,v=.92,b=fw,h=fh,s=.14 if not laden_eg else .22) for u in W]
+    fw,fh=(1.85,1.62) if laden_eg else (.98,1.32);oe+=[dict(u=u,v=.92,b=fw,h=fh,s=.14 if not laden_eg else .22) for u in W]+[dict(u=u,v=v,b=nb,h=nh,s=.22) for u,v,nb,nh in nischen]
     mauer_wand(M,B,b,-.6,eg,oe,unten,uton);tuer(M,B,tu,.16,1.14,2.22,.16,tiefe=.24,layer='lack',tint=laden if tuer_ton is None else tuer_ton,zwei=False)
     for u in W:fenster(M,B,u,.92,fw,fh,.14 if not laden_eg else .22,spr=(4,2) if laden_eg else (2,3),laden=None if laden_eg else laden,licht=licht)
     if vor:vordach(M,B,tu,3.02 if eg>3 else 2.9,layer=dachart,ton=dachton,holz=holz)
@@ -200,8 +200,8 @@ def haus(M,B,b,t,eg=3.05,og=2.65,ng=1,gi=4.4,first='w',unten='bruch',uton=(1,1,1
                 if an and ho:[M.balken(f.p(x,v0,.0),f.p(x,v1,.0),.2,.12,tint=holz) for x in (.08,w-.08)];[M.balken(f.p(o['u']+k*(o['b']/2+.06),o['v']-.06,.01),f.p(o['u']+k*(o['b']/2+.06),o['v']+o['h'],.01),.10,.09,tint=holz) for o in q for k in (-1,1)];M.balken(f.p(0,v1-.1,.0),f.p(w,v1-.1,.0),.22,.12,tint=holz)
     if first=='w':gw=((C,b,1),(R,b,frei[2]));a,c,L,Q=-C.w,C.u,T,b
     else:gw=((N_,T,frei[0]),(S,T,frei[1]));a,c,L,Q=C.u,-C.w,b,T
-    for (f,w,an),wa in zip(gw,walm):giebelwand(M,f,w,tr,gi,wa,giebel,farbe,holz,an)
-    fl=satteldach(M,C.p(0,tr,0),a,c,L,Q,gi,dachart,dachton,og=tuple(.48 if an else .12 for _,_,an in gw),walm=walm,holz=holz);sl=math.hypot(Q/2,gi)
+    for i,((f,w,an),wa) in enumerate(zip(gw,walm)):(og1 is None or i) and giebelwand(M,f,w,tr,gi,wa,giebel,farbe,holz,an)
+    fl=satteldach(M,C.p(0,tr,0),a,c,L,Q,gi,dachart,dachton,og=tuple(og1 if og1 is not None and i==0 else .48 if an else .12 for i,(_,_,an) in enumerate(gw)),walm=walm,holz=holz);sl=math.hypot(Q/2,gi)
     for i,n in enumerate(gauben):
         for j in range(n):gaube(M,fl[i],L*(j+.5)/n+(.35 if first=='w' else 0),sl*.24,layer=dachart,ton=dachton,farbe=farbe,holz=holz)
     for i in range(schlote):

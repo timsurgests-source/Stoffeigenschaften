@@ -30,6 +30,7 @@ for i,s in enumerate(L):
         r=f1(bild(k,'_rough'));r=r if r.ndim==2 else r[...,0]
     h=bild(k,'_disp');h=None if h is None else f1(h if h.ndim==2 else h[...,0])
     if h is not None:h=(h-np.percentile(h,.5))/(np.percentile(h,99.5)-np.percentile(h,.5));h=np.clip(h,0,1)
+    if s['name']=='schiefer':sn=lambda q:None if q is None else cv2.resize(q[68:988],(S,S),interpolation=cv2.INTER_LINEAR);a,n,r,h,ao=map(sn,(a,n,r,h,ao))   # die Firstreihe der Vorlage wegschneiden, sonst laeuft alle 3 m ein heller Streifen uebers Dach
     if ao is None and h is not None:ao=np.clip(1+wellen(h,14)*1.6,.35,1)
     if ao is not None:a=a*(.45+.55*ao[...,None])
     nm=s['name']

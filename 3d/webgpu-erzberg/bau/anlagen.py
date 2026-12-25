@@ -3,9 +3,10 @@ from netz import *
 from haeuser import *
 SEIL=(.74,.60,.40)
 SITZE=[]                                                    # Spitzen und Firste: Sitzplaetze fuer Dohlen
-def laterne(M,x,y,z,arm=None):
-    g=(.32,.34,.37);h=3.5
-    if arm is None:
+def laterne(M,x,y,z,arm=None,h=3.5):   # arm = Richtung der Wandlaterne; h unter 1 = kurzer Fuss auf einem Pfeiler
+    g=(.32,.34,.37)
+    if arm is None and h<1:M.dreh((x,y,z),[(.17,0),(.17,.05),(.06,.12),(.045,h-.12),(.11,h-.04),(.13,h)],10,'eisen',g);o=v3(x,y+h,z)
+    elif arm is None:
         M.dreh((x,y,z),[(.24,0),(.24,.12),(.17,.2),(.13,.55),(.16,.6),(.075,.72),(.055,1.6),(.075,1.66),(.05,1.75),(.042,h-.35),(.07,h-.3),(.05,h-.22),(.11,h-.05),(.13,h)],12,'eisen',g)
         for s in (-1,1):M.rohr([(x,y+h-.55,z+s*.03),(x,y+h-.5,z+s*.42)],.022,'eisen',g,n=6)
         o=v3(x,y+h,z)

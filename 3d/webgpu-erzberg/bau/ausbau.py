@@ -4,6 +4,7 @@ from PIL import Image,ImageDraw,ImageFont
 from haeuser import *
 LEUCHT,LACK,BLANK=5,6,7                         # Sonderwerte: Leuchtfarbe, Autolack, blankes Metall (Farbe = Toenung)
 SPAN,KORN=8,10                                  # Gemische: mit Eisenspaenen, mit Sandkoernern gesprenkelt
+GLUT,ERZ,ADER=11,12,13                          # gluehendes Eisen (auch am Tag hell), glitzerndes Erz, Goldader (leuchtet nach dem Finale)
 FARBE=dict(petrol=(.075,.21,.235),creme=(.80,.70,.50),rot=(.55,.055,.035),gelb=(.80,.50,.05),chrom=(.80,.80,.80),kupfer=(.92,.50,.30),messing=(.85,.62,.28),schwarz=(.022,.023,.026))
 def rahmen(x,y,z,g):return F((x,y,z),(math.sin(math.radians(g)),0,math.cos(math.radians(g))),(0,1,0))   # g=0: Front schaut nach Westen, 90: nach Sueden
 def haut(M,G,layer,tint=(1,1,1),extra=0,uvs=1.,mitte=None):    # glatte Flaeche aus einem Punktgitter [Reihe][Punkt]; mitte = Punkt auf der Innenseite

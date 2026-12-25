@@ -12,7 +12,7 @@
  {"name": "putz_alt", "quelle": "", "meter": 3.0},
  {"name": "putz", "quelle": "", "meter": 2.0},
  {"name": "blech", "quelle": "corrugated_iron", "meter": 1.6},
- {"name": "schiefer", "quelle": "roof_slates_03", "meter": 3.0},
+ {"name": "schiefer", "quelle": "roof_slates_03", "meter": 2.7},
  {"name": "schindel", "quelle": "grey_roof_01", "meter": 2.6},
  {"name": "balken", "quelle": "", "meter": 0.9},
  {"name": "planken", "quelle": "", "meter": 2.0},

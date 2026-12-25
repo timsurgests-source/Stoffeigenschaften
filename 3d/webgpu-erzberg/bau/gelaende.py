@@ -82,7 +82,7 @@ def platz(d,y,rand):
 hr=np.hypot((X-HALDE['x'])/HALDE['a'],(ZZ-HALDE['z'])/HALDE['b'])+rausch(16,70)*.13+rausch(6,71)*.05;h+=HALDE['h']*ss(1.02,.36,hr)+ss(1.,.7,hr)*fbm(4,3,72)*.28                      # Erzhalde
 for w in WG:
     d,y=linie(w['k'],w['k'][:,2]);h=mix(h,y,1-ss(w['b']*.95,w['b']+(3.2 if w['art']==0 else 2.4),d))
-eb,ey=linie(ERZBAHN,[p[2] for p in ERZBAHN]);h=mix(h,ey,1-ss(1.7,4.4,eb))
+eb,ey=linie(BAHN,[p[2] for p in BAHN]);h=mix(h,ey,1-ss(1.7,4.4,eb))
 for a,d in zip(HAEUSER,haus):
     if 'y' not in a:n=(-np.cos(np.radians(a['g'])),np.sin(np.radians(a['g'])));i=int(round((a['fz']+n[1]*.6+H)*4)),int(round((a['fx']+n[0]*.6+H)*4));a['y']=round(float(h[i]),2)
     platz(d,a['y'],5.)
@@ -100,9 +100,11 @@ widerlager(BRUECKEN['oben'],7.,3.5);widerlager(BRUECKEN['unten'],7.,4.)
 # --- Stufenberg mit Kessel und Stollen
 bs=berg_s(X,ZZ)+innen*(rausch(7,75)*.75+rausch(2.4,76)*.30);h=berg_y(bs,X,ZZ,h)+np.where(bs>0,innen*(rausch(3,77)*.16+rausch(1.2,78)*.07),0);h=np.where(bs>WA_,h+0,h)
 ks=sdf(maske(KESSEL))+rausch(6,79)*.7+rausch(2.2,80)*.2;grund=Y_KESSEL+fbm(9,3,81)*.35+ss(-3.4,-.4,ks)*.8;rand_=Y_KESSEL+.8+10.4*ss(-.3,2.3,ks)+12.6*ss(5.4,7.8,ks+rausch(5,82)*.6)+14*ss(11,13.4,ks)+30*ss(15,20,ks);h=np.where(ks<0,grund,np.where(bs>0,np.minimum(h,rand_),h))
-sk=glatt([(*p,0) for p in STOLLEN['p']],10);sd,sy=linie(sk,np.linspace(STOLLEN['y0'],STOLLEN['y1'],len(sk)));np.save(f'{Z}/h_vor.npy',h.astype(np.float32))
+h=np.where(ks<0,mix(h,ey,1-ss(1.3,2.8,eb)),h);sk=stollenlinie();sd,sy=linie(sk,[p[2] for p in sk]);h_vor=h.copy()
 gang=(sd<STOLLEN['b']+.3)&(ZZ<STOLLEN['p'][0][1])&(ZZ>STOLLEN['p'][-1][1]);h=np.where(gang,sy,h);h=np.where((sd<3.4)&(ZZ>=STOLLEN['p'][0][1])&(ZZ<-55.5),np.minimum(h,14.62),h);h=np.where((sd<4.5)&(ZZ<=-76)&(ks<2.4)&(ZZ>-84),mix(h,np.minimum(h,15.05),ss(4.5,2.9,sd)),h)
-hz,hx=np.gradient(h,.25);stei=np.hypot(hx,hz);np.save(f'{Z}/ufer.npy',am.astype(np.float16));np.save(f'{Z}/berg.npy',bs.astype(np.float16))
+# Gezeichnet wird ueber dem Stollen der Berg (bild), begangen wird der Gang (h). loch = Oeffnungen an beiden Mundloechern, dort fehlt das Bodennetz
+unterm=(sd<3.3)&(ZZ<MUNDLOCH[0]-.2)&(ZZ>MUNDLOCH[1]+.2);bild=np.where(unterm,h_vor,h);bild=np.where(unterm&((ZZ>MUNDLOCH[0]-3.2)|(ZZ<MUNDLOCH[1]+2.1)),np.minimum(bild,sy+4.72),bild);gb_=(sd<2.95)&(ZZ<MUNDLOCH[0]-.05)&(ZZ>MUNDLOCH[1]-.25);loch=(cv2.dilate((gb_&(bild<sy+4.6)).astype(np.uint8),np.ones((5,5),np.uint8))>0)&gb_;np.save(f'{Z}/h_bild.npy',bild.astype(np.float32));np.save(f'{Z}/loch.npy',loch)
+hz,hx=np.gradient(bild,.25);stei=np.hypot(hx,hz);np.save(f'{Z}/ufer.npy',am.astype(np.float16));np.save(f'{Z}/berg.npy',bs.astype(np.float16))
 # --- Bodenmischung (0 pflaster 1 wiese 2 halde 3 wald 4 fels 5 weg 6 kiesel 7 platten)
 b=np.zeros((8,N,N),np.float32);n1=fbm(3,3,140);n2=fbm(11,3,150);n3=rausch(1,160);b[1]=1;drin=ss(-.6,.6,bs)
 def leg(i,t):
@@ -114,7 +116,7 @@ nord=ss(-28,-40,ZZ+n2*4)*ss(-126,-116,X)*ss(66,54,X);leg(5,nord*ss(-.35,.25,n1+n
 leg(5,drin*.96);leg(2,drin*ss(-.35,.25,n2+n1*.4)*.9);leg(1,drin*ss(.05,.5,n1*.5-n2)*.62);leg(3,drin*ss(.35,.75,n2*.8-n1*.5)*.55)       # Stufen: rote Erde, Geroell, etwas Gruen
 leg(2,ss(1.05,.86,hr)*.97);leg(5,ss(1.,.8,hr)*ss(.05,.5,n1-n2*.3)*.7);leg(1,ss(1.1,.8,hr)*ss(.25,.7,n2+n1*.3)*.55)
 fels=ss(.78,1.15,stei+n1*.12)*ss(-1.,1.5,am);leg(4,fels*np.maximum(drin,ss(.95,1.35,stei+n1*.12)))
-leg(5,ss(.4,-1.2,ks)*.9);leg(2,ss(.4,-1.,ks)*ss(-.2,.4,n2+n3*.2)*.8);leg(1,ss(-1.,-4,ks)*ss(-.35,.3,n1+n2*.4)*.72);leg(2,(gang*1.)*.9)
+leg(5,ss(.4,-1.2,ks)*.9);leg(2,ss(.4,-1.,ks)*ss(-.2,.4,n2+n3*.2)*.8);leg(1,ss(-1.,-4,ks)*ss(-.35,.3,n1+n2*.4)*.72);leg(2,(gang&~unterm)*.9)
 wm=np.zeros((N,N));sm=np.zeros((N,N));pm=np.zeros((N,N));land_=ss(-.1,.4,am)
 for w in WG:
     d=linie(w['k']);t=(1-ss(w['b']*.80,w['b']*1.12+.15,d+rausch(1.2,120)*(.30 if w['art']==5 else .12)))*land_
@@ -142,7 +144,7 @@ gleis_=ss(1.3,2.,eb);frei_=ss(.0,.7,hd)*ss(.1,1.1,am)*(1-sm)*(1-wm)*(1-pm)*ss(-.
 gras=b[1]*(1-ss(.85,1.2,stei))*frei_;gras*=1-.75*wald;hafer=hoch*frei_*(1-ss(.9,1.3,stei));gras=np.maximum(gras*(1-hoch*.9),0)
 lang=ss(-.2,.6,fbm(7,3,180))*(1-dorf*.75);lang=np.maximum(lang,hoch)
 np.save(f'{Z}/h.npy',h.astype(np.float32));json.dump({a['n']:a['y'] for a in HAEUSER},open(f'{Z}/hausboden.json','w'))
-h5=h[::2,::2];mn,mx=float(h5.min()),float(h5.max());np.round((h5-mn)/(mx-mn)*65535).astype(np.uint16).tofile(f'{Z}/hoehe.bin')
+h5=h[::2,::2];mn,mx=float(h5.min()),float(h5.max());np.round((h5-mn)/(mx-mn)*65535).astype(np.uint16).tofile(f'{Z}/hoehe.bin');np.round((bild[::2,::2]-mn)/(mx-mn)*65535).clip(0,65535).astype(np.uint16).tofile(f'{Z}/bild.bin');loch.astype(np.uint8).tofile(f'{Z}/loch.bin')
 k=lambda a:cv2.resize(a.astype(np.float32),(1024,1024),interpolation=cv2.INTER_AREA)
 B=np.stack([k(x) for x in b]);B/=B.sum(0);U=np.round(B*255).astype(np.uint8)
 cv2.imwrite(f'{Z}/misch0.png',np.dstack([U[2],U[1],U[0]]));cv2.imwrite(f'{Z}/misch1.png',np.dstack([U[5],U[4],U[3]]));cv2.imwrite(f'{Z}/misch2.png',np.dstack([(k(laub)*255).clip(0,255).astype(np.uint8),U[7],U[6]]))

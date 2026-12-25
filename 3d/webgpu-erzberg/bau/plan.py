@@ -26,7 +26,7 @@ HAEUSER=[
  dict(n='n5',fx=-28.,fz=69.,g=90,b=11.,t=9.),dict(n='n6',fx=-43.,fz=70.,g=90,b=11.,t=9.),dict(n='n7',fx=-84.,fz=72.,g=90,b=11.,t=9.),
 ]
 TURM=(13.,-28.,32.)                                          # Foerderturm: Mitte, Hoehe
-HUETTE=[('ofen',87.,-12.,5.6,30.),('winderhitzer',98.,-6.,3.,19.),('winderhitzer',105.,-6.,3.,19.),('winderhitzer',112.,-6.,3.,19.),('kamin',104.,8.,2.2,42.)]   # Art, Mitte, Halbmesser, Hoehe
+OFEN=(87.5,-4.);HUETTE=[('ofen',*OFEN,6.2,40.),('winderhitzer',100.,3.5,3.,19.),('winderhitzer',100.,11.,3.,19.),('winderhitzer',100.,18.5,3.,19.),('staubsack',98.,-12.5,2.4,17.),('kamin',108.6,11.,2.2,42.)]   # Art, Mitte, Halbmesser, Hoehe
 HUETTENHOF=(57.5,122.,-31.,31.);Y_HOF=10.5
 SCHROTTPLATZ=(95.,122.,53.,83.);Y_SCHROTT=9.6;KRAN=(108.5,68.)
 WEIDE=(-110.,-66.,28.,58.)
@@ -55,8 +55,14 @@ WEGE=[
  dict(p=[(112,47,10.2),(119,52,9.9),(119.6,70,9.7),(114,85,9.8)],b=1.2,art=5),
 ]
 # Erzbahn (Schmalspur): vom Stollen ueber die obere Bruecke zum Erzbunker. Bis zum vierten Kapitel fehlt ein Stueck Gleis
-ERZBAHN=[(-53.4,-77.,14.8),(-53.4,-64.,14.65),(-53.2,-60.,14.6),(-51.,-55.6,14.5),(-45.,-49.6,14.0),(-36.,-43.,13.2),(-26.,-38.8,12.75),(-14.,-38.,12.6),(0.,-38.,12.6),(88.,-38.,12.6)]
+ERZBAHN=[(-58.2,-88.4,15.),(-56.4,-84.,15.),(-55.,-79.,14.99),(-54.,-72.,14.86),(-53.6,-66.,14.74),(-53.6,-61.,14.64),(-52.9,-57.6,14.57),(-50.6,-54.4,14.45),(-45.,-49.6,14.0),(-36.,-43.,13.2),(-26.,-38.8,12.75),(-14.,-38.,12.6),(0.,-38.,12.6),(14.,-38.,12.6),(30.,-38.,12.6),(46.,-38.,12.6),(62.,-38.,12.6),(76.,-38.,12.6),(88.,-38.,12.6)]
 LUECKE=(24.,30.)
+def kurve(P,k=8):                                              # Linienzug als weiche Kurve (Catmull-Rom), alle Werte je Punkt mit
+    P=[tuple(2*a-b for a,b in zip(P[0],P[1])),*P,tuple(2*a-b for a,b in zip(P[-1],P[-2]))];L=[]
+    for i in range(1,len(P)-2):
+        for j in range(k):t=j/k;L.append(tuple(.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t**3) for a,b,c,d in zip(P[i-1],P[i],P[i+1],P[i+2])))
+    return L+[P[-2]]
+BAHN=kurve(ERZBAHN)                                          # Gleismitte als feiner Linienzug: Boden, Schienen und fahrender Zug benutzen dieselbe
 BRUECKEN=dict(oben=dict(a=(39.4,-36.6),b=(50.6,-36.6),y=12.6,br=6.4),unten=dict(a=(36.8,59.8),b=(49.6,54.4),y=10.1,br=7.))   # Mittellinie, Hoehe, Breite: oben rot gestrichen (Erzbahn und Fussweg), unten rostig (Strasse)
 # Fluss: x, z, Wasserhoehe, halbe Breite. Zwischen beiden Teilen faellt er ueber eine Felsstufe
 FLUSS_OBEN=[(84,-140,21.4,3.6),(79,-124,20.0,3.6),(72,-107,18.4,4.0),(65,-93,17.3,4.2),(61,-84,17.0,4.4),(60,-79.6,17.0,3.6)]
@@ -69,6 +75,9 @@ BERG=dict(x=-20.,z=-560.,y=14.,dy=12.,n=17,r=487.,stufe=21.,wand=4.6)
 STOLLEN=dict(p=[(-53.,-59.4),(-53.,-66.),(-53.4,-72.),(-54.4,-79.)],b=2.5,y0=14.6,y1=15.,hoch=4.3)   # Gang vom Mundloch (Sueden) bis in den Kessel
 KESSEL=[(-46.5,-78),(-42.5,-84),(-42.8,-91),(-47,-98),(-55,-102),(-64,-102.5),(-71,-98),(-74,-90),(-72,-82),(-65,-77.5),(-57.6,-76.6)]
 Y_KESSEL=15.
+def stollenlinie(k=10):                                        # weiche Mittellinie des Stollens: (x,z,Bodenhoehe); Boden, Bauten, Laufkarte und Kamera benutzen dieselbe
+    L=kurve(STOLLEN['p'],k);n=len(L)-1;return [(x,z,STOLLEN['y0']+(STOLLEN['y1']-STOLLEN['y0'])*i/n) for i,(x,z) in enumerate(L)]
+MUNDLOCH=(-61.9,-77.3)                                       # Stirnseiten der beiden Portale (z)
 HALDE=dict(x=-84.,z=-24.,a=27.,b=20.,h=5.2)
 # Stoffmon-Gebiete mit hohem Gras, Wald: Umriss, Dichte der Baeume je 100 m2
 HOCHGRAS=dict(halde=[(-79,-15,8.),(-93,-24,9.),(-74,-32,8.5),(-88,-36,7.)],kessel=[(-50,-87,6.),(-60,-84,6.),(-63,-94,6.5)])
