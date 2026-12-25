@@ -11,7 +11,7 @@ import {gueteTafel} from './guete.js';
 import {wechselSetzen} from './stadt.js';
 import {funken} from './effekte.js';
 import {kapitelSzene,finale} from './szenen.js';
-import {treffen} from './stoffmon.js';
+import {treffen,monStand} from './stoffmon.js';
 import {labor} from './labor.js';
 import {Ton,tonWechsel,tonZeigen} from './ton.js';
 export const A={};
@@ -59,7 +59,7 @@ export function stand(){
  zt=W.t;if(!K.da){z=null;auftrag('Funkenstadt','');return}
  const B=K.B,n=A.kapitel(),w=B.wild(),b=B.buch();marken=B.marks();z=plan();auftrag(n>=5?'Geschafft!':`Kapitel ${n+1} · ${B.kapName(n+1)}`,B.next()||'Das Ewige Licht brennt wieder. Fahr mit Bodo weiter oder erkunde die Stadt.');
  fortschrittZeigen([['buch',b[0]+'/'+b[1],'Reaktionen im Reaktionsbuch'],['mon',w[0]+'/'+w[1],'Stoffmon gefangen'],['beutel',B.beutel(),'Futterbeutel'],['fund',altZahl()+'/'+ALLTAG.length,'Alltagsfunde']],n);
- O.labor.hidden=!B.labLabel();O.labor.classList.toggle('neu',B.wer(B.offen()[0])==='lena');for(const d of spiel.dinge)if(d.art==='truhe')d.weg=B.chestOpen(d.nr);
+ O.labor.hidden=!B.labLabel();O.labor.classList.toggle('neu',B.wer(B.offen()[0])==='lena');for(const d of spiel.dinge)if(d.art==='truhe')d.weg=B.chestOpen(d.nr);monStand();
 }
 export function ziel(){if(!z)return null;if(z.art==='foto'&&W.t-zt>4&&!O.offen()){zt=W.t;const n=plan();if(n&&n!==z&&weitWeg(n)<weitWeg(z)*.6)z=n}return z}
 // ---------- Etwas ansprechen ----------

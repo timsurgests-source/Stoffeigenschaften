@@ -11,11 +11,21 @@ Das bisherige Funkenstadt (`3d/welt.html?w=3`) bleibt, die neue Stadt ist im Spi
 - **Ton**: Stadt-, Tier- und Laborgeräusche (`bau/klang.py`, `src/ton.js`). Stimmen spricht der Kern.
 - **Tiere**: Tauben, Enten, zwei Katzen, Igel, Hasen, Fledermäuse, Motten.
 
+## Geprüft
+- `node bau/pruefung/durch.js 1 5` spielt die ganze Geschichte mit echten Klicks durch: alle 20 Aufträge, alle Prüfungen, vier Kapitelszenen, Finale, Abzeichen. `durch.js 6 6` spielt den Rest:
+  übrige Versuche, 21 Fotos, 10 Alltagsfunde, 4 Alltagsproben mit Laborheft, Rätselfälle, Türen, Schilder, 3 Truhen, 8 Stoffmon fangen und weglaufen lassen, Kampf, Bus.
+- `node bau/pruefung/weg_test.mjs`: 3782 Wege zwischen allen Zielen, alle erreichbar.
+- `node bau/pruefung/ton.js`: Geräusche laden nach dem ersten Tippen, alle Klänge hörbar.
+- `node bau/pruefung/speicher.js`: Spielstand bleibt nach Neuladen, in der bisherigen 3D-Stadt und wieder zurück gleich.
+- `node bau/pruefung/grenzen.js [stufe]`: Download, Grafikspeicher, Dreiecke und Zeichenaufrufe an acht Orten.
+
 ## Offen
-- Kapitelszenen und Finale im Spiel ansehen (`src/szenen.js`, `src/geschichte.js`)
-- Stoffmon: Fangen, Füttern, seltene Arten vor dem Labor, Entwicklungsformen im Spiel ansehen
-- Prüfliste aus Abschnitt 8 des Auftrags (Durchspielen, Wege, Stufe 0 und 2, echter Start, Speicherstand, Grenzen)
-- `README.md`; nicht mehr benutzte Dateien des Salzhafens entfernen
+- Prüfliste aus Abschnitt 8 des Auftrags: Stufe 0 und 2, echter Start, Speicherstand nach Neuladen und in der bisherigen Stadt, Grenzen (Dreiecke, Speicher, Download)
+- Nicht hier prüfbar: Tempo und Klang auf einem echten iPad oder Handy
+
+## Gefunden im 2D-Spiel (dort nicht geändert)
+- **Voltas Energie-Prüfung ist im 2D-Spiel und im bisherigen 3D-Funkenstadt nicht erreichbar:** Nichts ruft `startQ3('bossV')` auf, deshalb lässt sich Kapitel 3 dort nicht abschließen.
+  Hier ergänzt `src/anschluss.js` in Voltas Fenster den Knopf „Energie-Prüfung“ (wie bei Flora). In `index.html` wäre es dieselbe kleine Ergänzung.
 
 ## Entscheidungen
 - Die Stadt startet in der **blauen Stunde**, fast dunkel. Jedes geschaffte Kapitel schaltet etwas ein (`src/geschichte.js`): 1 Backofen, 2 Schmiede mit Maschinenhammer,
@@ -27,6 +37,11 @@ Das bisherige Funkenstadt (`3d/welt.html?w=3`) bleibt, die neue Stadt ist im Spi
 ## Im Gerüst geändert (nur in dieser Kopie)
 - `bau/pruefung/foto.js` ist neu: Testbilder eines WebGPU-Bildes waren sonst manchmal schwarz.
 - `bau/klang.py`, `bau/tiere.py`, `bau/labor.py`, `bau/karte.py`, `bau/blick.py`: Inhalt für Funkenstadt.
+- `src/gras.js`: Ein Kommentar verschluckte die Zeile mit `m.normalNode` (Richtung der Halme fürs Licht), das Gras war dadurch zu dunkel. **Im Salzhafen (`../webgpu/src/gras.js`, Zeile 58) steht das noch so.**
+- `src/figuren.js`: Platz für 1536 statt 1152 Knochen, sonst fehlen Figuren, wenn alle Stoffmon entwickelt sind.
+- `src/ablauf.js`: Nach jedem Fenster wird geprüft, ob sich ein Stoffmon entwickelt hat (`monStand`), nicht erst nach dem Neuladen.
+- `src/stadt.js`: In die Zimmer hinter den Fenstern fällt am Tag Himmelslicht, vorher waren sie schwarz.
+- `bau/packen.py`: Lampenlicht nahe an der Lampe weicher, sonst wurden helle Wände daneben überbelichtet.
 
 ## Bauen und prüfen
 Arbeitsordner anlegen wie in `../webgpu/bau/LIESMICH.md` beschrieben, aber mit den Skripten aus **diesem** Ordner (`bau/einrichten.sh <Arbeitsordner>`), dann dort `PY=./bl/bin/python bau/neu.sh "$PWD" stadt` (Teile:
@@ -35,3 +50,4 @@ Arbeitsordner anlegen wie in `../webgpu/bau/LIESMICH.md` beschrieben, aber mit d
   `kapitel(n)` setzt den Spielstand auf „n Kapitel geschafft“, `labor3.…` spielt einen Versuch mit echten Klicks durch, `geh('c6')` stellt den Forscher vor ein Ding.
 - `node bau/pruefung/fenster.js 390 720 bild.png 'name|js im Kern' …`: nur die Fenster des 2D-Spiels.
 - `node bau/pruefung/echt.js 390 720 '?stufe=0' 45000`: echter Start mit Fehlermeldungen.
+- `NUR='[["labor",["zucker"]]]' node bau/pruefung/durch.js 2 2`: nur einzelne Schritte des Durchlaufs, hier ab Kapitel 2.

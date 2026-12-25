@@ -9,7 +9,7 @@ import {himmelFarbe,himmelGrob} from './himmel.js';
 import {stadt} from './stadt.js';
 import {wasser} from './wasser.js';
 export const figuren={liste:[],leucht:uniform(1),szene:null};   // szene = gerade gezeichneter Raum (Hafen oder Trennlabor)
-const PLATZ=1152;let N,D,jetzt,vorher,JB,VB,mat,naechst=0,flecken;
+const PLATZ=1536;let N,D,jetzt,vorher,JB,VB,mat,naechst=0,flecken;
 const objekt=(v,k,art)=>uniform(v,art).onObjectUpdate(({object})=>object.userData[k]);
 function material(){
  const m=new T.MeshStandardNodeMaterial(),ab=objekt(0,'ab','uint'),gr=objekt(1,'gr'),lam=objekt(new T.Vector4(0,1,0,0),'lampe'),see=objekt(new T.Vector3(),'see'),info=attribute('info','vec4'),vT=varying(attribute('ton','vec4'),'vTon'),vA=varying(info.y,'vStoff'),vL=varying(vec3(0),'vLage');
