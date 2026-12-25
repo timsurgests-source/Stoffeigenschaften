@@ -26,6 +26,7 @@
 - Die neue Welt ist im Spiel nirgends verlinkt. Das entscheidet der Nutzer.
 - Schatten: Die Sonne hat zwei Schattenkarten. Die nahe (bis 40 m) sieht die Ebenen 0 und 2, die ferne nur Ebene 3 (`src/start.js`). Vereinfachte Schattennetze heißen `name` (nah) und `name~` (fern, `bau/schattennetz.mjs`). Das halbiert die Dreiecke im Schatten.
 - Körbe, Fässer, Eimer und Obst sind selbst gebaut (`bau/orte.py`), weil die eingescannten Modelle beim Vereinfachen Löcher bekamen. `LAGE` in `bau/scan_tex.py` und `BILDER` in `src/scan.js` lassen deren Bilder aus.
+- Flächen, die aufeinanderliegen, brauchen im Bauprogramm mindestens 5 mm Abstand, in Teilen über die ganze Stadt (`klein`, `laternen`, `mauern`, `vor_k4`) lieber 8 bis 12 mm, weil `packen.mjs` die Punkte rundet (Raster bis 3 mm). Teile an gemeinsamen Ecken (Ecksteine, Zaunpfosten, Pfeiler) baut nur, wer zuerst kommt: `M.neu(ort)` in `bau/netz.py`.
 - Nach jedem Kameraschnitt vergisst die Kantenglättung das alte Bild zweimal (`B.neustart()`, `B.takt()` in `src/bild.js`), sonst verschmieren Vögel und feine Kanten.
 
 ## Bekannte Mängel
@@ -37,6 +38,7 @@
 - Alle 19 Aufträge vom neuen Spiel bis zum Abzeichen, mit den fünf Kapitelszenen (`durch.js`), dazu alle Leute, Türen, Schilder, Truhen, Alltagsfunde, Liga-Kämpfe, Fang aller Arten, Menüs, Alltagsproben (`rundum.js`): 0 Fehler.
 - Echte Fingertipps statt Klicks aus dem Programm, Hochformat und Querformat (`tippen.js`): 0 Fehler. Die anderen Tests merken nicht, wenn etwas Unsichtbares über den Knöpfen liegt, darum nach Änderungen an Fenstern immer auch `tippen.js` laufen lassen.
 - Spielstand: neu laden, Wechsel ins bisherige Glutheim und zurück, Bus (`speicher.js`): gut.
+- Flimmern: Zwei Flächen genau aufeinander flimmern, sobald sich die Kamera bewegt. Das Suchprogramm `deckung.py` fand davon 94 m² (Fensterbänke, Ecksteine, Balken, Bustür), jetzt sind es 0,1 m² an Stellen, die man nicht sieht. Dazu flimmerten die Markisen, weil ihnen die Koordinaten für das Muster fehlten.
 - Leistung im Bild mit allen Schatten: 0,6 bis 1,45 Mio. Dreiecke, 130 bis 255 Zeichenbefehle (nur im Anflug kurz 1,6 Mio.).
 - Größe: 41 MB zum Laden. Grafikspeicher der Stadt: 337 MB auf dem iPad (Stufe 2), 260 MB auf dem Handy (Stufe 0).
 - Neubau aus einem leeren Arbeitsordner: Stadt, Bäume und Labor entstehen wieder, nur das eingerechnete Licht rauscht minimal anders.
@@ -58,5 +60,7 @@
 - Alles durchspielen (je etwa 40 s, ohne Bilder): `Q='&ohne=wasser,scan,baum,gras,pfuetzen' S=.2 L_=20000 node bau/pruefung/stueck.js 390 720 0 "durch|0|$(cat bau/pruefung/durch.js)"`, ebenso mit Kapitel 6 und `rundum.js`
 - Echte Tipps: `node bau/pruefung/tippen.js 390 720` und `… 1180 820` (je 45 s)
 - Wege: `node bau/pruefung/weg_test.mjs` · Spielstand: `node bau/pruefung/speicher.js` · echter Start: `node bau/pruefung/echt.js 390 720 '?stufe=0' 45000`
+- Doppelte Flächen suchen (nach jeder Änderung am Bauprogramm der Stadt): `SCHNELL=1 ./bl/bin/python bau/pruefung/herkunft.py` (35 s, merkt sich die Bauzeile jedes Dreiecks), dann `./bl/bin/python bau/pruefung/deckung.py` (20 s, listet die Stellen mit ihrer Bauzeile)
+- Flimmern messen: `node bau/pruefung/flimmer.js 700 430 'name:x,y,z,zielx,ziely,zielz' …` → `fl_name.png`, unruhige Stellen sind rosa umrandet (höchstens zwei bis drei Blicke in zwei Minuten)
 - Dreiecke und Zeichenbefehle an acht Orten: `Q='' S=.2 L_=20000 node bau/pruefung/stueck.js 390 300 1 "z|0|$(cat bau/pruefung/zaehlen.js)"`
 - Lautstärke: `VOR=bau/pruefung/tonmesser.js Q='&ohne=wasser,scan,baum,gras,pfuetzen' node bau/pruefung/stueck.js 390 300 1 "t|0|return pegel(3000)"`

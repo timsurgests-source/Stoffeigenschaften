@@ -14,9 +14,13 @@ class F:                                # Rahmen: Ursprung + Achsen u (rechts), 
     def ab(s,u,v,w=0):return F(s.p(u,v,w),s.u,s.v,s.w)
     def dreh(s,g):c,n=math.cos(math.radians(g)),math.sin(math.radians(g));return F(s.o,s.u*c+s.w*-n if 0 else s.u*c-s.w*n,s.v)
 class Netz:
-    def __init__(s):s.P=[];s.N=[];s.UV=[];s.L=[];s.T=[];s.X=[];s.I=[];s.n=0;s.rng=np.random.default_rng(1);s.off=(0.,0.)
+    def __init__(s):s.P=[];s.N=[];s.UV=[];s.L=[];s.T=[];s.X=[];s.I=[];s.n=0;s.rng=np.random.default_rng(1);s.off=(0.,0.);s.da=[]
+    def neu(s,p,r=.1):       # True, wenn hier noch keiner steht (Eckstein, Pfeiler): zwei gleiche Teile ineinander wuerden flimmern
+        if any(math.hypot(p[0]-q[0],p[2]-q[2])<r and abs(p[1]-q[1])<1 for q in s.da):return False
+        s.da.append(p);return True
     def add(s,P,N,UV,I,layer,tint=(1,1,1),extra=0):
         P=np.asarray(P,float);k=len(P);N=np.asarray(N,float);N=np.broadcast_to(N,(k,3)) if N.ndim==1 else N
+        if not np.any(UV):a=ein(np.cross((0,1,0) if abs(N[0][1])<.9 else (0,0,1),N[0]));UV=np.c_[P@a,-(P@np.cross(N[0],a))]   # ohne Musterkoordinaten wuerfelt die Grafikkarte das Licht aus
         s.P.append(P);s.N.append(N);s.UV.append(np.asarray(UV,float));s.L.append(np.full(k,ID[layer] if isinstance(layer,str) else layer));s.T.append(np.broadcast_to(np.asarray(tint,float),(k,3)));s.X.append(np.full(k,extra) if np.isscalar(extra) else extra);s.I.append(np.asarray(I).reshape(-1,3)+s.n);s.n+=k
     def quad(s,a,b,c,d,layer,tint=(1,1,1),uv=None,extra=0,teil=0,off=None): # a unten links, b unten rechts, c oben rechts, d oben links (von aussen)
         a,b,c,d=map(lambda q:np.asarray(q,float),(a,b,c,d));n=np.cross(b-a,d-a);n=ein(n if np.linalg.norm(n)>1e-9 else np.cross(c-b,a-b))

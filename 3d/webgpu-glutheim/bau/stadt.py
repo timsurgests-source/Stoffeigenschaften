@@ -35,7 +35,7 @@ M=teil('nord',5);f,b,t=front('feuerwache');feuerwache(M,f,b,t);[wandlampe(M,f,u,
 M=teil('terrasse',6);bau(M,'nw1',16,(.34,.66),2.7,((.3,3.6),(.7,3.6)),eg=3.1,og=2.65,gi=4.6,first='u',walm=(.4,.4),farbe=(1.18,1.05,.80),laden=D_GRUEN,gauben=(2,0));bau(M,'no1',17,(.68,),2.7,eg=3.1,og=2.65,gi=5.4,first='w',farbe=(1.20,1.12,.95),laden=D_ROT,lauben=(.12,.88),tuer_u=.45)
 M=teil('mauern',7);yT=Y_TERR+.02;treppenlauf(M,TREPPE,Y_MARKT,yT);w=-16.95
 stuetzmauer(M,(-19.7,w),(-6.13,w),10.,yT);stuetzmauer(M,(6.13,w),(27.85,w),(10.,10.9),yT);stuetzmauer(M,(27.85,w),(27.85,-25.),(11.,12.5),yT);stuetzmauer(M,(-19.68,-11.6),(-19.68,-17.1),10.,(10.05,yT))
-for a,b in (((-19.4,w-.22),(-6.45,w-.22)),((6.45,w-.22),(27.55,w-.22)),((27.55,w-.5),(27.55,-24.6))):balustrade(M,a,b,yT+.05)
+for a,b in (((-19.4,w-.22),(-6.45,w-.22)),((6.45,w-.22),(27.55,w-.22)),((27.55,w-.22),(27.55,-24.6))):balustrade(M,a,b,yT+.05)
 stuetzmauer(M,(-20.95,11.3),(-20.95,24.05),8.6,10.02,dick=.95);stuetzmauer(M,(-20.95,23.98),(-5.0,23.98),8.6,10.02,dick=.95);stuetzmauer(M,(-4.95,23.4),(-4.95,33.8),8.55,(9.98,9.48),dick=.6)
 balustrade(M,(-20.55,11.7),(-20.55,23.6),10.06);balustrade(M,(-20.55,23.6),(-4.75,23.6),10.06)
 for a,b in zip(*(lambda P:(P,P[1:]))([(-4.68,z) for z in (23.9,26.3,28.7,31.1,33.4)])):balustrade(M,a,b,(boden(-4.3,a[1])+boden(-4.3,b[1]))/2+.03,pf=9)

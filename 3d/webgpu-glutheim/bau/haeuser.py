@@ -12,7 +12,7 @@ def fenster(M,f,u,v0,b,h,stich=None,tiefe=.17,farbe=WEISS,spr=(2,3),bank='quader
     x0,y0,x1,y1=i.bounds
     for n in range(1,spr[0]):x=x0+(x1-x0)*n/spr[0];M.kasten(f,x-.024,x+.024,y0,(y1 if not stich else y1-.02),-tiefe,-tiefe+.05,'lack',farbe,ohne='wvV',quer=True)
     for n in range(1,spr[1]):y=y0+(h-2*rahm if not stich else h-stich-rahm)*n/spr[1]*(1 if not stich else 1.12);M.kasten(f,x0,x1,y-.017,y+.017,-tiefe,-tiefe+.038,'lack',farbe,ohne='wuU')
-    if bank:M.kasten(f,u-b/2-.09,u+b/2+.09,v0-.10,v0,-tiefe,.075,bank,(.95,.93,.9),fase=.012,ohne='w')
+    if bank:M.kasten(f,u-b/2-.09,u+b/2+.09,v0-.10,v0+.012,-tiefe,.075,bank,(.95,.93,.9),fase=.012,ohne='w')
     if laden is not None:
         for sg in (-1,1):
             c=u+sg*(b/2+b*.25+.03);M.kasten(f,c-b*.25,c+b*.25,v0+.02,v0+h-(stich or 0)*.6,.012,.05,'lack',laden,fase=.006,ohne='w')
@@ -34,7 +34,7 @@ def tuer(M,f,u,v0,b,h,stich,tiefe=.32,layer='planken',tint=(1,1,1),zwei=True,rah
         for sg in ((-1,1) if zwei else (-1,)):
             for q in (.22,.68):M.kasten(f,min(u+sg*b*.47,u+sg*b*.08),max(u+sg*b*.47,u+sg*b*.08),v0+h*q-.035,v0+h*q+.035,-tiefe,-tiefe+.02,'eisen',(.55,.55,.6),ohne='w')
         M.dreh(f.p(u+(.12 if zwei else b*.36),v0+1.05,-tiefe),[(0.05,0),(.05,.03),(.02,.05)],8,'eisen',(.8,.75,.6),achse=f.w)
-    M.kasten(f,u-b/2-.18,u+b/2+.18,v0-.16,v0+.0,-tiefe,.34,'quader',(.9,.9,.9),fase=.02,ohne='w')
+    M.kasten(f,u-b/2-.18,u+b/2+.18,v0-.16,v0+.012,-tiefe,.34,'quader',(.9,.9,.9),fase=.02,ohne='w')
 def anker(M,f,u,v,g=.32):
     for a in (.9,-.9):d=np.array([math.cos(a),math.sin(a)])*g;M.balken(f.p(u-d[0],v-d[1],.025),f.p(u+d[0],v+d[1],.025),.045,.03,hoch=f.w,layer='eisen',tint=(.45,.45,.5),fase=0)
 def dach(M,o,u,v,poly,layer,tint=(1,1,1),raster=1.2,off=None):
@@ -55,19 +55,20 @@ def mauer_wand(M,f,W,v0,v1,oe,layer='basalt',ton=(1,1,1),raster=1.1,tief=.30,ein
     for o,p in zip(oe,lo):
         M.leibung(f,p,0,-tief,layer,np.array(ton)*.9)
         if einf and o.get('einf',1):gewaende(M,f,o['u'],o['v'],o['b'],o['h'],o.get('s'),schluss=bool(o.get('s')) and o['b']>1.3)
-def ecken(M,f,W,v0,v1,links=1,rechts=1,fein=True):   # Eckquader aus Tuff, abwechselnd lang und kurz
-    y=v0;i=0
+def ecken(M,f,W,v0,v1,links=1,rechts=1,fein=True):   # Eckquader aus Tuff, abwechselnd lang und kurz. 1 = Stein geht um die freie Ecke und wird nur einmal gebaut, 2 = hier schliesst etwas an
+    g=F(f.p(W,0,0),-f.w,f.v);y=v0;i=0;E=[(an,q,an==2 or M.neu(q.p(0,v0))) for an,q in ((links,f),(rechts,g)) if an]
     while y<v1-.12:
-        h=min(.37,v1-y);l,k=(.52,.30) if i%2 else (.30,.52);t=TUFF*M.rng.uniform(.88,1.06)
-        for an,a,b in ((links,-.03,l),(rechts,W-k,W+.03)):
-            if an:M.kasten(f,a,b,y+.007,y+h-.007,-.02,.03,'quader',t,ohne='w',fase=.012 if fein else 0)
+        h=min(.37,v1-y);l,k=(.52,.29) if i%2 else (.29,.52);t=TUFF*M.rng.uniform(.88,1.06)
+        for an,q,neu in E:
+            if not neu:M.rng.random(2);continue          # Zufallsfolge bleibt wie beim Bauen
+            (a,b),(c,d),oh=((-.03,l),(-k,.03),'') if an==1 else ((.012,l),(-.02,.03),'w') if q is f else ((-.03,.02),(-k,-.012),'U');M.kasten(q,a,b,y+.007,y+h-.007,c,d,'quader',t,ohne=oh,fase=.012 if fein else 0)
         y+=h;i+=1
 def fachwand(M,f,W,v0,v1,farbe,holz,fe='auto',n=None,laden=None,kreuz=True,fein=True,spr=(2,3),grund='putz',licht=None):   # Fachwerkwand mit Fenstern in den Feldern fe
     n=n or max(3,round(W/1.2));X=[.09+(W-.18)*i/n for i in range(n+1)]
     if isinstance(fe,str):fe=[j for j in range(n) if (j%2==(n//2)%2 or n<5) and 0<j<n-1] or [n//2]
     br,vs=v0+.92,v1-.26;wo=[Box(X[j]+.08,br+.05,X[j+1]-.08,vs-.05) for j in fe];w=Box(0,v0,W,v1);M.flaeche(f,w.difference(unary_union(wo)) if wo else w,grund,farbe,raster=1.05,off=M.off)
     B=lambda p,q,s=.16,t=.13,oh='w':M.balken(f.p(p[0],p[1],0),f.p(q[0],q[1],0),s,t,hoch=f.w,tint=holz,fase=.010 if fein else 0,ohne=oh)
-    B((0,v0+.1),(W,v0+.1),.20,.17);B((0,v1-.09),(W,v1-.09),.18,.15)
+    B((-.01,v0+.1),(W+.01,v0+.1),.20,.17);B((-.01,v1-.09),(W+.01,v1-.09),.18,.15)
     for x in X:B((x,v0+.19),(x,v1-.17),oh='wvV')
     for j in range(n):
         a,b=X[j]+.08,X[j+1]-.08
@@ -99,7 +100,7 @@ def giebelwand(M,f,Q,tr,gi,walm=0,art='fach',farbe=CREME,holz=HOLZ,frei=1,fenst=
     n=max(3,round(Q/1.05))
     for i in range(1,n):
         u=Q*i/n
-        if H(u)>tr+.6 and not any(a[0]-a[2]/2-.02<u<a[0]+a[2]/2+.02 for a in fl):B((u,tr+.19),(u,H(u)-.06),.14,.12,'wvV')
+        if H(u)>tr+.6 and not any(a[0]-a[2]/2-.02<u<a[0]+a[2]/2+.02 for a in fl):B((u,tr+.19),(u,H(u)-.06),.12,.12,'wvV')
     for a in fl:
         for s in (-1,1):B((a[0]+s*(a[2]/2+.06),a[1]-.08),(a[0]+s*(a[2]/2+.06),min(a[1]+a[3]+.1,H(a[0]+s*(a[2]/2+.06)))),.12,.13,'wvV')
     for s in (-1,1):
@@ -114,7 +115,7 @@ def satteldach(M,o,a,c,L,Q,gi,layer='pfannen',ton=(1,1,1),ue=.55,og=(.45,.45),wa
     for s in (0,1):
         cc=c if s==0 else -c;e=o if s==0 else o+c*Q;vv=cc*co+UP*si;p=[(-og[0],-ue),(L+og[1],-ue),(L+og[1],y0[1]),(L-dk[1],sl),(dk[0],sl),(-og[0],y0[0])];p=[q for i,q in enumerate(p) if q!=p[i-1]]
         f=flaechig(M,e,a,vv,p,layer,ton,raster=raster,w=dick);sg=f.sg;M.flaeche(f,Polygon([(sg*x,y) for x,y in p]).buffer(0),'planken',(.50,.43,.38),raster=2.4,w=-dick,rueck=True);K=lambda x0,x1,*r,**k:M.kasten(f,min(sg*x0,sg*x1),max(sg*x0,sg*x1),*r,**k)
-        for x,y1,r in ((-og[0],y0[0],-1),(L+og[1],y0[1],1)):K(x,x+r*.045,-ue-.02,y1,-dick-.13,.035,'balken',holz*1.05,teil=2.5)
+        for x,y1,r in ((-og[0],y0[0],-1),(L+og[1],y0[1],1)):K(x-r*.008*s,x+r*(.045+.012*s),-ue-.02,y1,-dick-.13,.035,'balken',holz*1.05,teil=2.5)
         K(-og[0],L+og[1],-ue-.035,-ue,-dick-.02,-.01,'balken',holz,ohne='V',quer=True)
         if sparren[s]:
             n=max(3,round((L+og[0]+og[1])/.85))
@@ -130,7 +131,7 @@ def satteldach(M,o,a,c,L,Q,gi,layer='pfannen',ton=(1,1,1),ue=.55,og=(.45,.45),wa
     return aus
 def gaube(M,f,s,v,b=1.25,h=1.15,gh=.55,layer='pfannen',ton=(1,1,1),farbe=CREME,holz=HOLZ,licht=None):  # Giebelgaube auf der Dachflaeche f; s = Ort laengs, v = hangauf
     hz=math.hypot(f.v[0],f.v[2]);ta=f.v[1]/hz;d1,d2=h/ta,(h+gh)/ta;q=F(f.p(f.sg*s-b/2,v,0),f.u,UP);fe=Box(.17,.12,b-.17,h-.12);M.flaeche(q,Polygon([(0,-.1),(b,-.1),(b,h),(b/2,h+gh),(0,h)]).difference(fe),'putz',farbe,raster=1.,off=M.off);fenster(M,q,b/2,.12,b-.34,h-.24,tiefe=.03,spr=(2,2),bank=None,licht=licht)
-    B=lambda x0,y0,x1,y1,s_=.12:M.balken(q.p(x0,y0,0),q.p(x1,y1,0),s_,.12,hoch=q.w,tint=holz,ohne='w');B(.06,-.05,.06,h);B(b-.06,-.05,b-.06,h);B(0,h-.02,b,h-.02);B(0,.04,b,.04)
+    B=lambda x0,y0,x1,y1,d=.12:M.balken(q.p(x0,y0,0),q.p(x1,y1,0),.12,d,hoch=q.w,tint=holz,ohne='w');B(.05,-.05,.05,h);B(b-.05,-.05,b-.05,h);B(-.005,h-.02,b+.005,h-.02,.14);B(-.005,.04,b+.005,.04,.14)
     for x,r in ((0,0),(b,1)):P=[q.p(x,-.05,0),q.p(x,h,0),q.p(x,h,-d1),q.p(x,-.05,.05/ta)];P=[P[0],P[1],P[2]];P=P if r==0 else P[::-1];n=ein(np.cross(P[1]-P[0],P[2]-P[0]));M.add(P,n,[(0,0),(0,-h),(d1,-h)] if r==0 else [(d1,-h),(0,-h),(0,0)],[0,1,2],'schindel',(.95,.9,.86))
     sl=math.hypot(b/2,gh);og,ue=.20,.15
     for r in (-1,1):
@@ -152,7 +153,7 @@ def laube(M,f,u0,u1,v,tief=1.05,holz=HOLZ,ton=None,stuetz=0):      # Holzbalkon 
         for i in range(max(3,round(tief/.15))):a=tief*i/max(3,round(tief/.15));M.kasten(g,a+.012,a+.135,.10,.94,-.012,.012,'planken',ton*M.rng.uniform(.88,1.08),ohne='vV')
 def vordach(M,f,u,v,b=1.9,tief=.95,layer='pfannen',ton=(1,1,1),holz=HOLZ):  # kleines Pultdach ueber der Tuer
     vv=ein(UP*.42-f.w*tief);g=flaechig(M,f.p(u,v-.42,tief),f.u,vv,[(-b/2,-.08),(b/2,-.08),(b/2,math.hypot(tief,.42)),(-b/2,math.hypot(tief,.42))],layer,ton,raster=.8,w=.06);M.flaeche(g,Box(-b/2,-.08,b/2,math.hypot(tief,.42)),'planken',(.5,.43,.38),raster=2,w=-.06,rueck=True)
-    for s in (-1,1):M.balken(f.p(u+s*(b/2-.12),v-1.05,.02),f.p(u+s*(b/2-.12),v-.50,tief-.1),.09,.10,tint=holz);M.balken(f.p(u+s*(b/2-.12),v-.48,0),f.p(u+s*(b/2-.12),v-.48,tief),.09,.10,tint=holz);M.balken(f.p(u+s*(b/2-.12),v-1.15,.03),f.p(u+s*(b/2-.12),v-.2,.03),.09,.08,tint=holz)
+    for s in (-1,1):M.balken(f.p(u+s*(b/2-.12),v-1.05,.02),f.p(u+s*(b/2-.12),v-.50,tief-.1),.075,.10,tint=holz);M.balken(f.p(u+s*(b/2-.12),v-.48,0),f.p(u+s*(b/2-.12),v-.48,tief),.09,.10,tint=holz);M.balken(f.p(u+s*(b/2-.12),v-1.15,.03),f.p(u+s*(b/2-.12),v-.2,.03),.105,.105,tint=holz)
     M.kasten(g,-b/2-.03,b/2+.03,-.12,-.08,-.08,.0,'balken',holz,quer=True)
 def holzstapel(M,f,u0,u1,h,tief=.42,r=.085,dach_=True):          # Brennholz an der Wand
     q=M.rng;y=.12;k=0
@@ -178,8 +179,9 @@ def haus(M,B,b,t,eg=3.05,og=2.65,ng=1,gi=4.4,first='w',unten='basalt',uton=(1,1,
     for f,w,an in ((N_,t,frei[0]),(S,t,frei[1]),(R,b,frei[2])):
         n=max(2,round(w/2.7));q=[dict(u=w*(i+.5)/n,v=.98,b=.9,h=1.2,s=.13) for i in range(n)] if an else [];mauer_wand(M,f,w,-.6,eg,q,unten,uton,raster=1.2 if an else 2.2)
         for o in q:fenster(M,f,o['u'],o['v'],o['b'],o['h'],o['s'],spr=(2,2),laden=laden if r.random()<.55 else None)
-    for f,w,an in ((B,b,1),(N_,t,frei[0]),(S,t,frei[1]),(R,b,frei[2])):
-        if an:ecken(M,f,w,.36,eg-.05,fein=f is B);M.kasten(f,-.03,w+.03,-.7,.36,-.05,.075,'basalt',uton*.72,fase=.02 if f is B else 0,ohne='wv',teil=1.5)
+    l_,r_,h_=(1 if q else 2 for q in frei);rand=((l_,r_),(h_,1),(1,h_),(r_,l_))      # Ecken links und rechts an Front, linker Seite, rechter Seite, Rueckseite: 2 = Nachbar
+    for (f,w,an),(li,re) in zip(((B,b,1),(N_,t,frei[0]),(S,t,frei[1]),(R,b,frei[2])),rand):
+        if an:ecken(M,f,w,.36,eg-.05,li,re,fein=f is B);M.kasten(f,-.03 if li<2 else .012,w+.03 if re<2 else w-.012,-.7,.36,-.05,.075,'basalt',uton*.72,fase=.02 if f is B else 0,ohne='wv',teil=1.5)
     k=kragen if oben=='fach' else 0;C=B.ab(0,0,k);T=t+k;S,N_,R=seiten(C,b,T);tr=eg+og*ng
     if k:
         n=max(3,round(b/.95))
@@ -187,15 +189,15 @@ def haus(M,B,b,t,eg=3.05,og=2.65,ng=1,gi=4.4,first='w',unten='basalt',uton=(1,1,
         M.quad(C.p(0,eg-.005,-k-.1),C.p(b,eg-.005,-k-.1),C.p(b,eg-.005,0),C.p(0,eg-.005,0),'planken',(.5,.43,.38))
     for g_ in range(ng):
         v0,v1=eg+og*g_,eg+og*(g_+1)
-        for f,w,an in ((C,b,1),(N_,T,frei[0]),(S,T,frei[1]),(R,b,frei[2])):
+        for (f,w,an),(li,re) in zip(((C,b,1),(N_,T,frei[0]),(S,T,frei[1]),(R,b,frei[2])),rand):
             if oben=='fach':
                 if an:fachwand(M,f,w,v0,v1,farbe,holz,laden=laden if f is C and r.random()<.7 else None,fein=f is C,kreuz=an and w<13,licht=licht if f is C else None)
                 else:M.flaeche(f,Box(0,v0,w,v1),'putz',farbe,raster=2.2,off=M.off)
             else:
                 ho=oben=='planken';n=max(2,round(w/2.35));q=[dict(u=w*(i+.5)/n,v=v0+.75,b=.92,h=1.35,s=.13) for i in range(n)] if an else [];mauer_wand(M,f,w,v0,v1,q,oben,farbe if oben in('putz','putz_alt') else (1.,.86,.75) if ho else uton,raster=1.1 if an else 2.2,einf=not ho)
                 for o in q:fenster(M,f,o['u'],o['v'],o['b'],o['h'],o['s'],spr=(2,3),laden=laden if oben!='ziegel' else None)
-                if an and not ho:ecken(M,f,w,v0,v1,fein=f is C)
-                if an and ho:[M.balken(f.p(x,v0,.0),f.p(x,v1,.0),.2,.12,tint=holz) for x in (.08,w-.08)];[M.balken(f.p(o['u']+k*(o['b']/2+.05),o['v']-.06,.01),f.p(o['u']+k*(o['b']/2+.05),o['v']+o['h'],.01),.10,.09,tint=holz) for o in q for k in (-1,1)];M.balken(f.p(0,v1-.1,.0),f.p(w,v1-.1,.0),.2,.12,tint=holz)
+                if an and not ho:ecken(M,f,w,v0,v1,li,re,fein=f is C)
+                if an and ho:[M.balken(f.p(x,v0,.0),f.p(x,v1,.0),.2,.12,tint=holz) for x in (.08,w-.08)];[M.balken(f.p(o['u']+k*(o['b']/2+.06),o['v']-.06,.01),f.p(o['u']+k*(o['b']/2+.06),o['v']+o['h'],.01),.10,.09,tint=holz) for o in q for k in (-1,1)];M.balken(f.p(0,v1-.1,.0),f.p(w,v1-.1,.0),.22,.12,tint=holz)
     if first=='w':gw=((C,b,1),(R,b,frei[2]));a,c,L,Q=-C.w,C.u,T,b
     else:gw=((N_,T,frei[0]),(S,T,frei[1]));a,c,L,Q=C.u,-C.w,b,T
     for (f,w,an),wa in zip(gw,walm):giebelwand(M,f,w,tr,gi,wa,giebel,farbe,holz,an)

@@ -24,7 +24,7 @@ def windpumpe(M,x,y,z):
     for hh in (1.2,2.8,4.3):
         q=1.25-(1.25-.32)*hh/h;p=[(x+math.cos(math.pi/4+a*math.pi/2)*q,y+hh,z+math.sin(math.pi/4+a*math.pi/2)*q) for a in range(5)]
         for a,b in zip(p,p[1:]):M.balken(a,b,.09,.1,tint=t)
-    M.kasten(F((x-.42,y+h,z-.42),(0,0,1),(0,1,0)),0,.84,0,.72,-1.5,.35,'planken',(.95,.88,.8),fase=.02);M.balken((x-.4,y+h+.36,z),(x-1.15,y+h+.36,z),.12,.12,tint=t);g=F((x+1.0,y+h+.1,z-.02),(1,0,0),(0,1,0));M.kasten(g,0,1.5,0,.62,-.02,.02,'lack',ROT)
+    M.kasten(F((x-.42,y+h,z-.42),(0,0,1),(0,1,0)),0,.84,0,.72,-1.5,.35,'planken',(.95,.88,.8),fase=.02);M.balken((x-.4,y+h+.36,z),(x-1.15,y+h+.36,z),.12,.12,tint=t);g=F((x+1.0,y+h+.1,z-.02),(1,0,0),(0,1,0));M.kasten(g,0,1.5,0,.61,-.02,.02,'lack',ROT)
     return [x-1.0,y+h+.36,z]
 def rotor(M):                           # Fluegelrad der Pumpe, Achse = x, im Ursprung
     for k in range(8):

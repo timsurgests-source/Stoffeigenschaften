@@ -109,7 +109,7 @@ def bus(M,f):                                  # f: u nach vorn, v hoch, w nach 
         M.kasten(F(P(0,0,0),f.u,f.v),1.9,5.34,.36,.42,*((.92,1.20) if s>0 else (-1.20,-.92)),'eisen',(.22,.22,.24),fase=.01)
     # Tuer rechts vorn: zwei Fluegel mit hohen Scheiben
     q=F(P(0,0,W+.012),f.u,f.v);M.kasten(q,3.88,4.62,.60,2.12,-.01,.006,'putz',cr,extra=LACK,ohne='w')
-    for a,b in ((3.92,4.23),(4.27,4.58)):scheibe(q,Box(a,1.02,b,2.05),.04,.012);M.kasten(q,a,b,.66,.94,.006,.012,'putz',pe,extra=LACK,ohne='w')
+    for a,b in ((3.92,4.23),(4.27,4.58)):scheibe(q.ab(0,0,.006),Box(a,1.02,b,2.05),.04,.012);M.kasten(q,a,b,.66,.94,.006,.012,'putz',pe,extra=LACK,ohne='w')
     M.rohr([P(4.25,1.0,W+.05),P(4.25,1.34,W+.05)],.012,'eisen',ch,n=6)
     u=st[-1][0]+.004;q=F(P(u,0,0),-f.w,f.v)
     for a,b in ((-.71,-.03),(.03,.71)):scheibe(q,Box(a,1.52,b,2.08),.07)
