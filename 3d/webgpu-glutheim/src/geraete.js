@@ -1,12 +1,14 @@
 // Brennlabor: Bausteine fuer die Versuche (Stativ, Brenner, Tiegelzange, Kerze, Digitalanzeige, Eisenwolle …). Zusammengesetzt werden sie in versuche.js
 // Koordinaten: x nach rechts, y hoch (0 = Tischplatte), z zum Betrachter; Meter
 import * as T from 'three/webgpu';
-import {Fn,vec3,float,positionWorld,mix,exp,max,uniform,attribute,smoothstep} from 'three/tsl';
+import {Fn,vec2,vec3,vec4,positionWorld,positionLocal,mix,exp,max,atan,varying,smoothstep} from 'three/tsl';
 import {W,klemm,zufall} from './welt.js';
-import {raum} from './laborraum.js';
-import {V,dreh,Bau,Glasbau,Gefaess,flamme} from './stoffe.js';
+import {S} from './schichten.js';
+import {raum,raumFarben as L} from './laborraum.js';
+import {V,dreh,Bau,Glasbau,Gefaess,flamme,fluessig} from './stoffe.js';
 import {Flamme,Schein,Brenngut,mitZeit,objekt,flacker} from './feuer.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 const PI=Math.PI;
 export const lin=(a,b,p)=>klemm((p-a)/(b-a),0,1),weich=t=>t*t*(3-2*t),auf=(a,b,p)=>weich(lin(a,b,p)),bogen=(a,b,p)=>Math.sin(lin(a,b,p)*PI),misch=(a,b,t)=>a+(b-a)*t;
 export const STAHL=[.56,.57,.59],LACK=[.045,.05,.055],MESSING=[.66,.45,.17],GUMMI=[.30,.055,.035],KORK=[.42,.26,.13],WEISS=[.62,.61,.58],HOLZ=[.34,.19,.085],ROT=[.40,.022,.016];
@@ -53,9 +55,37 @@ export function wolle(R=.026,n=230,zuend=V(-1,-.5,.2),saat=5){
    for(let e=0;e<3;e++){const c=Math.cos(e*2.0944),y=Math.sin(e*2.0944);P.push(q.x+(u.x*c+w.x*y)*di,(q.y+(u.y*c+w.y*y)*di)*.78,q.z+(u.z*c+w.z*y)*di);N.push(u.x*c+w.x*y,u.y*c+w.y*y,u.z*c+w.z*y);Z.push(zt)}
    if(s<G)for(let e=0;e<3;e++){const a_=o+s*3+e,b_=o+s*3+(e+1)%3;I.push(a_,b_,a_+3,b_,b_+3,a_+3)}q.addScaledVector(d,l)}}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('zt',new T.Float32BufferAttribute(Z,1));g.setIndex(I);
- return new Brenngut(g,{c0:[.40,.41,.43],c1:[.030,.032,.052],rm:[.34,.95,.55,.55],glut:[1,.50,.13],nach:1.5,koern:26,band:.16})}
+ return new Brenngut(g,{c0:[.27,.28,.30],c1:[.026,.029,.052],rm:[.36,.95,.55,.55],glut:[1,.40,.075],nach:1.25,koern:26,band:.16})}
 // Unregelmaessiger Brocken (Holzkohle, Asche): Kugel mit Beulen und Kanten
 export function brocken(r,saat,flach=.8,teil=4){const g=new T.IcosahedronGeometry(1,teil),p=g.attributes.position,v=V(0,0,0),z=zufall(saat),e=[...Array(9)].map(()=>[V(z()-.5,z()-.5,z()-.5).normalize(),.62+z()*.30]);for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).normalize();let l=1;for(const [n,d] of e){const c=v.dot(n);if(c>.05)l=Math.min(l,d/c)}l*=1+.035*Math.sin(v.x*17+saat)*Math.sin(v.y*15)+.03*Math.sin(v.z*23+v.y*9);p.setXYZ(i,v.x*r*l,v.y*r*l*flach,v.z*r*l)}g.computeVertexNormals();return g}
+// Punkte einer Leitung mit runden Ecken (Radius r): fuer Glasrohre und Schlaeuche
+export function knick(l,r=.012){const q=[l[0]];for(let i=1;i<l.length-1;i++){const a=l[i-1].clone().sub(l[i]),b=l[i+1].clone().sub(l[i]),k=Math.min(r,a.length()*.45,b.length()*.45);a.setLength(k);b.setLength(k);const u=l[i].clone().add(a),w=l[i].clone().add(b);q.push(u);for(const t of [.25,.5,.75])q.push(u.clone().multiplyScalar((1-t)**2).addScaledVector(l[i],2*t*(1-t)).addScaledVector(w,t*t));q.push(w)}q.push(l.at(-1));return q}
+// Ort eines Punktes aus einer bewegten Gruppe in den Koordinaten des Aufbaus
+export const punkt=(g,x,y,z)=>{g.updateMatrix();return V(x,y,z).applyMatrix4(g.matrix)};
+export const kasten=(b,x,y,z,r,p,f,rau,met,w)=>{const g=new RoundedBoxGeometry(x,y,z,2,r);return b.add(g,f,rau,met,new T.Matrix4().compose(p,new T.Quaternion().setFromEuler(new T.Euler(...(w||[0,0,0]))),V(1,1,1)))};
+// Ring am Stativ mit Drahtnetz
+export function ringNetz(b,a,z,R=.036){const d=z.clone().sub(a),l=d.length();d.divideScalar(l);b.kiste(.020,.026,.020,a,LACK,.38,.5);b.stab(a.clone().addScaledVector(d,-.032),a.clone().addScaledVector(d,-.018),.0042,MESSING,.3,1);b.stab(a,a.clone().addScaledVector(d,l-R),.0036,STAHL,.22,1);b.ring(R,.0030,z,STAHL,.25,1);for(let i=-7;i<=7;i++){const o=i*.0056,h=Math.sqrt(Math.max(0,(R+.004)**2-o*o));b.stab(V(z.x+o,z.y+.0034,z.z-h),V(z.x+o,z.y+.0034,z.z+h),.00045,[.20,.19,.18],.5,.9,.00045,4);b.stab(V(z.x-h,z.y+.0040,z.z+o),V(z.x+h,z.y+.0040,z.z+o),.00045,[.20,.19,.18],.5,.9,.00045,4)}}
+// ---------- Stabfeuerzeug: Flamme im Ursprung, Griff nach rechts ----------
+export function feuerzeug(){const b=new Bau();b.rohr([V(.001,-.002,0),V(.060,-.004,0),V(.110,-.008,0)],.0036,STAHL,.25,1,12);b.stab(V(-.001,-.002,0),V(.004,-.002,0),.0044,STAHL,.25,1);kasten(b,.105,.024,.017,.007,V(.158,-.015,0),ROT,.35,0,[0,0,-.10]);kasten(b,.024,.010,.008,.003,V(.135,-.028,0),LACK,.5,0,[0,0,-.1]);const g=new T.Group();g.add(b.netz());return g}
+// ---------- Wassersaeule in einem senkrechten Rohr (Fuss bei x,y,z). pegel(h) = Fuellhoehe ueber dem Fuss ----------
+export const WASSER=()=>({peg:new T.Vector4(99,99,0,0),a1:new T.Vector4(5.5,1.9,.9,2.4),a2:new T.Vector4(5.5,1.9,.9,2.4),tr:new T.Vector4(.34,.62,.80,99),ex:new T.Vector4()});
+export function saeule(A,x,y,z,profil){const m=new T.Mesh(dreh(profil,28),fluessig());m.position.set(x,y,z);m.renderOrder=24;m.frustumCulled=false;m.userData=WASSER();A.dazu(m);return{m,pegel(h){m.userData.peg.x=A.gruppe.localToWorld(V(x,y+h,z)).y}}}
+// waagerechtes, ganz gefuelltes Rohr
+export function wasserRohr(A,l,r){const g=new T.TubeGeometry(new T.CatmullRomCurve3(l),24,r,12,false);g.deleteAttribute('uv');const m=new T.Mesh(g,fluessig());m.renderOrder=24;m.userData=WASSER();m.userData.peg.w=r;A.dazu(m);return m}
+// ---------- Beschlag: matte, fein getroepfelte Schicht innen am kalten Glas. st = Staerke ----------
+let beM=null;export function beschlag(profil){if(!beM){const m=beM=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,fog:false,premultipliedAlpha:true}),b=objekt(new T.Vector4(),'beschlag'),lok=varying(positionLocal,'vBeLok');   // Staerke, Hoehe von/bis (lokal)
+  m.outputNode=Fn(()=>{const q=vec2(atan(lok.x,lok.z).mul(.05),lok.y),n=S.r.sample(q.mul(5.3)).toVar(),f=S.r.sample(vec2(q.x.mul(.83).add(q.y.mul(.55)),q.y.mul(.83).sub(q.x.mul(.55))).mul(21)).mul(.6).add(S.r.sample(vec2(q.x.mul(.40).sub(q.y.mul(.92)),q.y.mul(.40).add(q.x.mul(.92))).mul(34.7)).mul(.4)).toVar(),h=smoothstep(b.y,b.z,lok.y),a=smoothstep(n.g.mul(.55),n.g.mul(.55).add(.45),b.x.mul(h)).mul(mix(.55,1,smoothstep(.35,.68,f.r))).mul(.42).toVar();return vec4(L.streu.mul(.62).mul(a),a)})()}
+ const m=new T.Mesh(dreh(profil,40),beM);m.renderOrder=25;m.userData={beschlag:new T.Vector4()};return{m,setze(st,a=0,b=.12){m.visible=st>.01;m.userData.beschlag.set(st,a,b,0)}}}
+// ---------- Digitalwaage: Teller liegt bei y = .046. Gibt die Anzeige zurueck ----------
+export function waage(A,x,z=0){const b=A.b;kasten(b,.170,.030,.152,.007,V(x,.021,z-.004),[.50,.51,.52],.46,0);for(const [i,k] of [[-1,-1],[1,-1],[-1,1],[1,1]])b.stab(V(x+i*.070,0,z+k*.072),V(x+i*.070,.007,z+k*.072),.008,LACK,.7,0);
+ kasten(b,.170,.020,.066,.005,V(x,.0225,z+.0935),[.50,.51,.52],.46,0,[.72,0,0]);b.dreh([[0,.036],[.030,.036],[.030,.041],[.066,.041],[.068,.0425],[.068,.0448],[.066,.0460],[0,.0460]],V(x,0,z),STAHL,.24,1,undefined,48);
+ const w=.72,o=(u,h)=>V(x+u,.0225+Math.cos(w)*h,z+.0935+Math.sin(w)*h),d=anzeige(.116,.0400);d.m.position.copy(o(-.016,.0146));d.m.rotation.x=w-PI/2;A.dazu(d);kasten(b,.126,.0480,.004,.0015,o(-.016,.0108),LACK,.3,0,[w-PI/2,0,0]);for(const i of [-1,1]){const q=o(.064,.009),e=o(.064,.0132),k=V(0,-Math.sin(w)*.012*i,Math.cos(w)*.012*i);b.stab(q.add(k),e.add(k),.0065,i<0?[.08,.26,.13]:ROT,.4,0)}return d}
+// ---------- Netzgeraet mit Drehknopf und zwei Buchsen (blau = Minuspol, rot = Pluspol) ----------
+export function netzgeraet(A,x,z=0){const b=A.b;kasten(b,.150,.098,.118,.006,V(x,.055,z),[.055,.10,.17],.45,.2);kasten(b,.140,.088,.004,.0015,V(x,.055,z+.0585),[.56,.57,.55],.5,0);b.rohr([V(x-.045,.102,z),V(x-.045,.122,z),V(x+.045,.122,z),V(x+.045,.102,z)],.0042,LACK,.45,0,30);for(const [i,k] of [[-1,-1],[1,-1],[-1,1],[1,1]])b.stab(V(x+i*.062,0,z+k*.045),V(x+i*.062,.007,z+k*.045),.007,LACK,.7,0);
+ const d=anzeige(.066,.022,{farbe:'#ffb45e',grund:'#160a04'});d.m.position.set(x-.024,.078,z+.0624);A.dazu(d);b.stab(V(x+.046,.078,z+.058),V(x+.046,.078,z+.070),.0115,LACK,.4,0,.0105,28);b.stab(V(x+.046,.0855,z+.0700),V(x+.046,.0875,z+.0700),.0012,WEISS,.4,0);
+ const bu=[[x-.030,.034,z+.060,[.02,.07,.32]],[x+.030,.034,z+.060,ROT]];for(const [u,v,w,f] of bu){b.stab(V(u,v,w-.002),V(u,v,w+.006),.0078,f,.4,0,.0078,24);b.stab(V(u,v,w+.005),V(u,v,w+.022),.0052,f,.4,0,.0040,18)}return{d,minus:V(x-.030,.034,z+.082),plus:V(x+.030,.034,z+.082)}}
+// Holzlocke (Hobelspan): duenner gerollter Streifen
+export function locke(r,b,wind,lang=26){const P=[],I=[],h=.00035;for(let i=0;i<=lang;i++){const a=i/lang*wind*PI*2,q=r*(.55+.45*i/lang);for(const s of [-.5,.5])P.push(Math.cos(a)*q,Math.sin(a)*q,s*b*(1-.25*Math.sin(i*.9)*.3)+a*b*.10);if(i<lang){const k=i*2;I.push(k,k+1,k+2,k+1,k+3,k+2)}}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();return g}
 export const zusammen=l=>mergeGeometries(l);
 export {mitZeit,Brenngut};
 // Kamera so stellen, dass der Rahmen [x0,x1,y0,y1] genau in den freien Bildteil passt. frei = [links,rechts,oben,unten] als Anteil des Bildes (0…1)

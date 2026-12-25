@@ -81,7 +81,7 @@ farbig(T0,-.02,TL+.02,TH-.045,TH,-.02,TB+.02,ton=STEIN,farbe=BAS,fase=.004,teil=
 for a,b,c,d in ((-.024,TL+.024,TB+.020,TB+.024),(-.024,TL+.024,-.024,-.020),(-.024,-.020,-.020,TB+.020),(TL+.020,TL+.024,-.020,TB+.020)):farbig(T0,a,b,TH-.034,TH-.012,c,d,ton=me(),farbe=MESSING,fase=.001,teil=.1)
 R.quad(ft.p(TB/2-.30,TL/2-.5,-.003),ft.p(TB/2+.30,TL/2-.5,-.003),ft.p(TB/2+.30,TL/2+.5,-.003),ft.p(TB/2-.30,TL/2+.5,-.003),'putz',(.05,.045,.04),teil=.06,extra=MATT)
 for i in range(4):
-    for j in range(2):R.kasten(ft,TB/2-.30+j*.30+.0010,TB/2-.30+(j+1)*.30-.0010,TL/2-.5+i*.25+.0010,TL/2-.5+(i+1)*.25-.0010,-.02,0,'putz_alt',np.array((.62,.47,.35))*rs.uniform(.88,1.10),fase=.0016,teil=.05,ohne='w')
+    for j in range(2):R.kasten(ft,TB/2-.30+j*.30+.0010,TB/2-.30+(j+1)*.30-.0010,TL/2-.5+i*.25+.0010,TL/2-.5+(i+1)*.25-.0010,-.02,0,'putz_alt',np.array((.47,.365,.285))*rs.uniform(.90,1.08),fase=.0016,teil=.05,ohne='w')
 for a,b,c,d in ((.07,TL-.07,.06,.085),(.07,TL-.07,TB-.085,TB-.06),(.07,.095,.085,TB-.085),(TL-.095,TL-.07,.085,TB-.085)):R.kasten(T0,a,b,TH-.175,TH-.045,c,d,'tisch',(.80,.72,.62),fase=.004,teil=.14)
 for i in range(4):
     a=.17+i*.575;R.kasten(T0,a,a+.535,TH-.165,TH-.058,TB-.062,TB-.048,'tisch',(1.1,1.0,.88),fase=.006,teil=.14);R.dreh(T0.p(a+.267,TH-.112,TB-.05),[(0,0),(.009,0),(.007,.012),(.016,.020),(.016,.028),(0,.034)],12,'putz',MESSING,achse=(1,0,0),extra=me())

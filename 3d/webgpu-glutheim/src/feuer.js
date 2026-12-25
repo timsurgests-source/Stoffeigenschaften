@@ -9,12 +9,12 @@ export const objekt=(v,k)=>uniform(v).onObjectUpdate(({object})=>object.userData
 const v4=(...a)=>new T.Vector4(...a),_v=new T.Vector3();
 // form: Unruhe, Feinheit, Tempo | innen/aussen: Farbe + Helligkeit bzw. Kugelform (0 Tropfen, 1 Ball) | fuss: Blau am Fuss, dunkler Kern, Deckkraft (Russ), Breite am Fuss
 const ARTEN={
- kerze:{form:[.10,2.2,.55],innen:[1,.70,.27,13],aussen:[1,.36,.05,0],fuss:[1.5,.80,.55,.25]},
- holz:{form:[.80,2.6,.85],innen:[1,.60,.17,9],aussen:[1,.24,.025,0],fuss:[.25,.35,.60,.75]},
- schwefel:{form:[.55,4.2,.42],innen:[.09,.17,1.0,2.6],aussen:[.05,.06,.80,0],fuss:[1.3,.75,.10,.95]},
+ kerze:{form:[.10,2.2,.55],innen:[1,.68,.25,10],aussen:[1,.34,.045,0],fuss:[.70,.80,.55,.25]},
+ holz:{form:[.80,2.6,.85],innen:[1,.50,.11,4.4],aussen:[1,.20,.018,0],fuss:[.25,.35,.60,.75]},
+ schwefel:{form:[.50,3.4,.42],innen:[.07,.15,1.0,1.7],aussen:[.045,.05,.85,0],fuss:[.9,.55,.10,.95]},
  wasserstoff:{form:[.10,2.0,1.6],innen:[.42,.42,.62,.42],aussen:[.30,.36,.70,0],fuss:[.30,.30,.0,.35]},
- magnesium:{form:[.55,5.0,1.3],innen:[1,.98,.95,90],aussen:[.86,.92,1,.45],fuss:[0,0,.2,.8]},
- ball:{form:[1.35,1.5,.55],innen:[1,.62,.20,8],aussen:[1,.22,.02,.85],fuss:[0,0,.75,1]},
+ magnesium:{form:[.55,5.0,1.3],innen:[1,.98,.95,40],aussen:[.86,.92,1,.45],fuss:[0,0,.2,.8]},
+ ball:{form:[.95,1.6,.60],innen:[1,.56,.15,4.6],aussen:[1,.20,.015,.85],fuss:[0,0,.75,1]},
 };
 let flM=null;
 function flammenStoff(){
@@ -51,16 +51,16 @@ let schM=null;export class Schein{
  setze(x,y,z,r,f,st){const m=this.m;m.visible=st>.002;if(!m.visible)return;_v.set(x,y,z);m.parent.localToWorld(_v);m.userData.schein.set(_v.x,_v.y,_v.z,r);m.userData.farbe.set(f[0]*st,f[1]*st,f[2]*st,1)}
 }
 // ---------- Brenngut: jeder Punkt kennt den Zeitpunkt zt, zu dem ihn die Glut erreicht. Davor Farbe c0, danach c1, dazwischen glueht er ----------
-// brenn: Fortschritt, Breite der Glutzone, Helligkeit, Koernung | wegab: ab wann (nach der Glut) der Stoff verschwindet, 0 = nie | rm: Rauheit und Metall vorher, nachher
+// c0.w = Anlauffarben beim Uebergang (blankes Metall) | brenn: Fortschritt, Breite der Glutzone, Helligkeit, Koernung | wegab: ab wann (nach der Glut) der Stoff verschwindet, 0 = nie | rm: Rauheit und Metall vorher, nachher
 let brM=null;export function brennStoff(){
  if(brM)return brM;const m=brM=new T.MeshStandardNodeMaterial({side:T.DoubleSide}),b=objekt(v4(),'brenn'),c0=objekt(v4(),'c0'),c1=objekt(v4(),'c1'),rm=objekt(v4(),'rm'),gl=objekt(v4(),'glut'),zt=varying(attribute('zt','float'),'vZt'),lok=varying(positionLocal,'vBrLok');
  const n=S.r.sample(lok.xy.add(lok.z.mul(.7)).mul(b.w)).toVar(),n2=S.r.sample(lok.zy.add(lok.x.mul(.6)).mul(b.w.mul(2.7))).toVar(),q=b.x.sub(zt).add(n.r.sub(.5).mul(b.y).mul(1.2)).div(b.y).toVar(),aus=smoothstep(-.5,.35,q).toVar();
- m.colorNode=Fn(()=>{const w=c1.w;q.sub(w).mul(step(.001,w)).greaterThan(n2.g.mul(1.2)).discard();return mix(c0.xyz.mul(mix(.72,1.18,n.g)),c1.xyz.mul(mix(.55,1.35,n2.r)),aus)})();
+ m.colorNode=Fn(()=>{const w=c1.w;q.sub(w).mul(step(.001,w)).greaterThan(n2.g.mul(1.2)).discard();const f=mix(c0.xyz.mul(mix(.72,1.18,n.g)),c1.xyz.mul(mix(.55,1.35,n2.r)),aus).toVar(),anl=smoothstep(-.62,-.18,q).mul(smoothstep(.42,.05,q)).mul(c0.w);return mix(f,mix(vec3(.62,.16,.07),mix(vec3(.30,.07,.26),vec3(.09,.13,.34),smoothstep(-.12,.14,q)),smoothstep(-.42,-.12,q)),anl)})();
  m.roughnessNode=mix(rm.x,rm.z,aus).clamp(.05,1);m.metalnessNode=mix(rm.y,rm.w,aus);
  // Glut: am heissesten an der Front, dahinter kuehlt sie ab; feine dunkle Flecken aus Asche
  m.emissiveNode=Fn(()=>{const h=smoothstep(-.35,.1,q).mul(exp(q.max(0).mul(gl.w.negate()))).mul(mix(.35,1.25,n2.g)).toVar();return mix(vec3(.75,.045,.004),gl.xyz,smoothstep(.15,.85,h)).mul(h).mul(b.z)})();return m}
 export class Brenngut{
- constructor(geo,{c0,c1,rm=[.8,0,.95,0],glut=[1,.42,.08],nach=1.1,koern=9,weg=0,band=.10}){this.band=band;this.koern=koern;this.m=new T.Mesh(geo,brennStoff());this.m.castShadow=this.m.receiveShadow=true;this.m.userData={brenn:v4(-9,band,0,koern),c0:v4(...c0,0),c1:v4(...c1,weg),rm:v4(...rm),glut:v4(...glut,nach)}}
+ constructor(geo,{c0,c1,rm=[.8,0,.95,0],glut=[1,.42,.08],nach=1.1,koern=9,weg=0,band=.10,anlauf=0}){this.band=band;this.koern=koern;this.m=new T.Mesh(geo,brennStoff());this.m.castShadow=this.m.receiveShadow=true;this.m.userData={brenn:v4(-9,band,0,koern),c0:v4(...c0,anlauf),c1:v4(...c1,weg),rm:v4(...rm),glut:v4(...glut,nach)}}
  setze(q,hell=1){this.m.userData.brenn.set(q,this.band,hell,this.koern);return this}
 }
 // zt je Punkt aus einer Funktion der Lage bestimmen
@@ -74,7 +74,7 @@ let fuM=null;export class Glutfunken{
 }
 // Gasblaeschen im Wasser: heller Rand, durchsichtige Mitte
 let blM=null;const _m=new T.Matrix4(),_q=new T.Quaternion(),_s=new T.Vector3();export class Blasen{
- constructor(n){if(!blM){const m=blM=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false,premultipliedAlpha:true});m.outputNode=Fn(()=>{const N=normalize(normalWorldGeometry),d=normalize(positionWorld.sub(cameraPosition)),c=abs(N.dot(d)),r=pow(float(1).sub(c),1.6).toVar(),l=pow(max(N.y,0),6);return vec4(objekt(v4(),'licht').xyz.mul(r.mul(.9).add(l.mul(.7)).add(.04)),r.mul(.55).add(.05))})()}
+ constructor(n){if(!blM){const m=blM=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,depthTest:false,fog:false,premultipliedAlpha:true});m.outputNode=Fn(()=>{const N=normalize(normalWorldGeometry),d=normalize(positionWorld.sub(cameraPosition)),c=abs(N.dot(d)),r=pow(float(1).sub(c),1.6).toVar(),l=pow(max(N.y,0),6);return vec4(objekt(v4(),'licht').xyz.mul(r.mul(.9).add(l.mul(.7)).add(.04)),r.mul(.55).add(.05))})()}
   this.m=new T.InstancedMesh(new T.SphereGeometry(1,10,8),blM,n);this.m.frustumCulled=false;this.m.renderOrder=27;this.m.visible=false;this.m.userData={licht:v4(1,1,1,1)};this.n=n;const r=zufall(23);this.r=[...Array(n)].map(()=>[r(),r(),r(),r()])}
  setze(f,licht){let n=0;for(let i=0;i<this.n;i++){const q=f(i,this.r[i]);if(q){_m.compose(_v.set(q[0],q[1],q[2]),_q.identity(),_s.setScalar(q[3]));this.m.setMatrixAt(n++,_m)}}this.m.count=n;this.m.visible=n>0;this.m.instanceMatrix.needsUpdate=true;if(licht)this.m.userData.licht.set(licht.r,licht.g,licht.b,1)}
 }
