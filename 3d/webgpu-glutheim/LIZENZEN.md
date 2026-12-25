@@ -14,7 +14,7 @@ Die Figuren und Stoffmon stammen aus `3d/models/`, die Stimmen, die Melodie und 
   painted_plaster_wall, red_bricks_04, rough_wood, rust_coarse_01, weathered_planks, white_rough_plaster, wood_planks_grey
 - Modelle: barrel_stove, coast_land_rocks_02, coast_land_rocks_03, coast_rocks_05, dead_tree_trunk_02, fire_hydrant, namaqualand_boulder_02, planter_box_01,
   rock_07, rock_09, tree_stump_01, wooden_crate_01, wooden_crate_02
-- Zweige und Rinde der Bäume: fern_02, fir_sapling_medium, island_tree_02, pine_tree_01, tree_small_02
+- Zweige und Rinde der Bäume, Farn und Feuerkraut: fern_02, fir_sapling_medium, island_tree_02, periwinkle_plant, pine_tree_01, tree_small_02
 - Brennlabor, Oberflächen: wood_cabinet_worn_long, wood_floor_worn, wood_table_worn
 - Brennlabor, Modelle: binder_notebook, book_encyclopedia_set_01, brass_pot_01, bunsen_burner, ceramic_pot, industrial_pipe_lamp,
   korean_fire_extinguisher_01 (fremde Aufschrift übermalt), magnifying_glass_01, painted_wooden_cabinet_02, potted_plant_04, vintage_microscope,

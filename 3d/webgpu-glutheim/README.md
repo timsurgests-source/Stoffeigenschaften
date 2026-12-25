@@ -8,7 +8,7 @@ Gebraucht wird ein Browser mit WebGPU, zum Beispiel Safari ab iOS 26 oder ein ak
 
 **Ordner**
 - `src/` – das Programm. `probe.js` ist daraus gebündelt, also nie von Hand ändern.
-- `assets/` – was nur Glutheim hat. Alles Übrige (Himmel, manche Oberflächen, Geräusche) lädt die Seite aus `../webgpu/assets/`, der Ordner `3d/webgpu` muss also danebenliegen.
+- `assets/` – was nur Glutheim hat. Alles Übrige (Himmel, manche Oberflächen und Bilder des Labors) lädt die Seite aus `../webgpu/assets/`, der Ordner `3d/webgpu` muss also danebenliegen.
 - `bau/` – Bauprogramme für Gelände, Stadt, Labor und Figuren. Anleitung: `../webgpu/bau/LIESMICH.md`, Kurzfassung in `STAND.md`.
 - `STAND.md` – was fertig ist, was fehlt, wie man prüft. `LIZENZEN.md` – woher fremde Teile stammen.
 

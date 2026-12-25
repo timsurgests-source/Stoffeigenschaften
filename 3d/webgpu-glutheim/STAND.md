@@ -13,8 +13,11 @@
 
 8. **Leben und Ton**: Dohlen am Schlauchturm, Hund an der Feuerwache (begrüßt, läuft mit, setzt sich), Katze am Ofen, Feuersalamander am Bach, Hase, Fledermäuse am Abend, Falter (`bau/tiere.py`, `src/tiere.js`, `src/effekte.js`). Geräusche aus CC0-Aufnahmen (`bau/klang.py`, `src/ton.js`, Orte und Lautstärken in `src/orte.js`, `GERAEUSCHE`).
 
+9. **Geprüft und aufgeräumt** (Liste unten bei „Geprüft“).
+
 ## Als Nächstes
-- **Schritt 9 Prüfen** läuft (Liste unten bei „Geprüft“). Danach den Nutzer fragen, ob ein Pull Request angelegt werden soll.
+- Den Nutzer fragen, ob ein Pull Request angelegt werden soll (nur auf sein ausdrückliches Ja).
+- Auf einem echten iPad ansehen: Tempo, Klang, Bedienung. Das ging hier nicht (der Prüfrechner hat keine Grafikkarte).
 
 ## Entscheidungen
 - Tageszeit am Anfang ist der frühe Abend. Der Lageplan folgt dem Auftrag, nicht der 2D-Karte. Darum haben die Wegweiser eigene Texte (`src/orte.js`).
@@ -26,22 +29,26 @@
 - Nach jedem Kameraschnitt vergisst die Kantenglättung das alte Bild zweimal (`B.neustart()`, `B.takt()` in `src/bild.js`), sonst verschmieren Vögel und feine Kanten.
 
 ## Bekannte Mängel
-- Kleinigkeiten: Lampions sind schlichte leuchtende Kugeln, der eingescannte Hydrant ist aus der Nähe etwas eckig.
+- Der eingescannte Hydrant ist aus der Nähe etwas eckig.
+- Das Brennlabor braucht auf dem iPad etwa 420 MB Grafikspeicher (Ziel im Auftrag: 350 MB). Der Aufbau ist derselbe wie im Trennlabor des Salzhafens.
 
 ## Geprüft
 - Alle 48 Orte sind zu Fuß erreichbar (330 Wege, `weg_test.mjs`).
 - Alle 19 Aufträge vom neuen Spiel bis zum Abzeichen, mit den fünf Kapitelszenen (`durch.js`), dazu alle Leute, Türen, Schilder, Truhen, Alltagsfunde, Liga-Kämpfe, Fang aller Arten, Menüs, Alltagsproben (`rundum.js`): 0 Fehler.
 - Echte Fingertipps statt Klicks aus dem Programm, Hochformat und Querformat (`tippen.js`): 0 Fehler. Die anderen Tests merken nicht, wenn etwas Unsichtbares über den Knöpfen liegt, darum nach Änderungen an Fenstern immer auch `tippen.js` laufen lassen.
 - Spielstand: neu laden, Wechsel ins bisherige Glutheim und zurück, Bus (`speicher.js`): gut.
-- Leistung im Bild mit allen Schatten: 0,6 bis 1,4 Mio. Dreiecke, 130 bis 255 Zeichenbefehle.
+- Leistung im Bild mit allen Schatten: 0,6 bis 1,45 Mio. Dreiecke, 130 bis 255 Zeichenbefehle (nur im Anflug kurz 1,6 Mio.).
+- Größe: 41 MB zum Laden. Grafikspeicher der Stadt: 337 MB auf dem iPad (Stufe 2), 260 MB auf dem Handy (Stufe 0).
+- Neubau aus einem leeren Arbeitsordner: Stadt, Bäume und Labor entstehen wieder, nur das eingerechnete Licht rauscht minimal anders.
 
 ## Fehler im Gerüst, hier behoben
+- `bau/neu.sh`: In einem frischen Arbeitsordner brach der Bau von Stadt und Labor ab, weil die vereinfachten Modelle fehlten. Jetzt holt sich das Skript, was fehlt, und baut in der richtigen Reihenfolge.
 - `bau/pruefung/stueck.js`: Neuere Chromium-Fassungen (159) zeigen WebGPU auf Bildschirmfotos schwarz. Das Bild wird jetzt direkt aus der Zeichenfläche geholt (`abzug`). `echt.js` hat den Fehler noch: Die Meldungen stimmen, das Bild ist schwarz.
 
 ## Arbeitsordner neu anlegen
 `bash 3d/webgpu-glutheim/bau/einrichten.sh /ein/leerer/ordner`, dann in diesem Ordner:
-- `PY=./bl/bin/python bau/neu.sh "$PWD" seite` bündelt `src/` neu (10 s). Statt `seite` auch `stadt` (1 bis 3 Minuten), `labor`, `gelaende`, `baum`, `figuren`, `tiere` (nach `baum` noch einmal `stadt`). Ton: `./bl/bin/python bau/klang.py bau <Aufnahmen> <Ziel>`.
-- Vorlagen von Poly Haven braucht nur, wer Bilder oder Modelle ändert: `./bl/bin/python -I bau/hole.py …` (Namen stehen in `LIZENZEN.md`).
+- `PY=./bl/bin/python bau/neu.sh "$PWD" seite` bündelt `src/` neu (10 s). Statt `seite` auch `stadt` (2 Minuten), `labor` (1 Minute), `gelaende`, `baum`, `figuren`, `tiere` (nach `baum` noch einmal `stadt`). Beim ersten Mal lädt das Skript die nötigen Vorlagen selbst (Stadt 140 MB, Labor 65 MB) und baut Boden, Stadt und Bäume einmal ganz (etwa 6 Minuten). Ton: `./bl/bin/python bau/klang.py bau <Aufnahmen> <Ziel>`.
+- Weitere Vorlagen von Poly Haven braucht nur, wer Bilder ändert: `python3 -I bau/hole.py schichten` (Oberflächen), `baeume` (Zweige, Rinde), `himmel`. Die Namen stehen oben in `hole.py`.
 
 ## Prüfen (im Arbeitsordner, ohne Grafikkarte dauert jedes Bild einige Sekunden)
 - Stadt ansehen: `N=4 Q='&ohne=effekte,spiel&zeit=abend' S=.75 node bau/pruefung/blick.js 760 470 'name:x,y,z,zielx,ziely,zielz' …` → `bl_name.png`

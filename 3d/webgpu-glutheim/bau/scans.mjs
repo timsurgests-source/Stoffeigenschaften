@@ -6,8 +6,8 @@ const io=new NodeIO().registerExtensions(ALL_EXTENSIONS);fs.mkdirSync('scan_roh'
 const L=process.env.LISTE?JSON.parse(fs.readFileSync(process.env.LISTE)).map(([a,b,c,d,e])=>[a,b,new RegExp(c),d,e]):[
  ['stumpf','tree_stump_01',/./,620,.08],['totholz','dead_tree_trunk_02',/./,820,.06],['basalt1','rock_09',/./,300,.12],['basalt2','rock_07',/./,360,.12],['basalt3','namaqualand_boulder_02',/./,460,.12],
  ['fels5','coast_rocks_05',/./,420,.12],['fels2','coast_land_rocks_02',/./,500,.13],['fels3','coast_land_rocks_03',/./,500,.13],
- ['fass1','wooden_barrels_01',/barrel01/,420,.08],['fass2','wooden_barrels_01',/barrel02/,420,.08],['kiste1','wooden_crate_01',/./,320,.06],['kiste2','wooden_crate_02',/./,320,.06],['eimer','wooden_bucket_01',/./,300,.07],
- ['hydrant','fire_hydrant',/^fire_hydrant @(?!.*chain)/,760,.05],['korb','wicker_basket_01',/./,420,.06],['kasten','planter_box_01',/./,200,.06],['ofen','barrel_stove',/./,620,.05],
+ ['kiste1','wooden_crate_01',/./,320,.06],['kiste2','wooden_crate_02',/./,320,.06],
+ ['hydrant','fire_hydrant',/^fire_hydrant @(?!.*chain)/,760,.05],['kasten','planter_box_01',/./,200,.06],['ofen','barrel_stove',/./,620,.05],
 ];
 const nur=process.argv.slice(2);
 for(const [name,q,f,ziel,err] of L){if(nur.length&&!nur.includes(name))continue;
