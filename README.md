@@ -10,6 +10,7 @@ Am Ende erzeugen sie einen Ergebnis-Code für Microsoft Forms.
 - `src/stoffmon.html` – Quelle ohne `<html>`-Gerüst (für die Veröffentlichung als Claude-Artifact)
 - `tools/wrap.py` – baut `index.html` aus der Quelle: `python3 tools/wrap.py src/stoffmon.html index.html`
 - `peerjs.min.js` – PeerJS 1.5.4 (MIT-Lizenz) für den Mehrspieler-Modus; muss beim Hosten neben `index.html` liegen
+- `docs/SCHRIFTEN_LIZENZ.txt` – Lizenz der Schriften Nunito und Pixelify Sans; sie stecken direkt im Spiel, beim Spielen wird nichts von Google geladen
 
 ## Inhalt
 
