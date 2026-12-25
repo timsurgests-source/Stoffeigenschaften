@@ -14,7 +14,7 @@ def natriumlaterne(M,x,z,g,f):                    # sechseckiger Fuss, schlanker
     M.rohr([o+v3(0,.95,0),o+v3(0,3.,0),o+v3(0,5.4,0)],[.078,.068,.058],'lack',EISEN,n=9,extra=LACK);M.dreh(o+v3(0,1.5,0),[(.075,0),(.10,.03),(.10,.09),(.075,.12)],10,'lack',(.55,.38,.18),extra=BLANK)
     b=[o+v3(0,5.4,0)]+[o+d*(1.45*(1-math.cos(a)))+v3(0,5.4+.95*math.sin(a),0) for a in np.linspace(0,1.45,8)[1:]]+[o+d*1.62+v3(0,6.32,0)];M.rohr(b,.045,'lack',EISEN,n=8,extra=LACK);M.rohr([o+v3(0,5.0,0),o+d*.35+v3(0,5.55,0),o+d*.75+v3(0,6.02,0)],.018,'lack',(.5,.35,.18),n=5,extra=BLANK)
     k=o+d*1.75+v3(0,6.02,0);M.dreh(k,[(.47,.0),(.49,.05),(.30,.23),(.10,.31),(.07,.42),(0,.46)],6,'lack',EISEN,extra=LACK,glatt=False);M.dreh(k,[(.46,.0),(.28,.20),(0,.24)][::-1],6,'lack',(1.2,.8,.35),glatt=False)
-    with gruppe(M,1,f):M.dreh(k,[(0,-.24),(.20,-.20),(.36,-.10),(.43,.02)],12,'putz',NATRIUM,extra=LAMPE);licht(M,k+v3(0,-.32,0),2.3,NATRIUM,reich=26.,richt=(d[0]*.12,-1,0),schein=1.5,weich=.14)
+    with gruppe(M,1,f):M.dreh(k,[(0,-.25),(.18,-.21),(.31,-.11),(.365,.02)],12,'putz',NATRIUM,extra=LAMPE);licht(M,k+v3(0,-.32,0),2.3,NATRIUM,reich=26.,richt=(d[0]*.12,-1,0),schein=1.5,weich=.14)
     M.kasten(rahmen(x,Y,z,0),-.11,.11,.30,.62,.24,.262,'lack',(.16,.16,.18),fase=.004,ohne='w')
     q=rahmen(x,Y,z,180 if g==0 else 0);M.kasten(q,-.17,.17,1.63,1.97,.05,.095,'lack',(.05,.05,.06),fase=.01)                  # Schild mit der Kachel des Natriums, der Strasse zugewandt
     with gruppe(M,1,f):elementkachel(M,q,0,1.80,.32,11,w=.098,farbe=NATRIUM)
@@ -29,7 +29,7 @@ def mastleuchte(M,x,z,g,h=8.2):                   # hohe Peitschenleuchte der gr
 def becken(M):
     x0,x1,z0,z1=pl.BECKEN;f=F((0,Y,0),(1,0,0),(0,0,-1));k=lambda a,b,c,d,h0,h1,la,ti,**q:M.kasten(F((0,Y,0),(1,0,0),(0,1,0)),a,b,h0,h1,c,d,la,ti,**q)
     for a,b,c,d in ((x0-.55,x1+.55,z0-.55,z0),(x0-.55,x1+.55,z1,z1+.55),(x0-.55,x0,z0,z1),(x1,x1+.55,z0,z1)):k(a,b,c,d,.02,.17,'granit',(1.35,1.32,1.32),fase=.02,teil=1.5,ohne='v');k(a+.08,b-.08,c+.08,d-.08,-.1,.03,'granit',(.5,.5,.5),teil=2.)
-    for a,b,n in (((x0,z0),(x1,z0),(0,0,1)),((x1,z1),(x0,z1),(0,0,-1)),((x0,z1),(x0,z0),(1,0,0)),((x1,z0),(x1,z1),(-1,0,0))):q=[v3(a[0],Y-.62,a[1]),v3(b[0],Y-.62,b[1]),v3(b[0],Y+.16,b[1]),v3(a[0],Y+.16,a[1])];M.quad(*q,'granit',(.7,.75,.8),teil=1.6)
+    for a,b,n in (((x0,z0),(x1,z0),(0,0,1)),((x1,z1),(x0,z1),(0,0,-1)),((x0,z1),(x0,z0),(1,0,0)),((x1,z0),(x1,z1),(-1,0,0))):q=[v3(a[0],Y-.62,a[1]),v3(b[0],Y-.62,b[1]),v3(b[0],Y+.04,b[1]),v3(a[0],Y+.04,a[1])];M.quad(*q,'granit',(.7,.75,.8),teil=1.6)
     with gruppe(M,0,.2):M.quad(v3(x0,Y-.06,z1),v3(x1,Y-.06,z1),v3(x1,Y-.06,z0),v3(x0,Y-.06,z0),'putz',(1,1,1),extra=WASSER,teil=2.)
     z=[(x0-.47,-z0+.47),(x0-.47,-z1-.47),(x1+.47,-z1-.47),(x1+.47,-z0+.47),(x0-.47,-z0+.47)];roehre(M,f,z,.052,.016,XENON,enden=False);roehrenlicht(M,f,[z],.05,XENON,.045,vor=.12,ab=1.2)
     for a,b in zip(z,z[1:]):roehrenlicht(M,f,[[a,b]],.05,XENON,.05,vor=.14,ab=2.)
@@ -107,8 +107,8 @@ def telefon(M,x,z,g):                             # Telefonzelle aus Stahl und G
     f=rahmen(x,Y,z,g);ro=(.75,.06,.04)
     for u in (-.46,.40):[M.kasten(f,u,u+.06,0,2.35,w,w+.06,'lack',ro,ohne='vV',extra=LACK) for w in (-.46,.40)]
     M.kasten(f,-.48,.48,2.10,2.42,-.48,.48,'lack',ro,fase=.02,extra=LACK);M.kasten(f,-.48,.48,-.02,.08,-.48,.48,'granit',(1.1,1.1,1.1));[M.kasten(f,-.40,.40,y,y+.05,-.44,-.42,'lack',ro) for y in (.7,1.4)];[M.kasten(f,s*.43-.01,s*.43+.01,y,y+.05,-.40,.40,'lack',ro) for s in (-1,1) for y in (.7,1.4)]
-    for i in range(4):q=F(f.o,(f.u,f.w,-f.u,-f.w)[i],f.v);M.quad(q.p(-.40,2.17,.483),q.p(.40,2.17,.483),q.p(.40,2.36,.483),q.p(-.40,2.36,.483),'putz',(1.,.80,.42),extra=LEUCHT);schrift(M,q,'TELEFON',0,2.265,.10,'putz',(.05,.05,.05),w=.484,d=.003,font=SANS,weit=.1)
-    M.kasten(f,-.20,.20,1.05,1.75,-.44,-.26,'lack',(.10,.11,.12),fase=.02,extra=LACK);[M.kasten(f,-.10+i*.075,-.05+i*.075,1.22+j*.07,1.265+j*.07,-.26,-.25,'lack',(1.3,1.3,1.3)) for i in range(3) for j in range(4)];M.rohr([f.p(-.24,1.25,-.30),f.p(-.27,1.30,-.24),f.p(-.27,1.55,-.24),f.p(-.24,1.60,-.30)],.026,'lack',(.05,.05,.05),n=6,extra=LACK);licht(M,f.p(0,2.0,0),.30,(1.,.86,.60),reich=6.,schein=0,frei=.2)
+    for i in range(4):q=F(f.o,(f.u,f.w,-f.u,-f.w)[i],f.v);M.quad(q.p(-.40,2.17,.492),q.p(.40,2.17,.492),q.p(.40,2.36,.492),q.p(-.40,2.36,.492),'putz',(1.,.80,.42),extra=LEUCHT);schrift(M,q,'TELEFON',0,2.265,.10,'putz',(.05,.05,.05),w=.497,d=.006,font=SANS,weit=.1)
+    M.kasten(f,-.20,.20,1.05,1.75,-.425,-.26,'lack',(.10,.11,.12),fase=.02,extra=LACK);[M.kasten(f,-.10+i*.075,-.05+i*.075,1.22+j*.07,1.265+j*.07,-.26,-.25,'lack',(1.3,1.3,1.3)) for i in range(3) for j in range(4)];M.rohr([f.p(-.24,1.25,-.30),f.p(-.27,1.30,-.24),f.p(-.27,1.55,-.24),f.p(-.24,1.60,-.30)],.026,'lack',(.05,.05,.05),n=6,extra=LACK);licht(M,f.p(0,2.0,0),.30,(1.,.86,.60),reich=6.,schein=0,frei=.2)
 def zeitungskiosk(M,x,z,g):                       # kleiner Kiosk mit Zeitungen, Leuchtkasten auf dem Dach
     f=rahmen(x,Y,z,g);b,t,h=2.6,1.7,2.5;fa=(.05,.13,.16);M.kasten(f,-b/2,b/2,-.05,.95,-t/2,t/2,'lack',fa,fase=.02,extra=LACK,ohne='v');[M.kasten(f,u,u+.10,.95,h,w,w+.10,'lack',fa,ohne='vV',extra=LACK) for u in (-b/2,b/2-.10) for w in (-t/2,t/2-.10)];M.kasten(f,-b/2,b/2,.95,h,-t/2,-t/2+.06,'lack',np.array(fa)*1.6,ohne='vV');M.kasten(f,-b/2-.25,b/2+.25,h,h+.14,-t/2-.1,t/2+.55,'lack',fa,fase=.03,extra=LACK);r=M.rng
     M.kasten(f,-b/2+.12,b/2-.12,h+.14,h+.62,-.06,.10,'lack',(.04,.04,.05),fase=.02);[neonschrift(M,(f if s else F(f.o,-f.u,f.v)).ab(0,0,.10 if s else .06),'ZEITUNGEN',0,h+.38,.28,GELB,w=.05,licht_=1.2,hinten=.012) for s in (1,0)];M.kasten(f,-b/2,b/2,.95,1.0,-t/2,t/2+.22,'planken',(1.2,.9,.65),fase=.008)
@@ -128,7 +128,7 @@ def muell(M,x,z,g):                               # Tonnen, Saecke und Kartons i
     r=M.rng;f=rahmen(x,Y,z,g)
     for i in range(2):o=f.p(-.8+i*.75,0,0);M.dreh(o,[(.27,0),(.29,.05),(.31,.78),(.33,.80)],14,'wellblech',(.75,.75,.78));M.dreh(o+v3(0,.80,0),[(.34,0),(.34,.04),(.10,.13),(0,.13)],14,'wellblech',(.8,.8,.82))
     for i in range(4):p=f.p(.35+.42*i+r.uniform(-.1,.1),.20,r.uniform(-.15,.25));kugel(M,p,.30,(.030,.030,.034),'putz',LACK,8,(1.1,.75,.95));M.dreh(p+v3(0,.20,0),[(.08,0),(.03,.06),(.09,.13)],7,'putz',(.030,.030,.034),extra=LACK)
-    for i in range(3):k=rahmen(*f.p(1.9+r.uniform(-.1,.3),.36*(i//2),-.15+.35*(i%2)),g+r.uniform(-20,20));s=r.uniform(.2,.3);M.kasten(k,-s,s,0,.36,-s*.8,s*.8,'planken',(3.2,2.3,1.5),fase=.004)
+    for i in range(3):k=rahmen(*f.p(1.9+r.uniform(-.1,.3),.36*(i//2),-.15+.35*(i%2)),g+r.uniform(-20,20));s=r.uniform(.2,.3);M.kasten(k,-s,s,0,.36-.03*(i%2),-s*.8,s*.8,'planken',(3.2,2.3,1.5),fase=.004)
 # ---------- Neonfeld ----------
 def neonfeld(M):                                  # Glasroehren wachsen wie Schilf aus dem Feld, am Rand niedrige Steine; das Gras selbst leuchtet (src/gras.js)
     cx,cz,rx,rz=pl.GRAS['u'];q=np.random.default_rng(12);P=[];weg=[w for w in pl.WEGE]
@@ -155,7 +155,7 @@ def neonfeld(M):                                  # Glasroehren wachsen wie Schi
 def schwimmbad(M):
     x0,x1,z0,z1=pl.SCHWIMMBAD;a,b,c,d=pl.POOL;W=F((0,Y,0),(1,0,0),(0,1,0));ka=lambda u0,u1,w0,w1,y0,y1,la,ti,**k:M.kasten(W,u0,u1,y0,y1,w0,w1,la,ti,**k);blau=(.10,.42,.75)
     for p,q,n in (((a,c),(b,c),0),((b,d),(a,d),0),((a,d),(a,c),1),((b,c),(b,d),1)):
-        A,E=v3(p[0],0,p[1]),v3(q[0],0,q[1]);u=ein(E-A);L=np.linalg.norm(E-A);f=F(v3(p[0],Y,p[1]),u,(0,1,0));M.quad(f.p(0,-2.45,0),f.p(L,-2.45,0),f.p(L,-.30,0),f.p(0,-.30,0),'kacheln',(.45,.95,1.1),teil=2.);M.quad(f.p(0,-.30,0),f.p(L,-.30,0),f.p(L,.10,0),f.p(0,.10,0),'mosaik',(.18,.75,1.5),teil=2.)
+        A,E=v3(p[0],0,p[1]),v3(q[0],0,q[1]);u=ein(E-A);L=np.linalg.norm(E-A);f=F(v3(p[0],Y,p[1]),u,(0,1,0));M.quad(f.p(0,-2.45,0),f.p(L,-2.45,0),f.p(L,-.30,0),f.p(0,-.30,0),'kacheln',(.45,.95,1.1),teil=2.);M.quad(f.p(0,-.30,0),f.p(L,-.30,0),f.p(L,.02,0),f.p(0,.02,0),'mosaik',(.18,.75,1.5),teil=2.)
     for q in ((a-.5,b+.5,c-.5,c),(a-.5,b+.5,d,d+.5),(a-.5,a,c,d),(b,b+.5,c,d)):ka(*q,.0,.12,'kacheln',(1.25,1.3,1.3),fase=.02,teil=2.,ohne='v')
     with gruppe(M,2,.75):M.quad(v3(a,Y-.06,d),v3(b,Y-.06,d),v3(b,Y-.06,c),v3(a,Y-.06,c),'putz',(1,1,1),extra=WASSER,teil=2.)
     n=5;B_=(d-c)/n                                 # Bahnen laufen von West nach Ost
@@ -186,9 +186,11 @@ def schwimmbad(M):
     with gruppe(M,2):                              # Welle und Schwimmer aus Roehren ueber dem Eingang
         w=[(-6.+12.*i/60,.22+.13*math.sin(i*.63)) for i in range(61)];roehre(M,k,w,.05,.026,XENON,enden=False);roehrenlicht(M,k,[w],.05,XENON,.05)
     # Zaun mit Eingaengen im Osten (z 52) und Sueden (x -29), Hochsitz, Liegen, Schirme
+    pf=set()
     def zaun_(p,q):
         A,E=v2(*p),v2(*q);L=np.linalg.norm(E-A);n=max(1,round(L/2.4));u=ein(E-A)
-        for i in range(n+1):o=A+(E-A)*i/n;M.kasten(F(o,u,(0,1,0)),-.03,.03,0,1.5,-.03,.03,'lack',(.85,.95,1.),ohne='v')
+        for i in range(n+1):
+            o=A+(E-A)*i/n;k_=(round(o[0],2),round(o[2],2));k_ in pf or M.kasten(F(o,u,(0,1,0)),-.03,.03,0,1.5,-.03,.03,'lack',(.85,.95,1.),ohne='v');pf.add(k_)      # Eckpfosten nur einmal
         for y in (.18,1.38):M.rohr([A+v3(0,y,0),E+v3(0,y,0)],.018,'lack',(.85,.95,1.),n=5)
         m=round(L/.14);[M.quad(*[A+(E-A)*(i+.5)/m+u*s+v3(0,y,0) for s,y in ((-.008,.18),(.008,.18),(.008,1.38),(-.008,1.38))],'lack',(.85,.95,1.)) for i in range(m)];[M.quad(*[A+(E-A)*(i+.5)/m+u*s+v3(0,y,0) for s,y in ((.008,.18),(-.008,.18),(-.008,1.38),(.008,1.38))],'lack',(.85,.95,1.)) for i in range(m)]
     for p,q in (((x1,z0),(x1,49.6)),((x1,54.4),(x1,z1+.6)),((x0,z0),(x1,z0)),((x0,z1+.6),(x0,z0)),((x0,z1+.6),(-32.,z1+.6))):zaun_(p,q)
@@ -293,7 +295,7 @@ def baue(teil,soll,boden):
         for x,z in ((-17.,1.3),(17.,1.9),(7.6,-7.6),(-11.4,20.8),(11.4,20.8)):eimer(M,x,z)
         litfass_(M,-19.2,8.6);telefon(M,23.9,6.2,0);hydrant(M,-8.6,22.6);hydrant(M,24.2,-21.)
         for x0,x1,z0,z1 in pl.BEETE:                # Pflanzbeete an der Tafelwand
-            f=F((0,Y,0),(1,0,0),(0,1,0));[M.kasten(f,a,b,-.05,.46,c,d,'granit',(1.2,1.2,1.2),fase=.03,ohne='v',teil=1.4) for a,b,c,d in ((x0,x1,z0,z0+.22),(x0,x1,z1-.22,z1),(x0,x0+.22,z0,z1),(x1-.22,x1,z0,z1))];M.quad(v3(x0,Y+.38,z1),v3(x1,Y+.38,z1),v3(x1,Y+.38,z0),v3(x0,Y+.38,z0),'erde',(.8,.8,.8),teil=1.);r=M.rng;[busch(M,v3(r.uniform(x0+.5,x1-.5),Y+.38,r.uniform(z0+.4,z1-.4)),r.uniform(.25,.5),n=14) for _ in range(10)]
+            f=F((0,Y,0),(1,0,0),(0,1,0));[M.kasten(f,a,b,-.05,.46,c,d,'granit',(1.2,1.2,1.2),fase=.03,ohne='v',teil=1.4) for a,b,c,d in ((x0,x1,z0,z0+.22),(x0,x1,z1-.22,z1),(x0,x0+.22,z0+.21,z1-.21),(x1-.22,x1,z0+.21,z1-.21))];M.quad(v3(x0,Y+.38,z1),v3(x1,Y+.38,z1),v3(x1,Y+.38,z0),v3(x0,Y+.38,z0),'erde',(.8,.8,.8),teil=1.);r=M.rng;[busch(M,v3(r.uniform(x0+.5,x1-.5),Y+.38,r.uniform(z0+.4,z1-.4)),r.uniform(.25,.5),n=14) for _ in range(10)]
         leuchtstele(M,*orte.SCHILDER['wegweiser'],90,'NEONSTADT',[('o','ELEMENTARIUM'),('r','ELEMENTLABOR'),('r','ARCHIV'),('r','ATOMSCHMIEDE'),('r','KERNLABOR'),('l','LEUCHTWERK'),('l','ELEKTROLADEN'),('l','SALINE + SALZHÖHLE')],[('o','LICHTERSTRASSE'),('o','ROHSTOFFAMT'),('o','BUS LINIE 7'),('r','SCHWIMMBAD'),('l','NEONFELD'),('u','ELEMENTARIUM')])
         leuchtstele(M,*orte.SCHILDER['tafel'],90,'DIE TAFEL',[('r','SPALTEN = FAMILIEN'),('u','ZEILEN = SCHALEN')],farbe=HELIUM,h=1.75)
     if soll('strassen'):

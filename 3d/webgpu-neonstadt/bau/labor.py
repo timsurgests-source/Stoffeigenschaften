@@ -48,7 +48,7 @@ for z in np.arange(-2.7,2.8,.9):eisen(F((0,3.29,z),(0,0,-1),(0,1,0)),-.012,.012,
 R.rohr(weg([(1.27,2.44,-ZW+.36),(1.27,3.20,-ZW+.36),(XT,3.20,-ZW+.36)],.20,7),.13,'lack',(1.2,1.25,1.3),n=16,extra=64+45)
 for x in np.arange(1.9,XT,1.2):R.dreh((x,3.20,-ZW+.36),[(.131,-.02),(.142,-.018),(.142,.018),(.131,.02)],16,'putz',EDEL,achse=(1,0,0),extra=METALL+55)
 # ---------- Tuer und Wandschraenke ----------
-lack(fo,3.6,4.7,0,2.15,0,.05,c=(.16,.30,.36),fase=.01,teil=.2,ohne='w');R.kasten(fo,3.86,4.44,1.05,1.95,.05,.056,'putz',(.30,.42,.50),extra=GLANZ,ohne='w',teil=.2);[eisen(fo,a,b,c,d,0,.10,c=EDEL,me=55,fase=.008,teil=.2) for a,b,c,d in ((3.5,3.6,0,2.25),(4.7,4.8,0,2.25),(3.5,4.8,2.15,2.25))];rohr([fo.p(3.72,.85,.10),fo.p(3.72,1.35,.10)],.014)
+lack(fo,3.6,4.7,0,2.15,0,.05,c=(.16,.30,.36),fase=.01,teil=.2,ohne='w');R.kasten(fo,3.86,4.44,1.05,1.95,.05,.056,'putz',(.30,.42,.50),extra=GLANZ,ohne='w',teil=.2);[eisen(fo,a,b,c,d,0,.10,c=EDEL,me=55,fase=.008,teil=.2) for a,b,c,d in ((3.5,3.6,0,2.15),(4.7,4.8,0,2.15),(3.5,4.8,2.15,2.25))];rohr([fo.p(3.72,.85,.10),fo.p(3.72,1.35,.10)],.014)
 def schrank(f,x0,x1,h=.86,t=.52,n=2,platte=True):                      # Unterschrank mit Tueren, Sockel und Griffleisten
     R.kasten(f,x0+.02,x1-.02,0,.10,0,t-.06,'putz',SCHWARZ,extra=MATT,ohne='wvV');lack(f,x0,x1,.10,h-.03,0,t-.02,fase=.006,teil=.16,ohne='wv')
     for i in range(n):a=x0+.012+i*(x1-x0-.012)/n;b=a+(x1-x0-.012)/n-.012;lack(f,a,b,.115,h-.05,t-.02,t,c=np.array(WEISS)*1.06,fase=.005,teil=.16,ohne='w');rohr([f.p(a+.06,h-.12,t+.018),f.p(b-.06,h-.12,t+.018)],.006,n=6);[rohr([f.p(q,h-.12,t),f.p(q,h-.12,t+.018)],.004,n=5) for q in (a+.08,b-.08)]
@@ -85,7 +85,7 @@ def buecher(x0,x1,y,z,richt,hoch=(.19,.27)):                           # stehend
         if x+b>x1:break
         c=np.array(BUCHT[rs.integers(len(BUCHT))])*rs.uniform(.75,1.2);u0,u1=sorted((x*richt,(x+b)*richt));f=F((0,y,z),(richt,0,0),(0,1,0));w1=rs.uniform(-.012,.004)
         R.kasten(f,u0+.0015,u1-.0015,.004,h-.004,-t+w1,w1-.006,'putz',(.72,.70,.62),extra=MATT,ohne='Wv')
-        for a,b_ in ((u0,u0+.003),(u1-.003,u1)):R.kasten(f,a,b_,0,h,-t+w1,w1,'putz',c,extra=LACK,ohne='v')
+        for a,b_ in ((u0,u0+.003),(u1-.003,u1)):R.kasten(f,a,b_,0,h,-t+w1,w1-.004,'putz',c,extra=LACK,ohne='vW')
         R.kasten(f,u0,u1,0,h,w1-.004,w1,'putz',c,extra=LACK,ohne='wv')
         for v in ((.12,.80) if rs.random()<.6 else (.70,)):R.quad(f.p(u0+.002,v*h,w1+.0006),f.p(u1-.002,v*h,w1+.0006),f.p(u1-.002,v*h+.02,w1+.0006),f.p(u0+.002,v*h+.02,w1+.0006),'putz',(.72,.72,.66) if c.sum()<1.3 else (.05,.06,.08),extra=MATT)
         x+=b+.001+(.03 if rs.random()<.06 else 0)
@@ -115,7 +115,7 @@ def abzug(x0,x1):
         p=[f.p(a+s*.054,.90,t-.06),f.p(a+s*.054,.90,.03),f.p(a+s*.054,2.15,.03),f.p(a+s*.054,2.15,t-.06)];R.quad(*(p if s>0 else [p[1],p[0],p[3],p[2]]),'putz',(.62,.66,.66),extra=WANDFL,teil=.12);lack(f,min(a,a+s*.05),max(a,a+s*.05),.90,2.15,0,t-.02,fase=.006,teil=.2,ohne='w')
     lack(f,x0,x1,2.15,2.45,0,t-.02,c=(.16,.30,.36),fase=.01,teil=.15,ohne='w');schrift(R,f.ab(0,0,t-.02),'ABZUG',(x0+x1)/2,2.30,.12,'putz',np.array(XENON)*1.1,extra=ROEHRE,d=.010,font='LiberationSans-Bold')
     for v in (1.52,2.12):eisen(f,x0+.05,x1-.05,v,v+.035,t-.075,t-.05,c=EDEL,me=55,teil=.2)
-    for a in (x0+.05,x1-.08):eisen(f,a,a+.03,1.52,2.15,t-.075,t-.05,c=EDEL,me=55,teil=.2)
+    for a in (x0+.05,x1-.08):eisen(f,a,a+.03,1.555,2.12,t-.075,t-.05,c=EDEL,me=55,teil=.2)
     roehre([f.p(x0+.12,2.10,.40),f.p(x1-.12,2.10,.40)],.013,KALT);lampen(f.p(x0+.25,2.02,.40),f.p(x1-.25,2.02,.40),3,.20)
     for x,c,h in ((.25,(.10,.045,.015),.20),(.40,(.62,.64,.62),.16),(1.28,(.05,.09,.16),.17)):flasche(x0+x,.90,-ZW+.22,.045,h,c,'flasche',0.)
 abzug(.42,2.12)
