@@ -1,6 +1,6 @@
-// Brennlabor: wie Glas, Fluessigkeiten, Koerner, Dampf und Flamme aussehen. Dazu Gefaesse, die ihren Inhalt selbst richtig hoch fuellen
+// Huettenlabor: wie Glas, Fluessigkeiten, Koerner, Dampf und Flamme aussehen. Dazu Gefaesse, die ihren Inhalt selbst richtig hoch fuellen
 import * as T from 'three/webgpu';
-import {Fn,If,Loop,vec2,vec3,vec4,float,attribute,varying,uv,mix,max,min,dot,smoothstep,clamp,normalize,cameraViewMatrix,cameraProjectionMatrix,cameraPosition,positionWorld,positionLocal,positionView,normalWorldGeometry,normalLocal,faceDirection,pow,select,uniform,reflect,refract,length,abs,exp,sin,cos,fract,floor,hash,screenUV,atan,sqrt,step,vertexColor,dFdx,dFdy,struct} from 'three/tsl';
+import {Fn,If,vec2,vec3,vec4,float,attribute,varying,uv,mix,max,min,dot,smoothstep,clamp,normalize,cameraViewMatrix,cameraProjectionMatrix,cameraPosition,positionWorld,positionLocal,positionView,normalWorldGeometry,normalLocal,faceDirection,pow,select,uniform,reflect,refract,length,abs,exp,sin,cos,fract,floor,hash,screenUV,atan,sqrt,step,vertexColor,dFdx,dFdy,struct} from 'three/tsl';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {W,U,klemm,zufall} from './welt.js';
 import {S} from './schichten.js';
@@ -102,7 +102,6 @@ const FORM={ // innen = Hohlraum, aussen = sichtbare Wand
  porzellan:{innen:[[0,.0115],[.02,.0130],[.04,.0195],[.056,.0305],[.068,.045],[.0745,.056]],fest:[[.17,.215,.26],.14],aussen:[[0,.006],[.028,.006],[.030,.0],[.033,.0],[.036,.0085],[.052,.019],[.066,.034],[.0755,.050],[.079,.0575],[.0775,.0595],[.0745,.0565],[.068,.0455],[.056,.031],[.04,.0200],[.02,.0135],[0,.0120]],tuelle:1},
 };
 export const EINHEIT=1.25e-4;                                            // 1 Mengeneinheit = 125 ml
-const MASS={eisen:.55,schwefel:1,kies:1.1,sand:1,salz:.8,kalk:1};
 export const FEST=['eisen','schwefel','sand','salz','kalk'];const rad=(pr,y)=>{for(let i=1;i<pr.length;i++)if(y<=pr[i][1]&&pr[i][1]>pr[i-1][1])return pr[i-1][0]+(pr[i][0]-pr[i-1][0])*klemm((y-pr[i-1][1])/(pr[i][1]-pr[i-1][1]),0,1);return pr.at(-1)[0]};
 let kiesG=null,kiesM=null;const _m=new T.Matrix4(),_q=new T.Quaternion(),_e=new T.Euler(),_s=V(1,1,1),_p=V(0,0,0),_c=new T.Color();
 function kieselForm(){if(kiesG)return kiesG;const g=new T.IcosahedronGeometry(1,3),p=g.attributes.position,v=V(0,0,0);for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const k=1+.10*Math.sin(v.x*3.1+1)+.08*Math.sin(v.y*4.3+v.z*2.2);p.setXYZ(i,v.x*k,v.y*k*.72,v.z*k*.86)}g.computeVertexNormals();g.deleteAttribute('uv');return kiesG=g}

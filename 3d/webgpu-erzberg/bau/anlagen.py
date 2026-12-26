@@ -1,7 +1,6 @@
-# Kleine Bauwerke: Laternen, Baenke, Saecke, Seile, Marktstaende, Karren, Windrad, Trockenmauer
+# Kleine Bauwerke: Laternen, Baenke, Saecke, Marktstaende, Karren, Trockenmauer
 from netz import *
 from haeuser import *
-SEIL=(.74,.60,.40)
 SITZE=[]                                                    # Spitzen und Firste: Sitzplaetze fuer Dohlen
 def laterne(M,x,y,z,arm=None,h=3.5):   # arm = Richtung der Wandlaterne; h unter 1 = kurzer Fuss auf einem Pfeiler
     g=(.32,.34,.37)
@@ -19,20 +18,6 @@ def laterne(M,x,y,z,arm=None,h=3.5):   # arm = Richtung der Wandlaterne; h unter
         M.quad(pt(r1+.04,k+1,H),pt(r1+.04,k,H),pt(.07,k,H+.2),pt(.07,k+1,H+.2),'kupfer',(.55,.6,.6))
     M.dreh(o,[(.13,-.02),(.17,.0),(.17,.03),(.0,.03)],6,'eisen',g);M.dreh(o+v3(0,H+.19,0),[(.075,0),(.085,.05),(.03,.1),(.045,.16),(0,.22)],6,'eisen',g)
     return [round(float(q),3) for q in o+v3(0,.24,0)]
-def windpumpe(M,x,y,z):
-    h=5.2;t=(.9,.85,.78)
-    for a in range(4):t_=math.pi/4+a*math.pi/2;M.balken((x+math.cos(t_)*1.25,y-.2,z+math.sin(t_)*1.25),(x+math.cos(t_)*.32,y+h,z+math.sin(t_)*.32),.16,.16,tint=t)
-    for hh in (1.2,2.8,4.3):
-        q=1.25-(1.25-.32)*hh/h;p=[(x+math.cos(math.pi/4+a*math.pi/2)*q,y+hh,z+math.sin(math.pi/4+a*math.pi/2)*q) for a in range(5)]
-        for a,b in zip(p,p[1:]):M.balken(a,b,.09,.1,tint=t)
-    M.kasten(F((x-.42,y+h,z-.42),(0,0,1),(0,1,0)),0,.84,0,.72,-1.5,.35,'planken',(.95,.88,.8),fase=.02);M.balken((x-.4,y+h+.36,z),(x-1.15,y+h+.36,z),.12,.12,tint=t);g=F((x+1.0,y+h+.1,z-.02),(1,0,0),(0,1,0));M.kasten(g,0,1.5,0,.61,-.02,.02,'lack',ROT)
-    return [x-1.0,y+h+.36,z]
-def rotor(M):                           # Fluegelrad der Pumpe, Achse = x, im Ursprung
-    for k in range(8):
-        a=2*math.pi*k/8;d=v3(0,math.cos(a),math.sin(a));q=v3(0,-math.sin(a),math.cos(a));M.balken(d*.05,d*2.15,.05,.06,hoch=(1,0,0),tint=(.8,.75,.7));n=ein(q+v3(.45,0,0))
-        p=[d*.7+n*.03,d*2.1+n*.03,d*2.1+n*.52,d*.7+n*.34]
-        for z in (p,p[::-1]):M.quad(*z,'lack',WEISS)
-    M.dreh((-.12,0,0),[(0,0),(.13,.02),(.13,.2),(0,.26)],10,'eisen',(.5,.5,.55),achse=(1,0,0))
 def bank_(M,x,y,z,g):
     f=F((x,y,z),(math.sin(math.radians(g)),0,math.cos(math.radians(g))),(0,1,0))
     for s in (-.8,.8):M.kasten(f,s-.05,s+.05,0,.42,-.42,0,'eisen',(.4,.42,.45),fase=.01);M.balken(f.p(s,.4,-.40),f.p(s,.92,-.52),.06,.05,layer='eisen',tint=(.4,.42,.45))
@@ -52,10 +37,6 @@ def sack(M,x,y,z,g,l=.78,b=.46,h=.26,ton=(1.,.84,.60)):
     nn=np.zeros_like(P)
     for k in range(3):np.add.at(nn,t[:,k],fn)
     M.add(P,nn/np.maximum(np.linalg.norm(nn,axis=1,keepdims=True),1e-9),U,t.ravel(),'putz_alt',ton)
-def tauwerk(M,x,y,z,r=.36,w=4):
-    p=[];
-    for i in range(int(w*22)):t=i/22*2*math.pi;k=i/(w*22);p.append((x+math.cos(t)*(r-.05*math.sin(k*9)),y+.03+k*w*.055,z+math.sin(t)*(r-.05*math.sin(k*9))))
-    M.rohr(p,.028,'putz',SEIL,n=6)
 def marktstand(M,x,y,z,g,farbe,waren=None):   # waren(M,f): eigene Auslage statt der Koerbe
     f=F((x,y,z),(math.sin(math.radians(g)),0,math.cos(math.radians(g))),(0,1,0));b,t=2.6,1.5
     for u in (0,b):

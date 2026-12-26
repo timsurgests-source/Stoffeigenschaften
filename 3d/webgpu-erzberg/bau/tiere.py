@@ -102,7 +102,6 @@ def glb(name,teile,clips):                                   # clips: {Name: {(T
 mix=lambda a,b,t:a+(b-a)*t[...,None]
 ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 puls=lambda x,m,b:np.clip(1-np.abs(x-m)/b,0,1)
-fleck=lambda x,m,b,w=.004:np.clip((b-np.abs(x-m))/w+.5,0,1)      # weich begrenzter Streifen
 def rausch(p,f):                                             # weiches Rauschen 0..1
     q=p*f;i=np.floor(q).astype(int);u=q-i;u=u*u*(3-2*u);a=0
     for k in range(8):

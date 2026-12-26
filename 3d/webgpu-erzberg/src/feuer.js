@@ -1,7 +1,7 @@
-// Brennlabor: Flammen, Lichtschein, Glut und Funken.
+// Flammen, Lichtschein, Glut und Funken.
 // Eine Flamme ist ein leuchtender Rauminhalt: In einem Kasten um sie herum wird der Blick in kleinen Schritten verfolgt. Farbe und Helligkeit haengen von der Hoehe und vom Abstand zur Mitte ab
 import * as T from 'three/webgpu';
-import {Fn,Loop,vec2,vec3,vec4,float,attribute,varying,uv,mix,max,min,smoothstep,clamp,normalize,cameraViewMatrix,cameraProjectionMatrix,cameraPosition,positionWorld,positionLocal,positionView,normalWorldGeometry,faceDirection,pow,select,uniform,length,abs,exp,fract,step,screenUV,screenCoordinate,interleavedGradientNoise} from 'three/tsl';
+import {Fn,Loop,vec2,vec3,vec4,float,attribute,varying,uv,mix,max,min,smoothstep,clamp,normalize,cameraViewMatrix,cameraProjectionMatrix,cameraPosition,positionWorld,positionLocal,positionView,normalWorldGeometry,pow,select,uniform,length,abs,exp,fract,step,screenUV,screenCoordinate,interleavedGradientNoise} from 'three/tsl';
 import {W,U,zufall,funkeln,schein} from './welt.js';
 import {S} from './schichten.js';
 import {TZ,tiefeZu} from './wasser.js';
@@ -9,15 +9,10 @@ export const objekt=(v,k)=>uniform(v).onObjectUpdate(({object})=>object.userData
 const v4=(...a)=>new T.Vector4(...a),_v=new T.Vector3();
 // form: Unruhe, Feinheit, Tempo | innen/aussen: Farbe + Helligkeit bzw. Kugelform (0 Tropfen, 1 Ball) | fuss: Blau am Fuss, dunkler Kern, Deckkraft (Russ), Breite am Fuss
 const ARTEN={
- kerze:{form:[.10,2.2,.55],innen:[1,.68,.25,10],aussen:[1,.34,.045,0],fuss:[.70,.80,.55,.25]},
- holz:{form:[.80,2.6,.85],innen:[1,.50,.11,4.4],aussen:[1,.20,.018,0],fuss:[.25,.35,.60,.75]},
  span:{form:[.42,3.4,1.25],innen:[1,.80,.42,12],aussen:[1,.42,.08,0],fuss:[.25,.35,.45,.7]},
  zink:{form:[.70,3.6,.95],innen:[.74,1,.84,10],aussen:[.24,.80,.62,0],fuss:[.15,.05,.40,.85]},
  thermit:{form:[.95,2.2,1.9],innen:[1,.76,.36,15],aussen:[1,.40,.07,.10],fuss:[0,0,.55,1]},
- schwefel:{form:[.50,3.4,.42],innen:[.07,.15,1.0,1.7],aussen:[.045,.05,.85,0],fuss:[.9,.55,.10,.95]},
- wasserstoff:{form:[.10,2.0,1.6],innen:[.42,.42,.62,.42],aussen:[.30,.36,.70,0],fuss:[.30,.30,.0,.35]},
  magnesium:{form:[.55,5.0,1.3],innen:[1,.98,.95,40],aussen:[.86,.92,1,.45],fuss:[0,0,.2,.8]},
- ball:{form:[.95,1.6,.60],innen:[1,.56,.15,4.6],aussen:[1,.20,.015,.85],fuss:[0,0,.75,1]},
 };
 let flM=null;
 function flammenStoff(){

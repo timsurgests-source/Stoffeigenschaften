@@ -1,12 +1,12 @@
 import * as T from 'three/webgpu';
 import {SunLight} from 'three/addons/lights/SunLight.js';
 import {SunLightNode} from 'three/addons/lights/SunLightNode.js';
-import {W,U,fortschritt,schritt} from './welt.js';
+import {W,U,fortschritt} from './welt.js';
 import {ZEITEN} from './licht.js';
 import {N} from './stand.js';
 import {himmelBau,zeitSetzen,nebelKnoten} from './himmel.js';
 import {schichtenLaden,rauschBild} from './schichten.js';
-import {gelaendeBau,hoehe,G} from './gelaende.js';
+import {gelaendeBau,G} from './gelaende.js';
 import {wasserBau,wasser} from './wasser.js';
 import {stadtBau,stadt} from './stadt.js';
 import {scanBau,scan,schattenLaden,schattenFertig} from './scan.js';

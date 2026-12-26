@@ -1,7 +1,7 @@
 // Gelaende: Hoehen, Netz, Bodenmaterial (Schichten mischen nach Hoehe, Naesse, Pfuetzen), fernes Land
 import * as T from 'three/webgpu';
-import {Fn,If,vec2,vec3,vec4,float,int,texture,mix,max,min,dot,smoothstep,clamp,positionWorld,normalize,dFdx,dFdy,cameraViewMatrix,cameraPosition,select,step,sin,length,abs,varying,uniform,struct,attribute,normalWorldGeometry,atan,specularColor,specularColorBlended,specularF90} from 'three/tsl';
-import {W,U,lade,entpacke} from './welt.js';
+import {Fn,If,vec2,vec3,vec4,float,int,texture,mix,max,min,dot,smoothstep,clamp,positionWorld,normalize,dFdx,dFdy,cameraViewMatrix,cameraPosition,select,step,sin,length,abs,varying,struct,attribute,normalWorldGeometry,specularColor,specularColorBlended,specularF90} from 'three/tsl';
+import {U,lade,entpacke} from './welt.js';
 import {teilen} from './netze.js';
 import {S,nPack} from './schichten.js';
 async function bildTextur(name,linear=true){

@@ -1,7 +1,7 @@
 # Rund um den Markt: Stahlbau (Gitterstaebe, Backstein zwischen Stahl), Foerderturm, Schachthalle, Maschinenhaus, Zechenhaus, Huettenlabor, Probierstube, Goldschmiede, Modell-Werkstatt, Museum
 from wahrzeichen import *
 import haeuser as hs,ausbau as au
-STAHL=(.150,.225,.195);ROTST=(.44,.075,.050);GRAUST=(.23,.235,.24);SCHW=(.10,.10,.105);GOLDTON=(1.10,.74,.22)
+STAHL=(.150,.225,.195);ROTST=(.44,.075,.050);GRAUST=(.23,.235,.24);GOLDTON=(1.10,.74,.22)
 BACK=(.98,.90,.88);STEIN=np.array((1.16,1.08,.96));PUTZE=dict(ocker=(1.24,.98,.58),creme=(1.26,1.16,.94),salbei=(.88,.98,.78),rosa=(1.18,.84,.68),rot=(1.02,.46,.33),weiss=(1.36,1.31,1.18),grau=(.98,.98,.94),blau=(.72,.86,.94))
 GRUENL=(.13,.25,.18);BRAUN=np.array((.40,.30,.24));SCHIEF=(1.05,1.05,1.06);PATINA=(1.12,1.20,1.14)
 # ---------- Stahlbau ----------
@@ -126,7 +126,6 @@ def maschinenhaus(M,B,b=9.,t=10.,tr=6.2,gi=2.7):          # Maschinenhaus mit de
 def trommel(M,r=1.25,l=1.2):                              # Seiltrommel, Achse = z, im Ursprung
     A=v3(0,0,1);M.dreh(-A*l/2,[(0,0),(r+.18,0),(r+.18,.08),(r,.09),(r,l-.09),(r+.18,l-.08),(r+.18,l),(0,l)],28,'eisen',(.30,.30,.32),achse=A,glatt=False);[M.balken(-A*(l/2+.03)+v3(math.cos(a),math.sin(a),0)*.2,-A*(l/2+.03)+v3(math.cos(a),math.sin(a),0)*r,.12,.05,hoch=A,layer='lack',tint=ROTST,fase=0) for a in np.arange(6)*math.pi/3]
 # ---------- Zechenhaus ----------
-def gesims(M,f,W,v,h,vor,ton=STEIN,a=0.,b=0.,teil=2.):M.kasten(f,-vor-a if a is not None else 0,W+vor+b if b is not None else W,v-h,v,-.05,vor,'quader',ton,fase=.02,ohne='w',teil=teil)
 def giebeldach(M,q,b,h,gh,ta,layer,ton,og=.05,ue=.12,w=.10,holz=BRAUN):   # Satteldach eines Quergiebels, laeuft hinten ins Hauptdach (Neigung ta)
     sl=math.hypot(b/2,gh);d2=(h+gh)/ta
     for r in (-1,1):

@@ -73,30 +73,6 @@ def duennen(P,d,rng):                               # Poisson-Auswahl
         if not k or np.linalg.norm(np.array(k)-P[i],axis=1).min()>d:k.append(P[i])
     return np.array(k)
 def holzteil(M,h,schwank,L,rng):d=M.daten();P=d['P'];d['A']=np.clip(sicht(P+d['N']*.05,d['N'],L,rng)*1.1,.1,1);d['Z']=np.clip(P[:,1]/h,0,1)**1.5*schwank;d['X']=np.zeros(len(P));d['L']=np.zeros(len(P));return d
-def linde(seed,H=9.6,br=3.3,kb=2.3,ton=(1,1,1),lay=0,kacheln=(0,1,2)):
-    rng=np.random.default_rng(seed);m=v3(rng.normal()*.25,kb+(H-kb)*.5,rng.normal()*.25);R=np.array([br,(H-kb)*.5,br*rng.uniform(.88,1.05)]);L=[]
-    d=[v for v in kugel(rng,60)];gew=[]
-    for v in d:
-        if v[1]<-.62:continue
-        if all(np.dot(v,g)<.70 for g in gew):gew.append(v)
-    for v in gew[:15]:r=rng.uniform(1.05,1.55)*br/3.3;L.append((m+v*(R-r*.72),np.array([r*1.08,r*.86,r*1.08])))
-    L.append((m+v3(0,R[1]*.1,0),R*.55));A=np.concatenate([c+kugel(rng,170)*(rng.random((170,1))**(1/2.6))*r for c,r in L[:-1]]+[m+kugel(rng,130)*(rng.random((130,1))**.4)*R*.6])
-    n=int((kb+.7)/.3);nei=rng.normal(size=2)*.10;st=[v3(math.sin(i*.45+seed)*.05*i/n+nei[0]*i/n,i*.3,math.cos(i*.52+seed)*.05*i/n+nei[1]*i/n) for i in range(n+1)];P,E=wachse(rng,st,A,D=.28,dk=.42,trop=(0,.12,0));r,k=dicken(P,E,stamm=.21*H/9.6)
-    sp=np.array([P[i] for i in range(len(P)) if r[i]<.022 and i>n]);aus={}
-    for s,(dd,gr,mr,sei) in enumerate(((.40,1.50,.026,9),(.78,2.35,.075,6))):
-        M=Netz();M.rng=np.random.default_rng(seed+s);holz(M,P,E,r,k,mr,lay,(1.05,1.0,.95),sei);aus[f'h{s}']=holzteil(M,H,.55,L,rng);aus[f'l{s}']=laub(M,rng,duennen(sp,dd,rng),L,m,gr,kacheln,ton,hoehe=H,doppelt=True)
-    return aus,H
-def kiefer(seed,H=8.6,wind=1.0,ton=(1,1,1),lay=1,kacheln=(4,5,6)):
-    rng=np.random.default_rng(seed);n=int(H*.86/.3);lee=v3(1,0,rng.normal()*.35);krumm=rng.uniform(.10,.20)*wind;st=[]
-    for i in range(n+1):t=i/n;st.append(lee*(krumm*H*t*t+math.sin(t*5+seed)*.10)+v3(math.sin(t*7.3+seed*2)*.07,i*.3,math.cos(t*6.1+seed)*.12))
-    st=np.array(st);L=[];kz=int(rng.integers(8,11))
-    for q in range(kz):
-        t=.50+.50*(q/(kz-1))**.85;b=st[int(t*n)];a=q*2.4+rng.random();aus_=(1.75*(1.12-t)+.55)*rng.uniform(.8,1.15);w=v3(math.cos(a),0,math.sin(a));w=w*(1+.38*wind*w[0]);c=b+w*aus_+v3(0,rng.uniform(.1,.45),0);r=rng.uniform(.95,1.45);L.append((c,np.array([r*1.15,r*.48,r*1.05])))
-    L.append((st[-1]+v3(.1,.2,0),np.array([1.35,.62,1.3])));A=np.concatenate([c+kugel(rng,170)*(rng.random((170,1))**(1/2.6))*r*np.array([1,.8,1]) for c,r in L]);P,E=wachse(rng,list(st),A,D=.26,di=2.4,dk=.36,trop=(0,.05,0),unruhe=.30);r,k=dicken(P,E,stamm=.19*H/8.6)
-    sp=np.array([P[i] for i in range(len(P)) if r[i]<.022 and i>n]);aus={};kr=np.mean([c for c,_ in L],0)-v3(0,.8,0)
-    for s,(dd,gr,mr,sei) in enumerate(((.36,1.30,.024,8),(.66,1.95,.07,6))):
-        M=Netz();M.rng=np.random.default_rng(seed+s);holz(M,P,E,r,k,mr,lay,(1.0,.95,.9),sei,1.35);aus[f'h{s}']=holzteil(M,H,.5,L,rng);aus[f'l{s}']=laub(M,rng,duennen(sp,dd,rng),L,kr,gr,kacheln,ton,flach=.42,hoehe=H,schwank=.8)
-    return aus,H
 def busch(seed,r=1.0,h=1.25,ton=(1,1,1),kacheln=(3,),gr=1.05,dd=.36):
     rng=np.random.default_rng(seed);L=[(v3(0,h*.30,0),np.array([r*.8,h*.62,r*.8]))]
     for i in range(6):a=i*1.05+rng.random()*.6;q=rng.uniform(.38,.55);L.append((v3(math.cos(a)*r*.55,h*rng.uniform(.28,.62),math.sin(a)*r*.55),np.array([q*r,q*h*.85,q*r])))

@@ -1,6 +1,6 @@
 // Baeume und Straeucher: Zweigbilder auf Tafeln, Wind im Vertex-Shader, durchscheinendes Licht; ferner Wald als flache Tafeln
 import * as T from 'three/webgpu';
-import {Fn,vec2,vec3,vec4,float,int,bool,attribute,varying,uv,mix,max,min,abs,dot,cross,smoothstep,clamp,normalize,cameraViewMatrix,cameraPosition,positionWorld,positionLocal,positionPrevious,normalLocal,normalWorldGeometry,sin,cos,step,pow,dFdx,dFdy,log2,length,texture,interleavedGradientNoise,screenCoordinate,fract,faceDirection} from 'three/tsl';
+import {Fn,vec2,vec3,vec4,float,bool,attribute,varying,uv,mix,max,min,abs,dot,cross,smoothstep,clamp,normalize,cameraViewMatrix,cameraPosition,positionWorld,positionLocal,positionPrevious,normalLocal,sin,cos,dFdx,dFdy,log2,length,texture,interleavedGradientNoise,screenCoordinate,fract} from 'three/tsl';
 import {W,U,lade,zufall,klemm} from './welt.js';
 import {S,nPack,ktxBild,stapel} from './schichten.js';
 import {netzLaden,tangenten} from './netze.js';

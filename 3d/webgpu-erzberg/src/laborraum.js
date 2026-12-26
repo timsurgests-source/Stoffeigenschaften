@@ -1,7 +1,7 @@
-// Brennlabor: der Raum. Eigene Szene mit eingerechnetem Licht (bau/labor.py), echter Sonne durch die Fenster, Lampe unter der Haube, Flammenlicht und Spiegelungen
+// Huettenlabor: der Raum. Eigene Szene mit eingerechnetem Licht (bau/labor.py), echter Sonne durch die Fenster, Lampe unter der Haube, Flammenlicht und Spiegelungen
 // Koordinaten: x vom Fenster in den Raum, y hoch, z nach Sueden; Boden y=0, Tischplatte y=0,90
 import * as T from 'three/webgpu';
-import {Fn,If,Loop,vec2,vec3,vec4,float,int,attribute,varying,uv,mix,max,min,dot,smoothstep,clamp,normalize,cameraViewMatrix,cameraPosition,positionWorld,positionView,normalWorldGeometry,struct,step,pow,select,texture,uniform,uniformArray,reflect,length,abs,cubeTexture,exp,sin,fract,screenCoordinate,screenUV,interleavedGradientNoise,mat3,luminance} from 'three/tsl';
+import {Fn,If,Loop,vec2,vec3,vec4,float,attribute,varying,uv,mix,max,min,dot,smoothstep,clamp,normalize,cameraViewMatrix,cameraPosition,positionWorld,positionView,struct,pow,select,texture,uniform,uniformArray,reflect,length,abs,cubeTexture,exp,sin,fract,screenCoordinate,screenUV,interleavedGradientNoise,luminance} from 'three/tsl';
 import {W,U,lade} from './welt.js';
 import {S,nPack,ktxBild,stapel,METER} from './schichten.js';
 import {netzLaden,netzSetzen,tangenten} from './netze.js';

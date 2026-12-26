@@ -1,7 +1,7 @@
 // Himmel: grobes HDR-Bild x feine Zeichnung, ziehende Wolken, Umgebungslicht (PMREM), Hoehennebel
 import * as T from 'three/webgpu';
 import {Fn,vec2,vec3,vec4,float,texture,uniform,atan,asin,exp2,exp,fract,mix,max,dot,pow,smoothstep,clamp,positionWorld,cameraPosition,normalize,fog,abs,select,positionLocal,length,sin,cos} from 'three/tsl';
-import {W,U,lade,klemm} from './welt.js';
+import {W,U,lade} from './welt.js';
 import {ZEITEN} from './licht.js';
 const GRAD=Math.PI/180,bilder={};let meta;
 const leer=new T.DataTexture(new Uint16Array(4),1,1,T.RGBAFormat,T.HalfFloatType);leer.needsUpdate=true;

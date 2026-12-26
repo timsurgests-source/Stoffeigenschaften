@@ -1,6 +1,6 @@
 // Stadt: ein Material fuer alle Bauteile (24 Oberflaechen aus dem Texturstapel), Fensterglas mit Zimmern dahinter, Feuer, Brunnenwasser, blankes und gluehendes Metall, glitzerndes Erz, Laternen
 import * as T from 'three/webgpu';
-import {Fn,If,texture,vec2,vec3,vec4,float,int,attribute,varying,uv,mix,max,min,dot,cross,sign,smoothstep,clamp,normalize,dFdx,dFdy,cameraViewMatrix,cameraPosition,positionWorld,normalWorldGeometry,struct,abs,floor,fract,sin,pow,reflect,exp,step,select,hash,positionLocal,cameraProjectionMatrix,modelWorldMatrix,length} from 'three/tsl';
+import {Fn,If,vec2,vec3,vec4,float,int,attribute,varying,uv,mix,max,min,dot,sign,smoothstep,clamp,normalize,dFdx,dFdy,cameraViewMatrix,cameraPosition,positionWorld,normalWorldGeometry,struct,abs,floor,fract,sin,pow,reflect,exp,step,select,hash,positionLocal,cameraProjectionMatrix,length} from 'three/tsl';
 import {W,U,lade,schein} from './welt.js';
 import {S,nPack,NAMEN} from './schichten.js';
 import {netzLaden,netzSetzen,zerlegen,weitDazu} from './netze.js';

@@ -2,7 +2,7 @@
 import * as T from 'three/webgpu';
 import {KTX2Loader} from 'three/addons/loaders/KTX2Loader.js';
 import {texture,uniformArray,vec2,vec3} from 'three/tsl';
-import {W,lade,schritt} from './welt.js';
+import {W,lade} from './welt.js';
 export const NAMEN=['pflaster','wiese','halde','wald','fels','weg','kiesel','platten','bruch','ziegel','putz_alt','putz','blech','schiefer','schindel','balken','planken','planken_grau','lack','quader','rost','eisen','kupfer','rinde'];
 export const METER=[2.6,2.4,2.2,2.4,5.2,2.6,2.2,2.4,2.4,2.5,3.0,2.0,1.6,2.7,2.6,.9,2.0,1.5,1.2,3.0,2.2,1.5,1.5,.9];   // wie bau/schichten.json
 export const S={};let ktx;

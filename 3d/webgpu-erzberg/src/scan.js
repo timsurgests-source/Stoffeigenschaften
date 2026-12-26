@@ -1,6 +1,6 @@
 // Eingescannte Modelle (Poly Haven, CC0): Felsbloecke, Totholz, Kisten, Oelfaesser, Pflanzkaesten, Hydranten, altes Werkzeug. Ein Texturstapel (1024)
 import * as T from 'three/webgpu';
-import {Fn,vec2,vec3,vec4,float,int,attribute,varying,uv,mix,max,dot,smoothstep,clamp,normalize,cameraViewMatrix,positionWorld,struct,select,texture} from 'three/tsl';
+import {Fn,vec3,vec4,float,int,attribute,varying,uv,mix,max,dot,smoothstep,clamp,normalize,cameraViewMatrix,positionWorld,struct,select,texture} from 'three/tsl';
 import {W,U} from './welt.js';
 import {S,nPack,ktxBild,stapel,NAMEN} from './schichten.js';
 import {netzLaden,netzSetzen,tangenten,zerlegen,weitDazu,weitTakt} from './netze.js';

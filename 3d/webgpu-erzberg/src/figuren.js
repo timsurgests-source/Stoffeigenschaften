@@ -1,13 +1,13 @@
 // Figuren von Astra und Tiere: je Figur ein Netz. Jeder Punkt haengt an einem Knochen (Menschen, Stoffmon) oder weich an zweien (Rehe, Ziegen: uv = zweiter Knochen und sein Anteil). Alle teilen Material und Knochenspeicher
 import * as T from 'three/webgpu';
-import {Fn,attribute,varying,vec3,vec4,float,mat3,storage,uniform,positionLocal,positionPrevious,normalLocal,normalWorldGeometry,positionWorld,cameraPosition,cameraViewMatrix,normalize,dot,max,min,mix,pow,smoothstep,step,abs,clamp,reflect,length,uv} from 'three/tsl';
+import {Fn,attribute,varying,vec3,vec4,float,mat3,storage,uniform,positionLocal,positionPrevious,normalLocal,normalWorldGeometry,positionWorld,cameraPosition,normalize,dot,max,min,mix,pow,smoothstep,abs,clamp,reflect,length,uv} from 'three/tsl';
 import {W,U,lade} from './welt.js';
 import {S} from './schichten.js';
 import {netzLaden} from './netze.js';
 import {LAMPE,lampenAn,schalenLicht} from './gelaende.js';
 import {himmelFarbe,himmelGrob} from './himmel.js';
 import {stadt} from './stadt.js';
-export const figuren={liste:[],leucht:uniform(1),szene:null};   // szene = gerade gezeichneter Raum (Stadt oder Brennlabor)
+export const figuren={liste:[],leucht:uniform(1),szene:null};   // szene = gerade gezeichneter Raum (Stadt oder Labor)
 const PLATZ=2048;let N,D,jetzt,vorher,JB,VB,mat,naechst=0,flecken;
 const objekt=(v,k,art)=>uniform(v,art).onObjectUpdate(({object})=>object.userData[k]);
 function material(){

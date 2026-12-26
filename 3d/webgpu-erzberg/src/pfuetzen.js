@@ -1,7 +1,7 @@
 // Pfuetzen und nasses Pflaster: durchsichtige Schicht knapp ueber dem Boden, die Haeuser, Laternen und Himmel spiegelt
 import * as T from 'three/webgpu';
-import {Fn,If,Discard,min,uniform,vec2,vec3,vec4,float,int,positionWorld,positionView,positionLocal,positionPrevious,cameraPosition,cameraViewMatrix,normalize,reflect,length,dot,mix,max,abs,pow,smoothstep,clamp,interleavedGradientNoise,screenCoordinate,fract,varying} from 'three/tsl';
-import {W,U} from './welt.js';
+import {Fn,Discard,min,uniform,vec2,vec3,vec4,float,int,positionWorld,positionView,positionLocal,positionPrevious,cameraPosition,cameraViewMatrix,normalize,reflect,length,dot,mix,max,abs,pow,smoothstep,clamp,interleavedGradientNoise,screenCoordinate,fract} from 'three/tsl';
+import {U} from './welt.js';
 import {S,METER,nPack} from './schichten.js';
 import {G,pfuetzenMaske,basisNormale} from './gelaende.js';
 import {spiegelung} from './wasser.js';

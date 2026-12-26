@@ -1,4 +1,4 @@
-# Ausbau zum vollstaendigen Spiel: Schriftzuege, Herd, Tische, Aufsteller, Bus, Haltestelle, Schautafeln, Haufen, Kisten, Wimpel
+# Schriftzuege, Platten, Tisch, Bus, Haltestelle, Haufen, Kisten, Lampions und Wimpel
 import cv2
 from PIL import Image,ImageDraw,ImageFont
 from haeuser import *
@@ -42,37 +42,11 @@ def platte(M,f,p,w0,w1,layer,tint=(1,1,1),extra=0,rueck=True,raster=99): # Umris
     M.flaeche(f,p,layer,tint,raster=raster,w=w1,extra=extra);M.leibung(f,Polygon(p.exterior),w1,w0,layer,np.asarray(tint)*.8,aussen=True,teil=99)
     for r in p.interiors:M.leibung(f,Polygon(r),w1,w0,layer,np.asarray(tint)*.7,teil=99)
     if rueck:M.flaeche(f,p,layer,tint,raster=raster,w=w0,extra=extra,rueck=True)
-def kolben(u,v,s=1.):                          # Umriss eines Erlenmeyerkolbens (Fuss bei v)
-    h=[(.36,0),(.42,.03),(.43,.09),(.13,.66),(.13,.90),(.17,.92),(.17,.97)];p=[(x,y) for x,y in h]+[(-x,y) for x,y in h[::-1]];return Polygon([(u+x*s,v+y*s) for x,y in p])
-# ---------- Suppenkueche ----------
-def herd(M,x,y,z,g):
-    f=rahmen(x,y,z,g);b,t,h=1.30,1.10,.66;f=f.ab(-b/2,0,t/2);ob=[bogen(b*q,.10,.42,.40,.16,8) for q in (.28,.72)];v=Box(0,0,b,h)
-    for p in ob:v=v.difference(p)
-    M.flaeche(f,v,'ziegel',(1.02,.95,.92),raster=.4)
-    for p in ob:M.leibung(f,p,0,-.30,'ziegel',(.6,.45,.4),teil=.4);x0,y0,x1,y1=p.bounds;M.quad(f.p(x0,y0,-.14),f.p(x1,y0,-.14),f.p(x1,y1,-.14),f.p(x0,y1,-.14),'putz',(1,1,1),uv=[(x0*2.2,0),(x1*2.2,0),(x1*2.2,-1),(x0*2.2,-1)],extra=FEUER);bogenring(M,f,(x0+x1)/2,y0,x1-x0,y1-y0,.16,'ziegel',(1.05,1,1),breite=.10,vor=.012)
-    for a,c,d in ((F(f.p(b,0,0),-f.w,f.v),t,0),(F(f.p(0,0,-t),f.w,f.v),t,0),(F(f.p(b,0,-t),-f.u,f.v),b,0)):M.flaeche(a,Box(0,0,c,h),'ziegel',(1,.95,.92),raster=.45)
-    M.kasten(f,-.05,b+.05,h,h+.07,-t-.05,.05,'quader',(1.0,.97,.92),fase=.015,teil=.5);M.kasten(f,-.04,b+.04,-.1,.07,-t-.04,.04,'bruch',(1,1,1),fase=.015,ohne='v')
-    c=f.p(b/2,h+.07,-t/2);ku=FARBE['kupfer'];M.dreh(c,[(.0,.0),(.24,.01),(.40,.08),(.49,.22),(.50,.36),(.46,.48),(.435,.52),(.47,.545),(.475,.57),(.44,.575),(.42,.52),(.42,.44)],30,'kupfer',ku,extra=BLANK)
-    for s in (-1,1):M.rohr([c+f.u*s*(.47+.10*math.sin(a))+f.w*.14*math.cos(a)+v3(0,.46+.03*math.sin(a),0) for a in np.linspace(0,math.pi,9)],.016,'eisen',(.35,.36,.4),n=6)
-    return c
-def suppe(M,c,farbe=(.36,.16,.045)):          # Suppe im Kessel mit Gemuese und Kelle
-    r=np.random.default_rng(5);n=26;M.add([c+v3(0,.462,0)]+[c+v3(math.cos(a)*.425,.46,math.sin(a)*.425) for a in np.linspace(0,2*math.pi,n,endpoint=False)],(0,1,0),[(0,0)]*(n+1),sum([[0,(i+1)%n+1,i+1] for i in range(n)],[]),'putz',farbe,extra=LACK)
-    for i in range(15):a,q=r.uniform(0,6.28),.37*math.sqrt(r.random());s=r.uniform(.018,.032);M.kasten(F(c+v3(math.cos(a)*q,.462,math.sin(a)*q),(math.cos(a*3),0,math.sin(a*3)),(0,1,0)),-s,s,-.01,r.uniform(.006,.018),-s,s,'putz',[(1.05,.36,.05),(.30,.55,.10),(1.1,.85,.35)][i%3],fase=.004,ohne='v')
-def kelle(M,c):M.dreh(c+v3(.12,.45,.1),[(0,0),(.05,.01),(.07,.05),(.066,.05),(.045,.018),(0,.01)],12,'eisen',FARBE['chrom'],extra=BLANK);M.rohr([c+v3(.18,.49,.1),c+v3(.24,.66,.12),c+v3(.36,1.02,.17),c+v3(.40,1.05,.19)],.011,'eisen',FARBE['chrom'],n=6)
 def tisch(M,f,b,t,h,tint=(1,.95,.88)):
     M.kasten(f,-b/2,b/2,h-.05,h,-t/2,t/2,'planken',tint,fase=.008,quer=False,teil=.7)
     for u in (-b/2+.08,b/2-.08):
         for w in (-t/2+.08,t/2-.08):M.balken(f.p(u,-.02,w),f.p(u,h-.05,w),.07,.07,tint=(.9,.82,.75))
     for w in (-t/2+.08,t/2-.08):M.balken(f.p(-b/2+.08,h-.14,w),f.p(b/2-.08,h-.14,w),.04,.10,tint=(.9,.82,.75))
-def schale(M,p,r=.10,farbe=(.95,.9,.8),inhalt=None):
-    M.dreh(p,[(0,.0),(r*.45,.0),(r*.5,.012),(r*.9,.045),(r,.075),(r*.94,.077),(r*.84,.050),(r*.4,.022),(0,.018)],16,'putz',farbe,extra=LACK)
-    if inhalt:n=14;M.add([p+v3(0,.056,0)]+[p+v3(math.cos(a)*r*.86,.055,math.sin(a)*r*.86) for a in np.linspace(0,2*math.pi,n,endpoint=False)],(0,1,0),[(0,0)]*(n+1),sum([[0,(i+1)%n+1,i+1] for i in range(n)],[]),'putz',inhalt,extra=LACK)
-def aufsteller(M,x,y,z,g,text,h=.13,b=1.0,farbe=(.18,.34,.36)):   # Klapptafel
-    f=rahmen(x,y,z,g);k=.18
-    for s in (1,-1):
-        q=F(f.p(-b/2*s,0,.30*s),f.u*s,ein(f.v*1.0-f.w*s*k));M.kasten(q,0,b,.12,1.05,-.03,0,'lack',farbe,fase=.008);M.kasten(q,.04,b-.04,.20,.98,0,.012,'putz',(.10,.12,.12),ohne='w')
-        for u in (.03,b-.03):M.balken(q.p(u,0,-.01),q.p(u,1.10,-.01),.05,.045,tint=(.95,.85,.75))
-        for i,t_ in enumerate(text):schrift(M,q,t_,b/2,.78-i*.24,h,'putz',(1.5,1.45,1.3),w=.012,d=.003)
 # ---------- Bus der Linie 7 (Haubenbus) ----------
 def vorbau(M,f,pe,cr,W=1.08):                    # Haube, Kuehlergrill, Kotfluegel, Raeder, Lampen, Stossstangen (Bus und Feuerwehrauto)
     ch,sw=FARBE['chrom'],FARBE['schwarz'];P=lambda u,v,w:f.p(u,v,w)
@@ -130,26 +104,6 @@ def haltestelle(M,x,y,z,g):
         q=f if s>0 else F(f.o,-f.u,f.v);gr=(.02,.22,.09);M.flaeche(q,k(.29),'putz',FARBE['gelb'],raster=9,w=.05,extra=LACK);M.flaeche(q,k(.32).difference(k(.265)),'putz',gr,raster=9,w=.053,extra=LACK);schrift(M,q,'H',0,2.36,.27,'putz',gr,w=.052,d=.004,font='LiberationSans-Bold')
         M.flaeche(q,Box(-.36,1.66,.36,1.94),'putz',FARBE['gelb'],raster=9,w=.045,extra=LACK);schrift(M,q,'LINIE 7',0,1.80,.125,'putz',(.03,.03,.03),w=.045,d=.004,font='LiberationSans-Bold')
     M.leibung(f,k(.32),.053,-.053,'eisen',e,aussen=True,teil=9);M.leibung(f,Box(-.36,1.66,.36,1.94),.045,-.045,'eisen',e,aussen=True,teil=9)
-# ---------- Schautafeln am Weg des Salzes ----------
-def sinnbild(art):
-    kr=lambda x,y,r,n=20:Polygon([(x+r*math.cos(t),y+r*math.sin(t)) for t in np.linspace(0,2*math.pi,n,endpoint=False)]);L=[]
-    if art=='sonne':L=[kr(0,.04,.11)]+[Polygon([(math.cos(a-.10)*.15,.04+math.sin(a-.10)*.15),(math.cos(a)*.235,.04+math.sin(a)*.235),(math.cos(a+.10)*.15,.04+math.sin(a+.10)*.15)]) for a in np.arange(8)*math.pi/4]
-    elif art=='wind':
-        for y,l,r in ((.12,.20,.055),(.0,.27,.065),(-.12,.14,.05)):
-            t=np.linspace(-math.pi/2,math.pi*.75,14);L.append(LineString([(-.24,y)]+[(l-.08+r*math.cos(a),y+r+r*math.sin(a)) for a in t]).buffer(.016,quad_segs=2))
-    else:L=[Polygon([(0,.25),(.05,.13),(.12,.06),(.15,-.05),(.11,-.15),(0,-.20),(-.11,-.15),(-.15,-.05),(-.11,.04),(-.05,.02),(-.045,.13)]).difference(Polygon([(0,.02),(.05,-.06),(.04,-.13),(-.04,-.13),(-.05,-.06)]))]
-    return L
-def schautafel(M,x,y,z,g,titel,art):
-    from shapely.affinity import translate
-    f=rahmen(x,y,z,g);b=1.50;ho=(.95,.82,.70)
-    for s in (-1,1):M.balken(f.p(s*b/2,-.3,0),f.p(s*b/2,2.12,0),.11,.11,tint=ho);M.dreh(f.p(s*b/2,-.05,0),[(.17,0),(.14,.10),(.06,.14)],9,'bruch',(1,1,1))
-    M.kasten(f,-b/2+.04,b/2-.04,.86,1.92,-.03,.03,'planken',(.85,.72,.62),fase=.006,teil=.8)
-    for v in (.84,1.90):M.balken(f.p(-b/2,v,.02),f.p(b/2,v,.02),.06,.08,tint=ho)
-    p=Box(-.60,.95,.60,1.82);platte(M,f,p.buffer(-.03).buffer(.03),.03,.042,'putz',(1.28,1.20,.98),rueck=False,raster=.5);schrift(M,f,titel,0,1.70,.105 if len(titel)<10 else .088,'putz',(.16,.11,.07),w=.042,d=.003,weit=.09);M.flaeche(f,Box(-.50,1.605,.50,1.612),'putz',(.45,.30,.16),raster=9,w=.044)
-    for q in sinnbild(art):M.flaeche(f,translate(q,0,1.29),'putz',(.62,.26,.07),raster=9,w=.045)
-    for q in (-.5,.5):
-        for i in range(4):M.flaeche(f,Box(q-.085,1.42-i*.075,q+.085-(.05 if i%2 else 0),1.432-i*.075),'putz',(.55,.45,.34),raster=9,w=.044)
-    for s in (1,-1):a=ein(f.v*.45-f.w*s*.9);q=F(f.p(-(b/2+.16)*s,2.06,s*.34),f.u*s,a);M.kasten(q,0,b+.32,0,.40,-.03,0,'planken_grau',(.95,.88,.80),fase=.004,quer=False)
 # ---------- Haufen, Kleinkram ----------
 def haufen(M,x,y,z,r,h,layer='halde',tint=(1,1,1),saat=1,misch=None,flach=1.25,extra=0):   # misch: zweite Farbe in Flecken
     q=np.random.default_rng(saat);n,rings=28,9;P=[];U=[];I=[];TT=[];ph=q.random(8)*6.28
@@ -161,10 +115,6 @@ def haufen(M,x,y,z,r,h,layer='halde',tint=(1,1,1),saat=1,misch=None,flach=1.25,e
     P=np.array(P);t=np.array(I).reshape(-1,3);fn=np.cross(P[t[:,1]]-P[t[:,0]],P[t[:,2]]-P[t[:,0]]);nn=np.zeros_like(P)
     for k in range(3):np.add.at(nn,t[:,k],fn)
     M.add(P,nn/np.maximum(np.linalg.norm(nn,axis=1,keepdims=True),1e-9),U,I,layer,TT,extra)
-def steinchen(M,x,y,z,r,n,saat=2,g=(.03,.075),boden=None):  # einzelne Kiesel
-    q=np.random.default_rng(saat)
-    for i in range(n):
-        a,d,s=q.uniform(0,6.28),r*math.sqrt(q.random()),q.uniform(*g);px,pz=x+math.cos(a)*d,z+math.sin(a)*d;py=(boden(px,pz) if boden else y);M.dreh((px,py-s*.25,pz),[(0,0),(s*.8,s*.12),(s,s*.45),(s*.75,s*.85),(.0,s)],7,'kiesel',np.array((1,.95,.88))*q.uniform(.55,1.25),umf=.2)
 def kiste(M,x,y,z,g,b,t,h,inhalt=None,tint=(1.05,.95,.85)):  # offene Holzkiste, auf Wunsch gefuellt (Schicht, Farbe)
     f=rahmen(x,y,z,g).ab(-b/2,0,t/2);d=.022
     for i in range(2):v0,v1=h*i/2+.006,h*(i+1)/2-.006;M.kasten(f,0,b,v0,v1,-d,0,'planken',tint,fase=.004);M.kasten(f,0,b,v0,v1,-t,-t+d,'planken',tint,fase=.004);M.kasten(f,0,d,v0,v1,-t+d,-d,'planken',np.array(tint)*.92);M.kasten(f,b-d,b,v0,v1,-t+d,-d,'planken',np.array(tint)*.92)

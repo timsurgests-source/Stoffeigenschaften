@@ -6,7 +6,7 @@ import {loadCore} from './kern.js';
 import {FENSTER} from './fenster.js';
 import {N,sichern,lies,funde,punkte,fundDazu,urne,teamZurueck} from './stand.js';
 import {ALLTAG,TIPP,THEMA,HOCHGRAS} from './orte.js';
-import {O,auftrag,fortschrittZeigen,tafel,tafelZu,rede,melden,warte,punkt,zeichen} from './oberflaeche.js';
+import {O,auftrag,fortschrittZeigen,tafel,tafelZu,rede,warte,punkt,zeichen} from './oberflaeche.js';
 import {hilfe} from './buch.js';
 import {spiel,schau,nahSehen,formen} from './spiel.js';
 import {stadt,wechselSetzen} from './stadt.js';

@@ -1,6 +1,6 @@
 // Lebendige Kleinigkeiten: Flammen und Funkenflug, Rauch und Dampf, gluehende Spritzer, Dohlen, Fledermaeuse, fallende Birkenblaetter, Schmetterlinge, schwebender Staub, Goldfunken, Futter, Feuerwerk
 import * as T from 'three/webgpu';
-import {Fn,exp as exp_,vec2,vec3,vec4,float,attribute,varying,positionLocal,positionPrevious,positionView,positionWorld,normalLocal,cameraPosition,cameraViewMatrix,cameraProjectionMatrix,screenUV,mix,max,min,abs,sin,cos,fract,floor,smoothstep,pow,length,dot,cross,normalize,clamp,hash,instanceIndex,step,select,uniform,uniformArray,mod,int} from 'three/tsl';
+import {Fn,exp as exp_,vec2,vec3,vec4,float,attribute,varying,positionLocal,positionPrevious,normalLocal,cameraPosition,cameraViewMatrix,cameraProjectionMatrix,screenUV,mix,max,min,abs,sin,cos,fract,floor,smoothstep,pow,length,dot,cross,normalize,clamp,hash,instanceIndex,step,select,uniform,uniformArray,mod,int} from 'three/tsl';
 import {W,U,zufall,funkeln} from './welt.js';
 import {S} from './schichten.js';
 import {TZ,tiefeZu} from './wasser.js';

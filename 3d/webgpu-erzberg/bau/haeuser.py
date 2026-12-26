@@ -1,8 +1,8 @@
-# Haus-Typen fuer Glutheim: Mauern aus dunklem Basalt mit Einfassungen aus hellem Tuff, darueber Fachwerk, rote Ziegeldaecher mit Gauben, Lauben und Brennholz
+# Bausteine fuer Haeuser: Fenster, Tueren, Waende, Daecher, Gauben, Schornsteine und der allgemeine Haustyp haus()
 from netz import *
 from shapely.ops import unary_union
-WEISS=(1.75,1.72,1.62);GRUEN=(.34,.55,.42);BLAU=(.30,.48,.68);ROT=(.85,.26,.20);OCKER=(1.25,.95,.5);DUNKEL=(.55,.5,.46)
-TUFF=np.array((1.10,1.0,.88));HOLZ=np.array((.50,.41,.35));CREME=(1.12,1.0,.80);SAND=(1.16,.90,.58);TERRA=(1.02,.60,.42);GRAU=(.92,.92,.88);UP=np.array((0.,1.,0.))
+WEISS=(1.75,1.72,1.62);GRUEN=(.34,.55,.42);BLAU=(.30,.48,.68);ROT=(.85,.26,.20);DUNKEL=(.55,.5,.46)
+TUFF=np.array((1.10,1.0,.88));HOLZ=np.array((.50,.41,.35));CREME=(1.12,1.0,.80);SAND=(1.16,.90,.58);GRAU=(.92,.92,.88);UP=np.array((0.,1.,0.))
 def seiten(B,b,t):                     # Rahmen fuer Sued-, Nord-, Rueckseite zum Frontrahmen B
     return F(B.p(b,0,0),-B.w,B.v),F(B.p(0,0,-t),B.w,B.v),F(B.p(b,0,-t),-B.u,B.v)
 def fenster(M,f,u,v0,b,h,stich=None,tiefe=.17,farbe=WEISS,spr=(2,3),bank='quader',laden=None,licht=None,rahm=.065):

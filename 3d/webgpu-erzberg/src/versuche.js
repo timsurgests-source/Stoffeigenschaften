@@ -7,7 +7,7 @@ import {puff,spritzer,knall,blitzLicht} from './effekte.js';
 import {raumFarben as L} from './laborraum.js';
 import {V,dreh,Bau,Glasbau,Koerner,Dampf} from './stoffe.js';
 import {Flamme,Schein,Glutfunken,Blasen,flacker} from './feuer.js';
-import {lin,auf,bogen,misch,STAHL,LACK,MESSING,GUMMI,WEISS,HOLZ,ROT,Aufbau,stativ,klemme,brenner,wolle,mitZeit,Brenngut,Perlen,knick,punkt,kasten,einrahmen,glut} from './geraete.js';
+import {lin,auf,bogen,misch,STAHL,LACK,MESSING,GUMMI,HOLZ,ROT,Aufbau,stativ,klemme,brenner,wolle,mitZeit,Brenngut,Perlen,knick,punkt,kasten,einrahmen,glut} from './geraete.js';
 export {einrahmen};
 import {Ton} from './ton.js';
 const PI=Math.PI,WARM=[1,.60,.25],KOHLE=[.022,.018,.016],SPAN=[.56,.37,.19],CUO=[.017,.016,.018],KUPFER=[.93,.40,.21],SILBER=[.86,.86,.86],EISEN=[.40,.41,.43],GOLD=[1.0,.66,.17],MGO=[.84,.84,.82];
@@ -37,8 +37,6 @@ function glimmspan(A){
  return{setze(x,y,z,st,ab=.05){G.position.set(x,y,z);const q=.94+.06*Math.sin(W.t*5.3)*Math.sin(W.t*8.1);s.setze(ab,3.4*q);const t=punkt(G,-ab*l*.55,0,0),k=1-st;g1.setze(t.x,t.y+.001,t.z,.020,[1,.30,.05],1.0*q);f.setze(t.x,t.y-.003,t.z,st,.062*st*flacker(2,2),.0088,-.002+Math.sin(W.t*2.6)*.002,.003);f2.setze(t.x-.006,t.y-.005,t.z+.001,st*.8,.036*st*flacker(5,3),.0065,-.004,.002);g2.setze(t.x,t.y+.024,t.z,.13,[1,.62,.22],.42*st*flacker(3));ra.setze(()=>A.gruppe.localToWorld(V(t.x,t.y+.004,t.z)),.20*k,.13,.30);return t}}}
 // ---------- kleine Haufen Pulver, z. B. im Tiegel ----------
 function haufen(R,h,saat=5){const n=40,m=12,P=[0,h,0],I=[],q=zufall(saat),w=[...Array(5)].map(()=>[q()*6.3,(q()-.5)*620,(q()-.5)*620]);for(let j=1;j<=m;j++)for(let i=0;i<n;i++){const a=i/n*PI*2,r=R*j/m,x=Math.cos(a)*r,z=Math.sin(a)*r;let y=h*(1-(j/m)**1.7);for(const [b,c,d] of w)y+=Math.sin(x*c+z*d+b)*R*.018*(1-(j/m)**4);P.push(x,y,z)}for(let i=0;i<n;i++)I.push(0,1+(i+1)%n,1+i);for(let j=0;j<m-1;j++)for(let i=0;i<n;i++){const a=1+j*n+i,b=1+j*n+(i+1)%n;I.push(a,b,a+n,b,b+n,a+n)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();return g}
-// feuerfeste Platte
-const platte=(b,x,z,l=.13,t=.10)=>kasten(b,l,.009,t,.0025,V(x,.0045,z),[.52,.50,.46],.85,0);
 // Magnesiumband, haengt vom Ursprung nach unten; zt = 0 am unteren Ende. Dazu Flamme und blendendes Licht: brenne(p-Anteil 0…1, Staerke) liefert den Ort der Flamme
 function magnesiumband(A,g_,l,b=.0052,{licht=1,rest=0}={}){
  const g=new T.PlaneGeometry(b,l,2,44);g.translate(0,-l/2,0);{const q=g.attributes.position;for(let i=0;i<q.count;i++){const x=q.getX(i),y=q.getY(i),t=-y/l,w=t*2.6+.5;q.setXYZ(i,x*Math.cos(w)+.0030*Math.sin(t*5.2),y,x*Math.sin(w)+.0034*Math.sin(t*4.1))}g.computeVertexNormals()}

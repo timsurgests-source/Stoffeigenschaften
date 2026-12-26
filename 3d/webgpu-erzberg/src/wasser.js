@@ -2,7 +2,7 @@
 import * as T from 'three/webgpu';
 import {Fn,If,Loop,Break,vec2,vec3,vec4,float,texture,uniform,mix,max,min,dot,smoothstep,clamp,exp,pow,normalize,reflect,length,abs,fract,sin,positionLocal,positionWorld,positionView,positionPrevious,cameraPosition,cameraViewMatrix,cameraProjectionMatrix,cameraNear,cameraFar,screenUV,screenSize,screenCoordinate,interleavedGradientNoise,viewportTexture,viewportDepthTexture,varying,struct,select,attribute,depthToViewZ} from 'three/tsl';
 import {W,U,lade,entpacke} from './welt.js';
-import {himmelGrob,himmelFarbe,nebelFarbe} from './himmel.js';
+import {himmelGrob,himmelFarbe} from './himmel.js';
 import {G,LAMPE,bodenSchatten} from './gelaende.js';
 import {S} from './schichten.js';
 const Erg=struct({licht:'vec3',n:'vec3',r:'float'},'Wasser');

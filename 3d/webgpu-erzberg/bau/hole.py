@@ -2,15 +2,14 @@
 #   python3 -I bau/hole.py suche copper metal       Namen finden (englische Woerter; Zusatz art=textures, art=models oder art=hdris)
 #   ./bl/bin/python bau/hole.py schau name ...      Vorschaubilder nebeneinander -> schau.jpg (Name=Bildunterschrift)
 #   python3 -I bau/hole.py 1k name ...              laden -> ph/<name>/ (1k, 2k, 4k oder 8k; Oberflaechen samt Hoehenbild)
-#   python3 -I bau/hole.py schichten scans ...      alles, was Glutheim davon benutzt: schichten 75 MB, scans 140 MB, labor 65 MB, himmel 400 MB, baeume etwa 1,2 GB
+#   python3 -I bau/hole.py schichten scans ...      alles, was Erzberg davon benutzt: schichten 80 MB, scans 140 MB, labor 80 MB, himmel 60 MB
 import sys,os,json,urllib.request,concurrent.futures as cf
 API='https://api.polyhaven.com/'
-GRUPPEN=dict(                                    # was Glutheim davon benutzt (schichten.json, scans.mjs, labor_tex.py, zweige.py)
- schichten=('1k','bark_brown_02 burned_ground_01 clay_roof_tiles_03 cobblestone_floor_03 dark_rock forest_leaves_02 rock_wall_12 rock_wall_16 roof_slates_02 roof_slates_03 stony_dirt_path volcanic_rock_tiles'),
- scans=('1k','barrel_stove coast_land_rocks_02 coast_land_rocks_03 coast_rocks_05 dead_tree_trunk_02 fire_hydrant namaqualand_boulder_02 planter_box_01 rock_07 rock_09 tree_stump_01 wooden_crate_01 wooden_crate_02'),
+GRUPPEN=dict(                                    # was Erzberg davon benutzt (schichten.json, scan_tex.py, labor_scans.json und labor_tex.py, himmel.py)
+ schichten=('1k','castle_wall_slates cliff_side cobblestone_05 corrugated_iron forest_leaves_04 grey_roof_01 red_mud_stones rocky_gravel roof_slates_03 rusty_metal_02 sakura_bark slate_driveway'),
+ scans=('1k','barrel_03 bench_vice_01 boulder_01 coast_land_rocks_03 coast_rocks_05 dead_tree_trunk_02 fire_hydrant namaqualand_boulder_02 namaqualand_cliff_02 old_drill_press planter_box_01 portable_welding_cart rock_07 rock_09 rusted_wheel_rim_01 tree_stump_01 wooden_crate_01 wooden_crate_02'),
  labor=('1k','binder_notebook book_encyclopedia_set_01 brass_pot_01 bronze_whale_statue bunsen_burner ceramic_pot fancy_picture_frame_01 hanging_industrial_lamp industrial_pipe_lamp korean_fire_extinguisher_01 lambis_shell magnifying_glass_01 painted_wooden_cabinet_02 potted_plant_02 potted_plant_04 seadogs_compass vintage_grandfather_clock_01 vintage_microscope vintage_wooden_drawer_01 wooden_bookshelf_worn wooden_ladder_02 wooden_stool_01 wood_cabinet_worn_long wood_floor_worn wood_table_worn'),
- himmel=('8k','belfast_sunset_puresky kloofendal_48d_partly_cloudy_puresky kloppenheim_02_puresky kloppenheim_06_puresky'),   # dieselben Bilder wie im Salzhafen
- baeume=('1k','fern_02 fir_sapling_medium island_tree_02 periwinkle_plant pine_tree_01 tree_small_02'))
+ himmel=('8k','rocky_ridge_puresky'))             # nur der Morgenhimmel ist eigen, die anderen kommen aus dem Salzhafen
 def get(u,roh=False):
     r=urllib.request.Request(u,headers={'User-Agent':'asset-fetch/1.0'})
     for k in range(4):
