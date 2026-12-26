@@ -30,8 +30,8 @@ function blick(s,w){
 // Guten Platz in der Naehe des Forschers suchen: begehbar, freie Sicht fuer die Kamera, moeglichst Licht von vorn. von = dort steht das Stoffmon schon
 function platz(von){
  const h=spiel.held,L=[];if(von)L.push([von.x,von.z,.5]);for(const o of [0,.5,-.5,1,-1,1.6,-1.6,2.3,-2.3,3.1])for(const l of [2.1,1.8,2.5])L.push([h.pos.x+Math.sin(h.dreh+o)*l,h.pos.z+Math.cos(h.dreh+o)*l,-Math.abs(o)*.12]);
- let best=null;for(const [x,z,g] of L){const l=Math.hypot(x-h.pos.x,z-h.pos.z);if(!frei(x,z)||l<1.5||l>3||Math.abs(steh(x,z)-h.pos.y)>.6)continue;const s=V(x,steh(x,z),z),zh=Math.atan2(h.pos.x-x,h.pos.z-z);
-  for(const k of innerWidth<innerHeight?[.62,-.62,.45,-.45,.85,-.85,.3,-.3]:[1.15,-1.15,.85,-.85,1.5,-1.5,1.9,-1.9]){const b=blick(s,zh+k),wert=g+Math.min(1,b.frei)*3-(b.frei<.97?1.5:0)-b.stoer-(Math.abs(k)>1.8||Math.abs(k)<.4?.3:0)+.45*(Math.sin(b.w)*U.sonne.value.x+Math.cos(b.w)*U.sonne.value.z);if(!best||wert>best.wert)best={...b,wert,s,zh}}}
+ let best=null;for(const [x,z,g] of L){const l=Math.hypot(x-h.pos.x,z-h.pos.z);if(!frei(x,z)||l<1.5||l>3||Math.abs(steh(x,z)-h.pos.y)>.6)continue;const s=V(x,steh(x,z),z),zh=Math.atan2(h.pos.x-x,h.pos.z-z),zug=[.25,.5,.75,1].some(q=>betrieb.belegt(misch(h.pos.x,x,q),misch(h.pos.z,z,q),.35))?3:0;   // kein Wagen zwischen Forscher und Stoffmon
+  for(const k of innerWidth<innerHeight?[.62,-.62,.45,-.45,.85,-.85,.3,-.3]:[1.15,-1.15,.85,-.85,1.5,-1.5,1.9,-1.9]){const b=blick(s,zh+k),wert=g-zug+Math.min(1,b.frei)*3-(b.frei<.97?1.5:0)-b.stoer-(Math.abs(k)>1.8||Math.abs(k)<.4?.3:0)+.45*(Math.sin(b.w)*U.sonne.value.x+Math.cos(b.w)*U.sonne.value.z);if(!best||wert>best.wert)best={...b,wert,s,zh}}}
  return best||{...blick(V(h.pos.x+Math.sin(h.dreh)*2,h.pos.y,h.pos.z+Math.cos(h.dreh)*2),h.dreh+1.9),s:V(h.pos.x+Math.sin(h.dreh)*2,h.pos.y,h.pos.z+Math.cos(h.dreh)*2),zh:h.dreh+Math.PI};
 }
 const gehe=(a,b,d,n,h,dann)=>{bahn={a:a.clone(),b:b.clone(),d,n,h,t:0,dann}};

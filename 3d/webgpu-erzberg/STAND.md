@@ -45,7 +45,7 @@ Schritt 10 zu Ende bringen: volle Prüfliste (Abschnitt 8 im Auftrag), `LIZENZEN
 - Ein Versuch im Freien bekommt in `src/versuche.js` ein Feld `hof` (Ort, Drehung, Plätze der Leute). `src/labor.js` wechselt dann von selbst mit einer Blende auf den Hof und zurück (`hofWechsel`). Helle Lichter dort nachts abschwächen (`hl` im Thermitversuch), weil die Kamera nachts heller belichtet.
 - Laborraum bauen: `labor_tex.py`, `node ktx.mjs auftrag_labor.json`, `labor.py`, `node packen.mjs labor_roh/labor fertig/labor.netz`, `uebernehmen.sh`, `buendeln.mjs`. Der Raum hat eigene Oberflächenarten (`GLANZ MATT LICHT TAFEL LACK STEIN GLUT METALL` in `labor.py`), bei `GLUT` bestimmt der Rotwert die Helligkeit.
 - Die Grubenlampen im Stollen brennen auch am Tag (`lampenAn` in `src/gelaende.js`, `U.grube`), alle anderen Laternen nur abends und nachts (`U.lampen`).
-- Steht der Begegnungskamera etwas im Weg, das nicht auf der Laufkarte ist: in `IMWEG` (`src/orte.js`) eintragen.
+- Steht der Begegnungskamera etwas im Weg, das nicht auf der Laufkarte ist: in `IMWEG` (`src/orte.js`) eintragen. Den fahrenden Erzzug beachtet `platz` in `src/fang.js` selbst (`betrieb.belegt`).
 - **Tiere bauen:** `bash bau/neu.sh tiere`. Die Körper haben eine durchgehende Haut (`haut=` in `bau/tiere.py`: verschmilzt die Teile und mischt die Knochen weich), darum 14 Zahlen je Punkt statt 11 (`bau/figuren.mjs`) und zwei Knochen je Punkt (`src/figuren.js`). Alle Figuren zusammen dürfen höchstens 2048 Knochen haben (`PLATZ`), `rundum.js` meldet den Stand (zuletzt 1722).
 - **Ton bauen:** `./bl/bin/python bau/klang.py bau klang_roh fertig/klang` (25 s). Was es an Aufnahmen gibt, steht in `Q`; einige Klänge sind gerechnet (Magnet, Schichtglocke, Erz verladen).
 - **Nur einzelne Oberflächen neu:** `NUR=weg ./bl/bin/python bau/schichten.py`, danach `node ktx.mjs bau/auftrag_bilder.json 0/3` (auch `1/3`, `2/3`).
@@ -79,8 +79,15 @@ Schritt 10 zu Ende bringen: volle Prüfliste (Abschnitt 8 im Auftrag), `LIZENZEN
 - Das Stollenschild ist aus der Ferne schlecht lesbar. Am Museum und an der Bushaltestelle ist es sehr leise.
 - Hier nicht prüfbar: echtes iPad und Safari, echte Geschwindigkeit, wie der Ton klingt.
 
-## Arbeitsordner neu anlegen und prüfen
-Wie bei Glutheim (`3d/webgpu-glutheim/STAND.md`, Abschnitte „Arbeitsordner neu anlegen“ und „Prüfen“), nur mit `3d/webgpu-erzberg/bau/einrichten.sh`. Schon auf Welt 5 umgestellt und ohne Fehler gelaufen:
+## Arbeitsordner neu anlegen
+```
+bash 3d/webgpu-erzberg/bau/einrichten.sh <Arbeitsordner>                 # außerhalb des Projekts, etwa 1 Minute
+cd <Arbeitsordner> && PY=./bl/bin/python bash bau/neu.sh "$PWD" stadt    # lädt fehlende Vorlagen, baut Gelände, Stadt, Bäume und noch einmal die Stadt: gut 3 Minuten
+```
+Am 26.12.2026 in einem leeren Ordner ausprobiert: Es entsteht dieselbe Stadt (gleiche Laufkarte, gleiche Orte). Nur einzelne Teile gehen auch, siehe Kopf von `bau/neu.sh` (`seite` bündelt nur `src/` zu `probe.js`).
+
+## Prüfen
+Mehr dazu in `3d/webgpu-glutheim/STAND.md`, Abschnitt „Prüfen“. Schon auf Welt 5 umgestellt und ohne Fehler gelaufen:
 - `durch.js` (ganze Geschichte, 21 Aufträge, 25 s) und `rundum.js` (alles andere ansprechen, 40 s), jeweils über `stueck.js`
 - `speicher.js` (Spielstand, Wechsel zum bisherigen Erzberg und zurück, Bus) und `tippen.js 390 720` (63 echte Tipps)
 - Grafikspeicher in iPad-Größe: `node bau/pruefung/speicherbild.js webgpu-erzberg 1180 820 2 2` (mit `LAB=1` davor im Labor)
