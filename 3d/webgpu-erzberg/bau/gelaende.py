@@ -184,12 +184,12 @@ for i in range(n_-1):
         if fs[i:i+2,j:j+2].min()>45:continue
         a,b_,c_,d_=i*n_+j,i*n_+j+1,(i+1)*n_+j,(i+1)*n_+j+1;Fi+=[a,c_,b_,b_,c_,d_]
 u=np.unique(Fi);um=np.full(n_*n_,-1);um[u]=np.arange(len(u));V=np.stack([FX.ravel(),fy.ravel(),FZ.ravel(),0*fy.ravel(),0*fy.ravel()-1],1)[u];Fi=um[np.array(Fi)]
-# Netz des Stufenbergs: Ringe genau an den Kanten, jede Kante doppelt (eine fuer die Wand, eine fuer die Stufe), damit sie scharf bleibt
+# Netz des Stufenbergs (nie ueber die Bergmitte hinaus, sonst haengt die oberste Flaeche auf der anderen Seite in der Luft): Ringe genau an den Kanten, jede Kante doppelt (eine fuer die Wand, eine fuer die Stufe), damit sie scharf bleibt
 pw=np.concatenate([np.linspace(-1.9,-.62,46,endpoint=False),np.linspace(-.62,.62,232,endpoint=False),np.linspace(.62,1.75,42)]);ri=[(-5.,0,0.)]                                    # (Lage s, Wand?, Stufe + Anteil der Wandhoehe)
 for k_ in range(B_['n']):o=k_*ST_;ri+=[(o+.001,1,k_+.02),(o+WA_*.5,1,k_+.48),(o+WA_,1,k_+.96),(o+WA_+.01,0,k_+.97),(o+(WA_+ST_)/2,0,k_+.97),(o+ST_-.02,0,k_+.97)]
 ri+=[(B_['n']*ST_+30,0,B_['n']-.03),(B_['n']*ST_+120,0,B_['n']-.03)];BXs,BYs,BZs,BM=[],[],[],[]
 for p_ in pw:
-    q=np.linspace(-8,480,2400);rr=fuss(p_)-q;x_=B_['x']+rr*np.sin(p_);z_=B_['z']+rr*np.cos(p_);s_=np.maximum.accumulate(berg_s(x_,z_)+np.arange(2400)*1e-6);qq=np.interp([v[0] for v in ri],s_,q);rr=fuss(p_)-qq;BXs.append(B_['x']+rr*np.sin(p_));BZs.append(B_['z']+rr*np.cos(p_))
+    q=np.linspace(-8,480,2400);rr=fuss(p_)-q;x_=B_['x']+rr*np.sin(p_);z_=B_['z']+rr*np.cos(p_);s_=np.maximum.accumulate(berg_s(x_,z_)+np.arange(2400)*1e-6);qq=np.interp([v[0] for v in ri],s_,q);rr=np.maximum(fuss(p_)-qq,0);BXs.append(B_['x']+rr*np.sin(p_));BZs.append(B_['z']+rr*np.cos(p_))
 BX,BZ=np.array(BXs).T,np.array(BZs).T;S_=np.array([v[0] for v in ri])[:,None]*np.ones_like(BX);ausB=np.maximum(np.abs(BX),np.abs(BZ))-H
 gr=ganz(BX,BZ,h[np.clip(((BZ+H)*4).round().astype(int),0,N-1),np.clip(((BX+H)*4).round().astype(int),0,N-1)],ausB);BY=berg_y(S_,BX,BZ,np.where(ausB<0,14,gr));BY=np.where(S_<0,BY-4,BY)-np.where(ausB<3,.6,0);BM=np.array([v[1] for v in ri])[:,None]*np.ones_like(BX);BK=np.array([v[2] for v in ri])[:,None]*np.ones_like(BX)
 nr,nw=BX.shape;o=len(V);weg_=ausB<-9;V=np.vstack([V,np.stack([BX.ravel(),BY.ravel(),BZ.ravel(),BM.ravel(),BK.ravel()],1)]);I2=[]

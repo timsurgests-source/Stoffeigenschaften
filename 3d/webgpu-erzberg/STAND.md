@@ -57,6 +57,9 @@ Schritt 10 zu Ende bringen: volle Prüfliste (Abschnitt 8 im Auftrag), `LIZENZEN
 - Die Lichtberechnung der Stadt würfelt bei jedem Bau ein wenig. Zwei Bauten sind deshalb nie Byte für Byte gleich, auch wenn sich nichts geändert hat.
 - In Szenen `danach.push(…)` für alles, was im Dunkeln zurückgesetzt wird. Wer der Kamera im Weg steht, wird für die Einstellung unsichtbar.
 
+- Das Netz des Stufenbergs darf nicht über die Bergmitte hinausreichen (`bau/gelaende.py`, `np.maximum(fuss(p_)-qq,0)`), sonst hängt die oberste Fläche auf der anderen Seite in der Luft.
+- `src/kern.js` ist mit dem Hauptzweig vom 26.12.2026 (Pull Request 58) verglichen und unverändert.
+
 ## Fehler des Gerüsts, hier behoben (in Salzhafen und Glutheim noch da)
 - `bau/netz.py`, `rohr`: Der Querschnitt verdrehte sich an Knicken. Die Querachse wird jetzt mitgeführt.
 - `src/himmel.js`: Dichter Bodennebel lag nicht vor dem Himmel, Berge standen wie ausgeschnitten davor.
