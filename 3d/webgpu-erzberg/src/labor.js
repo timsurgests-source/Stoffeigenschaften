@@ -9,6 +9,7 @@ import {VERSUCHE,einrahmen} from './versuche.js';
 import {O,zeichen,blende,melden} from './oberflaeche.js';
 import {figuren,figurenTakt} from './figuren.js';
 import {himmelRuht} from './himmel.js';
+import {G} from './gelaende.js';
 import {spiel,schau} from './spiel.js';
 import {A as K} from './ablauf.js';
 import {Ton} from './ton.js';
@@ -122,8 +123,8 @@ function hofWechsel(){
  }).finally(()=>{wechselt=false;s.classList.remove('an');setTimeout(()=>{s.textContent='Das Hüttenlabor wird aufgeschlossen …'},500)});
 }
 function hofEnde(){draus=false;const f=spiel.dinge.find(d=>d.id==='hugo').f;f.pos.copy(merk.hugo.pos);f.dreh=merk.hugo.dreh;f.neu=true}
-// Im Raum braucht die Stadt weder Schattenkarte noch Himmelsbild: 70 MB weniger Grafikspeicher. Die Schattenkarte entsteht beim naechsten Bild der Stadt neu
-const stadtRuht=()=>{W.sonne.shadow.map?.setSize(1,1);himmelRuht(true)},stadtWacht=()=>{W.sonne.shadow.needsUpdate=true;himmelRuht(false)};
+// Im Raum braucht die Stadt weder Schattenkarte noch Himmelsbild noch Bodenkarten: 80 MB weniger Grafikspeicher. Beim naechsten Bild der Stadt entsteht alles von selbst neu
+const stadtRuht=()=>{W.sonne.shadow.map?.setSize(1,1);himmelRuht(true);for(const b of G.bilder){b.dispose();b.needsUpdate=true}},stadtWacht=()=>{W.sonne.shadow.needsUpdate=true;himmelRuht(false)};
 async function rein(){
  fensterBild();for(const l of LICHTER)merk[l]=U[l].value.clone?.()??U[l].value;
  const s=raum.szene;

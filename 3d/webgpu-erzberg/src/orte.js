@@ -9,7 +9,7 @@ export const LEUTE=[
 ];
 export const HAEUSER={zechenhaus:'Zechenhaus',huettenlabor:'Hüttenlabor',probierstube:'Probierstube',goldschmiede:'Goldschmiede',modellwerk:'Modell-Werkstatt',hochofen:'Hochofen',museum:'Bergbaumuseum',wertstoffhof:'Wertstoffhof'};
 // Schilder in der Reihenfolge des 2D-Spiels (t = eigener Text, weil Erzberg hier anders liegt als auf der 2D-Karte): Wegweiser am Markt, Haltestelle, Warnschild an der Erzhalde
-export const SCHILDER=[{n:'Wegweiser',x:-4.3,z:39.8,d:[.2,1],h:2.5,weit:3.4,t:['Geradeaus: Markt, Zechenhaus und Förderturm.','Rechts: Hüttenlabor, Modell-Werkstatt, Hammerwerk und über die Brücke zu Hochofen, Werkfeuerwehr und Wertstoffhof.','Links: Probierstube, Goldschmiede und Schmuckladen. Hinter den Häusern liegen Bergbaumuseum, Erzhalde und Stollen.']},{n:'Bushaltestelle',x:8.2,z:76.6,d:[-.5,-.85],h:2.2},{n:'Warnschild an der Erzhalde',x:-70.6,z:-3.6,d:[.5,.87],h:1.6}];
+export const SCHILDER=[{n:'Wegweiser',x:-4.4,z:37.3,d:[.2,1],h:2.5,weit:3.4,t:['Geradeaus: Markt, Zechenhaus und Förderturm.','Rechts: Hüttenlabor, Modell-Werkstatt, Hammerwerk und über die Brücke zu Hochofen, Werkfeuerwehr und Wertstoffhof.','Links: Probierstube, Goldschmiede und Schmuckladen. Hinter den Häusern liegen Bergbaumuseum, Erzhalde und Stollen.']},{n:'Bushaltestelle',x:8.2,z:76.6,d:[-.5,-.85],h:2.2},{n:'Warnschild an der Erzhalde',x:-70.6,z:-3.6,d:[.5,.87],h:1.6}];
 export const TRUHEN=[{x:-24,z:-66,d:[.2,1]},{x:68,z:-64,d:[-.6,.8]},{x:112,z:88,d:[-.8,-.6]}];
 // Stoffmon: wo sie leben und wie sie sich bewegen (huepf = kleine Spruenge, schweb = gleitet in der Luft, roll = rollt)
 export const MON=[
