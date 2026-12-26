@@ -2,7 +2,7 @@
 # Aufruf im Arbeitsordner. SCHNELL=1 laesst die eingerechneten Schatten weg (nur zum Ansehen)
 import numpy as np,json,os,sys,time,math,cv2
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-from kleines import *;from plan import *;import haeuser as hs,anlagen as an,ausbau as au,orte as ot,packen as pk
+from kleines import *;from plan import *;from modellofen import modellofen;import haeuser as hs,anlagen as an,ausbau as au,orte as ot,packen as pk
 from multiprocessing import Pool
 t0=time.time();h=np.load('welt_roh/h.npy');hb=np.load('welt_roh/h_bild.npy');SCHNELL=bool(os.environ.get('SCHNELL'));HB=json.load(open('welt_roh/hausboden.json'))   # h = begehbarer Boden, hb = gezeichneter Boden (ueber dem Stollen liegt der Berg)
 def boden(x,z,h=h):
@@ -121,6 +121,7 @@ au.haltestelle(M,8.2,boden(8.2,76.6),76.6,0);an.bank_(M,14.6,boden(14.6,75.6),75
 wegweiser(M,-4.3,boden(-4.3,39.8),39.8,'ERZBERG','ZECHENHAUS \u00b7 F\u00d6RDERTURM',(('H\u00dcTTENLABOR',24,-11),('MODELL-WERKSTATT',11,21),('HAMMERWERK',30,32),('HOCHOFEN',62,8),('WERKFEUERWEHR',58,30),('WERTSTOFFHOF',76,60),('PROBIERSTUBE',-22,-12),('GOLDSCHMIEDE',-22,0),('SCHMUCKLADEN',-22,14),('MUSEUM',-34,38),('ERZHALDE',-72,10),('STOLLEN',-53,-4)))
 for x,z,g,t_ in ((-70.6,-3.6,120,'ERZHALDE'),(-46.8,-59.4,130,'STOLLEN')):gebietstafel(M,rahmen(x,boden(x,z),z,g),t_,('Vorsicht! Hier leben','wilde Stoffmon.'))
 FUND['kupferdach']=ru((-24.4,boden(-24.4,38.4)+1.,38.4));FUND['hochofen']=ru((63.6,Y_HOF+1.1,-4.))
+INFO['modell']=ru(modellofen(M,60.95,3.5,Y_HOF))                 # Ottos Schnittmodell vom Hochofen (src/modellofen.js laesst es arbeiten)
 # ---------- Bus ----------
 M=teil('bus',30);bz=BUS['z'];p0,p1=v3(BUS['x']+3.4,boden(BUS['x']+3.4,bz),bz),v3(BUS['x']-3.4,boden(BUS['x']-3.4,bz),bz);f=F(p0,p1-p0,UP);f=F(p0,f.u,np.cross(np.cross(f.u,UP),f.u));au.bus(M,f);[LAMPEN.append([*f.p(6.62,1.0,s*.74).tolist(),.3]) for s in (-1,1)]
 # ---------- Was sich mit den Kapiteln aendert: vor_k<n> bis zum Abschluss, nach_k<n> danach ----------

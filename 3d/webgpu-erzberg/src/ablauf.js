@@ -15,6 +15,7 @@ import {funken} from './effekte.js';
 import {Ton,leiser} from './ton.js';
 import {labor} from './labor.js';
 import {fangTakt} from './fang.js';
+import {ofenTakt} from './modellofen.js';
 export const A={B:null,g:null,neu:false};const V=(x,y,z)=>new T.Vector3(x,y,z);
 let B=null,core=null,frei=false,war=false,z=null,fertig=[],feld=null,gesehen=0,szene=false;   // gesehen = Kapitel, das die Stadt gerade zeigt
 // Laeuft im Innern des 2D-Spiels: Stand der Welt 5 herausgeben, Toene und Stimmen nach draussen melden (das 2D-Spiel selbst bleibt unveraendert)
@@ -26,7 +27,7 @@ B.ton=v=>{if(SFX.on!==v)SFX.toggle();if(!v)TTS.stop()};
 const p0=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){if(!this.gemeldet){this.gemeldet=1;this.addEventListener('playing',()=>ruf('onStimme',true));for(const e of['pause','ended','error'])this.addEventListener(e,()=>ruf('onStimme',false))}return p0.apply(this,arguments)};
 const f0=c5Flush;c5Flush=()=>{if(!(B.halt&&B.halt()))f0()};B.flush=()=>f0();B.urkunde=()=>openScreen('c5end');   // neues Kapitel erst ansagen, wenn die 3D-Szene gelaufen ist
 ACT.auEnd=()=>{UI.screen=null;renderScreen();if(!(B.halt&&B.halt()))openScreen('c5end');return 'keep'};
-B.rede=()=>DLG;B.fenster=()=>UI.screen;B.ui=()=>UI;B.versuche=()=>EXPS5;B.ueberspringen=()=>finishAnim();
+B.hochofen={felder:HOFEN5,stoffe:HOFIT5};B.rede=()=>DLG;B.fenster=()=>UI.screen;B.ui=()=>UI;B.versuche=()=>EXPS5;B.ueberspringen=()=>finishAnim();
 B.begegne=sp=>{for(const ch in ENC){const l=encTable(ch).filter(e=>e[0]===sp);if(l.length){startEncounter(ch,l);return true}}return false};   // ein bestimmtes Stoffmon anlocken; false = noch kein passendes Futter in der Metallkartei
 B.stand=()=>{const k=c5Ch(),t=TASKS5.find(t=>t.ch===k&&!c5Done(t.id));return{kap:k,titel:CH5[Math.min(k,5)].n,kart:kart5Count(),kartN:KART5.length,mon:caughtC5(),monN:SP5.length,medal:S.c5.medal,wer:t?t.npc:''}};
 })();
@@ -41,7 +42,7 @@ export async function kernLaden(){
 O.kern=()=>frei&&B.busy();                                                                                                      // gerade ist ein Gespraech oder Fenster des Kerns offen
 // ---------- Jedes Bild: oeffnet oder schliesst sich im Kern etwas? ----------
 A.takt=()=>{
- if(!B)return;szenenTakt(W.dt);fangTakt(W.dt);if(frei&&!szene&&A.g.kap>gesehen&&!O.offen()&&!spiel.S.redet&&!spiel.fahrt&&!spiel.foto&&!labor.an)neuesKapitel();
+ if(!B)return;szenenTakt(W.dt);fangTakt(W.dt);ofenTakt(W.dt);if(frei&&!szene&&A.g.kap>gesehen&&!O.offen()&&!spiel.S.redet&&!spiel.fahrt&&!spiel.foto&&!labor.an)neuesKapitel();
  if(frei&&!labor.an&&B.fenster()==='lab5'&&!labor.kaputt)labor.betreten();
  const b=O.kern();if(b===war&&(b||!fertig.length))return;war=b;core.style.pointerEvents=b?'auto':'none';   // zweite Bedingung: Gespraech ging zwischen zwei Bildern auf und wieder zu
  if(b){O.hud.classList.remove('an');return}

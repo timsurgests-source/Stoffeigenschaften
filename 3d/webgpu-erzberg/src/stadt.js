@@ -21,6 +21,9 @@ const zimmer=Fn(([q,vt,z,an])=>{ // q = Ort auf der Fassade (m), vt = Blick im F
  const l=vec3(g.x.mul(.5),g.y.mul(.72),g.z.mul(.55)).sub(h),E=float(1).div(dot(l,l).add(.35));
  return wand.mul(U.himmel.mul(vec3(.17,.27,.52)).mul(exp(h.z.mul(-.55))).add(E.mul(an).add(.012)));   // am Tag faellt Himmelslicht durch das Fenster hinein
 });
+// Glut im Schnittmodell des Hochofens: h = Hoehe ueber dem Sockel in m, seite = 0 vorn bis 1 an den Raendern der Oeffnung. Am heissesten vor den Duesen, zum Schacht hin wird es dunkel
+export const ofenGlut=(h,seite)=>{const q=smoothstep(1.66,1.02,h).mul(.40).add(smoothstep(1.08,.64,h).mul(.46)).add(exp(h.sub(.585).div(.085).pow(2).negate()).mul(seite.pow(3)).mul(.30)).mul(U.ofen).toVar();
+ return mix(vec3(.55,.018,.002),mix(vec3(2.3,.50,.045),vec3(4.4,2.3,.80),smoothstep(.62,1.05,q)),smoothstep(.14,.62,q)).mul(smoothstep(.03,.40,q)).mul(U.fensterHell.mul(1.35).add(.08))};
 function material(){
  const m=new T.MeshStandardNodeMaterial({metalness:0}),P=positionWorld,ton=attribute('ton','vec4'),inf=attribute('info','vec4');
  const vT=varying(ton,'vTon'),vI=varying(inf,'vInfo');
@@ -59,6 +62,8 @@ function material(){
    If(art.equal(12),()=>{ // Erz: einzelne Koerner blitzen auf, wenn man sich bewegt
     const z=P.mul(44).toVar(),zc=floor(z).toIVec3().toVar(),h=k=>hash(zc.x.add(zc.y.mul(57)).add(zc.z.mul(1013)).add(k*77777)),h1=h(0).toVar(),korn=smoothstep(.27,.05,length(fract(z).sub(vec3(h(1),h(2),h(3)).mul(.4).add(.3)))),bl=pow(abs(sin(h1.mul(911).add(dot(V,vec3(23,17,29)).mul(1.7)))),8).mul(step(.70,h1)).mul(korn).mul(1.8),nah=smoothstep(16,4,length(P.sub(cameraPosition)));
     em.addAssign(vec3(1,.88,.78).mul(bl).mul(nah).mul(U.sonneFarbe.mul(.05).add(himmelGrob(vec3(0,1,0)).mul(.9)).add(LAMPE.mul(lampLicht(vI.z,vec3(.6))).mul(U.lampen))).mul(ao.mul(.7).add(.3)))});
+   If(art.equal(14),()=>{ // Schnittmodell innen: Schuettung und Duesen gluehen, die Schamotte (Schicht quader) wirft den Schein nur zurueck
+    const mo=stadt.info.modell||[0,0,0],h=P.y.sub(mo[1]).toVar(),xz=P.xz.sub(vec2(mo[0],mo[2])),stein=i.equal(L('quader'));em.addAssign(ofenGlut(h,abs(xz.y).div(length(xz).add(.01))).mul(c.mul(3).add(.10)).mul(stein.select(float(.16),float(1))).add(c.mul(vec3(1.7,.55,.13)).mul(exp(h.sub(.56).div(.34).pow(2).negate())).mul(U.ofen).mul(U.fensterHell.mul(1.35).add(.08)).mul(stein.select(float(.8),float(0)))))});
    If(art.equal(6).or(art.equal(7)).or(art.equal(13)),()=>{ // Autolack und Glasur (6), blankes Metall (7) und Goldader (13): spiegeln den Himmel
     const me=art.equal(6).select(float(0),float(1)).toVar(),w=S.r.sample(P.xz.add(P.y).mul(.31)).level(3).rg.sub(.5).mul(mix(.05,.10,me));n.assign(normalize(N.add(vec3(w.x,0,w.y))));const R=reflect(V,n).toVar(),co=clamp(dot(V,n).negate(),0,1),F=mix(float(.04).add(pow(float(1).sub(co),5).mul(.80)),float(1),me).toVar(),g0=vT.rgb.mul(2).toVar();
     const bo=vec3(.10,.085,.07).mul(U.sonneFarbe.g.mul(.22).add(.02)),him=mix(bo,himmelFarbe(normalize(vec3(R.x,max(R.y,.004),R.z))).min(6),smoothstep(-.12,.10,R.y)).mul(mix(.22,1,smoothstep(.15,.65,ao))).toVar(),so=pow(max(dot(R,U.sonne),0),mix(260,60,me)).mul(U.sonneFarbe).mul(mix(.35,.16,me)).mul(smoothstep(.3,.8,ao)),fl=mix(.90,1.06,g.r.mul(.5).add(f.g.mul(.5)));

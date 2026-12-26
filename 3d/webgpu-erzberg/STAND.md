@@ -24,6 +24,8 @@ Diese Datei reicht, um in einem neuen Chat weiterzumachen. Gearbeitet wird nur i
 
 12. **Weniger Grafikspeicher**: Vom Himmel bleibt nur das Bild der aktuellen Tageszeit im Speicher (`src/himmel.js`). Im Labor gibt die Stadt Schattenkarte und Himmelsbild frei, draußen gibt der Raum Oberflächen, Schattenkarten und Fensterblick frei (`stadtRuht`, `stadtWacht` in `src/labor.js`, `raumRuht` in `src/laborraum.js`). Alles entsteht beim nächsten Bild von selbst neu. Gemessen in iPad-Größe auf Stufe 2: Stadt 355 MB, Labor 371 MB (vorher bis zu 480 und 445).
 
+13. **Schnittmodell vom Hochofen** (`bau/modellofen.py` baut, was fest ist, `src/modellofen.js` bewegt den Rest): Es steht neben Otto an der Gießhalle. Während Ottos Aufgabe (Fenster `ofen5` im 2D-Spiel) steht die Kamera davor. Die fünf Felder hängen als Schilder an den Anschlüssen und lassen sich dort antippen. Zu jeder Frage fährt die Kamera an die passende Stelle: Koks vor den Düsen, Erz im Schacht, Schlacke auf dem Eisen. Vor der Aufgabe ist das Modell kalt und verweist auf Otto. Danach arbeitet es für immer: Erz und Koks sinken, unten glüht es, die Schlacke schwimmt auf dem Eisen, beide laufen in ihre Pfannen, der Kübel fährt. „Ansehen“ erklärt es auf drei Seiten mit Beschriftung.
+
 ## Als Nächstes
 Schritt 10 zu Ende bringen: volle Prüfliste (Abschnitt 8 im Auftrag), `LIZENZEN.md`, dann den Nutzer nach einem Pull Request fragen.
 
@@ -34,6 +36,7 @@ Schritt 10 zu Ende bringen: volle Prüfliste (Abschnitt 8 im Auftrag), `LIZENZEN
 - Was sich nach Kapitel k ändert, heißt in `bau/stadt.py` `vor_k…` und `nach_k…`; `wechselSetzen` schaltet es um.
 - Der Magnetkran trägt nur Eisen und Stahl, Kupfer und Aluminium liegen getrennt. Thermit brennt im Freien, alle halten Abstand.
 - Die Wandtafel im Labor zeigt „Vom Erz zum Metall“. Sie zeigt absichtlich nicht die Redoxreihe und nicht die Zeitleiste, denn das sind Aufgaben im Spiel.
+- **Der geprüfte Wald bleibt stehen:** `bau/baeume.py` übernimmt die Bäume aus `assets/baum.json` und lässt nur weg, was inzwischen zugebaut ist. Sonst würde jede kleine Änderung an der Stadt Hunderte Bäume verschieben. Mit `NEU=1` davor entsteht ein neuer Wald, danach alle Orte, Szenen und Begegnungen ansehen.
 - Pull Request nur auf ausdrückliches Ja des Nutzers. ElevenLabs kostet Guthaben und wird nur auf seinen Wunsch benutzt.
 
 ## Gut zu wissen
@@ -54,6 +57,7 @@ Schritt 10 zu Ende bringen: volle Prüfliste (Abschnitt 8 im Auftrag), `LIZENZEN
 - Zweige der Birken luftig lassen (`birkenzweig` in `bau/zweige.py`): Dichte Bündel sehen von weitem aus wie Riesenblätter.
 - **Nie zwei Flächen genau aufeinander legen**, mindestens 1 cm Abstand, sonst flimmern sie. Prüfen: erst `stadt.py`, dann `SCHNELL=1 ./bl/bin/python bau/pruefung/herkunft.py` und `ZEILEN=30 ./bl/bin/python bau/pruefung/deckung.py`. Das nennt Ort und Zeile der Ursache. Was übrig ist (Schienenstöße, Wandrippen, Unterseiten), hat auf beiden Flächen dieselbe Farbe und ist nicht zu sehen.
 - **Bilder der Zweige und Rinden neu:** `bash bau/neu.sh "$PWD" laub`. Fichte, Farn und Strauch entstehen aus den Bildern von Glutheim, die Birkenzweige sind gerechnet.
+- **Schnittmodell:** Innenmaße (`HOHL`) und Orte der Anschlüsse stehen in `bau/modellofen.py` und noch einmal in `src/modellofen.js` (`weite`, `ANSCHLUSS`), also immer beide ändern. Die Farbe der Glut nach der Höhe steht in `src/stadt.js` (`ofenGlut`). Die Kamera geht nie weiter als 6,2 m zurück, weil dahinter eine Birke hängt.
 - Die Lichtberechnung der Stadt würfelt bei jedem Bau ein wenig. Zwei Bauten sind deshalb nie Byte für Byte gleich, auch wenn sich nichts geändert hat.
 - In Szenen `danach.push(…)` für alles, was im Dunkeln zurückgesetzt wird. Wer der Kamera im Weg steht, wird für die Einstellung unsichtbar.
 
@@ -93,6 +97,7 @@ Mehr dazu in `3d/webgpu-glutheim/STAND.md`, Abschnitt „Prüfen“. Schon auf W
 - Grafikspeicher in iPad-Größe: `node bau/pruefung/speicherbild.js webgpu-erzberg 1180 820 2 2` (mit `LAB=1` davor im Labor)
 - Rechenlast an 16 Orten: Kopf von `bau/pruefung/zaehlen.js` · Lautstärke an 16 Orten und je Klang: Kopf von `bau/pruefung/ton.js`
 - Eine Begegnung ansehen: siehe Kopf von `bau/pruefung/begegnung.js`
+- Ottos Aufgabe am Schnittmodell ansehen: `node bau/pruefung/stueck.js 1180 820 4 "auf|2|stell('otto');A.B.ev(\"UI.of=null;openScreen('ofen5')\");for(let i=0;i<25;i++){vor(.1);await pause(4)}"`, das fertige Modell mit Kapitel 5 und `stell('modell')`
 - Eine Szene ansehen: `node bau/pruefung/stueck.js 700 430 4 'bild|3|await zu();await szene(5,2.6)'` zeigt die Szene nach Kapitel 4 nach 2,6 s
 - Versuche schnell ansehen, ohne Stadt: `FREI=.02,.98,.05,.95 node bau/pruefung/labor.js 560 400 'bild|zink|.5|mittag|'` (Name, Versuch, Fortschritt 0 bis 1, Tageszeit)
 - Im echten Spiel hält `labor.fest={an:true,x:'thermit',ph:'run',p:.4}` einen Versuch an einer Stelle fest

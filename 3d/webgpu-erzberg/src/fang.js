@@ -14,7 +14,7 @@ const V=(x,y,z)=>new T.Vector3(x,y,z),winkel=a=>Math.atan2(Math.sin(a),Math.cos(
 let E=null,f=null,m=null,t=0,ph='',pt=0,herz=0,nein=9,da=false,bahn=null,zurSeite=[],kam=null,zuHeld=0,schwung=4,rest=0,gross=1,hub=0,kartei=false;   // E = Begegnung des 2D-Spiels, f = Figur, S = ihr Platz, bahn = Weg, den sie gerade zuruecklegt
 export const fang={get an(){return !!E},get f(){return f},get kam(){return kam}};
 // Der Teil des Bildes neben (hochkant: ueber) dem Fenster des 2D-Spiels: links, rechts, oben, unten
-const feld=()=>{const w=innerWidth,h=innerHeight;return w>h?[.02,(w-14-Math.min(430,.44*w))/w-.015,.07,.96]:[.03,.97,.06,.49-16/h]};
+export const feld=()=>{const w=innerWidth,h=innerHeight;return w>h?[.02,(w-14-Math.min(430,.44*w))/w-.015,.07,.96]:[.03,.97,.06,.49-16/h]};
 // Was stoert zwischen Kamera und Ziel? Stark: der Erzzug oder die Laderampe; etwas: Dinge, um die man herumgehen muss (Karren, Kiste, Baum)
 const stoert=(p,q)=>{let k=0;for(let i=0;i<=14;i++){const x=misch(q.x,p.x,i/14),z=misch(q.z,p.z,i/14);if(betrieb.belegt(x,z,.3)||IMWEG.some(g=>Math.hypot(g[0]-x,g[1]-z)<g[2]))return 1.5;if(!frei(x,z))k=.5}return k};
 // Kamera in Richtung w vom Stoffmon aus: so nah, dass Stoffmon und Forscher zusammen in den freien Teil passen

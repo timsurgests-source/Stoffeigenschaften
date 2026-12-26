@@ -33,7 +33,7 @@ export const GERAEUSCHE=[
  ['dampf',6,.30,1,i=>[i.lok&&[i.lok[0],i.lok[1],i.lok[2],5,.6],i.gas&&[i.gas[0],i.gas[1],i.gas[2],16,.8]]],
  ['glut',12,.55,1,i=>[[i.abstich[0],i.abstich[1],i.abstich[2],15,i.guss||0]]],                        // Abstich: fluessiges Eisen laeuft durch die Rinne
  ['giessen',4,.20,.82,i=>[[i.brunnen[0],11,i.brunnen[2],4.5,1]]],                                     // Marktbrunnen
- ['flamme',4,.42,1,i=>[[i.hammer.esse[0],i.hammer.esse[1],i.hammer.esse[2],5,i.hammerAn||0]]],
+ ['flamme',4,.42,1,i=>[[i.hammer.esse[0],i.hammer.esse[1],i.hammer.esse[2],5,i.hammerAn||0],i.modell&&[i.modell[0],i.modell[1]+.6,i.modell[2],3,.55*(i.modellAn||0)]]],
 ];
 // hier klingen Schritte nach Holz: Schmuckladen, Buehne am Foerderturm, Bohlen am Gleis (x von, x bis, z von, z bis)
 export const HOLZ=[[-28.6,-21.8,6.9,15.6],[11.3,15.2,-25.6,-22.3],[-21.1,-18.4,-39.1,-36.4],[53.4,55.6,-39.1,-36.4]];

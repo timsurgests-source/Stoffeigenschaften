@@ -12,6 +12,10 @@ const teil=async(name,f)=>{try{sag(name+':',await f()||'gut')}catch(e){falsch(na
 for(const id of ['mira','aurelius','ben','lea'])await teil(id,async()=>{const h=await an(id),t=await reden();await aus(h,id);return t.join(' ').slice(0,110)});
 for(const d of spiel.dinge.filter(d=>d.art==='tuer'&&d.id!=='huettenlabor'))await teil('Tuer '+d.id,async()=>{const h=await an(d.id),t=box()?O.rede.innerText.replace(/\s+/g,' '):(await reden()).join(' ');if(box())await zu();await aus(h,d.id);if(!t)throw Error('kein Text');return t.slice(0,90)});
 for(const d of spiel.dinge.filter(d=>d.art==='schild'))await teil('Schild '+d.name,async()=>{const h=await an(d.id),t=box()?O.rede.innerText.replace(/\s+/g,' '):(await reden()).join(' ');if(box())await zu();await aus(h,d.id);if(!t)throw Error('kein Text');return t.slice(0,150)});
+// ---------- Ottos Schnittmodell: vor der Aufgabe verweist es auf Otto, danach erklaert es sich und zeigt die Beschriftung ----------
+for(const f of [0,1])await teil('Schnittmodell '+(f?'fertig':'still'),async()=>{
+ const p=K.S().c5.p,alt=p.ofen;p.ofen=f;vor(4);const h=await an('modell');await kurz(24);const n=[...document.querySelectorAll('#anschluesse button')].filter(b=>!b.classList.contains('weg')).length,t=[];for(let i=0;i<9&&box();i++){t.push(O.rede.innerText.replace(/\s+/g,' '));await pause(230);O.rede.click();await kurz()}
+ await aus(h,'Modell');vor(1);if(n!==5*f)falsch(n+' Schilder am Modell');if(document.getElementById('anschluesse'))falsch('Beschriftung bleibt stehen');if(!!modell.geloest()!==!!f)falsch('geloest?');p.ofen=alt;return t.length+' Seiten | '+t.join(' ').slice(0,130)});
 // ---------- Fenster der Leute, wenn alles geschafft ist ----------
 for(const [id,w] of [['hugo','svc5'],['sina','sort5'],['jasper','svc5'],['ada','svc5'],['otto','svc5'],['hedda','zeit5'],['frida','svc5'],['rudi','svc5'],['bus5','travel']])await teil(id,async()=>{const h=await an(id);await reden();const f=K.fenster(),t=DOK().querySelector('#screen h2')?.textContent;if(f!==w)throw Error('Fenster '+f);k('win-close');await aus(h,id);return t});
 // ---------- Liga-Trainer: Kampf bis zum Ende ----------

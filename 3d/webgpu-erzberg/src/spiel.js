@@ -18,6 +18,7 @@ import {A,stand,ziel} from './ablauf.js';
 import {Ton} from './ton.js';
 import {knoepfe} from './buch.js';
 import {tiereBau,tiereTakt} from './tiere.js';
+import {ofenBau,modell} from './modellofen.js';
 export const spiel={an:false,fahrt:null,foto:false};
 const V=(x,y,z)=>new T.Vector3(x,y,z),tasten=new Set(),joy={x:0,y:0},leute=[],tiere=[],dinge=[];
 const S={gier:.06,nick:.15,weit:4.5,ist:4.5,ruhe:0,redet:null,tempo:0,zeig:0,geh:null};let letzt=null;let held,nah=null;
@@ -39,6 +40,7 @@ export async function spielBau(szene,kern){
   const d=dazu({id:'truhe'+i,art:'truhe',nr:c.i,pos:g.position,hoehe:.8,r:2,stand:s,name:'Alte Truhe',tun:'Öffnen',auge:.9,offen:0,soll:0,oeffnen(){this.soll=1}});d.deckel=deckel;if(A.B.chestOpen(c.i)){d.weg=true;d.offen=d.soll=1}});
  for(const m of MON){const i=A.B.mons().find(q=>q.sp===m.sp),f=monFigur(m);f.pos.copy(auf(m.x,m.z));f.dreh=f.grund=Math.random()*6.28;tiere.push(f);dazu({id:m.sp,art:'mon',f,mon:i,selten:m.selten,pos:f.pos,hoehe:f.hoehe,r:m.selten?1.7:3.2,name:f.name===m.sp?i.n:i.evo,tun:'Ansehen'});pruef(m.sp,m.x,m.z)}
  for(const it of ALLTAG){const p=it.p(stadt.info);dazu({id:'fund_'+it.id,art:'alltag',it,pos:V(...p),hoehe:.55,r:it.r||2.2,name:it.n,tun:'Ansehen',auge:.45,kugel:!funde()[it.id]})}
+ ofenBau(szene);if(modell.an){const c=modell.mitte,s=[c.x-2.25,c.z];pruef('Schnittmodell',...s);dazu({id:'modell',art:'modell',pos:V(c.x-.4,c.y-.3,c.z),hoehe:2.9,r:2.4,stand:s,name:'Schnittmodell vom Hochofen',tun:'Ansehen',it:{blick:()=>modell.blick()},get text(){return modell.text()}})}
  kugelnBau(szene);tiereBau(held);eingabe();stand();W.takt.unshift(takt);
 }
 // Goldene Kugeln ueber Alltagsdingen, die noch nicht gefunden sind
@@ -95,13 +97,13 @@ function kameraZiel(dt){
  const r=V(Math.cos(S.gier),0,-Math.sin(S.gier)),hoch=misch(1.42,1.62,sanft(2,5,S.ist)),z=auge.clone();z.y+=hoch;if(s){z.lerp(s.pos.clone().setY(s.pos.y+s.hoehe*.8),.5*S.zeig);z.y-=.42*S.zeig}z.addScaledVector(r,.30*(1-(S.zeig||0)));
  const d=V(Math.sin(S.gier)*Math.cos(S.nick),Math.sin(S.nick),Math.cos(S.gier)*Math.cos(S.nick)),w=misch(S.weit,3.1,S.zeig||0),l=sicht(z,d,w);S.ist+=(l-S.ist)*(1-Math.exp(-dt*(l<S.ist?18:3.2)));const p=z.clone().addScaledVector(d,S.ist);p.y=Math.max(p.y,hoehe(p.x,p.z)+.28,.32);return {p,z};
 }
-// Stoffmon: huepfen in ihrer Gegend umher oder gleiten durch die Luft, dazwischen zeigen sie ihr Kunststueck
+// Stoffmon: huepfen in ihrer Gegend umher oder gleiten durch die Luft, dazwischen zeigen sie ihr Kunststueck. Steht der Forscher dabei, bleiben sie in seiner Reichweite
 function monTakt(f,dt){
  const m=f.m,p=f.pos;f.t-=dt;if(!f.sicht||f.regie)return;
  if(f.fest){f.dreh+=winkel(Math.atan2(held.pos.x-p.x,held.pos.z-p.z)-f.dreh)*(1-Math.exp(-dt*5));f.nach=null}
  else if(f.nach){const n=f.nach,u=Math.min(1,(n.u+=dt/n.dauer)),x=misch(n.a[0],n.b[0],u),z=misch(n.a[1],n.b[1],u);if(!frei(x,z)||Math.hypot(held.pos.x-x,held.pos.z-z)<.8)f.nach=null;else{p.x=x;p.z=z;f.hub=Math.abs(Math.sin(u*Math.PI*n.n))*.17}f.dreh+=winkel(Math.atan2(n.b[0]-n.a[0],n.b[1]-n.a[1])-f.dreh)*(1-Math.exp(-dt*6));if(u>=1)f.nach=null;if(!f.nach){f.hub=0;f.t=1+Math.random()*3}}
  else if(f.t<0){const k=Object.keys(f.akt).filter(n=>n!=='Idle');if(f.ziel==='Idle'&&Math.random()<.5){const n=k[Math.random()*k.length|0];f.spiele(n);f.t=f.akt[n].getClip().duration}
-  else{f.spiele('Idle');const a=Math.random()*6.283,r=Math.sqrt(Math.random())*m.r,b=[m.x+Math.cos(a)*r,m.z+Math.sin(a)*r],l=Math.hypot(b[0]-p.x,b[1]-p.z);if(l>.25&&frei(...b))f.nach={a:[p.x,p.z],b,u:0,n:Math.max(1,Math.round(l/.55)),dauer:Math.max(.6,l/(m.art==='schweb'?.7:.95))};else f.t=1}}
+  else{f.spiele('Idle');const a=Math.random()*6.283,r=Math.sqrt(Math.random())*m.r,b=[m.x+Math.cos(a)*r,m.z+Math.sin(a)*r],l=Math.hypot(b[0]-p.x,b[1]-p.z),fern=q=>Math.hypot(held.pos.x-q[0],held.pos.z-q[1])>(m.selten?1.4:2.9);if(l>.25&&frei(...b)&&(!fern(b)||fern([p.x,p.z])))f.nach={a:[p.x,p.z],b,u:0,n:Math.max(1,Math.round(l/.55)),dauer:Math.max(.6,l/(m.art==='schweb'?.7:.95))};else f.t=1}}
  const y=steh(p.x,p.z);f.fussY=y;p.y=y+(m.art==='schweb'?m.h+.09*Math.sin(W.t*1.7+m.x):f.hub||0);
 }
 let fuss=-1,merkZeit=0,lauf=0;

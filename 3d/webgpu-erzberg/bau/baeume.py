@@ -210,48 +210,58 @@ def standorte():
         if p.WEIDE[0]-r<x<p.WEIDE[1]+r and p.WEIDE[2]-r<z<p.WEIDE[3]+r:return False
         if -62-r<x<-44+r and -80<z<-50 or cv2.pointPolygonTest(np.float32(p.KESSEL),(float(x),float(z)),True)>-1.5-r:return False
         return all(math.hypot(x-(t[0]+t[3]*3.),z-(t[2]+t[4]*3.))>3.4+r for t in info['tueren'].values())
-    # Birken an Strassen, Plaetzen und in Gaerten (von Hand)
-    for i,(x,z,g) in enumerate(p.BIRKEN):
-        d=(an(frei,x,z),an(haus,x,z),an(strasse,x,z),an(ufer,x,z))
-        if d[0]<.35 or d[1]<.6 or d[3]<.3:print('Birke',i,(x,z),'steht schlecht: frei %.1f Haus %.1f Weg %.1f Ufer %.1f'%d)
-        setz('birke1' if d[1]<2.4 or i%4==1 else 'birke2' if i%5==2 and d[1]>4 else 'birke0',x,z,g*(.72 if d[1]<2.4 else .88))
-    # Wald: Fichten, dazwischen goldene Laerchen und Birken; am Rand junge Baeume. Unter dem Berg mehr Laerchen
-    for nr,(um,dichte) in enumerate(p.WALD):
-        U=np.array(um,float);ct=np.float32(U);fl=cv2.contourArea(ct);ziel=int(fl/100*dichte);k=0
-        for _ in range(ziel*30):
-            x,z=rng.uniform(U[:,0].min(),U[:,0].max()),rng.uniform(U[:,1].min(),U[:,1].max());rand=cv2.pointPolygonTest(ct,(float(x),float(z)),True)
-            if rand<-2.5 or abs(x)>127 or abs(z)>127 or an(wald,x,z)<.22 or an(steil,x,z)>.95 or an(ufer,x,z)<1.5 or an(strasse,x,z)<1.6 or (max(abs(x),abs(z))<119 and an(frei,x,z)<1.) or an(haus,x,z)<3 or not offen(x,z,1.5):continue
-            jung=rand<3.5 and rng.random()<.40
-            if nah(x,z,1.8 if jung else 2.4+1.6*rng.random()):continue
-            r=rng.random();b_=.50 if rand<5 else .16;l_=.34 if nr==4 else .17
-            if jung:setz('fichte0' if r<.45 else birke_() if r<.85 else 'laerche0',x,z,rng.uniform(.28,.60))
-            elif r<b_:setz(birke_(),x,z,rng.uniform(.78,1.12))
-            elif r<b_+l_:setz('laerche0',x,z,rng.uniform(.80,1.15))
-            else:setz('fichte%d'%(an(strasse,x,z)<5 or rng.random()<(.42 if rand<7 else .70)),x,z,rng.uniform(.74,1.10))
-            k+=1
-            if k>=ziel:break
-        print('Wald',nr,k,'von',ziel)
-    # Pionierbirken und kleine Laerchen auf den Stufen des Bergs und am Hang ueber der Bahn
-    k=0
-    for _ in range(9000):
-        x,z=rng.uniform(-126,126),rng.uniform(-127,-52);r=rng.random();s=rng.uniform(.20,.62)
-        if (an(berg,x,z)<.5 and an(wiese,x,z)+an(erde,x,z)*.5<.5) or an(steil,x,z)>.55 or an(ufer,x,z)<1.6 or an(strasse,x,z)<2.2 or an(frei,x,z)<.9 or an(haus,x,z)<3 or not offen(x,z,1.) or nah(x,z,3.4+3*rng.random()) or math.sin(x*.11+1.3)*math.sin(z*.13)+.4*math.sin(x*.31+z*.23)<-.1:continue
-        setz(birke_() if r<.66 else 'laerche0' if r<.88 else 'fichte0',x,z,s);k+=1
-        if k>=95:break
-    print('Pioniere',k)
-    # Farn im Wald, Straeucher an Raendern und Haeusern, Herbstastern an Hauswaenden und auf der Halde
-    def streu(a,n,ab_,x0,x1,z0,z1,ok,s0,s1,tief=.05,arten=None):
+    # Der gepruefte Wald bleibt stehen (assets/baum.json): Eine kleine Aenderung an der Stadt soll nicht jeden Baum verschieben. NEU=1 wuerfelt ihn neu, danach alle Orte ansehen
+    wald_=os.path.join(os.path.dirname(os.path.realpath(__file__)),'..','assets','baum.json')
+    if os.path.exists(wald_) and not os.environ.get('NEU'):
+        w=json.load(open(wald_))
+        for nr,x,_,z,s,dreh,*_ in w['orte']:
+            a=w['arten'][nr]
+            if s<{'bluete':.55,'busch1':.4}.get(a,0):continue                             # Pflanzkaesten folgen unten
+            if an(frei,x,z)<.2:print(a,(x,z),'weicht, der Platz ist jetzt bebaut');continue
+            setz(a,x,z,s,dreh,dict(farn=.03,busc=.10,blue=.08).get(a[:4],.06))
+    else:
+        # Birken an Strassen, Plaetzen und in Gaerten (von Hand)
+        for i,(x,z,g) in enumerate(p.BIRKEN):
+            d=(an(frei,x,z),an(haus,x,z),an(strasse,x,z),an(ufer,x,z))
+            if d[0]<.35 or d[1]<.6 or d[3]<.3:print('Birke',i,(x,z),'steht schlecht: frei %.1f Haus %.1f Weg %.1f Ufer %.1f'%d)
+            setz('birke1' if d[1]<2.4 or i%4==1 else 'birke2' if i%5==2 and d[1]>4 else 'birke0',x,z,g*(.72 if d[1]<2.4 else .88))
+        # Wald: Fichten, dazwischen goldene Laerchen und Birken; am Rand junge Baeume. Unter dem Berg mehr Laerchen
+        for nr,(um,dichte) in enumerate(p.WALD):
+            U=np.array(um,float);ct=np.float32(U);fl=cv2.contourArea(ct);ziel=int(fl/100*dichte);k=0
+            for _ in range(ziel*30):
+                x,z=rng.uniform(U[:,0].min(),U[:,0].max()),rng.uniform(U[:,1].min(),U[:,1].max());rand=cv2.pointPolygonTest(ct,(float(x),float(z)),True)
+                if rand<-2.5 or abs(x)>127 or abs(z)>127 or an(wald,x,z)<.22 or an(steil,x,z)>.95 or an(ufer,x,z)<1.5 or an(strasse,x,z)<1.6 or (max(abs(x),abs(z))<119 and an(frei,x,z)<1.) or an(haus,x,z)<3 or not offen(x,z,1.5):continue
+                jung=rand<3.5 and rng.random()<.40
+                if nah(x,z,1.8 if jung else 2.4+1.6*rng.random()):continue
+                r=rng.random();b_=.50 if rand<5 else .16;l_=.34 if nr==4 else .17
+                if jung:setz('fichte0' if r<.45 else birke_() if r<.85 else 'laerche0',x,z,rng.uniform(.28,.60))
+                elif r<b_:setz(birke_(),x,z,rng.uniform(.78,1.12))
+                elif r<b_+l_:setz('laerche0',x,z,rng.uniform(.80,1.15))
+                else:setz('fichte%d'%(an(strasse,x,z)<5 or rng.random()<(.42 if rand<7 else .70)),x,z,rng.uniform(.74,1.10))
+                k+=1
+                if k>=ziel:break
+            print('Wald',nr,k,'von',ziel)
+        # Pionierbirken und kleine Laerchen auf den Stufen des Bergs und am Hang ueber der Bahn
         k=0
-        for _ in range(n*60):
-            x,z=rng.uniform(x0,x1),rng.uniform(z0,z1)
-            if an(frei,x,z)<.35 or an(ufer,x,z)<.5 or an(steil,x,z)>.9 or not ok(x,z) or nah(x,z,ab_,arten or (a[:4],)):continue
-            setz(a,x,z,rng.uniform(s0,s1),tief=tief);k+=1
-            if k>=n:break
-        print(a,k,'von',n);return k
-    TP=np.array([(o[1],o[3]) for o in O if o[0][:4] in BAUM]);bei=lambda x,z:float(np.sqrt(((TP-(x,z))**2).sum(1).min()))
-    streu('farn',230,.9,-124,124,-124,126,lambda x,z:an(wald,x,z)>.45 and an(strasse,x,z)>.35 and .5<bei(x,z)<3.2,.75,1.35,.03)
-    for a,mal,s in (('busch0',84,(.55,1.2)),('busch1',62,(.5,1.1))):streu(a,mal,1.9,-118,118,-112,112,lambda x,z:an(strasse,x,z)>.9 and an(wiese,x,z)>.35 and offen(x,z,.3) and (an(haus,x,z)<2.6 or 1.2<bei(x,z)<3.4) and rng.random()<.6,*s,tief=.10,arten=('busc','blue'))
-    streu('bluete',70,1.3,-100,100,-66,84,lambda x,z:an(strasse,x,z)>.35 and .5<an(haus,x,z)<1.9 and an(wiese,x,z)>.30 and offen(x,z,.2),.6,1.05,.08,('blue','busc'))
+        for _ in range(9000):
+            x,z=rng.uniform(-126,126),rng.uniform(-127,-52);r=rng.random();s=rng.uniform(.20,.62)
+            if (an(berg,x,z)<.5 and an(wiese,x,z)+an(erde,x,z)*.5<.5) or an(steil,x,z)>.55 or an(ufer,x,z)<1.6 or an(strasse,x,z)<2.2 or an(frei,x,z)<.9 or an(haus,x,z)<3 or not offen(x,z,1.) or nah(x,z,3.4+3*rng.random()) or math.sin(x*.11+1.3)*math.sin(z*.13)+.4*math.sin(x*.31+z*.23)<-.1:continue
+            setz(birke_() if r<.66 else 'laerche0' if r<.88 else 'fichte0',x,z,s);k+=1
+            if k>=95:break
+        print('Pioniere',k)
+        # Farn im Wald, Straeucher an Raendern und Haeusern, Herbstastern an Hauswaenden und auf der Halde
+        def streu(a,n,ab_,x0,x1,z0,z1,ok,s0,s1,tief=.05,arten=None):
+            k=0
+            for _ in range(n*60):
+                x,z=rng.uniform(x0,x1),rng.uniform(z0,z1)
+                if an(frei,x,z)<.35 or an(ufer,x,z)<.5 or an(steil,x,z)>.9 or not ok(x,z) or nah(x,z,ab_,arten or (a[:4],)):continue
+                setz(a,x,z,rng.uniform(s0,s1),tief=tief);k+=1
+                if k>=n:break
+            print(a,k,'von',n);return k
+        TP=np.array([(o[1],o[3]) for o in O if o[0][:4] in BAUM]);bei=lambda x,z:float(np.sqrt(((TP-(x,z))**2).sum(1).min()))
+        streu('farn',230,.9,-124,124,-124,126,lambda x,z:an(wald,x,z)>.45 and an(strasse,x,z)>.35 and .5<bei(x,z)<3.2,.75,1.35,.03)
+        for a,mal,s in (('busch0',84,(.55,1.2)),('busch1',62,(.5,1.1))):streu(a,mal,1.9,-118,118,-112,112,lambda x,z:an(strasse,x,z)>.9 and an(wiese,x,z)>.35 and offen(x,z,.3) and (an(haus,x,z)<2.6 or 1.2<bei(x,z)<3.4) and rng.random()<.6,*s,tief=.10,arten=('busc','blue'))
+        streu('bluete',70,1.3,-100,100,-66,84,lambda x,z:an(strasse,x,z)>.35 and .5<an(haus,x,z)<1.9 and an(wiese,x,z)>.30 and offen(x,z,.2),.6,1.05,.08,('blue','busc'))
     for i,(x,y,z,g) in enumerate(json.load(open('welt_roh/kaesten.json'))):          # Pflanzkaesten: Astern, dazwischen kleine rote Straeucher
         for d in (-.27,.27):setz('bluete' if (i+(d>0))%3 else 'busch1',x+(d if g==90 else 0),z+(d if g==0 else 0),.50 if (i+(d>0))%3 else .27,tief=-.33)
     L=info['lampen'];aus=[]
