@@ -4,10 +4,11 @@ import * as T from 'three/webgpu';
 import {texture,uv} from 'three/tsl';
 import {W,U,klemm} from './welt.js';
 import {B,stimmung} from './bild.js';
-import {raum,raumBau,raumLicht,raumHell,raumSpiegel} from './laborraum.js';
+import {raum,raumBau,raumLicht,raumHell,raumSpiegel,raumRuht} from './laborraum.js';
 import {VERSUCHE,einrahmen} from './versuche.js';
 import {O,zeichen,blende,melden} from './oberflaeche.js';
 import {figuren,figurenTakt} from './figuren.js';
+import {himmelRuht} from './himmel.js';
 import {spiel,schau} from './spiel.js';
 import {A as K} from './ablauf.js';
 import {Ton} from './ton.js';
@@ -95,7 +96,7 @@ function fensterBild(){
  const c=W.kamera,F=raum.foto,t=Math.max(Math.tan(32*GRAD),1/c.aspect);c.fov=2*Math.atan(t)/GRAD;c.position.set(19.3,12.0,-5);c.up.set(0,1,0);c.lookAt(9.3,12.5,-5);c.updateProjectionMatrix();c.updateMatrixWorld();
  B.neustart();bilder(6);
  F.M.value.multiplyMatrices(c.projectionMatrix,new T.Matrix4().makeRotationFromQuaternion(c.quaternion).invert());
- if(!blitMat){blitMat=new T.NodeMaterial();blitMat.quelle=texture(B.taau._resolveRenderTarget.texture);blitMat.colorNode=blitMat.quelle.sample(uv());blitMat.quad=new T.QuadMesh(blitMat)}blitMat.quelle.value=B.taau._resolveRenderTarget.texture;W.R.setRenderTarget(F.t);blitMat.quad.render(W.R);W.R.setRenderTarget(null);
+ if(!blitMat){blitMat=new T.NodeMaterial();blitMat.quelle=texture(B.taau._resolveRenderTarget.texture);blitMat.colorNode=blitMat.quelle.sample(uv());blitMat.quad=new T.QuadMesh(blitMat)}blitMat.quelle.value=B.taau._resolveRenderTarget.texture;F.t.setSize(1280,800);W.R.setRenderTarget(F.t);blitMat.quad.render(W.R);W.R.setRenderTarget(null);
 }
 // alle Versuche einmal zeichnen, damit spaeter beim Auswaehlen nichts ruckelt
 function vorwaermen(){
@@ -114,23 +115,25 @@ function hofWechsel(){
   if(!zu)return;A?.weg();A=null;Ton.geraete(new Set,0);
   if(!draus){
    if(!hof){hof=new T.Group();hof.position.set(H.x,spiel.steh(H.x,H.z),H.z);hof.rotation.y=H.dreh;W.szene.add(hof);W.takt.unshift(dt=>{if(draus)takt(dt)})}hof.updateMatrixWorld(true);
-   draus=true;stadtLicht();W.raum=null;B.pass.scene=W.szene;W.zeitGesetzt(W.z);U.loch.value=0;Ton.raum('stadt');figuren.szene=W.szene;W.szene.add(figuren.flecken);
+   draus=true;stadtLicht();stadtWacht();W.raum=null;B.pass.scene=W.szene;W.zeitGesetzt(W.z);U.loch.value=0;Ton.raum('stadt');figuren.szene=W.szene;W.szene.add(figuren.flecken);
    const hu=spiel.dinge.find(d=>d.id==='hugo').f;merk.hugo={pos:hu.pos.clone(),dreh:hu.dreh};for(const [f,[x,z]] of [[spiel.held,H.leute.held],[hu,H.leute.hugo]]){hof.localToWorld(f.pos.set(x,0,z));f.pos.y=spiel.steh(f.pos.x,f.pos.z);f.dreh=Math.atan2(hof.position.x-f.pos.x,hof.position.z-f.pos.z);f.neu=true;f.spiele('Idle')}spiel.held.umzug(W.szene);U.held.value.copy(spiel.held.pos);
-  }else{hofEnde();raumAn();const f=spiel.held;figuren.szene=raum.szene;raum.szene.add(figuren.flecken);f.pos.set(1.02,0,1.66);f.dreh=2.62;f.umzug(raum.szene);Ton.raum('labor')}
+  }else{hofEnde();raumAn();stadtRuht();const f=spiel.held;figuren.szene=raum.szene;raum.szene.add(figuren.flecken);f.pos.set(1.02,0,1.66);f.dreh=2.62;f.umzug(raum.szene);Ton.raum('labor')}
   war='';folgen();kameraStart();if(draus)Object.assign(kam,blickZiel(),{d:9.5,g:.35});B.neustart();bilder(3);await W.R.backend.device.queue.onSubmittedWorkDone();
  }).finally(()=>{wechselt=false;s.classList.remove('an');setTimeout(()=>{s.textContent='Das Hüttenlabor wird aufgeschlossen …'},500)});
 }
 function hofEnde(){draus=false;const f=spiel.dinge.find(d=>d.id==='hugo').f;f.pos.copy(merk.hugo.pos);f.dreh=merk.hugo.dreh;f.neu=true}
+// Im Raum braucht die Stadt weder Schattenkarte noch Himmelsbild: 70 MB weniger Grafikspeicher. Die Schattenkarte entsteht beim naechsten Bild der Stadt neu
+const stadtRuht=()=>{W.sonne.shadow.map?.setSize(1,1);himmelRuht(true)},stadtWacht=()=>{W.sonne.shadow.needsUpdate=true;himmelRuht(false)};
 async function rein(){
  fensterBild();for(const l of LICHTER)merk[l]=U[l].value.clone?.()??U[l].value;
  const s=raum.szene;
  if(!tisch){tisch=new T.Group();tisch.position.set(1.60,.90,0);tisch.rotation.y=Math.PI/2;s.add(tisch);tisch.updateMatrixWorld(true);raum.takt.push(takt);for(const l of [raum.sonne,raum.lampe])l.shadow.camera.layers.enable(2)}
- raumAn();raumSpiegel();umzug(true);war='';O.lab.classList.add('da');kameraStart();
+ raumAn();stadtRuht();raumSpiegel();umzug(true);war='';O.lab.classList.add('da');kameraStart();
  if(!labor.warm){vorwaermen();labor.warm=true}B.neustart();bilder(3);await W.R.backend.device.queue.onSubmittedWorkDone();kameraStart();
 }
 function raus(){
  Ton.geraete(new Set,0);Ton.raum('stadt');A?.weg();A=null;k={ph:'list'};O.lab.classList.remove('an','da','lauf');const c=K.core;c.classList.remove('rand','lauf');c.contentDocument.body.classList.remove('rand');if(draus)hofEnde();stadtLicht();
- umzug(false);W.raum=null;B.pass.scene=W.szene;W.zeitGesetzt(W.z);spiel.drin=false;schau(null,true);
+ umzug(false);stadtWacht();raumRuht();W.raum=null;B.pass.scene=W.szene;W.zeitGesetzt(W.z);spiel.drin=false;schau(null,true);
 }
 // Betreten, sobald das 2D-Spiel sein Laborfenster oeffnet. Laesst sich der Raum nicht laden, bleibt das Fenster des 2D-Spiels: Forschen geht dann trotzdem
 async function betreten(){

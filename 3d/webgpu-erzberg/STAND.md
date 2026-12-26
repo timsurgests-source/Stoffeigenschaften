@@ -22,6 +22,8 @@ Diese Datei reicht, um in einem neuen Chat weiterzumachen. Gearbeitet wird nur i
 
 11. **Aufgeräumt und nachgebessert**: Nicht mehr benutzte Teile aus Glutheim und Salzhafen sind entfernt (gut 900 Zeilen, vier Bauskripte, `src/wellen.js`). Doppelt liegende Flächen haben jetzt mindestens 1 cm Abstand (sichtbar überlappend 32 → 5 m²). Fuß der Kesselwand ist ein weicher Schuttfuß ohne Zacken, die Goldader ist weißer Quarz mit Gold, das Erz glitzert fein und rund. Goldene Kugeln schweben dicht über ihrem Ding (`k` in `ALLTAG`).
 
+12. **Weniger Grafikspeicher**: Vom Himmel bleibt nur das Bild der aktuellen Tageszeit im Speicher (`src/himmel.js`). Im Labor gibt die Stadt Schattenkarte und Himmelsbild frei, draußen gibt der Raum Oberflächen, Schattenkarten und Fensterblick frei (`stadtRuht`, `stadtWacht` in `src/labor.js`, `raumRuht` in `src/laborraum.js`). Alles entsteht beim nächsten Bild von selbst neu. Gemessen in iPad-Größe auf Stufe 2: Stadt 355 MB, Labor 371 MB (vorher bis zu 480 und 445).
+
 ## Als Nächstes
 Schritt 10 zu Ende bringen: volle Prüfliste (Abschnitt 8 im Auftrag), `LIZENZEN.md`, dann den Nutzer nach einem Pull Request fragen.
 
@@ -66,6 +68,8 @@ Schritt 10 zu Ende bringen: volle Prüfliste (Abschnitt 8 im Auftrag), `LIZENZEN
 - `src/fenster.js`: In der Tabelle im Laborheft brachen auf schmalen Handys „vorher“ und „rostbraun“ mitten im Wort um. Die Meldungen oben (`.toast`, `#meldung`) waren nur halb so breit wie möglich.
 - `bau/packen.py`, `innen`: Messpunkte für das Licht lagen in Mulden manchmal hinter der eigenen Fläche (schwarze Flecken).
 - `bau/neu.sh`: bricht jetzt beim ersten Fehler ab (`set -eo pipefail`).
+- `src/himmel.js`: Jede besuchte Tageszeit blieb mit 37 MB im Grafikspeicher liegen. `src/start.js`: Die Zeichenfläche hatte einen unbenutzten Tiefenpuffer (9 MB auf dem iPad), jetzt `depth:false`.
+- `src/labor.js`: Stadt und Labor hielten ihre großen Bilder gleichzeitig im Speicher (siehe Punkt 12 oben).
 - `src/spiel.js`: In engen Gängen verschwand der Forscher bei Begegnungen, weil die Folgekamera zu nah war.
 
 ## Bekannte Schwächen
@@ -76,6 +80,7 @@ Schritt 10 zu Ende bringen: volle Prüfliste (Abschnitt 8 im Auftrag), `LIZENZEN
 Wie bei Glutheim (`3d/webgpu-glutheim/STAND.md`, Abschnitte „Arbeitsordner neu anlegen“ und „Prüfen“), nur mit `3d/webgpu-erzberg/bau/einrichten.sh`. Schon auf Welt 5 umgestellt und ohne Fehler gelaufen:
 - `durch.js` (ganze Geschichte, 21 Aufträge, 25 s) und `rundum.js` (alles andere ansprechen, 40 s), jeweils über `stueck.js`
 - `speicher.js` (Spielstand, Wechsel zum bisherigen Erzberg und zurück, Bus) und `tippen.js 390 720` (63 echte Tipps)
+- Grafikspeicher in iPad-Größe: `node bau/pruefung/speicherbild.js webgpu-erzberg 1180 820 2 2` (mit `LAB=1` davor im Labor)
 - Rechenlast an 16 Orten: Kopf von `bau/pruefung/zaehlen.js` · Lautstärke an 16 Orten und je Klang: Kopf von `bau/pruefung/ton.js`
 - Eine Begegnung ansehen: siehe Kopf von `bau/pruefung/begegnung.js`
 - Eine Szene ansehen: `node bau/pruefung/stueck.js 700 430 4 'bild|3|await zu();await szene(5,2.6)'` zeigt die Szene nach Kapitel 4 nach 2,6 s

@@ -64,13 +64,15 @@ function wandMaterial(A_,N_,tafelT){
 // ---------- Fensterform: 1 innen, 0 aussen, weicher Rand w. p = (z,y) in der Fensterebene ----------
 export const fensterMaske=(z,y,w)=>{let s=float(0);for(const [m,b] of raum.info.fenster){const d=z.sub(m),{br,fh,st}=raum.info,r=(b*b/4+st*st)/(2*st),my=br+fh-r;
  s=s.add(smoothstep(w,w.negate(),abs(d).sub(b/2-.05)).mul(smoothstep(w.negate(),w,y.sub(br+.05))).mul(smoothstep(w,w.negate(),length(vec2(d,y.sub(my))).sub(r-.05))))}return s};
+// Solange man draussen ist, gibt der Raum Oberflaechen und Schattenkarten frei (55 MB). Beim naechsten Betreten entstehen sie von selbst neu
+export function raumRuht(){for(const t of raum.bilder){t.dispose();t.needsUpdate=true}for(const l of [raum.sonne,raum.lampe])l.shadow.map?.setSize(1,1);raum.foto.t.setSize(1,1)}
 // ---------- Aufbau ----------
 let bau=null;export const raumBau=()=>bau||=bauen().catch(e=>{bau=null;throw e});
 async function bauen(){
  const nr=i=>String(i).padStart(2,'0'),alle=e=>Promise.all([...Array(13).keys()].map(i=>ktxBild(`labor/${nr(i)}_${e}.ktx2`,.3)));
  const [N,inf,a,n]=await Promise.all([netzLaden('labor.netz',1),lade('labor.json','json'),alle('a'),alle('n')]);raum.info=inf;skala=vec3(...inf.skala);
  const s=raum.szene=new T.Scene();s.name='Huettenlabor';s.background=new T.Color(0);
- raum.kreide=kreideTafel();const mat=wandMaterial(texture(stapel(a,T.SRGBColorSpace)),texture(stapel(n,T.NoColorSpace)),texture(raum.kreide.t));
+ raum.kreide=kreideTafel();const b=raum.bilder=[stapel(a,T.SRGBColorSpace),stapel(n,T.NoColorSpace)],mat=wandMaterial(texture(b[0]),texture(b[1]),texture(raum.kreide.t));
  const m=netzSetzen(new T.Mesh(N.raum,mat));m.castShadow=m.receiveShadow=true;m.matrixAutoUpdate=false;m.name='Laborraum';s.add(m);raum.netz=m;raum.tischLicht=tischLicht(m,inf.skala);
  // Sonne durch die Fenster, Tischlampe, Brennerflamme
  const so=raum.sonne=new T.DirectionalLight(0xffffff,1);so.castShadow=true;so.shadow.mapSize.setScalar(2048);so.shadow.radius=2.2;so.shadow.normalBias=.012;so.shadow.bias=-.0004;Object.assign(so.shadow.camera,{left:-3.1,right:3.1,top:2.9,bottom:-2.7,near:.5,far:14});so.target.position.set(1.9,1.0,0);s.add(so,so.target);
