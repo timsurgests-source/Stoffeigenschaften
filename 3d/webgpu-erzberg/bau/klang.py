@@ -2,12 +2,16 @@
 #   python3 -I klang.py hol ROH [teil/anzahl]     Aufnahmen holen, jede in einen eigenen Ordner ROH/<name>/
 #   python  klang.py bau ROH ZIEL                 schneiden, entrauschen, Schleifen bauen, Fehlendes erzeugen, als MP3 sichern (numpy, scipy, ffmpeg)
 import sys,os,subprocess,json,urllib.parse
-R='Red_Library_';C='Designers-Choice-Collection-'
+R='Red_Library_';C='Designers-Choice-Collection-';G='GOLD_TAPE_'
 Q={ # Name: (Sammlung auf archive.org, Datei)
-'feuer':(R+'Fire','R09-67-Small Crackling Fire.wav'),'feuer2':(C+'Fire','FIRE/BURNING/FIREBurn-Samsung Galaxy Smartphone, CU_Campfire Crackling_Nicholas Judy_TDC.wav'),'flamme':(R+'Fire','R09-61-Steady Flames.wav'),
-'bach2':(R+'Water_2','R23-39-Small Stream or River.wav'),'muehlrad':(R+'Water_2','R29-22-Waterwheel Turns and Splashes.wav'),
-'dampf':(R+'Air_Industry','R19-37-Steam Hiss.wav'),'turmuhr':('GOLD_TAPE_19_20_Bells_Buzzers','G19-15-Single Clock Tower Hits.wav'),'fall':(R+'Water_2','R29-21-Waterwheel - Falling Water Sprays.wav'),'feuerglocke':('GOLD_TAPE_19_20_Bells_Buzzers','G19-06-School or Fire House Bell.wav'),
-'hund':(R+'Animals_Dogs','R29-50-Medium Dog Barks.wav'),'hecheln':(R+'Animals_Dogs','R01-19-Dog Panting.wav'),'kraehe2':(C+'Birds',"BIRDS/CROW/BIRDCrow-Samsung Galaxy Smartphone, CU and Distant_American, Cawing, Faint Cicada Hiss_The Designer's Choice_GNRL1.wav"),'fluegel':(R+'Animals_Birds','R21-40b-Bird Wings Flapping.wav'),'eule':(R+'Animals_Birds','R01-27-Great Horned Owl Hoot.wav'),
+'ofen':(R+'Ambience_3','R22-40-Factory Ambience - Large Furnace.wav'),'flamme':(R+'Fire','R09-61-Steady Flames.wav'),'thermit':(R+'Air_Industry','R30-16-Gas Flame Hisses and Sputters.wav'),'dampf':(R+'Air_Industry','R19-37-Steam Hiss.wav'),
+'loren':(R+'Carts','R29-10-Large Cart or Ore Car Roll By.wav'),'loren2':(R+'Carts','R29-17-Huge Industrial Metal Ore Cart.wav'),'lok':(G+'47_48_49_Trains','G47-04-Steam Train Starts.wav'),'pfiff':(G+'47_48_49_Trains','G48-09-Foreign Steam Train Whistle.wav'),'fernzug':(G+'47_48_49_Trains','G48-07-Distant Steam Train Whistle.wav'),
+'hammer':(R+'Metal','R27-37-Metal Clanks and Hits.wav'),'hammer2':(G+'16_17_18_Ambience','G16-10-Factory-Pounding Metal.wav'),'schrott':(R+'Metal','R09-22-Metal Banging and Clanging.wav'),'kran':(G+'16_17_18_Ambience','G16-09-Factory-Overhead Crane.wav'),
+'seil':(R+'Machines_2','R20-11-Machine with Squeaking Metal Wheels.wav'),'seil2':(R+'Machines_2','R18-32-Distant Machine in Factory.wav'),'hacke':(R+'Tools','R28-57-Dig Tunnel with Pick and Shovel.wav'),'bruch':(R+'Foley_Props_4','R26-22-Hitting Objects on Stone Wall with Breakage.wav'),
+'schicht':(R+'Bells_Horns_Whistles','R04-42-Deep Bell.wav'),'schicht2':(R+'Bells_Horns_Whistles','R04-35-Brass Bell.wav'),'turmuhr':(G+'19_20_Bells_Buzzers','G19-15-Single Clock Tower Hits.wav'),
+'fluss':(R+'Water_1','R18-25-Heavy Running Stream.wav'),'muehlrad':(R+'Water_2','R29-22-Waterwheel Turns and Splashes.wav'),'wald':(C+'Ambiences',"AMBIENCES/RURAL/AMBRurl_Birds, Faint Room Tone Buzzing, Light Breeze Through Trees_The Designer's Choice_GNRL1.wav"),
+'ziege':(R+'Animals_Farm','R01-36-Goats Bleating.wav'),'ziegenglocke':(R+'Bells_Horns_Whistles','R25-19-Foley Cow Bell.wav'),'fleder':(G+'12_Animals','G12-02-Bats Chirping.wav'),'fleder2':(G+'12_Animals','G12-03-Bats flying.wav'),
+'kraehe2':(C+'Birds',"BIRDS/CROW/BIRDCrow-Samsung Galaxy Smartphone, CU and Distant_American, Cawing, Faint Cicada Hiss_The Designer's Choice_GNRL1.wav"),'fluegel':(R+'Animals_Birds','R21-40b-Bird Wings Flapping.wav'),'eule':(R+'Animals_Birds','R01-27-Great Horned Owl Hoot.wav'),
 'stein':(R+'Footsteps_2','R10-50-Footsteps On Hard Stone.wav'),'holz':(R+'Footsteps_4','R19-07-Footsteps on wood with Leather.wav'),'kies':(R+'Footsteps_4','R17-11-Walking on Gravel.wav'),'erde':(R+'Footsteps_4','R19-19-Slow Footsteps Deep Dirt.wav'),
 'zuenden':(R+'Foley_Props_1','R16-13-Match Being Struck and Lit.wav'),'klirren':(R+'Foley_Props_1','R15-86-Clinking and Bottle Down.wav'),
 'giessen':(C+'Water','WATER/POUR/WATRPour_Water Pouring, Into Cup_Nicholas Judy_TDC.wav'),'kochen':(C+'Water','WATER/BUBBLES/WATRBubl-Samsung Galaxy Smartphone, CU_Large Cauldron, Small Bubbles_Nicholas Judy_TDC.wav'),'tropfen':(C+'Water','WATER/DRIP/WATRDrip_Bathtub Dripping_Nicholas Judy_TDC.wav'),

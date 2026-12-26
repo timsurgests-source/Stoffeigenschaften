@@ -126,7 +126,7 @@ function falter(szene){
  const p=[],f=[],ix=[],t=(l,c)=>{const o=p.length/3;l.forEach(v=>p.push(...v));f.push(...c);for(let i=1;i<l.length-1;i++)ix.push(o,o+i,o+i+1)};
  for(const s of [-1,1]){t([[0,0,.06],[s*.42,0,.66],[s*.86,0,.80],[s*1.0,0,.58],[s*.80,0,.10],[s*.30,0,-.08]],[.15,.75,1,1,.85,.3]);t([[0,0,.0],[s*.62,0,-.02],[s*.82,0,-.30],[s*.70,0,-.66],[s*.40,0,-.76],[s*.08,0,-.38]],[.15,.7,1,1,1,.5])}
  t([[-.05,.03,-.42],[.05,.03,-.42],[.06,.05,.0],[-.06,.05,.0]],[2,2,2,2]);t([[-.06,.05,.0],[.06,.05,.0],[.04,.04,.34],[-.04,.04,.34]],[2,2,2,2]);
- const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('rand',new T.Float32BufferAttribute(f,1));g.setIndex(ix);g.instanceCount=18;
+ const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('rand',new T.Float32BufferAttribute(f,1));g.setIndex(ix);g.instanceCount=9;
  const m=new T.MeshStandardNodeMaterial({roughness:.75,metalness:0,side:T.DoubleSide}),vR=varying(attribute('rand','float'),'vFalterR'),vF=varying(vec3(0),'vFalterF'),K=30;
  m.positionNode=Fn(()=>{
   const i=instanceIndex,h1=hash(i.add(5)),h2=hash(i.add(311)),h3=hash(i.add(1777)),h4=hash(i.add(4099)),lage=zeit=>{const t=zeit.add(h4.mul(90)).toVar(),a1=t.mul(.34).add(h1.mul(50)),a2=t.mul(.93).add(h2.mul(40)),b1=t.mul(.29).add(h3.mul(60)),b2=t.mul(.81).add(h1.mul(30));
@@ -134,7 +134,7 @@ function falter(szene){
   const wiese=smoothstep(.22,.5,G.gras.sample(xz.add(128).div(256)).level(0).r),da=wiese.mul(smoothstep(K/2,K/2-3,length(rel))).mul(effekte.nacht.oneMinus()),gr=mix(.050,.078,h4).mul(da).toVar(),y=G.hoeheT.sample(xz.add(128.25).div(256.5)).level(0).r.add(.42).add(sin(t.mul(.8).add(h3.mul(20))).mul(.28)).add(sin(t.mul(7.3)).mul(.05));
   const schlag=sin(t.mul(mix(36,48,h2))).mul(.5).add(.5).mul(smoothstep(-.75,-.35,sin(t.mul(1.1).add(h2.mul(9))))),w=mix(.12,1.32,schlag).toVar(),q=positionLocal.toVar(),x=q.x.mul(cos(w)),h=q.y.add(abs(q.x).mul(sin(w)));
   return vec3(xz.x.add(v.y.mul(x).add(v.x.mul(q.z)).mul(gr)),y.add(h.mul(gr)),xz.y.add(v.x.negate().mul(x).add(v.y.mul(q.z)).mul(gr)))};
-  vF.assign(select(h3.lessThan(.34),vec3(1,.80,.16),select(h3.lessThan(.60),vec3(.95,.95,.90),select(h3.lessThan(.82),vec3(.22,.42,.95),vec3(.92,.30,.07)))));normalLocal.assign(vec3(0,1,0));positionPrevious.assign(lage(U.zeit.sub(U.dt)));return lage(U.zeit)})();
+  vF.assign(select(h3.lessThan(.30),vec3(.95,.80,.26),select(h3.lessThan(.52),vec3(.88,.87,.80),vec3(.72,.42,.22))));normalLocal.assign(vec3(0,1,0));positionPrevious.assign(lage(U.zeit.sub(U.dt)));return lage(U.zeit)})();
  const c=mix(mix(vF.mul(vF).mul(.62),vec3(.035,.025,.02),smoothstep(.72,.90,vR)),vec3(.03,.025,.02),step(1.5,vR));m.colorNode=c;m.emissiveNode=c.mul(U.sonneFarbe).mul(.02);
  const me=new T.Mesh(g,m);me.name='Schmetterlinge';me.frustumCulled=false;szene.add(me);effekte.falter=me;W.takt.push(()=>{me.visible=(W.zeit==='mittag'||W.zeit==='morgen')&&U.dunst.value<.45});   // erst wenn der Nebel weg ist
 }
@@ -198,19 +198,19 @@ function feuerwerkBau(szene){
   fw.m.array[i].set(K.position.x+Math.sin(w)*d,K.position.y+d*Math.tan(Math.asin(_v3.y)+h*(.12+r()*.6)),K.position.z+Math.cos(w)*d,W.t+1.15);fw.f.array[i].set(...f);fw.naechste=W.t+.26+r()*.5;effekte.rakete?.(W.kamera.position.distanceTo(_v3.set(fw.m.array[i].x,fw.m.array[i].y,fw.m.array[i].z)))}});
 }
 // Fledermaeuse: im Stollen immer, abends und nachts jagen sie auch im Zickzack um Laternen, Foerderturm und Fluss
-function fledermaeuse(szene,orte,immer){
+function fledermaeuse(szene,orte){
  const p=[],ix=[],t=l=>{const o=p.length/3;l.forEach(v=>p.push(...v));for(let i=1;i<l.length-1;i++)ix.push(o,o+i,o+i+1)};
  for(const s of [-1,1]){t([[s*.05,0,-.13],[s*.42,0,-.20],[s*.50,0,.12],[s*.30,0,.05],[s*.05,0,.15]]);t([[s*.42,0,-.20],[s,0,.02],[s*.74,0,.02],[s*.50,0,.12]])}   // Flughaut mit gezacktem Hinterrand
  t([[-.06,0,-.10],[0,.05,-.22],[.06,0,-.10],[.05,.01,.12],[0,0,.18],[-.05,.01,.12]]);t([[-.055,.02,-.16],[-.05,.11,-.17],[-.015,.04,-.18]]);t([[.055,.02,-.16],[.05,.11,-.17],[.015,.04,-.18]]);
- const enge=immer?.13:1,g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(ix);
- const r=zufall(31),a=[],b=[];for(const [x,y,z,n] of orte)for(let i=0;i<n;i++){a.push(x+(r()-.5)*8*enge,y+(r()-.4)*3*enge,z+(r()-.5)*8*enge,4+r()*(immer?3:6));b.push(r()*6.28,(r()<.5?-1:1)*(.55+r()*.4),r()*6.28,.25+r()*.08)}
+ const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(ix);
+ const r=zufall(31),a=[],b=[];for(const [x,y,z,n] of orte)for(let i=0;i<n;i++){a.push(x+(r()-.5)*8,y+(r()-.4)*3,z+(r()-.5)*8,4+r()*6);b.push(r()*6.28,(r()<.5?-1:1)*(.55+r()*.4),r()*6.28,.25+r()*.08)}
  inst(g,'ort',a,4);inst(g,'art',b,4);g.instanceCount=a.length/4;
  const m=new T.MeshStandardNodeMaterial({roughness:.9,metalness:0,side:T.DoubleSide}),o=attribute('ort','vec4'),k=attribute('art','vec4');
  m.positionNode=Fn(()=>{
-  const bahn=z=>{const w=z.mul(k.y).add(k.x);return vec3(o.x.add(cos(w).mul(o.w).add(sin(z.mul(2.3).add(k.z)).mul(1.5)).mul(immer?.16:1)),o.y.add(sin(z.mul(1.7).add(k.x)).mul(immer?.28:1.1)).add(sin(z.mul(4.1).add(k.z)).mul(immer?.10:.32)),o.z.add(sin(w).mul(o.w)).add(cos(z.mul(1.9).add(k.x)).mul(1.5)))};
+  const bahn=z=>{const w=z.mul(k.y).add(k.x);return vec3(o.x.add(cos(w).mul(o.w).add(sin(z.mul(2.3).add(k.z)).mul(1.5))),o.y.add(sin(z.mul(1.7).add(k.x)).mul(1.1)).add(sin(z.mul(4.1).add(k.z)).mul(.32)),o.z.add(sin(w).mul(o.w)).add(cos(z.mul(1.9).add(k.x)).mul(1.5)))};
   const q=positionLocal.toVar(),sp=abs(q.x),lage=(z,n)=>{const c=bahn(z).toVar(),v=bahn(z.add(.06)).sub(c).toVar(),fw=normalize(vec3(v.x,v.y.mul(.5),v.z)).toVar(),re=normalize(vec3(fw.z.negate(),0,fw.x)).toVar(),ob=cross(re,fw).toVar(),s=z.mul(46).add(k.z.mul(7)),y=min(sp,.45).mul(sin(s).mul(.95).add(.12)).add(max(sp.sub(.45),0).mul(sin(s.sub(1.1)).mul(1.15)));if(n)normalLocal.assign(ob);
    return c.add(re.mul(q.x).add(ob.mul(q.y.add(y))).add(fw.mul(q.z.negate())).mul(k.w))};
   positionPrevious.assign(lage(U.zeit.sub(U.dt),false));return lage(U.zeit,true)})();
- m.colorNode=vec3(.10,.070,.062);m.emissiveNode=vec3(.10,.070,.062).mul(himmelGrob(vec3(0,1,0))).mul(1.6);const me=new T.Mesh(g,m);me.name='Fledermaeuse';me.frustumCulled=false;szene.add(me);W.takt.push(()=>{me.visible=immer||W.zeit==='abend'||W.zeit==='nacht'});
+ m.colorNode=vec3(.10,.070,.062);m.emissiveNode=vec3(.10,.070,.062).mul(himmelGrob(vec3(0,1,0))).mul(1.6);const me=new T.Mesh(g,m);me.name='Fledermaeuse';me.frustumCulled=false;szene.add(me);W.takt.push(()=>{me.visible=W.zeit==='abend'||W.zeit==='nacht'});
 }
-export function effekteBau(szene){rauch(szene);puffBau(szene);flammen(szene);glutflug(szene);spritzerBau(szene);dohlen(szene);fledermaeuse(szene,[[16,34,-28,5],[0,17,6,4],[45,13,14,4],[-36,24,42,3],[-46,20,-52,3]]);fledermaeuse(szene,[[-52.9,17.6,-70,7]],true);falter(szene);laub(szene);staub(szene);funkenBau(szene);knallBau(szene);brunnenBau(szene);futterBau(szene);feuerwerkBau(szene);szene.children.forEach(({material:m})=>{if(m?.vertexNode&&m.transparent&&!m.depthWrite)m.ohneBewegung=true});W.takt.push(()=>{effekte.nacht.value=W.zeit==='nacht'?1:0})}
+export function effekteBau(szene){rauch(szene);puffBau(szene);flammen(szene);glutflug(szene);spritzerBau(szene);dohlen(szene);fledermaeuse(szene,[[16,34,-28,5],[0,17,6,4],[45,13,14,4],[-36,24,42,3],[-46,20,-52,3]]);falter(szene);laub(szene);staub(szene);funkenBau(szene);knallBau(szene);brunnenBau(szene);futterBau(szene);feuerwerkBau(szene);szene.children.forEach(({material:m})=>{if(m?.vertexNode&&m.transparent&&!m.depthWrite)m.ohneBewegung=true});W.takt.push(()=>{effekte.nacht.value=W.zeit==='nacht'?1:0})}

@@ -54,7 +54,7 @@ async function proben(){
 }
 // Einzelklang: v Lautstaerke, k Tempo und Tonhoehe, h Hall
 function stueck(n,{v=1,k=1,pan=0,t=0,h=0,ziel=umw}={}){
- if(!probe)return;const l=tab[n];let i=Math.random()*l.length|0;if(l.length>1&&i===zuletzt[n])i=(i+1)%l.length;zuletzt[n]=i;
+ if(!probe||!tab[n])return;const l=tab[n];let i=Math.random()*l.length|0;if(l.length>1&&i===zuletzt[n])i=(i+1)%l.length;zuletzt[n]=i;
  const s=c.createBufferSource(),p=c.createStereoPanner(),g=gain(v,p);s.buffer=probe;s.playbackRate.value=k;p.pan.value=klemm(pan,-1,1);s.connect(g);p.connect(ziel);if(h)p.connect(gain(h,hall));s.start(c.currentTime+t,vor+l[i][0],l[i][1]);
 }
 // Dauerklang: laeuft stumm mit und wird nur lauter und leiser gestellt. Zwei Stimmen an verschiedenen Stellen klingen breit
@@ -84,10 +84,10 @@ function grund(x,z){
 }
 function schritt(x,z,tempo,fuss){if(!an||!probe)return;const n=grund(x,z);stueck(n,{v:{stein:.42,holz:.25,gras:.36,kies:.36}[n]*(.55+.45*tempo/5.6)*(.85+.3*Math.random()),k:.95+.1*Math.random(),pan:fuss*.14})}
 // Tierlaute: [Lautstaerke, Meter bis zur halben Lautstaerke, Hall, Versatz im Bild der Bewegung]
-const TIER={flattern:[.50,6,.04,0],dohle:[.40,10,.16,.12],hund:[.55,11,.14,.17],hecheln:[.34,3.5,0,0]};
-function tier(n,x,z,weit){
- if(!an||!probe||W.raum||!W.kamera)return;const [l,q,h,t]=TIER[n],r=weit||q,p=W.kamera.position,d=Math.hypot(x-p.x,z-p.z),v=l/(1+(d/r)**2),pan=seite(x-p.x,z-p.z)*klemm(d/4,0,.8);if(v<.012)return;
- const o={v,pan,h,k:.96+Math.random()*.08};stueck(n,{...o,t});if(n==='hund')stueck(n,{...o,t:t+.50});if(n==='dohle'&&Math.random()<.5)stueck(n,{...o,v:v*.8,t:t+.36})}
+const TIER={flattern:[.50,6,.04,0],dohle:[.40,10,.16,.12],ziege:[.50,11,.10,.20],ziegenglocke:[.26,6,.06,0],fleder:[.30,6,.40,0],huf:[.34,8,.02,0,'gras']};    // dazu, falls anders: Name der Aufnahme
+function tier(n,x,z,weit,hoch=1){
+ if(!an||!probe||W.raum||!W.kamera)return;const [l,q,h,t,name=n]=TIER[n],r=weit||q,p=W.kamera.position,d=Math.hypot(x-p.x,z-p.z),v=l/(1+(d/r)**2),pan=seite(x-p.x,z-p.z)*klemm(d/4,0,.8);if(v<.012)return;
+ const o={v,pan,h,k:hoch*(.96+Math.random()*.08)};stueck(name,{...o,t});if(n==='dohle'&&Math.random()<.5)stueck(n,{...o,v:v*.8,t:t+.36})}
 // Von weit her: Turmuhr, Feuerglocke, Dohlen am Schlauchturm und nachts eine Eule im Wald
 function turm(n='glocke',mal=1){const [x,,z]=stadt.info.turm,p=W.kamera.position,d=Math.hypot(x-p.x,z-p.z);for(let i=0;i<mal;i++)stueck(n,{v:.42/(1+(d/60)**2)*(n==='glocke'?1:.5),pan:seite(x-p.x,z-p.z)*.6,h:.5,t:i*2.6})}
 let uhrT=90,fernT=4;

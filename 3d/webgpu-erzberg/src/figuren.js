@@ -1,4 +1,4 @@
-// Figuren von Astra: je Figur ein Netz mit starren Knochen, alle teilen Material und Knochenspeicher
+// Figuren von Astra und Tiere: je Figur ein Netz. Jeder Punkt haengt an einem Knochen (Menschen, Stoffmon) oder weich an zweien (Rehe, Ziegen: uv = zweiter Knochen und sein Anteil). Alle teilen Material und Knochenspeicher
 import * as T from 'three/webgpu';
 import {Fn,attribute,varying,vec3,vec4,float,mat3,storage,uniform,positionLocal,positionPrevious,normalLocal,normalWorldGeometry,positionWorld,cameraPosition,cameraViewMatrix,normalize,dot,max,min,mix,pow,smoothstep,step,abs,clamp,reflect,length,uv} from 'three/tsl';
 import {W,U,lade} from './welt.js';
@@ -8,12 +8,12 @@ import {LAMPE,lampenAn,schalenLicht} from './gelaende.js';
 import {himmelFarbe,himmelGrob} from './himmel.js';
 import {stadt} from './stadt.js';
 export const figuren={liste:[],leucht:uniform(1),szene:null};   // szene = gerade gezeichneter Raum (Stadt oder Brennlabor)
-const PLATZ=1536;let N,D,jetzt,vorher,JB,VB,mat,naechst=0,flecken;
+const PLATZ=2048;let N,D,jetzt,vorher,JB,VB,mat,naechst=0,flecken;
 const objekt=(v,k,art)=>uniform(v,art).onObjectUpdate(({object})=>object.userData[k]);
 function material(){
  const m=new T.MeshStandardNodeMaterial(),ab=objekt(0,'ab','uint'),gr=objekt(1,'gr'),lam=objekt(new T.Vector4(0,1,0,0),'lampe'),info=attribute('info','vec4'),vT=varying(attribute('ton','vec4'),'vTon'),vA=varying(info.y,'vStoff'),vL=varying(vec3(0),'vLage');
  const J=storage(jetzt,'mat4',PLATZ).toReadOnly(),V_=storage(vorher,'mat4',PLATZ).toReadOnly();
- m.positionNode=Fn(()=>{const k=info.x.mul(255).add(.5).toUint().add(ab).toVar(),M=J.element(k).toVar(),q=vec4(positionLocal,1).toVar();vL.assign(positionLocal.mul(gr));normalLocal.assign(normalize(mat3(M).mul(normalLocal)));positionPrevious.assign(V_.element(k).mul(q).xyz);return M.mul(q).xyz})();
+ m.positionNode=Fn(()=>{const zw=attribute('uv','vec2'),k=info.x.mul(255).add(.5).toUint().add(ab).toVar(),l=zw.x.add(.5).toUint().add(ab).toVar(),w=zw.y,M=J.element(k).toVar(),L=J.element(l).toVar(),q=vec4(positionLocal,1).toVar();vL.assign(positionLocal.mul(gr));normalLocal.assign(normalize(mix(mat3(M).mul(normalLocal),mat3(L).mul(normalLocal),w)));positionPrevious.assign(mix(V_.element(k).mul(q).xyz,V_.element(l).mul(q).xyz,w));return mix(M.mul(q).xyz,L.mul(q).xyz,w)})();
  const art=vA.mul(255).toVar(),ist=k=>smoothstep(.75,.25,abs(art.sub(k))),NW=normalize(normalWorldGeometry),V=normalize(positionWorld.sub(cameraPosition)),nv=clamp(dot(NW,V).negate(),0,1);
  const korn=S.r.sample(vL.xy.mul(3.1).add(vL.z.mul(2.3))).toVar(),c=pow(vT.rgb,vec3(2.2)).mul(mix(float(1),korn.r.mul(.34).add(.84),ist(0).add(ist(3)).min(1))).toVar();
  m.colorNode=c.mul(mix(float(1),.35,ist(5).add(ist(6)).min(1)));m.metalnessNode=ist(4).mul(.95);m.aoNode=vT.a;
@@ -31,10 +31,11 @@ export class Figur{
   const d=D[name];this.name=name;this.szene=o.szene||W.szene;this.hoehe=d.hoehe*(o.s||1);this.heb=d.fuss<-.1?-d.fuss:0;this.wurzel=new T.Group();this.wurzel.scale.setScalar(o.s||1);
   this.kn=d.knoten.map(k=>{const b=new T.Object3D();b.name=k.n;b.position.fromArray(k.t);if(k.r)b.quaternion.fromArray(k.r);if(k.s)b.scale.fromArray(k.s);return b});this.kn.forEach((b,i)=>(d.knoten[i].e<0?this.wurzel:this.kn[d.knoten[i].e]).add(b));
   this.ab=naechst;naechst+=this.kn.length;if(naechst>PLATZ)throw Error('zu viele Knochen');
-  const g=N[name],k=g.userData;this.ent=new T.Matrix4().compose(new T.Vector3(...k.mi),new T.Quaternion(),new T.Vector3(k.s,k.s,k.s));
+  const g=N[name],k=g.userData;let zur=null;if(d.haut){const w=this.wurzel;w.updateMatrixWorld(true);zur=this.kn.map(b=>b.matrixWorld.clone().invert().multiply(w.matrixWorld))}
+  const ent=k=>{const m=new T.Matrix4().compose(new T.Vector3(...k.mi),new T.Quaternion(),new T.Vector3(k.s,k.s,k.s));return this.kn.map((b,i)=>zur?zur[i].clone().multiply(m):m)};this.ent=ent(k);   // Netzpunkt -> Knochen
   const kug=new T.Sphere(new T.Vector3(),this.hoehe*.85),lampe=new T.Vector4(0,1,0,0),netz=(g,ab)=>{const m=new T.Mesh(g,mat);m.name='Figur '+name;m.receiveShadow=true;m.matrixAutoUpdate=false;m.boundingSphere=kug;m.userData={ab,gr:g.userData.s,lampe};this.szene.add(m);return m},m=this.netz=netz(g,this.ab);
   // grobe Stufe: fuer die Ferne und immer fuer den Schatten (Ebene 2 sieht nur der nahe Schatten)
-  const g1=N[name+'_1'],k1=g1.userData;this.ab1=naechst;naechst+=this.kn.length;if(naechst>PLATZ)throw Error('zu viele Knochen');this.ent1=new T.Matrix4().compose(new T.Vector3(...k1.mi),new T.Quaternion(),new T.Vector3(k1.s,k1.s,k1.s));this.grob=netz(g1,this.ab1);this.grob.castShadow=true;this.grob.layers.set(2);this.wurf=o.wurf||60;this.sicht=true;
+  const g1=N[name+'_1'],k1=g1.userData;this.ab1=naechst;naechst+=this.kn.length;if(naechst>PLATZ)throw Error('zu viele Knochen');this.ent1=ent(k1);this.grob=netz(g1,this.ab1);this.grob.castShadow=true;this.grob.layers.set(2);this.wurf=o.wurf||60;this.sicht=true;
   this.misch=new T.AnimationMixer(this.wurzel);this.akt={};
   for(const c of d.clips){const spur=c.k.map(q=>q.p==='r'?new T.QuaternionKeyframeTrack(this.kn[q.b].name+'.quaternion',q.t,q.v):new T.VectorKeyframeTrack(this.kn[q.b].name+(q.p==='s'?'.scale':'.position'),q.t,q.v)),a=this.misch.clipAction(new T.AnimationClip(c.n,-1,spur));a.play();a.setEffectiveWeight(c.n==='Idle'?1:0);this.akt[c.n]=a}
   this.misch.update((o.ph??Math.random())*3);this.gew={};this.ziel='Idle';this.tempo=1;this.augen=this.kn.filter(b=>b.name.startsWith('Eye'));this.blink=Math.random()*5;this.pos=new T.Vector3();this.dreh=o.dreh||0;this.fern=o.fern||75;figuren.liste.push(this);this.neu=true;
@@ -48,9 +49,9 @@ export class Figur{
   let s=0;for(const n in this.akt){const z=n===this.ziel?1:0,g=this.gew[n]=(this.gew[n]??(n==='Idle'?1:0))+((z-(this.gew[n]??(n==='Idle'?1:0)))*(1-Math.exp(-dt*(this.schnell||8))));this.akt[n].setEffectiveWeight(g);s+=g}
   if(this.akt[this.ziel])this.akt[this.ziel].timeScale=this.tempo;this.misch.update(dt);
   this.blink-=dt;const b=this.blink<.12?Math.max(.06,Math.abs(this.blink-.06)/.06):1;if(this.blink<0)this.blink=2+Math.random()*4;for(const a of this.augen)a.scale.y=b;
-  w.updateMatrixWorld(true);const M=new T.Matrix4();this.kn.forEach((b,i)=>{M.multiplyMatrices(b.matrixWorld,this.ent).toArray(JB,(this.ab+i)*16);M.multiplyMatrices(b.matrixWorld,this.ent1).toArray(JB,(this.ab1+i)*16)});if(this.neu){for(const q of [this.ab,this.ab1]){const a=q*16;VB.set(JB.subarray(a,a+this.kn.length*16),a)}this.neu=false}
+  w.updateMatrixWorld(true);const M=new T.Matrix4();this.kn.forEach((b,i)=>{M.multiplyMatrices(b.matrixWorld,this.ent[i]).toArray(JB,(this.ab+i)*16);M.multiplyMatrices(b.matrixWorld,this.ent1[i]).toArray(JB,(this.ab1+i)*16)});if(this.neu){for(const q of [this.ab,this.ab1]){const a=q*16;VB.set(JB.subarray(a,a+this.kn.length*16),a)}this.neu=false}
   this.netz.boundingSphere.center.copy(this.pos).y+=this.hoehe*.5;
-  if((this.lz=(this.lz||0)-dt)<0){this.lz=.12+Math.random()*.05;const L=this.netz.userData.lampe,p=this.pos;let x=0,y=0,z=0,i=0;for(const l of stadt.info.lampen){const a=l[0]-p.x,b=l[1]-p.y-this.hoehe*.6,c=l[2]-p.z,q=a*a+b*b+c*c;if(q>180)continue;const e=l[3]/(q+.6)*(1-q/180)**2,r=Math.sqrt(q);x+=a/r*e;y+=b/r*e;z+=c/r*e;i+=e}const r=Math.hypot(x,y,z)||1;L.set(x/r,y/r,z/r,i)}
+  if((this.lz=(this.lz||0)-dt)<0){this.lz=.12+Math.random()*.05;const L=this.netz.userData.lampe,p=this.pos;let x=0,y=0,z=0,i=0;for(const l of stadt.info.lampen){const a=l[0]-p.x,b=l[1]-p.y-this.hoehe*.6,c=l[2]-p.z,q=a*a+b*b+c*c;if(q>180)continue;const e=l[3]/(q+.6)*(1-q/180)**2,r=Math.sqrt(q);x+=a/r*e;y+=b/r*e;z+=c/r*e;i+=e}const r=Math.hypot(x,y,z)||1;L.set(x/r,y/r,z/r,i/Math.hypot(1,i/.35))}   // ganz nah an einer Lampe nicht ueberstrahlen
  }
 }
 export async function figurenLaden(szene){
