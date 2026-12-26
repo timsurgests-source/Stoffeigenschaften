@@ -197,7 +197,7 @@ function feuerwerkBau(szene){
  const r=zufall(29);W.takt.push(()=>{if(!me.visible)return;if(W.t>fw.bis+4){me.visible=false;return}if(W.t>fw.naechste&&W.t<fw.bis){const K=W.kamera,i=fw.nr++%RAK,f=SALZ[fw.nr%SALZ.length];K.getWorldDirection(_v3);const h=K.fov*Math.PI/360,w=Math.atan2(_v3.x,_v3.z)+(r()*2-1)*Math.atan(Math.tan(h)*K.aspect)*.82,d=58+r()*44;
   fw.m.array[i].set(K.position.x+Math.sin(w)*d,K.position.y+d*Math.tan(Math.asin(_v3.y)+h*(.12+r()*.6)),K.position.z+Math.cos(w)*d,W.t+1.15);fw.f.array[i].set(...f);fw.naechste=W.t+.26+r()*.5;effekte.rakete?.(W.kamera.position.distanceTo(_v3.set(fw.m.array[i].x,fw.m.array[i].y,fw.m.array[i].z)))}});
 }
-// Fledermaeuse: im Stollen immer, abends und nachts jagen sie auch im Zickzack um Laternen, Foerderturm und Fluss
+// Fledermaeuse in der Ferne: abends und nachts jagen sie im Zickzack um Laternen, Foerderturm und Fluss (die im Stollen sind richtige Figuren, siehe tiere.js)
 function fledermaeuse(szene,orte){
  const p=[],ix=[],t=l=>{const o=p.length/3;l.forEach(v=>p.push(...v));for(let i=1;i<l.length-1;i++)ix.push(o,o+i,o+i+1)};
  for(const s of [-1,1]){t([[s*.05,0,-.13],[s*.42,0,-.20],[s*.50,0,.12],[s*.30,0,.05],[s*.05,0,.15]]);t([[s*.42,0,-.20],[s,0,.02],[s*.74,0,.02],[s*.50,0,.12]])}   // Flughaut mit gezacktem Hinterrand

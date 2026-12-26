@@ -3,10 +3,10 @@ import * as T from 'three/webgpu';
 import {Fn,If,texture,vec2,vec3,vec4,float,int,attribute,varying,uv,mix,max,min,dot,cross,sign,smoothstep,clamp,normalize,dFdx,dFdy,cameraViewMatrix,cameraPosition,positionWorld,normalWorldGeometry,struct,abs,floor,fract,sin,pow,reflect,exp,step,select,hash,positionLocal,cameraProjectionMatrix,modelWorldMatrix,length} from 'three/tsl';
 import {W,U,lade,schein} from './welt.js';
 import {S,nPack,NAMEN} from './schichten.js';
-import {netzLaden,netzSetzen,zerlegen} from './netze.js';
+import {netzLaden,netzSetzen,zerlegen,weitDazu} from './netze.js';
 import {himmelFarbe,himmelGrob} from './himmel.js';
 import {schattenDazu} from './scan.js';
-import {LAMPE,lampenAn,schalenLicht} from './gelaende.js';
+import {LAMPE,lampLicht,lampenAn,schalenLicht} from './gelaende.js';
 const Erg=struct({c:'vec3',r:'float',n:'vec3',e:'vec3',ao:'float'},'Stadt'),L=n=>NAMEN.indexOf(n);
 export const stadt={wechsel:{}};   // wechsel[kapitel]={vor:[…],nach:[…]}: Dinge, die sich nach einem Kapitel (k1 bis k5) aendern
 export function wechselDazu(n,...l){const t=/^(vor|nach)_(k\d)s?$/.exec(n);if(t)((stadt.wechsel[t[2]]??={vor:[],nach:[]})[t[1]]).push(...l)}
@@ -35,7 +35,9 @@ function material(){
   c.mulAssign(mix(.80,1.20,g.r.mul(.6).add(f.g.mul(.4))));const ecke=smoothstep(.62,.18,ao.add(f.b.sub(.5).mul(.25)));c.mulAssign(mix(vec3(1),vec3(.60,.52,.42),ecke.mul(.75)));
   const dachS=step(L('schiefer')-.5,i.toFloat()).mul(step(i.toFloat(),L('schindel')+.5)),moos=dachS.mul(smoothstep(.52,.74,g.g.mul(.6).add(f.r.mul(.4)))).mul(smoothstep(.2,.6,N.y));c.assign(mix(c,c.mul(vec3(.62,.80,.36)).add(vec3(.006,.012,.002)),moos.mul(.7)));
   const nassO=U.nass.mul(smoothstep(.55,.95,N.y)).mul(smoothstep(.35,.75,g.b.mul(.5).add(f.a.mul(.5)))).mul(float(1).sub(dachS.mul(.6)));const na=nassO.toVar();c.mulAssign(mix(1,.58,na));r.assign(mix(r,r.mul(.30),na));
-  const la=lampenAn(P).toVar();em.addAssign(c.mul(vI.z.mul(vI.z)).mul(LAMPE).mul(la));
+  const la=lampenAn(P).toVar();em.addAssign(c.mul(lampLicht(vI.z,c)).mul(LAMPE).mul(la));
+  // Unter Daechern, Balkonen und Bruecken: Licht, das der helle Boden zurueckwirft (sonst sind Unterseiten pechschwarz)
+  em.addAssign(c.mul(vec3(.36,.29,.23)).mul(U.sonneFarbe.mul(U.sonne.y.max(0)).mul(.32).add(himmelGrob(vec3(0,1,0)).mul(U.umgebung))).mul(smoothstep(.35,-.7,N.y)).mul(smoothstep(.02,.40,ao)).mul(.55));
   schalenLicht(em,c,n,P,ao);   // Schein des fluessigen Eisens beim Abstich
   If(art.greaterThan(0),()=>{
    If(art.equal(1).or(art.equal(9)),()=>{ // Glas: leicht wellig, Spiegelung des Himmels, Zimmer dahinter
@@ -60,14 +62,14 @@ function material(){
    If(art.equal(11),()=>{const t=U.zeit,k=S.r.sample(P.xz.mul(.9).add(P.y.mul(.7)).add(t.mul(.03))).r.sub(.5).mul(.5).add(sin(t.mul(5.1).add(P.x.mul(3))).mul(.05)).add(1);c.assign(vT.rgb.mul(.10));em.assign(vT.rgb.mul(vT.rgb).mul(5.2).mul(k).mul(U.fensterHell));r.assign(.6)});   // gluehendes Eisen: leuchtet auch am Tag
    If(art.equal(12),()=>{ // Erz: einzelne Koerner blitzen auf, wenn man sich bewegt
     const zc=floor(P.mul(34)).toVar(),h1=hash(zc.dot(vec3(1,57,1013))).toVar(),bl=pow(abs(sin(h1.mul(911).add(dot(V,vec3(23,17,29)).mul(1.7)))),14).mul(step(.80,h1)),nah=smoothstep(26,5,length(P.sub(cameraPosition)));
-    em.addAssign(vec3(1,.88,.78).mul(bl).mul(nah).mul(U.sonneFarbe.mul(.05).add(himmelGrob(vec3(0,1,0)).mul(.9)).add(LAMPE.mul(vI.z.mul(vI.z)).mul(U.lampen))).mul(ao.mul(.7).add(.3)))});
+    em.addAssign(vec3(1,.88,.78).mul(bl).mul(nah).mul(U.sonneFarbe.mul(.05).add(himmelGrob(vec3(0,1,0)).mul(.9)).add(LAMPE.mul(lampLicht(vI.z,vec3(.6))).mul(U.lampen))).mul(ao.mul(.7).add(.3)))});
    If(art.equal(6).or(art.equal(7)).or(art.equal(13)),()=>{ // Autolack und Glasur (6), blankes Metall (7) und Goldader (13): spiegeln den Himmel
     const me=art.equal(6).select(float(0),float(1)).toVar(),w=S.r.sample(P.xz.add(P.y).mul(.31)).rg.sub(.5).mul(mix(.05,.10,me));n.assign(normalize(N.add(vec3(w.x,0,w.y))));const R=reflect(V,n).toVar(),co=clamp(dot(V,n).negate(),0,1),F=mix(float(.04).add(pow(float(1).sub(co),5).mul(.80)),float(1),me).toVar(),g0=vT.rgb.mul(2).toVar();
     const bo=vec3(.10,.085,.07).mul(U.sonneFarbe.g.mul(.22).add(.02)),him=mix(bo,himmelFarbe(normalize(vec3(R.x,max(R.y,.004),R.z))).min(6),smoothstep(-.12,.10,R.y)).mul(mix(.22,1,smoothstep(.15,.65,ao))).toVar(),so=pow(max(dot(R,U.sonne),0),mix(260,60,me)).mul(U.sonneFarbe).mul(mix(.35,.16,me)).mul(smoothstep(.3,.8,ao)),fl=mix(.90,1.06,g.r.mul(.5).add(f.g.mul(.5)));
-    const staub=smoothstep(.1,.9,N.y).mul(f.b).mul(.22).add(smoothstep(.8,.0,ao).mul(.25)).mul(float(1).sub(me.mul(.6)));c.assign(mix(g0.mul(fl),vec3(.30,.26,.21),staub).mul(mix(1,.10,me)));em.assign(c.mul(vI.z.mul(vI.z)).mul(LAMPE).mul(la).add(him.add(so).mul(F).mul(mix(vec3(1),g0,me)).mul(float(1).sub(staub.mul(.7)))));em.addAssign(g0.mul(me).mul(vI.z.mul(vI.z)).mul(LAMPE).mul(U.lampen).mul(.35));If(art.equal(13),()=>{em.addAssign(g0.mul(vec3(1.9,1.1,.35)).mul(sin(U.zeit.mul(1.3).add(P.x.add(P.y).mul(1.7))).mul(.22).add(.85)).mul(U.gold).mul(U.fensterHell))});r.assign(mix(.32,.42,me))});   // die Goldader leuchtet nach dem Finale von innen
+    const staub=smoothstep(.1,.9,N.y).mul(f.b).mul(.22).add(smoothstep(.8,.0,ao).mul(.25)).mul(float(1).sub(me.mul(.6)));c.assign(mix(g0.mul(fl),vec3(.30,.26,.21),staub).mul(mix(1,.10,me)));em.assign(c.mul(lampLicht(vI.z,c)).mul(LAMPE).mul(la).add(him.add(so).mul(F).mul(mix(vec3(1),g0,me)).mul(float(1).sub(staub.mul(.7)))));em.addAssign(g0.mul(me).mul(lampLicht(vI.z,g0)).mul(LAMPE).mul(U.lampen).mul(.35));If(art.equal(13),()=>{em.addAssign(g0.mul(vec3(1.9,1.1,.35)).mul(sin(U.zeit.mul(1.3).add(P.x.add(P.y).mul(1.7))).mul(.22).add(.85)).mul(U.gold).mul(U.fensterHell))});r.assign(mix(.32,.42,me))});   // die Goldader leuchtet nach dem Finale von innen
    If(art.equal(8).or(art.equal(10)),()=>{ // Gemische: dunkle Eisenspaene (8) oder Sandkoerner im Salz (10)
     const e8=art.equal(8),fw=max(length(dx),length(dy)),k1=hash(floor(q.mul(vec2(46,132))).dot(vec2(1,517))),k2=hash(floor(q.yx.mul(vec2(52,121)).add(.37)).dot(vec2(1,611))),k3=hash(floor(q.mul(105)).dot(vec2(1,433))),nah=smoothstep(.030,.006,fw),sp=e8.select(max(step(.70,k1),step(.76,k2)),step(.60,k3)),flk=smoothstep(.35,.75,S.r.sample(q.mul(.8)).r),mi=e8.select(float(.46),float(.40)),an=mix(mi,sp,nah).mul(mix(.75,1.15,flk)).toVar();
-    c.assign(mix(c,e8.select(vec3(.055,.058,.066),vec3(.40,.27,.14)),clamp(an,0,1)));r.assign(mix(r,e8.select(float(.40),float(.9)),an));em.assign(c.mul(vI.z.mul(vI.z)).mul(LAMPE).mul(la))});
+    c.assign(mix(c,e8.select(vec3(.055,.058,.066),vec3(.40,.27,.14)),clamp(an,0,1)));r.assign(mix(r,e8.select(float(.40),float(.9)),an));em.assign(c.mul(lampLicht(vI.z,c)).mul(LAMPE).mul(la))});
   });
   return Erg(max(c,0),clamp(r,.05,1),n,em,ao);
  })().toVar();
@@ -76,7 +78,7 @@ function material(){
 export async function stadtBau(szene){
  const [N,inf]=await Promise.all([netzLaden('stadt.netz',3),lade('stadt.json','json')]);stadt.info=inf;zerlegen(N,'klein','laternen');const m=stadt.mat=material();
  const mesh=n=>{const x=netzSetzen(new T.Mesh(N[n],m));x.name='Stadt '+n;x.castShadow=x.receiveShadow=true;return x},LOSE=['seilscheibe','trommel','uhr_gross','uhr_klein','glocke','wetterhahn','lok','wagen','wagen_leer','hammer','muehlrad','kranarm','magnet','last','kuebel','truhe_unten','truhe_deckel','brunnenwasser'],fern=[];stadt.mesh=mesh;
- for(const n in N)if(!LOSE.includes(n)){const x=mesh(n);x.matrixAutoUpdate=false;szene.add(x);wechselDazu(n,x,...schattenDazu(x,n));if(/^klein/.test(n))fern.push(x)}
+ for(const n in N)if(!LOSE.includes(n)){const x=weitDazu(mesh(n));x.matrixAutoUpdate=false;szene.add(x);wechselDazu(n,x,...schattenDazu(x,n));if(/^klein/.test(n))fern.push(x)}
  // Bewegliche Teile (betrieb.js): im Ursprung gebaut, hier an ihren Platz gesetzt
  stadt.lose=(n,p=[0,0,0])=>{const g=new T.Group(),x=mesh(n);g.add(x);schattenDazu(x,n);g.position.set(...p);szene.add(g);return g};
  // Kleinkram weit weg ist nur ein paar Bildpunkte gross: weglassen

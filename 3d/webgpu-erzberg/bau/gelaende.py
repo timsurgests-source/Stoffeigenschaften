@@ -132,6 +132,8 @@ leg(7,(1-ss(-.1,.35,recht(TERRASSE[0]+.2,42.,TERRASSE[2],TERRASSE[3])))*land_);l
 r_=np.hypot(X,ZZ-1.);leg(7,ss(4.4,4.25,r_)*ss(3.1,3.25,r_));leg(7,(abs(abs(X)-15.)<.32)*(1-ss(-.6,-.3,recht(*MARKT)))*1.);leg(7,(abs(abs(ZZ-1)-14.)<.32)*(1-ss(-.6,-.3,recht(*MARKT)))*1.)
 leg(6,ss(.55,.05,am+n1*.35)*1.);leg(4,ss(.15,-.1,am)*ss(.25,.6,rausch(1.8,161)+.1)*.8);leg(4,(mauer>0)*ss(.6,.2,am)*(am>0)*.9)
 leg(4,cv2.GaussianBlur(cv2.dilate((stei>2.2).astype(np.uint8),np.ones((5,5),np.uint8)).astype(np.float32),(3,3),.6)*(ZZ<-63)*(am>-.6)*(1-drin*.6))                       # Steilwaende (Wasserfall, Portale) sind bis zur Kante aus Fels
+kopf_=np.minimum.reduce([recht(31,39.6,55,67),recht(47,51.6,48.5,58),recht(51,57,-42,-31),recht(33,39.6,-42,-31)])<0
+leg(4,cv2.GaussianBlur(cv2.dilate((stei>1.15).astype(np.uint8),np.ones((3,3),np.uint8)).astype(np.float32),(3,3),.6)*kopf_)                                                   # Boeschungen neben den Bruecken: Fels, sonst zieht sich das Pflaster in die Laenge
 b/=b.sum(0)
 # --- Laub: unter den Birken und am Waldrand liegen gelbe Blaetter, auch auf dem Pflaster
 laub=np.zeros((N,N))

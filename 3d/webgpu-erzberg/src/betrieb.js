@@ -33,8 +33,8 @@ function zug(dt){
 }
 // ---------- Foerderung: Trommel zieht den einen Korb hoch und laesst den anderen hinunter ----------
 const HUB={t:22,w:0,v:0};
-// ---------- Schichtglocke ----------
-let glockeBis=-1,glockeA=-9,glockeN=0;export const bimmeln=(s=9)=>{glockeA=W.t;glockeBis=W.t+s;glockeN=0};
+// ---------- Schichtglocke: laeutet in den Szenen und danach alle paar Minuten von allein ----------
+let glockeBis=-1,glockeA=-9,glockeN=0,schicht=150;export const bimmeln=(s=9)=>{glockeA=W.t;glockeBis=W.t+s;glockeN=0};
 // ---------- Abstich: das Eisen laeuft durch die Rinne in die Masselformen; vorn = wie weit (m), hell = Glut. Dazwischen glueht der letzte Guss dunkelrot weiter (REST) ----------
 const REST=.17,vorn=uniform(0),hell=uniform(REST),AB={t:-1,dauer:46,pause:70};
 export const abstich=(dauer=46)=>{AB.t=0;AB.dauer=dauer};betrieb.abstich=abstich;
@@ -66,10 +66,10 @@ export function betriebBau(szene){
  fahne(szene,i.fahne);
  // Foerderung
  const s0=lose('seilscheibe',i.scheiben[0]),s1=lose('seilscheibe',i.scheiben[1]),tr=lose('trommel',i.trommel);
- W.takt.push(dt=>{const an=U.k1.value;HUB.t=(HUB.t+dt)%56;const h=HUB.t%28,r=HUB.t<28?1:-1;HUB.v=h<20?Math.sin(h/20*Math.PI)**.6*5.2*r*an:0;HUB.w+=HUB.v*dt;s0.rotation.z=HUB.w/2.5;s1.rotation.z=-HUB.w/2.5;tr.rotation.z=HUB.w/1.25;i.hub=[i.scheiben[0][0],i.scheiben[0][1],i.scheiben[0][2],Math.abs(HUB.v)/5.2]});
+ W.takt.push(dt=>{const an=U.k1.value;{const v=HUB.t%28;HUB.t=(HUB.t+dt)%56;if(an>.5&&v<26.4&&HUB.t%28>=26.4)ton('signal',V(...i.trommel))}const h=HUB.t%28,r=HUB.t<28?1:-1;HUB.v=h<20?Math.sin(h/20*Math.PI)**.6*5.2*r*an:0;HUB.w+=HUB.v*dt;s0.rotation.z=HUB.w/2.5;s1.rotation.z=-HUB.w/2.5;tr.rotation.z=HUB.w/1.25;i.hub=[i.scheiben[0][0],i.scheiben[0][1],i.scheiben[0][2],Math.abs(HUB.v)/5.2]});
  // Turmuhr geht richtig: Morgen 7:10 Uhr, Mittag 12:05 Uhr, Abend 18:40 Uhr, Nacht 23:20 Uhr, von da an laeuft sie weiter
- const UHR={morgen:7.167,mittag:12.083,abend:18.667,nacht:23.333},ug=lose('uhr_gross',i.uhr),uk=lose('uhr_klein',i.uhr),gl=lose('glocke',i.glocke);
- W.takt.push(()=>{const h=(UHR[W.zeit]??7)+W.t/3600;ug.rotation.z=-(h%1)*Math.PI*2;uk.rotation.z=-(h%12)/12*Math.PI*2;
+ const UHR={morgen:7.167,mittag:12.083,abend:18.667,nacht:23.333},vorn_=w=>[i.uhr[0],i.uhr[1],i.uhr[2]+w],ug=lose('uhr_gross',vorn_(.10)),uk=lose('uhr_klein',vorn_(.082)),gl=lose('glocke',i.glocke);
+ W.takt.push(dt=>{if(kap()>1&&(schicht-=dt)<0){schicht=200+Math.random()*160;if(W.t>glockeBis+3)bimmeln(8)}const h=(UHR[W.zeit]??7)+W.t/3600;ug.rotation.z=-(h%1)*Math.PI*2;uk.rotation.z=-(h%12)/12*Math.PI*2;
   const an=W.t<glockeBis+3,a=W.t-glockeA;if(an){const k=sanft(0,1.5,a)*(1-sanft(glockeBis,glockeBis+3,W.t));gl.rotation.x=Math.sin(a*3.1)*.75*k;const n=Math.floor((a*3.1+1.3)/Math.PI);if(n>glockeN){glockeN=n;if(k>.35)ton('glocke',V(...i.glocke),k)}}else gl.rotation.x=0});
  // Wetterhahn: neu vergoldet nach Kapitel 2, schaut in den Wind
  const ha=lose('wetterhahn',i.hahn);betrieb.hahn=ha;W.takt.push(()=>{ha.visible=U.k2.value>.5;ha.rotation.y=-2.79+Math.sin(W.t*.31)*.22+Math.sin(W.t*1.3)*.05});
@@ -87,7 +87,7 @@ export function betriebBau(szene){
   const c=Math.cos(f.winkel),s=Math.sin(f.winkel),px=i.kran[0]+c*11.2+s*.45,pz=i.kran[2]+s*11.2-c*.45,py=i.kran[1]+3.05,w=Math.sin(W.t*1.1)*.012*f.seil/5;ar.rotation.y=-f.winkel;mg.position.set(px+w,py-f.seil,pz+w*.6);la.position.copy(mg.position);la.position.y-=1.36;la.rotation.y=mg.rotation.y=-f.winkel;la.visible=f.last;se.position.set(px+w/2,py-f.seil/2,pz+w*.3);se.scale.y=f.seil});
  // Abstich: alle paar Minuten, sobald Kapitel 4 geschafft ist
  gussBau(szene);const tap=V(...i.abstich),lang=1.6+81.6-66;let sp=0;
- W.takt.push(dt=>{if(AB.t<0){if(kap()>4&&(AB.pause-=dt)<0){abstich();AB.pause=95}else{hell.value=Math.max(REST,hell.value-dt*.05);U.schale.value=hell.value*.55;U.abstich.value=0;return}}
+ W.takt.push(dt=>{i.guss=U.abstich.value;if(AB.t<0){if(kap()>4&&(AB.pause-=dt)<0){abstich();AB.pause=95}else{hell.value=Math.max(REST,hell.value-dt*.05);U.schale.value=hell.value*.55;U.abstich.value=0;return}}
   AB.t+=dt;const t=AB.t,d=AB.dauer;vorn.value=t<1?0:(t-1)*1.35+2;if(t<=d)hell.value=Math.max(REST,sanft(.4,2.5,t));U.abstich.value=sanft(0,2,t)*(1-sanft(d-5,d,t));U.schale.value=hell.value*1.35;
   if((sp-=dt)<0&&t<d-3){sp=.30;spritzer(tap,{weit:1.5,richt:[-1.5,.4,0],n:1});if(Math.random()<.35)puff(C_.copy(tap).add(V(-1,.8,0)),{s:1.4,art:2,d:6})}
   if(t>d){AB.t=-1}});

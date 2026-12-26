@@ -83,7 +83,7 @@ M=teil('stollen',23);q=stollen(M);licht(q['lampen'],.75);licht(q['aussen'],.8)
 M=teil('kessel',24);INFO['ader']=ru(goldader(M,boden));ladebuehne(M,-57.23,boden(-57.23,-84.58),-84.58,200);y_=boden(-88.,-29.4);haldenkipper(M,-88.,y_+.12,-29.4,12)
 for x,z,g in ((-66.4,-83.6,30),(-50.2,-92.6,-50)):y_=boden(x,z);ot.lore(M,x,y_,z,g)
 # ---------- Fluss: Ufermauer mit Gelaender ----------
-M=teil('ufer',25);K,ob=ufermauer(M,boden);P=[(x-.55,o,z) for (x,z),o in zip(K,ob)];eisengelaender(M,[p for p in P if p[2]<-1.]);k=[p for p in P if -1.<=p[2]<=26.]
+M=teil('ufer',25);K,ob=ufermauer(M,boden);FL=F((34.2,0,27.42),(1,0,0),UP);M.off=(0.,0.);M.flaeche(FL,Box(0,7.6,6.35,9.6),'bruch',(.90,.86,.84),raster=1.1);M.kasten(FL,-.05,6.95,9.40,9.64,-.55,.14,'quader',STEIN*.88,fase=.02);eisengelaender(M,[v3(34.9,9.64,27.2),v3(40.7,9.64,27.2)]);P=[(x-.55,o,z) for (x,z),o in zip(K,ob)];eisengelaender(M,[p for p in P if p[2]<-1.]);k=[p for p in P if -1.<=p[2]<=26.]
 for a,b in zip(k[::2],k[2::2]):balustrade(M,(a[0],a[2]),(b[0],b[2]),(a[1]+b[1])/2)
 # ---------- Ziegenweide ----------
 M=teil('weide',26);W_=[(-67.,29.),(-67.,44.),(-68.,57.),(-88.,57.6),(-108.,56.),(-109.,40.),(-107.,29.4),(-88.,28.6),(-74.,28.4),(-67.,29.)];stahlzaun(M,W_,boden);y_=boden(-96,48);ziegenstall(M,rahmen(-96,y_-.1,52.,270));raufe(M,-84,boden(-84,46),46,20);trog(M,-78,boden(-78,34),34,90);FUND['zaun']=ru((-72.4,boden(-72.4,28.4)+.8,28.4))

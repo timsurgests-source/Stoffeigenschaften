@@ -21,8 +21,22 @@ export const IMWEG=[[-59.1,-83.9,2.4]];                        // steht der Bege
 export const GROSS={rosti:'rostor',kupfi:'kupferon',erzi:'erzgon',zinki:'zinkaron',alumi:'alumax',schlacki:'schlackor',thermi:'thermion',aurix:'aurixion'};   // Form ab Stufe 3
 // hohes Gras und Geroell (Mitte und Radius): dort begegnen einem wilde Stoffmon. o = Erzhalde, k = Stollen (Kennzeichen der Felder im 2D-Spiel)
 export const HOCHGRAS={o:[[-79,-15,8],[-93,-24,9],[-74,-32,8.5],[-88,-36,7]],k:[[-52,-68,5],[-60,-83,6.5],[-62,-91,7],[-50,-87,6]]};
-// Geraeusche der Stadt: Aufnahme, Reichweite (m), Lautstaerke, Tempo, Quellen (Ort, dazu auf Wunsch eine eigene Reichweite)
-export const GERAEUSCHE=[];
+// Geraeusche der Stadt: Aufnahme, Meter bis zur halben Lautstaerke, Lautstaerke, Tempo, Quellen (Ort x, y, z, dazu auf Wunsch eigene Reichweite und Staerke 0 bis 1; i = stadt.info)
+const FLUSS=[[60,8,-79,20,1],...[[78,-120],[67,-101],[58,-68],[50,-54],[45,-38],[45,-20],[45,-2],[45,16],[45,34],[42,52],[36,67],[25,80],[14,92],[3,106],[-3,122]].map(([x,z])=>[x,6,z,9,.6])];   // das erste ist das Muehlwehr
+export const GERAEUSCHE=[
+ ['ofen',24,.60,1,i=>[[87.5,16,-4,26,i.kap>3?1:.6]]],                                              // dumpfes Rauschen des Hochofens
+ ['loren',9,.62,1,i=>i.lok&&[[i.lok[0],i.lok[1],i.lok[2],10,i.lok[3]]]],
+ ['seil',16,.42,1,i=>i.hub&&[[i.hub[0],i.hub[1],i.hub[2],22,i.hub[3]],[i.trommel[0],i.trommel[1],i.trommel[2],11,i.hub[3]]]],
+ ['kran',10,.36,1,i=>[[i.kran[0],i.kran[1]+2,i.kran[2],13,i.kranAn||0],i.kuebelOrt&&[i.kuebelOrt[0],i.kuebelOrt[1],i.kuebelOrt[2],11,.7*i.kuebelOrt[3]]]],
+ ['fluss',9,.50,1,()=>FLUSS],
+ ['muehlrad',8,.46,1,i=>[[i.muehlrad[0],i.muehlrad[1],i.muehlrad[2],9,.4+.6*(i.hammerAn||0)]]],
+ ['dampf',6,.30,1,i=>[i.lok&&[i.lok[0],i.lok[1],i.lok[2],5,.6],i.gas&&[i.gas[0],i.gas[1],i.gas[2],16,.8]]],
+ ['glut',12,.55,1,i=>[[i.abstich[0],i.abstich[1],i.abstich[2],15,i.guss||0]]],                        // Abstich: fluessiges Eisen laeuft durch die Rinne
+ ['giessen',4,.20,.82,i=>[[i.brunnen[0],11,i.brunnen[2],4.5,1]]],                                     // Marktbrunnen
+ ['flamme',4,.42,1,i=>[[i.hammer.esse[0],i.hammer.esse[1],i.hammer.esse[2],5,i.hammerAn||0]]],
+];
+// hier klingen Schritte nach Holz: Schmuckladen, Buehne am Foerderturm, Bohlen am Gleis (x von, x bis, z von, z bis)
+export const HOLZ=[[-28.6,-21.8,6.9,15.6],[11.3,15.2,-25.6,-22.3],[-21.1,-18.4,-39.1,-36.4],[53.4,55.6,-39.1,-36.4]];
 // kleine Hinweise auf dem Ladebild
 export const TIPPS=['Der goldene Stern zeigt dir, wo es weitergeht. Tippe ihn an, dann läufst du von allein hin.','Goldene Kugeln schweben über Dingen aus dem Alltag, bei denen es um Metalle geht.','Auf der Erzhalde und im Stollen leben wilde Stoffmon. Geh dort ruhig ein paar Schritte umher.','Die Stoffmon von Erzberg fressen nur Stoffe, die du schon untersucht hast.','Mit jedem Kapitel lichtet sich der Nebel über Erzberg ein Stück mehr.','Im Menü kannst du die Tageszeit ändern. Nachts leuchten in Erzberg über hundert Laternen.'];
 // Metalle im Alltag: Orte aus stadt.json, a[0] ist die richtige Antwort. Texte wie im bisherigen Erzberg. blick(Ort, stadt.info, betrieb) = eigene Kamera [Standpunkt, Ziel, Bildwinkel]

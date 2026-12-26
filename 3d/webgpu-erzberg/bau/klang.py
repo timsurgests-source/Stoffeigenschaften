@@ -61,20 +61,52 @@ def koerner(dauer,dichte,f0,f1,ab0,ab1,huell=None,kreis=True): # viele kleine Ti
     return y[:N]
 def ton_hoeher(x,k):return resample(x,int(len(x)/k))
 E={};L={}   # Einzelklaenge (Listen) und Schleifen
-# --- Glutheim: Feuer, Bach, Muehlrad, Wasserfall, Dampf aus warmen Ritzen, Tiere, Turmuhr
-a_,b_=hoch(lade('feuer',5.5,15.5),110),hoch(lade('feuer2',29,39),320);m=min(len(a_),len(b_));L['feuer']=pegel(schleife(a_[:m]/a_[:m].std()+b_[:m]/b_[:m].std()*.6,1.2),-28)
-L['bach']=pegel(schleife(hoch(lade('bach2',5.5,16.5),120),1.5),-29);L['muehlrad']=pegel(schleife(hoch(lade('muehlrad',1.2,11.9),90),1.2),-28);L['fall']=pegel(schleife(hoch(lade('fall',11.5,19.5),90),1.5),-28);L['dampf']=pegel(schleife(hoch(lade('dampf',.4,5.8),420),1),-30)
-L['grillen']=pegel(schleife(tief(hoch(lade('grillen',5,14),2600,4),9000),1),-30)
+L_=lambda n,a,b,hp,bl=1.2,o=2:schleife(hoch(lade(n,a,b),hp,o),bl)
+# --- Erzberg: Hochofen (tiefes Rauschen, dazu leise der Heisswind), Loren, Seilscheiben, Kran, Fluss, Muehlrad, Dampf, gluehendes Eisen
+o_,w_=hoch(lade('ofen',1,10.2),45),tief(hoch(lade('thermit',9,18.2),200),1500);m=min(len(o_),len(w_));L['ofen']=pegel(schleife(o_[:m]/o_[:m].std()+w_[:m]/w_[:m].std()*.20,1.5),-27)
+L['loren']=pegel(L_('loren',21.0,30.0,60),-27);L['seil']=pegel(L_('seil',2,9.2,150,1),-29);L['kran']=pegel(L_('kran',92,98,70,1),-30);L['fluss']=pegel(L_('fluss',4,13.5,110,1.4),-29);L['muehlrad']=pegel(L_('muehlrad',1.2,10.2,90),-28)
+L['dampf']=pegel(L_('dampf',.4,5.8,420,1),-30);L['glut']=pegel(L_('thermit',22,27.8,120,.9),-27);L['grillen']=pegel(schleife(tief(hoch(lade('grillen',5,12.5),2600,4),9000),1),-30)
+# Lok: einzelne Auspuffschlaege, Pfeife (lang; kurz und lang) und ein Zug weit draussen im Tal
+E['tschuff']=[pegel(einsatz('lok',t,d,140,.02,(5.42,5.64),.24,1.),-21,.1) for t,d in ((4.92,.52),(5.66,.50),(7.01,.44),(7.56,.42),(8.08,.42))]
+E['pfiff']=[pegel(rand(leise(hoch(lade('pfiff',a,b),450,4),hoch(lade('pfiff',3.4,4.6),450,4),1.4),.02,.5),-20,.2) for a,b in ((4.95,7.0),(10.52,13.55))]
+E['fernzug']=[pegel(rand(leise(hoch(lade('fernzug',8.3,15.5),260,4),hoch(lade('fernzug',5.3,6.6),260,4),1.2),.5,1.2),-22,.4)]
+# Hammerwerk: Eisen auf Eisen, eine Terz tiefer, darunter der dumpfe Stoss des schweren Hammers
+def wucht(x,f=52,st=.9,ab=.09):n=np.arange(len(x))/SR;return x/np.abs(x).max()+st*np.sin(2*np.pi*(f*n+f*.6*.05*(1-np.exp(-n/.05))))*np.exp(-n/ab)
+E['hammer']=[pegel(rand(wucht(ton_hoeher(einsatz('hammer',t,d,90,.006,None,.30),.80)),.001,.3),-17,.1) for t,d in ((10.68,.47),(13.72,.62),(9.45,.50),(14.51,.30))]
+E['schrott']=[pegel(rand(leise(hoch(lade('schrott',a,b),110),hoch(lade('schrott',22.3,23.2),110),1.3),.004,.5),-18,.1) for a,b in ((20.84,22.3),(14.95,16.4),(26.60,28.0),(24.30,25.8))]
+# Magnet: Strom an, die Spule brummt, das Eisen springt an die Platte
+n_=np.arange(int(SR*1.25))/SR;bru=sum(a*np.sin(2*np.pi*f*n_+f) for f,a in ((100,1),(200,.55),(300,.35),(400,.16),(600,.10)))*np.minimum(1,n_/.05)*np.exp(-np.maximum(0,n_-.45)/.25);kl=np.zeros(len(n_));q=einsatz('schrott',24.32,.22,150,.004,None,.12);kl[int(SR*.12):int(SR*.12)+len(q)]=q/np.abs(q).max();E['magnet']=[pegel(rand(bru*.16+kl,.004,.4),-20,.1)]
+# Erz poltert in den Wagen: viele einzelne Steinschlaege, dicht am Anfang, dann einzelne Brocken
+STEIN=[hoch(lade('bruch',t-.012,t+.34),130) for t in (7.50,11.40,15.30,19.06,24.07,27.97,32.06,38.83,42.46,51.84)]
+def steine(dauer,zahl,k0,k1,ab):
+    y=np.zeros(int(SR*(dauer+1)))
+    for _ in range(zahl):
+        x=STEIN[rn.integers(len(STEIN))];x=ton_hoeher(rand(x,.001,.2),k0*(k1/k0)**rn.random());t=dauer*min(1,rn.exponential(ab));i=int(t*SR);x=x[:len(y)-i]/np.abs(x).max();y[i:i+len(x)]+=x*np.exp(rn.normal(-.7,.6))
+    return y
+E['laden']=[pegel(rand(wucht(steine(2.3,z,.62,1.7,.30),70,.35,.5),.002,.7),-19,.2) for z in (60,)];E['kippen']=[pegel(rand(tief(steine(1.9,z,.50,1.25,.24),5200),.002,.7),-19,.2) for z in (52,56)]
+# Schichtglocke: ein Schlag der tiefen Glocke; der Nachklang wird aus ihren eigenen Toenen weitergerechnet (in der Aufnahme kommt da schon der naechste Schlag)
+def ausklang(x,ab,dauer,tau):
+    m=int(SR*.55);i0=len(x)-m;w=np.hanning(m);F=np.fft.rfft(x[i0:]*w,m*4);A=np.abs(F);f=np.fft.rfftfreq(m*4,1/SR);y=np.zeros(int(SR*dauer));t=np.arange(len(y))/SR-m/SR/2;B=A.copy()
+    for _ in range(14):
+        k=int(B.argmax());y+=2*A[k]/w.sum()*np.sin(2*np.pi*f[k]*t+np.angle(F[k])+np.pi*f[k]*m/SR+np.pi/2)*np.exp(-np.maximum(t,0)/(tau*(500/max(f[k],300))**.6));B[max(0,k-14):k+15]=0
+    b=int(SR*ab);u=np.linspace(0,1,b);z=np.zeros(i0+len(y));z[:len(x)]=x;z[len(x)-b:len(x)]*=1-u;y[:m-b]=0;y[m-b:m]*=u;z[i0:]+=y;return z
+E['schicht']=[pegel(rand(ausklang(leise(hoch(lade('schicht',t,t+d),150),hoch(lade('schicht',12.82,12.99),150),.8),.25,3.4,1.1),.002,1.2),-19,.2) for t,d in ((3.865,1.27),)]
+E['signal']=[pegel(rand(lade('schicht2',11.70,12.95),.002,.5),-22,.2)]                          # helle Anschlagglocke am Schacht
+E['glocke']=[pegel(rand(lade('turmuhr',a,a+4.0),.002,1.4),-19,.2) for a in (13.88,)]
+E['hacke']=[pegel(einsatz('hacke',t,.42,70,.01,(18.9,19.3),.3,1.2),-22,.1) for t in (14.31,16.04,17.80,23.22,26.68,28.31)]    # Spitzhacke tief im Berg
+# --- Tiere
 E['dohle']=[pegel(ton_hoeher(einsatz('kraehe2',t,d,500,.02,None,.06),k),-20,.08) for t,d,k in ((.96,.25,1.42),(1.67,.23,1.55),(15.88,.24,1.48),(22.42,.21,1.40),(23.23,.21,1.60),(31.73,.23,1.50))]   # Kraehenrufe, hoeher und kuerzer: Dohlen
 E['flattern']=[pegel(rand(ton_hoeher(hoch(lade('fluegel',a,b),180),1.22),.01,.45),-20,.1) for a,b in ((8.73,10.3),(12.95,14.6),(18.29,19.6))]
-E['hund']=[pegel(einsatz('hund',t,d,160,.015,None,.08),-18,.1) for t,d in ((1.90,.37),(4.14,.24),(4.70,.28),(5.15,.33),(8.04,.36))];E['hecheln']=[pegel(rand(hoch(lade('hecheln',a,b),250),.25,.6),-22,.3) for a,b in ((1.2,4.0),(4.4,7.4))]
 E['eule']=[pegel(rand(tief(hoch(lade('eule',a,b),180),2400),.03,.25),-22,.3) for a,b in ((2.55,5.15),(6.60,9.10))]
-E['glocke']=[pegel(rand(lade('turmuhr',a,a+4.0),.002,1.4),-19,.2) for a in (13.88,22.78)];E['feuerglocke']=[pegel(rand(tief(hoch(lade('feuerglocke',2,5.2),500),5200),.04,1.1),-22,.3)]
+E['ziege']=[pegel(rand(hoch(lade('ziege',a,b),170),.02,.12),-20,.2) for a,b in ((5.12,6.60),(11.12,12.45),(13.62,14.80),(1.05,2.02))]
+E['ziegenglocke']=[pegel(einsatz('ziegenglocke',t,d,320,.006,(6.5,8.2),.30,1.4),-22,.1) for t,d in ((10.68,.62),(14.51,.80),(16.25,.48),(17.51,.85),(19.09,.80),(26.59,.80))]
+E['fleder']=[pegel(rand(hoch(lade('fleder',a,b),1700,4),.02,.12),-23,.1) for a,b in ((1.33,2.18),(3.33,4.32),(6.02,6.46))];E['schwirren']=[pegel(rand(hoch(lade('fleder2',a,b),140),.25,.7),-23,.2) for a,b in ((4.3,7.0),)]
+# --- Schritte und Haeuser
 E['stein']=[pegel(einsatz('stein',t,.26,90,.012,(3.30,3.52),.16),-20,.1) for t in (.128,.844,2.92,4.312,5.052,13.852)]
 E['holz']=[pegel(einsatz('holz',t,.26,60,.012,(6.9,7.35),.16),-20,.1) for t in (1.304,6.404,7.44,13.404,14.604,17.828)]
 E['gras']=[pegel(einsatz('erde',t,.34,120,.04,(2.15,2.42),.22,1.5,5200),-20,.1) for t in (1.504,2.60,3.72,5.90,7.78,10.05)]
 E['kies']=[pegel(einsatz('kies',t,.28,150,.03,(13.8,14.4),.16,1.5),-20,.1) for t in (10.72,14.75,15.42,16.42,22.92,24.24)]
-E['knarren']=[pegel(rand(hoch(lade('schiff',a,b),140),.25,.9),-22,.4) for a,b in ((9.05,12.2),(29.2,32.2),(38.3,41.6))]
+E['knarren']=[pegel(rand(hoch(lade('schiff',9.05,12.2),140),.25,.9),-22,.4)]
 E['tuer']=[pegel(rand(hoch(lade('tuer',.02,2.12),120),.004,.5),-20,.2)]
 # --- Labor
 L['giessen']=pegel(schleife(hoch(lade('giessen',.95,5.0),140),.7),-26);L['kochen']=pegel(schleife(hoch(lade('kochen',9.5,18.4),120),.9),-26);L['flamme']=pegel(schleife(hoch(lade('flamme',2.3,8.7),130),1),-28)

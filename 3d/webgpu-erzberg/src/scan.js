@@ -3,8 +3,8 @@ import * as T from 'three/webgpu';
 import {Fn,vec2,vec3,vec4,float,int,attribute,varying,uv,mix,max,dot,smoothstep,clamp,normalize,cameraViewMatrix,positionWorld,struct,select,texture} from 'three/tsl';
 import {W,U} from './welt.js';
 import {S,nPack,ktxBild,stapel,NAMEN} from './schichten.js';
-import {netzLaden,netzSetzen,tangenten,zerlegen} from './netze.js';
-import {LAMPE,schalenLicht} from './gelaende.js';
+import {netzLaden,netzSetzen,tangenten,zerlegen,weitDazu,weitTakt} from './netze.js';
+import {LAMPE,lampLicht,schalenLicht} from './gelaende.js';
 import {wechselDazu} from './stadt.js';
 export const scan={teile:{}};const Erg=struct({c:'vec3',r:'float',n:'vec3',e:'vec3',ao:'float'},'Scan'),FELS=NAMEN.indexOf('fels'),BILDER=[0,1,2,3,4,5,7,10,11,13,15,16,17,18,19];   // Dateinummern der Lagen (Reihenfolge wie LAGE in bau/scan_tex.py)
 function material(A_,N_,fels){
@@ -18,17 +18,22 @@ function material(A_,N_,fels){
    const moos=smoothstep(.42,.80,n.y.add(g.r.sub(.5).mul(.9))).mul(vI.y);c.assign(mix(c,vec3(.070,.092,.024).mul(dl.mul(.6).add(.5)),moos.mul(.82)));r.assign(mix(r,.95,moos));
    c.assign(mix(c,c.mul(vec3(.38,.42,.34)),vI.w.mul(.9)));r.assign(mix(r,r.mul(.35),vI.w));
   }
-  em.addAssign(c.mul(vI.z.mul(vI.z)).mul(LAMPE).mul(U.lampen));schalenLicht(em,c,n,P,ao);
+  em.addAssign(c.mul(lampLicht(vI.z,c)).mul(LAMPE).mul(U.lampen));schalenLicht(em,c,n,P,ao);
   return Erg(max(c,0),clamp(r,.08,1),n,em,ao);
  })().toVar();
  m.colorNode=e.get('c');m.roughnessNode=e.get('r');m.normalNode=normalize(cameraViewMatrix.mul(vec4(e.get('n'),0)).xyz);m.emissiveNode=e.get('e');m.aoNode=e.get('ao');return m;
 }
-// Vereinfachte Netze, die nur im Schatten vorkommen: Ebene 2 sieht nur der nahe Schatten (bis 40 m), Ebene 3 nur der ferne (groebere Netze "name~", Kleinkram faellt dort weg)
-let SN;const sm=new T.MeshBasicNodeMaterial();sm.colorNode=vec3(0);
+// Vereinfachte Netze, die nur im Schatten vorkommen: Ebene 2 sieht nur der nahe Schatten (bis 40 m), Ebene 3 nur der ferne (immer die grobe Dreiecksliste, Kleinkram faellt dort weg)
+let SN;const FEST=[],sm=new T.MeshBasicNodeMaterial();sm.colorNode=vec3(0);
 export async function schattenLaden(){SN=zerlegen(await netzLaden('schatten.netz',.5),'klein','laternen')}
-export function schattenDazu(m,n){const l=[];m.castShadow=false;const f=n.split(' ')[0]+'~';for(const [k,e] of [[n,2],[f,3]])if(SN[k]){const x=netzSetzen(new T.Mesh(SN[k],sm));x.castShadow=true;x.layers.set(e);x.name='Schatten '+k;x.matrixAutoUpdate=false;m.parent.add(x);l.push(x)}if(n!==f.slice(0,-1))delete SN[f];return l}
+export function schattenDazu(m,n){m.castShadow=false;const g=SN[n];if(!g)return[];const mach=(g,e)=>{const x=netzSetzen(new T.Mesh(g,sm));x.castShadow=true;x.layers.set(e);x.name='Schatten '+n+(e>2?' fern':'');x.matrixAutoUpdate=false;m.parent.add(x);return x},l=[mach(g,2)];if(m.parent.isScene)weitDazu(l[0]);
+ if(g.userData.fern&&m.parent.isScene)FEST.push(g);else if(g.userData.fern){const f=new T.BufferGeometry(),s=g.userData.stufen;for(const a in g.attributes)f.setAttribute(a,g.attributes[a]);f.setIndex(g.index);f.setDrawRange(...s[s.length-1]);f.boundingBox=g.boundingBox;f.boundingSphere=g.boundingSphere;f.userData=g.userData;l.push(mach(f,3))}return l}
+// Alle festen Teile des fernen Schattens in ein einziges Netz: spart rund 40 Zeichenbefehle
+export function schattenFertig(szene){const P=[],I=[];for(const g of FEST){const p=g.attributes.position,k=g.userData,[a,n]=k.stufen[k.stufen.length-1],ix=g.index.array,m=new Map();for(let i=a;i<a+n;i++){let z=m.get(ix[i]);if(z===undefined){m.set(ix[i],z=P.length/3);P.push(p.getX(ix[i])*k.s+k.mi[0],p.getY(ix[i])*k.s+k.mi[1],p.getZ(ix[i])*k.s+k.mi[2])}I.push(z)}}
+ if(!I.length)return;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);const x=new T.Mesh(g,sm);x.castShadow=true;x.layers.set(3);x.name='Schatten fern';x.matrixAutoUpdate=false;szene.add(x)}
 export async function scanBau(szene){
  const alle=e=>Promise.all(BILDER.map(i=>ktxBild(`scan/k${String(i).padStart(2,'0')}_${e}.ktx2`))),[N,ka,kn]=await Promise.all([netzLaden('scan.netz',3),alle('a'),alle('n')]);
  const A=texture(stapel(ka,T.SRGBColorSpace)),Nn=texture(stapel(kn,T.NoColorSpace)),fels=material(A,Nn,1),holz=material(A,Nn,0);
- for(const n in N){const x=scan.teile[n]=netzSetzen(new T.Mesh(N[n],/^fels/.test(n)?fels:holz));x.name='Scan '+n;x.castShadow=x.receiveShadow=true;x.matrixAutoUpdate=false;szene.add(x);wechselDazu(n,x,...schattenDazu(x,n))}
+ for(const n in N){const x=scan.teile[n]=weitDazu(netzSetzen(new T.Mesh(N[n],/^fels/.test(n)?fels:holz)));x.name='Scan '+n;x.castShadow=x.receiveShadow=true;x.matrixAutoUpdate=false;szene.add(x);wechselDazu(n,x,...schattenDazu(x,n))}
+ W.takt.push(()=>weitTakt(W.kamera.position));
 }

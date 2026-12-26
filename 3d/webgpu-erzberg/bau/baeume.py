@@ -105,8 +105,8 @@ def busch(seed,r=1.0,h=1.25,ton=(1,1,1),kacheln=(3,),gr=1.05,dd=.36):
     return aus,h
 def fichte(seed,H=13.,R=2.9,kb=.45,ton=(.62,.68,.78),lay=1,kacheln=(5,6),dicht=1.):   # Fichte: Quirle aus ganzen Aesten (Kacheln 5 und 6), jeder Ast als geknicktes, haengendes Dach
     rng=np.random.default_rng(seed);b=rng.normal(size=2)*.10;ach=lambda y:np.array([b[0]*math.sin(y*.42+seed),0,b[1]*math.sin(y*.36+seed*2)])*min(1,y/2);aus={};e=.004
-    for s,(dy,je,rei,sei) in enumerate(((.36,5,3,8),(.70,5,2,5))):
-        M=Netz();M.rng=np.random.default_rng(seed+s);n=9 if s==0 else 4;hh=[H*i/n for i in range(n+1)];M.rohr([ach(y)+v3(0,y-.15,0) for y in hh],[max(.012,(.013*H+.03)*(1-y/H)**.9*(1.45 if y==0 else 1)) for y in hh],lay,(.82,.80,.80),n=sei)
+    for s,(dy,je,rei,sei) in enumerate(((.36,5,3,8),(.70,5,2,5),(1.30,4,2,3))):   # nah, mittel, fern (ferne Fassung auch fuer den fernen Schatten)
+        M=Netz();M.rng=np.random.default_rng(seed+s);n=(9,4,2)[s];hh=[H*i/n for i in range(n+1)];M.rohr([ach(y)+v3(0,y-.15,0) for y in hh],[max(.012,(.013*H+.03)*(1-y/H)**.9*(1.45 if y==0 else 1)) for y in hh],lay,(.82,.80,.80),n=sei)
         P,N,U,T,X,Z,A,I=[],[],[],[],[],[],[],[];nn=0;huelle=lambda y:R*(np.clip(1-(y-kb)/(H-kb),0,1)**.80)+.25
         def karte(fuss,az,l,w,p0,p1,falt,kc,f):
             nonlocal nn
@@ -123,8 +123,8 @@ def fichte(seed,H=13.,R=2.9,kb=.45,ton=(.62,.68,.78),lay=1,kacheln=(5,6),dicht=1
         while y<H*.955:
             t=(y-kb)/(H-kb)
             for i in range(je if t<.8 else max(3,je-1)):
-                yy=y+rng.uniform(-.5,.5)*dy;tt=np.clip((yy-kb)/(H-kb),0,1);l=(R*(1-tt)**.80*(.80+.20*min(1,tt/.07))+.30)*rng.uniform(.80,1.16);p0=math.radians(-6+50*tt**1.4+rng.normal()*5);p1=p0-math.radians(34-22*tt+rng.normal()*5);karte(ach(yy)+v3(0,yy,0),az+i*6.283/je+rng.normal()*.16,l,(l+.25)*(1.02 if s==0 else 1.30),p0,p1,.62 if s==0 else .74,int(rng.choice(kacheln)),1+rng.normal()*.09)
-            az+=2.39996;y+=dy*dicht
+                yy=y+rng.uniform(-.5,.5)*dy;tt=np.clip((yy-kb)/(H-kb),0,1);l=(R*(1-tt)**.80*(.80+.20*min(1,tt/.07))+.30)*rng.uniform(.80,1.16);p0=math.radians(-6+50*tt**1.4+rng.normal()*5);p1=p0-math.radians(34-22*tt+rng.normal()*5);karte(ach(yy)+v3(0,yy,0),az+i*6.283/je+rng.normal()*.16,l,(l+.25)*(1.02,1.30,1.70)[s],p0,p1,(.62,.74,.74)[s],int(rng.choice(kacheln)),1+rng.normal()*.09)
+            az+=2.39996;y+=dy*dicht*(1 if s<2 else 1.06-.62*t)
         for i in (0,1):karte(ach(H)+v3(0,H-1.15,0),az+i*1.571,1.25,.62,1.52,1.56,.0,int(kacheln[i%len(kacheln)]),1.05)
         aus[f'l{s}']=dict(P=np.array(P),N=np.array(N),UV=np.array(U),T=np.array(T),X=np.array(X),L=np.zeros(nn),Z=np.array(Z),A=np.clip(A,.12,1),I=np.array(I));d=M.daten();Q=d['P'];rel=np.clip((Q[:,1]-kb)/(H-kb),0,1);d['A']=np.where(Q[:,1]<kb+.3,.75,.42+.3*rel);d['Z']=np.clip(Q[:,1]/H,0,1)**1.5*.5;d['X']=np.zeros(len(Q));d['L']=np.zeros(len(Q));aus[f'h{s}']=d
     return aus,H
@@ -166,9 +166,9 @@ def birke(seed,H=11.5,br=2.2,kb=2.6,staemme=1,ton=(1.,1.,1.),kacheln=(0,1),stamm
     def waehle(d):
         k=[]
         for i in rng.permutation(len(sp)):
-            if not k or np.linalg.norm(np.array([a for a,_ in k])-sp[i][0],axis=1).min()>d*(1-.5*np.clip((sp[i][0][1]-kb)/(H-kb),0,1)**2):k.append(sp[i])
+            if not k or np.linalg.norm(np.array([a for a,_ in k])-sp[i][0],axis=1).min()>d*(1-(.5 if d<.9 else .66)*np.clip((sp[i][0][1]-kb)/(H-kb),0,1)**2):k.append(sp[i])
         return k
-    for s,(dd,gr,mr,sei) in enumerate(((.40,1.02,.0095,9),(.70,1.55,.034,6))):
+    for s,(dd,gr,mr,sei) in enumerate(((.40,1.02,.0095,9),(.70,1.55,.034,6),(1.0,2.0,.060,4))):
         M=Netz();M.rng=np.random.default_rng(seed+s)
         for P,E,r,k in teile:holz(M,P,E,r,k,mr,0,rinde,sei,1.45)
         aus[f'h{s}']=holzteil(M,H,.55,Lg,rng);aus[f'l{s}']=haenge(M,rng,waehle(dd),Lg,kr,gr,kacheln,ton,H,kb)
@@ -203,8 +203,8 @@ def alle():
 from multiprocessing import Pool
 if __name__=='__main__' and len(sys.argv)>1 and sys.argv[1]=='probe':
     import cv2;TF=tafel()
-    with Pool(4) as p:e={(n,k):b for n,k,b in p.imap_unordered(_probe,[(n,k) for n in ARTEN for k in (0,1)],chunksize=1)}
-    cv2.imwrite('bl2.png',(np.vstack([np.hstack([e[n,k] for n in l]) for l in (list(ARTEN)[:5],list(ARTEN)[5:10]) for k in (0,1)])[...,::-1]*255).astype(np.uint8))
+    with Pool(4) as p:e={(n,k):b for n,k,b in p.imap_unordered(_probe,[(n,k) for n in ARTEN for k in (0,1,2) if k<2 or n[:4] in ('birk','laer','fich')],chunksize=1)}
+    cv2.imwrite('bl2.png',(np.vstack([np.hstack([e[n,k] for n in l]) for l,q in ((list(ARTEN)[:6],3),(list(ARTEN)[6:]+list(ARTEN)[:2],2)) for k in range(q)])[...,::-1]*255).astype(np.uint8))
 if __name__=='__main__':
     t0=time.time();B=alle();T=[]
     for n in ARTEN:

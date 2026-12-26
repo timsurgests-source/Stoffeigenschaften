@@ -6,10 +6,11 @@ import {effekte} from './effekte.js';
 import {G} from './gelaende.js';
 import {gebaut} from './karte.js';
 import {stadt} from './stadt.js';
-import {GERAEUSCHE} from './orte.js';
+import {GERAEUSCHE,HOLZ} from './orte.js';
+import {betrieb} from './betrieb.js';
 let c=null,aus=null,hall=null,musik=null,umw=null,haus=null,tisch=null,an=true;try{an=localStorage.getItem('stoffmon-ton')!=='0'}catch{}
 export const Ton={get an(){return an},get bereit(){return !!probe},grund,spiel(n){if(an&&ac()&&K[n])try{K[n]()}catch{}},schritt,raum,geraete,tier,zisch(...a){if(an&&ac())zisch(...a)},probe(n,o){if(an&&probe)stueck(n,{ziel:aus,h:.15,...o})},
- // Knall, der dreimal leiser und dumpfer vom Glutberg zurueckkommt
+ // Knall, der dreimal leiser und dumpfer vom Erzberg zurueckkommt
  knall(v=1){if(!an||!ac())return;if(!berg){berg=c.createBiquadFilter();berg.type='lowpass';berg.frequency.value=720;berg.connect(aus);berg.connect(gain(.8,hall))}if(!probe)return zisch(0,.6,160,.7,.5*v,50,'lowpass');stueck('knall',{v:.9*v,h:.25,ziel:aus});[[.95,.42],[1.75,.22],[2.8,.11]].forEach(([t,a],i)=>stueck('knall',{v:a*v,k:.94-.05*i,pan:i%2?.5:-.5,t,ziel:berg}))}};let berg=null;
 // ---------- Grundgeruest ----------
 function ac(){
@@ -38,8 +39,8 @@ const K={
 };
 // Spricht im 2D-Spiel gerade jemand, werden Musik und Umgebung leiser
 export const leiser=d=>{if(c){musik?.gain.setTargetAtTime(d?.10:.42,c.currentTime,.25);umw?.gain.setTargetAtTime(d?.45:1,c.currentTime,.25)}};
-// ---------- Melodie: warme Akkorde in a-Moll und F-Dur, weich gezupft und mit Pausen ----------
-const hz=n=>440*2**((n-69)/12),TAKTE=[[45,[64,69,72,76,72,69,71,72]],[41,[65,69,72,77,72,69,67,69]],[48,[64,67,72,76,74,72,67,64]],[43,[62,67,71,74,71,67,69,71]],[45,[69,72,76,81,79,76,72,69]],[38,[65,69,74,77,74,69,65,69]],[40,[64,68,71,76,74,71,68,71]],[45,[69,72,76,72,69,64,69,69]]];
+// ---------- Melodie: ruhige Akkorde in G-Dur und e-Moll, weich gezupft und mit Pausen ----------
+const hz=n=>440*2**((n-69)/12),TAKTE=[[43,[62,67,71,74,71,67,69,71]],[40,[64,67,71,76,74,71,69,67]],[48,[64,67,72,76,74,72,71,67]],[50,[66,69,74,78,76,74,69,66]],[47,[66,71,74,78,79,78,74,71]],[48,[67,72,76,79,76,74,72,67]],[45,[64,69,72,76,74,72,71,69]],[50,[66,69,72,74,72,69,66,62]]];
 let dann=0,takt=0;function melodie(){
  if(!c||c.state!=='running'||!an)return;if(!musik)musik=gain(.42,aus);if(dann<c.currentTime)dann=c.currentTime+.2;
  while(dann<c.currentTime+1.6){const p=takt%24;if(p<16){const [b,l]=TAKTE[p%8],t=dann-c.currentTime,s=.36;ton(hz(b),t,s*7,.085,'weich',musik);ton(hz(b+7),t+s*4,s*4,.045,'weich',musik);l.forEach((n,i)=>{if(p<8||i%2===0||p%2)ton(hz(n),t+i*s+Math.random()*.012,1.5,(i%4?.030:.048)*(p<8?1:.85),'zupf',musik)})}dann+=.36*8;takt++}
@@ -64,38 +65,46 @@ function schleife(n,ziel,pan,k=1){
  return{g,q,setze(v,traege=.6){g.gain.setTargetAtTime(v,c.currentTime,traege)}};
 }
 // ---------- Stadt: was man hoert, haengt davon ab, wo man steht. Je Geraeusch zaehlt die lauteste Quelle (Liste in orte.js) ----------
-let blatt=null,drin=false;
+let blatt=null,drin=false;const imBerg=(x,y,z)=>z<-61&&z>-78&&Math.abs(x+53)<6&&y>12&&y<20.5;
 // Seite, auf der ein Ort liegt (-1 links bis 1 rechts), von der Kamera aus gesehen
 const seite=(x,z)=>{const e=W.kamera.matrixWorld.elements,l=Math.hypot(x,z)||1;return(e[0]*x+e[2]*z)/l};
 function umgebung(){
- if(!probe||W.raum||!W.kamera)return;const {x,y,z}=W.kamera.position,nacht=W.zeit==='nacht';
- for(const [n,l,v,,quellen] of GERAEUSCHE){let best=0,px=0;for(const q of quellen(stadt.info)){if(!q)continue;const d=Math.hypot(q[0]-x,(q[1]-y)*.7,q[2]-z),r=q[3]||l,a=1/(1+(d/r*2)**2)*klemm((r*4-d)/r,0,1);if(a>best){best=a;px=seite(q[0]-x,q[2]-z)*klemm(d/6,0,.8)}}lauf[n].setze(v*best);lauf[n].q[0].p.pan.setTargetAtTime(px,c.currentTime,.3)}
- const wald=klemm((Math.hypot(x,z)-45)/40,0,1);lauf.grillen.setze(nacht?.10+.20*wald:0,1.5);vonFern(nacht,wald);
+ if(!probe||W.raum||!W.kamera)return;const {x,y,z}=W.kamera.position,nacht=W.zeit==='nacht',berg=imBerg(x,y,z);
+ for(const [n,l,v,,quellen] of GERAEUSCHE){let best=0,px=0;for(const q of quellen(stadt.info)){if(!q)continue;const d=Math.hypot(q[0]-x,(q[1]-y)*.7,q[2]-z),r=q[3]||l,a=1/(1+(d/r*2)**2)*klemm((r*4-d)/r,0,1)*(q[4]??1)*(berg===imBerg(q[0],q[1],q[2])?1:.3);if(a>best){best=a;px=seite(q[0]-x,q[2]-z)*klemm(d/6,0,.8)}}lauf[n].setze(v*best);lauf[n].q[0].p.pan.setTargetAtTime(px,c.currentTime,.3)}
+ const wald=klemm((Math.hypot(x,z)-45)/40,0,1);lauf.grillen.setze(nacht&&!berg?.08+.16*wald:0,1.5);vonFern(nacht,wald,berg);
  if(!blatt){const q=rauschen(),f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=520;f.Q.value=.5;blatt=gain(0,umw);q.connect(f);f.connect(blatt);q.start()}
- blatt.gain.setTargetAtTime((.008+.022*Math.random()**2)*(.6+.9*wald),c.currentTime,1.6);                    // Wind in den Blaettern
+ blatt.gain.setTargetAtTime((.008+.022*Math.random()**2)*(.6+.9*wald)*(berg?.25:1),c.currentTime,1.6);                    // Wind in den Blaettern
 }
 // Schritte: Stein auf Treppen und Pflaster, sonst je nach Boden
-const BODEN=['kies','gras','stein','kies','stein','gras','kies','stein','kies'];                              // Reihenfolge der Mischbilder: Asche, Wiese, Pflaster | Weg, Fels, Wald | Risse, Platten, Kiesel
+const BODEN=['stein','gras','kies','gras','stein','kies','kies','stein','gras'];                              // Reihenfolge der Mischbilder: Pflaster, Wiese, Halde | Wald, Fels, Weg | Kiesel, Platten, trockenes Gras
 let bodenBild=null;
 function grund(x,z){
- if(gebaut(x,z))return'stein';
+ if(HOLZ.some(h=>x>h[0]&&x<h[1]&&z>h[2]&&z<h[3]))return'holz';if(gebaut(x,z))return'stein';
  if(!bodenBild)bodenBild=G.misch.map(t=>{const e=document.createElement('canvas');e.width=e.height=256;const q=e.getContext('2d',{willReadFrequently:true});q.drawImage(t.value.image,0,0,256,256);return q.getImageData(0,0,256,256).data});
  const i=((klemm(z+128,0,255)|0)*256+(klemm(x+128,0,255)|0))*4,w=BODEN.map((_,k)=>bodenBild[k/3|0][i+k%3]);return BODEN[w.indexOf(Math.max(...w))];
 }
-function schritt(x,z,tempo,fuss){if(!an||!probe)return;const n=grund(x,z);stueck(n,{v:{stein:.42,holz:.25,gras:.36,kies:.36}[n]*(.55+.45*tempo/5.6)*(.85+.3*Math.random()),k:.95+.1*Math.random(),pan:fuss*.14})}
+function schritt(x,z,tempo,fuss){if(!an||!probe)return;const n=grund(x,z);stueck(n,{v:{stein:.42,holz:.25,gras:.36,kies:.36}[n]*(.55+.45*tempo/5.6)*(.85+.3*Math.random()),k:.95+.1*Math.random(),pan:fuss*.14,h:imBerg(x,16,z)?.45:0})}
 // Tierlaute: [Lautstaerke, Meter bis zur halben Lautstaerke, Hall, Versatz im Bild der Bewegung]
-const TIER={flattern:[.50,6,.04,0],dohle:[.40,10,.16,.12],ziege:[.50,11,.10,.20],ziegenglocke:[.26,6,.06,0],fleder:[.30,6,.40,0],huf:[.34,8,.02,0,'gras']};    // dazu, falls anders: Name der Aufnahme
+const TIER={flattern:[.50,6,.04,0],dohle:[.40,10,.16,.12],ziege:[.50,11,.10,.20],ziegenglocke:[.26,6,.06,0],fleder:[.30,6,.40,0],schwirren:[.30,6,.35,0],huf:[.34,8,.02,0,'gras']};    // dazu, falls anders: Name der Aufnahme
 function tier(n,x,z,weit,hoch=1){
  if(!an||!probe||W.raum||!W.kamera)return;const [l,q,h,t,name=n]=TIER[n],r=weit||q,p=W.kamera.position,d=Math.hypot(x-p.x,z-p.z),v=l/(1+(d/r)**2),pan=seite(x-p.x,z-p.z)*klemm(d/4,0,.8);if(v<.012)return;
  const o={v,pan,h,k:hoch*(.96+Math.random()*.08)};stueck(name,{...o,t});if(n==='dohle'&&Math.random()<.5)stueck(n,{...o,v:v*.8,t:t+.36})}
-// Von weit her: Turmuhr, Feuerglocke, Dohlen am Schlauchturm und nachts eine Eule im Wald
-function turm(n='glocke',mal=1){const [x,,z]=stadt.info.turm,p=W.kamera.position,d=Math.hypot(x-p.x,z-p.z);for(let i=0;i<mal;i++)stueck(n,{v:.42/(1+(d/60)**2)*(n==='glocke'?1:.5),pan:seite(x-p.x,z-p.z)*.6,h:.5,t:i*2.6})}
-let uhrT=90,fernT=4;
-function vonFern(nacht,wald){
- if((uhrT-=.3)<0){uhrT=150+Math.random()*150;if(Math.random()<.7||nacht)turm('glocke',2);else turm('feuerglocke')}
+// Betrieb: Lok, Loren, Hammer, Kran, Glocken [Aufnahme, Lautstaerke, Meter bis zur halben Lautstaerke, Hall]. Der Schall braucht seine Zeit: Von fern sieht man den Hammer, bevor man ihn hoert
+const WERK={pfiff:['pfiff',.42,42,.4],tschuff:['tschuff',.40,14,.08],laden:['laden',.62,17,.2],kippen:['kippen',.55,18,.2],hammer:['hammer',.80,20,.25],glocke:['schicht',.60,58,.35],signal:['signal',.34,20,.2],magnet:['magnet',.50,15,.05],schrott:['schrott',.72,20,.25]};
+betrieb.klang=(n,ort,staerke=1)=>{
+ if(!an||!probe||W.raum||!W.kamera||!WERK[n])return;const [name,l,r,h]=WERK[n],p=W.kamera.position,x=ort.x-p.x,z=ort.z-p.z,d=Math.hypot(x,(ort.y-p.y)*.7,z),berg=imBerg(p.x,p.y,p.z),da=imBerg(ort.x,ort.y,ort.z),v=l*staerke/(1+(d/r)**2)*(berg===da?1:.35);
+ if(v>.01)stueck(name,{v,k:.96+Math.random()*.08,pan:seite(x,z)*klemm(d/8,0,.8),h:berg&&da?.6:h*klemm(d/r,.3,1.4),t:d/340})};
+// Von weit her: Turmuhr, ein Zug unten im Tal, Dohlen am Foerderturm und nachts eine Eule im Wald. Im Stollen: Wassertropfen und eine Spitzhacke tief im Berg
+function turm(n='glocke',mal=1){const [x,,z]=stadt.info.uhr,p=W.kamera.position,d=Math.hypot(x-p.x,z-p.z);for(let i=0;i<mal;i++)stueck(n,{v:.42/(1+(d/60)**2)*(n==='glocke'?1:.5),pan:seite(x-p.x,z-p.z)*.6,h:.5,t:i*2.6})}
+let uhrT=90,fernT=4,zugT=45,tropfT=1,hackT=5,hackN=0;
+function vonFern(nacht,wald,berg){
+ if(berg){if((tropfT-=.3)<0){tropfT=.5+Math.random()*2.6;stueck('tropfen',{v:.10+.12*Math.random(),k:.8+Math.random()*.5,pan:Math.random()*1.6-.8,h:.9})}
+  if((hackT-=.3)<0){if(!hackN)hackN=4+Math.random()*5|0;hackT=--hackN?1.5+Math.random()*.3:12+Math.random()*16;stueck('hacke',{v:.16,k:.86+Math.random()*.06,pan:-.5,h:.9})}return}
+ if((zugT-=.3)<0){zugT=130+Math.random()*150;stueck('fernzug',{v:.15,k:.94+Math.random()*.08,pan:seite(60-W.kamera.position.x,200-W.kamera.position.z)*.7,h:.8})}
+ if((uhrT-=.3)<0){uhrT=170+Math.random()*170;turm('glocke',2)}
  if((fernT-=.3)<0){if(nacht){fernT=14+Math.random()*26;stueck('eule',{v:.07+.16*wald,pan:Math.random()*1.4-.7,h:.6})}else{fernT=4+Math.random()*12;const [x,,z]=stadt.info.turm;tier('dohle',x,z+6,24)}}
 }
-// ---------- Brennlabor: die Stadt klingt nur noch gedaempft durch das Fenster ----------
+// ---------- Huettenlabor: die Stadt klingt nur noch gedaempft durch das Fenster ----------
 const GERAET={giessen:[.42,1],kochen:[.34,1.3],flamme:[.26,1.2],rieseln:[.36,1],klicken:[.55,1]};let bisher=new Set,seit={},naechsterTropfen=0;
 function raum(n){
  drin=n==='labor';if(!c||!umw)return;const t=c.currentTime;umw.dumpf.frequency.setTargetAtTime(drin?430:18000,t,.12);umw.tuer.gain.setTargetAtTime(drin?.26:.55,t,.15);if(probe)lauf.uhr.setze(drin?.4:0,.2);

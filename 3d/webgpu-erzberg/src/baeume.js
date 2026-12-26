@@ -16,13 +16,13 @@ function stellung(blatt){return Fn(()=>{
  const wind=t=>{const g=S.r.sample(o.xz.mul(1/46).sub(wv.mul(t.mul(.055)))).level(0),boe=smoothstep(.25,.85,g.r.mul(.7).add(g.g.mul(.3))).mul(U.windStaerke).toVar(),wiege=wv.mul(boe.mul(.42).add(.06)).mul(sin(t.mul(1.15).add(d.w.mul(40))).mul(.3).add(.8)).mul(i.w.mul(i.w)),v=vec3(wiege.x,0,wiege.y);
   return blatt?v.add(vec3(sin(t.mul(2.3).add(ph)),sin(t.mul(3.1).add(ph.mul(2))).mul(.8),cos(t.mul(2.7).add(ph.mul(3)))).mul(boe.mul(.075).add(.014)).mul(i.w.mul(.7).add(.3))):v};
  normalLocal.assign(n);positionPrevious.assign(p.add(wind(U.zeit.sub(U.dt))));return p.add(wind(U.zeit))})()}
-const laterne=(P,N)=>{const la=varying(lampe(),'vLampe'),l=la.xyz.sub(P),d2=dot(l,l),d=d2.div(225);return la.w.mul(max(dot(N,l).div(d2.add(.01).sqrt()).mul(.65).add(.35),0)).div(d2.add(2.5)).mul(clamp(float(1).sub(d.mul(d)),0,1)).mul(LAMPE).mul(U.lampen)};
+const laterne=(P,N)=>{const la=varying(lampe(),'vLampe'),l=la.xyz.sub(P),d2=dot(l,l),d=d2.div(225),h=la.w.mul(max(dot(N,l).div(d2.add(.01).sqrt()).mul(.65).add(.35),0)).div(d2.add(2.5)).mul(clamp(float(1).sub(d.mul(d)),0,1)).toVar();return h.div(h.mul(h).mul(1/.085**2).add(1).sqrt()).mul(LAMPE).mul(U.lampen)};   // weiche Obergrenze: Laub direkt neben der Laterne leuchtet sonst greller als die Lampe
 // Stamm oder Laub genau zwischen Kamera und Figur wird durchsichtig, sonst steht man oft hinter einem Baum (U.loch: 0 = aus)
 const loch=P=>{const h=U.held.add(vec3(0,1.1,0)).sub(cameraPosition),q=P.sub(cameraPosition),t=clamp(dot(q,h).div(dot(h,h)),0,.9);return mix(1,smoothstep(.32,.80,length(q.sub(h.mul(t)))).mul(.88).add(.12),U.loch)};
-const deckung=(a,q,gr)=>{const x=dFdx(q.mul(gr)),y=dFdy(q.mul(gr)),l=max(log2(max(dot(x,x),dot(y,y))).mul(.5),0);return a.mul(l.mul(.12).add(1))}; // sonst verschwinden Blaetter in der Ferne
+const deckung=(a,q,gr)=>{const x=dFdx(q.mul(gr)),y=dFdy(q.mul(gr)),l=max(log2(max(dot(x,x),dot(y,y))).mul(.5),0);return a.mul(l.sub(1).max(0).mul(.12).add(1))}; // sonst verschwinden Blaetter in der Ferne
 function laubMaterial(A,N_){
  const m=new T.MeshSSSNodeMaterial({side:T.DoubleSide,roughness:.58,metalness:0});m.specularIntensity=.42;m.positionNode=stellung(true);
- const q=uv(),P=positionWorld,vT=varying(attribute('ton','vec4'),'vTonB'),vD=varying(dreh(),'vDreh'),a=A.sample(q).toVar(),nm=N_.sample(q).toVar(),t=tangenten(q);
+ const q=uv(),P=positionWorld,vT=varying(attribute('ton','vec4'),'vTonB'),vD=varying(dreh(),'vDreh'),a=A.sample(q).bias(-1.1).toVar(),nm=N_.sample(q).toVar(),t=tangenten(q);   // schaerfere Bildstufe: die Kantenglaettung sammelt ueber mehrere Bilder, sonst verschwimmen die Ruten zu Riesenblaettern
  const V=normalize(cameraPosition.sub(P)),ng=normalize(cross(dFdx(P),dFdy(P))),schraeg=smoothstep(.06,.34,abs(dot(ng,V))),al=deckung(a.a,q,vec2(2048,1024)).mul(schraeg);
  m.maskNode=al.mul(loch(P)).greaterThan(rauschStufe().mul(.42).add(.29));m.maskShadowNode=A.sample(q).a.greaterThan(.42);
  const g=S.r.sample(P.xz.mul(1/9).add(P.y.mul(.11))).toVar(),c=a.rgb.mul(vT.rgb).mul(2).mul(mix(vec3(.86,.93,.90),vec3(1.16,1.08,.86),g.g)).mul(vD.z).toVar();
@@ -52,16 +52,21 @@ export async function baumBau(szene){
  const meter=g=>{const k=g.userData,P=g.attributes.position.array,p=new Float32Array(k.n*3);for(let i=0;i<k.n;i++)for(let j=0;j<3;j++)p[i*3+j]=P[i*4+j]/65535*k.s+k.mi[j];g.setAttribute('position',new T.BufferAttribute(p,3));return g};
  const O=J.orte.map(o=>({a:o[0],p:new T.Vector3(o[1],o[2],o[3]),s:o[4],d:[Math.cos(o[5]),Math.sin(o[5]),.86+r()*.3,r()],l:o.slice(6)})),gruppen=[];
  J.arten.forEach((n,a)=>{const L=O.filter(o=>o.a===a),baumArt=!!N[n+'_h0'];if(!L.length)return;
-  const st=[0,1].map(s=>{const at={};for(const k of ['ort','dreh','lampe']){at[k]=new T.InstancedBufferAttribute(new Float32Array(L.length*4),4);at[k].setUsage(T.DynamicDrawUsage)}
-   const me=(baumArt?['l','h']:['l']).map(t=>{const g=meter(N[`${n}_${t}${s}`]),ig=new T.InstancedBufferGeometry();ig.index=g.index;for(const k of ['position','normal','uv','ton','info'])ig.setAttribute(k,g.attributes[k]);for(const k in at)ig.setAttribute(k,at[k]);ig.instanceCount=0;const m=new T.Mesh(ig,t==='l'?laub:holz);m.name=`Baum ${n} ${t}${s}`;m.frustumCulled=false;m.castShadow=m.receiveShadow=true;if(t==='l'||n.startsWith('birke'))m.layers.enable(3);m.visible=false;szene.add(m);return m});return {at,me,n:0}});
+  // Listen: im Bild 0 nah, 1 mittel, 2 fern; nur im Schatten 3 nah (Ebene 2) und 4 fern (Ebene 3, siehe scan.js)
+  const teil={},netz=q=>teil[q]??=meter(N[`${n}_${q}`]),st=[[0],[1],[2],[1,2],[2,3]].map(([s,eb=0],nr)=>{if(!N[`${n}_l${s}`])return null;const bf=new T.InstancedInterleavedBuffer(new Float32Array(L.length*12),12);bf.setUsage(T.DynamicDrawUsage);const at=['ort','dreh','lampe'].map((k,i)=>[k,new T.InterleavedBufferAttribute(bf,4,i*4)]);
+   const me=(baumArt?['l','h']:['l']).filter(t=>nr<4||t==='l'||n.startsWith('birke')).map(t=>{const g=netz(t+s),ig=new T.InstancedBufferGeometry();ig.index=g.index;for(const k of ['position','normal','uv','ton','info'])ig.setAttribute(k,g.attributes[k]);for(const [k,a] of at)ig.setAttribute(k,a);ig.instanceCount=0;const m=new T.Mesh(ig,t==='l'?laub:holz);m.name=`Baum ${n} ${t}${s}${['',' Schatten',' Schatten fern'][eb&&eb-1]}`;m.frustumCulled=false;m.castShadow=eb>0;m.receiveShadow=true;m.layers.set(eb);m.visible=false;szene.add(m);return m});return {bf,me,n:0}});
   gruppen.push({L,st,r:J.masse[a][0],h:J.masse[a][1],nah:baumArt?1:.62,baumArt})});
  fernwald(szene,bildTafel(fa,1),bildTafel(fn_,0),baum.fernAnzahl||2600);baum.gruppen=gruppen;
  // Auswahl: was ist sichtbar (oder wirft einen Schatten ins Bild), nah = feine Stufe
  const F=new T.Frustum(),M=new T.Matrix4(),K=new T.Sphere(),letzt=new T.Vector3(1e9,0,0),blick=new T.Quaternion();let zaehl=0;
  W.takt.push(()=>{const c=W.kamera;if(zaehl++%3&&letzt.distanceToSquared(c.position)<4&&1-Math.abs(blick.dot(c.quaternion))<.0004)return;letzt.copy(c.position);blick.copy(c.quaternion);
   F.setFromProjectionMatrix(M.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse),T.WebGPUCoordinateSystem,true);const so=U.sonne.value,lang=Math.min(1/Math.max(.08,so.y),6);
-  for(const g of gruppen){g.st[0].n=g.st[1].n=0;
-   for(const o of g.L){const d=o.p.distanceTo(c.position),R=g.r*o.s;let si=d<R*2;if(!si){K.center.set(o.p.x,o.p.y+g.h*o.s,o.p.z);K.radius=R;si=F.intersectsSphere(K);if(!si&&d<130)for(let k=1;k<4&&!si;k++){const w=g.h*2*o.s*lang*k/3.;K.center.set(o.p.x-so.x*w,o.p.y,o.p.z-so.z*w);si=F.intersectsSphere(K)}}if(!si)continue;
-    const s=d<baum.nah*g.nah?0:1,z=g.st[s],i=z.n++*4;z.at.ort.array.set([o.p.x,o.p.y,o.p.z,o.s],i);z.at.dreh.array.set(o.d,i);z.at.lampe.array.set(o.l,i)}
-   for(const z of g.st){for(const m of z.me){m.visible=baum.an&&z.n>0;m.geometry.instanceCount=z.n}if(z.n)for(const k in z.at)z.at[k].needsUpdate=true}}});
+  const dazu=(z,o)=>{if(!z)return;const i=z.n++*12,A=z.bf.array;A[i]=o.p.x;A[i+1]=o.p.y;A[i+2]=o.p.z;A[i+3]=o.s;A.set(o.d,i+4);A.set(o.l,i+8)};
+  for(const g of gruppen){for(const z of g.st)if(z)z.n=0;const nah=baum.nah*g.nah;
+   for(const o of g.L){const d=o.p.distanceTo(c.position),R=g.r*o.s,w=g.h*2*o.s*lang,sx=-so.x*w,sz=-so.z*w;K.center.set(o.p.x,o.p.y+g.h*o.s,o.p.z);K.radius=R;
+    let si=d<R*2||F.intersectsSphere(K);if(si)dazu(g.st[d<nah?0:d>nah*2.2&&g.st[2]?2:1],o);
+    // Schatten: faellt er ins Bild? Und wie nah kommt er der Kamera (naechster Punkt der Linie vom Stamm zur Schattenspitze)?
+    if(!si&&d<130)for(let k=1;k<4&&!si;k++){K.center.set(o.p.x+sx*k/3,o.p.y,o.p.z+sz*k/3);si=F.intersectsSphere(K)}if(!si)continue;
+    const x=c.position.x-o.p.x,y=c.position.z-o.p.z,t=klemm((x*sx+y*sz)/(sx*sx+sz*sz+1e-6),0,1);if(Math.hypot(x-sx*t,y-sz*t)-R<54)dazu(g.st[3],o);if(d+w>36&&d<170)dazu(g.st[4],o)}
+   for(const z of g.st)if(z){for(const m of z.me){m.visible=baum.an&&z.n>0;m.geometry.instanceCount=z.n}if(z.n)z.bf.needsUpdate=true}}});
 }

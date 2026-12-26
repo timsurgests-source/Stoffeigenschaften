@@ -22,7 +22,7 @@ TON=dict(pflaster=((.150,.140,.130),.60,1.08),halde=((.168,.092,.060),.95,1.),wa
  bruch=((.235,.205,.168),.75,1.05),blech=((.300,.310,.320),.6,1.),schiefer=((.082,.088,.100),.7,1.),schindel=((.098,.094,.090),.7,1.),rost=((.360,.215,.125),1.05,1.),rinde=((.470,.455,.425),.25,1.))
 for i,s in enumerate(L):
     k=s['quelle']
-    if not k:continue
+    if not k or s['name'] not in os.environ.get('NUR',s['name']).split():continue        # NUR='weg halde' = nur diese Schichten neu
     a=lin(f1(bild(k,'_diff'))[...,:3]);n=f1(bild(k,'_nor_gl'))[...,:3][...,::-1]
     arm=bild(k,'_arm');ao=None
     if arm is not None:arm=f1(arm)[...,::-1];ao=arm[...,0];r=arm[...,1]
@@ -36,6 +36,7 @@ for i,s in enumerate(L):
     nm=s['name']
     if nm=='blech':a=a*(.42+.58*h[...,None])                  # Wellblech: in den Taelern dunkler
     if nm in TON:a=ziel(a,*TON[nm])
+    if nm=='weg':g_=grau(a)/grau(a).mean();v=np.where(g_>1.25,1.25+(g_-1.25)*.16,g_);w_=np.clip((g_-1.25)/.6,0,1);a=a*(v/np.maximum(g_,1e-4));a=a*(1-w_*.6)+grau(a)*np.array((.80,.98,1.20))*w_*.6   # weisse Kiesel abdunkeln, sonst liegen im Gras lauter weisse Schnipsel
     if nm=='rinde':g_=grau(a)/grau(a).mean();dun=np.clip((.88-cv2.GaussianBlur(g_[...,0],(0,0),1.2))*5,0,1)[...,None];a=a*(1-dun*.86)   # Birke: weisse Rinde mit dunklen Querstreifen
     col=srgb(a);out=np.dstack([col,r]);cv2.imwrite(f'{Z}/{i:02d}_a.png',(out*255+.5).clip(0,255).astype(np.uint8))
     nn=np.dstack([n[...,0]]*3+[n[...,1]]);cv2.imwrite(f'{Z}/{i:02d}_n.png',(nn*255+.5).clip(0,255).astype(np.uint8))

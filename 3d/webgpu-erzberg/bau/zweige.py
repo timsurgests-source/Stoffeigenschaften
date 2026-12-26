@@ -124,15 +124,16 @@ def blattbild(rng):                                # acht Birkenblaetter nebenei
         for _ in range(int(rng.integers(1,6))):cv2.circle(b,(int(rng.integers(px*4)),int(rng.integers(px*4))),int(rng.integers(6,22)),(24,58,104),-1)
         B[:,k*px:k*px+px]=cv2.resize(b,(px,px),interpolation=cv2.INTER_AREA)
     return B.clip(0,255).astype(np.uint8)
-def birkenzweig(rng,haupt=11,gruen=.10):           # Buendel haengender Ruten im Rahmen -0,5..0,5; oben in der Mitte sitzt der Ast
+def birkenzweig(rng,haupt=8,gruen=.10):            # Buendel einzelner haengender Ruten im Rahmen -0,5..0,5; oben in der Mitte sitzt der Ast. Luftig lassen: ein dichtes Buendel sieht aus der Ferne aus wie ein einziges Riesenblatt
     im=blattbild(rng);braun=np.full((8,8,3),(38,48,74),np.uint8);h=[(0,0),(.10,.02),(.26,.10),(.37,.22),(.42,.33),(.36,.47),(.27,.61),(.17,.76),(.08,.89),(0,1.)];um=[]
     for a,b in zip(h,h[1:]):um+=[a,((a[0]+b[0])/2+.035,(a[1]+b[1])/2+.005)]
     um=um[1:]+[h[-1]];re=np.array(um);U=np.concatenate([[(0,0)],re,(re[:-1]*[-1,1])[::-1]]);n=len(U);BP,BU,BN,BI=[],[],[],[];HP,HI,HN=[],[],[];nb=nh=0
-    def blatt(p,runter,l):
+    SORTE=((0,0,1,6),(1,1,2,0),(3,5,3,7),(5,0,2,5))
+    def blatt(p,runter,l,so=0):
         nonlocal nb
         w=rng.normal()*.55;d=np.array([math.sin(w)*.8,-math.cos(w),rng.normal()*.45]);d=d*runter+(1-runter)*rng.normal(size=3)*.5;d/=np.linalg.norm(d);q=np.cross(d,rng.normal(size=3)*np.array([.55,.4,1.])+np.array([0,0,.9]));q/=np.linalg.norm(q)+1e-9;nn=np.cross(q,d);falz=rng.uniform(.10,.34);P=p+d*.10*l+(q*U[:,:1]+d*U[:,1:]+nn*np.abs(U[:,:1])*falz-nn*(U[:,1:]**2)*.10)*l*np.array([.95,1,1])
-        k=4 if rng.random()<gruen else int(rng.choice((0,0,0,1,1,2,3,3,5,5,6,7)));BP.append(P);BU.append(np.stack([(k+.5+U[:,0]*.92)/8,.98-U[:,1]*.96],1));BN.append(nn+q*np.sign(U[:,:1])*falz*.8);BI.append(np.array([(0,i,i+1) for i in range(1,n-1)])+nb);nb+=n
-    def rute(p,d,l,r,ebene):
+        k=4 if rng.random()<gruen else int(rng.choice(SORTE[so]));BP.append(P);BU.append(np.stack([(k+.5+U[:,0]*.92)/8,.98-U[:,1]*.96],1));BN.append(nn+q*np.sign(U[:,:1])*falz*.8);BI.append(np.array([(0,i,i+1) for i in range(1,n-1)])+nb);nb+=n
+    def rute(p,d,l,r,ebene,so=0):
         nonlocal nh
         m=max(4,int(l/.035));Q=[np.array(p,float)];d=np.array(d,float)
         for i in range(m):d=d+np.array([0,-.30 if ebene==0 else -.42,0])+rng.normal(size=3)*np.array([.07,.05,.07]);d/=np.linalg.norm(d);Q.append(Q[-1]+d*l/m)
@@ -146,15 +147,15 @@ def birkenzweig(rng,haupt=11,gruen=.10):           # Buendel haengender Ruten im
         while s<l:
             t=min(m-1,int(s/l*m));u=s/l*m-t;q=Q[t]*(1-u)+Q[t+1]*u
             if s>(.10 if ebene==0 else .015):
-                blatt(q,.92,rng.uniform(.040,.062)*(1 if ebene else .95))
-                if rng.random()<.45:blatt(q,.75,rng.uniform(.036,.055))
-            if ebene==0 and s>.06 and rng.random()<.36:rute(q,np.array([rng.choice((-1,1))*rng.uniform(.5,1.2),rng.uniform(-.5,.35),rng.normal()*.7]),rng.uniform(.10,.24),r*.55,1)
-            s+=rng.uniform(.017,.029)
+                blatt(q,.92,rng.uniform(.044,.064),so)
+                if rng.random()<.30:blatt(q,.70,rng.uniform(.036,.055),so)
+            if ebene==0 and s>.06 and rng.random()<.17:rute(q,np.array([rng.choice((-1,1))*rng.uniform(.4,1.),rng.uniform(-.7,.1),rng.normal()*.7]),rng.uniform(.10,.26),r*.55,1,so)
+            s+=rng.uniform(.024,.044)
     for i in range(haupt):
-        a=(i+.5)/haupt*2-1;rute((a*.05+rng.normal()*.015,.475-abs(a)*.03,rng.normal()*.03),(a*1.25+rng.normal()*.12,rng.uniform(-.1,.55)*(1-abs(a)*.3),rng.normal()*.55),rng.uniform(.62,.98)*(1-.12*abs(a)),.0052,0)
+        a=(i+.5)/haupt*2-1;rute((a*.10+rng.normal()*.015,.475-abs(a)*.05,rng.normal()*.03),(a*1.7+rng.normal()*.10,rng.uniform(-.1,.45)*(1-abs(a)*.3),rng.normal()*.55),rng.uniform(.50,1.0)*(1-.14*abs(a)),.0055,0,int(rng.integers(4)))
     return [dict(P=np.concatenate(BP).astype(np.float32),N=np.concatenate(BN),UV=np.concatenate(BU),I=np.concatenate(BI).astype(np.int32),im=im,lb=True),dict(P=np.array(HP,np.float32),N=np.array(HN),UV=np.zeros((nh,2)),I=np.array(HI,np.int32),im=braun,lb=False)]
 def erz_kachel(i):
-    t0=time.time();rng=np.random.default_rng(40+i);q=birkenzweig(rng,11 if i==0 else 9,.08 if i==0 else .22);c=dict(o=np.zeros(3),r=np.array([1.,0,0]),h=np.array([0,1.,0]),w=np.array([0,0,1.]));C,N,A,w=zeichne(q,c,.5/1.06*1.012,512,3,10,rng);print(i,'Deckung',round(float(w.mean()),2),'Farbe',((lin(C)*w[...,None]).sum((0,1))/w.sum()).round(3),round(time.time()-t0,1),'s',flush=True);return i,C,N,A,w
+    t0=time.time();rng=np.random.default_rng(40+i);q=birkenzweig(rng,8 if i==0 else 7,.05 if i==0 else .16);c=dict(o=np.zeros(3),r=np.array([1.,0,0]),h=np.array([0,1.,0]),w=np.array([0,0,1.]));C,N,A,w=zeichne(q,c,.5/1.06*1.012,512,3,10,rng);print(i,'Deckung',round(float(w.mean()),2),'Farbe',((lin(C)*w[...,None]).sum((0,1))/w.sum()).round(3),round(time.time()-t0,1),'s',flush=True);return i,C,N,A,w
 if __name__=='__main__' and sys.argv[1]=='erzberg':
     from multiprocessing import Pool
     a=cv2.imread('alt/zweig_a.png',-1).astype(np.float32)/255;n=cv2.resize(cv2.imread('alt/zweig_n.png')[...,:3],(2048,1024),interpolation=cv2.INTER_CUBIC).astype(np.float32)/255;B=[]
