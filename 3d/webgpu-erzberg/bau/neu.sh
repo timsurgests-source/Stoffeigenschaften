@@ -1,6 +1,6 @@
 #!/bin/bash
 # Baut einen Teil neu, uebernimmt ihn ins Spiel und buendelt:  bau/neu.sh <Arbeitsordner> gelaende|stadt|baum|laub|labor|figuren|tiere|seite     (PY = Python des Arbeitsordners)
-set -e; B=$(cd -P "$(dirname "$0")" && pwd); cd "${1:?Arbeitsordner fehlt}"; A=$PWD; PY=${PY:-python3}; cp "$B"/*.mjs .
+set -eo pipefail; B=$(cd -P "$(dirname "$0")" && pwd); cd "${1:?Arbeitsordner fehlt}"; A=$PWD; PY=${PY:-python3}; cp "$B"/*.mjs .
 stadt(){ $PY bau/stadt.py | tail -n 1; (node packen.mjs welt_roh/stadt fertig/stadt.netz .06,.15 & node packen.mjs welt_roh/scan fertig/scan.netz .06,.15 & (node schattennetz.mjs | tail -n 1; node packen.mjs welt_roh/schatten fertig/schatten.netz .10) & wait); $PY bau/karte.py | tail -n 1; }
 L="mira hugo sina jasper ada otto hedda frida rudi aurelius ben lea bodo_hafen tr_e1 tr_e2 tr_e3"; K="rosti kupfi erzi zinki alumi schlacki thermi aurix"; G="rostor kupferon erzgon zinkaron alumax schlackor thermion aurixion"; M="$B/../../models"
 zahl(){ local z=$1; shift; for f in $@; do echo $f:$z; done; }

@@ -52,7 +52,7 @@ M=teil('museum',6);f,b,t=front('museum');P,sp=museum(M,f,b,t);an.SITZE.append(ru
 seilrad_denkmal(M,-27.6,boden(-27.6,35.2),35.2,115);[(erzgleis(M,[(x-1.6,z,boden(x,z)-.06),(x+1.6,z,boden(x,z)-.06)]),ot.lore(M,x,boden(x,z)+.09,z,97)) for x,z in ((-27.4,45.4),)]
 # ---------- Huette: Hochofen, Winderhitzer, Giesshalle, Schraegaufzug, Erzbunker ----------
 y=Y_HOF;M=teil('ofen',7);O=hochofen(M,*OFEN,y);O['mitte']=(OFEN[0],y,OFEN[1]);INFO.update(abstich=ru(O['abstich']),gicht=ru(O['gicht']),gas=ru(O['gas']));an.SITZE.append(ru(O['oben']))
-M=teil('winderhitzer',8);W=[winderhitzer(M,x,z,y) for a,x,z,_,_ in HUETTE if a=='winderhitzer'];k=HUETTE[-1];leitungen(M,O,staubsack(M,98.,-12.5,y),W,(k[1]-.6,y,k[2]),y);rundschlot(M,(k[1],y,k[2]),k[4],k[3]-.1,1.35)
+M=teil('winderhitzer',8);W=[winderhitzer(M,x,z,y,bu=.03*(i%3)) for i,(a,x,z,_,_) in enumerate(HUETTE) if a=='winderhitzer'];k=HUETTE[-1];leitungen(M,O,staubsack(M,98.,-12.5,y),W,(k[1]-.6,y,k[2]),y);rundschlot(M,(k[1],y,k[2]),k[4],k[3]-.1,1.35)
 M=teil('giesshalle',9);f,b,t=front('hochofen');GH=f;q=giesshalle(M,f,b,t,abst=O['abstich']);INFO['rinne']=q['rinne'];INFO['formen']=q['formen'];licht(q['lampen'],1.);TUER['hochofen']=tuer_(f,10.);[wandlampe(M,f.ab(0,0,.1),u,3.4,1.) for u in (3.6,16.4)];absperrung(M,[(65.1,-13.2),(65.1,-10.2),(65.1,-7.2),(65.1,-.8),(65.1,2.2),(65.1,5.2)],lambda x,z:Y_HOF+.03);tafel_frei(M,64.8,Y_HOF,-8.4,0,('HEISS!','ABSTAND HALTEN'),1.2)
 M=teil('aufzug',10);a,b=(87.5,11.2,-31.4),(87.5,41.,-7.4);schraegaufzug(M,a,b,y);INFO['kuebel']=[ru(a),ru(b)]
 M=teil('bunker',11);f,b,t=front('bunker');licht(erzbunker(M,f,b,t),.9);[wandlampe(M,f,u,3.0,.8) for u in (.9,13.1)];stossluecke(M,88.35,12.6,-38.,1)
@@ -120,7 +120,7 @@ for x,z,g in ((-34.6,21.8,90),(-58.6,21.6,90),(-3.6,34.6,180),(3.6,49.,0),(-3.7,
 au.haltestelle(M,8.2,boden(8.2,76.6),76.6,0);an.bank_(M,14.6,boden(14.6,75.6),75.6,270)
 wegweiser(M,-4.3,boden(-4.3,39.8),39.8,'ERZBERG','ZECHENHAUS \u00b7 F\u00d6RDERTURM',(('H\u00dcTTENLABOR',24,-11),('MODELL-WERKSTATT',11,21),('HAMMERWERK',30,32),('HOCHOFEN',62,8),('WERKFEUERWEHR',58,30),('WERTSTOFFHOF',76,60),('PROBIERSTUBE',-22,-12),('GOLDSCHMIEDE',-22,0),('SCHMUCKLADEN',-22,14),('MUSEUM',-34,38),('ERZHALDE',-72,10),('STOLLEN',-53,-4)))
 for x,z,g,t_ in ((-70.6,-3.6,120,'ERZHALDE'),(-46.8,-59.4,130,'STOLLEN')):gebietstafel(M,rahmen(x,boden(x,z),z,g),t_,('Vorsicht! Hier leben','wilde Stoffmon.'))
-FUND['kupferdach']=ru((-30.8,boden(-30.8,33.4)+1.,33.4));FUND['hochofen']=ru((63.6,Y_HOF+1.1,-4.))
+FUND['kupferdach']=ru((-24.4,boden(-24.4,38.4)+1.,38.4));FUND['hochofen']=ru((63.6,Y_HOF+1.1,-4.))
 # ---------- Bus ----------
 M=teil('bus',30);bz=BUS['z'];p0,p1=v3(BUS['x']+3.4,boden(BUS['x']+3.4,bz),bz),v3(BUS['x']-3.4,boden(BUS['x']-3.4,bz),bz);f=F(p0,p1-p0,UP);f=F(p0,f.u,np.cross(np.cross(f.u,UP),f.u));au.bus(M,f);[LAMPEN.append([*f.p(6.62,1.0,s*.74).tolist(),.3]) for s in (-1,1)]
 # ---------- Was sich mit den Kapiteln aendert: vor_k<n> bis zum Abschluss, nach_k<n> danach ----------
@@ -163,7 +163,7 @@ if __name__=='__main__':
         auf=[]
         for k,d in D.items():
             if k in FREI:continue
-            P=pk.innen(d['P'],d['I']);n=len(P)
+            P=pk.innen(d['P'],d['I'],N=d['N']);n=len(P)
             for a in range(0,n,9000):auf.append(((k,a),P[a:a+9000],d['N'][a:a+9000]))
         g=(np.arange(1024)+.5)/4-128;X,Z=np.meshgrid(g,g);Hh=cv2.remap(hb.astype(np.float32),((X+128)*4).astype(np.float32),((Z+128)*4).astype(np.float32),cv2.INTER_LINEAR)   # Boden: 0,25-m-Raster in der Naehe von Bauten
         nah=np.zeros((1024,1024),np.uint8)

@@ -34,21 +34,21 @@ def hochofen(M,x,z,y):                                                          
     for sx in (-1,1):                                                                 # Geruest ueber der Gicht
         for sz in (-1,1):profil(M,f.p(sx*3.6,25.2,sz*3.6),f.p(sx*3.6,36.2,sz*3.6),.26,.30,hoch=(1,0,0),ton=GRAUST)
         [stab(M,f.p(sx*3.6,a,-3.6),f.p(sx*3.6,b,3.6),.12,.10,GRAUST) for a,b in ((25.6,30.8),(30.8,25.6),(31.,36.),(36.,31.))]
-    for v in (30.9,36.2):[profil(M,f.p(-3.75,v,s*3.6),f.p(3.75,v,s*3.6),.24,.32,ton=GRAUST) for s in (-1,1)];[profil(M,f.p(s*3.6,v,-3.75),f.p(s*3.6,v,3.75),.24,.32,ton=GRAUST) for s in (-1,1)]
+    for v in (30.9,36.2):[profil(M,f.p(-3.75,v,s*3.615),f.p(3.75,v,s*3.615),.24,.30,ton=GRAUST) for s in (-1,1)];[profil(M,f.p(s*3.615,v,-3.75),f.p(s*3.615,v,3.75),.24,.32,ton=GRAUST) for s in (-1,1)]
     satteldach(M,f.p(-4.1,36.4,-4.1),v3(1,0,0),v3(0,0,1),8.2,8.2,1.5,'blech',(.60,.56,.52),ue=.3,og=(.3,.3),holz=np.array(GRAUST)*1.2,sparren=(0,0),dick=.05,raster=1.8);[leuchtkugel(M,f.p(a,b,3.62),.11,(1.5,1.05,.5),8) for a,b in ((-3.6,30.2),(3.6,30.2))]
     # Treppenturm an der Suedseite
     t0,t1=c+v3(-1.7,0,6.9),c+v3(1.9,0,9.3);[profil(M,(a,y-.3,b),(a,y+25.4,b),.20,.22,hoch=(1,0,0),ton=GRAUST) for a in (t0[0],t1[0]) for b in (t0[2],t1[2])];v=0.;k=0
     while v<25.:
         w=min(25.2,v+2.65);a,b=(t0[0]+.7,t1[0]-.7) if k%2==0 else (t1[0]-.7,t0[0]+.7);z_=t0[2]+.55 if k%2==0 else t1[2]-.55;e,g=v3(a,y+v,z_),v3(b,y+w,z_);[M.balken(e+v3(0,0,s*.48),g+v3(0,0,s*.48),.06,.24,layer='lack',tint=GRAUST,fase=0) for s in (-1,1)];n=11
         for i in range(n):q=e+(g-e)*(i+.5)/n;M.kasten(F(q,(1,0,0),UP),-.13,.13,-.02,.02,-.46,.46,'planken_grau',(.5,.5,.52))
-        gelaender(M,[e+v3(0,0,.5 if k%2 else -.5),g+v3(0,0,.5 if k%2 else -.5)],ton=GELB,pf=1.3,knie=False);M.kasten(F(v3(b,y+w,t0[2]),(1,0,0),UP),-.7,.7,-.08,0,0,t1[2]-t0[2],'planken_grau',(.45,.45,.47));v=w;k+=1
-    [M.kasten(F(v3(t0[0]+1.8,y+v,t0[2]-(1.4 if v<12 else 2.6)),(1,0,0),UP),-.6,.6,-.08,0,0,1.6 if v<12 else 2.7,'planken_grau',(.45,.45,.47)) for v in (10.6,16.0,21.2,25.2)]
+        gelaender(M,[e+v3(0,0,.5 if k%2 else -.5),g+v3(0,0,.5 if k%2 else -.5)],ton=GELB,pf=1.3,knie=False);M.kasten(F(v3(b,y+w,t0[2]),(1,0,0),UP),-.7,.7,-.11,-.03,0,t1[2]-t0[2],'planken_grau',(.45,.45,.47));v=w;k+=1
+    [M.kasten(F(v3(t0[0]+1.8,y+v,t0[2]-(1.4 if v<12 else 2.6)),(1,0,0),UP),-.6,.6,-.095,-.015,0,1.6 if v<12 else 2.7,'planken_grau',(.45,.45,.47)) for v in (10.6,16.0,21.2,25.2)]
     # Abstichloch nach Westen
     A=F(c+v3(-4.0,0,0),(0,0,1),UP);M.kasten(A,-.75,.75,1.45,3.3,-.2,.42,'eisen',(.36,.31,.30),fase=.05,ohne='w');M.dreh(A.p(0,2.35,.42),[(0,0),(.26,.0),(.36,.05),(.36,.10),(0,.02)],18,'halde',(.55,.45,.40),achse=A.w);M.dreh(A.p(0,2.35,.44),[(0,0),(.16,.01),(0,.02)],12,'putz',(1.6,.42,.05),achse=A.w,extra=LEUCHT)
     return dict(abstich=A.p(0,2.3,.55),gicht=c+UP*29.4,gas=c+UP*37.6,oben=top)
-def winderhitzer(M,x,z,y,r=3.,h=19.,ab=(-1,0,0)):
+def winderhitzer(M,x,z,y,r=3.,h=19.,ab=(-1,0,0),bu=0.):           # bu = Buehne etwas hoeher, damit sich die Buehnen der Nachbarn nicht in einer Ebene schneiden
     c=v3(x,y,z);M.dreh(c,[(r+.55,-.7),(r+.55,.55),(r+.35,.75),(0,.75)],30,'bruch',(.80,.77,.77),umf=22.);M.dreh(c,[(r,.7),(r,h-r*.9)]+[(r*math.cos(t),h-r*.9+r*.9*math.sin(t)) for t in np.linspace(.12,1.42,8)],36,'rost',STAUB,umf=19.)
-    [ringband(M,c,r,v,.12,.06) for v in np.arange(2.6,h-r,2.4)];rundbuehne(M,c,h-r*1.0,r,r+1.15,n=26);[stab(M,c+v3(math.cos(t)*r,h-r-1.3,math.sin(t)*r),c+v3(math.cos(t)*(r+1.05),h-r-.12,math.sin(t)*(r+1.05)),.12,.12,GRAUST) for t in np.arange(8)*math.pi/4]
+    [ringband(M,c,r,v,.12,.06) for v in np.arange(2.6,h-r,2.4)];rundbuehne(M,c,h-r*1.0+bu,r,r+1.15,n=26);[stab(M,c+v3(math.cos(t)*r,h-r-1.3,math.sin(t)*r),c+v3(math.cos(t)*(r+1.05),h-r-.12,math.sin(t)*(r+1.05)),.12,.12,GRAUST) for t in np.arange(8)*math.pi/4]
     k=c+UP*(h-.02);M.dreh(k,[(.55,-.35),(.5,.1),(.5,.8),(.62,.85),(.62,1.0),(0,1.0)],14,'eisen',(.42,.37,.35));a=ein(np.array(ab,float));s=np.cross(UP,a)
     for v,q in ((1.9,.72),(5.0,.50)):M.dreh(c+a*(r-.1)+UP*v,[(0,0),(q,0),(q,.22),(q*.92,.30),(0,.34)],18,'eisen',(.46,.40,.38),achse=a);[M.dreh(c+a*(r+.18)+UP*v+(s*math.cos(t)+UP*math.sin(t))*q*.9,[(0,0),(.04,0),(.03,.05),(0,.05)],6,'eisen',(.3,.28,.28),achse=a) for t in np.arange(10)*math.pi/5]
     d=ein(a+s*1.4);leiter(M,c+d*(r+.02)+UP*.8,c+d*(r+.02)+UP*(h-r+.1),d);return c+UP*(h+1.)
@@ -135,7 +135,7 @@ def fachwerkbruecke(M,a,b,y,br,wl,ton=(.60,.070,.045)):                         
     aus=[]
     for x,sg in ((0,-1),(L,1)):                            # Widerlager
         q=F(f.p(x,0,0),f.w*-sg,UP);M.kasten(q,-W-.5,W+.5,wl-y-1.8,-.70,-2.2,.55,'bruch',(.90,.88,.88),fase=.05,ohne='vw',teil=1.4);M.kasten(q,-W-.6,W+.6,-.72,-.44,-2.2,.65,'quader',STEIN*.86,fase=.03,ohne='w',teil=1.6)
-        for s in (-1,1):M.kasten(q,s*(W+.32)-.34,s*(W+.32)+.34,-.5,2.15,-.42,.36,'bruch',(.96,.94,.94),fase=.03,ohne='v',teil=1.);M.kasten(q,s*(W+.32)-.44,s*(W+.32)+.44,2.15,2.33,-.52,.46,'quader',STEIN,fase=.04);aus.append(q.p(s*(W+.32),2.33,-.03))
+        for s in (-1,1):M.kasten(q,s*(W+.32)-.36,s*(W+.32)+.34,-.5,2.15,-.42,.36,'bruch',(.96,.94,.94),fase=.03,ohne='v',teil=1.);M.kasten(q,s*(W+.32)-.44,s*(W+.32)+.44,2.15,2.33,-.52,.46,'quader',STEIN,fase=.04);aus.append(q.p(s*(W+.32),2.33,-.03))
     return aus
 def rostbruecke(M,a,b,y,br,wl):                                                        # untere Bruecke: eiserner Bogen, stark verrostet
     A,C=v3(a[0],y,a[1]),v3(b[0],y,b[1]);d=ein(C-A);A=A-d*.7;C=C+d*.7;L=np.linalg.norm(C-A);f=F(A,d,UP);W=br/2;RO=np.array((.80,.86,.95));RD=np.array((.55,.62,.74));bo=lambda x,h0,h1:h0+(h1-h0)*(1-(2*x/L-1)**2);n=14
@@ -159,7 +159,7 @@ def erzgleis(M,P,schwellen=True,von=0.,bis=1e9,schotter=True):                  
     for a,b in zip(P,P[1:]):
         L=np.linalg.norm(b-a);s0,s1=max(0,von-x),min(L,bis-x);x+=L
         if s1<=s0:continue
-        d=(b-a)/L;q=ein(np.cross(d,UP));u,v=a+d*(s0-.02),a+d*(s1+.02)
+        d=(b-a)/L;q=ein(np.cross(d,UP));u,v=a+d*(s0-.003),a+d*(s1+.003)
         for s in (-1,1):M.balken(u+q*s*SPUR+UP*.115,v+q*s*SPUR+UP*.115,.055,.05,layer='eisen',tint=(.95,.92,.90),fase=0);M.balken(u+q*s*SPUR+UP*.065,v+q*s*SPUR+UP*.065,.022,.06,layer='eisen',tint=(.5,.42,.38),fase=0,ohne='vV');M.balken(u+q*s*SPUR+UP*.030,v+q*s*SPUR+UP*.030,.11,.02,layer='eisen',tint=(.5,.42,.38),fase=0,ohne='vV')
         if schwellen:
             n=max(1,round((s1-s0)/.68))
@@ -235,9 +235,9 @@ def sandkasten(M,x,y,z,g):                                                      
     f=rahmen(x,y,z,g);r=(.55,.05,.03);M.kasten(f,-.75,.75,.06,.74,-.42,.42,'lack',r,fase=.015,ohne='V');M.kasten(f,-.70,.70,.60,.62,-.37,.37,'halde',(1.7,1.75,1.5));[M.kasten(f,a,b_,.70,.76,c,d,'lack',np.array(r)*.8,fase=.01) for a,b_,c,d in ((-.78,.78,-.45,-.37),(-.78,.78,.37,.45),(-.78,-.70,-.37,.37),(.70,.78,-.37,.37))];haufen(M,*f.p(.1,.60,0),.42,.14,'halde',(1.9,1.95,1.7),6,flach=1.);schrift(M,f,'SAND',0,.40,.24,'putz',(1.5,1.45,1.35),w=.42,d=.006,font='LiberationSans-Bold');q=F(f.p(-.62,.76,-.40),f.u,ein(UP-f.w*.28));M.kasten(q,0,1.45,0,.85,-.04,.0,'lack',np.array(r)*.95,fase=.01);M.rohr([f.p(.35,.66,.05),f.p(.80,1.35,-.30)],.02,'planken',(1.5,1.2,.85),n=6);M.dreh(f.p(.35,.66,.05),[(0,-.16),(.12,-.10),(.13,.06),(.05,.12)],10,'eisen',(.5,.5,.52),achse=ein(f.p(.80,1.35,-.30)-f.p(.35,.66,.05)))
 # ---------- Wertstoffhof ----------
 def mulde(M,x,y,z,g,b,t,h,ton,text,fuell,seed=1):                                       # offener Container mit Aufschrift; fuell = Liste (Art) aus dosen, schrott, kupfer, glas, papier
-    f=rahmen(x,y,z,g);c=np.array(ton);r=np.random.default_rng(seed);p=.08;M.kasten(f,-b/2,b/2,.12,.20,-t/2,t/2,'lack',c*.7);W=[(F(f.p(-b/2,0,t/2),f.u,UP),b),(F(f.p(b/2,0,t/2),-f.w,UP),t),(F(f.p(b/2,0,-t/2),-f.u,UP),b),(F(f.p(-b/2,0,-t/2),f.w,UP),t)]
-    for q,l in W:
-        M.flaeche(q,Box(0,.12,l,h),'lack',c,raster=1.5);M.flaeche(q,Box(0,.12,l,h),'lack',c*.6,raster=2,w=-.05,rueck=True);n=round(l/.62);[M.kasten(q,l*i/n-.05,l*i/n+.05,.12,h-.08,0,.07,'lack',c*.9,ohne='wvV') for i in range(n+1)];M.kasten(q,-.05,l+.05,h-.10,h+.02,-.07,.09,'lack',c*.85,fase=.012)
+    f=rahmen(x,y,z,g);c=np.array(ton);r=np.random.default_rng(seed);p=.08;M.kasten(f,-b/2+.015,b/2-.015,.12,.20,-t/2+.015,t/2-.015,'lack',c*.7);W=[(F(f.p(-b/2,0,t/2),f.u,UP),b),(F(f.p(b/2,0,t/2),-f.w,UP),t),(F(f.p(b/2,0,-t/2),-f.u,UP),b),(F(f.p(-b/2,0,-t/2),f.w,UP),t)]
+    for k_,(q,l) in enumerate(W):
+        M.flaeche(q,Box(0,.12,l,h),'lack',c,raster=1.5);M.flaeche(q,Box(0,.12,l,h),'lack',c*.6,raster=2,w=-.05,rueck=True);n=round(l/.62);[M.kasten(q,l*i/n-.05,l*i/n+.05,.12,h-.08,0,.07,'lack',c*.9,ohne='wvV') for i in range(n+1)];M.kasten(q,-.05,l+.05,h-.10,h+.02+.012*(k_%2),-.07,.09,'lack',c*.85,fase=.012)
     schrift(M,W[0][0],text,b/2,h*.56,min(.36,1.05*b/max(1,au.breite(text))),'putz',(1.5,1.46,1.35),w=.075,d=.006,font='LiberationSans-Bold') if text else None
     y1=h-.32
     if fuell=='dosen':
@@ -269,8 +269,8 @@ def wertstoffhof(M,B,b=18.,t=13.):                                              
     M.off=(0,0);S,N_,R=seiten(B,b,t);tr,gi=5.6,2.1;st=(.55,.46,.10);wa=(.30,.52,.40);X=[0,5.,9.,13.,b]
     M.flaeche(B,Box(0,-.5,X[1],tr).difference(Box(1.3,.02,2.4,2.3)).difference(Box(3.,1.1,4.4,2.4)),'blech',np.array(wa)*1.5,raster=1.6);M.flaeche(B,Box(1.3,.02,2.4,2.3),'lack',(.60,.50,.12),raster=1,w=-.06);fenster(M,B,3.7,1.1,1.4,1.3,None,tiefe=.06,spr=(2,2),bank=None);M.flaeche(B,Box(X[1],4.3,b,tr),'blech',np.array(wa)*1.5,raster=1.6)
     for f,w,o in ((N_,t,0),(S,t,1),(R,b,0)):M.flaeche(f,Polygon([(0,-.5),(w,-.5),(w,tr),(w/2,tr+(gi if w==t else 0)),(0,tr)]) if w==t else Box(0,-.5,w,tr),'blech',np.array(wa)*1.5,raster=1.6);M.flaeche(f,Polygon([(0,0),(w,0),(w,tr),(w/2,tr+(gi if w==t else 0)),(0,tr)]) if w==t else Box(0,0,w,tr),'blech',np.array(wa)*1.0,raster=2.,w=-.10,rueck=True)
-    for x in X[1:]:profil(M,B.p(min(x,b-.12),-.5,-.12),B.p(min(x,b-.12),4.4,-.12),.24,.28,hoch=tuple(B.w),ton=st)
-    profil(M,B.p(X[1],4.3,-.10),B.p(b,4.3,-.10),.24,.34,ton=st);[M.kasten(f,-.06,w+.06,-.6,.55,-.10,.10,'putz_alt',(.95,1.0,1.1),fase=.02,ohne='v',teil=1.6) for f,w in ((N_,t),(S,t),(R,b),(B,X[1]))];M.flaeche(F(B.p(X[1],0,0),-B.w,UP),Box(0,0,t,tr),'blech',np.array(wa)*1.,raster=2.);M.quad(B.p(0,.02,0),B.p(b,.02,0),B.p(b,.02,-t),B.p(0,.02,-t),'putz_alt',(.80,.84,.92),teil=1.6)
+    for x in X[1:]:profil(M,B.p(min(x,b-.14),-.5,-.12),B.p(min(x,b-.14),4.4,-.12),.24,.28,hoch=tuple(B.w),ton=st)
+    profil(M,B.p(X[1],4.3,-.10),B.p(b,4.3,-.10),.24,.34,ton=st);[M.kasten(f,-.06,w+.06,-.6,.55,-.12,.10,'putz_alt',(.95,1.0,1.1),fase=.02,ohne='v',teil=1.6) for f,w in ((N_,t),(S,t),(R,b),(B,X[1]))];M.flaeche(F(B.p(X[1]+.04,0,0),-B.w,UP),Box(0,0,t,tr),'blech',np.array(wa)*1.,raster=2.);M.quad(B.p(0,.02,0),B.p(b,.02,0),B.p(b,.02,-t),B.p(0,.02,-t),'putz_alt',(.80,.84,.92),teil=1.6)
     fl=satteldach(M,B.p(0,tr,0),B.u,-B.w,b,t,gi,'blech',(.72,.74,.72),ue=.9,og=(.5,.5),holz=np.array(st)*1.,sparren=(0,0),dick=.05,raster=2.);[profil(M,B.p(x,tr-.1,-.2),B.p(x,tr+gi-.2,-t/2),.16,.24,ton=GRAUST) for x in X];[profil(M,B.p(x,tr-.1,-t+.2),B.p(x,tr+gi-.2,-t/2),.16,.24,ton=GRAUST) for x in X];[profil(M,B.p(x,tr-.12,-.2),B.p(x,tr-.12,-t+.2),.14,.22,ton=GRAUST) for x in X]
     schild(M,B.ab(0,0,.05),'WERTSTOFFHOF',11.5,4.98,7.2,.82,(.045,.20,.13),(1.45,1.38,1.1));z=B.ab(2.5,4.1,.05)                       # Zeichen: drei Pfeile im Kreis
     for k in range(3):

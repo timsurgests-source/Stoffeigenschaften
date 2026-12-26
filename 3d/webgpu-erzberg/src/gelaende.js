@@ -54,7 +54,7 @@ export function boden(p,basisN,opt={}){
  const xz=p.xz,uv=xz.add(HW).div(HW*2),m=G.misch.map(t=>t.sample(uv).rgb),w=[m[0].r,m[0].g,m[0].b,m[1].r,m[1].g,m[1].b,m[2].r,m[2].g];
  const i0=int(0).toVar(),i1=int(1).toVar(),w0=float(-1).toVar(),w1=float(-1).toVar();
  w.forEach((x,k)=>{const v=x.toVar();If(v.greaterThan(w0),()=>{w1.assign(w0);i1.assign(i0);w0.assign(v);i0.assign(k)}).ElseIf(v.greaterThan(w1),()=>{w1.assign(v);i1.assign(k)})});
- const gx=dFdx(p).toVar(),gy=dFdy(p).toVar(),dx=gx.xz,dy=gy.xz,wand=basisN.y.lessThan(.80).toVar(),quer=abs(basisN.x).greaterThan(abs(basisN.z)).toVar(),seite=v=>select(wand,select(quer,vec2(v.z,v.y.negate()),vec2(v.x,v.y.negate())),v.xz),pf_=seite(p).toVar(),fx=seite(gx).toVar(),fy=seite(gy).toVar();
+ const gx=dFdx(p).toVar(),gy=dFdy(p).toVar(),dx=gx.xz,dy=gy.xz,wand=basisN.y.lessThan(.80).toVar(),quer=abs(basisN.x).add(S.r.sample(vec2(p.x.add(p.z),p.y).mul(1/2.7)).level(1).g.sub(.5).mul(.62)).greaterThan(abs(basisN.z)).toVar(),seite=v=>select(wand,select(quer,vec2(v.z,v.y.negate()),vec2(v.x,v.y.negate())),v.xz),pf_=seite(p).toVar(),fx=seite(gx).toVar(),fy=seite(gy).toVar();
  const s0=float(1).div(S.meter.element(i0)).toVar(),s1=float(1).div(S.meter.element(i1)).toVar();
  const gross=S.r.sample(xz.mul(1/61)).toVar(),fein=S.r.sample(xz.mul(1/13.7).add(.37)).toVar();
  const hole=(t,i,s)=>{const f=i.equal(4);return t.sample(select(f,pf_,xz).mul(s)).depth(i).grad(select(f,fx,dx).mul(s),select(f,fy,dy).mul(s))};

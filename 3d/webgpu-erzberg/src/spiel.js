@@ -44,7 +44,7 @@ export async function spielBau(szene,kern){
 // Goldene Kugeln ueber Alltagsdingen, die noch nicht gefunden sind
 let kugeln;const _k=new T.Matrix4();
 function kugelnBau(szene){const m=new T.MeshStandardNodeMaterial({color:0xd99a2b,metalness:.85,roughness:.28});m.emissiveNode=vec3(1,.50,.10).mul(figuren.leucht).mul(1.3);kugeln=new T.InstancedMesh(new T.IcosahedronGeometry(1,3),m,ALLTAG.length);kugeln.frustumCulled=false;kugeln.name='Goldene Kugeln';szene.add(kugeln)}
-function kugelTakt(){let n=0;for(const d of dinge)if(d.kugel&&d.pos.distanceTo(W.kamera.position)<60){const r=.095+.012*Math.sin(W.t*3+n);kugeln.setMatrixAt(n++,_k.makeScale(r,r,r).setPosition(d.pos.x,d.pos.y+(d.it.r?3.4:.85)+.07*Math.sin(W.t*1.9+d.pos.x),d.pos.z))}kugeln.count=n;kugeln.visible=n>0;kugeln.instanceMatrix.needsUpdate=true}
+function kugelTakt(){let n=0;for(const d of dinge)if(d.kugel&&d.pos.distanceTo(W.kamera.position)<60){const r=.095+.012*Math.sin(W.t*3+n);kugeln.setMatrixAt(n++,_k.makeScale(r,r,r).setPosition(d.pos.x,d.pos.y+(d.it.k||.85)+.07*Math.sin(W.t*1.9+d.pos.x),d.pos.z))}kugeln.count=n;kugeln.visible=n>0;kugeln.instanceMatrix.needsUpdate=true}
 export const ding=id=>dinge.find(d=>d.id===id);
 // ---------- Eingabe ----------
 const halt=()=>{S.geh=null};

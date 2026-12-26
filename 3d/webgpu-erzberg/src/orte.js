@@ -39,7 +39,7 @@ export const GERAEUSCHE=[
 export const HOLZ=[[-28.6,-21.8,6.9,15.6],[11.3,15.2,-25.6,-22.3],[-21.1,-18.4,-39.1,-36.4],[53.4,55.6,-39.1,-36.4]];
 // kleine Hinweise auf dem Ladebild
 export const TIPPS=['Der goldene Stern zeigt dir, wo es weitergeht. Tippe ihn an, dann läufst du von allein hin.','Goldene Kugeln schweben über Dingen aus dem Alltag, bei denen es um Metalle geht.','Auf der Erzhalde und im Stollen leben wilde Stoffmon. Geh dort ruhig ein paar Schritte umher.','Die Stoffmon von Erzberg fressen nur Stoffe, die du schon untersucht hast.','Mit jedem Kapitel lichtet sich der Nebel über Erzberg ein Stück mehr.','Im Menü kannst du die Tageszeit ändern. Nachts leuchten in Erzberg über hundert Laternen.'];
-// Metalle im Alltag: Orte aus stadt.json, a[0] ist die richtige Antwort. Texte wie im bisherigen Erzberg. blick(Ort, stadt.info, betrieb) = eigene Kamera [Standpunkt, Ziel, Bildwinkel]
+// Metalle im Alltag: Orte aus stadt.json, a[0] ist die richtige Antwort. k = Hoehe der goldenen Kugel ueber dem Ort in m. Texte wie im bisherigen Erzberg. blick(Ort, stadt.info, betrieb) = eigene Kamera [Standpunkt, Ziel, Bildwinkel]
 const ort=n=>i=>i.fund?.[n]||[0,9,0];
 export const TIPP="Denk an edle und unedle Metalle und an Sauerstoff.",THEMA="Metalle und Redoxreaktionen";
 export const ALLTAG=[
@@ -55,31 +55,31 @@ export const ALLTAG=[
   text:"In der Haushaltsecke steht ein glänzender Kupfertopf. Daneben liegt eine Rolle Kupferkabel.",
   q:"Warum nimmt man Kupfer für Töpfe und Stromkabel?",a:["Kupfer leitet Wärme und Strom sehr gut", "Kupfer ist das leichteste Metall", "Kupfer ist magnetisch"],
   why:"Metalle leiten Wärme und elektrischen Strom, Kupfer besonders gut. Darum verteilt ein Kupfertopf die Hitze gleichmäßig, und fast alle Stromkabel haben einen Kupferdraht."},
- {id:"bruecke",n:"Rostige Brücke",ort:"Untere Brücke",p:ort("bruecke"),r:3.4,blick:([x,y,z])=>[[x+5.4,y-.5,z+9.1],[x+.5,y-1.7,z+2.4],52],
+ {id:"bruecke",n:"Rostige Brücke",ort:"Untere Brücke",p:ort("bruecke"),r:3.4,k:1.15,blick:([x,y,z])=>[[x+5.4,y-.5,z+9.1],[x+.5,y-1.7,z+2.4],52],
   text:"Die untere Brücke über den Fluss ist voller Rost. Die obere Brücke wurde letztes Jahr rot gestrichen und sieht aus wie neu.",
   q:"Warum streicht man Brücken aus Stahl?",a:["Die Farbe hält Wasser und Sauerstoff vom Eisen fern", "Die Farbe macht das Eisen härter", "Damit sie im Dunkeln besser zu sehen sind"],
   why:"Eisen rostet nur, wenn Sauerstoff und Wasser zusammenkommen. Eine Farbschicht trennt das Eisen von beiden. Ist die Farbe beschädigt, fängt das Eisen dort an zu rosten."},
- {id:"zaun",n:"Verzinkter Zaun",ort:"Weidezaun",p:ort("zaun"),r:2.6,blick:([x,y,z])=>[[x+1.5,y+.55,z+1.7],[x-.9,y-.35,z+.1],50],
+ {id:"zaun",n:"Verzinkter Zaun",ort:"Weidezaun",p:ort("zaun"),r:2.6,k:.95,blick:([x,y,z])=>[[x+1.5,y+.55,z+1.7],[x-.9,y-.35,z+.1],50],
   text:"Der Weidezaun ist silbergrau und hat viele Kratzer. Trotzdem rostet er nicht. Der Bauer sagt: „Der ist verzinkt.“",
   q:"Warum rostet der verzinkte Zaun trotz Kratzern kaum?",a:["Zink ist unedler als Eisen und reagiert zuerst, so schützt es das Eisen", "Zink ist ein Edelmetall und rostet nie", "Zink stößt Wasser ab wie Wachs"],
   why:"Zink ist unedler als Eisen. Es gibt seine Elektronen leichter ab und wird zuerst oxidiert. Solange Zink da ist, bleibt das Eisen geschützt, auch an Kratzern."},
- {id:"kupferdach",n:"Grünes Kupferdach",ort:"Museum",p:ort("kupferdach"),r:3.4,blick:()=>[[-17.5,20.4,40.6],[-42,18.2,40],50],
+ {id:"kupferdach",n:"Grünes Kupferdach",ort:"Museum",p:ort("kupferdach"),r:3.4,k:1.9,blick:()=>[[-17.5,20.4,40.6],[-42,18.2,40],50],
   text:"Das Museum hat ein grünes Dach. Auf einem Foto von früher glänzte es noch rotbraun.",
   q:"Warum ist das Kupferdach grün geworden?",a:["Kupfer hat mit Stoffen aus der Luft eine grüne Schutzschicht gebildet", "Es wurde grün angestrichen", "Auf dem Dach wächst Moos"],
   why:"Kupfer reagiert über viele Jahre langsam mit Sauerstoff, Wasser, Kohlenstoffdioxid und Schwefelverbindungen aus der Luft. Es entsteht die grüne Patina. Sie schützt das Kupfer darunter."},
- {id:"thermit",n:"Thermit-Schweißen",ort:"Bahngleis",p:ort("thermit"),r:4.6,
+ {id:"thermit",n:"Thermit-Schweißen",ort:"Bahngleis",p:ort("thermit"),r:4.6,k:1.7,
   text:"Am Gleis schweißen Arbeiter zwei Schienen zusammen. Aus einem Tiegel läuft glühend flüssiges Eisen in die Lücke.",
   q:"Im Tiegel reagieren Aluminium und Eisenoxid. Was passiert mit dem Eisenoxid?",a:["Aluminium nimmt ihm den Sauerstoff weg, es entsteht flüssiges Eisen", "Es verbrennt zu Asche", "Es verwandelt sich in Aluminium"],
   why:"Aluminium ist unedler als Eisen und bindet Sauerstoff stärker. Es reißt den Sauerstoff aus dem Eisenoxid: Das Eisenoxid wird reduziert, das Aluminium oxidiert. Dabei wird es über 2000 °C heiß."},
- {id:"alu",n:"Container für Alu-Dosen",ort:"Wertstoffhof",p:ort("alu"),r:2.8,blick:([x,y,z])=>[[x-2.3,y+1.75,z-1.9],[x+.2,y-.3,z+.3],50],
+ {id:"alu",n:"Container für Alu-Dosen",ort:"Wertstoffhof",p:ort("alu"),r:2.8,k:1.35,blick:([x,y,z])=>[[x-2.3,y+1.75,z-1.9],[x+.2,y-.3,z+.3],50],
   text:"Im Wertstoffhof steht ein Container voller gepresster Getränkedosen und Alufolie.",
   q:"Warum lohnt es sich, Aluminium zu sammeln?",a:["Einschmelzen braucht viel weniger Energie als die Gewinnung aus Erz", "Aluminium kann man nur ein einziges Mal benutzen", "Alte Dosen sind wertvoller als Gold"],
   why:"Aluminium aus Erz zu gewinnen braucht sehr viel Strom. Altes Aluminium einzuschmelzen spart davon etwa 95 Prozent. Und Aluminium lässt sich immer wieder recyceln."},
- {id:"hochofen",n:"Roheisen aus dem Hochofen",ort:"Hütte",p:ort("hochofen"),r:3.2,blick:([x,y,z],i)=>[[x+2.4,y+1.35,z-2.2],[i.abstich[0]-4,i.abstich[1]-1.5,i.abstich[2]+.6],52],
+ {id:"hochofen",n:"Roheisen aus dem Hochofen",ort:"Hütte",p:ort("hochofen"),r:3.2,k:1.3,blick:([x,y,z],i)=>[[x+2.4,y+1.35,z-2.2],[i.abstich[0]-4,i.abstich[1]-1.5,i.abstich[2]+.6],52],
   text:"Im Hochofen glüht es. Oben kommen Eisenerz und Koks hinein, unten fließt flüssiges Roheisen heraus.",
   q:"Welcher Stoff nimmt dem Eisenerz im Hochofen den Sauerstoff weg?",a:["Kohlenstoff aus dem Koks", "Wasser", "Sand"],
   why:"Eisenerz ist Eisenoxid. Der Kohlenstoff aus dem Koks (und das daraus entstehende Kohlenstoffmonooxid) bindet den Sauerstoff. Das Eisenoxid wird zu Eisen reduziert, der Kohlenstoff wird oxidiert."},
- {id:"magnet",n:"Magnetkran",ort:"Schrottplatz",p:ort("magnet"),r:6.5,blick:([x,y,z],i,b)=>{const m=b.kran.ort;return[[x-3.4,y+1.6,z+1.2],[m.x,m.y-2.1,m.z],40]},
+ {id:"magnet",n:"Magnetkran",ort:"Schrottplatz",p:ort("magnet"),r:6.5,k:2.1,blick:([x,y,z],i,b)=>{const m=b.kran.ort;return[[x-3.4,y+1.6,z+1.2],[m.x,m.y-2.1,m.z],40]},
   text:"Auf dem Schrottplatz hebt ein Kran mit einem großen Magneten Metallteile hoch. Manche Teile bleiben liegen.",
   q:"Welches Metall bleibt am Magneten hängen?",a:["Eisen", "Aluminium", "Kupfer"],
   why:"Eisen, Nickel und Cobalt werden vom Magneten angezogen. Aluminium, Kupfer, Gold und Silber nicht. So trennt der Schrottplatz Eisen und Stahl von anderen Metallen."}

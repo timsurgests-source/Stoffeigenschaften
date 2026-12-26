@@ -11,10 +11,10 @@ def tafel_frei(M,x,y,z,g,zeilen,b=1.1,ton=(.55,.42,.05),h=1.25):                
     [schrift(M,f,t,0,h+(n-1)*.065-i*.13,min(.085,(b-.12)/max(.1,au.breite(t,'LiberationSans-Bold'))),'putz',(.05,.05,.05),w=.05,d=.004,font='LiberationSans-Bold') for i,t in enumerate(zeilen)]
 # ---------- Bahn ----------
 def andreaskreuz(M,x,y,z,g):
-    f=rahmen(x,y,z,g);M.dreh((x,y,z),[(.06,-.2),(.06,2.62),(0,2.66)],9,'lack',(1.4,1.38,1.3));from_=lambda a:[(math.cos(a)*s*.62-math.sin(a)*t*.075,2.25+math.sin(a)*s*.62+math.cos(a)*t*.075) for s,t in ((-1,-1),(1,-1),(1,1),(-1,1))]
+    f=rahmen(x,y,z,g);M.dreh((x,y,z),[(.06,-.2),(.06,2.62),(0,2.66)],9,'putz',(1.0,.98,.93),extra=LACK);from_=lambda a:[(math.cos(a)*s*.62-math.sin(a)*t*.075,2.25+math.sin(a)*s*.62+math.cos(a)*t*.075) for s,t in ((-1,-1),(1,-1),(1,1),(-1,1))]
     for i,a in enumerate((.72,-.72)):
-        p=Polygon(from_(a));p=p if p.exterior.is_ccw else Polygon(list(p.exterior.coords)[::-1]);platte(M,f,p,.065+i*.022,.085+i*.022,'lack',(1.45,1.42,1.35))
-        for s in (-1,1):q=Polygon([(math.cos(a)*s*k-math.sin(a)*t*.076,2.25+math.sin(a)*s*k+math.cos(a)*t*.076) for k,t in ((.40,-1),(.62,-1),(.62,1),(.40,1))]).buffer(0);M.flaeche(f,q,'lack',(.75,.05,.03),raster=9,w=.087+i*.022)
+        p=Polygon(from_(a));p=p if p.exterior.is_ccw else Polygon(list(p.exterior.coords)[::-1]);platte(M,f,p,.065+i*.022,.085+i*.022,'putz',(1.02,1.,.95))
+        for s in (-1,1):q=Polygon([(math.cos(a)*s*k-math.sin(a)*t*.076,2.25+math.sin(a)*s*k+math.cos(a)*t*.076) for k,t in ((.40,-1),(.62,-1),(.62,1),(.40,1))]).buffer(0);M.flaeche(f,q,'putz',(.70,.035,.025),raster=9,w=.087+i*.022)
 def uebergang(M,x,z,y,br=2.6):                                                       # Bohlen zwischen den Schienen (Gleis laeuft laengs x), dazu zwei Andreaskreuze
     f=F((x,y,z),(1,0,0),UP);t=(1.0,.92,.84)
     for a,b_ in ((-SPUR+.07,SPUR-.07),(SPUR+.05,1.45),(-1.45,-SPUR-.05)):M.kasten(f,-br/2,br/2,-.06,.125,a,b_,'planken_grau',t,fase=.01,ohne='v',quer=True,teil=1.)

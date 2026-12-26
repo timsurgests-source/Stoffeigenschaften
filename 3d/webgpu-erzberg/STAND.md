@@ -20,8 +20,10 @@ Diese Datei reicht, um in einem neuen Chat weiterzumachen. Gearbeitet wird nur i
    - Ton (`src/ton.js`, Orte in `src/orte.js` `GERAEUSCHE FLUSS HOLZ`, Schnittliste `bau/klang.py`): zehn Dauerklänge an festen Orten (Hochofen, Loren, Seil, Kran, Fluss, Wasserrad, Dampf …), Einzelklänge aus dem Betrieb (`WERK`, mit Schall-Laufzeit), Schritte je nach Boden (Stein, Gras, Kies, Holz), im Stollen Hall und gedämpfte Stadt, aus der Ferne Turmuhr, Zug und Eule, Schichtglocke, eine ruhige eigene Melodie. **Nur gemessen, nicht gehört.**
 10. **Weniger Rechenlast**: Häuser und Felsen haben zusätzliche grobe Dreieckslisten für die Ferne (`packen.mjs … .06,.15`, Auswahl in `src/netze.js` `weitDazu`), Bäume eine dritte, ferne Fassung und eigene Listen für den Schatten, der ferne Schatten der Stadt ist ein einziges Netz (`schattenFertig` in `src/scan.js`). Auf Stufe 2 sind es jetzt höchstens 1,3 Millionen Dreiecke (vorher 2,1) und 160 bis 260 Zeichenbefehle.
 
+11. **Aufgeräumt und nachgebessert**: Nicht mehr benutzte Teile aus Glutheim und Salzhafen sind entfernt (gut 900 Zeilen, vier Bauskripte, `src/wellen.js`). Doppelt liegende Flächen haben jetzt mindestens 1 cm Abstand (sichtbar überlappend 32 → 5 m²). Fuß der Kesselwand ist ein weicher Schuttfuß ohne Zacken, die Goldader ist weißer Quarz mit Gold, das Erz glitzert fein und rund. Goldene Kugeln schweben dicht über ihrem Ding (`k` in `ALLTAG`).
+
 ## Als Nächstes
-Schritt 10 zu Ende bringen: volle Prüfliste (Abschnitt 8 im Auftrag), nicht mehr benutzte Teile aus Glutheim entfernen, `LIZENZEN.md`, dann den Nutzer nach einem Pull Request fragen.
+Schritt 10 zu Ende bringen: volle Prüfliste (Abschnitt 8 im Auftrag), `LIZENZEN.md`, dann den Nutzer nach einem Pull Request fragen.
 
 ## Entscheidungen
 - Anfangszeit ist ein Nebelmorgen im Herbst. Der Nebel lichtet sich mit jedem Kapitel (`DUNST` in `src/ablauf.js`, `U.dunst`: 1 = dichter Nebel, 0 = klar).
@@ -48,6 +50,9 @@ Schritt 10 zu Ende bringen: volle Prüfliste (Abschnitt 8 im Auftrag), nicht meh
 - Lampenlicht hat eine weiche Obergrenze, die von der Farbe der Fläche abhängt (`lampLicht` in `src/gelaende.js`), sonst brennen helle Wände nachts weiß aus. Unter Dächern und Brücken wirft der Boden Licht zurück (`src/stadt.js`).
 - Steile Böschungen neben Straßen- und Bahnbrücke sind Fels statt gedehntes Pflaster (`kopf_` in `bau/gelaende.py`).
 - Zweige der Birken luftig lassen (`birkenzweig` in `bau/zweige.py`): Dichte Bündel sehen von weitem aus wie Riesenblätter.
+- **Nie zwei Flächen genau aufeinander legen**, mindestens 1 cm Abstand, sonst flimmern sie. Prüfen: erst `stadt.py`, dann `SCHNELL=1 ./bl/bin/python bau/pruefung/herkunft.py` und `ZEILEN=30 ./bl/bin/python bau/pruefung/deckung.py`. Das nennt Ort und Zeile der Ursache. Was übrig ist (Schienenstöße, Wandrippen, Unterseiten), hat auf beiden Flächen dieselbe Farbe und ist nicht zu sehen.
+- **Bilder der Zweige und Rinden neu:** `bash bau/neu.sh "$PWD" laub`. Fichte, Farn und Strauch entstehen aus den Bildern von Glutheim, die Birkenzweige sind gerechnet.
+- Die Lichtberechnung der Stadt würfelt bei jedem Bau ein wenig. Zwei Bauten sind deshalb nie Byte für Byte gleich, auch wenn sich nichts geändert hat.
 - In Szenen `danach.push(…)` für alles, was im Dunkeln zurückgesetzt wird. Wer der Kamera im Weg steht, wird für die Einstellung unsichtbar.
 
 ## Fehler des Gerüsts, hier behoben (in Salzhafen und Glutheim noch da)
@@ -55,6 +60,12 @@ Schritt 10 zu Ende bringen: volle Prüfliste (Abschnitt 8 im Auftrag), nicht meh
 - `src/himmel.js`: Dichter Bodennebel lag nicht vor dem Himmel, Berge standen wie ausgeschnitten davor.
 - `src/oberflaeche.js`: „Tippen zum Überspringen“ überlappte auf kleinen Bildschirmen den Szenentext, steht jetzt oben.
 - `src/figuren.js`: Stoffmon steckten zur Hälfte im Boden, weil ihr Nullpunkt in der Körpermitte liegt. `heb` stellt sie auf die Füße; bei schwebenden ist `h` jetzt der Abstand der Füße vom Boden.
+- `src/stadt.js`: Glitzern funktionierte nur auf der Südhälfte der Karte und war eckig (aus negativen Zahlen wurde immer dieselbe Zufallszahl). Jetzt mit `toIVec3()` und runden Körnern.
+- `src/stadt.js`: Die feinen Wellen im Fensterglas flimmerten aus der Ferne, jetzt mit fester Bildstufe (`.level(3)`).
+- `src/gelaende.js`: An gebogenen Felswänden gab es senkrechte Nähte, wo das Muster die Richtung wechselt. Die Grenze ist jetzt ausgefranst (`quer`).
+- `src/fenster.js`: In der Tabelle im Laborheft brachen auf schmalen Handys „vorher“ und „rostbraun“ mitten im Wort um. Die Meldungen oben (`.toast`, `#meldung`) waren nur halb so breit wie möglich.
+- `bau/packen.py`, `innen`: Messpunkte für das Licht lagen in Mulden manchmal hinter der eigenen Fläche (schwarze Flecken).
+- `bau/neu.sh`: bricht jetzt beim ersten Fehler ab (`set -eo pipefail`).
 - `src/spiel.js`: In engen Gängen verschwand der Forscher bei Begegnungen, weil die Folgekamera zu nah war.
 
 ## Bekannte Schwächen

@@ -34,10 +34,12 @@ def lampenlicht(s,P,N,L,reich=15.):                # Beleuchtungsstaerke durch L
         d=np.sqrt(d2[m]);r=v[m]/d[:,None];t=s.run((P[m]+N[m]*.02+r*.01).astype(np.float32),r.astype(np.float32),query='DISTANCE');t=np.where(t<0,1e9,t);frei=t>d-.42
         E[m]+=l[3]*frei*c[m]/(d2[m]+min(max(l[3],.35),2.5))*np.clip(1-(d/reich)**4,0,1)   # nahe an der Lampe weich, sonst werden helle Waende daneben ueberbelichtet
     return E
-def innen(P,I,grenze=.16):                        # Messpunkte etwas zur Flaechenmitte ziehen (gegen schwarze Ecken)
+def innen(P,I,grenze=.16,N=None):                 # Messpunkte etwas zur Flaechenmitte ziehen (gegen schwarze Ecken); mit N nie hinter die eigene Flaeche (Beulen im Fels)
     t=I.reshape(-1,3);c=P[t].mean(1);S=np.zeros_like(P);k=np.zeros(len(P))
     for j in range(3):np.add.at(S,t[:,j],c);np.add.at(k,t[:,j],1)
-    d=S/np.maximum(k,1)[:,None]-P;l=np.linalg.norm(d,axis=1,keepdims=True);return P+d*np.minimum(.22,grenze/np.maximum(l,1e-6))
+    d=S/np.maximum(k,1)[:,None]-P
+    if N is not None:d-=np.minimum(0,(d*N).sum(1,keepdims=True))*N
+    l=np.linalg.norm(d,axis=1,keepdims=True);return P+d*np.minimum(.22,grenze/np.maximum(l,1e-6))
 def schreib(pfad,teile):                          # teile: Liste aus dict(name,P,N,UV,T,A,E,L,X,I)
     kopf=[];roh=[]
     for t in teile:

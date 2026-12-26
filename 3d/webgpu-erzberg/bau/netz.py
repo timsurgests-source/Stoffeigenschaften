@@ -5,7 +5,7 @@ from shapely.prepared import prep
 import mapbox_earcut as ec
 _S=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'schichten.json')))['schichten']
 ID={s['name']:i for i,s in enumerate(_S)};METER=[s['meter'] for s in _S]
-GLAS,LAMPE,FEUER,WASSER=1,2,3,4        # Sonderwerte (extra)
+GLAS,LAMPE,WASSER=1,2,4        # Sonderwerte (extra)
 v3=lambda *a:np.array(a,float)
 def ein(v):v=np.asarray(v,float);return v/max(1e-9,math.sqrt(v.dot(v)))
 def kr3(a,b):a0,a1,a2=a;b0,b1,b2=b;return np.array((a1*b2-a2*b1,a2*b0-a0*b2,a0*b1-a1*b0),float)   # Kreuzprodukt zweier einzelner Vektoren (np.cross ist dafuer sehr langsam)

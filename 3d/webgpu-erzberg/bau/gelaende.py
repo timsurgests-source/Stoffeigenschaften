@@ -102,6 +102,8 @@ bs=berg_s(X,ZZ)+innen*(rausch(7,75)*.75+rausch(2.4,76)*.30);h=berg_y(bs,X,ZZ,h)+
 ks=sdf(maske(KESSEL))+rausch(6,79)*.7+rausch(2.2,80)*.2;grund=Y_KESSEL+fbm(9,3,81)*.35+ss(-3.4,-.4,ks)*.8;rand_=Y_KESSEL+.8+10.4*ss(-.3,2.3,ks)+12.6*ss(5.4,7.8,ks+rausch(5,82)*.6)+14*ss(11,13.4,ks)+30*ss(15,20,ks);h=np.where(ks<0,grund,np.where(bs>0,np.minimum(h,rand_),h))
 h=np.where(ks<0,mix(h,ey,1-ss(1.3,2.8,eb)),h);sk=stollenlinie();sd,sy=linie(sk,[p[2] for p in sk]);h_vor=h.copy()
 gang=(sd<STOLLEN['b']+.3)&(ZZ<STOLLEN['p'][0][1])&(ZZ>STOLLEN['p'][-1][1]);h=np.where(gang,sy,h);h=np.where((sd<3.4)&(ZZ>=STOLLEN['p'][0][1])&(ZZ<-55.5),np.minimum(h,14.62),h);h=np.where((sd<4.5)&(ZZ<=-76)&(ks<2.4)&(ZZ>-84),mix(h,np.minimum(h,15.05),ss(4.5,2.9,sd)),h)
+# Fuss der Kesselwand: weicher Schuttfuss statt eines scharfen Knicks, sonst stehen dort spitze Zacken aus einzelnen Rasterpunkten
+saum=ss(-2.4,-.5,ks)*(1-ss(1.1,2.4,ks))*ss(3.6,5.2,sd);h=mix(h,np.maximum(h,cv2.GaussianBlur(h.astype(np.float32),(0,0),3.0)),saum);h_vor=np.where(saum>0,h,h_vor)
 # Gezeichnet wird ueber dem Stollen der Berg (bild), begangen wird der Gang (h). loch = Oeffnungen an beiden Mundloechern, dort fehlt das Bodennetz
 unterm=(sd<3.3)&(ZZ<MUNDLOCH[0]-.2)&(ZZ>MUNDLOCH[1]+.2);bild=np.where(unterm,h_vor,h);bild=np.where(unterm&((ZZ>MUNDLOCH[0]-3.2)|(ZZ<MUNDLOCH[1]+2.1)),np.minimum(bild,sy+4.72),bild);gb_=(sd<2.95)&(ZZ<MUNDLOCH[0]-.05)&(ZZ>MUNDLOCH[1]-.25);loch=(cv2.dilate((gb_&(bild<sy+4.6)).astype(np.uint8),np.ones((5,5),np.uint8))>0)&gb_;np.save(f'{Z}/h_bild.npy',bild.astype(np.float32));np.save(f'{Z}/loch.npy',loch)
 hz,hx=np.gradient(bild,.25);stei=np.hypot(hx,hz);np.save(f'{Z}/ufer.npy',am.astype(np.float16));np.save(f'{Z}/berg.npy',bs.astype(np.float16))
