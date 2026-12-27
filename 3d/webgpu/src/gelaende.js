@@ -32,7 +32,9 @@ export async function gelaendeBau(szene){
   const m=new T.Mesh(ge,mat);m.receiveShadow=true;m.castShadow=true;m.matrixAutoUpdate=false;g.add(m);G.kacheln.push(m)});
  szene.add(g);
  // fernes Land
- const [fv,fi]=inf.fern,fg=new T.BufferGeometry();fg.setAttribute('position',new T.BufferAttribute(new Float32Array(fb.slice(0,fv*12)),3));fg.setIndex(new T.BufferAttribute(new Uint16Array(fb.slice(fv*12)),1));fg.computeVertexNormals();
+ const [fv,fi,rv]=inf.fern,o1=fv*12+fi*2,o2=o1+rv*12,fg=new T.BufferGeometry();fg.setAttribute('position',new T.BufferAttribute(new Float32Array(fb.slice(0,fv*12)),3));fg.setIndex(new T.BufferAttribute(new Uint16Array(fb.slice(fv*12,o1)),1));fg.computeVertexNormals();
+ // Randstreifen: 8 m rund um die Karte, mit demselben Material wie der Boden darin
+ const rg=new T.BufferGeometry(),rm=new T.Mesh(rg,mat);rg.setAttribute('position',new T.BufferAttribute(new Float32Array(fb.slice(o1,o2)),3));rg.setIndex(new T.BufferAttribute(new Uint16Array(fb.slice(o2)),1));rm.name='Randstreifen';rm.receiveShadow=true;rm.matrixAutoUpdate=false;szene.add(rm);
  const fm=new T.Mesh(fg,fernMaterial());fm.name='Fern';fm.frustumCulled=false;fm.receiveShadow=false;szene.add(fm);G.fern=fm;
 }
 // Wo stehen Pfuetzen, wo ist das Pflaster nass? (gemeinsam fuer Boden und Spiegelschicht)
@@ -44,9 +46,11 @@ export function pfuetzenMaske(p,by,h,pfl,weg,gross,fein){
 export function boden(p,basisN,opt={}){
  const xz=p.xz,uv=xz.add(HW).div(HW*2),m=G.misch.map(t=>t.sample(uv).rgb),w=[m[0].r,m[0].g,m[0].b,m[1].r,m[1].g,m[1].b,m[2].r,m[2].g];
  const i0=int(0).toVar(),i1=int(1).toVar(),w0=float(-1).toVar(),w1=float(-1).toVar();
- w.forEach((x,k)=>{const v=x.toVar();If(v.greaterThan(w0),()=>{w1.assign(w0);i1.assign(i0);w0.assign(v);i0.assign(k)}).ElseIf(v.greaterThan(w1),()=>{w1.assign(v);i1.assign(k)})});
- const dx=dFdx(xz).toVar(),dy=dFdy(xz).toVar(),s0=float(1).div(S.meter.element(i0)).toVar(),s1=float(1).div(S.meter.element(i1)).toVar();
  const gross=S.r.sample(xz.mul(1/61)).toVar(),fein=S.r.sample(xz.mul(1/13.7).add(.37)).toVar();
+ // im Randstreifen hinter der Karte laufen Wege, Pflaster und Fels in Wiese aus (auf der Karte ist aus = 0)
+ const aus=smoothstep(1,7,max(abs(p.x),abs(p.z)).sub(HW).mul(fein.r.mul(.8).add(.6))).toVar(),da=k=>k===1?w[1].add(aus.mul(.3)):k===4?w[4].mul(max(aus.oneMinus(),smoothstep(.92,.80,basisN.y))):[0,4,5,6,7].includes(k)?w[k].mul(aus.oneMinus()):w[k];
+ w.forEach((_,k)=>{const v=da(k).toVar();If(v.greaterThan(w0),()=>{w1.assign(w0);i1.assign(i0);w0.assign(v);i0.assign(k)}).ElseIf(v.greaterThan(w1),()=>{w1.assign(v);i1.assign(k)})});
+ const dx=dFdx(xz).toVar(),dy=dFdy(xz).toVar(),s0=float(1).div(S.meter.element(i0)).toVar(),s1=float(1).div(S.meter.element(i1)).toVar();
  const hole=(t,i,s)=>t.sample(xz.mul(s)).depth(i).grad(dx.mul(s),dy.mul(s));
  const h0=hole(S.h,i0,s0).r.toVar(),h1=hole(S.h,i1,s1).r.toVar();
  const a0=w0.add(h0.mul(.55)).add(fein.r.sub(.5).mul(.25)),a1=w1.add(h1.mul(.55)),t=smoothstep(-.10,.10,a1.sub(a0)).mul(step(.02,w1)).toVar();
@@ -82,8 +86,12 @@ function bodenMaterial(eben=false){
 }
 function fernMaterial(){
  const m=new T.MeshStandardNodeMaterial({roughness:.95,metalness:0});
- m.colorNode=Fn(()=>{const p=positionWorld,a=S.r.sample(p.xz.mul(1/310)),b=S.r.sample(p.xz.mul(1/74)),wald=smoothstep(.42,.60,a.r.mul(.7).add(b.g.mul(.3)).add(p.y.mul(.004)));
+ m.colorNode=Fn(()=>{const p=positionWorld,a=S.r.sample(p.xz.mul(1/310)),b=S.r.sample(p.xz.mul(1/74)),f=S.r.sample(p.xz.mul(1/19)),rand=smoothstep(52,7,max(abs(p.x),abs(p.z)).sub(HW).add(f.r.sub(.5).mul(22))).toVar(),wald=smoothstep(.42,.60,a.r.mul(.7).add(b.g.mul(.3)).add(p.y.mul(.004)));   // rand: 1 direkt hinter dem Randstreifen
   const wiese=mix(vec3(.070,.085,.028),vec3(.125,.115,.045),b.r),baum=mix(vec3(.014,.024,.010),vec3(.040,.052,.018),b.b);
-  return mix(mix(wiese,baum,wald),vec3(.20,.17,.12),smoothstep(3.2,1.2,p.y))})();
+  // am Rand gehen Wiese und Sand der Karte weiter: Anteile an der Grenze (die Bilder enden dort und halten ihren letzten Wert), Mittelfarbe je Schicht wie in bau/schichten.py, Flecken und Halme wie in boden()
+  const uv0=p.xz.add(HW).div(HW*2),hoch3=v=>v.mul(v).mul(v),m0=G.misch[0].sample(uv0).rgb.toVar(),wi=hoch3(m0.g.add(.3)).toVar(),w2=hoch3(m0.b).toVar(),w3=hoch3(G.misch[1].sample(uv0).r).toVar(),gm=G.gras.sample(uv0).rg.toVar(),q1=S.r.sample(p.xz.mul(1/61)).toVar(),fl=smoothstep(.45,.85,q1.b).mul(.55).toVar();
+  const erde=vec3(.093,.117,.025).mul(mix(vec3(1),vec3(1.45,1.18,.62),fl)).mul(wi).add(vec3(.33,.255,.165).mul(w2)).add(vec3(.44,.355,.245).mul(w3)).div(wi.add(w2).add(w3)).mul(mix(vec3(.72,.74,.78),vec3(1.26,1.22,1.14),q1.r.mul(.65).add(q1.g.mul(.35)))),nah=mix(mix(erde,vec3(.24,.235,.12),gm.g.mul(gm.r.oneMinus()).mul(.5)),mix(vec3(.096,.121,.028),vec3(.157,.136,.056),fl.add(.07)),gm.r.mul(.85));
+  return mix(mix(mix(wiese,baum,wald),vec3(.20,.17,.12),smoothstep(3.2,1.2,p.y)),nah,rand)})();
+ m.setupSpecular=()=>{specularColor.assign(vec3(.009));specularColorBlended.assign(vec3(.009));specularF90.assign(.22)};   // wie die Wiese auf der Karte, sonst glaenzt das Land dahinter grau
  return m;
 }

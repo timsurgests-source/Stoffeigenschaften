@@ -19,9 +19,9 @@ def band(p,schaum,schritt=.7,K=13,ende=None):
     for j in range(K-1):
         a=o+j*N+np.arange(N-1);b=a+N;I.append(np.stack([a,b,a+1,a+1,b,b+1],1).ravel())
     return s[-1]
-band(BACH_OBEN,lambda q,s:ss(3.5,.5,s[-1]-s)*.7)
+band(BACH_FERN['oben']+BACH_OBEN,lambda q,s:ss(3.5,.5,s[-1]-s)*.7)
 nb=sum(len(x) for x in V)
-band(BACH,lambda q,s:ss(11,1.5,s)*.95+np.exp(-((q[:,1]-24)/3.2)**2)*.75)
+band(BACH+BACH_FERN['unten'],lambda q,s:ss(11,1.5,s)*.95+np.exp(-((q[:,1]-24)/3.2)**2)*.75)
 V=np.concatenate(V);I=np.concatenate(I)
 # Wasserfall: drei versetzte Schleier, frei fallend von der Krone in das Becken
 F=[];J=[];oben,unten=BACH_OBEN[-1],BACH[0];rng=np.random.default_rng(4)

@@ -100,27 +100,38 @@ cv2.imwrite(f'{Z}/misch0.png',np.dstack([U[2],U[1],U[0]]));cv2.imwrite(f'{Z}/mis
 cv2.imwrite(f'{Z}/gras.png',np.dstack([k(hoch)*255,k(hafer)*255,k(gras)*255]).clip(0,255).astype(np.uint8))
 json.dump(dict(min=mn,max=mx,n=513,h=H),open(f'{Z}/hoehe.json','w'))
 print('Hoehe',round(mn,2),round(mx,2),'steil max',round(float(stei.max()),1))
-# --- Fernes Land: Ring bis 1500 m, am Innenrand an die feinen Hoehen angeschlossen
-R=np.concatenate([-np.geomspace(1500,122,40),np.linspace(-114,114,20),np.geomspace(122,1500,40)]);FX,FZ=np.meshgrid(R,R)
+# --- Fernes Land: grobes Netz bis 1500 m, dazwischen ein feiner Randstreifen (8 m) genau an der Kartengrenze. Nichts davon liegt ueber der Karte, sonst ragt es dort durch den Boden
+RA=H+8.;R=np.concatenate([-np.geomspace(1500,RA,40),np.linspace(-RA,RA,55)[1:-1],np.geomspace(RA,1500,40)]);FX,FZ=np.meshgrid(R,R)
 def fr(x,z,w,k):q=np.random.default_rng(k);s=0
 def welle(x,z,w,k):                              # Summe weniger Sinuswellen als ruhiges Rauschen fuer beliebige Punkte
     q=np.random.default_rng(k);s=0
     for i in range(14):
         a=q.random()*6.283;f=6.283/w*q.uniform(.6,2.2);s=s+np.sin((np.cos(a)*x+np.sin(a)*z)*f+q.random()*6.283)/(.6+f*w/6.283)
     return s/3.2
-ix=np.clip(((FX+H)*4).round().astype(int),0,N-1);iz=np.clip(((FZ+H)*4).round().astype(int),0,N-1);rand0=h[iz,ix]
-aus=np.maximum(np.abs(FX),np.abs(FZ))-H
-kx=np.where(FZ<0,-44+np.clip(-FZ-131,0,900)*.30+welle(FZ,FX*0,260,5)*40*ss(140,300,-FZ),-40-np.clip(FZ-131,0,260)*1.05-np.clip(FZ-391,0,900)*.1+welle(FZ,FX*0,300,6)*45*ss(140,300,FZ))
-ld=FX-kx                                         # >0 Land
-berg=ss(60,520,ld)*(34+46*ss(200,900,FX))*(1+.55*welle(FX,FZ,420,7))+welle(FX,FZ,130,8)*9*ss(20,160,ld)+3+ss(0,60,ld)*np.where(FZ<0,11,4)
-fern=np.where(ld>0,berg*ss(-2,45,ld),-9);t=ss(0,150,aus);fh=np.where(aus<=0,rand0-ss(-2,-6,aus)*0,mix(rand0,fern,t))
+def grund_fern(FX,FZ):                           # Hoehe ausserhalb der Karte: am Rand wie der naechste Punkt der Karte, nach 150 m das ferne Land
+  ix=np.clip(((FX+H)*4).round().astype(int),0,N-1);iz=np.clip(((FZ+H)*4).round().astype(int),0,N-1);rand0=h[iz,ix];aus=np.maximum(np.abs(FX),np.abs(FZ))-H
+  kx=np.where(FZ<0,-44+np.clip(-FZ-131,0,900)*.30+welle(FZ,FX*0,260,5)*40*ss(140,300,-FZ),-40-np.clip(FZ-131,0,260)*1.05-np.clip(FZ-391,0,900)*.1+welle(FZ,FX*0,300,6)*45*ss(140,300,FZ))
+  ld=FX-kx                                       # >0 Land
+  berg=ss(60,520,ld)*(34+46*ss(200,900,FX))*(1+.55*welle(FX,FZ,420,7))+welle(FX,FZ,130,8)*9*ss(20,160,ld)+3+ss(0,60,ld)*np.where(FZ<0,11,4)
+  fern=np.where(ld>0,berg*ss(-2,45,ld),-9);return np.where(aus<=0,rand0,mix(rand0,fern,ss(0,150,aus)))
+fh=grund_fern(FX,FZ)
 Fi=[];n_=len(R)
 for i in range(n_-1):
     for j in range(n_-1):
-        if max(abs(R[j]),abs(R[j+1]))<=123 and max(abs(R[i]),abs(R[i+1]))<=123:continue
+        if max(abs(R[j]),abs(R[j+1]),abs(R[i]),abs(R[i+1]))<=RA+.01:continue
         if fh[i:i+2,j:j+2].max()<-5:continue
         a,b_,c_,d_=i*n_+j,i*n_+j+1,(i+1)*n_+j,(i+1)*n_+j+1;Fi+=[a,c_,b_,b_,c_,d_]
 u=np.unique(Fi);um=np.full(n_*n_,-1);um[u]=np.arange(len(u));V=np.stack([FX.ravel(),fh.ravel(),FZ.ravel()],1)[u].astype(np.float32);V.tofile(f'{Z}/fern_v.bin');um[np.array(Fi)].astype(np.uint16).tofile(f'{Z}/fern_i.bin');print('fern',len(V),len(Fi)//3,'max',round(float(fh.max())))
+# Randstreifen: setzt den feinen Boden 8 m weit fort (je Meter ein Querschnitt), aussen genau auf den Kanten des groben Netzes. An der Grenze haengt eine Schuerze herunter, damit kein Spalt offen bleibt
+q=np.arange(-H,H);rx=np.r_[q,q*0+H,-q,q*0-H];rz=np.r_[q*0-H,q,q*0+H,-q];n_=len(rx);w=np.array([H,H+1.5,H+4,RA])[:,None]/H;QX,QZ=w*rx,w*rz;QY=grund_fern(QX,QZ);i0,i1=np.abs(R+RA).argmin(),np.abs(R-RA).argmin()
+ax=np.where(np.abs(rz)>=np.abs(rx),np.where(rz<0,np.interp(QX[3],R,fh[i0]),np.interp(QX[3],R,fh[i1])),np.where(rx<0,np.interp(QZ[3],R,fh[:,i0]),np.interp(QZ[3],R,fh[:,i1])));nah_=QY[0].copy();QY+=(ax-QY[3])*((w*H-H)/8)**2
+QX=np.vstack([rx,rx,QX]);QZ=np.vstack([rz,rz,QZ]);QY=np.vstack([nah_-.01,nah_-1.5,QY]);K=[]
+for i in range(n_):
+    j=(i+1)%n_
+    for r_ in (0,2,3,4):
+        a,b_,c_,d_=r_*n_+i,r_*n_+j,(r_+1)*n_+i,(r_+1)*n_+j
+        if QY.ravel()[[a,b_,c_,d_]].max()>-5:K+=[a,c_,b_,b_,c_,d_] if r_==0 else [a,b_,c_,b_,d_,c_]           # tief im Meer ist nichts zu sehen
+u=np.unique(K);um=np.full(QX.size,-1);um[u]=np.arange(len(u));np.stack([QX.ravel(),QY.ravel(),QZ.ravel()],1)[u].astype(np.float32).tofile(f'{Z}/rand_v.bin');um[np.array(K)].astype(np.uint16).tofile(f'{Z}/rand_i.bin');print('Randstreifen',len(u),len(K)//3)
 # --- Vorschau: Relief mit Farben
 F=np.array([[.45,.43,.42],[.20,.33,.10],[.62,.53,.38],[.78,.68,.50],[.38,.36,.33],[.42,.35,.24],[.5,.47,.43],[.95,.95,.93]]);c=np.einsum('khw,kc->hwc',b,F)
 nn=np.dstack([-hx,np.ones_like(h),-hz]);nn/=np.linalg.norm(nn,axis=2,keepdims=True);l=np.clip(nn@np.array([-.62,.62,.48]),0,1)*.9+.25;c=c*l[...,None]

@@ -1,6 +1,6 @@
 # Gelaende von Glutheim: Hoehen (513x513, 0,5 m), Bodenmischung (1024x1024, 0,25 m), Grasdichte, fernes Land mit dem Glutberg; dazu Vorschau vor/_karte.png
 import numpy as np,cv2,json,os,sys
-from scipy.ndimage import gaussian_filter as weich,distance_transform_edt as edt
+from scipy.ndimage import gaussian_filter as weich,gaussian_filter1d,distance_transform_edt as edt
 from scipy.interpolate import RBFInterpolator
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from plan import *
 Z=os.environ.get('ZIEL','welt_roh');os.makedirs(Z,exist_ok=True);os.makedirs('vor',exist_ok=True)
@@ -136,7 +136,7 @@ cv2.imwrite(f'{Z}/misch0.png',np.dstack([U[2],U[1],U[0]]));cv2.imwrite(f'{Z}/mis
 cv2.imwrite(f'{Z}/gras.png',np.dstack([k(lang)*255,k(hafer)*255,k(gras)*255]).clip(0,255).astype(np.uint8))
 json.dump(dict(min=mn,max=mx,n=513,h=H),open(f'{Z}/hoehe.json','w'))
 print('Hoehe',round(mn,2),round(mx,2),'steil max',round(float(stei.max()),1),'Hausboden',{a['n']:a['y'] for a in HAEUSER})
-# --- Fernes Land: Ring bis 1700 m, am Innenrand an die feinen Hoehen angeschlossen; der Glutberg als eigenes, feineres Netz darin
+# --- Fernes Land: grobes Netz bis 1700 m, dazwischen ein feiner Randstreifen (8 m) genau an der Kartengrenze; der Glutberg als eigenes, feineres Netz darin. Nichts davon liegt ueber der Karte, sonst ragt es dort durch den Boden
 def welle(x,z,w,k,n=14):                         # Summe weniger Sinuswellen als ruhiges Rauschen fuer beliebige Punkte
     q=np.random.default_rng(k);s=0
     for i in range(n):a=q.random()*6.283;f=6.283/w*q.uniform(.6,2.2);s=s+np.sin((np.cos(a)*x+np.sin(a)*z)*f+q.random()*6.283)/(.6+f*w/6.283)
@@ -150,7 +150,7 @@ def talrichtung(x,z):w=np.arctan2(z,x);return np.maximum(0,np.cos(w-np.radians(1
 def land(x,z):
     r=np.hypot(x,z);t=talrichtung(x,z);berg=ss(150,900,r)*(135*kamm(x,z,760,21)+22*welle(x,z,300,31))*(1-.93*t)*(1+.5*ss(0,-900,z))
     hang=ss(120,420,r)*(26+14*welle(x,z,240,8))*(1-.9*t);sued=ss(40,400,z)*(1-ss(300,900,r))*14
-    bachtal=linie_fern(x,z);y=9+berg+hang-sued*(1-t)+welle(x,z,110,9)*4*ss(130,260,r)*(1-.6*t);y=y-t*ss(128,500,r)*7
+    bachtal=linie_fern(x,z);y=9+20*ss(0,-150,z)*ss(460,180,r)+berg+hang-sued*(1-t)+welle(x,z,110,9)*4*ss(130,260,r)*(1-.6*t);y=y-t*ss(128,500,r)*7
     return mix(y,y-8,bachtal)
 def linie_fern(x,z):d=np.abs((x+134)*.72+(z-120)*.69);return ss(60,14,d)*(x<-120)*(z>100)
 def vulkan(x,z):                                 # Hoehe des Glutbergs ueber dem Land, dazu Masken: Lavagestein, Glut
@@ -164,23 +164,52 @@ def vulkan(x,z):                                 # Hoehe des Glutbergs ueber dem
         d=np.abs(np.angle(np.exp(1j*(w-w0-am_*np.sin(r*.013+w0*5)-.03*np.sin(r*.04)))))*r;s1=np.maximum(s1,ss(br*(1+.5*ss(300,560,r)),br*.45,d)*ss(KR*.9,KR*1.5,r)*ss(RB*(.72+.2*np.sin(w0*9)),RB*(.62+.2*np.sin(w0*9)),r))
     k=k+s1*7;fels_=np.clip(ss(RB*.70,RB*.44,r+40*np.sin(w*5+1)+22*np.sin(w*11))+s1,0,1);glut=ss(KR*2.1,KR*.9,r+s1*-26)*ss(KR*.25,KR*.8,r)*(.35+.65*spalt)+s1*spalt*ss(KR*2.9,KR*1.1,r)
     return k*(r<RB),fels_,np.clip(glut,0,1)
-R=np.concatenate([-np.geomspace(1700,122,52),np.linspace(-115,115,24),np.geomspace(122,1700,52)]);FX,FZ=np.meshgrid(R,R)
-ix=np.clip(((FX+H)*4).round().astype(int),0,N-1);iz=np.clip(((FZ+H)*4).round().astype(int),0,N-1);rand0=h[iz,ix];aus=np.maximum(np.abs(FX),np.abs(FZ))-H
+RA=H+8.;R=np.concatenate([-np.geomspace(1700,RA,52),np.linspace(-RA,RA,55)[1:-1],np.geomspace(RA,1700,52)]);FX,FZ=np.meshgrid(R,R)
+# Hoehe am naechsten Punkt der Karte, nach aussen zunehmend geglaettet: sonst ziehen sich Steinbruchstufen und Bachbett als Rippen weit ins Land
+hg=h.copy();hg[0,:-1],hg[:-1,-1],hg[-1,:0:-1],hg[:0:-1,0]=np.split(gaussian_filter1d(np.r_[h[0,:-1],h[:-1,-1],h[-1,:0:-1],h[:0:-1,0]],40,mode='wrap'),4)
+def grenze(x,z):i=np.clip(((z+H)*4).round().astype(int),0,N-1),np.clip(((x+H)*4).round().astype(int),0,N-1);return mix(h[i],hg[i],ss(2,34,np.maximum(np.abs(x),np.abs(z))-H))
+def rinne(x,z,y):                                # Bachbett hinter der Karte: Sohle 0,7 m unter dem Wasser, flache Ufer; am fernen Ende schliesst sich das Ufer. Liefert Hoehe und Maske Bett
+    m=np.zeros(np.shape(x));a=np.maximum(np.abs(x),np.abs(z))-H
+    for p,fern_ in ((glatt(BACH_FERN['oben']+BACH_OBEN[:2]),0),(glatt(BACH[-2:]+BACH_FERN['unten']),-1)):
+        d=np.full(np.shape(x),1e4);q,b,e=(np.zeros(np.shape(x)) for _ in range(3))
+        for A,B_ in zip(p,p[1:]):
+            vx,vz=B_[0]-A[0],B_[1]-A[1];t=np.clip(((x-A[0])*vx+(z-A[1])*vz)/(vx*vx+vz*vz),0,1);kx,kz=A[0]+t*vx,A[1]+t*vz;k_=np.hypot(x-kx,z-kz);n=k_<d
+            d,q,b,e=(np.where(n,u,v) for u,v in ((k_,d),(mix(A[2],B_[2],t),q),(mix(A[3],B_[3],t),b),(np.hypot(kx-p[fern_][0],kz-p[fern_][1]),e)))
+        w=ss(0,5,a);y=mix(y,q-.7+np.minimum(np.maximum(d-.6*b,0)*.34,2.9)+ss(16,2,e)*2.4,ss(b+30,b+7,d)*w);m=np.maximum(m,ss(b+2.6,b+.6,d)*w)
+    return y,m
 def ganz(x,z,r0,a):l=land(x,z);v,f_,gl=vulkan(x,z);y=l*(1-ss(0,.5,v/HB)*.8)+v;return np.where(a<=0,r0,mix(r0,y,ss(0,170,a))),f_,gl
-fh,ff,fg=ganz(FX,FZ,rand0,aus);dv=np.hypot(FX-V_['x'],FZ-V_['z']);fh=np.where(dv<RB*.80,fh-30,fh)           # unter dem feinen Bergnetz etwas tiefer
+def grund_fern(x,z):y,f_,gl=ganz(x,z,grenze(x,z),np.maximum(np.abs(x),np.abs(z))-H);y,m=rinne(x,z,y);return y,np.maximum(f_,m*.6),np.where(m>0,-m,gl)       # Hoehe, Fels, Glut (negativ: Kiesbett des Baches; dort wachsen wegen des Felses auch keine Baeume)
+fh,ff,fg=grund_fern(FX,FZ);dv=np.hypot(FX-V_['x'],FZ-V_['z']);fh=np.where(dv<RB*.80,fh-30,fh)           # unter dem feinen Bergnetz etwas tiefer
+nr_=lambda v:int(np.abs(R-v).argmin());FEIN=[(nr_(-262),nr_(-RA),nr_(-155),nr_(-45)),(nr_(90),nr_(290),nr_(-290),nr_(-RA))]                       # Zeilen und Spalten rund um den Bach: dort dreimal so fein
 Fi=[];n_=len(R)
 for i in range(n_-1):
     for j in range(n_-1):
-        if max(abs(R[j]),abs(R[j+1]))<=123 and max(abs(R[i]),abs(R[i+1]))<=123:continue
+        if max(abs(R[j]),abs(R[j+1]),abs(R[i]),abs(R[i+1]))<=RA+.01:continue
         if dv[i:i+2,j:j+2].max()<RB*.72:continue
+        if any(a[0]<=i<a[1] and a[2]<=j<a[3] for a in FEIN):continue
         a,b_,c_,d_=i*n_+j,i*n_+j+1,(i+1)*n_+j,(i+1)*n_+j+1;Fi+=[a,c_,b_,b_,c_,d_]
 u=np.unique(Fi);um=np.full(n_*n_,-1);um[u]=np.arange(len(u));V=np.stack([FX.ravel(),fh.ravel(),FZ.ravel(),ff.ravel(),fg.ravel()],1)[u];Fi=um[np.array(Fi)]
 nw,nr=220,64;rr=np.concatenate([[0,KR*.35,KR*.62,KR*.82,KR*.94],np.geomspace(KR,RB*.985,nr-5)]);wi=np.linspace(0,2*np.pi,nw,endpoint=False);RR,WW=np.meshgrid(rr,wi,indexing='ij');BX,BZ=V_['x']+RR*np.cos(WW),V_['z']+RR*np.sin(WW)
 by_,bf,bg=ganz(BX,BZ,np.zeros_like(BX),np.full_like(BX,1e3));aus2=np.maximum(np.abs(BX),np.abs(BZ))-H;by_=np.where(aus2<170,ganz(BX,BZ,h[np.clip(((BZ+H)*4).round().astype(int),0,N-1),np.clip(((BX+H)*4).round().astype(int),0,N-1)],aus2)[0],by_)
+for i0,i1,j0,j1 in FEIN:
+    a=np.arange((i1-i0)*3+1)/3;b_=np.arange((j1-j0)*3+1)/3;zf,xf=np.interp(a,np.arange(i1-i0+1),R[i0:i1+1]),np.interp(b_,np.arange(j1-j0+1),R[j0:j1+1]);QX,QZ=np.meshgrid(xf,zf);QY,qf,qg=grund_fern(QX,QZ)
+    for S_,g_ in ((QY,fh),(qf,ff),(qg,fg)):S_[0],S_[-1],S_[:,0],S_[:,-1]=np.interp(xf,R,g_[i0]),np.interp(xf,R,g_[i1]),np.interp(zf,R,g_[:,j0]),np.interp(zf,R,g_[:,j1])     # aussen genau auf den Kanten des groben Netzes
+    o,nb=len(V),len(xf);V=np.vstack([V,np.stack([QX.ravel(),QY.ravel(),QZ.ravel(),qf.ravel(),qg.ravel()],1)]);a=(o+np.arange(len(zf)-1)[:,None]*nb+np.arange(nb-1)).ravel();Fi=np.r_[Fi,np.stack([a,a+nb,a+1,a+1,a+nb,a+nb+1],1).ravel()]
 o=len(V);V=np.vstack([V,np.stack([BX.ravel(),by_.ravel()+ .5,BZ.ravel(),bf.ravel(),bg.ravel()],1)]);I2=[]
 for i in range(nr-1):
     for j in range(nw):a,b_,c_,d_=o+i*nw+j,o+i*nw+(j+1)%nw,o+(i+1)*nw+j,o+(i+1)*nw+(j+1)%nw;I2+=[a,b_,c_,b_,d_,c_]
 F=np.concatenate([Fi,I2]);assert len(V)<65536;V.astype(np.float32).tofile(f'{Z}/fern_v.bin');F.astype(np.uint16).tofile(f'{Z}/fern_i.bin');np.save(f'{Z}/fern_v.npy',V);np.save(f'{Z}/fern_i.npy',F);print('fern',len(V),len(F)//3,'Glutberg',round(float(V[o:,1].max())))
+assert np.maximum(np.abs(V[o:,0]),np.abs(V[o:,2])).min()>RA,'Glutberg ueber der Karte'
+# Randstreifen: setzt den feinen Boden 8 m weit fort (je Meter ein Querschnitt), aussen genau auf den Kanten des groben Netzes. An der Grenze haengt eine Schuerze herunter, damit kein Spalt offen bleibt
+q=np.arange(-H,H);rx=np.r_[q,q*0+H,-q,q*0-H];rz=np.r_[q*0-H,q,q*0+H,-q];n_=len(rx);w=np.array([H,H+1.5,H+4,RA])[:,None]/H;QX,QZ=w*rx,w*rz;QY=grund_fern(QX,QZ)[0];i0,i1=np.abs(R+RA).argmin(),np.abs(R-RA).argmin()
+ax=np.where(np.abs(rz)>=np.abs(rx),np.where(rz<0,np.interp(QX[3],R,fh[i0]),np.interp(QX[3],R,fh[i1])),np.where(rx<0,np.interp(QZ[3],R,fh[:,i0]),np.interp(QZ[3],R,fh[:,i1])));nah_=QY[0].copy();QY+=(ax-QY[3])*((w*H-H)/8)**2
+QX=np.vstack([rx,rx,QX]);QZ=np.vstack([rz,rz,QZ]);QY=np.vstack([nah_-.01,nah_-1.5,QY]);K=[]
+for i in range(n_):
+    j=(i+1)%n_
+    for r_ in (0,2,3,4):
+        a,b_,c_,d_=r_*n_+i,r_*n_+j,(r_+1)*n_+i,(r_+1)*n_+j
+        K+=[a,c_,b_,b_,c_,d_] if r_==0 else [a,b_,c_,b_,d_,c_]
+np.stack([QX.ravel(),QY.ravel(),QZ.ravel()],1).astype(np.float32).tofile(f'{Z}/rand_v.bin');np.array(K).astype(np.uint16).tofile(f'{Z}/rand_i.bin');print('Randstreifen',QX.size,len(K)//3)
 # --- Vorschau: Relief mit Farben
 F_=np.array([[.45,.43,.42],[.24,.36,.12],[.24,.22,.21],[.16,.22,.09],[.20,.20,.22],[.46,.38,.28],[.5,.47,.43],[.62,.56,.52]]);c=np.einsum('khw,kc->hwc',b,F_);c=c*(1-hafer[...,None]*.5)+hafer[...,None]*np.array([.7,.6,.25])*.5;c=np.where(riss[...,None]>.4,np.array([1.,.35,.1]),c)
 nn=np.dstack([-hx,np.ones_like(h),-hz]);nn/=np.linalg.norm(nn,axis=2,keepdims=True);l=np.clip(nn@np.array([-.55,.70,.46]),0,1)*1.0+.25;c=c*l[...,None]*1.35
