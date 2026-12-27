@@ -1,6 +1,6 @@
 # Gelaende von Glutheim: Hoehen (513x513, 0,5 m), Bodenmischung (1024x1024, 0,25 m), Grasdichte, fernes Land mit dem Glutberg; dazu Vorschau vor/_karte.png
 import numpy as np,cv2,json,os,sys
-from scipy.ndimage import gaussian_filter as weich,gaussian_filter1d,distance_transform_edt as edt
+from scipy.ndimage import gaussian_filter as weich,gaussian_filter1d,distance_transform_edt as edt,minimum_filter1d,maximum_filter1d
 from scipy.interpolate import RBFInterpolator
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from plan import *
 Z=os.environ.get('ZIEL','welt_roh');os.makedirs(Z,exist_ok=True);os.makedirs('vor',exist_ok=True)
@@ -164,7 +164,7 @@ def vulkan(x,z):                                 # Hoehe des Glutbergs ueber dem
         d=np.abs(np.angle(np.exp(1j*(w-w0-am_*np.sin(r*.013+w0*5)-.03*np.sin(r*.04)))))*r;s1=np.maximum(s1,ss(br*(1+.5*ss(300,560,r)),br*.45,d)*ss(KR*.9,KR*1.5,r)*ss(RB*(.72+.2*np.sin(w0*9)),RB*(.62+.2*np.sin(w0*9)),r))
     k=k+s1*7;fels_=np.clip(ss(RB*.70,RB*.44,r+40*np.sin(w*5+1)+22*np.sin(w*11))+s1,0,1);glut=ss(KR*2.1,KR*.9,r+s1*-26)*ss(KR*.25,KR*.8,r)*(.35+.65*spalt)+s1*spalt*ss(KR*2.9,KR*1.1,r)
     return k*(r<RB),fels_,np.clip(glut,0,1)
-RA=H+8.;R=np.concatenate([-np.geomspace(1700,RA,52),np.linspace(-RA,RA,55)[1:-1],np.geomspace(RA,1700,52)]);FX,FZ=np.meshgrid(R,R)
+RA=H+8.;R=np.concatenate([-np.geomspace(1700,RA,46),np.linspace(-RA,RA,55)[1:-1],np.geomspace(RA,1700,46)]);FX,FZ=np.meshgrid(R,R)
 # Hoehe am naechsten Punkt der Karte, nach aussen zunehmend geglaettet: sonst ziehen sich Steinbruchstufen und Bachbett als Rippen weit ins Land
 hg=h.copy();hg[0,:-1],hg[:-1,-1],hg[-1,:0:-1],hg[:0:-1,0]=np.split(gaussian_filter1d(np.r_[h[0,:-1],h[:-1,-1],h[-1,:0:-1],h[:0:-1,0]],40,mode='wrap'),4)
 def grenze(x,z):i=np.clip(((z+H)*4).round().astype(int),0,N-1),np.clip(((x+H)*4).round().astype(int),0,N-1);return mix(h[i],hg[i],ss(2,34,np.maximum(np.abs(x),np.abs(z))-H))
@@ -202,7 +202,7 @@ F=np.concatenate([Fi,I2]);assert len(V)<65536;V.astype(np.float32).tofile(f'{Z}/
 assert np.maximum(np.abs(V[o:,0]),np.abs(V[o:,2])).min()>RA,'Glutberg ueber der Karte'
 # Randstreifen: setzt den feinen Boden 8 m weit fort (je Meter ein Querschnitt), aussen genau auf den Kanten des groben Netzes. An der Grenze haengt eine Schuerze herunter, damit kein Spalt offen bleibt
 q=np.arange(-H,H);rx=np.r_[q,q*0+H,-q,q*0-H];rz=np.r_[q*0-H,q,q*0+H,-q];n_=len(rx);w=np.array([H,H+1.5,H+4,RA])[:,None]/H;QX,QZ=w*rx,w*rz;QY=grund_fern(QX,QZ)[0];i0,i1=np.abs(R+RA).argmin(),np.abs(R-RA).argmin()
-ax=np.where(np.abs(rz)>=np.abs(rx),np.where(rz<0,np.interp(QX[3],R,fh[i0]),np.interp(QX[3],R,fh[i1])),np.where(rx<0,np.interp(QZ[3],R,fh[:,i0]),np.interp(QZ[3],R,fh[:,i1])));nah_=QY[0].copy();QY+=(ax-QY[3])*((w*H-H)/8)**2
+ax=np.where(np.abs(rz)>=np.abs(rx),np.where(rz<0,np.interp(QX[3],R,fh[i0]),np.interp(QX[3],R,fh[i1])),np.where(rx<0,np.interp(QZ[3],R,fh[:,i0]),np.interp(QZ[3],R,fh[:,i1])));nah_=QY[0].copy();P_=np.vstack([QY,ax]);lo,hi=minimum_filter1d(P_.min(0),7,mode='wrap')-.2,maximum_filter1d(P_.max(0),7,mode='wrap')+.2;QY+=(ax-QY[3])*((w*H-H)/8)**2;print('Spitzen im Streifen gekappt:',((QY<lo)|(QY>hi)).sum(),'groesste %.2f m'%max((lo-QY).max(),(QY-hi).max(),0));QY=np.clip(QY,lo,hi)       # nie hoeher oder tiefer als die Nachbarschaft, sonst stehen an Klippen Spitzen
 QX=np.vstack([rx,rx,QX]);QZ=np.vstack([rz,rz,QZ]);QY=np.vstack([nah_-.01,nah_-1.5,QY]);K=[]
 for i in range(n_):
     j=(i+1)%n_

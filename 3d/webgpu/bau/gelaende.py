@@ -1,6 +1,6 @@
 # Gelaende: Hoehen (513x513, 0,5 m), Bodenmischung (1024x1024, 0,25 m), Grasdichte; dazu Vorschau
 import numpy as np,cv2,json,os,sys
-from scipy.ndimage import gaussian_filter as weich,distance_transform_edt as edt
+from scipy.ndimage import gaussian_filter as weich,distance_transform_edt as edt,minimum_filter1d,maximum_filter1d
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from plan import *
 Z=os.environ.get('ZIEL','welt_roh');os.makedirs(Z,exist_ok=True)
 H=128.;N=1025                                   # rechnen auf 0,25 m
@@ -124,7 +124,7 @@ for i in range(n_-1):
 u=np.unique(Fi);um=np.full(n_*n_,-1);um[u]=np.arange(len(u));V=np.stack([FX.ravel(),fh.ravel(),FZ.ravel()],1)[u].astype(np.float32);V.tofile(f'{Z}/fern_v.bin');um[np.array(Fi)].astype(np.uint16).tofile(f'{Z}/fern_i.bin');print('fern',len(V),len(Fi)//3,'max',round(float(fh.max())))
 # Randstreifen: setzt den feinen Boden 8 m weit fort (je Meter ein Querschnitt), aussen genau auf den Kanten des groben Netzes. An der Grenze haengt eine Schuerze herunter, damit kein Spalt offen bleibt
 q=np.arange(-H,H);rx=np.r_[q,q*0+H,-q,q*0-H];rz=np.r_[q*0-H,q,q*0+H,-q];n_=len(rx);w=np.array([H,H+1.5,H+4,RA])[:,None]/H;QX,QZ=w*rx,w*rz;QY=grund_fern(QX,QZ);i0,i1=np.abs(R+RA).argmin(),np.abs(R-RA).argmin()
-ax=np.where(np.abs(rz)>=np.abs(rx),np.where(rz<0,np.interp(QX[3],R,fh[i0]),np.interp(QX[3],R,fh[i1])),np.where(rx<0,np.interp(QZ[3],R,fh[:,i0]),np.interp(QZ[3],R,fh[:,i1])));nah_=QY[0].copy();QY+=(ax-QY[3])*((w*H-H)/8)**2
+ax=np.where(np.abs(rz)>=np.abs(rx),np.where(rz<0,np.interp(QX[3],R,fh[i0]),np.interp(QX[3],R,fh[i1])),np.where(rx<0,np.interp(QZ[3],R,fh[:,i0]),np.interp(QZ[3],R,fh[:,i1])));nah_=QY[0].copy();P_=np.vstack([QY,ax]);lo,hi=minimum_filter1d(P_.min(0),7,mode='wrap')-.2,maximum_filter1d(P_.max(0),7,mode='wrap')+.2;QY+=(ax-QY[3])*((w*H-H)/8)**2;print('Spitzen im Streifen gekappt:',((QY<lo)|(QY>hi)).sum(),'groesste %.2f m'%max((lo-QY).max(),(QY-hi).max(),0));QY=np.clip(QY,lo,hi)       # nie hoeher oder tiefer als die Nachbarschaft, sonst stehen an Klippen Spitzen
 QX=np.vstack([rx,rx,QX]);QZ=np.vstack([rz,rz,QZ]);QY=np.vstack([nah_-.01,nah_-1.5,QY]);K=[]
 for i in range(n_):
     j=(i+1)%n_
