@@ -147,7 +147,7 @@ function vorwaermen(){
  const g=k=>C(k,'gelöst'),l=[...[['sieben','kies','sand'],['sieben','wasser','sand'],['magnet','eisen','schwefel'],['loesen','sand','salz'],['dekantieren','wasser','sand'],['filtrieren','wasser','sand'],['scheiden','wasser','oel']].map(([v,...s])=>aufbau(v,s.map(k=>C(k)))),...['eindampfen','destillieren'].map(v=>aufbau(v,[C('wasser'),g('salz')])),reihe([[C('wasser'),C('oel')],[C('kies')]])];
  for(const a of l){tisch.add(a.gruppe);tisch.updateMatrixWorld(true);a.takt(.55)}const m=[];raum.szene.traverse(o=>{m.push([o,o.visible,o.frustumCulled]);o.visible=true;o.frustumCulled=false});zaehl();B.kette.render();for(const [o,v,f] of m){o.visible=v;o.frustumCulled=f}for(const a of l)a.weg();
 }
-const PLAETZE={salzling:[2.52,.47,.88,.42,-2.0],sandkrab:[2.48,0,-.40,.52,-1.75],destillo:[2.35,0,-1.35,.62,-1.2],ferrox:[2.35,0,1.72,.55,-2.0]};   // x,y,z,Groesse,Blickrichtung
+const PLAETZE={salzling:[2.52,.44,.88,.42,-2.0],sandkrab:[2.48,0,-.40,.52,-1.75],destillo:[2.35,0,-1.35,.62,-1.2],ferrox:[2.35,0,1.72,.55,-2.0]};   // x,y,z,Groesse,Blickrichtung
 function umzug(hinein){
  const s=hinein?raum.szene:W.szene;figuren.szene=s;s.add(figuren.flecken);
  for(const f of [spiel.held,...C2_SP.map(k=>SP.caught[k]&&spiel.tiere.find(t=>t.sp===k)).filter(Boolean)]){

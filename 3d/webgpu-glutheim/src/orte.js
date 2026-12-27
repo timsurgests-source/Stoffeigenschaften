@@ -11,11 +11,11 @@ export const HAEUSER={feuerwache:'Feuerwache',brennlabor:'Brennlabor',apotheke:'
 // Schilder in der Reihenfolge des 2D-Spiels (t = eigener Text, weil Glutheim hier anders liegt als auf der 2D-Karte): Wegweiser am Markt, Haltestelle, Warnschild am Aschefeld
 export const SCHILDER=[{n:'Wegweiser',x:-3.6,z:26,d:[0,1],h:2.5,t:['Geradeaus: Feuerwache, dahinter das Aschefeld.','Rechts: Brennlabor, Atom-Werkstatt, Gasprüfstelle, Wetterstation und Steinbruch.','Links: Apotheke, Wasserwerk und Mühle.']},{n:'Bushaltestelle',x:10.6,z:53.3,d:[-.7,.7],h:2.2},{n:'Warnschild am Aschefeld',x:3,z:-76,d:[0,1],h:1.6}];
 export const TRUHEN=[{x:30,z:-112,d:[-.8,1]},{x:-47.6,z:-66,d:[.6,1]},{x:96.4,z:-10.6,d:[-1,.2]}];
-// Stoffmon: wo sie leben und wie sie sich bewegen (huepf = kleine Spruenge, schweb = gleitet in der Luft, roll = rollt)
+// Stoffmon: wo sie leben und wie sie sich bewegen (huepf = kleine Spruenge, schweb = gleitet in der Luft, h = Abstand der Fuesse vom Boden, roll = rollt)
 export const MON=[
- {sp:'glimmi',x:-25,z:-86.4,r:2.6,art:'huepf',s:.85},{sp:'knalli',x:16,z:-102,r:3,art:'schweb',h:.35,s:.85},{sp:'lufti',x:-14,z:-108,r:3.6,art:'schweb',h:.7,s:.9},
+ {sp:'glimmi',x:-25,z:-86.4,r:2.6,art:'huepf',s:.85},{sp:'knalli',x:16,z:-102,r:3,art:'schweb',h:.12,s:.85},{sp:'lufti',x:-14,z:-108,r:3.6,art:'schweb',h:.42,s:.9},
  {sp:'oxi',x:102,z:8,r:2,art:'huepf',s:.9},{sp:'kalki',x:111,z:-19,r:2.2,art:'huepf',s:.85},{sp:'brandi',x:98,z:-22,r:2,art:'huepf',s:.85},
- {sp:'kugeli',x:15.4,z:16.9,r:.5,art:'huepf',s:.75,selten:1},{sp:'oxygenia',x:3.9,z:-23.5,r:.6,art:'schweb',h:.5,s:.95,selten:1},
+ {sp:'kugeli',x:15.4,z:16.9,r:.5,art:'huepf',s:.75,selten:1},{sp:'oxygenia',x:3.9,z:-23.5,r:.6,art:'schweb',h:.14,s:.95,selten:1},
 ];
 export const GROSS={glimmi:'glimmaron',oxi:'oxidon',knalli:'knallaron',kalki:'kalkaron',lufti:'luftikon',brandi:'brandor',kugeli:'kugelion',oxygenia:'oxygenix'};   // Form ab Stufe 3
 // hohes Gras (Mitte und Radius): dort begegnen einem wilde Stoffmon. v = Aschefeld, k = Steinbruch (Kennzeichen der Felder im 2D-Spiel)
