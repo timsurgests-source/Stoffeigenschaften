@@ -11,7 +11,7 @@ Q={ # Name: (Sammlung auf archive.org, Datei)
 'schicht':(R+'Bells_Horns_Whistles','R04-42-Deep Bell.wav'),'schicht2':(R+'Bells_Horns_Whistles','R04-35-Brass Bell.wav'),'turmuhr':(G+'19_20_Bells_Buzzers','G19-15-Single Clock Tower Hits.wav'),
 'fluss':(R+'Water_1','R18-25-Heavy Running Stream.wav'),'muehlrad':(R+'Water_2','R29-22-Waterwheel Turns and Splashes.wav'),
 'ziege':(R+'Animals_Farm','R01-36-Goats Bleating.wav'),'ziegenglocke':(R+'Bells_Horns_Whistles','R25-19-Foley Cow Bell.wav'),'fleder':(G+'12_Animals','G12-02-Bats Chirping.wav'),'fleder2':(G+'12_Animals','G12-03-Bats flying.wav'),
-'kraehe2':(C+'Birds',"BIRDS/CROW/BIRDCrow-Samsung Galaxy Smartphone, CU and Distant_American, Cawing, Faint Cicada Hiss_The Designer's Choice_GNRL1.wav"),'fluegel':(R+'Animals_Birds','R21-40b-Bird Wings Flapping.wav'),'eule':(R+'Animals_Birds','R01-27-Great Horned Owl Hoot.wav'),
+'kraehe2':(C+'Birds',"BIRDS/CROW/BIRDCrow-Samsung Galaxy Smartphone, CU and Distant_American, Cawing, Faint Cicada Hiss_The Designer's Choice_GNRL1.wav"),'fluegel':(R+'Animals_Birds','R21-40b-Bird Wings Flapping.wav'),'eule':(R+'Animals_Birds','R01-27-Great Horned Owl Hoot.wav'),'vogel':(R+'Animals_Birds','R01-24-Birds Chirping Outside.wav'),
 'stein':(R+'Footsteps_2','R10-50-Footsteps On Hard Stone.wav'),'holz':(R+'Footsteps_4','R19-07-Footsteps on wood with Leather.wav'),'kies':(R+'Footsteps_4','R17-11-Walking on Gravel.wav'),'erde':(R+'Footsteps_4','R19-19-Slow Footsteps Deep Dirt.wav'),
 'zuenden':(R+'Foley_Props_1','R16-13-Match Being Struck and Lit.wav'),'klirren':(R+'Foley_Props_1','R15-86-Clinking and Bottle Down.wav'),
 'giessen':(C+'Water','WATER/POUR/WATRPour_Water Pouring, Into Cup_Nicholas Judy_TDC.wav'),'kochen':(C+'Water','WATER/BUBBLES/WATRBubl-Samsung Galaxy Smartphone, CU_Large Cauldron, Small Bubbles_Nicholas Judy_TDC.wav'),'tropfen':(C+'Water','WATER/DRIP/WATRDrip_Bathtub Dripping_Nicholas Judy_TDC.wav'),
@@ -98,6 +98,7 @@ E['hacke']=[pegel(einsatz('hacke',t,.42,70,.01,(18.9,19.3),.3,1.2),-22,.1) for t
 E['dohle']=[pegel(ton_hoeher(einsatz('kraehe2',t,d,500,.02,None,.06),k),-20,.08) for t,d,k in ((.96,.25,1.42),(1.67,.23,1.55),(15.88,.24,1.48),(22.42,.21,1.40),(23.23,.21,1.60),(31.73,.23,1.50))]   # Kraehenrufe, hoeher und kuerzer: Dohlen
 E['flattern']=[pegel(rand(ton_hoeher(hoch(lade('fluegel',a,b),180),1.22),.01,.45),-20,.1) for a,b in ((8.73,10.3),(12.95,14.6),(18.29,19.6))]
 E['eule']=[pegel(rand(tief(hoch(lade('eule',a,b),180),2400),.03,.25),-22,.3) for a,b in ((2.55,5.15),(6.60,9.10))]
+E['vogel']=[pegel(rand(leise(hoch(lade('vogel',a,b),1700,4),hoch(lade('vogel',7.35,8.25),1700,4),1.8,.03),.03,.30),-22,.2) for a,b in ((1.62,3.55),(4.45,7.20),(8.90,12.40),(12.84,15.40),(17.55,20.60))]    # fuenf Strophen kleiner Singvoegel
 E['ziege']=[pegel(rand(hoch(lade('ziege',a,b),170),.02,.12),-20,.2) for a,b in ((5.12,6.60),(11.12,12.45),(13.62,14.80),(1.05,2.02))]
 E['ziegenglocke']=[pegel(einsatz('ziegenglocke',t,d,320,.006,(6.5,8.2),.30,1.4),-22,.1) for t,d in ((10.68,.62),(14.51,.80),(16.25,.48),(17.51,.85),(19.09,.80),(26.59,.80))]
 E['fleder']=[pegel(rand(hoch(lade('fleder',a,b),1700,4),.02,.12),-23,.1) for a,b in ((1.33,2.18),(3.33,4.32),(6.02,6.46))];E['schwirren']=[pegel(rand(hoch(lade('fleder2',a,b),140),.25,.7),-23,.2) for a,b in ((4.3,7.0),)]

@@ -6,7 +6,7 @@ import {effekte} from './effekte.js';
 import {G} from './gelaende.js';
 import {gebaut} from './karte.js';
 import {stadt} from './stadt.js';
-import {GERAEUSCHE,HOLZ} from './orte.js';
+import {GERAEUSCHE,HOLZ,SINGEN} from './orte.js';
 import {betrieb} from './betrieb.js';
 let c=null,aus=null,hall=null,musik=null,umw=null,haus=null,tisch=null,an=true;try{an=localStorage.getItem('stoffmon-ton')!=='0'}catch{}
 export const Ton={get an(){return an},get bereit(){return !!probe},grund,spiel(n){if(an&&ac()&&K[n])try{K[n]()}catch{}},schritt,raum,geraete,tier,zisch(...a){if(an&&ac())zisch(...a)},probe(n,o){if(an&&probe)stueck(n,{ziel:aus,h:.15,...o})},
@@ -73,7 +73,7 @@ function umgebung(){
  for(const [n,l,v,,quellen] of GERAEUSCHE){let best=0,px=0;for(const q of quellen(stadt.info)){if(!q)continue;const d=Math.hypot(q[0]-x,(q[1]-y)*.7,q[2]-z),r=q[3]||l,a=1/(1+(d/r*2)**2)*klemm((r*4-d)/r,0,1)*(q[4]??1)*(berg===imBerg(q[0],q[1],q[2])?1:.3);if(a>best){best=a;px=seite(q[0]-x,q[2]-z)*klemm(d/6,0,.8)}}lauf[n].setze(v*best);lauf[n].q[0].p.pan.setTargetAtTime(px,c.currentTime,.3)}
  const wald=klemm((Math.hypot(x,z)-45)/40,0,1);lauf.grillen.setze(nacht&&!berg?.08+.16*wald:0,1.5);vonFern(nacht,wald,berg);
  if(!blatt){const q=rauschen(),f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=520;f.Q.value=.5;blatt=gain(0,umw);q.connect(f);f.connect(blatt);q.start()}
- blatt.gain.setTargetAtTime((.008+.022*Math.random()**2)*(.6+.9*wald)*(berg?.25:1),c.currentTime,1.6);                    // Wind in den Blaettern
+ blatt.gain.setTargetAtTime((.014+.034*Math.random()**2)*(.6+.9*wald)*(berg?.25:1),c.currentTime,1.6);                    // Wind in den Blaettern
 }
 // Schritte: Stein auf Treppen und Pflaster, sonst je nach Boden
 const BODEN=['stein','gras','kies','gras','stein','kies','kies','stein','gras'];                              // Reihenfolge der Mischbilder: Pflaster, Wiese, Halde | Wald, Fels, Weg | Kiesel, Platten, trockenes Gras
@@ -85,7 +85,7 @@ function grund(x,z){
 }
 function schritt(x,z,tempo,fuss){if(!an||!probe)return;const n=grund(x,z);stueck(n,{v:{stein:.42,holz:.25,gras:.36,kies:.36}[n]*(.55+.45*tempo/5.6)*(.85+.3*Math.random()),k:.95+.1*Math.random(),pan:fuss*.14,h:imBerg(x,16,z)?.45:0})}
 // Tierlaute: [Lautstaerke, Meter bis zur halben Lautstaerke, Hall, Versatz im Bild der Bewegung]
-const TIER={flattern:[.50,6,.04,0],dohle:[.40,10,.16,.12],ziege:[.50,11,.10,.20],ziegenglocke:[.26,6,.06,0],fleder:[.30,6,.40,0],schwirren:[.30,6,.35,0],huf:[.34,8,.02,0,'gras']};    // dazu, falls anders: Name der Aufnahme
+const TIER={flattern:[.50,6,.04,0],dohle:[.40,10,.16,.12],vogel:[.30,16,.20,0],ziege:[.50,11,.10,.20],ziegenglocke:[.26,6,.06,0],fleder:[.30,6,.40,0],schwirren:[.30,6,.35,0],huf:[.34,8,.02,0,'gras']};    // dazu, falls anders: Name der Aufnahme
 function tier(n,x,z,weit,hoch=1){
  if(!an||!probe||W.raum||!W.kamera)return;const [l,q,h,t,name=n]=TIER[n],r=weit||q,p=W.kamera.position,d=Math.hypot(x-p.x,z-p.z),v=l/(1+(d/r)**2),pan=seite(x-p.x,z-p.z)*klemm(d/4,0,.8);if(v<.012)return;
  const o={v,pan,h,k:hoch*(.96+Math.random()*.08)};stueck(name,{...o,t});if(n==='dohle'&&Math.random()<.5)stueck(n,{...o,v:v*.8,t:t+.36})}
@@ -96,10 +96,11 @@ betrieb.klang=(n,ort,staerke=1)=>{
  if(v>.01)stueck(name,{v,k:.96+Math.random()*.08,pan:seite(x,z)*klemm(d/8,0,.8),h:berg&&da?.6:h*klemm(d/r,.3,1.4),t:d/340})};
 // Von weit her: Turmuhr, ein Zug unten im Tal, Dohlen am Foerderturm und nachts eine Eule im Wald. Im Stollen: Wassertropfen und eine Spitzhacke tief im Berg
 function turm(n='glocke',mal=1){const [x,,z]=stadt.info.uhr,p=W.kamera.position,d=Math.hypot(x-p.x,z-p.z);for(let i=0;i<mal;i++)stueck(n,{v:.42/(1+(d/60)**2)*(n==='glocke'?1:.5),pan:seite(x-p.x,z-p.z)*.6,h:.5,t:i*2.6})}
-let uhrT=90,fernT=4,zugT=45,tropfT=1,hackT=5,hackN=0;
+let singT=3,uhrT=90,fernT=4,zugT=45,tropfT=1,hackT=5,hackN=0;
 function vonFern(nacht,wald,berg){
  if(berg){if((tropfT-=.3)<0){tropfT=.5+Math.random()*2.6;stueck('tropfen',{v:.10+.12*Math.random(),k:.8+Math.random()*.5,pan:Math.random()*1.6-.8,h:.9})}
   if((hackT-=.3)<0){if(!hackN)hackN=4+Math.random()*5|0;hackT=--hackN?1.5+Math.random()*.3:12+Math.random()*16;stueck('hacke',{v:.16,k:.86+Math.random()*.06,pan:-.5,h:.9})}return}
+ if(!nacht&&(singT-=.3)<0){singT=3+Math.random()*6;const p=W.kamera.position,l=SINGEN.map(([x,z],i)=>[x,z,i]).filter(q=>Math.hypot(q[0]-p.x,q[1]-p.z)<48),q=l[Math.random()*l.length|0];q&&tier('vogel',q[0],q[1],0,.93+.05*(q[2]%4))}   // jeder Baum hat seinen eigenen Vogel
  if((zugT-=.3)<0){zugT=130+Math.random()*150;stueck('fernzug',{v:.15,k:.94+Math.random()*.08,pan:seite(60-W.kamera.position.x,200-W.kamera.position.z)*.7,h:.8})}
  if((uhrT-=.3)<0){uhrT=170+Math.random()*170;turm('glocke',2)}
  if((fernT-=.3)<0){if(nacht){fernT=14+Math.random()*26;stueck('eule',{v:.07+.16*wald,pan:Math.random()*1.4-.7,h:.6})}else{fernT=4+Math.random()*12;const [x,,z]=stadt.info.turm;tier('dohle',x,z+6,24)}}

@@ -44,7 +44,7 @@ Alle Aufnahmen stammen aus Sammlungen auf https://archive.org, die dort ausdrüc
 - Red_Library_Animals_Farm: R01-36-Goats Bleating.wav
 - GOLD_TAPE_12_Animals: G12-02-Bats Chirping.wav; G12-03-Bats flying.wav
 - Designers-Choice-Collection-Birds: BIRDCrow-Samsung Galaxy Smartphone, CU and Distant_American, Cawing, Faint Cicada Hiss_The Designer's Choice_GNRL1.wav
-- Red_Library_Animals_Birds: R21-40b-Bird Wings Flapping.wav; R01-27-Great Horned Owl Hoot.wav
+- Red_Library_Animals_Birds: R21-40b-Bird Wings Flapping.wav; R01-27-Great Horned Owl Hoot.wav; R01-24-Birds Chirping Outside.wav
 - Red_Library_Footsteps_2: R10-50-Footsteps On Hard Stone.wav
 - Red_Library_Footsteps_4: R19-07-Footsteps on wood with Leather.wav; R17-11-Walking on Gravel.wav; R19-19-Slow Footsteps Deep Dirt.wav
 - Red_Library_Foley_Props_1: R16-13-Match Being Struck and Lit.wav; R15-86-Clinking and Bottle Down.wav

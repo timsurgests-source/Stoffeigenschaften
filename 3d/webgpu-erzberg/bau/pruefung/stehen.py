@@ -98,6 +98,16 @@ for i,(n,k,D) in enumerate(O):                                                  
     if l<.10:continue
     n_=((lo<hi[i]+.06)&(hi>lo[i]-.06)).all(1);n_[i]=False
     if not n_.any():m=(lo[i]+hi[i])/2;print('SCHWEBT  %-14s (%s) bei %.1f %.1f, %.2f m ueber dem Boden'%(n,k,m[0],m[2],l))
+# Stecken Leute oder Stoffmon in etwas? LEUTE=leute.json: Liste [Name,[x,y,z],Figur?] aus dem laufenden Spiel. So entsteht sie:
+#   Q='&ohne=wasser,baum,gras,pfuetzen' S=.2 L_=3000 node bau/pruefung/stueck.js 390 300 6 'dinge|0|return JSON.stringify(spiel.dinge.map(d=>[d.id,[d.pos.x,d.pos.y,d.pos.z],d.f?1:0]))' | grep ^dinge | sed 's/^dinge //' > leute.json
+if os.environ.get('LEUTE'):
+    for n,p_,fig in json.load(open(os.environ['LEUTE'])):
+        if not fig:continue
+        p_=np.array(p_);a_=np.linspace(0,2*np.pi,16,endpoint=False);v=np.stack([np.cos(a_),np.zeros(16),np.sin(a_)],1)   # Strahlen aus der Koerpermitte nach aussen, in fuenf Hoehen
+        for i in np.nonzero(((lo<p_+[.5,1.6,.5])&(hi>p_-[.5,-.12,.5])).all(1))[0]:
+            if O[i][1]=='wald' or O[i][1][:4]=='vor_':continue
+            o_=np.concatenate([np.tile(p_+[0,q,0],(16,1)) for q in (.2,.5,.8,1.1,1.4)]).astype(np.float32);r=sz(i).run(o_,np.tile(v,(5,1)).astype(np.float32),output=True);t=np.where(r['primID']<0,9,r['tfar'])
+            if t.min()<.30:print('FIGUR STECKT  %-10s in %-14s (%s), %.2f m von der Koerpermitte'%(n,O[i][0],O[i][1],t.min()))
 E=[];nur=os.environ.get('NUR');aus=[x for x in os.environ.get('AUS','').split(',') if x]
 gross=(hi-lo)
 for i in range(len(O)):

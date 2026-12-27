@@ -7,7 +7,7 @@ if(TEIL==='orte'){
 }else{
  hin(-20,60);await wart(1500);const [g]=await M(900);aus.push('Ruhe '+g);const p=W.kamera.position,V=(x,y,z)=>new T.Vector3(x,y,z);
  for(const n of ['pfiff','tschuff','laden','kippen','hammer','glocke','signal','magnet','schrott']){betrieb.klang(n,V(p.x+7,p.y,p.z-7));const [r,q]=await M(700);aus.push(n+' '+r+'/'+q);await wart(500)}
- for(const n of ['dohle','flattern','ziege','ziegenglocke','fleder','schwirren','huf']){Ton.tier(n,p.x+3,p.z-3);const [r,q]=await M(700);aus.push(n+' '+r+'/'+q);await wart(300)}
+ for(const n of ['dohle','vogel','flattern','ziege','ziegenglocke','fleder','schwirren','huf']){Ton.tier(n,p.x+3,p.z-3);const [r,q]=await M(700);aus.push(n+' '+r+'/'+q);await wart(300)}
  for(const n of ['stein','gras','kies','holz']){for(let k=0;k<4;k++){Ton.probe(n,{v:.36});await wart(180)}const [r,q]=await M(300);aus.push('Schritt '+n+' '+r+'/'+q);await wart(300)}
 }
 return aus.join(' | ');

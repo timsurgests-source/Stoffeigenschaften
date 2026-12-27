@@ -5,10 +5,10 @@ STAHL=(.150,.225,.195);ROTST=(.44,.075,.050);GRAUST=(.23,.235,.24);GOLDTON=(1.10
 BACK=(.98,.90,.88);STEIN=np.array((1.16,1.08,.96));PUTZE=dict(ocker=(1.24,.98,.58),creme=(1.26,1.16,.94),salbei=(.88,.98,.78),rosa=(1.18,.84,.68),rot=(1.02,.46,.33),weiss=(1.36,1.31,1.18),grau=(.98,.98,.94),blau=(.72,.86,.94))
 GRUENL=(.13,.25,.18);BRAUN=np.array((.40,.30,.24));SCHIEF=(1.05,1.05,1.06);PATINA=(1.12,1.20,1.14)
 # ---------- Stahlbau ----------
-def stab(M,a,b,br=.10,ho=None,ton=STAHL,hoch=UP,layer='lack',ohne='vV'):M.balken(a,b,br,ho or br*.6,hoch=hoch,layer=layer,tint=ton,fase=0,ohne=ohne)
-def profil(M,a,b,br,ho,hoch=UP,ton=STAHL,layer='lack',d=.05):           # Doppel-T-Traeger: hoch = Richtung des Stegs
+def stab(M,a,b,br=.10,ho=None,ton=STAHL,hoch=UP,layer='stahl',ohne='vV'):M.balken(a,b,br,ho or br*.6,hoch=hoch,layer=layer,tint=ton,fase=0,ohne=ohne)
+def profil(M,a,b,br,ho,hoch=UP,ton=STAHL,layer='stahl',d=.05):           # Doppel-T-Traeger: hoch = Richtung des Stegs
     a,b=np.asarray(a,float),np.asarray(b,float);h=np.asarray(hoch,float);e=ein(b-a);h=ein(h-e*(h@e));[M.balken(a+h*s*(ho/2-d/2),b+h*s*(ho/2-d/2),br,d,hoch=h,layer=layer,tint=ton,fase=0) for s in (-1,1)];M.balken(a,b,d,ho-2*d,hoch=h,layer=layer,tint=np.asarray(ton)*.9,fase=0,ohne='vVwW')
-def gitter(M,a,b,br,ho,hoch=UP,n=None,ton=STAHL,ecke=.13,st=.07,layer='lack',enden=True):   # Gitterstab: vier Eckprofile, auf jeder Seite Zickzack und Querstaebe
+def gitter(M,a,b,br,ho,hoch=UP,n=None,ton=STAHL,ecke=.13,st=.07,layer='stahl',enden=True):   # Gitterstab: vier Eckprofile, auf jeder Seite Zickzack und Querstaebe
     a,b=np.asarray(a,float),np.asarray(b,float);L=np.linalg.norm(b-a);d=(b-a)/L;h=np.asarray(hoch,float);x=ein(np.cross(d,h));y=np.cross(x,d);E=[x*sx*br/2+y*sy*ho/2 for sx,sy in ((-1,-1),(1,-1),(1,1),(-1,1))];n=n or max(2,round(L/max(br,ho)))
     for e in E:M.balken(a+e,b+e,ecke,ecke,hoch=y,layer=layer,tint=ton,fase=0,ohne='' if enden else 'vV')
     for k in range(4):
@@ -18,14 +18,14 @@ def gitter(M,a,b,br,ho,hoch=UP,n=None,ton=STAHL,ecke=.13,st=.07,layer='lack',end
             if i in (0,n) or i%2==0:M.balken(o+p,o+q,st,st*.5,hoch=nn,layer=layer,tint=ton,fase=0,ohne='vV')
             if i<n:u=a+d*L*(i+1)/n;M.balken(o+(p if i%2 else q),u+(q if i%2 else p),st,st*.5,hoch=nn,layer=layer,tint=np.asarray(ton)*.95,fase=0,ohne='vV')
 def kreuz(M,a,b,c,d,br=.10,ton=STAHL,hoch=(0,0,1)):stab(M,a,c,br,ton=ton,hoch=hoch);stab(M,b,d,br*.96,br*.5,ton=ton,hoch=hoch)   # Auskreuzung im Feld a b c d
-def gelaender(M,P,h=1.05,ton=(.75,.52,.10),pf=1.6,layer='lack',knie=True,zu=False):  # Rohrgelaender entlang von Punkten
+def gelaender(M,P,h=1.05,ton=(.75,.52,.10),pf=1.6,layer='stahl',knie=True,zu=False):  # Rohrgelaender entlang von Punkten
     P=[np.asarray(p,float) for p in P];P=P+[P[0]] if zu else P
     for k,(a,b) in enumerate(zip(P,P[1:])):
         L=np.linalg.norm(b-a);n=max(1,round(L/pf))
         for v in ((h,h*.52) if knie else (h,)):M.rohr([a+UP*v,b+UP*v],.024,layer,ton,n=5)
         for i in range(n+(k==len(P)-2 and not zu)):q=a+(b-a)*i/n;M.rohr([q,q+UP*h],.022,layer,ton,n=5)
 def buehne(M,f,u0,u1,w0,w1,v=0.,ton=(.42,.42,.44),dick=.08,gel=None,seiten_='uUwW'):   # Gitterrost-Buehne mit Randtraeger und Gelaender
-    M.kasten(f,u0,u1,v-dick,v,w0,w1,'planken_grau',ton,teil=1.6);[M.kasten(f,*r,'lack',STAHL) for r in ((u0-.04,u1+.04,v-.26,v-.01,w0-.05,w0),(u0-.04,u1+.04,v-.26,v-.01,w1,w1+.05))];[M.kasten(f,a,b,v-.262,v-.012,w0,w1,'lack',STAHL) for a,b in ((u0-.05,u0),(u1,u1+.05))]
+    M.kasten(f,u0,u1,v-dick,v,w0,w1,'planken_grau',ton,teil=1.6);[M.kasten(f,*r,'stahl',STAHL) for r in ((u0-.04,u1+.04,v-.26,v-.01,w0-.05,w0),(u0-.04,u1+.04,v-.26,v-.01,w1,w1+.05))];[M.kasten(f,a,b,v-.262,v-.012,w0,w1,'stahl',STAHL) for a,b in ((u0-.05,u0),(u1,u1+.05))]
     if gel is not None:
         S={'w':((u0,w0),(u1,w0)),'W':((u0,w1),(u1,w1)),'u':((u0,w0),(u0,w1)),'U':((u1,w0),(u1,w1))}
         for s in seiten_:a,b=S[s];gelaender(M,[f.p(a[0],v,a[1]),f.p(b[0],v,b[1])],ton=gel)
@@ -40,7 +40,7 @@ def eisenfach(M,f,W,v0,v1,nu,nv,fen=(),aus=(),ton=BACK,st=ROTST,br=.17,vor=.05,g
     # Backstein zwischen Stahlprofilen. Felder: Spalte i, Reihen j0..j1. fen = Fenster, aus = offen lassen (Tore), schraeg = Felder mit Strebe. giebel = Hoehe des Dreiecks ueber v1
     X=[W*i/nu for i in range(nu+1)];Y=[v0+(v1-v0)*j/nv for j in range(nv+1)];w=Polygon([(0,v0-.6),(W,v0-.6),(W,v1)]+([(W/2,v1+giebel)] if giebel else [])+[(0,v1)]);H=lambda u:v1+(giebel*(1-abs(u-W/2)/(W/2)) if giebel else 0)
     fe=[(Box(X[i]+br/2+.04,Y[j0]+br/2+.04,X[i+k]-br/2-.04,Y[j1+1]-br/2-.04),i,j0,j1) for i,j0,j1,k in [(*q,1)[:4] if len(q)==3 else q for q in fen]];of=[Box(X[i],Y[j0]-(.7 if j0==0 else 0),X[i+k],Y[j1+1]) for i,j0,j1,k in [(*q,1)[:4] if len(q)==3 else q for q in aus]];lo=unary_union([q[0] for q in fe]+of) if fe or of else None
-    M.flaeche(f,w.difference(lo) if lo is not None else w,'ziegel',ton,raster=raster,off=M.off);k=lambda *a,**q:M.kasten(f,*a,'lack',st,ohne='w',**q);zu=lambda x,y:any(q.buffer(-.05).contains(__import__('shapely').geometry.Point(x,y)) for q in of+[q[0] for q in fe])
+    M.flaeche(f,w.difference(lo) if lo is not None else w,'ziegel',ton,raster=raster,off=M.off);k=lambda *a,**q:M.kasten(f,*a,'stahl',st,ohne='w',**q);zu=lambda x,y:any(q.buffer(-.05).contains(__import__('shapely').geometry.Point(x,y)) for q in of+[q[0] for q in fe])
     for i,x in enumerate(X):                       # Stuetzen; in Toren und breiten Fenstern unterbrochen
         a=min(max(x,br/2),W-br/2);y=v0-.5
         for j in range(nv):
@@ -52,10 +52,10 @@ def eisenfach(M,f,W,v0,v1,nu,nv,fen=(),aus=(),ton=BACK,st=ROTST,br=.17,vor=.05,g
             if not zu((X[i]+X[i+1])/2,y-.02) or any(abs(q.bounds[3]-y)<.01 and q.bounds[0]<=X[i]+.01 and q.bounds[2]>=X[i+1]-.01 for q in of):k(X[i],X[i+1],min(y,v1)-br/2-(br/2 if j==nv else 0),y+br/2-(br/2 if j==nv else 0),0,vor*.8)
     if giebel:
         for y in np.arange(v1+(v1-v0)/nv,v1+giebel-.5,(v1-v0)/nv):h=W/2*(1-(y-v1)/giebel);k(W/2-h,W/2+h,y-br/2,y+br/2,0,vor*.8)
-        for s in (-1,1):M.balken(f.p(W/2+s*W/2,v1-.05,vor/2),f.p(W/2,v1+giebel-.05,vor/2),.24,vor*1.3,hoch=f.w,layer='lack',tint=st,fase=0,ohne='w')
-    for i,j,r in schraeg:a,b=(X[i],Y[j]),(X[i+1],Y[j+1]);a,b=(a,b) if r>0 else ((X[i+1],Y[j]),(X[i],Y[j+1]));M.balken(f.p(*a,vor*.35),f.p(*b,vor*.35),br*.8,vor*.6,hoch=f.w,layer='lack',tint=st,fase=0,ohne='wvV')
+        for s in (-1,1):M.balken(f.p(W/2+s*W/2,v1-.05,vor/2),f.p(W/2,v1+giebel-.05,vor/2),.24,vor*1.3,hoch=f.w,layer='stahl',tint=st,fase=0,ohne='w')
+    for i,j,r in schraeg:a,b=(X[i],Y[j]),(X[i+1],Y[j+1]);a,b=(a,b) if r>0 else ((X[i+1],Y[j]),(X[i],Y[j+1]));M.balken(f.p(*a,vor*.35),f.p(*b,vor*.35),br*.8,vor*.6,hoch=f.w,layer='stahl',tint=st,fase=0,ohne='wvV')
     for q,i,j0,j1 in fe:
-        x0,y0,x1,y1=q.bounds;s=spr or (max(2,round((x1-x0)/.62)),max(2,round((y1-y0)/.70)));fenster(M,f,(x0+x1)/2,y0,x1-x0,y1-y0,None,tiefe=.10,farbe=fr,spr=s,bank=None,licht=licht,rahm=.05);M.leibung(f,q,0,-.10,'lack',np.asarray(st)*.8,teil=9)
+        x0,y0,x1,y1=q.bounds;s=spr or (max(2,round((x1-x0)/.62)),max(2,round((y1-y0)/.70)));fenster(M,f,(x0+x1)/2,y0,x1-x0,y1-y0,None,tiefe=.10,farbe=fr,spr=s,bank=None,licht=licht,rahm=.05);M.leibung(f,q,0,-.10,'stahl',np.asarray(st)*.8,teil=9)
     if sockel:
         x=0
         for a,b in sorted((q.bounds[0],q.bounds[2]) for q in of if q.bounds[1]<v0)+[(W,W)]:
@@ -70,8 +70,8 @@ def ball(M,p,r,c,n=14,extra=LACK,layer='putz'):M.dreh(np.asarray(p,float)-UP*r,[
 # ---------- Foerderturm ----------
 R_SCHEIBE=2.5
 def seilscheibe(M,r=R_SCHEIBE,ton=(.50,.065,.040)):      # Seilscheibe, Achse = z, Mitte im Ursprung
-    A=v3(0,0,1);M.dreh((0,0,0),[(r-.20,-.10),(r+.05,-.15),(r+.05,-.10),(r-.07,-.03),(r-.07,.03),(r+.05,.10),(r+.05,.15),(r-.20,.10),(r-.20,-.10)],44,'lack',ton,achse=A,glatt=False,umf=16)
-    for i in range(10):a=2*math.pi*i/10;d=v3(math.cos(a),math.sin(a),0);[M.balken(d*.26+A*s*.24,d*(r-.16)+A*s*.075,.085,.05,hoch=A,layer='lack',tint=ton,fase=0,ohne='vV') for s in (-1,1)]
+    A=v3(0,0,1);M.dreh((0,0,0),[(r-.20,-.10),(r+.05,-.15),(r+.05,-.10),(r-.07,-.03),(r-.07,.03),(r+.05,.10),(r+.05,.15),(r-.20,.10),(r-.20,-.10)],44,'stahl',ton,achse=A,glatt=False,umf=16)
+    for i in range(10):a=2*math.pi*i/10;d=v3(math.cos(a),math.sin(a),0);[M.balken(d*.26+A*s*.24,d*(r-.16)+A*s*.075,.085,.05,hoch=A,layer='stahl',tint=ton,fase=0,ohne='vV') for s in (-1,1)]
     M.dreh(-A*.32,[(0,0),(.30,0),(.34,.05),(.34,.59),(.30,.64),(0,.64)],16,'eisen',(.42,.40,.40),achse=A);M.dreh(-A*.95,[(0,0),(.11,0),(.11,1.9),(0,1.9)],12,'eisen',(.62,.62,.64),achse=A)
 def tangente(W,C,r):                                      # Punkt auf dem Kreis (Mitte C), an dem ein Seil von W oben anliegt (in der x-y-Ebene)
     d=np.array(W)-np.array(C);L=np.hypot(*d);a=math.atan2(d[1],d[0])+math.acos(r/L);return C[0]+r*math.cos(a),C[1]+r*math.sin(a),a
@@ -96,7 +96,7 @@ def foerderturm(M,T_,y0,winde):                           # T_ = (x,z,Hoehe), wi
         [stab(M,(u1-.2,cy-.8,z+s*2.9),(X[1],cy-3.0,z+s*2.),.14,.14,g) for s in (-1,1)];[stab(M,(u0+.2,cy-.8,z+s*2.9),(X[0],cy-2.4,z+s*2.),.12,.12,g) for s in (-1,1)]
     # Dach aus Wellblech ueber der oberen Scheibe
     yD=yB+3.25;u0,u1=C[1][0]-3.3,C[1][0]+3.3;[profil(M,(a,yB-.4,z+s*1.75),(a,yD,z+s*1.75),.18,.20,hoch=(1,0,0),ton=g) for a in (u0+.35,u1-.35) for s in (-1,1)];[stab(M,(a,yB+.2,z+s*1.75),(b,yD-.1,z+s*1.75),.09,.06,g,(0,0,1)) for s in (-1,1) for a,b in ((u0+.35,u1-.35),(u1-.35,u0+.35))];[profil(M,(u0,yD,z+s*1.75),(u1,yD,z+s*1.75),.16,.22,ton=g) for s in (-1,1)]
-    satteldach(M,v3(u0,yD+.05,z-1.95),v3(1,0,0),v3(0,0,1),u1-u0,3.9,1.15,'blech',(.62,.66,.64),ue=.30,og=(.35,.35),holz=np.array(STAHL)*1.4,sparren=(0,0),dick=.05,raster=1.5);M.balken((u0-1.5,yD-.05,z),(u1+.6,yD-.05,z),.22,.26,layer='lack',tint=(.78,.55,.12),fase=0);M.rohr([(u0-1.1,yD-.2,z),(u0-1.1,yD-1.5,z)],.02,'eisen',EIS,n=5);M.dreh((u0-1.1,yD-1.9,z),[(.0,0),(.09,.04),(.12,.18),(.06,.36),(0,.4)],8,'lack',(.78,.55,.12))
+    satteldach(M,v3(u0,yD+.05,z-1.95),v3(1,0,0),v3(0,0,1),u1-u0,3.9,1.15,'blech',(.62,.66,.64),ue=.30,og=(.35,.35),holz=np.array(STAHL)*1.4,sparren=(0,0),dick=.05,raster=1.5);M.balken((u0-1.5,yD-.05,z),(u1+.6,yD-.05,z),.22,.26,layer='stahl',tint=(.78,.55,.12),fase=0);M.rohr([(u0-1.1,yD-.2,z),(u0-1.1,yD-1.5,z)],.02,'eisen',EIS,n=5);M.dreh((u0-1.1,yD-1.9,z),[(.0,0),(.09,.04),(.12,.18),(.06,.36),(0,.4)],8,'stahl',(.78,.55,.12))
     sp=v3(C[1][0],yD+1.25,z);M.dreh(sp,[(.16,-.1),(.13,.1),(.045,.2),(.035,3.4),(0,3.45)],8,'eisen',(.7,.7,.72));ball(M,sp+UP*3.5,.09,GOLDTON,10,BLANK,'kupfer')
     leiter(M,(X[0]-.22,y0+7.2,z+.8),(X[0]-.22,yB-.5,z+.8),(-1,0,0))
     # Seile: vom Maschinenhaus ueber die Scheiben in den Schacht
@@ -109,12 +109,12 @@ def schachthalle(M,B,b=12.,t=10.,tr=6.6,gi=3.0):          # Halle unter dem Foer
     eisenfach(M,B,b,0,tr,6,3,fen=[(0,1,1),(5,1,1)],aus=[(2,0,1,2)],giebel=gi,st=st,schraeg=[(0,0,1),(5,0,-1),(0,2,1),(5,2,-1)]);eisenfach(M,N_,t,0,tr,5,3,fen=[(1,1,1),(3,1,1)],st=st,schraeg=[(0,0,1),(4,0,-1)]);eisenfach(M,S,t,0,tr,5,3,fen=[(1,1,1),(2,1,1),(3,1,1)],st=st,schraeg=[(0,0,1),(4,0,-1)]);eisenfach(M,R,b,0,tr,6,3,fen=[(1,1,1),(4,1,1)],giebel=gi,st=st)
     # Tor in den Schacht: innen dunkel, Gleis, Foerderkorb mit Lampe
     u0,u1,h=b*2/6,b*4/6,tr*2/3;I=B.ab(0,0,0);[M.flaeche(F(B.p(u,0,0) if s>0 else B.p(u,0,-3.4),-B.w*s,UP),Box(0,-.4,3.4,h),'ziegel',(.42,.38,.38),raster=1.2) for u,s in ((u0,1),(u1,-1))];M.quad(B.p(u0,h,-3.4),B.p(u1,h,-3.4),B.p(u1,h,0),B.p(u0,h,0),'planken',(.32,.28,.26),teil=1.4);M.flaeche(B,Box(u0,-.4,u1,h),'ziegel',(.30,.28,.28),raster=1.,w=-3.38);M.quad(B.p(u0,.015,0),B.p(u1,.015,0),B.p(u1,.015,-3.4),B.p(u0,.015,-3.4),'planken_grau',(.55,.52,.50),teil=1.)
-    K=B.ab(b/2,0,-3.3);[M.kasten(K,s*1.15-.09,s*1.15+.09,0,3.4,-.05,.14,'lack',(.60,.42,.10)) for s in (-1,1)];M.kasten(K,-1.24,1.24,3.4,3.62,-.05,.14,'lack',(.60,.42,.10));M.flaeche(K,Box(-1.06,0,1.06,3.4),'eisen',(.10,.10,.11),raster=1.,w=.02);[M.rohr([K.p(-1.06+i*.303,.05,.09),K.p(-1.06+i*.303,2.1,.09)],.018,'eisen',(.5,.5,.52),n=5) for i in range(1,7)];M.rohr([K.p(-1.06,2.1,.09),K.p(1.06,2.1,.09)],.025,'eisen',(.5,.5,.52),n=5);M.rohr([K.p(-1.06,1.1,.09),K.p(1.06,1.1,.09)],.022,'eisen',(.5,.5,.52),n=5)
+    K=B.ab(b/2,0,-3.3);[M.kasten(K,s*1.15-.09,s*1.15+.09,0,3.4,-.05,.14,'stahl',(.60,.42,.10)) for s in (-1,1)];M.kasten(K,-1.24,1.24,3.4,3.62,-.05,.14,'stahl',(.60,.42,.10));M.flaeche(K,Box(-1.06,0,1.06,3.4),'eisen',(.10,.10,.11),raster=1.,w=.02);[M.rohr([K.p(-1.06+i*.303,.05,.09),K.p(-1.06+i*.303,2.1,.09)],.018,'eisen',(.5,.5,.52),n=5) for i in range(1,7)];M.rohr([K.p(-1.06,2.1,.09),K.p(1.06,2.1,.09)],.025,'eisen',(.5,.5,.52),n=5);M.rohr([K.p(-1.06,1.1,.09),K.p(1.06,1.1,.09)],.022,'eisen',(.5,.5,.52),n=5)
     [M.balken(B.p(b/2+s*.38,.06,1.9),B.p(b/2+s*.38,.06,-3.2),.06,.09,layer='eisen',tint=(.55,.5,.48),fase=0) for s in (-1,1)]
     for s in (-1,1):                                      # Schiebetore, offen zur Seite geschoben
-        a=u0-1.75 if s<0 else u1+.10;M.kasten(B,a,a+1.65,.06,h-.1,.10,.17,'planken',(.42,.50,.44),fase=.01,ohne='w',teil=1.2);[M.balken(B.p(a+.05,v,.19),B.p(a+1.60,v,.19),.14,.05,hoch=B.w,layer='lack',tint=st,fase=0) for v in (.4,h*.52,h-.45)];[M.rohr([B.p(a+c,h-.1,.14),B.p(a+c,h+.12,.14)],.03,'eisen',EIS,n=5) for c in (.3,1.35)]
+        a=u0-1.75 if s<0 else u1+.10;M.kasten(B,a,a+1.65,.06,h-.1,.10,.17,'planken',(.42,.50,.44),fase=.01,ohne='w',teil=1.2);[M.balken(B.p(a+.05,v,.19),B.p(a+1.60,v,.19),.14,.05,hoch=B.w,layer='stahl',tint=st,fase=0) for v in (.4,h*.52,h-.45)];[M.rohr([B.p(a+c,h-.1,.14),B.p(a+c,h+.12,.14)],.03,'eisen',EIS,n=5) for c in (.3,1.35)]
     M.balken(B.p(u0-1.9,h+.13,.16),B.p(u1+1.9,h+.13,.16),.10,.07,hoch=B.w,layer='eisen',tint=EIS,fase=0);satteldach(M,B.p(0,tr,0),-B.w,B.u,t,b,gi,'schiefer',SCHIEF,ue=.45,og=(.4,.35),holz=BRAUN,dick=.09)
-    s=B.ab(b/2,tr+.34,.10);M.kasten(s,-3.15,3.15,-.48,.48,-.02,.07,'lack',(.055,.13,.105),fase=.015,ohne='w');schrift(M,s,'GL\u00dcCK AUF',0,0,.56,'kupfer',GOLDTON,w=.07,d=.05,extra=BLANK,weit=.12);schlaegel(M,B,b/2,tr+1.78,.92,w=.07)
+    s=B.ab(b/2,tr+.34,.10);M.kasten(s,-3.15,3.15,-.48,.48,-.02,.07,'stahl_neu',(.055,.13,.105),fase=.015,ohne='w');schrift(M,s,'GL\u00dcCK AUF',0,0,.56,'kupfer',GOLDTON,w=.07,d=.05,extra=BLANK,weit=.12);schlaegel(M,B,b/2,tr+1.78,.92,w=.07)
     for c in (.10,.90):M.rohr([B.p(b*c,tr*.72,.05),B.p(b*c,tr*.72+.25,.35),B.p(b*c,tr*.72+.18,.62)],.02,'eisen',EIS,n=5)
     return [B.p(b/2,h-.55,-1.6),B.p(b*.10,tr*.72+.05,.62),B.p(b*.90,tr*.72+.05,.62)]
 def maschinenhaus(M,B,b=9.,t=10.,tr=6.2,gi=2.7):          # Maschinenhaus mit der Seiltrommel (Front nach Westen, zum Turm)
@@ -124,7 +124,7 @@ def maschinenhaus(M,B,b=9.,t=10.,tr=6.2,gi=2.7):          # Maschinenhaus mit de
     eisenfach(M,R,b,0,tr,4,3,fen=[(1,1,2),(2,1,2)],giebel=gi,st=st);satteldach(M,B.p(0,tr,0),-B.w,B.u,t,b,gi,'schiefer',SCHIEF,ue=.45,og=(.4,.4),holz=BRAUN,dick=.09)
     q=F(S.p(2.0*0+7.6,0,0),S.u,UP);tuer(M,q,0,.02,1.15,2.3,.0+.01,tiefe=-.06,layer='lack',tint=GRUENL,zwei=False,beschlag=False);schornstein(M,B.p(b*.5,tr+gi-.1,-t*.72),1.3,b=.7,t=.7);return B.p(b/2,tr-.95,-1.2)
 def trommel(M,r=1.25,l=1.2):                              # Seiltrommel, Achse = z, im Ursprung
-    A=v3(0,0,1);M.dreh(-A*l/2,[(0,0),(r+.18,0),(r+.18,.08),(r,.09),(r,l-.09),(r+.18,l-.08),(r+.18,l),(0,l)],28,'eisen',(.30,.30,.32),achse=A,glatt=False);[M.balken(-A*(l/2+.03)+v3(math.cos(a),math.sin(a),0)*.2,-A*(l/2+.03)+v3(math.cos(a),math.sin(a),0)*r,.12,.05,hoch=A,layer='lack',tint=ROTST,fase=0) for a in np.arange(6)*math.pi/3]
+    A=v3(0,0,1);M.dreh(-A*l/2,[(0,0),(r+.18,0),(r+.18,.08),(r,.09),(r,l-.09),(r+.18,l-.08),(r+.18,l),(0,l)],28,'eisen',(.30,.30,.32),achse=A,glatt=False);[M.balken(-A*(l/2+.03)+v3(math.cos(a),math.sin(a),0)*.2,-A*(l/2+.03)+v3(math.cos(a),math.sin(a),0)*r,.12,.05,hoch=A,layer='stahl',tint=ROTST,fase=0) for a in np.arange(6)*math.pi/3]
 # ---------- Zechenhaus ----------
 def giebeldach(M,q,b,h,gh,ta,layer,ton,og=.05,ue=.12,w=.10,holz=BRAUN):   # Satteldach eines Quergiebels, laeuft hinten ins Hauptdach (Neigung ta)
     sl=math.hypot(b/2,gh);d2=(h+gh)/ta
@@ -159,7 +159,7 @@ def zechenhaus(M,B,b=20.,t=14.,licht=None):
     for a,pq in zip(fe,fl):M.leibung(C,pq,0,-.3,'putz',PUTZE['creme']);gewaende(M,C,*a,ton=STEIN);fenster(M,C,*a,spr=(2,3),licht=licht)
     tuer(M,C,q/2,.02,1.9,3.15,.95,tiefe=.34,layer='lack',tint=GRUENL,rahmen='quader');M.leibung(C,tb,0,-.34,'putz',PUTZE['creme']);bogenring(M,C,q/2,.02,1.9,3.15,.95,'quader',STEIN,breite=.30,vor=.07)
     for s in (-1,1):x=q/2+s*1.30;M.dreh(C.p(x,.0,.30),[(.27,0),(.27,.22),(.21,.30),(.185,.36),(.165,2.95),(.20,3.02),(.25,3.16),(.25,3.24)],14,'quader',STEIN*1.03);M.kasten(C,x-.30,x+.30,3.22,3.36,-.02,.60,'quader',STEIN,fase=.02,ohne='w')
-    M.kasten(C,q/2-1.72,q/2+1.72,3.36,3.70,-.02,.62,'quader',STEIN,fase=.03,ohne='w',teil=1.2);schrift(M,C,'ZECHENHAUS',q/2,3.53,.20,'kupfer',GOLDTON,w=.62,d=.02,extra=BLANK,weit=.14);M.kasten(C,q/2-1.55,q/2+1.55,-.3,.02,.0,1.0,'quader',STEIN*.84,fase=.03,ohne='vw',teil=.9)
+    M.kasten(C,q/2-1.72,q/2+1.72,3.36,3.70,-.02,.62,'quader',STEIN,fase=.03,ohne='w',teil=1.2);schrift(M,C,'ZECHENHAUS',q/2,3.53,.21,'putz',(.045,.035,.030),w=.62,d=.02,weit=.14);M.kasten(C,q/2-1.55,q/2+1.55,-.3,.02,.0,1.0,'quader',STEIN*.84,fase=.03,ohne='vw',teil=.9)
     u_=C.ab(q/2,tr+1.62,.05);zifferblatt_(M,u_,.88);schild(M,C.ab(0,0,.0),'GL\u00dcCK AUF',q/2,eg+3.02+.02,3.5,.50,(.055,.13,.105),GOLDTON,gr=.58);schlaegel(M,C,q/2,tr+3.02,.44,w=.02,d=.03)
     fl=satteldach(M,B.p(0,tr,0),B.u,-B.w,b,t,gi,'schiefer',SCHIEF,walm=(1.,1.),og=(.55,.55),ue=.65,holz=BRAUN);ta=gi/(t/2);sl=math.hypot(t/2,gi);giebeldach(M,F(C.p(.62,tr+.3,-.62),C.u,UP),q-1.24,1.9,1.35,ta,'schiefer',SCHIEF);[gaube(M,fl[0],s,sl*.20,b=1.25,h=1.15,gh=.6,ton=SCHIEF,farbe=PUTZE['creme'],holz=BRAUN*1.6) for s in (3.75,16.25)];[schornstein(M,fl[1].p(fl[1].sg*s,sl*.70,-.1),2.4,tint=BACK) for s in (6.4,13.8)]
     # Dachreiter mit der Schichtglocke

@@ -9,7 +9,7 @@ export const LEUTE=[
 ];
 export const HAEUSER={zechenhaus:'Zechenhaus',huettenlabor:'Hüttenlabor',probierstube:'Probierstube',goldschmiede:'Goldschmiede',modellwerk:'Modell-Werkstatt',hochofen:'Hochofen',museum:'Bergbaumuseum',wertstoffhof:'Wertstoffhof'};
 // Schilder in der Reihenfolge des 2D-Spiels (t = eigener Text, weil Erzberg hier anders liegt als auf der 2D-Karte): Wegweiser am Markt, Haltestelle, Warnschild an der Erzhalde
-export const SCHILDER=[{n:'Wegweiser',x:-4.4,z:37.3,d:[.2,1],h:2.5,weit:3.4,t:['Geradeaus: Markt, Zechenhaus und Förderturm.','Rechts: Hüttenlabor, Modell-Werkstatt, Hammerwerk und über die Brücke zu Hochofen, Werkfeuerwehr und Wertstoffhof.','Links: Probierstube, Goldschmiede und Schmuckladen. Hinter den Häusern liegen Bergbaumuseum, Erzhalde und Stollen.']},{n:'Bushaltestelle',x:8.2,z:76.6,d:[-.5,-.85],h:2.2},{n:'Warnschild an der Erzhalde',x:-70.6,z:-3.6,d:[.5,.87],h:1.6}];
+export const SCHILDER=[{n:'Wegweiser',x:-4.4,z:37.3,d:[.2,1],h:2.5,weit:3.4,t:['Geradeaus: Markt, Zechenhaus und Förderturm.','Rechts: Hüttenlabor, Modell-Werkstatt, Hammerwerk und über die Brücke zu Hochofen, Werkfeuerwehr und Wertstoffhof.','Links: Probierstube, Goldschmiede und Schmuckladen. Hinter den Häusern liegen Bergbaumuseum, Erzhalde und Stollen.']},{n:'Bushaltestelle',x:8.2,z:76.6,d:[-.5,-.85],h:2.2},{n:'Warnschild an der Erzhalde',x:-69.1,z:-5.8,d:[.5,.87],h:1.6}];
 export const TRUHEN=[{x:-24,z:-66,d:[.2,1]},{x:68,z:-64,d:[-.6,.8]},{x:112,z:88,d:[-.8,-.6]}];
 // Stoffmon: wo sie leben und wie sie sich bewegen (huepf = kleine Spruenge, schweb = gleitet in der Luft, roll = rollt)
 export const MON=[
@@ -22,7 +22,7 @@ export const GROSS={rosti:'rostor',kupfi:'kupferon',erzi:'erzgon',zinki:'zinkaro
 // hohes Gras und Geroell (Mitte und Radius): dort begegnen einem wilde Stoffmon. o = Erzhalde, k = Stollen (Kennzeichen der Felder im 2D-Spiel)
 export const HOCHGRAS={o:[[-79,-15,8],[-93,-24,9],[-74,-32,8.5],[-88,-36,7]],k:[[-52,-68,5],[-60,-83,6.5],[-62,-91,7],[-50,-87,6]]};
 // Geraeusche der Stadt: Aufnahme, Meter bis zur halben Lautstaerke, Lautstaerke, Tempo, Quellen (Ort x, y, z, dazu auf Wunsch eigene Reichweite und Staerke 0 bis 1; i = stadt.info)
-const FLUSS=[[60,8,-79,20,1],...[[78,-120],[67,-101],[58,-68],[50,-54],[45,-38],[45,-20],[45,-2],[45,16],[45,34],[42,52],[36,67],[25,80],[14,92],[3,106],[-3,122]].map(([x,z])=>[x,6,z,9,.6])];   // das erste ist das Muehlwehr
+const FLUSS=[[60,8,-79,20,1],...[[78,-120],[67,-101],[58,-68],[50,-54],[45,-38],[45,-20],[45,-2],[45,16],[45,34],[42,52],[36,67],[25,80],[14,92],[3,106],[-3,122]].map(([x,z])=>[x,6,z,z>40?15:11,.6])];   // das erste ist das Muehlwehr
 export const GERAEUSCHE=[
  ['ofen',24,.60,1,i=>[[87.5,16,-4,26,i.kap>3?1:.6]]],                                              // dumpfes Rauschen des Hochofens
  ['loren',9,.62,1,i=>i.lok&&[[i.lok[0],i.lok[1],i.lok[2],10,i.lok[3]]]],
@@ -35,6 +35,8 @@ export const GERAEUSCHE=[
  ['giessen',4,.20,.82,i=>[[i.brunnen[0],11,i.brunnen[2],4.5,1]]],                                     // Marktbrunnen
  ['flamme',4,.42,1,i=>[[i.hammer.esse[0],i.hammer.esse[1],i.hammer.esse[2],5,i.hammerAn||0],i.modell&&[i.modell[0],i.modell[1]+.6,i.modell[2],3,.55*(i.modellAn||0)]]],
 ];
+// Baeume, in denen am Tag Singvoegel sitzen: dort, wo es sonst still ist (Museum, Dorfstrasse, Haltestelle, Weide, Wege im Norden, Ostufer)
+export const SINGEN=[[-29,47.6],[-17.6,45.9],[-44,60.4],[-35.6,82.2],[5.2,64.6],[16.1,77.4],[-68.6,24.4],[-62.4,10],[-35.6,-37.2],[-24.4,-30.4],[-14.4,-58.6],[-26.1,-68.7],[66.4,41.4],[69.6,-58.4]];
 // hier klingen Schritte nach Holz: Schmuckladen, Buehne am Foerderturm, Bohlen am Gleis (x von, x bis, z von, z bis)
 export const HOLZ=[[-28.6,-21.8,6.9,15.6],[11.3,15.2,-25.6,-22.3],[-21.1,-18.4,-39.1,-36.4],[53.4,55.6,-39.1,-36.4]];
 // kleine Hinweise auf dem Ladebild

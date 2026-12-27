@@ -89,7 +89,7 @@ def balustrade(M,a,b,y,h=.95,pf=2.4,eisen=True):        # Pfeiler aus Tuff mit e
 
 # ---------- Gaspruefstelle, Gasometer ----------
 def ventilrad(M,f,u,v,w,r=.16,c=ROTL):      # Handrad (Achse f.w)
-    o=f.p(u,v,w);M.rohr([o+f.u*math.cos(t)*r+f.v*math.sin(t)*r for t in np.linspace(0,2*math.pi,19)],.018,'lack',c,n=6);[M.rohr([o,o+f.u*math.cos(t)*r+f.v*math.sin(t)*r],.012,'lack',c,n=5) for t in np.arange(4)*math.pi/2+.4];M.rohr([o-f.w*.16,o+f.w*.02],.022,'eisen',EIS,n=6)
+    o=f.p(u,v,w);M.rohr([o+f.u*math.cos(t)*r+f.v*math.sin(t)*r for t in np.linspace(0,2*math.pi,19)],.018,'stahl',c,n=6);[M.rohr([o,o+f.u*math.cos(t)*r+f.v*math.sin(t)*r],.012,'stahl',c,n=5) for t in np.arange(4)*math.pi/2+.4];M.rohr([o-f.w*.16,o+f.w*.02],.022,'eisen',EIS,n=6)
 # ---------- Wasserwerk, Staumauer, Bruecke, Muehle ----------
 def muehlrad(M,r=2.35,w=1.25,n=14):           # Achse = x, Mitte im Ursprung
     h=np.array((.92,.80,.70));A=v3(1,0,0)
@@ -114,7 +114,7 @@ def gebietstafel(M,f,titel,zeile,b=1.95):      # Holztafel zwischen zwei Pfosten
     cr=(1.5,1.38,1.08);ho=(.80,.62,.48);[(M.balken(f.p(s*(b/2+.07),-.3,0),f.p(s*(b/2+.07),2.06,0),.13,.13,tint=ho),M.dreh(f.p(s*(b/2+.07),-.05,0),[(.20,0),(.16,.12),(.07,.17)],9,'bruch',(1,1,1))) for s in (-1,1)]
     M.kasten(f,-b/2,b/2,.98,1.86,-.03,.03,'planken',(.46,.33,.25),fase=.008,teil=.7);[M.balken(f.p(-b/2-.2,v,0),f.p(b/2+.2,v,0),.075,.09,tint=ho) for v in (.95,1.89)]
     warnschild(M,f.ab(0,0,.03),-b/2+.39,1.20,lambda M,q:(M.flaeche(q,Polygon([(-.030,.13),(.030,.13),(.042,.36),(-.042,.36)]),'putz',(.03,.03,.03),raster=9,w=.004),M.flaeche(q,kreis(0,.065,.038),'putz',(.03,.03,.03),raster=9,w=.004)),s=.52);u=.30
-    schrift(M,f,titel,u,1.61,min(.165,1.18/breite(titel,weit=.10)),'putz',MESS,w=.03,d=.012,extra=BLANK,weit=.10);[schrift(M,f,t,u,1.36-i*.17,.088,'putz',cr,w=.03,d=.005) for i,t in enumerate(zeile)]
+    schrift(M,f,titel,u,1.61,min(.165,1.18/breite(titel,weit=.10)),'putz',(1.75,1.32,.50),w=.03,d=.012,weit=.10);[schrift(M,f,t,u,1.36-i*.17,.088,'putz',cr,w=.03,d=.005) for i,t in enumerate(zeile)]
 # ---------- Stadttor ----------
 # ---------- Marktplatz ----------
 def brunnen(M,x,z,y):
