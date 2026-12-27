@@ -1,0 +1,5 @@
+// kleiner Dateiserver im selben Prozess wie der Test: srv() liefert die Adresse, endet mit dem Test
+const http=require('http'),fs=require('fs'),path=require('path'),W=path.resolve(__dirname,'../../../..');let p=null;   // Wurzel: das ganze Projekt, der Kern liegt in index.html
+const A={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.wasm':'application/wasm','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.mp3':'audio/mpeg','.m4a':'audio/mp4','.css':'text/css'};
+module.exports=(wurzel=W)=>p||=new Promise(ok=>{const s=http.createServer((q,a)=>{const u=decodeURIComponent(q.url.split('?')[0]),f=path.join(wurzel,path.normalize(u));if(!f.startsWith(wurzel)){a.writeHead(403);a.end();return}
+ fs.stat(f,(e,st)=>{const d=!e&&st.isDirectory()?path.join(f,'index.html'):f;fs.readFile(d,(e,b)=>{if(e){a.writeHead(404);a.end();return}a.writeHead(200,{'content-type':A[path.extname(d)]||'application/octet-stream','content-length':b.length});a.end(q.method==='HEAD'?undefined:b)})})});s.listen(0,'127.0.0.1',()=>{s.unref();ok('http://localhost:'+s.address().port)})});
