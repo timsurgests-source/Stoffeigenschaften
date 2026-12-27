@@ -12,7 +12,7 @@ const BLICK={salzling:2.6,sandkrab:1.75,destillo:2.5,ferrox:2.75};   // aus dies
 export async function begegnung(d){
  const f=d.f,h=spiel.held,e=O.fang;let a=Math.atan2(h.pos.x-f.pos.x,h.pos.z-f.pos.z);if(!isFinite(a))a=0;f.fest=true;f.spiele('Idle');Fang.start(d.id,d.name);O.hud.classList.remove('an');
  // Feste Kamerarichtung; das Stoffmon dreht sich zur Kamera, der Forscher ist nur zu sehen, wenn er nicht davor steht. Es steht immer mitten im freien Teil des Bildes ueber der Auswahl, egal wie hoch die gerade ist
- const hoch=innerWidth<innerHeight,l=Math.max(hoch?3.6:3.1,f.hoehe*3.7),m=V(f.pos.x,f.pos.y+f.hoehe*.36,f.pos.z),w=(spiel.blickwinkel??BLICK)[d.id],davor=Math.cos(a-w)>.5,alt=f.pos.clone(),p=V(m.x+Math.sin(w)*l,0,m.z+Math.cos(w)*l);p.y=Math.max(steh(p.x,p.z)+.55,f.pos.y+.95);f.schaut=V(m.x+Math.sin(w-.32),0,m.z+Math.cos(w-.32));if(f.rest){alt.x-=f.rest.x;alt.z-=f.rest.z;f.rest=null}
+ const hoch=innerWidth<innerHeight,l=Math.max(hoch?3.6:3.1,f.hoehe*3.7),m=V(f.pos.x,f.pos.y+f.hoehe*.45,f.pos.z),w=(spiel.blickwinkel??BLICK)[d.id],davor=Math.cos(a-w)>.5,alt=f.pos.clone(),p=V(m.x+Math.sin(w)*l,0,m.z+Math.cos(w)*l);p.y=Math.max(steh(p.x,p.z)+.55,f.pos.y+.95);f.schaut=V(m.x+Math.sin(w-.32),0,m.z+Math.cos(w-.32));if(f.rest){alt.x-=f.rest.x;alt.z-=f.rest.z;f.rest=null}
  const zeigen=()=>{const h=innerHeight,mitte=1-(h*.07+e.offsetTop)/h;schau({p,z:V(m.x,p.y+l*Math.tan(Math.atan2(m.y-p.y,l)-Math.atan(mitte*Math.tan((hoch?27.5:22)*Math.PI/180))),m.z),fov:44,tief:p.distanceTo(m),ohneHeld:davor})};
  const futterOrt=()=>V(f.pos.x,f.pos.y+f.hoehe*.45,f.pos.z);let zu=null;
  const mal=()=>{const F=Fang,L=c2Items(),n=esc(d.name);

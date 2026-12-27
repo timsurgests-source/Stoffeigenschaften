@@ -4,7 +4,7 @@
 
 ## Fertig
 1. **Gerüst** kopiert, Arbeitsordner, Seite startet.
-2. **Gelände**: Lageplan (`bau/plan.py`), Höhen, Bergbach mit Wasserfall, Glutberg am Horizont, eigene Oberflächen (`bau/schichten.json`).
+2. **Gelände**: Lageplan (`bau/plan.py`), Höhen, Bergbach mit Wasserfall (fließt hinter der Karte weiter, `BACH_FERN`), Glutberg am Horizont, eigene Oberflächen (`bau/schichten.json`).
 3. **Stadt**: alle Häuser und Wahrzeichen, Straßen, Mauern, Laternen, Kleinkram, Wald, Felsen, eingerechnetes Licht und Schatten (`bau/stadt.py`, `haeuser.py`, `wahrzeichen.py`, `anlagen.py`, `ausbau.py`).
 4. **Spiel**: Das unveränderte 2D-Spiel läuft unsichtbar in einem Rahmen (`#core`) und liefert Aufgaben, Gespräche, Quiz, Labor, Team und Spielstand. `src/kern.js` ist die Brücke (wird von `bau/kern.mjs` erzeugt), `src/ablauf.js` verbindet beides, `src/fenster.js` gibt den Fenstern des 2D-Spiels das Aussehen der Stadt.
 5. **Geschichte**: fünf Kapitel-Szenen und Finale (`src/szenen.js`).
@@ -29,6 +29,7 @@
 - Schatten: Die Sonne hat zwei Schattenkarten. Die nahe (bis 40 m) sieht die Ebenen 0 und 2, die ferne nur Ebene 3 (`src/start.js`). Vereinfachte Schattennetze heißen `name` (nah) und `name~` (fern, `bau/schattennetz.mjs`). Das halbiert die Dreiecke im Schatten.
 - Körbe, Fässer, Eimer und Obst sind selbst gebaut (`bau/orte.py`), weil die eingescannten Modelle beim Vereinfachen Löcher bekamen. `LAGE` in `bau/scan_tex.py` und `BILDER` in `src/scan.js` lassen deren Bilder aus.
 - Flächen, die aufeinanderliegen, brauchen im Bauprogramm mindestens 5 mm Abstand, in Teilen über die ganze Stadt (`klein`, `laternen`, `mauern`, `vor_k4`) lieber 8 bis 12 mm, weil `packen.mjs` die Punkte rundet (Raster bis 3 mm). Teile an gemeinsamen Ecken (Ecksteine, Zaunpfosten, Pfeiler) baut nur, wer zuerst kommt: `M.neu(ort)` in `bau/netz.py`.
+- Kartenrand (seit 27.12.2026): Das grobe ferne Land beginnt erst 8 m hinter der Karte. Dazwischen liegt ein feiner Randstreifen mit demselben Material wie der Boden (`bau/gelaende.py`, `src/gelaende.js`). Wege, Pflaster und Fels laufen darin in Wiese aus, die übrigen Bodenfarben gehen nach außen weich in die Fernfarben über (`aus`, `rand`, `weich`).
 - Nach jedem Kameraschnitt vergisst die Kantenglättung das alte Bild zweimal (`B.neustart()`, `B.takt()` in `src/bild.js`), sonst verschmieren Vögel und feine Kanten.
 
 ## Bekannte Mängel
@@ -41,12 +42,17 @@
 - Echte Fingertipps statt Klicks aus dem Programm, Handy hochkant (390 × 720 und 360 × 640) und iPad quer (`tippen.js`): 0 Fehler. Die anderen Tests merken nicht, wenn etwas Unsichtbares über den Knöpfen liegt, darum nach Änderungen an Fenstern immer auch `tippen.js` laufen lassen.
 - Spielstand: neu laden, Wechsel ins bisherige Glutheim und zurück, Bus (`speicher.js`): gut.
 - Flimmern: Zwei Flächen genau aufeinander flimmern, sobald sich die Kamera bewegt. Das Suchprogramm `deckung.py` fand davon 94 m² (Fensterbänke, Ecksteine, Balken, Bustür), jetzt sind es 0,04 m² an Stellen, die man nicht sieht. Dazu flimmerten die Markisen, weil ihnen die Koordinaten für das Muster fehlten.
-- Leistung im Bild mit allen Schatten: 0,7 bis 1,47 Mio. Dreiecke, 130 bis 255 Zeichenbefehle (nur im Anflug kurz 1,6 Mio.). Reserve, falls ein Gerät ruckelt: Funkenstadts sparsame Fassung für ferne Stadtteile (`packen.mjs`, `netze.js`), hier brächte sie etwa ein Zehntel weniger.
+- Leistung im Bild mit allen Schatten: 0,7 bis 1,5 Mio. Dreiecke, 132 bis 255 Zeichenbefehle (nur im Anflug kurz etwas mehr). Reserve, falls ein Gerät ruckelt: Funkenstadts sparsame Fassung für ferne Stadtteile (`packen.mjs`, `netze.js`), hier brächte sie etwa ein Zehntel weniger.
 - Größe: 41 MB zum Laden. Grafikspeicher der Stadt: 337 MB auf dem iPad (Stufe 2), 260 MB auf dem Handy (Stufe 0).
 - Probeweise mit dem Hauptzweig (Stand 25.12.2026, mit Funkenstadt) zusammengeführt: keine Konflikte, das ganze Spiel läuft auch dort fehlerfrei durch. Als Vorlage ausprobiert (`neue_stadt.py erzberg Erzberg 5 glutheim`): Die Kopie wird angelegt und startet ohne Fehlermeldung.
 - Neubau aus einem leeren Arbeitsordner: Stadt, Bäume und Labor entstehen wieder, nur das eingerechnete Licht rauscht minimal anders.
 
+- Kartenrand am 27.12.2026: Fernes Land ragt nirgends mehr durch den Boden (vorher 1990 m²). Rundgang am Rand mit 36 Blicken nach draußen, dazu Mittag, Abend und Nacht am Bach: keine Kante, kein Flimmern.
+- Stoffmon am 27.12.2026: Die Füße sind bei allen Arten auf 1 cm genau am Boden, Kugeli hüpft, Knalli, Lufti und Oxygenia schweben.
+
 ## Fehler im Gerüst, hier behoben
+- `src/figuren.js`: Stoffmon steckten zur Hälfte im Boden, weil ihr Nullpunkt in der Körpermitte liegt. `heb` stellt sie auf die Füße; bei schwebenden (`src/orte.js`, `h`) ist die Höhe jetzt der Abstand der Füße vom Boden.
+- `bau/gelaende.py`: Das grobe Fernland überlappte die Karte und ragte an vielen Stellen durch den Boden, siehe Entscheidungen, Kartenrand.
 - `bau/neu.sh`: In einem frischen Arbeitsordner brach der Bau von Stadt und Labor ab, weil die vereinfachten Modelle fehlten. Jetzt holt sich das Skript, was fehlt, und baut in der richtigen Reihenfolge.
 - `bau/pruefung/stueck.js`: Neuere Chromium-Fassungen (159) zeigen WebGPU auf Bildschirmfotos schwarz. Das Bild wird jetzt direkt aus der Zeichenfläche geholt (`abzug`). `echt.js` hat den Fehler noch: Die Meldungen stimmen, das Bild ist schwarz.
 - Aus Funkenstadt übernommen (dort gefunden, Liste in deren `STAND.md`):

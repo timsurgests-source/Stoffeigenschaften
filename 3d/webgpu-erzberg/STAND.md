@@ -34,10 +34,10 @@ Diese Datei reicht, um in einem neuen Chat weiterzumachen. Gearbeitet wird nur i
 Alles aus dem Auftrag ist fertig und geprüft. Am 27.12.2026 hat der Nutzer Ja zum Zusammenführen gesagt. Danach liegt die Welt hier: https://timsurgests-source.github.io/Stoffeigenschaften/3d/webgpu-erzberg/ (im Spiel nicht verlinkt).
 - Auf einem echten iPad ansehen und anhören: Tempo, Klang, Bedienung. Das ging hier nicht (der Prüfrechner hat keine Grafikkarte).
 - Entscheidung des Nutzers: Bekommt die neue Welt im Spiel einen Knopf?
-- Dem Nutzer angeboten, noch ohne Antwort: den Fehler am Kartenrand (Punkt 15) auch in Salzhafen und Glutheim beheben.
+- Kartenrand (Punkt 15) und halb im Boden steckende Stoffmon: am 27.12.2026 auf Wunsch des Nutzers auch in Salzhafen und Glutheim behoben.
 - Weitere Änderungen: neuer Zweig vom Hauptzweig, neuer Pull Request, wieder nur auf sein ausdrückliches Ja.
 
-Ideen für später, nicht verlangt: Leute, die herumgehen (gibt es in keiner der neuen Welten) · Stoffmon in Salzhafen und Glutheim auf die Füße stellen (stecken dort halb im Boden, siehe unten).
+Ideen für später, nicht verlangt: Leute, die herumgehen (gibt es in keiner der neuen Welten).
 
 ## Entscheidungen
 - Anfangszeit ist ein Nebelmorgen im Herbst. Der Nebel lichtet sich mit jedem Kapitel (`DUNST` in `src/ablauf.js`, `U.dunst`: 1 = dichter Nebel, 0 = klar).
@@ -76,7 +76,7 @@ Ideen für später, nicht verlangt: Leute, die herumgehen (gibt es in keiner der
 - Das Netz des Stufenbergs darf nicht über die Bergmitte hinausreichen (`bau/gelaende.py`, `np.maximum(fuss(p_)-qq,0)`), sonst hängt die oberste Fläche auf der anderen Seite in der Luft.
 - `src/kern.js` ist mit dem Hauptzweig vom 26.12.2026 (Pull Request 58) verglichen und unverändert.
 
-## Fehler des Gerüsts, hier behoben (in Salzhafen und Glutheim noch da)
+## Fehler des Gerüsts, hier behoben (in Salzhafen und Glutheim noch da, außer Stoffmon im Boden und Kartenrand)
 - `bau/netz.py`, `rohr`: Der Querschnitt verdrehte sich an Knicken. Die Querachse wird jetzt mitgeführt.
 - `src/himmel.js`: Dichter Bodennebel lag nicht vor dem Himmel, Berge standen wie ausgeschnitten davor.
 - `src/oberflaeche.js`: „Tippen zum Überspringen“ überlappte auf kleinen Bildschirmen den Szenentext, steht jetzt oben.

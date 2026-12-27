@@ -113,7 +113,7 @@ function takt(dt){
   else if(f.art==='seit'){const u=f.t%7,s=u<1.8?sanft(0,1,u/1.8):u<3.5?1:u<5.3?1-sanft(0,1,(u-3.5)/1.8):0,w=f.dreh+Math.PI/2;f.pos.x=f.x0+Math.sin(w)*s*f.r;f.pos.z=f.z0+Math.cos(w)*s*f.r;f.pos.y=steh(f.pos.x,f.pos.z);f.spiele(u<1.8||u>3.5&&u<5.3?'Sidestep':u>5.3?'Snap':'Idle')}
   else if(f.art==='steht'){const u=f.t%11;f.spiele(u<2.1?'Swirl':u>6&&u<7.8?'Condense':'Idle')}
   else if(f.art==='sucht'){const u=f.t%12.4,k=Math.floor(f.t/12.4),r=q=>{const w=Math.sin(q*91.7+3)*31415.9;return(w-Math.floor(w)-.5)*2.4};f.spiele(u<4.2?'Sniff':u>7.4&&u<9.2?'Bristle':'Idle');const nx=misch(f.x0+r(k),f.x0+r(k+1),sanft(9.6,12.2,u)),nz=misch(f.z0+r(k+50),f.z0+r(k+51),sanft(9.6,12.2,u));if(frei(nx,nz)){if(u>9.6)f.dreh+=winkel(Math.atan2(nx-f.pos.x||1e-6,nz-f.pos.z)-f.dreh)*(1-Math.exp(-dt*4))*(Math.hypot(nx-f.pos.x,nz-f.pos.z)>.0005?1:0);f.pos.x=nx;f.pos.z=nz}f.pos.y=steh(f.pos.x,f.pos.z)}
-  else if(f.art==='schwimmt'){const a=f.t*.42;f.pos.set(f.x0+Math.cos(a)*f.r,-.42+Math.sin(f.t*1.7)*.05,f.z0+Math.sin(a)*f.r*.6);f.dreh=Math.atan2(-Math.sin(a),Math.cos(a)*.6);f.spiele(Math.sin(f.t*.23)>.86?'Joy':'Swim')}
+  else if(f.art==='schwimmt'){const a=f.t*.42;f.pos.set(f.x0+Math.cos(a)*f.r,-.27+Math.sin(f.t*1.7)*.05,f.z0+Math.sin(a)*f.r*.6);f.dreh=Math.atan2(-Math.sin(a),Math.cos(a)*.6);f.spiele(Math.sin(f.t*.23)>.86?'Joy':'Swim')}
   if(f.rest){const k=Math.exp(-dt*1.5);f.rest.x*=k;f.rest.z*=k;f.pos.x+=f.rest.x;f.pos.z+=f.rest.z;if(Math.hypot(f.rest.x,f.rest.z)<.01)f.rest=null}}
  tiereTakt(dt,S.tempo);
  // Kamera

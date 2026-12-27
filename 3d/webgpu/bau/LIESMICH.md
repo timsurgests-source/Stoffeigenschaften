@@ -27,6 +27,7 @@ Vorlagen vorher laden: `python3 -I bau/hole.py schichten scans labor himmel baeu
 | `tiere` | Möwe, Taube, Enten, Katzen, Hase, Fisch (Form, Farbe, Bewegungen) | `tiere.py`, `figuren.mjs`, `figuren.py` |
 | `seite` | nur `src/` neu bündeln | `buendeln.mjs` |
 
+- Kartenrand: Das grobe ferne Land beginnt erst 8 m hinter der Karte. Dazwischen liegt ein feiner Randstreifen mit demselben Material wie der Boden (`gelaende.py`, `../src/gelaende.js`). Nach Änderungen am Gelände einmal am Rand entlanggehen: Nichts darf durch den Boden ragen.
 - Das Licht der Laternen ist fest eingerechnet. Neue Laterne: in `stadt.py` mit `lampe(…)` setzen, dann `stadt`.
 - Werden die Klippen in `stadt.py` anders gesetzt: `stadt`, dann `python bau/kante.py` (misst die Felskante), dann `gelaende`.
 - Wie sich die Tiere verhalten (wo sie sitzen, wann sie wegfliegen), steht in `src/tiere.js`. Die Sitzplätze der Möwen legt `stadt` fest (`sitze` in `stadt.json`).
