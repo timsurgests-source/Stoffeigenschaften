@@ -31,9 +31,13 @@ Diese Datei reicht, um in einem neuen Chat weiterzumachen. Gearbeitet wird nur i
 15. **Kartenrand**: Das grobe Fernland ragte an vielen Stellen durch den Boden der Karte (1200 m²), hatte Stufen an der Grenze und glänzte wie eine Straße. Jetzt ist es genau an der Grenze abgeschnitten (`ausserhalb` in `bau/gelaende.py`). Dazwischen liegt ein 8 m breiter, feiner Randstreifen mit demselben Material wie der Boden der Karte. Das Fernland übernimmt am Rand die Bodenfarben der Karte und wird nach außen langsam zu Wiese und Wald (`rand` in `src/gelaende.js`). Die beiden Feldwege laufen in Bögen weiter ins Tal (`wegMitte`), der Bach fließt sichtbar aus der Karte hinaus. Die fernen Bäume haben doppelt so feine Bilder (512 statt 256 Punkte je Baum).
 
 ## Als Nächstes
-Alles aus dem Auftrag ist fertig und geprüft. Offen ist nur die Frage an den Nutzer, ob ein Pull Request angelegt werden soll (nur auf sein ausdrückliches Ja).
+Alles aus dem Auftrag ist fertig und geprüft. Am 27.12.2026 hat der Nutzer Ja zum Zusammenführen gesagt. Danach liegt die Welt hier: https://timsurgests-source.github.io/Stoffeigenschaften/3d/webgpu-erzberg/ (im Spiel nicht verlinkt).
+- Auf einem echten iPad ansehen und anhören: Tempo, Klang, Bedienung. Das ging hier nicht (der Prüfrechner hat keine Grafikkarte).
+- Entscheidung des Nutzers: Bekommt die neue Welt im Spiel einen Knopf?
+- Dem Nutzer angeboten, noch ohne Antwort: den Fehler am Kartenrand (Punkt 15) auch in Salzhafen und Glutheim beheben.
+- Weitere Änderungen: neuer Zweig vom Hauptzweig, neuer Pull Request, wieder nur auf sein ausdrückliches Ja.
 
-Ideen für später, nicht verlangt: Leute, die herumgehen (gibt es in keiner der neuen Welten) · Stoffmon in Salzhafen und Glutheim auf die Füße stellen (stecken dort halb im Boden, siehe unten) · auf einem echten iPad ansehen und anhören.
+Ideen für später, nicht verlangt: Leute, die herumgehen (gibt es in keiner der neuen Welten) · Stoffmon in Salzhafen und Glutheim auf die Füße stellen (stecken dort halb im Boden, siehe unten).
 
 ## Entscheidungen
 - Anfangszeit ist ein Nebelmorgen im Herbst. Der Nebel lichtet sich mit jedem Kapitel (`DUNST` in `src/ablauf.js`, `U.dunst`: 1 = dichter Nebel, 0 = klar).
