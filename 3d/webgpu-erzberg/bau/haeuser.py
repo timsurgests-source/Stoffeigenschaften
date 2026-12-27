@@ -1,6 +1,7 @@
 # Bausteine fuer Haeuser: Fenster, Tueren, Waende, Daecher, Gauben, Schornsteine und der allgemeine Haustyp haus()
 from netz import *
 from shapely.ops import unary_union
+from scipy.spatial import Voronoi
 WEISS=(1.75,1.72,1.62);GRUEN=(.34,.55,.42);BLAU=(.30,.48,.68);ROT=(.85,.26,.20);DUNKEL=(.55,.5,.46)
 TUFF=np.array((1.10,1.0,.88));HOLZ=np.array((.50,.41,.35));CREME=(1.12,1.0,.80);SAND=(1.16,.90,.58);GRAU=(.92,.92,.88);UP=np.array((0.,1.,0.))
 def seiten(B,b,t):                     # Rahmen fuer Sued-, Nord-, Rueckseite zum Frontrahmen B
@@ -155,15 +156,28 @@ def vordach(M,f,u,v,b=1.9,tief=.95,layer='schiefer',ton=(1,1,1),holz=HOLZ):  # k
     vv=ein(UP*.42-f.w*tief);g=flaechig(M,f.p(u,v-.42,tief),f.u,vv,[(-b/2,-.08),(b/2,-.08),(b/2,math.hypot(tief,.42)),(-b/2,math.hypot(tief,.42))],layer,ton,raster=.8,w=.06);M.flaeche(g,Box(-b/2,-.08,b/2,math.hypot(tief,.42)),'planken',(.5,.43,.38),raster=2,w=-.06,rueck=True)
     for s in (-1,1):M.balken(f.p(u+s*(b/2-.12),v-1.05,.02),f.p(u+s*(b/2-.12),v-.50,tief-.1),.075,.10,tint=holz);M.balken(f.p(u+s*(b/2-.12),v-.48,0),f.p(u+s*(b/2-.12),v-.48,tief),.09,.10,tint=holz);M.balken(f.p(u+s*(b/2-.12),v-1.15,.03),f.p(u+s*(b/2-.12),v-.2,.03),.105,.105,tint=holz)
     M.kasten(g,-b/2-.03,b/2+.03,-.12,-.08,-.08,.0,'balken',holz,quer=True)
-def holzstapel(M,f,u0,u1,h,tief=.42,r=.10,dach_=True):          # Brennholz an der Wand
-    q=M.rng;y=.12;k=0
-    while y<h:
-        x=u0+r*(1.05 if k%2 else 1.9)
-        while x<u1-r:
-            rr=r*q.uniform(.78,1.10);c=f.p(x+q.uniform(-.01,.01),y+q.uniform(-.008,.008),.03);n=6;l=tief*q.uniform(.92,1.08);M.dreh(c,[(rr,0),(rr,l)],n,'rinde',(1.0,.92,.85),achse=f.w,umf=.5);M.add([c+f.w*l]+[c+f.w*l+(f.u*math.cos(a)+f.v*math.sin(a))*rr for a in np.linspace(0,2*math.pi,n,endpoint=False)],f.w,[(0,0)]+[(math.cos(a)*.08,math.sin(a)*.08) for a in np.linspace(0,2*math.pi,n,endpoint=False)],sum([[0,i+1,(i+1)%n+1] for i in range(n)],[]),'balken',np.array((1.65,1.38,1.02))*q.uniform(.8,1.1));x+=r*2.02
-        y+=r*1.78;k+=1
-    for u in (u0-.02,u1+.02):M.balken(f.p(u,-.1,tief*.5),f.p(u,h+.18,tief*.5),.09,.09,tint=HOLZ*1.3)
-    if dach_:g=F(f.p(u0-.18,h+.12,tief+.22),f.u,ein(UP*.16-f.w*(tief+.24)));M.kasten(g,0,u1-u0+.36,0,tief+.28,-.03,.0,'schindel',(1,.95,.9))
+def scheite(q,b,h,a):                                          # Querschnitte gespaltener Scheite, die ein Feld b x h dicht fuellen (Voronoi, am Rand gespiegelt)
+    nx,ny=max(2,round(b/a)),max(2,round(h/a*1.08));P=np.array([((i+.5+(j%2-.5)*.45+q.uniform(-.30,.30))*b/nx,(j+.5+q.uniform(-.26,.26))*h/ny) for j in range(ny) for i in range(nx)])
+    P=np.clip(P,(.03,.03),(b-.03,h-.03));V=Voronoi(np.concatenate([P,P*(-1,1),P*(1,-1),(2*b,0)+P*(-1,1),(0,2*h)+P*(1,-1)]));aus=[]
+    for i in range(len(P)):
+        e=V.vertices[V.regions[V.point_region[i]]];c=e.mean(0);e=e[np.argsort(np.arctan2(e[:,1]-c[1],e[:,0]-c[0]))];e=e[np.linalg.norm(e-np.roll(e,1,0),axis=1)>.022];d=e-c;l=np.linalg.norm(d,axis=1,keepdims=True)
+        if len(e)>2:aus.append((c,c+d*np.maximum(.4,1-.007/l)))
+    return aus
+def scheit(M,f,c,e,w0,w1,ton,rinde):                           # ein Holz: vorn das Hirnholz (zum Kern hin dunkler), rundum Rinde oder Spaltflaeche
+    n=len(e);q=M.rng;k=q.uniform(0,2*math.pi);d=(e-c)@np.array((math.cos(k),math.sin(k)));g=np.clip(.92+.30*d/max(abs(d).max(),.01),.6,1.2) if not rinde==2 else np.full(n,1.12);o=q.random(2)*3
+    M.add([f.p(*c,w1)]+[f.p(*p,w1) for p in e],f.w,[o]+[o+(p-c)*.9 for p in e],[(0,i+1,(i+1)%n+1) for i in range(n)],'balken',np.array(ton)*np.r_[.92 if rinde<2 else .70,g][:,None])
+    for i in range(n):M.quad(f.p(*e[(i+1)%n],w1),f.p(*e[i],w1),f.p(*e[i],w0),f.p(*e[(i+1)%n],w0),'balken',np.array((.62,.50,.42) if rinde else ton)*.5)
+def holzstapel(M,f,u0,u1,h,tief=.42,r=.15,rund=False):         # Brennholz an der Wand: gespaltene Scheite; rund=True: Grubenholz
+    q=M.rng;farbe=lambda:np.array((1.65,1.40,1.05))*q.uniform(.78,1.10)*(np.array((.84,.92,1.06)) if q.random()<.25 else 1)
+    if rund:
+        nx=round((u1-u0)/(2*r));y=r+.05;k=0
+        while y<h:
+            for i in range(nx-k%2):rr=r*q.uniform(.84,.985);c=np.array((u0+r*(1+k%2)+i*2*r,y));t=np.linspace(0,2*math.pi,9,endpoint=False)+q.random();scheit(M,f,c,c+rr*np.c_[np.cos(t),np.sin(t)]*q.uniform(.95,1.,(9,1)),.03,tief*q.uniform(.95,1.05),farbe(),2)
+            y+=r*1.74;k+=1
+    else:
+        for c,e in scheite(q,u1-u0,h,r):scheit(M,f,c+(u0,.06),e+(u0,.06),.03,tief*q.uniform(.90,1.10),farbe(),int(q.random()<.4))
+    for u in (u0-.06,u1+.06):M.balken(f.p(u,-.1,tief*.5),f.p(u,h+.18,tief*.5),.09,.09,tint=HOLZ*1.3)
+    g=F(f.p(u0-.22,h+.12,tief+.22),f.u,ein(UP*.16-f.w*(tief+.24)));M.kasten(g,0,u1-u0+.44,0,tief+.28,-.03,.0,'schindel',(1,.95,.9))
 def haus(M,B,b,t,eg=3.05,og=2.65,ng=1,gi=4.4,first='w',unten='bruch',uton=(1,1,1),oben='fach',giebel='fach',farbe=CREME,holz=None,dachart='schiefer',dachton=None,laden=None,frei=(1,1,1),kragen=.28,walm=(0,0),
          gauben=(0,0),schlote=1,tuer_u=.5,tuer_ton=None,laden_eg=0,lauben=None,vor=1,fenster_eg=None,licht=None,nischen=(),og1=None):
     # B = Rahmen der Front; frei = (links, rechts, hinten) sichtbar; first w = Giebel zur Strasse, u = Traufe zur Strasse; laden_eg = grosse Ladenfenster

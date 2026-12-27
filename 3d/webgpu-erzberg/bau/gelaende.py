@@ -98,7 +98,7 @@ def widerlager(b,rand,halb):                     # Strasse bis an die Bruecke fu
     m=(aussen>.0)*(aussen<rand);h=np.where(m>0,mix(h,np.maximum(h,b['y']),(1-ss(halb,halb+.7,q))*(1-ss(rand*.6,rand,aussen))),h)
 widerlager(BRUECKEN['oben'],7.,3.5);widerlager(BRUECKEN['unten'],7.,4.)
 # --- Stufenberg mit Kessel und Stollen
-bs=berg_s(X,ZZ)+innen*(rausch(7,75)*.75+rausch(2.4,76)*.30);h=berg_y(bs,X,ZZ,h)+np.where(bs>0,innen*(rausch(3,77)*.16+rausch(1.2,78)*.07),0);h=np.where(bs>WA_,h+0,h)
+unten_=h.copy();bs=berg_s(X,ZZ)+innen*(rausch(7,75)*.75+rausch(2.4,76)*.30);h=berg_y(bs,X,ZZ,h)+np.where(bs>0,innen*(rausch(3,77)*.16+rausch(1.2,78)*.07),0);h=np.where(bs>WA_,h+0,h)
 ks=sdf(maske(KESSEL))+rausch(6,79)*.7+rausch(2.2,80)*.2;grund=Y_KESSEL+fbm(9,3,81)*.35+ss(-3.4,-.4,ks)*.8;rand_=Y_KESSEL+.8+10.4*ss(-.3,2.3,ks)+12.6*ss(5.4,7.8,ks+rausch(5,82)*.6)+14*ss(11,13.4,ks)+30*ss(15,20,ks);h=np.where(ks<0,grund,np.where(bs>0,np.minimum(h,rand_),h))
 h=np.where(ks<0,mix(h,ey,1-ss(1.3,2.8,eb)),h);sk=stollenlinie();sd,sy=linie(sk,[p[2] for p in sk]);h_vor=h.copy()
 gang=(sd<STOLLEN['b']+.3)&(ZZ<STOLLEN['p'][0][1])&(ZZ>STOLLEN['p'][-1][1]);h=np.where(gang,sy,h);h=np.where((sd<3.4)&(ZZ>=STOLLEN['p'][0][1])&(ZZ<-55.5),np.minimum(h,14.62),h);h=np.where((sd<4.5)&(ZZ<=-76)&(ks<2.4)&(ZZ>-84),mix(h,np.minimum(h,15.05),ss(4.5,2.9,sd)),h)
@@ -157,7 +157,7 @@ cv2.imwrite(f'{Z}/misch0.png',np.dstack([U[2],U[1],U[0]]));cv2.imwrite(f'{Z}/mis
 cv2.imwrite(f'{Z}/gras.png',np.dstack([k(lang)*255,k(hafer)*255,k(gras)*255]).clip(0,255).astype(np.uint8))
 json.dump(dict(min=mn,max=mx,n=513,h=H),open(f'{Z}/hoehe.json','w'))
 print('Hoehe',round(mn,2),round(mx,2),'steil max',round(float(stei.max()),1),'Hausboden',{a['n']:a['y'] for a in HAEUSER})
-# --- Fernes Land: Ring bis 1700 m, am Innenrand an die feinen Hoehen angeschlossen; der Stufenberg als eigenes, feineres Netz darin
+# --- Fernes Land: grobes Netz bis 1700 m, dazwischen ein feiner Randstreifen (8 m) genau an der Kartengrenze; der Stufenberg als eigenes, feineres Netz darin. Nichts davon liegt ueber der Karte
 def kamm(x,z,w,k,n=3):                           # Gratrauschen: scharfe Bergruecken
     s=0;a=1.;g_=0
     for i in range(n):v=1.12-np.sqrt(welle(x,z,w/2**i,k+i,9)**2*2.+.015);s=s+np.clip(v,0,1)**1.5*a;g_+=a;a*=.42
@@ -172,33 +172,60 @@ def land(x,z):
     r=np.hypot(x,z);t=tal(x,z);be=ss(170,950,r)*(150*kamm(x,z,760,21)+22*welle(x,z,300,31))*(1-.93*t)*(1+.55*ss(0,-900,z));hang=ss(120,430,r)*(34+15*welle(x,z,240,8))*(1-.88*t)
     y=16+be+hang+welle(x,z,110,9)*4*ss(130,260,r)*(1-.6*t)-t*ss(128,520,r)*9
     d,q=linie_fern(x,z,UNTEN);y=np.minimum(y,q-1.4+np.clip(d-5,0,1e4)*.30+ss(6,40,d)*1.5);d,q=linie_fern(x,z,OBEN);return np.minimum(y,q-1+np.clip(d-5,0,1e4)*.55)
-R=np.concatenate([-np.geomspace(1700,122,52),np.linspace(-115,115,24),np.geomspace(122,1700,52)]);FX,FZ=np.meshgrid(R,R)
-ix=np.clip(((FX+H)*4).round().astype(int),0,N-1);iz=np.clip(((FZ+H)*4).round().astype(int),0,N-1);rand0=np.where(bs[iz,ix]>0,14,h[iz,ix]);aus=np.maximum(np.abs(FX),np.abs(FZ))-H
+RA=H+8.;R=np.concatenate([-np.geomspace(1700,RA,50),np.linspace(-RA,RA,55)[1:-1],np.geomspace(RA,1700,50)]);FX,FZ=np.meshgrid(R,R)
+def grenze(f,x,z):return f[np.clip(((z+H)*4).round().astype(int),0,N-1),np.clip(((x+H)*4).round().astype(int),0,N-1)]           # Wert am naechsten Punkt der Karte (unten_ = Boden ohne den Berg)
 def ganz(x,z,r0,a):return np.where(a<=0,r0,mix(r0,land(x,z),ss(0,170,a)))
-fh=ganz(FX,FZ,rand0,aus);fs=berg_s(FX,FZ);wald_=ss(150,60,np.abs(FX)+np.abs(FZ))*0
-fy=np.where(fs>-4,fh-np.clip(fs+4,0,40),fh)       # unter dem feinen Bergnetz tiefer
+def grund_fern(x,z):return ganz(x,z,grenze(unten_,x,z),np.maximum(np.abs(x),np.abs(z))-H)-np.clip(berg_s(x,z)*2,0,40)             # unter dem feinen Bergnetz tiefer
+fs=berg_s(FX,FZ);fy=grund_fern(FX,FZ)
 Fi=[];n_=len(R)
 for i in range(n_-1):
     for j in range(n_-1):
-        if max(abs(R[j]),abs(R[j+1]))<=123 and max(abs(R[i]),abs(R[i+1]))<=123:continue
+        if max(abs(R[j]),abs(R[j+1]),abs(R[i]),abs(R[i+1]))<=RA+.01:continue
         if fs[i:i+2,j:j+2].min()>45:continue
         a,b_,c_,d_=i*n_+j,i*n_+j+1,(i+1)*n_+j,(i+1)*n_+j+1;Fi+=[a,c_,b_,b_,c_,d_]
 u=np.unique(Fi);um=np.full(n_*n_,-1);um[u]=np.arange(len(u));V=np.stack([FX.ravel(),fy.ravel(),FZ.ravel(),0*fy.ravel(),0*fy.ravel()-1],1)[u];Fi=um[np.array(Fi)]
 # Netz des Stufenbergs (nie ueber die Bergmitte hinaus, sonst haengt die oberste Flaeche auf der anderen Seite in der Luft): Ringe genau an den Kanten, jede Kante doppelt (eine fuer die Wand, eine fuer die Stufe), damit sie scharf bleibt
 pw=np.concatenate([np.linspace(-1.9,-.62,46,endpoint=False),np.linspace(-.62,.62,232,endpoint=False),np.linspace(.62,1.75,42)]);ri=[(-5.,0,0.)]                                    # (Lage s, Wand?, Stufe + Anteil der Wandhoehe)
-for k_ in range(B_['n']):o=k_*ST_;ri+=[(o+.001,1,k_+.02),(o+WA_*.5,1,k_+.48),(o+WA_,1,k_+.96),(o+WA_+.01,0,k_+.97),(o+(WA_+ST_)/2,0,k_+.97),(o+ST_-.02,0,k_+.97)]
+for k_ in range(B_['n']):o=k_*ST_;ri+=[(o+.001,1,k_+.02)]+[(o+WA_*v,1,k_+.02+v*.94) for v in ((.22,.5,.78) if k_<4 else (.5,))]+[(o+WA_,1,k_+.96),(o+WA_+.01,0,k_+.97),(o+(WA_+ST_)/2,0,k_+.97)]+[(o+ST_-5.4,0,k_+.97)]*(k_<4)+[(o+ST_-.02,0,k_+.97)]      # vorn trifft der Berg die Karte: dort feiner
 ri+=[(B_['n']*ST_+30,0,B_['n']-.03),(B_['n']*ST_+120,0,B_['n']-.03)];BXs,BYs,BZs,BM=[],[],[],[]
 for p_ in pw:
     q=np.linspace(-8,480,2400);rr=fuss(p_)-q;x_=B_['x']+rr*np.sin(p_);z_=B_['z']+rr*np.cos(p_);s_=np.maximum.accumulate(berg_s(x_,z_)+np.arange(2400)*1e-6);qq=np.interp([v[0] for v in ri],s_,q);rr=np.maximum(fuss(p_)-qq,0);BXs.append(B_['x']+rr*np.sin(p_));BZs.append(B_['z']+rr*np.cos(p_))
 BX,BZ=np.array(BXs).T,np.array(BZs).T;S_=np.array([v[0] for v in ri])[:,None]*np.ones_like(BX);ausB=np.maximum(np.abs(BX),np.abs(BZ))-H
-gr=ganz(BX,BZ,h[np.clip(((BZ+H)*4).round().astype(int),0,N-1),np.clip(((BX+H)*4).round().astype(int),0,N-1)],ausB);BY=berg_y(S_,BX,BZ,np.where(ausB<0,14,gr));BY=np.where(S_<0,BY-4,BY)-np.where(ausB<3,.6,0);BM=np.array([v[1] for v in ri])[:,None]*np.ones_like(BX);BK=np.array([v[2] for v in ri])[:,None]*np.ones_like(BX)
-nr,nw=BX.shape;o=len(V);weg_=ausB<-9;V=np.vstack([V,np.stack([BX.ravel(),BY.ravel(),BZ.ravel(),BM.ravel(),BK.ravel()],1)]);I2=[]
+BY=berg_y(S_,BX,BZ,ganz(BX,BZ,grenze(unten_,BX,BZ),ausB));BY=np.where(S_<0,BY-4,BY);BM=np.array([v[1] for v in ri])[:,None]*np.ones_like(BX);BK=np.array([v[2] for v in ri])[:,None]*np.ones_like(BX)
+nr,nw=BX.shape;o=len(V);weg_=ausB<0;V=np.vstack([V,np.stack([BX.ravel(),BY.ravel(),BZ.ravel(),BM.ravel(),BK.ravel()],1)]);I2=[]
 for i in range(nr-1):
     if ri[i+1][0]-ri[i][0]<.011:continue
     for j in range(nw-1):
         if weg_[i:i+2,j:j+2].all():continue
         a,b_,c_,d_=o+i*nw+j,o+i*nw+j+1,o+(i+1)*nw+j,o+(i+1)*nw+j+1;I2+=[a,b_,c_,b_,d_,c_]
-F=np.concatenate([Fi,I2]);u=np.unique(F);um=np.full(len(V),-1);um[u]=np.arange(len(u));V=V[u];F=um[F];assert len(V)<65536,len(V);V.astype(np.float32).tofile(f'{Z}/fern_v.bin');F.astype(np.uint16).tofile(f'{Z}/fern_i.bin');np.save(f'{Z}/fern_v.npy',V);np.save(f'{Z}/fern_i.npy',F);print('fern',len(V),len(F)//3,'Stufenberg bis',round(float(BY.max())),'m')
+def halb(P,f):                                   # Vieleck an einer Ebene abschneiden, f >= 0 bleibt
+    Q=[]
+    for a,b_ in zip(P,P[1:]+P[:1]):
+        u,v=f(a),f(b_)
+        if u>=0:Q.append(a)
+        if u*v<0:Q.append(a+(b_-a)*(u/(u-v)))
+    return Q
+def ausserhalb(V,F):                             # schneidet alles ab, was ueber der Karte liegt, genau an ihrer Grenze
+    F=F.reshape(-1,3);x,z=V[F][...,0],V[F][...,2];m=(x.min(1)<H-1e-6)&(x.max(1)>-H+1e-6)&(z.min(1)<H-1e-6)&(z.max(1)>-H+1e-6);neu=[];num={};bleibt=F[~m]
+    for t in F[m]:
+        P=[V[i] for i in t];mitte=halb(halb(P,lambda p:H-p[0]),lambda p:H+p[0])
+        for S in (halb(P,lambda p:p[0]-H),halb(P,lambda p:-p[0]-H),halb(mitte,lambda p:p[2]-H),halb(mitte,lambda p:-p[2]-H)):
+            k=[num.setdefault(tuple(np.round(p,3)),len(num)) for p in S]
+            for i in range(1,len(k)-1):neu+=[k[0],k[i],k[i+1]] if len({k[0],k[i],k[i+1]})==3 else []
+    return np.vstack([V,np.array(list(num))]) if num else V,np.concatenate([bleibt.ravel(),np.array(neu,int)+len(V)])
+V,F=ausserhalb(V,np.concatenate([Fi,I2]));u=np.unique(F);um=np.full(len(V),-1);um[u]=np.arange(len(u));V=V[u];F=um[F];assert len(V)<65536,len(V);V.astype(np.float32).tofile(f'{Z}/fern_v.bin');F.astype(np.uint16).tofile(f'{Z}/fern_i.bin');np.save(f'{Z}/fern_v.npy',V);np.save(f'{Z}/fern_i.npy',F);print('fern',len(V),len(F)//3,'Stufenberg bis',round(float(BY.max())),'m')
+# Randstreifen: setzt den feinen Boden 8 m weit fort (je Meter ein Querschnitt), aussen genau auf den Kanten des groben Netzes. An der Grenze haengt eine Schuerze herunter, damit kein Spalt offen bleibt
+import packen as pk
+q=np.arange(-H,H);rx=np.r_[q,q*0+H,-q,q*0-H];rz=np.r_[q*0-H,q,q*0+H,-q];n_=len(rx);w=np.array([H,H+1.5,H+4,RA])[:,None]/H;QX,QZ=w*rx,w*rz;QY=grund_fern(QX,QZ);i0,i1=np.abs(R+RA).argmin(),np.abs(R-RA).argmin()
+ax=np.where(np.abs(rz)>=np.abs(rx),np.where(rz<0,np.interp(QX[3],R,fy[i0]),np.interp(QX[3],R,fy[i1])),np.where(rx<0,np.interp(QZ[3],R,fy[:,i0]),np.interp(QZ[3],R,fy[:,i1])));QY+=(ax-QY[3])*((w*H-H)/8)**2
+nah_=grenze(bild,rx,rz);l_=1+2e-4;st_=np.stack([rx*l_,rx*0+300,rz*l_],1).astype(np.float32);tr=pk.szene([(V[:,:3].astype(np.float32),F.reshape(-1,3))]).run(st_,np.broadcast_to(np.array([0,-1,0],np.float32),st_.shape).copy(),output=True);da=np.where(tr['primID']<0,-1e3,300-tr['tfar'])      # da = Stufenberg an der Grenze
+ob_=np.where(da>nah_,np.minimum(da,nah_+3),nah_)-.01;QX=np.vstack([rx,rx,QX]);QZ=np.vstack([rz,rz,QZ]);QY=np.vstack([ob_,np.minimum(ob_,nah_)-1.5,QY]);tief=berg_s(QX,QZ)>6;K=[]
+for i in range(n_):
+    j=(i+1)%n_;K+=[i,n_+i,j,j,n_+i,n_+j]
+    for r_ in (2,3,4):
+        a,b_,c_,d_=r_*n_+i,r_*n_+j,(r_+1)*n_+i,(r_+1)*n_+j
+        if not tief.ravel()[[a,b_,c_,d_]].all():K+=[a,b_,c_,b_,d_,c_]
+RV=np.stack([QX.ravel(),QY.ravel(),QZ.ravel()],1);RV.astype(np.float32).tofile(f'{Z}/rand_v.bin');np.array(K).astype(np.uint16).tofile(f'{Z}/rand_i.bin');np.save(f'{Z}/rand_v.npy',RV);np.save(f'{Z}/rand_i.npy',np.array(K));print('Randstreifen',len(K)//3,'Dreiecke, Stufe zum Berg hoechstens',round(float(np.abs(np.where(da>-900,da-nah_,0)).max()),2))
 # --- Vorschau: Relief mit Farben
 F_=np.array([[.45,.43,.42],[.34,.36,.12],[.42,.24,.16],[.50,.34,.10],[.52,.30,.18],[.55,.30,.20],[.5,.47,.43],[.36,.38,.42]]);c=np.einsum('khw,kc->hwc',b,F_);c=c*(1-hafer[...,None]*.5)+hafer[...,None]*np.array([.7,.6,.25])*.5;c=mix(c,np.array([.85,.62,.12]),laub[...,None]*.35)
 nn=np.dstack([-hx,np.ones_like(h),-hz]);nn/=np.linalg.norm(nn,axis=2,keepdims=True);l=np.clip(nn@np.array([-.55,.70,.46]),0,1)*1.0+.25;c=c*l[...,None]*1.35

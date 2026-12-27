@@ -93,10 +93,10 @@ def goldader(M,boden):                                                          
     return [float(v) for v in np.mean([r[2] for r in aus[0]],0)]
 def ufermauer(M,boden,wasser=7.4):                                                    # Mauer am Westufer, folgt dem Fluss; oben Gelaender oder Balustrade
     B=np.array([p for p in FLUSS if -60<p[1]<60],float);X=lambda z:np.interp(z,B[:,1],B[:,0]);H=lambda z:np.interp(z,B[:,1],B[:,3]);Y=lambda z:np.interp(z,B[:,1],B[:,2]);zs=np.linspace(UFERMAUER[0]+1.9,UFERMAUER[1]+1.,32);K=[(X(z)-H(z)-.28,z) for z in zs]
-    ob=[max(boden(x-1.7,z),boden(x-1.2,z))+.03 for x,z in K];an_=[Y(z)-1.3 for z in zs]
+    ob=[max(boden(x-d,z+q) for d in (.5,.65,.8) for q in (-.9,0,.9))+.03 for x,z in K];an_=[Y(z)-1.3 for z in zs]
     for i in range(len(K)-1):
         a,b=K[i],K[i+1];A,C=v3(a[0],0,a[1]),v3(b[0],0,b[1]);f=F(C,A-C,UP);L=np.linalg.norm(A-C);y0=min(an_[i],an_[i+1]);h0,h1=ob[i+1],ob[i];M.off=(0.,0.);u0=float(sum(math.dist(K[j],K[j+1]) for j in range(i)));P=[f.p(0,y0,.10),f.p(L,y0,.10),f.p(L,h1-.02,0),f.p(0,h0-.02,0)]
-        M.quad(*P,'bruch',(.90,.86,.84),uv=[(-u0-0,-y0),(-u0+L,-y0),(-u0+L,-h1),(-u0,-h0)],teil=1.3);N=lambda u,h,w:f.p(u,h,w);M.quad(N(-.02,h0,.14),N(L+.02,h1,.14),N(L+.02,h1,-1.1),N(-.02,h0,-1.1),'quader',STEIN*.88,teil=1.2);M.quad(N(-.02,h0-.22,.14),N(L+.02,h1-.22,.14),N(L+.02,h1,.14),N(-.02,h0,.14),'quader',STEIN*.80,teil=1.2);M.quad(N(L,h1-.22,-.0),N(0,h0-.22,-.0),N(0,h0-.22,.14),N(L,h1-.22,.14),'quader',STEIN*.6) if 0 else M.quad(N(0,h0-.22,0),N(L,h1-.22,0),N(L,h1-.22,.14),N(0,h0-.22,.14),'quader',STEIN*.6)
+        M.quad(*P,'bruch',(.90,.86,.84),uv=[(-u0-0,-y0),(-u0+L,-y0),(-u0+L,-h1),(-u0,-h0)],teil=1.3);N=lambda u,h,w:f.p(u,h,w);M.quad(N(-.02,h0,.14),N(L+.02,h1,.14),N(L+.02,h1,-.8),N(-.02,h0,-.8),'quader',STEIN*.88,teil=1.2);M.quad(N(L+.02,h1-.4,-.8),N(-.02,h0-.4,-.8),N(-.02,h0,-.8),N(L+.02,h1,-.8),'quader',STEIN*.80,teil=1.2);M.quad(N(-.02,h0-.22,.14),N(L+.02,h1-.22,.14),N(L+.02,h1,.14),N(-.02,h0,.14),'quader',STEIN*.80,teil=1.2);M.quad(N(L,h1-.22,-.0),N(0,h0-.22,-.0),N(0,h0-.22,.14),N(L,h1-.22,.14),'quader',STEIN*.6) if 0 else M.quad(N(0,h0-.22,0),N(L,h1-.22,0),N(L,h1-.22,.14),N(0,h0-.22,.14),'quader',STEIN*.6)
     return K,ob
 def eisengelaender(M,P,h=1.02,pf=2.2,ton=(.16,.20,.19)):                                # schlichtes Gussgelaender entlang von Punkten (x,y,z) mit Kugelpfosten
     P=[np.asarray(p,float) for p in P];s=0

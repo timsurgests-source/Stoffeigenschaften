@@ -286,13 +286,13 @@ def rinde():                                         # rinde0 = weisse Birkenrin
     for t in 'an':cv2.imwrite(f'roh_tex/rinde0_{t}.png',cv2.resize(cv2.imread(f'roh_tex/23_{t}.png',-1),(512,512),interpolation=cv2.INTER_AREA))
 def _fern(x):
     from zweige import srgb
-    i,(n,w)=x;a,H=ARTEN[n]();t=[a['l0'],dict(a['h0'],holz=1)];g=H*1.08;C,N,A,m=bild(t,w,256,g,g,0.,tafel=TF,ss=3,rinde=((.40,.39,.37) if n[:4]=='birk' else (.13,.10,.075),(0,0,0)));return i,srgb(C).clip(0,1),N,A,m,H
+    i,(n,w)=x;a,H=ARTEN[n]();t=[a['l0'],dict(a['h0'],holz=1)];g=H*1.08;C,N,A,m=bild(t,w,512,g,g,0.,tafel=TF,ss=2,rinde=((.40,.39,.37) if n[:4]=='birk' else (.13,.10,.075),(0,0,0)));return i,srgb(C).clip(0,1),N,A,m,H
 if __name__=='__main__' and len(sys.argv)>1 and sys.argv[1]=='bilder':
     import cv2;from zweige import ablegen;TF=tafel()
     rinde()
     X=list(enumerate([('birke0',(0,.05,1)),('fichte1',(0,.05,1)),('laerche0',(1,.05,.2)),('birke1',(0,.05,1)),('fichte0',(.7,.05,-.7)),('birke2',(0,.05,1)),('laerche0',(-.6,.05,-.8)),('birke0',(-1,.05,.3))]))
     with Pool(4) as p:B=sorted(p.imap_unordered(_fern,X),key=lambda b:b[0])
     ablegen([b[:5] for b in B],'roh_tex/fern');z=cv2.imread('roh_tex/zweig_n.png');cv2.imwrite('roh_tex/zweig_n2.png',cv2.resize(z,(1024,512),interpolation=cv2.INTER_AREA))
-    J=[dict(ein='roh_tex/zweig_a.png',aus='ktx/baum/zweig_a.ktx2',art='farbe',q=190),dict(ein='roh_tex/zweig_n2.png',aus='ktx/baum/zweig_n.ktx2',art='daten',q=170),dict(ein='roh_tex/fern_a.png',aus='ktx/baum/fern_a.ktx2',art='farbe',q=170),dict(ein='roh_tex/fern_n.png',aus='ktx/baum/fern_n.ktx2',art='daten',q=150)]
+    J=[dict(ein='roh_tex/zweig_a.png',aus='ktx/baum/zweig_a.ktx2',art='farbe',q=190),dict(ein='roh_tex/zweig_n2.png',aus='ktx/baum/zweig_n.ktx2',art='daten',q=170),dict(ein='roh_tex/fern_a.png',aus='ktx/baum/fern_a.ktx2',art='farbe',q=200),dict(ein='roh_tex/fern_n.png',aus='ktx/baum/fern_n.ktx2',art='daten',q=150)]
     for i in (0,):J+=[dict(ein=f'roh_tex/rinde{i}_a.png',aus=f'ktx/baum/rinde{i}_a.ktx2',art='farbe',q=140),dict(ein=f'roh_tex/rinde{i}_n.png',aus=f'ktx/baum/rinde{i}_n.ktx2',art='normal',q=140)]
     json.dump(J,open('auftrag_baum.json','w'))

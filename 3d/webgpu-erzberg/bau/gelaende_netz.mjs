@@ -17,5 +17,6 @@ for(const r of D){const um=new Map(),ids=[],o=new Uint16Array(r.length);r.forEac
  kopf.push([ids.length,o.length]);teile.push(Buffer.from(new Uint32Array(ids).buffer),Buffer.from(o.buffer));tri+=o.length/3;vn+=ids.length}
 const gz=(n,b)=>{const g=zlib.gzipSync(b,{level:9});fs.writeFileSync(`${A}/${n}.gz`,g);return n+' '+Math.round(g.length/1024)+' KB'};
 const d=new Uint8Array(N*N*2);for(let j=0;j<N;j++)for(let i=0;i<N;i++){const q=j*N+i,v=(h[q]-(i?h[q-1]:0))&65535;d[q]=v&255;d[N*N+q]=v>>8}
-console.log('Dreiecke',tri,'Punkte',vn,gz('netz.bin',Buffer.concat(teile)),gz('hoehe.bin',Buffer.from(d)),gz('fern.bin',Buffer.concat([fs.readFileSync(Z+'/fern_v.bin'),fs.readFileSync(Z+'/fern_i.bin')])));
-fs.writeFileSync(A+'/gelaende.json',JSON.stringify({...inf,kacheln:kopf,deckel:[...h.keys()].reduce((a,q)=>(h[q]!==hB[q]&&(a[0].push(q),a[1].push(hB[q])),a),[[],[]]),fern:[fs.statSync(Z+'/fern_v.bin').size/20,fs.statSync(Z+'/fern_i.bin').size/2]}));
+const FERN=['fern_v','fern_i','rand_v','rand_i'].map(n=>fs.readFileSync(`${Z}/${n}.bin`));   // fernes Land (x y z Wand Berg) und Randstreifen (x y z)
+console.log('Dreiecke',tri,'Punkte',vn,gz('netz.bin',Buffer.concat(teile)),gz('hoehe.bin',Buffer.from(d)),gz('fern.bin',Buffer.concat(FERN)));
+fs.writeFileSync(A+'/gelaende.json',JSON.stringify({...inf,kacheln:kopf,deckel:[...h.keys()].reduce((a,q)=>(h[q]!==hB[q]&&(a[0].push(q),a[1].push(hB[q])),a),[[],[]]),fern:FERN.map((b,i)=>b.length/[20,2,12,2][i])}));

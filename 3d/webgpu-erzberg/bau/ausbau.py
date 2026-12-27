@@ -104,11 +104,11 @@ def haltestelle(M,x,y,z,g):
         M.flaeche(q,Box(-.36,1.66,.36,1.94),'putz',FARBE['gelb'],raster=9,w=.045,extra=LACK);schrift(M,q,'LINIE 7',0,1.80,.125,'putz',(.03,.03,.03),w=.045,d=.004,font='LiberationSans-Bold')
     M.leibung(f,k(.32),.053,-.053,'eisen',e,aussen=True,teil=9);M.leibung(f,Box(-.36,1.66,.36,1.94),.045,-.045,'eisen',e,aussen=True,teil=9)
 # ---------- Haufen, Kleinkram ----------
-def haufen(M,x,y,z,r,h,layer='halde',tint=(1,1,1),saat=1,misch=None,flach=1.25,extra=0):   # misch: zweite Farbe in Flecken
+def haufen(M,x,y,z,r,h,layer='halde',tint=(1,1,1),saat=1,misch=None,flach=1.25,extra=0,kiste=None):   # misch: zweite Farbe in Flecken; kiste = (Rahmen, halbe Breite, halbe Tiefe): fuellt einen Behaelter bis an die Waende
     q=np.random.default_rng(saat);n,rings=28,9;P=[];U=[];I=[];TT=[];ph=q.random(8)*6.28
     for j in range(rings+1):
         t=j/rings
-        for i in range(n):a=2*math.pi*i/n;w=1+.10*math.sin(2*a+ph[0])+.06*math.sin(5*a+ph[1])+.03*math.sin(9*a+ph[3]);rr=r*(1-t)*w;hh=h*(1-(1-t)**flach)-(.05 if j==0 else 0)+.03*h*math.sin(4*a+ph[2]+j*1.3)*(1-t);P.append((x+math.cos(a)*rr,y+hh,z+math.sin(a)*rr));U.append((math.cos(a)*rr,math.sin(a)*rr));TT.append(np.asarray(misch if misch is not None and math.sin(a*3+ph[4]+j*1.9)+math.sin(a*7+ph[5]-j*2.7)>.25 else tint)*q.uniform(.92,1.06))
+        for i in range(n):a=2*math.pi*i/n;w=1+.10*math.sin(2*a+ph[0])+.06*math.sin(5*a+ph[1])+.03*math.sin(9*a+ph[3]);rr=r*(1-t)*w;hh=h*(1-(1-t)**flach)-(.05 if j==0 else 0)+.03*h*math.sin(4*a+ph[2]+j*1.3)*(1-t);P.append((x+math.cos(a)*rr,y+hh,z+math.sin(a)*rr) if not kiste else kiste[0].p(np.clip(math.cos(a)*rr*kiste[1]/kiste[2],-kiste[1],kiste[1]),0,np.clip(math.sin(a)*rr,-kiste[2],kiste[2]))*(1,0,1)+UP*(y+hh));U.append((math.cos(a)*rr,math.sin(a)*rr));TT.append(np.asarray(misch if misch is not None and math.sin(a*3+ph[4]+j*1.9)+math.sin(a*7+ph[5]-j*2.7)>.25 else tint)*q.uniform(.92,1.06))
     for j in range(rings):
         for i in range(n):a=j*n+i;b=j*n+(i+1)%n;I+=[a,a+n,b,b,a+n,b+n]
     P=np.array(P);t=np.array(I).reshape(-1,3);fn=np.cross(P[t[:,1]]-P[t[:,0]],P[t[:,2]]-P[t[:,0]]);nn=np.zeros_like(P)

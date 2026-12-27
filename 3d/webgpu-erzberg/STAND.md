@@ -17,7 +17,7 @@ Diese Datei reicht, um in einem neuen Chat weiterzumachen. Gearbeitet wird nur i
 
 9. **Leben und Ton**
    - Tiere (`src/tiere.js`, `bau/tiere.py`): sechs Dohlen mit 26 Sitzplätzen und ein Schwarm am Markt, zwei Gruppen Rehe (merken auf ab 21 m, flüchten ab 8 m), Ziegen auf der Weide und der Terrasse (kommen zum Forscher), fünf Fledermäuse im Stollen und nachts drei draußen, zwei Hasen, die schlafende Katze auf der Bank vor der Goldschmiede.
-   - Ton (`src/ton.js`, Orte in `src/orte.js` `GERAEUSCHE FLUSS HOLZ`, Schnittliste `bau/klang.py`): zehn Dauerklänge an festen Orten (Hochofen, Loren, Seil, Kran, Fluss, Wasserrad, Dampf …), Einzelklänge aus dem Betrieb (`WERK`, mit Schall-Laufzeit), Schritte je nach Boden (Stein, Gras, Kies, Holz), im Stollen Hall und gedämpfte Stadt, aus der Ferne Turmuhr, Zug und Eule, Schichtglocke, eine ruhige eigene Melodie. **Nur gemessen, nicht gehört.**
+   - Ton (`src/ton.js`, Orte in `src/orte.js` `GERAEUSCHE FLUSS HOLZ`, Schnittliste `bau/klang.py`): zehn Dauerklänge an festen Orten (Hochofen, Loren, Seil, Kran, Fluss, Wasserrad, Dampf …), Einzelklänge aus dem Betrieb (`WERK`, mit Schall-Laufzeit), Schritte je nach Boden (Stein, Gras, Kies, Holz), im Stollen Hall und gedämpfte Stadt, aus der Ferne Turmuhr, Zug und Eule, Schichtglocke, eine ruhige eigene Melodie. Tagsüber singen Vögel in 14 Bäumen (`SINGEN` in `src/orte.js`), jeder Baum in seiner Tonhöhe. **Nur gemessen, nicht gehört.**
 10. **Weniger Rechenlast**: Häuser und Felsen haben zusätzliche grobe Dreieckslisten für die Ferne (`packen.mjs … .06,.15`, Auswahl in `src/netze.js` `weitDazu`), Bäume eine dritte, ferne Fassung und eigene Listen für den Schatten, der ferne Schatten der Stadt ist ein einziges Netz (`schattenFertig` in `src/scan.js`). Auf Stufe 2 sind es jetzt höchstens 1,3 Millionen Dreiecke (vorher 2,1) und 160 bis 260 Zeichenbefehle.
 
 11. **Aufgeräumt und nachgebessert**: Nicht mehr benutzte Teile aus Glutheim und Salzhafen sind entfernt (gut 900 Zeilen, vier Bauskripte, `src/wellen.js`). Doppelt liegende Flächen haben jetzt mindestens 1 cm Abstand (sichtbar überlappend 32 → 5 m²). Fuß der Kesselwand ist ein weicher Schuttfuß ohne Zacken, die Goldader ist weißer Quarz mit Gold, das Erz glitzert fein und rund. Goldene Kugeln schweben dicht über ihrem Ding (`k` in `ALLTAG`). Kein Gegenstand steckt mehr in einem anderen, nichts steht mitten auf einem Weg, und der Erzzug fährt überall frei durch (gefunden mit `bau/pruefung/stehen.py`: eine Birke im Gleis, Blumenkästen in Bänken, Fässer in Mulde und Lore, Schilder und Hydranten auf dem Weg).
@@ -26,8 +26,14 @@ Diese Datei reicht, um in einem neuen Chat weiterzumachen. Gearbeitet wird nur i
 
 13. **Schnittmodell vom Hochofen** (`bau/modellofen.py` baut, was fest ist, `src/modellofen.js` bewegt den Rest): Es steht neben Otto an der Gießhalle. Während Ottos Aufgabe (Fenster `ofen5` im 2D-Spiel) steht die Kamera davor. Die fünf Felder hängen als Schilder an den Anschlüssen und lassen sich dort antippen. Zu jeder Frage fährt die Kamera an die passende Stelle: Koks vor den Düsen, Erz im Schacht, Schlacke auf dem Eisen. Vor der Aufgabe ist das Modell kalt und verweist auf Otto. Danach arbeitet es für immer: Erz und Koks sinken, unten glüht es, die Schlacke schwimmt auf dem Eisen, beide laufen in ihre Pfannen, der Kübel fährt. „Ansehen“ erklärt es auf drei Seiten mit Beschriftung.
 
+14. **Nahrunde**: An allen Häusern, Hallen und Wegen aus der Nähe nachgesehen (`bau/pruefung/wandpunkte.py` sucht 30 Stellen dicht vor Wänden). Stahl sieht jetzt aus wie Stahl (vorher Holzbretter): glatter Lack mit abgeplatzten Roststellen an Förderturm, Hallen, Kran, Brücke und Treppen, die gepflegte Lok und das Schnittmodell sind frisch lackiert. Die untere Brücke ist wirklich rostig. Brennholz besteht aus gespaltenen Scheiten und liegt nur bis unter die Fensterbänke, am Stollen liegen runde Grubenhölzer. Die Ufermauer hat einen durchgehenden Randstein unter dem Geländer. Warntafeln sind gelb beschriftet. In den Containern liegt der Schrott bis an die Wände und steckt nicht mehr hindurch, der Kran heißt gut lesbar „MAGDA“.
+
+15. **Kartenrand**: Das grobe Fernland ragte an vielen Stellen durch den Boden der Karte (1200 m²), hatte Stufen an der Grenze und glänzte wie eine Straße. Jetzt ist es genau an der Grenze abgeschnitten (`ausserhalb` in `bau/gelaende.py`). Dazwischen liegt ein 8 m breiter, feiner Randstreifen mit demselben Material wie der Boden der Karte. Das Fernland übernimmt am Rand die Bodenfarben der Karte und wird nach außen langsam zu Wiese und Wald (`rand` in `src/gelaende.js`). Die beiden Feldwege laufen in Bögen weiter ins Tal (`wegMitte`), der Bach fließt sichtbar aus der Karte hinaus. Die fernen Bäume haben doppelt so feine Bilder (512 statt 256 Punkte je Baum).
+
 ## Als Nächstes
-Schritt 10 zu Ende bringen: volle Prüfliste (Abschnitt 8 im Auftrag), `LIZENZEN.md`, dann den Nutzer nach einem Pull Request fragen.
+Alles aus dem Auftrag ist fertig und geprüft. Offen ist nur die Frage an den Nutzer, ob ein Pull Request angelegt werden soll (nur auf sein ausdrückliches Ja).
+
+Ideen für später, nicht verlangt: Leute, die herumgehen (gibt es in keiner der neuen Welten) · Stoffmon in Salzhafen und Glutheim auf die Füße stellen (stecken dort halb im Boden, siehe unten) · auf einem echten iPad ansehen und anhören.
 
 ## Entscheidungen
 - Anfangszeit ist ein Nebelmorgen im Herbst. Der Nebel lichtet sich mit jedem Kapitel (`DUNST` in `src/ablauf.js`, `U.dunst`: 1 = dichter Nebel, 0 = klar).
@@ -44,6 +50,7 @@ Schritt 10 zu Ende bringen: volle Prüfliste (Abschnitt 8 im Auftrag), `LIZENZEN
 - Am Stollen gibt es zwei Böden: `h.npy` ist der begehbare, `h_bild.npy` der gezeichnete (Berg über dem Stollen), `loch.npy` sind die Öffnungen.
 - Reihenfolge beim Bauen: `gelaende.py`, dann `stadt.py`, dann die Bäume (brauchen `platz.npy`, `stadt.json`, `karte.gz`). Haben sich Baumschatten geändert, `stadt.py` noch einmal.
 - `SCHNELL=1` vor `stadt.py` baut ohne eingerechnetes Licht (14 s). **So nie sichern**, erst mit vollem Licht (65 s).
+- **Oberflächen für Bauteile:** `stahl` ist gestrichener Stahl in jeder Farbe mit Roststellen, `stahl_neu` derselbe Lack ohne Rost, `lack` sind gestrichene **Holzbretter** (Türen, Läden, Schilder). `rost` ist blankes Blech mit Rost: kühl getönt (Rot kleiner als Blau) bekommt es rötlichen Hüttenstaub, warm getönt sieht es stark verrostet aus. Das Muster steht in `src/stadt.js` (`art` 15 und 16).
 - Besondere Stoffe in `netz.py`: `GLUT ERZ ADER` (Glut, Erzbrocken, Goldader), `BLANK` (blankes Metall), `LACK`. Goldenes besser als `putz` mit `LACK`: Die Schicht `kupfer` hat grüne Patina.
 - Ein Versuch im Freien bekommt in `src/versuche.js` ein Feld `hof` (Ort, Drehung, Plätze der Leute). `src/labor.js` wechselt dann von selbst mit einer Blende auf den Hof und zurück (`hofWechsel`). Helle Lichter dort nachts abschwächen (`hl` im Thermitversuch), weil die Kamera nachts heller belichtet.
 - Laborraum bauen: `labor_tex.py`, `node ktx.mjs auftrag_labor.json`, `labor.py`, `node packen.mjs labor_roh/labor fertig/labor.netz`, `uebernehmen.sh`, `buendeln.mjs`. Der Raum hat eigene Oberflächenarten (`GLANZ MATT LICHT TAFEL LACK STEIN GLUT METALL` in `labor.py`), bei `GLUT` bestimmt der Rotwert die Helligkeit.
@@ -78,10 +85,12 @@ Schritt 10 zu Ende bringen: volle Prüfliste (Abschnitt 8 im Auftrag), `LIZENZEN
 - `bau/neu.sh`: bricht jetzt beim ersten Fehler ab (`set -eo pipefail`).
 - `src/himmel.js`: Jede besuchte Tageszeit blieb mit 37 MB im Grafikspeicher liegen. `src/start.js`: Die Zeichenfläche hatte einen unbenutzten Tiefenpuffer (9 MB auf dem iPad), jetzt `depth:false`.
 - `src/labor.js`: Stadt und Labor hielten ihre großen Bilder gleichzeitig im Speicher (siehe Punkt 12 oben).
+- `bau/gelaende.py`: Das grobe Fernland überlappte die Karte um 5 m und ragte durch den Boden, siehe Punkt 15 oben. Nachgemessen am 27.12.2026: in Glutheim rund 2000 m², in Salzhafen rund 1700 m².
+- `src/baeume.js`: Die fernen Bäume zeigten aus der Nähe grobe Klötzchen (Bildkompression), jetzt feinere Bilder und schärfere Bildstufe.
 - `src/spiel.js`: In engen Gängen verschwand der Forscher bei Begegnungen, weil die Folgekamera zu nah war.
 
 ## Bekannte Schwächen
-- Das Stollenschild ist aus der Ferne schlecht lesbar. Am Museum und an der Bushaltestelle ist es sehr leise.
+- Die goldenen Kugeln sind vor gelben Birken manchmal schwer zu sehen. Erzbrocken sind ganz aus der Nähe etwas eckig.
 - Hier nicht prüfbar: echtes iPad und Safari, echte Geschwindigkeit, wie der Ton klingt.
 
 ## Arbeitsordner neu anlegen
@@ -94,9 +103,11 @@ Am 26.12.2026 in einem leeren Ordner ausprobiert: Es entsteht dieselbe Stadt (gl
 ## Prüfen
 Mehr dazu in `3d/webgpu-glutheim/STAND.md`, Abschnitt „Prüfen“. Schon auf Welt 5 umgestellt und ohne Fehler gelaufen:
 - `durch.js` (ganze Geschichte, 21 Aufträge, 25 s) und `rundum.js` (alles andere ansprechen, 40 s), jeweils über `stueck.js`
-- `speicher.js` (Spielstand, Wechsel zum bisherigen Erzberg und zurück, Bus) und `tippen.js 390 720` (63 echte Tipps)
+- `speicher.js` (Spielstand, Wechsel zum bisherigen Erzberg und zurück, Bus) und `tippen.js 390 720` (84 echte Tipps)
 - Grafikspeicher in iPad-Größe: `node bau/pruefung/speicherbild.js webgpu-erzberg 1180 820 2 2` (mit `LAB=1` davor im Labor)
 - Rechenlast an 16 Orten: Kopf von `bau/pruefung/zaehlen.js` · Lautstärke an 16 Orten und je Klang: Kopf von `bau/pruefung/ton.js`
+- Aus der Nähe ansehen: `./bl/bin/python bau/pruefung/wandpunkte.py 30` nennt 30 gleichmäßig verteilte Standpunkte vor Wänden (x, z, Blickrichtung in Grad: 0 Ost, 90 Süd)
+- Kartenrand nach Änderungen am Gelände: `./bl/bin/python bau/pruefung/fernrand.py` (soll 0 m² und Stufen unter 0,5 m melden)
 - Eine Begegnung ansehen: siehe Kopf von `bau/pruefung/begegnung.js`
 - Ottos Aufgabe am Schnittmodell ansehen: `node bau/pruefung/stueck.js 1180 820 4 "auf|2|stell('otto');A.B.ev(\"UI.of=null;openScreen('ofen5')\");for(let i=0;i<25;i++){vor(.1);await pause(4)}"`, das fertige Modell mit Kapitel 5 und `stell('modell')`
 - Eine Szene ansehen: `node bau/pruefung/stueck.js 700 430 4 'bild|3|await zu();await szene(5,2.6)'` zeigt die Szene nach Kapitel 4 nach 2,6 s

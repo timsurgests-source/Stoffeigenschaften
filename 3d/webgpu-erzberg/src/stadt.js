@@ -36,9 +36,10 @@ function material(){
   // Alterung: grosse Flecken, Schmutz in Ecken, Moos auf Daechern, Algen und Naesse am Wasser
   const qf=vec2(P.x.add(P.z).mul(.71),P.y.add(P.x.sub(P.z).mul(.35))),g=S.r.sample(qf.mul(1/37)).toVar(),f=S.r.sample(qf.mul(1/9)).toVar(),holz=i.greaterThanEqual(L('balken')).and(i.lessThanEqual(L('planken_grau')));
   If(art.greaterThanEqual(15),()=>{ // gestrichener Stahl: glatter Lack in der Farbe des Bauteils, in alten Flecken kommt der Rost der Blechaufnahme durch (16: frisch lackiert, ohne Rost)
-   const k=.11,al=S.r.sample(q.mul(k)).grad(dx.mul(k),dy.mul(k)).toVar(),ro=smoothstep(.34,.80,clamp(A.r.sub(A.b).div(A.r.add(.04)),0,1).mul(smoothstep(.50,.72,al.r.mul(.65).add(al.b.mul(.35))))).mul(step(art.toFloat(),15.5)).toVar();
+   const rau=k=>S.r.sample(q.mul(k)).grad(dx.mul(k),dy.mul(k)).toVar(),al=rau(.11),fe=rau(.47),bl=S.a.sample(u).depth(i).grad(gx.mul(.5),gy.mul(.5)),bunt=clamp(bl.r.sub(bl.b).div(bl.r.add(.04)),0,1);   // bunt: wo die Blechaufnahme rostig ist (feinere Bildstufe, sonst sieht man die Bloecke der Bildkompression)
+   const ro=smoothstep(.66,.80,al.r.mul(.52).add(fe.r.mul(.16)).add(fe.b.mul(.32)).add(bunt.sub(.5).mul(.42))).mul(step(art.toFloat(),15.5)).toVar();
    c.assign(mix(vT.rgb.mul(.73).mul(mix(.86,1.08,al.g)),mix(vec3(.24,.088,.036),vec3(.095,.042,.026),al.a),ro));r.assign(mix(r.mul(.25).add(.34),.88,ro));n.assign(normalize(mix(N,n,ro.mul(.75).add(.14))))});
-  c.assign(mix(c,vec3(.250,.165,.112).mul(mix(.75,1.15,f.r)),i.equal(L('rost')).and(art.equal(0)).select(float(.40),float(0))));   // roetlicher Huettenstaub auf dem Rostblech: sonst wirkt es scheckig
+  c.assign(mix(c,vec3(.250,.165,.112).mul(mix(.75,1.15,f.r)),i.equal(L('rost')).and(art.equal(0)).and(vT.r.lessThan(vT.b)).select(float(.40),float(0))));   // roetlicher Huettenstaub auf dem Rostblech von Ofen und Winderhitzern (kuehl getoent, r<b): sonst wirkt es scheckig
   c.mulAssign(mix(.80,1.20,g.r.mul(.6).add(f.g.mul(.4))));const ecke=smoothstep(.62,.18,ao.add(f.b.sub(.5).mul(.25)));c.mulAssign(mix(vec3(1),vec3(.60,.52,.42),ecke.mul(.75)));
   const dachS=step(L('schiefer')-.5,i.toFloat()).mul(step(i.toFloat(),L('schindel')+.5)),moos=dachS.mul(smoothstep(.52,.74,g.g.mul(.6).add(f.r.mul(.4)))).mul(smoothstep(.2,.6,N.y));c.assign(mix(c,c.mul(vec3(.62,.80,.36)).add(vec3(.006,.012,.002)),moos.mul(.7)));
   const nassO=U.nass.mul(smoothstep(.55,.95,N.y)).mul(smoothstep(.35,.75,g.b.mul(.5).add(f.a.mul(.5)))).mul(float(1).sub(dachS.mul(.6)));const na=nassO.toVar();c.mulAssign(mix(1,.58,na));r.assign(mix(r,r.mul(.30),na));
