@@ -86,7 +86,7 @@ function bodenMaterial(eben=false){
 }
 function fernMaterial(){
  const m=new T.MeshStandardNodeMaterial({roughness:.95,metalness:0});
- m.colorNode=Fn(()=>{const p=positionWorld,a=S.r.sample(p.xz.mul(1/310)),b=S.r.sample(p.xz.mul(1/74)),f=S.r.sample(p.xz.mul(1/19)),rand=smoothstep(52,7,max(abs(p.x),abs(p.z)).sub(HW).add(f.r.sub(.5).mul(22))).toVar(),wald=smoothstep(.42,.60,a.r.mul(.7).add(b.g.mul(.3)).add(p.y.mul(.004)));   // rand: 1 direkt hinter dem Randstreifen
+ m.colorNode=Fn(()=>{const p=positionWorld,a=S.r.sample(p.xz.mul(1/310)),b=S.r.sample(p.xz.mul(1/74)),f=S.r.sample(p.xz.mul(1/19)),rand=smoothstep(62,19,max(abs(p.x),abs(p.z)).sub(HW).add(f.r.sub(.5).mul(22))).toVar(),wald=smoothstep(.42,.60,a.r.mul(.7).add(b.g.mul(.3)).add(p.y.mul(.004)));   // rand: 1 direkt hinter dem Randstreifen
   const wiese=mix(vec3(.070,.085,.028),vec3(.125,.115,.045),b.r),baum=mix(vec3(.014,.024,.010),vec3(.040,.052,.018),b.b);
   // am Rand gehen Wiese und Sand der Karte weiter: Anteile an der Grenze (die Bilder enden dort und halten ihren letzten Wert), Mittelfarbe je Schicht wie in bau/schichten.py, Flecken und Halme wie in boden()
   const uv0=p.xz.add(HW).div(HW*2),hoch3=v=>v.mul(v).mul(v),m0=G.misch[0].sample(uv0).rgb.toVar(),wi=hoch3(m0.g.add(.3)).toVar(),w2=hoch3(m0.b).toVar(),w3=hoch3(G.misch[1].sample(uv0).r).toVar(),gm=G.gras.sample(uv0).rg.toVar(),q1=S.r.sample(p.xz.mul(1/61)).toVar(),fl=smoothstep(.45,.85,q1.b).mul(.55).toVar();

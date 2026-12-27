@@ -104,7 +104,7 @@ function bodenMaterial(){
 // Fernes Land: Wiesen, dunkler Bergwald, am Glutberg nackte Lava; am Kraterrand glimmen Risse (keine fliessende Lava, der Vulkan ist erloschen)
 function fernMaterial(){
  const m=new T.MeshStandardNodeMaterial({roughness:.95,metalness:0});
- const F=Fn(()=>{const p=positionWorld,b_=varying(attribute('berg','vec2'),'vBerg').toVar(),n=normalWorldGeometry,a=S.r.sample(p.xz.mul(1/310)),b=S.r.sample(p.xz.mul(1/74)),f=S.r.sample(p.xz.mul(1/19)),rand=smoothstep(52,7,max(abs(p.x),abs(p.z)).sub(HW).add(f.r.sub(.5).mul(22))).toVar(),wald=smoothstep(.42,.60,a.r.mul(.7).add(b.g.mul(.3)).add(p.y.mul(.004)));   // rand: 1 direkt hinter dem Randstreifen
+ const F=Fn(()=>{const p=positionWorld,b_=varying(attribute('berg','vec2'),'vBerg').toVar(),n=normalWorldGeometry,a=S.r.sample(p.xz.mul(1/310)),b=S.r.sample(p.xz.mul(1/74)),f=S.r.sample(p.xz.mul(1/19)),rand=smoothstep(62,19,max(abs(p.x),abs(p.z)).sub(HW).add(f.r.sub(.5).mul(22))).toVar(),wald=smoothstep(.42,.60,a.r.mul(.7).add(b.g.mul(.3)).add(p.y.mul(.004)));   // rand: 1 direkt hinter dem Randstreifen
   const wiese=mix(vec3(.060,.075,.026),vec3(.120,.108,.045),b.r),baum=mix(vec3(.012,.020,.010),vec3(.034,.044,.017),b.b);
   const uv=vec2(p.x.add(p.z.mul(.35)),p.y.mul(1.25).add(p.z.mul(.55))),f1=S.a.sample(uv.mul(1/58)).depth(int(4)).rgb,f2=S.a.sample(uv.mul(1/15.5)).depth(int(4)).rgb,steil=smoothstep(.86,.66,n.y),r=clamp(b_.x.add(steil.mul(.8)),0,1);
   // am Rand gehen Wiese und Asche- und Waldboden der Karte weiter: Anteile an der Grenze (die Bilder enden dort und halten ihren letzten Wert), Mittelfarbe je Schicht wie in bau/schichten.py, Flecken und Halme wie in boden()
