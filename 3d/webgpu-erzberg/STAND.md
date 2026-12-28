@@ -34,7 +34,7 @@ Diese Datei reicht, um in einem neuen Chat weiterzumachen. Gearbeitet wird nur i
 Alles aus dem Auftrag ist fertig und geprüft. Am 27.12.2026 hat der Nutzer Ja zum Zusammenführen gesagt. Danach liegt die Welt hier: https://timsurgests-source.github.io/Stoffeigenschaften/3d/webgpu-erzberg/ (im Spiel nicht verlinkt).
 - Auf einem echten iPad ansehen und anhören: Tempo, Klang, Bedienung. Das ging hier nicht (der Prüfrechner hat keine Grafikkarte).
 - Entscheidung des Nutzers: Bekommt die neue Welt im Spiel einen Knopf?
-- Kartenrand (Punkt 15) und halb im Boden steckende Stoffmon: am 27.12.2026 auf Wunsch des Nutzers auch in Salzhafen und Glutheim behoben.
+- Kartenrand (Punkt 15) und halb im Boden steckende Stoffmon: am 27.12.2026 auf Wunsch des Nutzers auch in Salzhafen und Glutheim behoben, die kleineren Fehler des Gerüsts (Liste unten) am 28.12.2026.
 - Weitere Änderungen: neuer Zweig vom Hauptzweig, neuer Pull Request, wieder nur auf sein ausdrückliches Ja.
 
 Ideen für später, nicht verlangt: Leute, die herumgehen (gibt es in keiner der neuen Welten).
@@ -76,7 +76,8 @@ Ideen für später, nicht verlangt: Leute, die herumgehen (gibt es in keiner der
 - Das Netz des Stufenbergs darf nicht über die Bergmitte hinausreichen (`bau/gelaende.py`, `np.maximum(fuss(p_)-qq,0)`), sonst hängt die oberste Fläche auf der anderen Seite in der Luft.
 - `src/kern.js` ist mit dem Hauptzweig vom 26.12.2026 (Pull Request 58) verglichen und unverändert.
 
-## Fehler des Gerüsts, hier behoben (in Salzhafen und Glutheim noch da, außer Stoffmon im Boden und Kartenrand)
+## Fehler des Gerüsts, hier behoben
+Seit dem 28.12.2026 auch in Salzhafen und Glutheim behoben. Drei davon gab es dort nie: Nebel vor dem Himmel, eckiges Glitzern im Boden, Nähte an Felswänden. Dieselben eckigen Körner hatten aber zwei Haufen im Salzhafen (Schwefel und Eisen, Salz und Sand). Tabellen gibt es im Salzhafen nicht.
 - `bau/netz.py`, `rohr`: Der Querschnitt verdrehte sich an Knicken. Die Querachse wird jetzt mitgeführt.
 - `src/himmel.js`: Dichter Bodennebel lag nicht vor dem Himmel, Berge standen wie ausgeschnitten davor.
 - `src/oberflaeche.js`: „Tippen zum Überspringen“ überlappte auf kleinen Bildschirmen den Szenentext, steht jetzt oben.
@@ -92,6 +93,7 @@ Ideen für später, nicht verlangt: Leute, die herumgehen (gibt es in keiner der
 - `bau/gelaende.py`: Das grobe Fernland überlappte die Karte um 5 m und ragte durch den Boden, siehe Punkt 15 oben. Nachgemessen am 27.12.2026: in Glutheim rund 2000 m², in Salzhafen rund 1700 m².
 - `src/baeume.js`: Die fernen Bäume zeigten aus der Nähe grobe Klötzchen (Bildkompression), jetzt feinere Bilder und schärfere Bildstufe.
 - `src/spiel.js`: In engen Gängen verschwand der Forscher bei Begegnungen, weil die Folgekamera zu nah war.
+- `src/szenen.js` (28.12.2026): Fiel im Finale beim Zurückschalten der Tageszeit das Netz aus, blieb die Kamera hängen. Jetzt geht die Szene weiter und es bleibt bei der Tageszeit, die gerade da ist.
 
 ## Bekannte Schwächen
 - Erzbrocken sind ganz aus der Nähe etwas eckig.

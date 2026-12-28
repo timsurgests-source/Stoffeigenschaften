@@ -174,7 +174,7 @@ if __name__=='__main__':
     auf=[]
     for k,d in D.items():
         if k in FREI:continue
-        P=pk.innen(d['P'],d['I']);n=len(P)
+        P=pk.innen(d['P'],d['I'],N=d['N']);n=len(P)
         for a in range(0,n,9000):auf.append(((k,a),P[a:a+9000],d['N'][a:a+9000]))
     # Boden: 0,25-m-Raster in der Naehe von Bauten
     g=(np.arange(1024)+.5)/4-128;X,Z=np.meshgrid(g,g);Hh=cv2.resize(h,(1024,1024),interpolation=cv2.INTER_LINEAR);kai=(X>.2)&(X<17.2)&(Z>-48)&(Z<44);Hh=np.where(kai,KAI,Hh)

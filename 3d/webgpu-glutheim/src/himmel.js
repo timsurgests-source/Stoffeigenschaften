@@ -52,6 +52,9 @@ export async function himmelBau(szene,R){
  um.colorNode=Fn(()=>{const d=normalize(positionLocal),o=himmelGrob(normalize(vec3(d.x,max(d.y,.02),d.z)));return vec4(mix(bodenFarbe,o,smoothstep(-.12,.03,d.y)),1)})();
  umScene.add(new T.Mesh(new T.SphereGeometry(10,48,32),um));
 }
+// Im Labor sieht niemand den Himmel: Das grosse Bild (37 MB) verlaesst den Grafikspeicher, Spiegelungen auf Figuren nehmen solange das grobe
+const mitte=new T.DataTexture(new Uint8Array([128,128,128,255]),1,1);mitte.needsUpdate=true;
+export function himmelRuht(ja){const f=bilder[W.zeit]?.f;if(!f)return;fein.value=ja?mitte:f;if(ja){f.dispose();f.needsUpdate=true}}
 export async function zeitSetzen(n,szene){
  const z=ZEITEN[n],{g,f,m}=await bild(n);W.zeit=n;W.z=z;
  grob.value=g;fein.value=f;spanne.value=(90-m.unten)*GRAD;hub.value=z.hub||0;stufen.value=m.stufen;
@@ -62,5 +65,6 @@ export async function zeitSetzen(n,szene){
  if(W.sonne){W.sonne.color.setRGB(1,1,1);const s=Math.max(...z.sonne);W.sonne.color.setRGB(z.sonne[0]/s,z.sonne[1]/s,z.sonne[2]/s);W.sonne.intensity=s;W.sonne.position.copy(U.sonne.value).multiplyScalar(100)}
  const sh=Math.sin(ho);bodenFarbe.value.setRGB(...[.17,.145,.11].map((a,i)=>a/Math.PI*(z.sonne[i]*sh*.8+m.E[i]*z.himmel)));
  const alt=umRT;umRT=pm.fromScene(umScene,.02,.1,50);szene.environment=umRT.texture;szene.environmentIntensity=z.umgebung/z.himmel;if(alt)alt.dispose();
+ for(const k in bilder)if(k!==n){const q=bilder[k];q.g.dispose();q.f.dispose();q.f.image.close?.();delete bilder[k]}   // nur den Himmel dieser Tageszeit behalten, jeder belegt 37 MB
  W.zeitGesetzt&&W.zeitGesetzt(z);
 }

@@ -27,7 +27,7 @@ const q=W.q;
 const laut=console.error;console.error=(...a)=>{laut(...a);W.fehler.push(a.map(x=>x&&x.message||x).join(' '));if(O.tech){O.tech.textContent='Grafikmeldung: '+W.fehler[0].slice(0,220);O.tech.hidden=false}};
 async function start(){
  if(!navigator.gpu)throw Object.assign(new Error('kein WebGPU'),{art:'gpu'});
- const R=new T.WebGPURenderer({antialias:false,reversedDepthBuffer:true,powerPreference:'high-performance'});W.R=R;
+ const R=new T.WebGPURenderer({antialias:false,depth:false,reversedDepthBuffer:true,powerPreference:'high-performance'});W.R=R;
  R.setPixelRatio(+q.get('px')||Math.min(devicePixelRatio,1.3));R.setSize(innerWidth,innerHeight);document.getElementById('bild').append(R.domElement);await R.init();
  if(!R.backend.isWebGPUBackend)throw Object.assign(new Error('kein WebGPU'),{art:'gpu'});
  // aeltere Browser melden die Kernfaehigkeiten nicht, haben sie aber: ohne diese Zeile bliebe das Bild im Sparmodus von three.js schwarz

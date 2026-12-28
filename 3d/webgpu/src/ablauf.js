@@ -76,7 +76,7 @@ const BILD={ // Kamera, Blickpunkt, Ort der Funken
 };
 // im Dunkeln umbauen: der Hafen sieht jetzt anders aus, die Kamera steht schon bei der Person
 async function stellen(id){
- const m=MISS_BY[id],f=ding(m.npc).f,[p,b]=BILD[id]();wechselSetzen(id,true);if(id==='m5')wasser.oel.value=0;if(id==='fin'){vorFest=W.zeit;await zeitSetzen('nacht',W.szene)}
+ const m=MISS_BY[id],f=ding(m.npc).f,[p,b]=BILD[id]();wechselSetzen(id,true);if(id==='m5')wasser.oel.value=0;if(id==='fin'){vorFest=W.zeit;await zeitSetzen('nacht',W.szene).catch(()=>{})}
  schau({p,z:b,fov:50,ohneHeld:1},true);O.hud.classList.remove('an');f.schaut=p;f.dreh=Math.atan2(p.x-f.pos.x,p.z-f.pos.z);f.spiele('Greet');await new Promise(r=>setTimeout(r,250));
 }
 async function zeigen(id,steht){
@@ -87,7 +87,7 @@ async function zeigen(id,steht){
   await rede(f.l.n,['Heute Abend feiern wir das Hafenfest! Die Farben im Feuerwerk kommen übrigens von Salzen: Natriumsalze leuchten gelb, Kupfersalze grün bis blau.']);await warte(5000);await medaille();feuerwerk(0);
  }
  else await rede(f.l.n,[m.thanks,...(f.l.wissen||[]).slice(0,1)]);
- await blende(async()=>{f.spiele('Idle');f.schaut=null;if(id==='fin'&&vorFest)await zeitSetzen(vorFest,W.szene);schau(null,true)});
+ await blende(async()=>{f.spiele('Idle');f.schaut=null;if(id==='fin'&&vorFest)await zeitSetzen(vorFest,W.szene).catch(()=>{});schau(null,true)});
 }
 let vorFest=null;
 async function medaille(){

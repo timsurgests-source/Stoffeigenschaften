@@ -28,6 +28,8 @@ Vorlagen vorher laden: `python3 -I bau/hole.py schichten scans labor himmel baeu
 | `seite` | nur `src/` neu bündeln | `buendeln.mjs` |
 
 - Kartenrand: Das grobe ferne Land beginnt erst 8 m hinter der Karte. Dazwischen liegt ein feiner Randstreifen mit demselben Material wie der Boden (`gelaende.py`, `../src/gelaende.js`). Nach Änderungen am Gelände einmal am Rand entlanggehen: Nichts darf durch den Boden ragen.
+- Grafikspeicher (seit 28.12.2026): Nur der Himmel der laufenden Tageszeit bleibt geladen (`../src/himmel.js`). Im Trennlabor gibt die Stadt Himmel, Bodenkarten und Schattenkarten frei (`stadtRuht` in `../src/labor.js`), draußen das Labor seine Bilder (`raumRuht` in `../src/laborraum.js`). Kommen große Bilder dazu, dort mit eintragen. Auf dem iPad (Stufe 2): Stadt 370 MB, im Labor etwa 345 MB, nach dem Labor etwa 385 MB (die beiden letzten hochgerechnet).
+- Ferne Bäume: `fern512_a` und `fern512_n` (512 Punkte je Baum). `fern_a` und `fern_n` im selben Ordner sind die alten, gröberen Bilder. Nicht löschen: Funkenstadt lädt sie von hier.
 - Das Licht der Laternen ist fest eingerechnet. Neue Laterne: in `stadt.py` mit `lampe(…)` setzen, dann `stadt`.
 - Werden die Klippen in `stadt.py` anders gesetzt: `stadt`, dann `python bau/kante.py` (misst die Felskante), dann `gelaende`.
 - Wie sich die Tiere verhalten (wo sie sitzen, wann sie wegfliegen), steht in `src/tiere.js`. Die Sitzplätze der Möwen legt `stadt` fest (`sitze` in `stadt.json`).

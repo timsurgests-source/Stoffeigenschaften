@@ -17,7 +17,7 @@ function stellung(blatt){return Fn(()=>{
   return blatt?v.add(vec3(sin(t.mul(2.3).add(ph)),sin(t.mul(3.1).add(ph.mul(2))).mul(.8),cos(t.mul(2.7).add(ph.mul(3)))).mul(boe.mul(.075).add(.014)).mul(i.w.mul(.7).add(.3))):v};
  normalLocal.assign(n);positionPrevious.assign(p.add(wind(U.zeit.sub(U.dt))));return p.add(wind(U.zeit))})()}
 const laterne=(P,N)=>{const la=varying(lampe(),'vLampe'),l=la.xyz.sub(P),d2=dot(l,l),d=d2.div(225);return la.w.mul(max(dot(N,l).div(d2.add(.01).sqrt()).mul(.65).add(.35),0)).div(d2.add(.6)).mul(clamp(float(1).sub(d.mul(d)),0,1)).mul(LAMPE).mul(U.lampen)};
-const deckung=(a,q,gr)=>{const x=dFdx(q.mul(gr)),y=dFdy(q.mul(gr)),l=max(log2(max(dot(x,x),dot(y,y))).mul(.5),0);return a.mul(l.mul(.12).add(1))}; // sonst verschwinden Blaetter in der Ferne
+const deckung=(a,q,gr,ab=0)=>{const x=dFdx(q.mul(gr)),y=dFdy(q.mul(gr)),l=max(log2(max(dot(x,x),dot(y,y))).mul(.5),0);return a.mul(l.sub(ab).max(0).mul(.12).add(1))}; // sonst verschwinden Blaetter in der Ferne
 function laubMaterial(A,N_){
  const m=new T.MeshSSSNodeMaterial({side:T.DoubleSide,roughness:.58,metalness:0});m.specularIntensity=.42;m.positionNode=stellung(true);
  const q=uv(),P=positionWorld,vT=varying(attribute('ton','vec4'),'vTonB'),vD=varying(dreh(),'vDreh'),a=A.sample(q).toVar(),nm=N_.sample(q).toVar(),t=tangenten(q);
@@ -40,11 +40,12 @@ function fernwald(szene,A,N_,anzahl){
  const q=new T.InstancedBufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute([-.5,0,0,.5,0,0,.5,1,0,-.5,1,0],3));q.setIndex([0,1,2,0,2,3]);q.setAttribute('ort',new T.InstancedBufferAttribute(new Float32Array(aus),4));q.setAttribute('dreh',new T.InstancedBufferAttribute(new Float32Array(info),4));q.instanceCount=aus.length/4;
  const m=new T.MeshStandardNodeMaterial({roughness:.9,metalness:0,side:T.DoubleSide}),vU=varying(vec2(0),'vFernU'),vR=varying(vec3(1,0,0),'vFernR'),vZ=varying(vec3(0,0,1),'vFernZ'),vI=varying(vec4(0),'vFernI');
  m.positionNode=Fn(()=>{const o=ort(),i=dreh(),z=cameraPosition.sub(o.xyz).toVar(),zz=normalize(vec3(z.x,0,z.z)).toVar(),re=vec3(zz.z,0,zz.x.negate()),k=i.x,x=positionLocal.x.mul(i.z);vU.assign(vec2(k.mod(4).add(x.mul(.985).add(.5)).div(4),k.div(4).floor().add(float(1).sub(positionLocal.y.mul(.985).add(.008))).div(2)));vR.assign(re.mul(i.z));vZ.assign(zz);vI.assign(i);const w=o.xyz.add(re.mul(positionLocal.x.mul(o.w))).add(vec3(0,positionLocal.y.mul(o.w),0));positionPrevious.assign(w);return w})();
- const f=A.sample(vU).toVar(),nn=N_.sample(vU).toVar(),nx=nn.x.mul(2).sub(1),ny=nn.y.mul(2).sub(1),nz=nx.mul(nx).add(ny.mul(ny)).oneMinus().max(.05).sqrt(),N=normalize(vR.mul(nx).add(vec3(0,1,0).mul(ny)).add(vZ.mul(nz)));
- m.maskNode=deckung(f.a,vU,vec2(1024,512)).greaterThan(rauschStufe().mul(.5).add(.25));m.colorNode=f.rgb.mul(vI.y).mul(mix(vec3(.85,.95,.9),vec3(1.15,1.05,.85),vI.w));m.normalNode=normalize(cameraViewMatrix.mul(vec4(N,0)).xyz);m.aoNode=nn.z.mul(.85);
+ const f=A.sample(vU).bias(-1.2).toVar(),nn=N_.sample(vU).bias(-1.2).toVar(),nx=nn.x.mul(2).sub(1),ny=nn.y.mul(2).sub(1),nz=nx.mul(nx).add(ny.mul(ny)).oneMinus().max(.05).sqrt(),N=normalize(vR.mul(nx).add(vec3(0,1,0).mul(ny)).add(vZ.mul(nz)));
+ m.maskNode=deckung(f.a,vU,vec2(2048,1024),1).greaterThan(rauschStufe().mul(.5).add(.25));m.colorNode=f.rgb.mul(vI.y).mul(mix(vec3(.85,.95,.9),vec3(1.15,1.05,.85),vI.w));m.normalNode=normalize(cameraViewMatrix.mul(vec4(N,0)).xyz);m.aoNode=nn.z.mul(.85);
  const me=new T.Mesh(q,m);me.name='Fernwald';me.frustumCulled=false;szene.add(me);baum.fern=me}
+// fern512 = ferne Baeume mit 512 Punkten je Baum. Die groeberen Bilder fern_a und fern_n bleiben im Ordner, weil ../webgpu-funkenstadt sie von hier laedt
 export async function baumBau(szene){
- const [N,J,za,zn,fa,fn_,r0a,r1a,r0n,r1n]=await Promise.all([netzLaden('baum.netz'),lade('baum.json','json'),...['zweig_a','zweig_n','fern_a','fern_n','rinde0_a','rinde1_a','rinde0_n','rinde1_n'].map(n=>ktxBild(`baum/${n}.ktx2`))]);
+ const [N,J,za,zn,fa,fn_,r0a,r1a,r0n,r1n]=await Promise.all([netzLaden('baum.netz'),lade('baum.json','json'),...['zweig_a','zweig_n','fern512_a','fern512_n','rinde0_a','rinde1_a','rinde0_n','rinde1_n'].map(n=>ktxBild(`baum/${n}.ktx2`))]);
  const laub=laubMaterial(bildTafel(za,1),bildTafel(zn,0)),holz=holzMaterial(texture(stapel([r0a,r1a],T.SRGBColorSpace)),texture(stapel([r0n,r1n],T.NoColorSpace))),r=zufall(5);
  const meter=g=>{const k=g.userData,P=g.attributes.position.array,p=new Float32Array(k.n*3);for(let i=0;i<k.n;i++)for(let j=0;j<3;j++)p[i*3+j]=P[i*4+j]/65535*k.s+k.mi[j];g.setAttribute('position',new T.BufferAttribute(p,3));return g};
  const O=J.orte.map(o=>({a:o[0],p:new T.Vector3(o[1],o[2],o[3]),s:o[4],d:[Math.cos(o[5]),Math.sin(o[5]),.86+r()*.3,r()],l:o.slice(6)})),gruppen=[];

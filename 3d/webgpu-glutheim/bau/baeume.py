@@ -267,13 +267,13 @@ def rinde():
         k=lambda x:cv2.resize(x.astype(np.float32),(512,512),interpolation=cv2.INTER_AREA);a,r,n=k(a),k(r),k(n);cv2.imwrite(f'roh_tex/rinde{i}_a.png',(np.dstack([srgb(a)[...,::-1],r]).clip(0,1)*255+.5).astype(np.uint8));cv2.imwrite(f'roh_tex/rinde{i}_n.png',(np.dstack([n[...,0]]*3+[n[...,1]]).clip(0,1)*255+.5).astype(np.uint8))
 def _fern(x):
     from zweige import srgb
-    i,(n,w)=x;a,H=ARTEN[n]();t=[a['l0'],dict(a['h0'],holz=1)];g=H*1.08;C,N,A,m=bild(t,w,256,g,g,0.,tafel=TF,ss=3,rinde=((.13,.10,.075),(0,0,0)));return i,srgb(C).clip(0,1),N,A,m,H
+    i,(n,w)=x;a,H=ARTEN[n]();t=[a['l0'],dict(a['h0'],holz=1)];g=H*1.08;C,N,A,m=bild(t,w,512,g,g,0.,tafel=TF,ss=2,rinde=((.13,.10,.075),(0,0,0)));return i,srgb(C).clip(0,1),N,A,m,H
 if __name__=='__main__' and len(sys.argv)>1 and sys.argv[1]=='bilder':
     import cv2;from zweige import ablegen;TF=tafel()
     if os.path.exists('ph/tree_small_02') and os.path.exists('ph/pine_tree_01'):rinde()      # sonst bleiben die Rinden aus dem Salzhafen
     X=list(enumerate([('fichte0',(0,.05,1)),('fichte1',(0,.05,1)),('fichte0',(1,.05,.2)),('linde0',(0,.05,1)),('fichte1',(.7,.05,-.7)),('kiefer0',(0,.05,1)),('fichte0',(-.6,.05,-.8)),('linde1',(0,.05,1))]))
     with Pool(4) as p:B=sorted(p.imap_unordered(_fern,X),key=lambda b:b[0])
     ablegen([b[:5] for b in B],'roh_tex/fern');z=cv2.imread('roh_tex/zweig_n.png');cv2.imwrite('roh_tex/zweig_n2.png',cv2.resize(z,(1024,512),interpolation=cv2.INTER_AREA))
-    J=[dict(ein='roh_tex/zweig_a.png',aus='ktx/baum/zweig_a.ktx2',art='farbe',q=190),dict(ein='roh_tex/zweig_n2.png',aus='ktx/baum/zweig_n.ktx2',art='daten',q=170),dict(ein='roh_tex/fern_a.png',aus='ktx/baum/fern_a.ktx2',art='farbe',q=170),dict(ein='roh_tex/fern_n.png',aus='ktx/baum/fern_n.ktx2',art='daten',q=150)]
+    J=[dict(ein='roh_tex/zweig_a.png',aus='ktx/baum/zweig_a.ktx2',art='farbe',q=190),dict(ein='roh_tex/zweig_n2.png',aus='ktx/baum/zweig_n.ktx2',art='daten',q=170),dict(ein='roh_tex/fern_a.png',aus='ktx/baum/fern_a.ktx2',art='farbe',q=200),dict(ein='roh_tex/fern_n.png',aus='ktx/baum/fern_n.ktx2',art='daten',q=150)]
     for i in (0,1):J+=[dict(ein=f'roh_tex/rinde{i}_a.png',aus=f'ktx/baum/rinde{i}_a.ktx2',art='farbe',q=140),dict(ein=f'roh_tex/rinde{i}_n.png',aus=f'ktx/baum/rinde{i}_n.ktx2',art='normal',q=140)]
     json.dump(J,open('auftrag_baum.json','w'))
