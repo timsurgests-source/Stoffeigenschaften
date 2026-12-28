@@ -4,13 +4,15 @@ import * as T from 'three/webgpu';
 import {texture,uv} from 'three/tsl';
 import {W,U,klemm} from './welt.js';
 import {B,stimmung} from './bild.js';
-import {raum,raumBau,raumLicht,raumHell,raumSpiegel} from './laborraum.js';
+import {raum,raumBau,raumLicht,raumHell,raumSpiegel,raumRuht} from './laborraum.js';
 import {VERSUCHE,einrahmen} from './versuche.js';
 import {O,zeichen,blende,melden} from './oberflaeche.js';
 import {figuren,figurenTakt} from './figuren.js';
 import {spiel,schau} from './spiel.js';
 import {A as K} from './ablauf.js';
 import {Ton} from './ton.js';
+import {himmelRuht} from './himmel.js';
+import {G} from './gelaende.js';
 const V=(x,y,z)=>new T.Vector3(x,y,z),GRAD=Math.PI/180,$=s=>O.lab.querySelector(s);
 let tisch=null,A=null,p=0,k={ph:'list'},zu=null,war='';   // A = Versuch auf dem Tisch, p = Fortschritt, k = Stand des 2D-Spiels (gleich in lesen)
 // ---------- Aussehen ----------
@@ -93,7 +95,7 @@ function fensterBild(){
  const c=W.kamera,F=raum.foto,t=Math.max(Math.tan(32*GRAD),1/c.aspect);c.fov=2*Math.atan(t)/GRAD;c.position.set(19.3,12.0,-5);c.up.set(0,1,0);c.lookAt(9.3,12.5,-5);c.updateProjectionMatrix();c.updateMatrixWorld();
  B.neustart();bilder(6);
  F.M.value.multiplyMatrices(c.projectionMatrix,new T.Matrix4().makeRotationFromQuaternion(c.quaternion).invert());
- if(!blitMat){blitMat=new T.NodeMaterial();blitMat.quelle=texture(B.taau._resolveRenderTarget.texture);blitMat.colorNode=blitMat.quelle.sample(uv());blitMat.quad=new T.QuadMesh(blitMat)}blitMat.quelle.value=B.taau._resolveRenderTarget.texture;W.R.setRenderTarget(F.t);blitMat.quad.render(W.R);W.R.setRenderTarget(null);
+ if(!blitMat){blitMat=new T.NodeMaterial();blitMat.quelle=texture(B.taau._resolveRenderTarget.texture);blitMat.colorNode=blitMat.quelle.sample(uv());blitMat.quad=new T.QuadMesh(blitMat)}blitMat.quelle.value=B.taau._resolveRenderTarget.texture;F.t.setSize(1280,800);W.R.setRenderTarget(F.t);blitMat.quad.render(W.R);W.R.setRenderTarget(null);
 }
 // alle Versuche einmal zeichnen, damit spaeter beim Auswaehlen nichts ruckelt
 function vorwaermen(){
@@ -103,16 +105,18 @@ function umzug(hinein){
  const s=hinein?raum.szene:W.szene,f=spiel.held;figuren.szene=s;s.add(figuren.flecken);
  if(hinein){merk.held={pos:f.pos.clone(),dreh:f.dreh};f.pos.set(1.02,0,1.66);f.dreh=2.62;f.spiele('Idle')}else{f.pos.copy(merk.held.pos);f.dreh=merk.held.dreh}f.umzug(s);
 }
+// Im Raum braucht die Stadt weder Schattenkarte noch Himmelsbild noch Bodenkarten: rund 95 MB weniger Grafikspeicher. Beim naechsten Bild der Stadt entsteht alles von selbst neu
+const stadtRuht=()=>{W.sonne.shadow.map?.setSize(1,1);himmelRuht(true);for(const b of G.bilder){b.dispose();b.needsUpdate=true}},stadtWacht=()=>{W.sonne.shadow.needsUpdate=true;himmelRuht(false)};
 async function rein(){
  fensterBild();for(const l of LICHTER)merk[l]=U[l].value.clone?.()??U[l].value;
  const s=raum.szene;raumLicht(W.zeit);U.himmel.value.multiplyScalar(.10);U.sonne.value.copy(raum.L.richtung.value);U.sonneFarbe.value.multiplyScalar(.15);U.lampen.value=0;
  if(!tisch){tisch=new T.Group();tisch.position.set(1.60,.90,0);tisch.rotation.y=Math.PI/2;s.add(tisch);tisch.updateMatrixWorld(true);raum.takt.push(takt);for(const l of [raum.sonne,raum.lampe])l.shadow.camera.layers.enable(2)}
- B.pass.scene=s;W.raum=raum;stimmung(raum.z);figuren.leucht.value=.8/raum.z.belichtung;B.g.strahl.value=B.g.tief.value=0;raumSpiegel();umzug(true);war='';O.lab.classList.add('da');kameraStart();
+ B.pass.scene=s;W.raum=raum;stimmung(raum.z);figuren.leucht.value=.8/raum.z.belichtung;B.g.strahl.value=B.g.tief.value=0;stadtRuht();raumSpiegel();umzug(true);war='';O.lab.classList.add('da');kameraStart();
  if(!labor.warm){vorwaermen();labor.warm=true}B.neustart();bilder(3);await W.R.backend.device.queue.onSubmittedWorkDone();kameraStart();
 }
 function raus(){
  Ton.geraete(new Set,0);Ton.raum('stadt');A?.weg();A=null;k={ph:'list'};O.lab.classList.remove('an','da','lauf');const c=K.core;c.classList.remove('rand','lauf');c.contentDocument.body.classList.remove('rand');for(const l of LICHTER){const v=merk[l];if(v.copy)U[l].value.copy(v);else U[l].value=v}
- umzug(false);W.raum=null;B.pass.scene=W.szene;W.zeitGesetzt(W.z);spiel.drin=false;schau(null,true);
+ umzug(false);stadtWacht();raumRuht();W.raum=null;B.pass.scene=W.szene;W.zeitGesetzt(W.z);spiel.drin=false;schau(null,true);
 }
 // Betreten, sobald das 2D-Spiel sein Laborfenster oeffnet. Laesst sich der Raum nicht laden, bleibt das Fenster des 2D-Spiels: Forschen geht dann trotzdem
 async function betreten(){

@@ -31,7 +31,7 @@
 {"ein": "roh_tex/07_h.png", "aus": "ktx/schicht/07_h.ktx2", "art": "daten", "q": 170},
 {"ein": "roh_tex/zweig_a.png", "aus": "ktx/baum/zweig_a.ktx2", "art": "farbe", "q": 190},
 {"ein": "roh_tex/zweig_n2.png", "aus": "ktx/baum/zweig_n.ktx2", "art": "daten", "q": 170},
-{"ein": "roh_tex/fern_a.png", "aus": "ktx/baum/fern_a.ktx2", "art": "farbe", "q": 170},
+{"ein": "roh_tex/fern_a.png", "aus": "ktx/baum/fern_a.ktx2", "art": "farbe", "q": 200},
 {"ein": "roh_tex/fern_n.png", "aus": "ktx/baum/fern_n.ktx2", "art": "daten", "q": 150},
 {"ein": "roh_tex/rinde0_a.png", "aus": "ktx/baum/rinde0_a.ktx2", "art": "farbe", "q": 140},
 {"ein": "roh_tex/rinde0_n.png", "aus": "ktx/baum/rinde0_n.ktx2", "art": "normal", "q": 140},

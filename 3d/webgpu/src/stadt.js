@@ -42,7 +42,7 @@ function material(){
    em.addAssign(c.mul(vec3(17,5.6,1.15)).mul(max(dot(n,l).div(d2.sqrt().add(.01)),0).mul(.8).add(.2).div(d2.add(.55)).mul(smoothstep(28.5,27.9,P.x)).add(.06)).mul(ao).mul(fl).mul(U.fensterHell))});
   If(art.greaterThan(0),()=>{
    If(art.equal(1).or(art.equal(9)),()=>{ // Glas: leicht wellig, Spiegelung des Himmels, Zimmer dahinter
-    const w=S.r.sample(q.mul(.9)).rg.sub(.5).mul(.05).add(S.r.sample(q.mul(.21).add(vT.gb)).ba.sub(.5).mul(.035));n.assign(normalize(N.add(T_.mul(w.x)).add(B.mul(w.y))));
+    const w=S.r.sample(q.mul(.9)).level(3).rg.sub(.5).mul(smoothstep(.03,.006,max(length(dx),length(dy))).mul(.05)).add(S.r.sample(q.mul(.21).add(vT.gb)).level(4).ba.sub(.5).mul(.035));n.assign(normalize(N.add(T_.mul(w.x)).add(B.mul(w.y))));
     const z=vT.r.toVar(),an=select(art.equal(1),smoothstep(.0,.03,U.fenster.mul(.62).sub(z)),float(0)).toVar(),vt=vec3(dot(V,T_),dot(V,B).negate(),dot(V,N).negate()),R=reflect(V,n).toVar(),F=float(.045).add(pow(float(1).sub(clamp(dot(V,n).negate(),0,1)),5).mul(.955));
     const gard=smoothstep(.0,.25,abs(fract(q.x.mul(5.3).add(sin(q.y.mul(1.7)).mul(.12))).sub(.5))).mul(.35).add(.65),vor=step(.45,vT.g);
     const innen=mix(zimmer(vec2(q.x,q.y.negate()),vt,z,an.mul(6.5).mul(U.fensterHell)),vec3(.78,.60,.40).mul(gard).mul(an.mul(1.6).mul(U.fensterHell).add(.05)),vor.mul(.55)).mul(vec3(1.35,.86,.44));
@@ -61,12 +61,16 @@ function material(){
     em.assign(bo.mul(dl).mul(kaust).add(vT.rgb.mul(.35).mul(float(1).sub(dl))).mul(li).mul(float(1).sub(F)).add(himmelFarbe(normalize(R)).mul(F)));c.assign(vec3(0));r.assign(.08);ao.assign(0)});
    If(art.equal(5),()=>{c.assign(vT.rgb.mul(1.3));em.assign(vT.rgb.mul(2).mul(U.fensterHell.mul(U.lampen).mul(1.5).add(.10)));r.assign(.45)}); // Leuchtfarbe: Schilder, Lampions
    If(art.equal(6).or(art.equal(7)),()=>{ // Autolack und Glasur (6), blankes Metall (7): spiegeln den Himmel
-    const me=art.equal(7).select(float(1),float(0)).toVar(),w=S.r.sample(P.xz.add(P.y).mul(.31)).rg.sub(.5).mul(mix(.05,.10,me));n.assign(normalize(N.add(vec3(w.x,0,w.y))));const R=reflect(V,n).toVar(),co=clamp(dot(V,n).negate(),0,1),F=mix(float(.04).add(pow(float(1).sub(co),5).mul(.80)),float(1),me).toVar(),g0=vT.rgb.mul(2).toVar();
+    const me=art.equal(7).select(float(1),float(0)).toVar(),w=S.r.sample(P.xz.add(P.y).mul(.31)).level(3).rg.sub(.5).mul(mix(.05,.10,me));n.assign(normalize(N.add(vec3(w.x,0,w.y))));const R=reflect(V,n).toVar(),co=clamp(dot(V,n).negate(),0,1),F=mix(float(.04).add(pow(float(1).sub(co),5).mul(.80)),float(1),me).toVar(),g0=vT.rgb.mul(2).toVar();
     const bo=vec3(.10,.085,.07).mul(U.sonneFarbe.g.mul(.22).add(.02)),him=mix(bo,himmelFarbe(normalize(vec3(R.x,max(R.y,.004),R.z))).min(6),smoothstep(-.12,.10,R.y)).mul(mix(.22,1,smoothstep(.15,.65,ao))).toVar(),so=pow(max(dot(R,U.sonne),0),mix(260,60,me)).mul(U.sonneFarbe).mul(mix(.35,.16,me)).mul(smoothstep(.3,.8,ao)),fl=mix(.90,1.06,g.r.mul(.5).add(f.g.mul(.5)));
     const staub=smoothstep(.1,.9,N.y).mul(f.b).mul(.22).add(smoothstep(.8,.0,ao).mul(.25)).mul(float(1).sub(me.mul(.6)));c.assign(mix(g0.mul(fl),vec3(.30,.26,.21),staub).mul(mix(1,.10,me)));em.assign(c.mul(vI.z.mul(vI.z)).mul(LAMPE).mul(U.lampen).add(him.add(so).mul(F).mul(mix(vec3(1),g0,me)).mul(float(1).sub(staub.mul(.7)))));em.addAssign(g0.mul(me).mul(vI.z.mul(vI.z)).mul(LAMPE).mul(U.lampen).mul(.35));r.assign(mix(.32,.42,me))});
-   If(art.equal(8).or(art.equal(10)),()=>{ // Gemische: dunkle Eisenspaene (8) oder Sandkoerner im Salz (10)
-    const e8=art.equal(8),fw=max(length(dx),length(dy)),k1=hash(floor(q.mul(vec2(46,132))).dot(vec2(1,517))),k2=hash(floor(q.yx.mul(vec2(52,121)).add(.37)).dot(vec2(1,611))),k3=hash(floor(q.mul(105)).dot(vec2(1,433))),nah=smoothstep(.030,.006,fw),sp=e8.select(max(step(.70,k1),step(.76,k2)),step(.60,k3)),flk=smoothstep(.35,.75,S.r.sample(q.mul(.8)).r),mi=e8.select(float(.46),float(.40)),an=mix(mi,sp,nah).mul(mix(.75,1.15,flk)).toVar();
-    c.assign(mix(c,e8.select(vec3(.055,.058,.066),vec3(.40,.27,.14)),clamp(an,0,1)));r.assign(mix(r,e8.select(float(.40),float(.9)),an));em.assign(c.mul(vI.z.mul(vI.z)).mul(LAMPE).mul(U.lampen))});
+   If(art.equal(8).or(art.equal(10)),()=>{ // Gemische: spitze Eisenspaene im Schwefel (8) oder runde Sandkoerner im Salz (10). Die Zufallszahl kommt aus der ganzen Zellennummer (toIVec2), sonst liegen die Koerner im Raster
+    const e8=art.equal(8),fw=max(length(dx),length(dy)).toVar(),nah=smoothstep(.016,.004,fw),k1=float(0).toVar(),ton=float(1).toVar();
+    for(const [j,[we,ws,a]] of [[54,96,.3],[63,121,1.4],[75,153,2.5]].entries()){const k=e8.select(float(we),float(ws)),z=vec2(q.x.mul(Math.cos(a)).sub(q.y.mul(Math.sin(a))),q.x.mul(Math.sin(a)).add(q.y.mul(Math.cos(a)))).mul(k).toVar(),zc=floor(z).toIVec2().toVar(),h=n=>hash(zc.x.add(zc.y.mul(571)).add(n*77777+j*1013)),h0=h(0).toVar(),p=fract(z).sub(.5).sub(vec2(h(1),h(2)).sub(.5).mul(.34)).toVar(),w=h(3).mul(3.1416).toVar(),f=fw.mul(k).mul(.6).max(.02);
+     const x=abs(p.x.mul(w.cos()).add(p.y.mul(w.sin()))),y=abs(p.y.mul(w.cos()).sub(p.x.mul(w.sin()))),nadel=y.sub(mix(.06,.13,h0).mul(float(1).sub(x.mul(x).mul(8.6)))),kugel=length(p).sub(mix(.15,.33,h0)),s=smoothstep(f,f.negate(),e8.select(nadel,kugel)).toVar();
+     ton.assign(mix(ton,mix(.62,1.45,fract(h0.mul(37))),s));k1.assign(max(k1,s))}
+    const an=mix(e8.select(float(.46),float(.40)),mix(e8.select(float(.24),float(.05)),float(1),k1),nah).mul(mix(.75,1.15,smoothstep(.35,.75,S.r.sample(q.mul(.8)).r))).toVar();
+    c.assign(mix(c,e8.select(vec3(.055,.058,.066),vec3(.40,.27,.14)).mul(mix(float(1),ton,nah)),clamp(an,0,1)));r.assign(mix(r,e8.select(float(.40),float(.9)),an));em.assign(c.mul(vI.z.mul(vI.z)).mul(LAMPE).mul(U.lampen))});
   });
   return Erg(max(c,0),clamp(r,.05,1),n,em,ao);
  })().toVar();

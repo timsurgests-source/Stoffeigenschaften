@@ -68,6 +68,8 @@ b,strong{font-weight:680}
 .tbl-wrap{border:1px solid var(--rand);border-radius:16px;background:var(--feld)}
 table.dex,table.res{font-size:15px}table.dex th,table.dex td,table.res th,table.res td{padding:9px 13px;border-bottom:1px solid rgba(255,232,196,.12)}
 table.dex th,table.res th{background:#1d2732;color:var(--gold);font-size:12px;font-weight:600;letter-spacing:.09em}table.dex td.nm{font-weight:650}
+/* Drei Spalten auf schmalen Handys: nie mitten im Wort umbrechen */
+table.dex.wrap th,table.dex.wrap td{word-break:normal;overflow-wrap:break-word;hyphens:manual;-webkit-hyphens:manual}@media(max-width:480px){table.dex.wrap{font-size:14px}table.dex.wrap th,table.dex.wrap td{padding:8px 4px 8px 9px}table.dex.wrap th{font-size:11.5px;letter-spacing:0;text-transform:none}details.heft{padding:12px 13px}}
 .v{font-weight:600}.v.yes{color:var(--ok)}.q{background:var(--feld2)}
 .quests{gap:9px}.quests li{padding:12px 15px;border-radius:14px;background:var(--feld);font-weight:500;line-height:1.4}.quests li::before{width:21px;height:21px;border:1.5px solid rgba(255,213,150,.55);border-radius:50%;background:none}.quests li.on{background:rgba(110,180,90,.16);color:#dbe9cf}.quests li.on::before{border-color:transparent;background-color:#5fa648}
 .sumlist li,.data span{background:var(--feld);font-weight:600}
@@ -89,7 +91,7 @@ details.heft{border:1px solid var(--rand);border-radius:16px;background:var(--fe
 /* Begegnung und Wettstreit */
 .bubble{border:1px solid var(--rand);background:var(--feld2);font-weight:550}.bubble b{background:rgba(255,213,150,.24);color:var(--gold)}
 .scene .plate,.hpcard{border:1px solid var(--rand);border-radius:14px;background:rgba(12,18,26,.86);font-weight:650}.scene{border-color:var(--rand)}.bfield{border-bottom:1px solid var(--rand)}.hpbar{border:1px solid var(--rand);background:rgba(0,0,0,.4)}
-.toast{top:calc(20px + env(safe-area-inset-top,0px));padding:13px 22px;border:1px solid var(--gold);border-radius:26px;background:rgba(12,18,26,.92);color:var(--ink);font-weight:550;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.toast{top:calc(20px + env(safe-area-inset-top,0px));width:max-content;line-height:1.35;padding:13px 22px;border:1px solid var(--gold);border-radius:26px;background:rgba(12,18,26,.92);color:var(--ink);font-weight:550;box-shadow:0 10px 40px rgba(0,0,0,.4)}
 .confetti i{border:0;border-radius:2px}
 .flash{background:#ffe9c4;animation:hell .62s ease-in-out forwards}@keyframes hell{0%{opacity:0}26%,52%{opacity:1}to{opacity:0}}
 .bubble{background:var(--feld2)!important;color:var(--ink)!important;border-color:var(--rand)!important}

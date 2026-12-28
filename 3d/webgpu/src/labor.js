@@ -4,7 +4,7 @@ import * as T from 'three/webgpu';
 import {texture,uv} from 'three/tsl';
 import {W,U,klemm} from './welt.js';
 import {B,stimmung} from './bild.js';
-import {raum,raumBau,raumLicht,raumSpiegel} from './laborraum.js';
+import {raum,raumBau,raumLicht,raumSpiegel,raumRuht} from './laborraum.js';
 import {aufbau,reihe,einrahmen} from './geraete.js';
 import {Lab,K2,GTYP,GT_ORDER,VERF,VERF_ORDER,EIG,EIG_ORDER,MISS,C,C2_SP,c2Items,compText} from './regeln.js';
 import {S as SP} from './stand.js';
@@ -14,6 +14,8 @@ import {verfZeichen} from './buch.js';
 import {figuren,figurenTakt} from './figuren.js';
 import {spiel,schau} from './spiel.js';
 import {Ton} from './ton.js';
+import {himmelRuht} from './himmel.js';
+import {G} from './gelaende.js';
 const V=(x,y,z)=>new T.Vector3(x,y,z),GRAD=Math.PI/180,$=s=>O.lab.querySelector(s),wer=id=>LEUTE.find(l=>l.id===id).k,kurz=e=>EIG[e].split(' (')[0],farben=v=>v.map(c=>K2[c.k].col),ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let tisch=null,A=null,schluessel='',p=0,laeuft=false,halten=false,ergebnis=null,liste=false,wegDamit=null;   // A = Versuch auf dem Tisch, p = Fortschritt, halten = letzter Versuch bleibt stehen
 // ---------- Aussehen ----------
@@ -140,7 +142,7 @@ function fensterBild(){
  const k=W.kamera,F=raum.foto,t=Math.max(Math.tan(32*GRAD),1/k.aspect);k.fov=2*Math.atan(t)/GRAD;k.position.set(16.55,7.4,3.2);k.up.set(0,1,0);k.lookAt(6.55,8.1,3.2);k.updateProjectionMatrix();k.updateMatrixWorld();
  B.neustart();bilder(6);
  F.M.value.multiplyMatrices(k.projectionMatrix,new T.Matrix4().makeRotationFromQuaternion(k.quaternion).invert());
- if(!blitMat){blitMat=new T.NodeMaterial();blitMat.quelle=texture(B.taau._resolveRenderTarget.texture);blitMat.colorNode=blitMat.quelle.sample(uv());blitMat.quad=new T.QuadMesh(blitMat)}blitMat.quelle.value=B.taau._resolveRenderTarget.texture;W.R.setRenderTarget(F.t);blitMat.quad.render(W.R);W.R.setRenderTarget(null);
+ if(!blitMat){blitMat=new T.NodeMaterial();blitMat.quelle=texture(B.taau._resolveRenderTarget.texture);blitMat.colorNode=blitMat.quelle.sample(uv());blitMat.quad=new T.QuadMesh(blitMat)}blitMat.quelle.value=B.taau._resolveRenderTarget.texture;F.t.setSize(1280,800);W.R.setRenderTarget(F.t);blitMat.quad.render(W.R);W.R.setRenderTarget(null);
 }
 // alle Geraete einmal zeichnen, damit spaeter beim Auswaehlen nichts ruckelt
 function vorwaermen(){
@@ -155,18 +157,20 @@ function umzug(hinein){
   else{const a=merk[f.name];f.wurzel.scale.setScalar(a.s);f.hoehe=a.h;f.pos.copy(a.pos);f.dreh=a.dreh;f.sicht=a.sicht}
   f.umzug(s)}
 }
+// Im Raum braucht die Stadt weder Schattenkarte noch Himmelsbild noch Bodenkarten: rund 95 MB weniger Grafikspeicher. Beim naechsten Bild der Stadt entsteht alles von selbst neu
+const stadtRuht=()=>{W.sonne.shadow.map?.setSize(1,1);himmelRuht(true);for(const b of G.bilder){b.dispose();b.needsUpdate=true}},stadtWacht=()=>{W.sonne.shadow.needsUpdate=true;himmelRuht(false)};
 async function rein(){
  fensterBild();for(const k of LICHTER)merk[k]=U[k].value.clone?.()??U[k].value;
  const s=raum.szene;raumLicht(W.zeit);U.himmel.value.multiplyScalar(.10);U.sonne.value.copy(raum.L.richtung.value);U.sonneFarbe.value.multiplyScalar(.15);U.lampen.value=0;
  if(!tisch){tisch=new T.Group();tisch.position.set(1.60,.90,0);tisch.rotation.y=Math.PI/2;s.add(tisch);tisch.updateMatrixWorld(true);raum.takt.push(takt);for(const l of [raum.sonne,raum.lampe])l.shadow.camera.layers.enable(1)}
- B.pass.scene=s;W.raum=raum;stimmung(raum.z);figuren.leucht.value=.8/raum.z.belichtung;B.g.strahl.value=B.g.tief.value=0;raumSpiegel();umzug(true);
+ B.pass.scene=s;W.raum=raum;stimmung(raum.z);figuren.leucht.value=.8/raum.z.belichtung;B.g.strahl.value=B.g.tief.value=0;stadtRuht();raumSpiegel();umzug(true);
  schluessel='';halten=liste=laeuft=false;ergebnis=null;Lab.oeffne();
  if(Lab.phase==='prop'){A=Object.assign(aufbau(Lab.verf,Lab.resVes),{verf:Lab.verf});tisch.add(A.gruppe);tisch.updateMatrixWorld(true);p=1;ergebnis=fazit(Lab.res)}else{Lab.verf=null;Lab.phase='pick';Lab.msgs=[];buehne()}kreide();O.lab.classList.add('da');malen();kameraStart();
  if(!labor.warm){vorwaermen();labor.warm=true}B.neustart();bilder(3);await W.R.backend.device.queue.onSubmittedWorkDone();kameraStart();
 }
 function raus(){
  Ton.geraete(new Set,0);Ton.raum('hafen');A?.weg();A=null;schluessel='';O.lab.classList.remove('an','da');for(const k of LICHTER){const v=merk[k];if(v.copy)U[k].value.copy(v);else U[k].value=v}
- umzug(false);W.raum=null;B.pass.scene=W.szene;W.zeitGesetzt(W.z);spiel.drin=false;schau(null,true);
+ umzug(false);stadtWacht();raumRuht();W.raum=null;B.pass.scene=W.szene;W.zeitGesetzt(W.z);spiel.drin=false;schau(null,true);
 }
 function hinaus(){if(!wegDamit)return;if(laeuft)gelaufen();const f=wegDamit;wegDamit=null;f()}
 // Betreten: loest sich auf, wenn man wieder draussen ist. imDunkeln laeuft beim Hinausgehen, solange das Bild noch schwarz ist
