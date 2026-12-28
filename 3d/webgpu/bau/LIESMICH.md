@@ -38,6 +38,7 @@ Vorlagen vorher laden: `python3 -I bau/hole.py schichten scans labor himmel baeu
 ## Weitere Städte
 Auftrag für die nächsten Städte: `../AUFTRAG_NEUE_STADT.md`. Dafür gibt es hier `neue_stadt.py` (legt das Gerüst einer neuen Stadt an, auf Wunsch als Kopie einer schon fertigen Stadt), `kern.mjs` (Brücke zum 2D-Spiel als `src/kern.js`) und
 `inventar.mjs` (listet Aufträge, Versuche, Leute, Stoffmon und Gegenstände einer Welt aus dem bisherigen Spiel auf).
+Nur für Kolbenhausen: `kern1.mjs` (holt Labor, Begegnung, Team und Arena aus `3d/kolbenhausen.html`, dazu das Gipfeltreffen aus dem 2D-Spiel) und `ausruestung.js` (zieht dem Forscher die Teile aus `3d/outfit.js` an).
 
 ## Prüfen
 - `node bau/vergleich.mjs`: Trennregeln und Texte sind Wort für Wort gleich mit dem bisherigen Salzhafen (`3d/salzhafen.html`).

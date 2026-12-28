@@ -9,16 +9,20 @@ Für einen neuen Claude-Chat. Ein Chat baut **eine** Stadt, vollständig spielba
 | Glutheim | 4 | `3d/webgpu/AUFTRAG_GLUTHEIM.md` | `3d/webgpu-glutheim/` | neuem Salzhafen |
 | Erzberg | 5 | `3d/webgpu/AUFTRAG_ERZBERG.md` | `3d/webgpu-erzberg/` | **fertigem Glutheim** |
 | Neonstadt | 6 | `3d/webgpu/AUFTRAG_NEONSTADT.md` | `3d/webgpu-neonstadt/` | **fertigem Funkenstadt** |
+| Kristalltal | 7 | `3d/webgpu/AUFTRAG_KRISTALLTAL.md` | `3d/webgpu-kristalltal/` | **fertigem Erzberg** |
+| Kolbenhausen | 1 | `3d/webgpu/AUFTRAG_KOLBENHAUSEN.md` | `3d/webgpu-kolbenhausen/` | **fertigem Erzberg**, Regeln aus `3d/kolbenhausen.html` |
+
+Fertig sind Salzhafen, Funkenstadt, Glutheim, Erzberg und Neonstadt (Stand 28.12.2026). Als Nächstes kommen **Kristalltal** und **Kolbenhausen**.
 
 **Gibt es den Ordner der Stadt schon** (auf dem Hauptzweig oder auf einem Zweig, den der Nutzer nennt)? Dann hat ein früherer Chat begonnen:
 `STAND.md` darin lesen und dort weitermachen, nichts neu anfangen.
 
 ## 1. Regeln
 
-- **Es wird nichts ersetzt.** Die bisherige Stadt (`3d/welt.html?w=3`, `w=4` und so weiter) bleibt und läuft daneben weiter. Die neue wird im Spiel
+- **Es wird nichts ersetzt.** Die bisherige Stadt (`3d/welt.html?w=3`, `w=4` und so weiter, bei Welt 1 `3d/kolbenhausen.html`) bleibt und läuft daneben weiter. Die neue wird im Spiel
   nicht verlinkt, solange der Nutzer das nicht möchte.
 - **Nur im eigenen Ordner arbeiten.** Andere Chats bauen zur selben Zeit andere Städte. Nicht ändern: `index.html`, `src/`, `3d/webgpu/`,
-  `3d/welt.html`, `3d/build_welt.py`, `3d/README.md`, die Ordner der anderen Städte. Fehler im Gerüst in der eigenen Kopie beheben und in `STAND.md` notieren.
+  `3d/welt.html`, `3d/kolbenhausen.html`, `3d/salzhafen.html`, `3d/outfit.js`, `3d/build_welt.py`, `3d/README.md`, die Ordner der anderen Städte. Fehler im Gerüst in der eigenen Kopie beheben und in `STAND.md` notieren.
 - **Zweig:** der Zweig, den die Sitzung vorgibt, sonst `claude/webgpu-<stadt>`. Er beginnt beim Hauptzweig `claude/tender-allen-kuhb1y` (ein `main` gibt es nicht).
   Nach jedem Schritt sichern und hochladen (commit, push), denn der Rechner des Chats ist nur geliehen. Dem Nutzer den Namen des Zweigs nennen,
   damit ein neuer Chat weitermachen kann, falls dieser voll wird.
@@ -34,13 +38,15 @@ Für einen neuen Claude-Chat. Ein Chat baut **eine** Stadt, vollständig spielba
 ```
 git fetch origin claude/tender-allen-kuhb1y          # und den eigenen Zweig davon anlegen
 python3 3d/webgpu/bau/neue_stadt.py funkenstadt Funkenstadt 3     # bzw.  glutheim Glutheim 4  ·  erzberg Erzberg 5 glutheim  ·  neonstadt Neonstadt 6 funkenstadt
+                                                                  # ·  kristalltal Kristalltal 7 erzberg  ·  kolbenhausen Kolbenhausen 1 erzberg
 3d/webgpu-funkenstadt/bau/einrichten.sh <Arbeitsordner>           # außerhalb des Projekts, z. B. im Scratchpad (etwa 2 GB)
 cd <Arbeitsordner> && PY=./bl/bin/python bau/neu.sh "$PWD" seite  # bündelt src/ zu probe.js
 ```
 
-- **Erzberg und Neonstadt bauen auf einer fertigen Stadt auf** (vierter Wert im Befehl). Dann ist alles schon da, was dort gebaut wurde: Verbindung zum 2D-Spiel, Fenster, Kapitelwechsel, Alltagsfunde, Labor, eigene Bilder.
-  Die Kopie läuft sofort, noch mit dem Inhalt der alten Stadt; die Liste am Ende zeigt, wo deren Weltnummer steht. Reihenfolge: zuerst die Weltnummer umstellen (dann läuft der richtige Kern), danach Lageplan, Gelände, Stadt und so weiter.
+- **Alle Städte ab Erzberg bauen auf einer fertigen Stadt auf** (vierter Wert im Befehl). Dann ist alles schon da, was dort gebaut wurde: Verbindung zum 2D-Spiel, Fenster, Kapitelwechsel, Alltagsfunde, Labor, eigene Bilder.
+  Die Kopie läuft sofort, noch mit dem Inhalt der alten Stadt; die Liste am Ende zeigt, wo deren Weltnummer steht. Reihenfolge: zuerst die Weltnummer umstellen, zusammen mit der Liste `LEUTE` in `src/orte.js` (dann läuft der richtige Kern), danach Lageplan, Gelände, Stadt und so weiter.
   Was zur alten Stadt gehört und nicht mehr gebraucht wird, am Ende löschen (Bilder, Bauteile, Texte).
+  `STAND.md` und `README.md` der Vorlage werden nicht mitkopiert. **`STAND.md` im Ordner der Vorlage vorher ganz lesen:** Dort steht, wie alles zusammenhängt und wie man die Prüfungen aufruft.
 - **Fehlt der Ordner der Vorlage im Hauptzweig oder ist sie laut ihrem `STAND.md` noch nicht fertig,** den Nutzer kurz fragen, ob er warten oder trotzdem anfangen möchte. Zum Anfangen den Zwischenstand vom Zweig der Vorlage holen
   (`git fetch origin <zweig>`, `git checkout origin/<zweig> -- 3d/webgpu-<vorlage>`), `neue_stadt.py` laufen lassen und die Vorlage mit `git rm -rfq 3d/webgpu-<vorlage>` wieder herausnehmen, damit sie nicht mitgesichert wird.
 - Ohne vierten Wert legt `neue_stadt.py` eine **lauffähige Kopie des neuen Salzhafens** im eigenen Ordner an. Danach wird Stück für Stück umgebaut; so gibt es immer etwas, das läuft.
@@ -57,10 +63,11 @@ cd <Arbeitsordner> && PY=./bl/bin/python bau/neu.sh "$PWD" seite  # bündelt src
 Aufträge, Gespräche, Quizfragen, Labor, Fangen, Team, Abgabe und Spielstand liefert weiter das **unveränderte 2D-Spiel**, genau wie in `3d/welt.html`.
 Es läuft unsichtbar in einem Rahmen („Kern“) und zeigt seine Fenster über dem neuen Bild. So bleiben alle Inhalte fachlich gleich, und der Spielstand ist derselbe
 wie in der bisherigen Stadt (`stoffmon3d-kern`). `src/kern.js` ist dafür schon da (Test mit dem Gerüst: Gespräch, Auftragszeile und Laborfenster erscheinen richtig).
+**Ausnahme Kolbenhausen:** Welt 1 gibt es nicht im Kern. Statt dieses Abschnitts gilt dort Teil D des Blatts.
 
 ```js
 import {loadCore} from './kern.js';
-const {B,core}=await loadCore(3,zusatz,css);        // 3 = Funkenstadt, 4 = Glutheim, 5 = Erzberg, 6 = Neonstadt. Gleichzeitig mit dem Laden der Welt starten
+const {B,core}=await loadCore(3,zusatz,css);        // 3 = Funkenstadt, 4 = Glutheim, 5 = Erzberg, 6 = Neonstadt, 7 = Kristalltal. Gleichzeitig mit dem Laden der Welt starten
 const {N,B:H,SG,chests,hots}=B.map();               // Leute, Häuser, Schilder, Truhen, Foto-Orte mit ihren Feldern im 2D-Spiel
 B.interact(n.x,n.y);                                // Person ansprechen, Schild lesen, Foto-Ort ansehen; Tür: B.interact(h.door.x,h.door.y)
 B.chest(c.i); B.chestOpen(c.i);                     // Truhe öffnen / schon offen?
@@ -88,10 +95,10 @@ Schritte und Wertung (Sicherheit, Vermutung, Versuch, Beobachtung, Protokoll ode
 
 - **Ablauf der Versuche** steht im 2D-Spiel (`src/stoffmon.html`), der Fortschritt läuft immer von 0 bis 1. Funkenstadt: In `EXPS3` als Zeitverlauf mit Aufbau `v`, Dauer `dur`, Bildtexten `cap`
   und je nach Versuch Farbe `col`, Form `form`, Brenner `burner`, Rauch `smoke`, Blasen `bubbles`, Temperatur `thermo`; der 3D-Aufbau kann diese Werte direkt lesen.
-  Glutheim, Erzberg, Neonstadt: `EXPS4`, `EXPS5`, `EXPS6` nennen vor allem Aufbau `sc`, Dauer und Ergebnis, der Verlauf steckt in den Zeichenfunktionen `burnScene(e,p)`, `metScene(e,p)`, `elScene(e,p)`. Dort ablesen, was wann passiert, und in 3D nachbauen.
-- Stand des Versuchs: `UI.l3` bis `UI.l6` mit `x` (Versuch), `phase` (`list, safety, pred, ready, run, obs, proto|deut, done`) und `p` (0 bis 1). Mit
+  Glutheim, Erzberg, Neonstadt, Kristalltal: `EXPS4` bis `EXPS7` nennen vor allem Aufbau `sc`, Dauer und Ergebnis, der Verlauf steckt in den Zeichenfunktionen `burnScene(e,p)`, `metScene(e,p)`, `elScene(e,p)`, `saltScene(e,p)`. Dort ablesen, was wann passiert, und in 3D nachbauen.
+- Stand des Versuchs: `UI.l3` bis `UI.l7` mit `x` (Versuch), `phase` (`list, safety, pred, ready, run, obs, proto|deut, done`) und `p` (0 bis 1). Mit
   `zusatz="window.B3D.ui=()=>UI;window.B3D.exps=()=>EXPS3;"` ist beides von außen lesbar (ausprobiert).
-- Das gezeichnete Bild des Kerns (`#l3-svg` bis `#l6-svg`) per `css` ausblenden und das Fenster schmal an die Seite rücken, damit der Tisch zu sehen ist.
+- Das gezeichnete Bild des Kerns (`#l3-svg` bis `#l7-svg`) per `css` ausblenden und das Fenster schmal an die Seite rücken, damit der Tisch zu sehen ist.
 - Raum, Glas, Flüssigkeit, Pulver, Flamme, Dampf und Blasen gibt es schon: `src/laborraum.js`, `src/stoffe.js`, `src/geraete.js`, `bau/labor.py`. Der Raum bekommt das Gesicht der Stadt.
 - Die Alltagsproben (`B.screen()` ist dann `aprobe3d`) und das Laborheft (`heft3d`) laufen als Fenster des Kerns vor dem Laborraum.
 - Chemie muss stimmen: Farben, Flammenfarbe, Rauch, Niederschläge und Anzeigen wie im echten Versuch und wie im Text des Kerns.
@@ -188,9 +195,67 @@ Erst wenn die Dateien dort abrufbar sind, dem Nutzer den Link schicken.
 - Treppen, Brücken, Podeste und Gänge: Glutheim schreibt feste Höhen in die Laufkarte, statt sie aus dem Gelände zu nehmen.
 - Wegweiser im Kern nennen Richtungen der alten 2D-Karte. Eigene Texte benutzen (Glutheim `src/orte.js`).
 
+**Aus Erzberg und Neonstadt** (in einer Kopie von Erzberg ist das alles schon eingebaut; die Prüfungen liegen in `bau/pruefung/`, die Aufrufe stehen in `3d/webgpu-erzberg/STAND.md`)
+- **Kartenrand:** Das grobe ferne Land endet genau an der Grenze der Karte (`ausserhalb` in `bau/gelaende.py`), davor liegt ein 8 m breiter, feiner Randstreifen aus demselben Material wie der Boden (`rand` in `src/gelaende.js`).
+  Sonst ragt Fernland durch den Boden. Nach jeder Änderung am Gelände `fernrand.py`.
+- **Flimmern:** Nie zwei Flächen genau aufeinanderlegen, mindestens 1 cm Abstand (`packen.mjs` rundet auf 3 mm). Nach jeder Änderung an der Stadt `herkunft.py` und `deckung.py`, im Bild sucht `flimmer.js`.
+- **Etwas dazugestellt oder verschoben:** `stehen.py` findet, was ineinandersteckt, schwebt oder im Weg steht. `wandpunkte.py 30` nennt 30 Stellen dicht vor Wänden; dort einmal genau hinsehen lohnt sich.
+- **Grafikspeicher:** Nur der Himmel der laufenden Tageszeit bleibt geladen. Stadt und Labor geben ihre großen Bilder füreinander frei (`stadtRuht`, `stadtWacht` in `src/labor.js`, `raumRuht` in `src/laborraum.js`).
+  Kommen große Bilder dazu, dort mit eintragen. Messen mit `speicherbild.js` und `zaehlen.js`.
+- **Weniger Dreiecke:** grobe Listen für die Ferne (`packen.mjs … .06,.15`, `weitDazu` in `src/netze.js`), eine dritte, ferne Fassung der Bäume, ein einziges Netz für den fernen Schatten (`schattenFertig` in `src/scan.js`).
+  Damit hat Erzberg auf Stufe 2 höchstens 1,3 Millionen Dreiecke und 160 bis 260 Zeichenaufrufe.
+- **Der Wald der Vorlage kommt mit** (`assets/baum.json`): Beim ersten Bauen der neuen Stadt `NEU=1` vor den Befehl für die Bäume setzen, sonst stehen dort die Bäume von Erzberg. Danach ohne, damit der geprüfte Wald stehen bleibt.
+- `SCHNELL=1` vor `stadt.py` baut ohne eingerechnetes Licht, nur zum Ausprobieren. **So nie sichern.**
+- **Zwei Böden übereinander** (Stollen, Hallen im Berg): `h.npy` ist der begehbare, `h_bild.npy` der gezeichnete Boden, `loch.npy` sind die Öffnungen.
+- **Geschichte:** Was sich mit einem Kapitel ändert, heißt in `bau/stadt.py` `vor_k…` und `nach_k…`. Der Kern sagt das neue Kapitel erst an, wenn die 3D-Szene gelaufen ist (`B.halt` in `src/ablauf.js`).
+- **Stoffmon** stehen auf ihren Füßen (`heb` in `src/figuren.js`). Alle Figuren zusammen dürfen höchstens 2048 Knochen haben, `rundum.js` nennt den Stand. Steht der Kamera bei einer Begegnung etwas im Weg, in `IMWEG` (`src/orte.js`) eintragen.
+- **Helle, schnelle Teilchen** (Funken, Flammen) mit `funkeln`, weichen Lichtschein mit `schein` aus `src/welt.js` kennzeichnen, sonst ziehen sie beim Gehen Streifen.
+- **Versuch im Freien:** Feld `hof` in `src/versuche.js`, das Labor wechselt dann von selbst nach draußen und zurück.
+- **Bedienung:** Nach jeder Änderung an Fenstern `tippen.js 390 720` und `tippen.js 1180 820`. In Tabellen darf auf schmalen Handys kein Wort umbrechen.
+- **Figuren:** Astras Figuren in `3d/models/` haben seit Pull Request 57 zusätzlich die Bewegungen `Walk` und `Sit`. Noch keine neue Stadt benutzt sie; damit könnten Leute herumgehen oder sitzen.
+- **Zum Schluss** alle Prüfungen: `durch.js`, `rundum.js`, `tippen.js`, `echt.js`, `speicher.js`, `weg_test.mjs`, `ton.js`, `begegnung.js`, `labor.js`.
+
 ## 10. Starttexte für den Nutzer
 
 Neuen Chat mit diesem Repository öffnen und einen der Texte einfügen, je Chat eine Stadt. Ist ein Chat voll: neuen Chat öffnen, denselben Text einfügen und dazuschreiben, auf welchem Zweig der bisherige Stand liegt.
+
+**Kristalltal** und **Kolbenhausen** können sofort starten, auch gleichzeitig: Ihre Vorlage Erzberg ist fertig und im Hauptzweig.
+
+**Kristalltal**
+
+```
+Bitte baue Kristalltal (Welt 7) als neue WebGPU-Welt, so vollständig und so schön wie den neuen Salzhafen.
+
+Lies zuerst ganz: 3d/webgpu/AUFTRAG_NEUE_STADT.md und 3d/webgpu/AUFTRAG_KRISTALLTAL.md
+Fehlen diese Dateien, hol sie vom Zweig claude/webgpu-staedte-1-7.
+
+Baue auf dem fertigen Erzberg auf (3d/webgpu-erzberg), wie im Auftrag beschrieben.
+Arbeite nur im Ordner 3d/webgpu-kristalltal. In einem anderen Chat entsteht vielleicht gleichzeitig Kolbenhausen.
+Gibt es den Ordner schon, lies dort STAND.md und mach an der Stelle weiter.
+Das bisherige Kristalltal bleibt und läuft weiter, es wird nichts ersetzt.
+Entscheide Gestaltung und Reihenfolge selbst, sichere nach jedem Schritt und zeig mir zwischendurch Bilder.
+Frag mich, bevor du einen Pull Request anlegst oder zusammenführst.
+Antworte auf Deutsch in einfacher Sprache.
+```
+
+**Kolbenhausen**
+
+```
+Bitte baue Kolbenhausen (Welt 1) als neue WebGPU-Welt, so vollständig und so schön wie den neuen Salzhafen.
+
+Lies zuerst ganz: 3d/webgpu/AUFTRAG_NEUE_STADT.md und 3d/webgpu/AUFTRAG_KOLBENHAUSEN.md
+Fehlen diese Dateien, hol sie vom Zweig claude/webgpu-staedte-1-7.
+
+Baue auf dem fertigen Erzberg auf (3d/webgpu-erzberg), wie im Auftrag beschrieben.
+Arbeite nur im Ordner 3d/webgpu-kolbenhausen. In einem anderen Chat entsteht vielleicht gleichzeitig Kristalltal.
+Gibt es den Ordner schon, lies dort STAND.md und mach an der Stelle weiter.
+Das bisherige Kolbenhausen bleibt und läuft weiter, es wird nichts ersetzt.
+Entscheide Gestaltung und Reihenfolge selbst, sichere nach jedem Schritt und zeig mir zwischendurch Bilder.
+Frag mich, bevor du einen Pull Request anlegst oder zusammenführst.
+Antworte auf Deutsch in einfacher Sprache.
+```
+
+**Schon gebaut** (die Texte bleiben als Muster stehen):
 
 **Funkenstadt**
 
@@ -223,8 +288,6 @@ Entscheide Gestaltung und Reihenfolge selbst, sichere nach jedem Schritt und zei
 Frag mich, bevor du einen Pull Request anlegst oder zusammenführst.
 Antworte auf Deutsch in einfacher Sprache.
 ```
-
-**Erzberg** und **Neonstadt** erst starten, wenn die Vorlage fertig und ins Projekt übernommen ist: Erzberg nach Glutheim, Neonstadt nach Funkenstadt. Dann bringen sie alles mit, was dort schon läuft.
 
 **Erzberg**
 
