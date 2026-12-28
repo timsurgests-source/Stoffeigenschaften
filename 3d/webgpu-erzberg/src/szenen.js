@@ -118,8 +118,8 @@ const SZENE={
    {d:9.6,fov:56,p:[[0,11.5,18.2],[.7,12.5,21.6]],z:[[0,13.6,0],[0,15.6,-4]],text:['Bergmeister:in '+name,'Erzberg feiert dich'],tun:[[.2,()=>{Ton.spiel('fanfare');alle('Greet',G);feuerwerk(22);spur=0}],[1.4,()=>ax.spiele('Coronation')],[5.4,()=>alle('Greet',G)]],
     takt(t){s(2.2*Math.sin(t*.62+.4),16.2+.35*Math.sin(t*1.7)+1.4*(1-sanft(0,2.4,t)),5.0+1.2*Math.cos(t*.62+.4),1.8);ax.dreh=.35*Math.sin(t*.8);funkel(t,.5)}}],
    async()=>{
-    for(const f of danach.splice(0))await f();ax.regie=true;ax.sicht=false;gross(2.7,400,70);if(W.zeit!=='nacht')await zeitSetzen('nacht',W.szene);
-    danach.push(async()=>{gross(1,...klein);ax.regie=false;ax.neu=true;ax.spiele('Idle');if(W.zeit!==zeit0)await zeitSetzen(zeit0,W.szene)});
+    for(const f of danach.splice(0))await f();ax.regie=true;ax.sicht=false;gross(2.7,400,70);if(W.zeit!=='nacht')await zeitSetzen('nacht',W.szene).catch(()=>{});   // ohne Netz bleibt es bei der Tageszeit, die Szene geht weiter
+    danach.push(async()=>{gross(1,...klein);ax.regie=false;ax.neu=true;ax.spiele('Idle');if(W.zeit!==zeit0)await zeitSetzen(zeit0,W.szene).catch(()=>{})});
     h.pos.set(0,spiel.steh(0,12.6),12.6);h.dreh=Math.PI;spiel.S.gier=0;
     stelle(Object.fromEntries(G.map((id,i)=>{const a=(i%2?-1:1)*(.12+.235*(i>>1)),x=Math.sin(a)*5.9,z=11.4-Math.cos(a)*4.8;return[id,[x,z,0,13.6]]})));
    });

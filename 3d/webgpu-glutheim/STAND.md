@@ -34,7 +34,6 @@
 
 ## Bekannte Mängel
 - Der eingescannte Hydrant ist aus der Nähe etwas eckig.
-- Das Brennlabor braucht auf dem iPad etwa 420 MB Grafikspeicher (Ziel im Auftrag: 350 MB). Der Aufbau ist derselbe wie im Trennlabor des Salzhafens.
 
 ## Geprüft
 - Alle 48 Orte sind zu Fuß erreichbar (330 Wege, `weg_test.mjs`).
@@ -43,14 +42,24 @@
 - Spielstand: neu laden, Wechsel ins bisherige Glutheim und zurück, Bus (`speicher.js`): gut.
 - Flimmern: Zwei Flächen genau aufeinander flimmern, sobald sich die Kamera bewegt. Das Suchprogramm `deckung.py` fand davon 94 m² (Fensterbänke, Ecksteine, Balken, Bustür), jetzt sind es 0,04 m² an Stellen, die man nicht sieht. Dazu flimmerten die Markisen, weil ihnen die Koordinaten für das Muster fehlten.
 - Leistung im Bild mit allen Schatten: 0,7 bis 1,5 Mio. Dreiecke, 132 bis 255 Zeichenbefehle (nur im Anflug kurz etwas mehr). Reserve, falls ein Gerät ruckelt: Funkenstadts sparsame Fassung für ferne Stadtteile (`packen.mjs`, `netze.js`), hier brächte sie etwa ein Zehntel weniger.
-- Größe: 41 MB zum Laden. Grafikspeicher der Stadt: 337 MB auf dem iPad (Stufe 2), 260 MB auf dem Handy (Stufe 0).
+- Größe: 42 MB zum Laden, mit Labor und allen Tageszeiten 51 MB. Grafikspeicher auf dem iPad (Stufe 2): Stadt 342 MB, im Labor etwa 330 MB, nach einem Besuch im Labor etwa 365 MB (die beiden letzten aus einem kleineren Bild hochgerechnet; Ziel im Auftrag: 350 MB). Handy (Stufe 0): Stadt rund 260 MB.
 - Probeweise mit dem Hauptzweig (Stand 25.12.2026, mit Funkenstadt) zusammengeführt: keine Konflikte, das ganze Spiel läuft auch dort fehlerfrei durch. Als Vorlage ausprobiert (`neue_stadt.py erzberg Erzberg 5 glutheim`): Die Kopie wird angelegt und startet ohne Fehlermeldung.
 - Neubau aus einem leeren Arbeitsordner: Stadt, Bäume und Labor entstehen wieder, nur das eingerechnete Licht rauscht minimal anders.
 
 - Kartenrand am 27.12.2026: Fernes Land ragt nirgends mehr durch den Boden (vorher 1990 m²). Rundgang am Rand mit 36 Blicken nach draußen, dazu Mittag, Abend und Nacht am Bach: keine Kante, kein Flimmern.
 - Stoffmon am 27.12.2026: Die Füße sind bei allen Arten auf 1 cm genau am Boden, Kugeli hüpft, Knalli, Lufti und Oxygenia schweben.
+- Kleinere Fehler am 28.12.2026: ganzes Spiel, alle Leute und Versuche, 61 echte Tipps, 330 Wege, Spielstand und Bus noch einmal ohne Fehler. Bilder vorher und nachher verglichen, Dreiecke und Zeichenbefehle unverändert, doppelte Flächen weiter 0,04 m². Zweimal ins Labor und wieder hinaus: Bild jedes Mal vollständig.
 
 ## Fehler im Gerüst, hier behoben
+- Am 28.12.2026 aus Erzberg übernommen (dort gefunden, Ursachen in `../webgpu-erzberg/STAND.md`):
+  - `bau/netz.py`, `rohr`: Der Querschnitt verdrehte sich an Knicken. Die Brezel über der Bäckerei hatte zwei Kerben, der orange Feuerwehrschlauch war in der Mitte eingeschnürt. 195 verdrehte Stellen in der Stadt, jetzt noch 11 in den haarfeinen Drähten der Stahlwolle.
+  - `bau/packen.py`, `innen`: Lichtpunkte, die in einem Stein oder Balken steckten, waren schwarz. Sie werden jetzt herausgesetzt.
+  - `bau/neu.sh`: bricht beim ersten Fehler ab (`set -eo pipefail`).
+  - `src/himmel.js`, `src/start.js`, `src/labor.js`, `src/laborraum.js`: Grafikspeicher. Nur der Himmel der laufenden Tageszeit bleibt geladen, die Zeichenfläche hat keinen unbenutzten Tiefenpuffer mehr, und im Labor gibt die Stadt Himmel, Bodenkarten und Schattenkarten frei (`stadtRuht`), draußen das Labor seine Bilder (`raumRuht`).
+  - `src/baeume.js`, `bau/baeume.py`: ferne Bäume mit 512 statt 256 Punkten und schärferer Bildstufe.
+  - `src/stadt.js`: Die feinen Wellen im Fensterglas flimmerten aus der Ferne.
+  - `src/oberflaeche.js`, `src/fenster.js`: „Tippen zum Überspringen“ steht oben (lag quer gehalten auf dem Szenentext), Meldungen nutzen die ganze Breite, in Tabellen zerreißt auf schmalen Handys kein Wort mehr.
+  - `src/spiel.js`: Der Forscher bleibt bei Begegnungen sichtbar, auch wenn die Folgekamera ganz nah steht.
 - `src/figuren.js`: Stoffmon steckten zur Hälfte im Boden, weil ihr Nullpunkt in der Körpermitte liegt. `heb` stellt sie auf die Füße; bei schwebenden (`src/orte.js`, `h`) ist die Höhe jetzt der Abstand der Füße vom Boden.
 - `bau/gelaende.py`: Das grobe Fernland überlappte die Karte und ragte an vielen Stellen durch den Boden, siehe Entscheidungen, Kartenrand.
 - `bau/neu.sh`: In einem frischen Arbeitsordner brach der Bau von Stadt und Labor ab, weil die vereinfachten Modelle fehlten. Jetzt holt sich das Skript, was fehlt, und baut in der richtigen Reihenfolge.
