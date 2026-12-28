@@ -233,7 +233,7 @@ schrank.findItems(['k_kappe']);schrank.wearItems(['k_kappe']);schrank.hasItem('k
 ```
 
 `3d/outfit.js` bleibt unverändert. Der Forscher wird bei jedem Wechsel aus Körper und Teilen wieder zu **einem** Netz (hier etwa 40 ms, 26 700 bis rund 28 000 Dreiecke), auch der Schatten stimmt. Das Auswahlfeld `schrank` liegt in `#studio` und gehört an den Spiegel im Zuhause, im Aussehen der neuen Fenster.
-Kleiner Rest: Zwischen den Streifen des Umhangs sieht man feine helle Linien.
+Kleine Reste: Zwischen den Streifen des Umhangs sieht man feine helle Linien, beim Zylinder schauen hinten ein paar Haare durch das Hutband.
 
 **7. Finale.** `if(await gipfel(FENSTER))` öffnet das Gipfeltreffen aus dem 2D-Spiel und meldet, ob es gewonnen wurde. Wann die Gegenspieler dastehen, prüfen `finaleOpen` und `finaleWon`.
 
