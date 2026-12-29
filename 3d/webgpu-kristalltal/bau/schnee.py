@@ -76,6 +76,10 @@ def traufzapfen(M,a,b,lang=.6,dicht=1.):                      # Reihe von Eiszap
 # ---------- Steinsalz ----------
 def salzwuerfel(M,f,x,y,z,ton=ROSA,fase=.05,extra=SALZ,layer='salzfels'):   # Kristall mit gebrochenen Kanten; f = Rahmen in der Mitte, x y z = halbe Kanten; zur Flaechenmitte hin dunkler, das wirkt durchscheinend
     t=np.array(ton,float);c=min(x,y,z)*fase;r=M.rng
+    if fase<=0:                                                # kleine Kristalle: sechs glatte Flaechen genuegen
+        for n,(e,g),(p,q,d) in ((f.w,(f.u,f.v),(x,y,z)),(-f.w,(-f.u,f.v),(x,y,z)),(f.u,(-f.w,f.v),(z,y,x)),(-f.u,(f.w,f.v),(z,y,x)),(f.v,(f.u,-f.w),(x,z,y)),(-f.v,(f.u,f.w),(x,z,y))):
+            o=f.o+n*d;k=r.uniform(.84,1.10);M.add([o-e*p-g*q,o+e*p-g*q,o+e*p+g*q,o-e*p+g*q],n,[(0,0),(2*p,0),(2*p,-2*q),(0,-2*q)],[(0,1,2),(0,2,3)],layer,np.array([t*k*.86,t*k,t*k*1.16,t*k]),extra)
+        return
     for n,(e,g,h),(a,b,d) in ((f.w,(f.u,f.v,f.w),(x,y,z)),(-f.w,(-f.u,f.v,-f.w),(x,y,z)),(f.u,(-f.w,f.v,f.u),(z,y,x)),(-f.u,(f.w,f.v,-f.u),(z,y,x)),(f.v,(f.u,-f.w,f.v),(x,z,y)),(-f.v,(f.u,f.w,-f.v),(x,z,y))):
         o=f.o+h*d;A,B_=a-c,b-c;P=[o]+[o+e*A*i+g*B_*j for i,j in ((-1,-1),(1,-1),(1,1),(-1,1))];k=r.uniform(.86,1.04);u=r.random(2)*3;M.add(P,n,[u]+[u+np.array((A*i,-B_*j)) for i,j in ((-1,-1),(1,-1),(1,1),(-1,1))],[(0,1,2),(0,2,3),(0,3,4),(0,4,1)],layer,np.array([t*k*.80]+[t*k*r.uniform(.98,1.16) for _ in range(4)]),extra)
     for (e,a),(g,b),(h,d) in (((f.u,x),(f.v,y),(f.w,z)),((f.u,x),(f.w,z),(f.v,y)),((f.v,y),(f.w,z),(f.u,x))):      # zwoelf gebrochene Kanten, heller: dort sammelt sich das Licht
