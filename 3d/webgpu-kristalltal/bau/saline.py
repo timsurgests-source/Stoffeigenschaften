@@ -67,12 +67,12 @@ def gradierwerk(M,T,boden,z0=-22.,z1=28.,xm=-61.8,y0=9.,t0=-1.2,t1=5.2):   # 50 
     holzschild(M,B.ab(0,0,.10),'GRADIERWERK',b/2,eg+.62,5.2,.62,.52);holzschild(M,R.ab(0,0,.10),'KURPARK',b/2,eg+.62,4.2,.62,.56);aus.update(lampen=[B.p(b/2+s*2.45,2.9,0) for s in (-1,1)]+[R.p(b/2+s*2.45,2.9,0) for s in (-1,1)],innen=lm,steg=X(0,top+.2,0),turm=B.p(b/2,tr+2,-t/2));return aus
 def solebecken(M,T,boden,cx=-85.,cz=3.,a=9.5,b=6.5,wy=8.86,rand=9.):
     n=72;W=[2*math.pi*i/n for i in range(n+1)];E=lambda t,k,y:v3(cx+math.cos(t)*(a+k),y,cz+math.sin(t)*(b+k));M.trocken=1.                              # warm: hier bleibt kein Schnee liegen
-    pr=[(.95,rand-.25),(.95,rand+.06),(.90,rand+.10),(.12,rand+.10),(.02,rand+.07),(-.02,rand+.0),(-.06,7.55)];haut(M,[[E(t,k,y) for t in W] for k,y in pr],'quader',STEIN*.92,mitte=v3(cx,-40,cz));haut(M,[[E(t,k,y) for t in W] for k,y in ((-.05,7.86),(-1.0,7.84),(-3.4,7.83),(-6.2,7.83))],'putz',(.30,.86,.98),mitte=v3(cx,-40,cz));
+    pr=[(.95,rand-.25),(.95,rand+.06),(.90,rand+.10),(.12,rand+.10),(.02,rand+.07),(-.02,rand+.0),(-.06,7.55)];haut(M,[[E(t,k,y) for t in W] for k,y in pr],'quader',STEIN*.92,mitte=v3(cx,-40,cz));haut(M,[[E(t,k,y) for t in W] for k,y in ((-.05,7.86),(-1.0,7.84),(-3.4,7.83),(-6.499,7.83))],'putz',(.30,.86,.98),mitte=v3(cx,-40,cz));
     [M.kasten(F(v3(cx+a-.05-i*.42,7.8,cz+1.3),(0,0,-1),UP),0,2.6,0,1.06-i*.26,-.42,.0,'quader',STEIN*1.02,fase=.012,ohne='v') for i in range(4)]        # Stufen auf der Ostseite
     for z in (-1.42,1.42):M.rohr([v3(cx+a+.75,rand+.1,cz+z),v3(cx+a+.75,rand+1.0,cz+z),v3(cx+a+.1,rand+1.0,cz+z),v3(cx+a-1.6,rand-.15,cz+z),v3(cx+a-1.62,7.85,cz+z)],.026,'kupfer',MESS,n=8,extra=BLANK)
     # Solepilz in der Mitte: von seinem Hut laeuft warme Sole
     c=v3(cx-1.6,7.8,cz);M.dreh(c,[(.62,0),(.55,.25),(.26,.55),(.20,1.6),(.26,2.35),(.75,2.72),(1.35,2.80),(1.42,2.88),(1.30,3.02),(.80,3.24),(0,3.34)],28,'kupfer',(1.0,.66,.44),extra=BLANK);M.trocken=0.
-    w=T('becken_wasser');w.trocken=1.;haut(w,[[E(t,k,0) for t in W] for k in (-.02,-1.6,-3.4,-5.0,-6.45)],'schnee',(.30,.46,.50),WASSER,mitte=v3(cx,-90,cz));v=T('vor_k4')
+    w=T('becken_wasser');w.trocken=1.;haut(w,[[E(t,k,0) for t in W] for k in (-.02,-1.6,-3.4,-5.0,-6.499)],'schnee',(.30,.46,.50),WASSER,mitte=v3(cx,-90,cz));v=T('vor_k4')
     G=[[v3(cx+math.cos(t)*(a-.02)*q,7.92+.16*(1-q**6)+.05*math.sin(5*t+q*4),cz+math.sin(t)*(b-.02)*q) for t in W] for q in (1.,.92,.75,.5,.25,.02)];gitterhaut(v,G)                                   # leer: eine duenne Schneedecke auf dem Boden
     k=T('nach_k4');k.trocken=1.
     for i in range(22):t=2*math.pi*i/22;p=c+v3(math.cos(t)*1.40,2.86,math.sin(t)*1.40);z=v3(math.cos(t),0,math.sin(t));s=v3(-math.sin(t),0,math.cos(t))*.10;P=[p+z*.03,p+z*.12-UP*.35,p+z*.17-UP*1.0,p+z*.19-UP*1.75];[ blatt(k,[a_-s,a_+s,b_+s,b_-s],('schnee',(1.1,1.2,1.25)),('schnee',(1.1,1.2,1.25)),.03) for a_,b_ in zip(P,P[1:])]

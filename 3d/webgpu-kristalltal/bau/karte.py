@@ -29,12 +29,16 @@ for hh in (.45,.8,1.25,1.65):
     for w in np.arange(8)*np.pi/4:o=np.stack([X[zi,xi],Y[zi,xi]+hh,Z[zi,xi]],1);t=strahl(o,np.broadcast_to(np.array([np.cos(w),0,np.sin(w)]),o.shape));z[zi[t<.30],xi[t<.30]]=True
 np.save('welt_roh/platz.npy',~(nass|z)&~brue)          # freier Boden ohne Baeume (fuer baeume.py)
 if os.path.exists('welt_roh/staemme.json'):
-    for x,zz,r in json.load(open('welt_roh/staemme.json')):i,j=int((x+128)*4),int((zz+128)*4);f=np.s_[max(0,j-9):j+10,max(0,i-9):i+10];z[f]|=(X[f]-x)**2+(Z[f]-zz)**2<(r+.28)**2
+    IN=np.load('welt_roh/innen.npy')                   # Baeume oben auf dem Berg stehen nicht in den Hallen darunter
+    for x,zz,r in json.load(open('welt_roh/staemme.json')):
+        i,j=int((x+128)*4),int((zz+128)*4)
+        if IN[max(0,j-3):j+4,max(0,i-3):i+4].any():continue
+        f=np.s_[max(0,j-9):j+10,max(0,i-9):i+10];z[f]|=(X[f]-x)**2+(Z[f]-zz)**2<(r+.28)**2
 gx,gz=np.gradient(cv2.GaussianBlur(Y.astype(np.float32),(0,0),1.2),.25);steil=(np.hypot(gx,gz)>1.15)&~brue
 rand=(np.abs(X)>120)|(np.abs(Z)>120)
 frei=~(nass|z|steil|rand);frei&=cv2.morphologyEx(frei.astype(np.uint8),cv2.MORPH_OPEN,np.ones((3,3),np.uint8))>0
 Lb,n=label(frei);zelle=lambda x,zz:(int((zz+128)*4),int((x+128)*4));ok=Lb==Lb[zelle(*START)]
-ZIELE=dict(Markt=(0,12),Steg=(8,108),Kanzel=(46,-56),Bergwerk=(8,-88),Kaverne=(-42,-86),Bootssteg_Kaverne=(-49,-93),Durchgang=(-61,2),Kurpark=(-85,14.5),Eisbahn=(-33,105),Hof=(72,22),Wiese=(66,40),Seeufer=(20,88),Schmiede=(-26,-10),Siedehaus=(-26,15),Gitterwerk=(26,13),Laden=(12.5,24),Scheune=(74,30),**{k:(v[0]+v[3]*1.1,v[2]+v[4]*1.1) for k,v in INFO['tueren'].items()})
+ZIELE=dict(Markt=(0,12),Steg=(8,108),Kanzel=(46,-56),Bergwerk=(8,-88),Kaverne=(-42,-86),Bootssteg_Kaverne=(-49,-93),Durchgang=(-61,2),Kurpark=(-85,14.5),Eisbahn=(-33,105),Hof=(72,22),Wiese=(66,43),Seeufer=(20,88),Schmiede=(-26,-10),Siedehaus=(-26,15),Gitterwerk=(26,13),Laden=(12.5,24),Scheune=(74,30),**{k:(v[0]+v[3]*1.1,v[2]+v[4]*1.1) for k,v in INFO['tueren'].items()})
 ORT=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','src','orte.js'),encoding='utf-8').read().split('export const HOCHGRAS')[0]      # alle Leute, Schilder, Truhen und Stoffmon muessen auf freiem Boden stehen
 ZIELE.update({n+f' {x} {z_}':(float(x),float(z_)) for n,x,z_ in re.findall(r"\{(?:id|sp):'([^']+)'[^{}]*?,x:(-?[\d.]+),z:(-?[\d.]+)",ORT)}|{n+f' {x} {z_}':(float(x)+1.5*float(a),float(z_)+1.5*float(b)) for n,x,z_,a,b in re.findall(r"\{(?:n:'([^']+)',)?x:(-?[\d.]+),z:(-?[\d.]+),d:\[(-?[\d.]+),(-?[\d.]+)\]",ORT)})   # vor Schildern und Truhen steht man 1,5 m davor
 def nahe(p,r):i=np.hypot(X-p[0],Z-p[1])<r;return bool((ok&i).any())

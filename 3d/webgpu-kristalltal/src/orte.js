@@ -2,41 +2,50 @@
 // Die Kuerzel (id) sind dieselben wie im 2D-Spiel: darueber findet ablauf.js das passende Feld, die Namen und die Gespraeche.
 export const START=[4.5,76,Math.PI];
 export const LEUTE=[
- {id:'halina',figur:'mira',x:0,z:-17,d:[.15,1]},{id:'kris',figur:'mira',x:17.5,z:-17.4,d:[-.2,1]},{id:'ina',figur:'mira',x:-20.4,z:-10,d:[1,.1]},{id:'gitta',figur:'mira',x:20.4,z:13,d:[-1,-.1]},
- {id:'konrad',figur:'mira',x:20.4,z:-9,d:[-1,.1]},{id:'sola',figur:'mira',x:-20.4,z:15,d:[1,-.1]},{id:'mina',figur:'mira',x:6.6,z:46,d:[-1,-.2]},{id:'bernd',figur:'mira',x:66.6,z:23,d:[-.2,-1]},
- {id:'salvatore',figur:'mira',x:-9,z:5.5,d:[1,-.2]},{id:'lotta',figur:'mira',x:6.4,z:17.2,d:[-.5,-1]},{id:'jonas',figur:'mira',x:-20.5,z:92,d:[.2,1]},{id:'bus7',figur:'bodo_hafen',x:13.6,z:83.6,d:[-.7,-.7]},
- {id:'tr_i1',figur:'mira',x:11,z:-54,d:[-.3,1]},{id:'tr_i2',figur:'mira',x:-53,z:-27,d:[.7,.7]},{id:'tr_i3',figur:'mira',x:88,z:9.6,d:[-.8,-.3]},
+ {id:'halina',x:0,z:-17,d:[.15,1]},{id:'kris',x:17.5,z:-17.4,d:[-.2,1]},{id:'ina',x:-20.4,z:-10,d:[1,.1]},{id:'gitta',x:20.4,z:13,d:[-1,-.1]},
+ {id:'konrad',x:20.4,z:-9,d:[-1,.1]},{id:'sola',x:-20.4,z:15,d:[1,-.1]},{id:'mina',x:6.6,z:46,d:[-1,-.2]},{id:'bernd',x:66.6,z:23,d:[-.2,-1]},
+ {id:'salvatore',x:-9,z:5.5,d:[1,-.2]},{id:'lotta',x:6.4,z:17.2,d:[-.5,-1]},{id:'jonas',x:-20.5,z:92,d:[.2,1]},{id:'bus7',figur:'bodo_hafen',x:13.6,z:83.6,d:[-.7,-.7]},
+ {id:'tr_i1',x:11,z:-54,d:[-.3,1]},{id:'tr_i2',x:-53,z:-27,d:[.7,.7]},{id:'tr_i3',x:88,z:9.6,d:[-.8,-.3]},
 ];
 export const HAEUSER={salinenturm:'Salinenturm',salzlabor:'Salzlabor',ionenschmiede:'Ionenschmiede',gitterwerk:'Gitterwerk',waagehaus:'Waagehaus',siedehaus:'Siedehaus',praxis:'Praxis',hof:'Bernds Hof'};
-// Schilder in der Reihenfolge des 2D-Spiels (t = eigener Text, weil Kristalltal hier anders liegt als auf der 2D-Karte): Wegweiser am Markt, Haltestelle, Warnschild am unteren Stollen, Salvatores Marktstand
-export const SCHILDER=[{n:'Wegweiser',x:-4.4,z:37.3,d:[.2,1],h:2.5,weit:3.4,t:['Geradeaus: Salinenturm, Salzlabor und dahinter das Bergwerk.','Links: Ionenschmiede, Siedehaus und das Gradierwerk im Kurpark. Hinter der Schmiede geht es hinauf zur Salzkaverne.','Rechts: Waagehaus, Gitterwerk und Bernds Hof.','Zurück: Praxis, See und Bus.']},{n:'Bushaltestelle',x:8.2,z:76.6,d:[-.5,-.85],h:2.2},{n:'Warnschild an der Salzkaverne',x:-69.1,z:-5.8,d:[.5,.87],h:1.6},{n:'Salvatores Marktstand',x:-11,z:5.5,d:[1,0],h:2.2}];
-export const TRUHEN=[{x:-24,z:-66,d:[.2,1]},{x:68,z:-64,d:[-.6,.8]},{x:112,z:88,d:[-.8,-.6]}];
-// Stoffmon: wo sie leben und wie sie sich bewegen (huepf = kleine Spruenge, schweb = gleitet in der Luft, roll = rollt)
-export const MON=[];
-export const IMWEG=[[-59.1,-83.9,2.4]];                        // steht der Begegnungskamera im Weg, ohne auf der Laufkarte zu sein: Laderampe im Kessel (x, z, Halbmesser)
-export const GROSS={rosti:'rostor',kupfi:'kupferon',erzi:'erzgon',zinki:'zinkaron',alumi:'alumax',schlacki:'schlackor',thermi:'thermion',aurix:'aurixion'};   // Form ab Stufe 3
-// hohes Gras und Geroell (Mitte und Radius): dort begegnen einem wilde Stoffmon. z = Salzkaverne, k = Bergwerk (Kennzeichen der Felder im 2D-Spiel)
-export const HOCHGRAS={z:[[-46,-92,20]],k:[[10,-89,18]]};
-// Geraeusche der Stadt: Aufnahme, Meter bis zur halben Lautstaerke, Lautstaerke, Tempo, Quellen (Ort x, y, z, dazu auf Wunsch eigene Reichweite und Staerke 0 bis 1; i = stadt.info)
-const FLUSS=[[60,8,-79,20,1],...[[78,-120],[67,-101],[58,-68],[50,-54],[45,-38],[45,-20],[45,-2],[45,16],[45,34],[42,52],[36,67],[25,80],[14,92],[3,106],[-3,122]].map(([x,z])=>[x,6,z,z>40?15:11,.6])];   // das erste ist das Muehlwehr
-export const GERAEUSCHE=[
- ['ofen',24,.60,1,i=>[[87.5,16,-4,26,i.kap>3?1:.6]]],                                              // dumpfes Rauschen des Hochofens
- ['loren',9,.62,1,i=>i.lok&&[[i.lok[0],i.lok[1],i.lok[2],10,i.lok[3]]]],
- ['seil',16,.42,1,i=>i.hub&&[[i.hub[0],i.hub[1],i.hub[2],22,i.hub[3]],[i.trommel[0],i.trommel[1],i.trommel[2],11,i.hub[3]]]],
- ['kran',10,.36,1,i=>[[i.kran[0],i.kran[1]+2,i.kran[2],13,i.kranAn||0],i.kuebelOrt&&[i.kuebelOrt[0],i.kuebelOrt[1],i.kuebelOrt[2],11,.7*i.kuebelOrt[3]]]],
- ['fluss',9,.50,1,()=>FLUSS],
- ['muehlrad',8,.46,1,i=>[[i.muehlrad[0],i.muehlrad[1],i.muehlrad[2],9,.4+.6*(i.hammerAn||0)]]],
- ['dampf',6,.30,1,i=>[i.lok&&[i.lok[0],i.lok[1],i.lok[2],5,.6],i.gas&&[i.gas[0],i.gas[1],i.gas[2],16,.8]]],
- ['glut',12,.55,1,i=>[[i.abstich[0],i.abstich[1],i.abstich[2],15,i.guss||0]]],                        // Abstich: fluessiges Eisen laeuft durch die Rinne
- ['giessen',4,.20,.82,i=>[[i.brunnen[0],11,i.brunnen[2],4.5,1]]],                                     // Marktbrunnen
- ['flamme',4,.42,1,i=>[[i.hammer.esse[0],i.hammer.esse[1],i.hammer.esse[2],5,i.hammerAn||0],i.modell&&[i.modell[0],i.modell[1]+.6,i.modell[2],3,.55*(i.modellAn||0)]]],
+// Schilder in der Reihenfolge des 2D-Spiels (t = eigener Text, weil Kristalltal hier anders liegt als auf der 2D-Karte): Wegweiser an der Hauptstrasse, Haltestelle, Warnschild am unteren Stollen, Salvatores Marktstand
+export const SCHILDER=[
+ {n:'Wegweiser',x:-4.3,z:32.9,d:[.75,.66],h:2.5,weit:3.6,t:['Geradeaus: Salinenturm und Salzlabor. Dahinter führt der Weg hinauf zum Bergwerk.','Links: Ionenschmiede, Siedehaus und das Gradierwerk im Kurpark. Hinter der Schmiede geht es zur Salzkaverne.','Rechts: Waagehaus, Gitterwerk und Bernds Hof.','Zurück: Praxis, See und Bus.']},
+ {n:'Bushaltestelle',x:8.2,z:76.6,d:[-.45,.89],h:2.2,t:['Linie 7 nach Kolbenhausen, Salzhafen, Funkenstadt, Glutheim, Erzberg und Neonstadt. Sprich mit Bodo, wenn du mitfahren möchtest.']},
+ {n:'Warnschild an der Salzkaverne',x:-42.6,z:-53.4,d:[0,1],h:1.8,t:['Salzkaverne. Hier glitzern die Wände vor lauter Kristallen.','Vorsicht: wilde Stoffmon!']},
+ {n:'Salvatores Marktstand',x:-11,z:5.5,d:[1,0],h:2.2}];
+export const TRUHEN=[{x:-64.6,z:-95,d:[.5,.87]},{x:48,z:-57,d:[-.7,.7]},{x:61.5,z:91.6,d:[-.7,-.7]}];
+// Stoffmon: wo sie leben und wie sie sich bewegen (huepf = kleine Spruenge, schweb = gleitet in der Luft). Wuerfli, Solix und Streuli in der Salzkaverne, Katio, Anio und Gitti im Bergwerk.
+// selten: steht erst in der Stadt, wenn es zum Team gehoert (Leiti beim Gitterwerk, Halitor am Salinenturm)
+export const MON=[
+ {sp:'wuerfli',x:-39.5,z:-87,r:2.6,art:'huepf',s:.9},{sp:'solix',x:-57.6,z:-86.9,r:1.7,art:'huepf',s:.82},{sp:'streuli',x:-35.5,z:-97.5,r:2.2,art:'huepf',s:.82},
+ {sp:'katio',x:1.5,z:-86,r:2.4,art:'schweb',h:.16,s:.92},{sp:'anio',x:17,z:-84.5,r:2.4,art:'schweb',h:.12,s:.86},{sp:'gitti',x:14.5,z:-96,r:2.2,art:'huepf',s:.9},
+ {sp:'leiti',x:17.6,z:9.2,r:.6,art:'huepf',s:.8,selten:1},{sp:'halitor',x:-4.4,z:-15.4,r:.6,art:'schweb',h:.24,s:1.05,selten:1},
 ];
-// Baeume, in denen am Tag Singvoegel sitzen: dort, wo es sonst still ist (Museum, Dorfstrasse, Haltestelle, Weide, Wege im Norden, Ostufer)
-export const SINGEN=[[-29,47.6],[-17.6,45.9],[-44,60.4],[-35.6,82.2],[5.2,64.6],[16.1,77.4],[-68.6,24.4],[-62.4,10],[-35.6,-37.2],[-24.4,-30.4],[-14.4,-58.6],[-26.1,-68.7],[66.4,41.4],[69.6,-58.4]];
-// hier klingen Schritte nach Holz: Schmuckladen, Buehne am Foerderturm, Bohlen am Gleis (x von, x bis, z von, z bis)
-export const HOLZ=[[-28.6,-21.8,6.9,15.6],[11.3,15.2,-25.6,-22.3],[-21.1,-18.4,-39.1,-36.4],[53.4,55.6,-39.1,-36.4]];
+export const IMWEG=[];                                          // was der Begegnungskamera im Weg steht, ohne auf der Laufkarte zu sein (x, z, Halbmesser)
+export const GROSS={wuerfli:'wuerfelix',solix:'solimar',streuli:'streumax',katio:'kationix',anio:'anionix',gitti:'gittaron',leiti:'leitron',halitor:'halitron'};   // Form ab Stufe 3
+// Hier begegnen einem wilde Stoffmon (Mitte und Radius). z = Salzkaverne, k = Bergwerk (Kennzeichen der Felder im 2D-Spiel)
+export const HOCHGRAS={z:[[-46,-92,20]],k:[[10,-89,18]]};
+// Die Rutsche vom Bergwerk in die Kaverne: hier steigt man ein, hier kommt man an
+export const RUTSCHE={oben:[-5.6,-90.6],unten:[-28.6,-92.6]};
+// Drinnen ist es warm: dort sieht man keinen Atem (x von, x bis, z von, z bis): Ionenschmiede, Siedehaus, Gitterwerk, Salzladen
+export const DRINNEN=[[-38,-23.6,-17.5,-2.6],[-43,-23.6,6,23.6],[23.6,37,6,19.8],[7,18,20.6,29.6]];
+// Geraeusche der Stadt: Aufnahme, Meter bis zur halben Lautstaerke, Lautstaerke, Tempo, Quellen (Ort x, y, z, dazu auf Wunsch eigene Reichweite und Staerke 0 bis 1; i = stadt.info)
+export const GERAEUSCHE=[
+ ['rieseln',9,.40,1,i=>i.kap>4&&[[-61.5,12,-13,13,1],[-61.5,12,15,13,1],[-61.5,14,1,9,.6]]],               // Sole rieselt durch das Gradierwerk
+ ['pfanne',6,.46,1,i=>[[i.pfanne[0],i.pfanne[1]+.4,i.pfanne[2],7,i.kap>4?1:.5]]],                         // die Sole siedet
+ ['dampf',7,.24,1,i=>[[i.haube[0],i.haube[1],i.haube[2],13,i.kap>4?.9:.3]]],
+ ['loren',9,.60,1,i=>i.loren&&[[i.loren[0],i.loren[1],i.loren[2],10,i.loren[3]]]],
+ ['flamme',4,.40,1,i=>[[i.esse[0],i.esse[1],i.esse[2],5,i.kap>2?1:0],[i.feuer[1][0],i.feuer[1][1],i.feuer[1][2],3.4,.6]]],
+ ['wind',26,.20,1,()=>[[46,24,-56,24,1],[-62,20,-20,16,.5],[10,6,112,22,.7]]],                            // Wind an der Kanzel, auf dem Gradierwerk und ueber dem See
+];
+// Baeume, in denen am Tag Meisen und Finken sitzen: Dorfstrasse, Kurpark, Hof, Seeufer
+export const SINGEN=[[-20,46],[22.6,52],[-74,14.6],[-78,-14],[49,31],[60.6,52],[-46,86],[24,79]];
+// hier klingen Schritte nach Holz: Bootssteg, Aussichtskanzel, Verladerampe, Stege in der Kaverne, Salzladen, Pavillon (x von, x bis, z von, z bis)
+export const HOLZ=[[6.5,9.5,89.8,112.4],[42.8,49.2,-59,-52.8],[15.8,22,-51.6,-48.6],[-50.6,-45.4,-95.6,-85],[7,18,20.4,29.8]];
+export const EIS=[-60,-8,97.5,119];                             // Rechteck um die feste Eisflaeche: dort rutscht man
 // kleine Hinweise auf dem Ladebild
-export const TIPPS=['Der goldene Stern zeigt dir, wo es weitergeht. Tippe ihn an, dann läufst du von allein hin.','Goldene Kugeln schweben über Dingen aus dem Alltag, bei denen es um Metalle geht.','Auf der Erzhalde und im Stollen leben wilde Stoffmon. Geh dort ruhig ein paar Schritte umher.','Die Stoffmon von Erzberg fressen nur Stoffe, die du schon untersucht hast.','Mit jedem Kapitel lichtet sich der Nebel über Erzberg ein Stück mehr.','Im Menü kannst du die Tageszeit ändern. Nachts leuchten in Erzberg über hundert Laternen.'];
+export const TIPPS=['Der goldene Stern zeigt dir, wo es weitergeht. Tippe ihn an, dann läufst du von allein hin.','Goldene Kugeln schweben über Dingen aus dem Alltag, bei denen es um Salze geht.','In der Salzkaverne und im Bergwerk leben wilde Stoffmon. Geh dort ruhig ein paar Schritte umher.','Die Stoffmon von Kristalltal fressen nur Stoffe, die du schon untersucht hast.','Mit jedem Kapitel scheint die Sonne ein Stück tiefer ins Tal.','Vom Bergwerk führt eine Rutsche hinunter in die Salzkaverne.','Auf dem zugefrorenen See rutscht man weit. Probier es aus!','Im Menü kannst du die Tageszeit ändern. Nachts leuchten in Kristalltal alle Laternen.'];
 // Salze im Alltag: Orte aus stadt.json, a[0] ist die richtige Antwort. k = Hoehe der goldenen Kugel ueber dem Ort in m. Texte wie im bisherigen Kristalltal. blick(Ort, stadt.info, betrieb) = eigene Kamera [Standpunkt, Ziel, Bildwinkel]
 const ort=n=>i=>i.fund?.[n]||[0,9,0];
 export const TIPP="Denk an Ionen und das Ionengitter.",THEMA="Salze und Ionen";

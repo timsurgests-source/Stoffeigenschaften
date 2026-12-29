@@ -143,6 +143,15 @@ if not os.environ.get('OHNESCAN'):
 T={k:m for k,m in T.items() if len(m.daten()['I'])}
 D={k:m.daten() for k,m in T.items()};wechsel=lambda k:next((w for w in k.replace('s:','').split(':') if w[:4] in('vor_','nach')),'')
 for k,q in S.items():D['s:'+k]=dict(P=np.concatenate(q['P']).astype(np.float32),N=np.concatenate(q['N']).astype(np.float32),UV=np.concatenate(q['UV']).astype(np.float32),T=np.concatenate(q['T']).astype(np.float32),L=np.concatenate(q['L']),X=np.concatenate(q['X']),Z=np.concatenate(q['Z']),I=np.concatenate(q['I']))
+# Fuer src/effekte.js: Dachtraufen, von denen Schnee rutscht, und Stellen, an denen es tropft (Eiszapfen an Markt und Hauptstrasse, Decken im Salzberg)
+r_=np.random.default_rng(8);INFO['traufen']=[[*ru((a[0],a[2],b[0],b[2],a[1]))] for a,b,*_ in schnee.ZAPFEN if np.linalg.norm(a-b)>5 and abs(a[1]-b[1])<.2 and 3.4<a[1]-boden(*(a+b)[::2]/2)<12];INFO['tropf']=[]
+for a,b,*_ in schnee.ZAPFEN:
+    if abs(a[0])<30 and -24<a[2]<80:
+        for t in r_.uniform(0,1,int(np.linalg.norm(a-b)/2.6)):p=a+(b-a)*t-UP*.34;INFO['tropf'].append([*ru(p),round(float(p[1]-boden(p[0],p[2])),2),0])
+for n_,k_ in (('kaverne',30),('bergwerk',12)):
+    q=D[n_];i=np.where((q['N'][:,1]<-.55)&(q['P'][:,1]>q['P'][:,1].min()+4.5))[0]
+    for p in q['P'][r_.choice(i,k_,False)]:y=max(boden(p[0],p[2]),SOLESEE['y'] if n_=='kaverne' else 0);INFO['tropf'].append([*ru(p),round(float(p[1]-y),2),1])
+INFO['tropf']=[t for t in INFO['tropf'] if 2<t[3]<12];print('Traufen',len(INFO['traufen']),'Tropfen',len(INFO['tropf']))
 print('gebaut',round(time.time()-t0,1),'s; Dreiecke',{k:len(d['I']) for k,d in D.items()},'gesamt',sum(len(d['I']) for d in D.values()),'Laternen',len(LAMPEN))
 def bodennetz():
     s=hb[::2,::2];n=len(s);g=np.linspace(-128,128,n);X,Z=np.meshgrid(g,g);P=np.stack([X,s,Z],-1).reshape(-1,3);a=(np.arange(n-1)[:,None]*n+np.arange(n-1))[~np.load('welt_roh/loch.npy')[1:-1:2,1:-1:2]];I=np.stack([a,a+n,a+1,a+1,a+n,a+n+1],1).reshape(-1,3);return P,I   # ohne die Oeffnungen an den Mundloechern

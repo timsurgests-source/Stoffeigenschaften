@@ -29,7 +29,7 @@ const p0=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=functio
 const f0=c7Flush;c7Flush=()=>{if(!(B.halt&&B.halt()))f0()};B.flush=()=>f0();B.urkunde=()=>openScreen('c7end');   // neues Kapitel erst ansagen, wenn die 3D-Szene gelaufen ist
 ACT.svEnd=()=>{UI.screen=null;renderScreen();if(!(B.halt&&B.halt()))openScreen('c7end');return 'keep'};
 B.rede=()=>DLG;B.fenster=()=>UI.screen;B.ui=()=>UI;B.versuche=()=>EXPS7;B.ueberspringen=()=>finishAnim();
-B.begegne=sp=>{for(const ch in ENC){const l=encTable(ch).filter(e=>e[0]===sp);if(l.length){startEncounter(ch,l);return true}}return false};   // ein bestimmtes Stoffmon anlocken; false = noch kein passendes Futter in der Metallkartei
+B.begegne=sp=>{for(const ch in ENC){const l=encTable(ch).filter(e=>e[0]===sp);if(l.length){startEncounter(ch,l);return true}}return false};   // ein bestimmtes Stoffmon anlocken; false = noch kein passendes Futter in der Salzkartei
 B.stand=()=>{const k=c7Ch(),t=TASKS7.find(t=>t.ch===k&&!c7Done(t.id));return{kap:k,titel:CH7[Math.min(k,5)].n,kart:kart7Count(),kartN:KART7.length,mon:caughtC7(),monN:SP7.length,medal:S.c7.medal,wer:t?t.npc:''}};
 })();
 `;
@@ -62,12 +62,11 @@ export const ziel=()=>z;
 export function stand(){
  if(!B)return;const g=A.g=B.stand(),m=B.marks(),n=Object.keys(funde()).length;for(const d of spiel.dinge){d.auf=m.some(f=>f.x===d.fx&&f.y===d.fy);if(d.selten)d.f.sicht=!(d.weg=!B.inTeam(d.id))}
  const l=spiel.dinge.filter(d=>d.auf);z=l.find(d=>d.id===g.wer)||l.sort((a,b)=>weitWeg(a)-weitWeg(b))[0]||null;
- if(g.medal)auftrag('Bergmeister:in von Erzberg',n<ALLTAG.length?'Finde die letzten Alltagsfunde oder fahr mit Bodo weiter.':'Fahr mit Bodo weiter oder erkunde Erzberg.');else auftrag(`Kapitel ${Math.min(g.kap,5)} · ${g.titel}`,B.next());
- fortschrittZeigen([['karte',g.kart+'/'+g.kartN,'Metallkartei'],['mon',g.mon+'/'+g.monN,'Stoffmon gefangen'],['fund',n+'/'+ALLTAG.length,'Alltagsfunde'],['beutel',B.beutel(),'Futterbeutel']]);
+ if(g.medal)auftrag('Salzmeister:in von Kristalltal',n<ALLTAG.length?'Finde die letzten Alltagsfunde oder fahr mit Bodo weiter.':'Fahr mit Bodo weiter oder erkunde Kristalltal.');else auftrag(`Kapitel ${Math.min(g.kap,5)} · ${g.titel}`,B.next());
+ fortschrittZeigen([['karte',g.kart+'/'+g.kartN,'Salzkartei'],['mon',g.mon+'/'+g.monN,'Stoffmon gefangen'],['fund',n+'/'+ALLTAG.length,'Alltagsfunde'],['beutel',B.beutel(),'Futterbeutel']]);
  O.labor.hidden=!B.labLabel();gesehen||=N.kap&&N.kap<g.kap?N.kap:g.kap;if(!szene||gesehen===g.kap)stadtbild(gesehen);
 }
 // Die Stadt aendert sich mit jedem geschafften Kapitel (kap = laufendes Kapitel 1 bis 5, 6 = alles geschafft). Morgens sinkt dabei die Schattengrenze, bis die Sonne den Markt erreicht
-export const DUNST=[1,1,.74,.52,.33,.17,0];
 function stadtbild(kap){
  stadt.info.kap=kap;for(let k=1;k<=5;k++)wechselSetzen('k'+k,kap>k);[U.k1,U.k2,U.k3,U.k4,U.frei].forEach((u,k)=>u.value=+(kap>k+1));grubeSetzen();U.grenze.value=grenze(W.zeit,kap);W.spiegeln?.();
 }
@@ -85,7 +84,7 @@ async function stoffmon(d){
  try{
   if(!wild)await rede(d.name,[d.selten?`${m.n} gehört zu deinem Team und wartet hier auf dich.`:`${d.name} hat sich aus ${m.n} entwickelt. Lebensraum: ${m.hab}.`],{unter});
   else ja=await rede(d.name,[`Lebensraum: ${m.hab}. ${B.inTeam(m.sp)?'Eins davon ist schon in deinem Team.':'Es schaut dich neugierig an.'} Möchtest du ihm Futter anbieten?`],{unter,wahl:[['Futter anbieten','ja'],['Weitergehen','']]});
-  if(ja&&!B.begegne(m.sp))await rede(d.name,[`${m.n} schnuppert, aber du hast noch kein passendes Futter dabei. Untersuche erst Stoffe im Hüttenlabor.`],{unter});
+  if(ja&&!B.begegne(m.sp))await rede(d.name,[`${m.n} schnuppert, aber du hast noch kein passendes Futter dabei. Untersuche erst Stoffe im Salzlabor.`],{unter});
  }finally{f.fest=false}
 }
 async function truhe(d){
@@ -107,7 +106,7 @@ export function fundListe(){
  <ol class="zwei">${ALLTAG.map(i=>w[i.id]?punkt(zeichen('haken'),i.n,`${i.ort}<small>${w[i.id]} Punkte</small>`):punkt(zeichen('stern'),'noch nicht gefunden',i.ort,1)).join('')}</ol><button class="voll">Weiter spielen</button>`,{gross:1,zu:1});
  return new Promise(r=>{const zu=()=>{tafelZu();r()};t.querySelector('.voll').onclick=zu;O.zuMachen=zu});
 }
-// ---------- Hohes Gras: dort koennen wilde Stoffmon auftauchen. Der Kern zaehlt Schritte auf einem ruhigen Feld derselben Grasart ----------
+// ---------- Hallen im Salzberg: dort koennen wilde Stoffmon auftauchen. Der Kern zaehlt Schritte auf einem ruhigen Feld derselben Grasart ----------
 A.schritt=(x,z)=>{
  if(!frei||O.offen())return;
  if(!feld){const m=B.map(),at=(i,j)=>m.M[j]?.[i],voll=new Set([...m.N,...m.SG,...m.chests].map(o=>o.x+','+o.y));feld={};for(const c of ['z','k','.','p']){let b=-1;for(let j=1;j<m.MH-1;j++)for(let i=1;i<m.MW-1;i++){if(at(i,j)!==c||voll.has(i+','+j))continue;let n=0;for(let v=-1;v<2;v++)for(let u=-1;u<2;u++)n+=at(i+u,j+v)===c;if(n>b){b=n;feld[c]=[i,j]}}}}
@@ -117,7 +116,7 @@ A.schritt=(x,z)=>{
 A.begruessung=async()=>{
  if(!B)return;
  if(A.neu&&B.S().name==='Forscher'){
-  const t=tafel(`<h2 class="titelschrift">Erzberg</h2><p>Wie heißt du?</p><input id="wername" maxlength="24" autocomplete="off" enterkeyhint="done" placeholder="Dein Name"><button class="voll">Los geht’s!</button>`),i=t.querySelector('input');
+  const t=tafel(`<h2 class="titelschrift">Kristalltal</h2><p>Wie heißt du?</p><input id="wername" maxlength="24" autocomplete="off" enterkeyhint="done" placeholder="Dein Name"><button class="voll">Los geht’s!</button>`),i=t.querySelector('input');
   O.hud.classList.remove('an');await new Promise(r=>{O.zuMachen=r;t.querySelector('.voll').onclick=r;i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')r()};if(matchMedia('(hover:hover)').matches)i.focus()});
   B.S().name=i.value.trim().slice(0,24)||'Forscher';B.save();tafelZu();
  }

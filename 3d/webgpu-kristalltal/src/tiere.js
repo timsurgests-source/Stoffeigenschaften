@@ -1,4 +1,4 @@
-// Tiere in Erzberg: Dohlen auf dem Foerderturm, auf Daechern und am Markt, Rehe am Waldrand, Ziegen auf der Weide und am Hang, Fledermaeuse im Stollen, Hasen, eine Katze (Netze und Bewegungen: bau/tiere.py)
+// Tiere in Kristalltal: Dohlen auf dem Salinenturm, auf Daechern und am Markt, Gaemsen an den Haengen, Kuehe am Leckstein, Schneehasen, Enten in der offenen Rinne am Steg, eine Katze im Warmen (Netze und Bewegungen: bau/tiere.py). Dazu drei Kinder, die auf dem See Schlittschuh laufen
 import * as T from 'three/webgpu';
 import {W,klemm,sanft} from './welt.js';
 import {hoehe} from './gelaende.js';
@@ -8,7 +8,7 @@ import {stadt} from './stadt.js';
 import {Ton} from './ton.js';
 const V=(x,y,z)=>new T.Vector3(x,y,z),zuf=(a,b)=>a+Math.random()*(b-a),winkel=a=>Math.atan2(Math.sin(a),Math.cos(a)),eins=l=>l[Math.random()*l.length|0];
 let held,rennt=0;const lebt=[];
-export const tierwelt={figuren:[]};
+export const tierwelt={figuren:[],kinder:[]};
 const tier=(name,x,y,z,o={})=>{const f=new Figur(name,{fern:o.fern||42,dreh:o.dreh??zuf(0,6.28),s:o.s});f.nah=o.nah||9;f.wurf=o.wurf||16;f.schnell=o.schnell||8;f.schatten=o.schatten??.9;f.pos.set(x,y,z);f.wurzel.rotation.order='YXZ';f.z=zuf(0,3);tierwelt.figuren.push(f);return f};
 const weit=f=>Math.hypot(held.pos.x-f.pos.x,held.pos.z-f.pos.z),wende=(f,w,dt,k=5)=>{f.dreh+=winkel(w-f.dreh)*(1-Math.exp(-dt*k))},gerade=(f,dt)=>{const r=f.wurzel.rotation,k=Math.exp(-dt*9);r.x*=k;r.z*=k};
 // am Hang: Koerper nach dem Boden neigen (e = halbe Koerperlaenge)
@@ -41,7 +41,7 @@ function dohle(){
   wende(f,blick,dt,2.2)});
 }
 // ---------- Schwarm am Markt: pickt und laeuft; rennt jemand hinein, fliegt er zu einem anderen Platz ----------
-const PLAETZE=[[-8,-4.5],[8,7],[-9.5,13],[-26,23],[22,10]];
+const PLAETZE=[[-5,-9.5],[9.5,-4],[11,9.5],[-5,12.8],[-14.5,-3]];
 function schwarm(n){
  let ort=0;const F=[],punkt=r=>{for(let i=0;i<20;i++){const a=zuf(0,6.28),l=Math.sqrt(Math.random())*r,x=PLAETZE[ort][0]+Math.cos(a)*l,z=PLAETZE[ort][1]+Math.sin(a)*l;if(frei(x,z)&&F.every(f=>Math.hypot((f.flug?.b||f.pos).x-x,(f.flug?.b||f.pos).z-z)>.36))return V(x,steh(x,z),z)}const [x,z]=PLAETZE[ort];return V(x,steh(x,z),z)};
  for(let i=0;i<n;i++){const p=punkt(2);F.push(tier('dohle',p.x,p.y,p.z,{fern:46,nah:9,schnell:14}))}
@@ -55,7 +55,7 @@ function schwarm(n){
    if(f.weg){const x=f.weg.x-f.pos.x,z=f.weg.z-f.pos.z,l=Math.hypot(x,z);wende(f,Math.atan2(x,z),dt,7);const v=(f.eilig?.70:.35)*dt,nx=f.pos.x+Math.sin(f.dreh)*v,nz=f.pos.z+Math.cos(f.dreh)*v;f.spiele('Walk');f.tempo=f.eilig?1.8:1;if(l<.08||f.z<0||!frei(nx,nz)){f.weg=null;f.eilig=false;f.tempo=1;f.spiele('Idle');f.z=zuf(.4,1.6)}else{f.pos.x=nx;f.pos.z=nz;f.pos.y=steh(nx,nz)}}
    else if(f.z<0){const r=Math.random();if(r<.42){f.weg=punkt(2);f.z=7}else if(r<.8){f.spiele('Pick');f.z=1.7*(1+(Math.random()*2.6|0))-.05}else if(r<.84){f.spiele('Ruf');f.z=1.45;Ton.tier('dohle',f.pos.x,f.pos.z)}else{f.spiele('Idle');f.z=zuf(1,3.4)}}}});
 }
-// ---------- Rehe: aesen am Waldrand, heben den Kopf, wenn jemand kommt, und springen in weiten Saetzen zu einem anderen Platz ----------
+// ---------- Gaemsen: scharren im Schnee nach Gras, heben den Kopf, wenn jemand kommt, und springen in weiten Saetzen zu einem anderen Platz ----------
 function rudel(plaetze,arten){
  let ort=0,flieht=0;const punkt=(r=4.5)=>{for(let i=0;i<14;i++){const a=zuf(0,6.28),l=Math.sqrt(Math.random())*r,x=plaetze[ort][0]+Math.cos(a)*l,z=plaetze[ort][1]+Math.sin(a)*l;if(frei(x,z)&&F.every(f=>Math.hypot(f.pos.x-x,f.pos.z-z)>1.5))return[x,z]}return plaetze[ort]},F=[];
  for(const [n,s] of arten){const [x,z]=punkt();F.push(tier(n,x,steh(x,z),z,{s,fern:110,nah:17,wurf:38,schatten:.55,schnell:6}))}
@@ -76,34 +76,24 @@ function rudel(plaetze,arten){
    f.pos.y=steh(f.pos.x,f.pos.z);neige(f,dt,.30)}
   if(da)flieht=0});
 }
-// ---------- Ziegen: grasen, meckern und kommen neugierig naeher. rev = [x0,x1,z0,z1], in dem sie bleiben ----------
-function ziege(name,s,rev,x,z){
- const f=tier(name,x,steh(x,z),z,{s,fern:95,nah:15,wurf:34,schatten:.6,schnell:7}),kitz=s<.75,gut=(x,z)=>x>rev[0]&&x<rev[1]&&z>rev[2]&&z<rev[3]&&frei(x,z);let weg=null,ruft=zuf(4,20),neu=0;
- const meck=()=>{f.spiele('Meck');f.z=1.55;ruft=zuf(kitz?9:16,kitz?24:50);Ton.tier('ziege',f.pos.x,f.pos.z,0,kitz?1.42:name==='ziege'?1.02:.9)};
+// ---------- Kuehe: jede hat ihren Platz (Leckstein, Heuraufe) und geht ab und zu ein Stueck ueber die Weide ----------
+function kuh(name,s,heim){
+ const [hx,hz,hd,tut]=heim,f=tier(name,hx,steh(hx,hz),hz,{s,dreh:hd,fern:95,nah:17,wurf:34,schatten:.95,schnell:4}),gut=(x,z)=>x>WEIDE[0]&&x<WEIDE[1]&&z>WEIDE[2]&&z<WEIDE[3]&&frei(x,z);let weg=null,ruft=zuf(8,40),da=true;f.mund=[.78,.86];
  lebt.push(dt=>{
-  const d=weit(f);if(d>110)return;f.z-=dt;ruft-=dt;neu-=dt;f.tempo=1;const da=d<9&&Math.abs(held.pos.y-f.pos.y)<3;
-  if(da&&neu<0&&!weg&&f.z<1){neu=zuf(9,18);const a=Math.atan2(f.pos.x-held.pos.x,f.pos.z-held.pos.z)+zuf(-.5,.5),p=[held.pos.x+Math.sin(a)*1.5,held.pos.z+Math.cos(a)*1.5];if(d>2&&gut(...p)){weg=p;f.z=9}else if(gut((f.pos.x+p[0])/2,(f.pos.z+p[1])/2)){weg=[(f.pos.x+p[0])/2,(f.pos.z+p[1])/2];f.z=7}}
-  if(weg){if(lauf(f,...weg,(da?1.05:.62)*(.5+.5*f.wurzel.scale.x),dt,{gut,takt:da?1.35:1,dreht:2.4})||f.z<0){weg=null;f.spiele('Idle');f.z=zuf(1,2.5);if(da&&Math.random()<.7)meck()}}
-  else if(f.z<0){const r=Math.random();if(ruft<0&&W.zeit!=='nacht')meck();else if(kitz&&r<.34&&W.zeit!=='nacht'){f.spiele('Huepf');f.z=.74*(1+(Math.random()*2.6|0));f.huepft=f.dreh+zuf(-1,1)}else if(r<.62){f.spiele('Fress');f.z=zuf(4,10)}else if(r<.8){f.spiele('Idle');f.z=zuf(2,6)}else{const a=zuf(0,6.28),l=zuf(1.5,5),p=[f.pos.x+Math.sin(a)*l,f.pos.z+Math.cos(a)*l];if(gut(...p)){weg=p;f.z=9}}}
-  if(f.ziel==='Huepf'){wende(f,f.huepft,dt,4);const x=f.pos.x+Math.sin(f.dreh)*1.1*dt,z=f.pos.z+Math.cos(f.dreh)*1.1*dt;if(gut(x,z)){f.pos.x=x;f.pos.z=z}}
-  else if(!weg&&da&&f.ziel!=='Fress'){const a=Math.atan2(held.pos.x-f.pos.x,held.pos.z-f.pos.z),k=winkel(a-f.dreh);if(Math.abs(k)>.5)wende(f,a-Math.sign(k)*.4,dt,2)}
-  if(d<13&&(f.glocke=(f.glocke??zuf(1,5))-dt*(weg||f.ziel==='Huepf'?3.2:f.ziel==='Fress'?1:.4))<0){f.glocke=zuf(1.4,3.6);Ton.tier('ziegenglocke',f.pos.x,f.pos.z,0,kitz?1.35:1)}
-  f.pos.y=steh(f.pos.x,f.pos.z);neige(f,dt,.26)});
+  const d=weit(f);if(d>110)return;f.z-=dt;ruft-=dt;f.tempo=1;
+  if(weg){if(lauf(f,...weg,.72*s,dt,{gut:(x,z)=>gut(x,z)||Math.hypot(x-hx,z-hz)<1.2,dreht:1.1,nah:.22})||f.z<0){da=Math.hypot(f.pos.x-hx,f.pos.z-hz)<.6;weg=null;f.spiele('Idle');f.z=zuf(1.5,4)}}
+  else{if(da)wende(f,hd,dt,1.6);
+   if(f.z<0){const r=Math.random();
+    if(ruft<0&&W.zeit!=='nacht'){f.spiele('Muh');f.z=2.55;ruft=zuf(35,90);Ton.tier('kuh',f.pos.x,f.pos.z,0,name==='kuh'?1:.9)}
+    else if(!da&&r<.45){weg=[hx,hz];f.z=26}
+    else if(r<.12&&W.zeit!=='nacht'){for(let i=0;i<9&&!weg;i++){const p=[zuf(WEIDE[0]+1.6,WEIDE[1]-1.6),zuf(WEIDE[2]+1.6,WEIDE[3]-1.6)];if(gut(...p))weg=p}f.z=18}
+    else if(da&&r<.75){f.spiele(tut);f.z=zuf(6,16)}else{f.spiele('Idle');f.z=zuf(4,10)}}}
+  if(d<16&&(f.glocke=(f.glocke??zuf(1,6))-dt*(weg?2.6:f.ziel==='Idle'?.35:1))<0){f.glocke=zuf(1.6,4.2);Ton.tier('kuhglocke',f.pos.x,f.pos.z,0,name==='kuh'?1:.86)}
+  f.pos.y=steh(f.pos.x,f.pos.z);neige(f,dt,.7)});
 }
-// ---------- Fledermaeuse: haengen unter der Decke des Stollens. Kommt jemand nah heran, schwirren sie eine Weile hin und her; nachts jagen drei von ihnen draussen am Mundloch ----------
-const MITTE=z=>{let a=null,b=1e9;for(const p of stadt.info.stollen){const d=Math.abs(p[2]-z);if(d<b){b=d;a=p}}return a};
-function fledermaus(x,y,z,i){
- const heim=V(x,y,z),f=tier('fledermaus',x,y,z,{fern:46,nah:9,wurf:9,schatten:0,s:1.75,schnell:18}),a=zuf(0,6.28),q=V(0,0,0),p=V(0,0,0);let t=0,dauer=0,pause=zuf(0,4),u=0,v=1;f.spiele('Haeng');
- const drin=(u,o)=>{const z=-69.4+7.4*Math.cos(u),m=MITTE(z);return o.set(m[0]+.95*Math.sin(u*2+a),m[1]+2.28+.32*Math.sin(u*3.1+a),z)},drau=(u,o)=>o.set(-50+(4.6+i*.8)*Math.cos(u+a),17.6+i*.5+.9*Math.sin(u*1.7+a),-54.2+(2.6+i*.5)*Math.sin(u*1.31+a));
- lebt.push(dt=>{
-  const nachts=W.zeit==='nacht'&&i<3;if(!dauer){pause-=dt;f.pos.copy(heim);f.wurzel.rotation.set(0,f.dreh,0);if(nachts||weit(f)<3.8&&pause<0&&held.pos.y>13){dauer=nachts?1e9:zuf(9,16);t=0;v=(Math.random()<.5?-1:1)*zuf(.55,1);u=Math.sign(v)*Math.acos(klemm((heim.z+69.4)/7.4,-1,1));if(!nachts){Ton.tier('fleder',f.pos.x,f.pos.z);if(!i)Ton.tier('schwirren',f.pos.x,f.pos.z)}}else{f.spiele('Haeng');return}}
-  if(!nachts&&dauer>1e8)dauer=t+4;t+=dt;u+=dt*(nachts?.95+i*.12:v);const w=nachts?drau:drin,k=sanft(0,1.1,t)*(1-sanft(dauer-1.7,dauer,t));w(u,p);w(u+(nachts?.06:.06*Math.sign(v)),q).sub(p);f.pos.lerpVectors(heim,p,k);
-  if(q.lengthSq()>1e-6)wende(f,Math.atan2(q.x,q.z),dt,10);f.wurzel.rotation.set(-Math.atan2(q.y,Math.hypot(q.x,q.z))*.6,f.dreh,.3*Math.sin(u*2+a));f.spiele(k<.12&&t>1?'Haeng':'Flug');f.tempo=nachts?.9:1;if((f.z-=dt)<0){f.z=zuf(1.5,5);Ton.tier('fleder',f.pos.x,f.pos.z)}
-  if(t>=dauer){dauer=0;pause=zuf(6,16);f.dreh=zuf(0,6.28)}});
-}
-// ---------- Hasen: fressen auf der Wiese, hoppeln herum und laufen weg, wenn man naeher kommt ----------
+// ---------- Schneehasen: scharren im Schnee, hoppeln herum und laufen weg, wenn man naeher kommt ----------
 function hase(hx,hz){
- const f=tier('hase',hx,steh(hx,hz),hz,{fern:52,nah:12});let nach=null,flieht=false;const gut=(x,z)=>frei(x,z)&&Math.hypot(x-hx,z-hz)<17;
+ const f=tier('schneehase',hx,steh(hx,hz),hz,{fern:52,nah:12});let nach=null,flieht=false;const gut=(x,z)=>frei(x,z)&&Math.hypot(x-hx,z-hz)<17;
  lebt.push(dt=>{
   f.z-=dt;const d=weit(f);
   if(d<4.6&&!flieht){const a=Math.atan2(f.pos.x-held.pos.x,f.pos.z-held.pos.z);for(const b of [0,.5,-.5,1,-1,1.6,-1.6,2.3,-2.3]){const l=zuf(7,10),x=f.pos.x+Math.sin(a+b)*l,z=f.pos.z+Math.cos(a+b)*l;if(gut(x,z)&&gut((x+f.pos.x)/2,(z+f.pos.z)/2)){nach=[x,z];flieht=true;f.z=4;break}}}
@@ -112,13 +102,33 @@ function hase(hx,hz){
   else if(f.z<0){const r=Math.random();if(r<.52){f.spiele('Fress');f.z=2.4*(1+(Math.random()*2.4|0))}else if(r<.76){f.spiele('Idle');f.z=zuf(2,6)}else{const a=zuf(0,6.28),l=zuf(.8,2.6),x=hx+Math.sin(a)*l,z=hz+Math.cos(a)*l;if(gut(x,z)){nach=[x,z];f.z=5}else f.z=1}}
   f.pos.y=steh(f.pos.x,f.pos.z);neige(f,dt,.35)});
 }
-const WEIDE=[-107,-68.5,30.5,55.5],STUFE=[-36,26,-79,-72.6];
+// ---------- Enten: schwimmen hintereinander ihre Runde in der offenen Rinne neben dem Steg, ab und zu gruendelt eine ----------
+function enten(){
+ const M=[17.5,105],R=[5.2,3.4],ort=s=>[M[0]+Math.cos(s)*R[0]+Math.sin(s*2.3)*.5,M[1]+Math.sin(s)*R[1]],F=['erpel','ente','ente'].map((n,i)=>{const f=tier(n,0,0,0,{fern:60,nah:11,schatten:0});f.s=-i*.17;f.tauch=zuf(6,22);return f});
+ lebt.push(dt=>F.forEach((f,i)=>{
+  const soll=i?F[i-1].s-.17:null;f.tauch-=dt;let v=.05*(i?klemm(1+(soll-f.s)*7,.15,2.4):F.some(q=>q.ziel==='Tauch')?.35:1);
+  if(f.ziel==='Tauch'){v=0;if(f.tauch<0){f.spiele('Swim');f.tauch=zuf(14,36)}}else if(f.tauch<0){f.spiele('Tauch');f.tauch=4.5}else f.spiele(v>.02?'Swim':'Idle');
+  f.s+=v*dt;const [x,z]=ort(f.s),[x1,z1]=ort(f.s+.02);f.pos.set(x,2.188,z);wende(f,Math.atan2(x1-x,z1-z),dt,4)}));
+}
+// ---------- Kinder auf dem Eis: laufen Runden, gleiten und legen sich in die Kurve. Kommt der Forscher nah heran, bremsen sie und winken ----------
+function eislaeufer(name,a,b,s0,v0,ri){
+ const M=[-33,105.4],f=new Figur(name,{fern:95,nah:13,s:1});f.wurf=26;f.schnell=5;f.wurzel.rotation.order='YXZ';f.nah=13;let s=s0,v=v0,phase=zuf(0,4),wink=0,eis=0;tierwelt.kinder.push(f);
+ const ort=s=>[M[0]+Math.cos(s)*(a+Math.sin(s*3)*.7),M[1]+Math.sin(s)*(b+Math.cos(s*2)*.5)];
+ lebt.push(dt=>{
+  const nacht=W.zeit==='nacht'&&!stadt.info.fest;f.sicht=!nacht;if(nacht)return;const d=weit(f);if(d>120)return;phase=(phase+dt)%4.6;wink=d<3.4?Math.min(1,wink+dt*2):Math.max(0,wink-dt*1.2);
+  const [x,z]=ort(s),[x1,z1]=ort(s+.05*ri),l=Math.hypot(x1-x,z1-z)/.05,schub=phase<2.2,soll=d<3.4?0:v0*(schub?1.12:.9);v+=(soll-v)*(1-Math.exp(-dt*(soll<v?1.6:1.1)));s+=ri*v/l*dt;
+  const zu=Math.atan2(x1-x,z1-z),alt=f.dreh,w=wink>.5&&v<.5?Math.atan2(held.pos.x-f.pos.x,held.pos.z-f.pos.z):zu;wende(f,w,dt,4.5);f.pos.set(x,steh(x,z),z);
+  const r=f.wurzel.rotation,k=1-Math.exp(-dt*3),kurve=winkel(f.dreh-alt)/Math.max(dt,.001);r.z+=(klemm(-kurve*v*.10,-.24,.24)+(schub&&v>1?Math.sin(phase*5.7)*.10:0)-r.z)*k;r.x+=((v>1?.12:0)-r.x)*k;
+  if(wink>.5&&v<.6){if(f.ziel!=='Greet'&&f.ziel!=='Idle'||!f.gruss){f.gruss=1;f.spiele('Greet');f.z=2.25}else if((f.z-=dt)<0)f.spiele('Idle')}else{f.gruss=wink>.1?f.gruss:0;f.spiele(schub&&v>.8?'Walk':'Idle');f.tempo=.62}
+  if((eis-=dt)<0&&v>1&&d<30){eis=zuf(.7,1.3);Ton.tier('schlittschuh',f.pos.x,f.pos.z,0,zuf(.9,1.15))}});
+}
+const WEIDE=[90.6,103,18.6,37.4];
 export function tiereBau(h){
- held=h;for(let i=0;i<6;i++)dohle();schwarm(6);
- rudel([[-20,88],[-62,86],[-22,110],[-100,92]],[['reh',1],['reh',.98],['reh',.70]]);rudel([[-98,-58],[-74,-56],[-114,-24],[-112,-74]],[['rehbock',1.04],['reh',1]]);
- for(const q of [['ziege',1,WEIDE,-80,37],['ziege_braun',.98,WEIDE,-76.5,41],['ziege',.56,WEIDE,-78.6,39.4],['ziege_braun',1.02,STUFE,-9,-74.6],['ziege',.97,STUFE,6,-75]])ziege(...q);
- [[-53.48,17.915,-69.4],[-54.08,17.925,-69.36],[-52.83,17.955,-71.2],[-53.63,17.975,-71.24],[-53.3,19.22,-66.2]].forEach((p,i)=>fledermaus(...p,i));
- for(const p of [[-66,100],[-114,8]])hase(...p);
- tier('katze_schlaeft',-21.12,10.465,6.45,{fern:55,nah:9,dreh:1.9,schatten:0});   // auf der Bank vor der Goldschmiede
+ held=h;tierwelt.kinder=[];for(let i=0;i<6;i++)dohle();schwarm(6);
+ rudel([[68,-73],[40,-71],[96,-73],[22,-69]],[['gaemse',1],['gaemse',.95],['gaemse',.62]]);rudel([[-92,-46],[-108,-34],[-78,-52]],[['gaemse',1.04],['gaemse',.96]]);
+ kuh('kuh',1,[91.75,27.05,-Math.PI/2,'Leck']);kuh('kuh_grau',.97,[100.6,30.2,Math.PI/2,'Fress']);kuh('kuh',.93,[100.7,33.1,Math.PI/2,'Fress']);
+ for(const p of [[42,44],[-38,58],[-98,34],[62,-36]])hase(...p);enten();
+ eislaeufer('lea',11.5,5.4,.4,2.5,1);eislaeufer('ida',8.2,3.8,2.6,2.1,1);eislaeufer('emma',9.8,4.7,4.5,2.8,1);
+ tier('katze_schlaeft',-25.4,10.62,20.6,{fern:55,nah:9,dreh:1.9,schatten:0});   // im Siedehaus auf den warmen Saecken
 }
 export function tiereTakt(dt,tempo){rennt=tempo;for(const f of lebt)f(dt)}
