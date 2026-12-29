@@ -2,6 +2,7 @@
 // Hier steht: was beim Ansprechen passiert, wohin der goldene Stern zeigt, die Alltagsfunde, die Truhen und was sich mit den Kapiteln in der Stadt aendert.
 import * as T from 'three/webgpu';
 import {W,U} from './welt.js';
+import {grenze} from './licht.js';
 import {loadCore} from './kern.js';
 import {FENSTER} from './fenster.js';
 import {N,sichern,lies,funde,punkte,fundDazu,urne,teamZurueck} from './stand.js';
@@ -64,11 +65,10 @@ export function stand(){
  fortschrittZeigen([['karte',g.kart+'/'+g.kartN,'Metallkartei'],['mon',g.mon+'/'+g.monN,'Stoffmon gefangen'],['fund',n+'/'+ALLTAG.length,'Alltagsfunde'],['beutel',B.beutel(),'Futterbeutel']]);
  O.labor.hidden=!B.labLabel();gesehen||=N.kap&&N.kap<g.kap?N.kap:g.kap;if(!szene||gesehen===g.kap)stadtbild(gesehen);
 }
-// Die Stadt aendert sich mit jedem geschafften Kapitel (kap = laufendes Kapitel 1 bis 5, 6 = alles geschafft). Der Nebel lichtet sich dabei Stueck fuer Stueck
+// Die Stadt aendert sich mit jedem geschafften Kapitel (kap = laufendes Kapitel 1 bis 5, 6 = alles geschafft). Morgens sinkt dabei die Schattengrenze, bis die Sonne den Markt erreicht
 export const DUNST=[1,1,.74,.52,.33,.17,0];
 function stadtbild(kap){
- const a=spiel.dinge.find(d=>d.id==='aurelius')?.f;stadt.info.kap=kap;for(let k=1;k<=5;k++)wechselSetzen('k'+k,kap>k);U.k1.value=+(kap>1);U.k2.value=+(kap>2);U.gold.value=+(kap>5);U.dunst.value=DUNST[kap];
- if(a&&kap>5&&!a.fertig){a.fertig=1;a.pos.set(72.6,spiel.steh(72.6,53.2),53.2);a.dreh=a.grund=1.3;a.neu=true}                          // Aurelius hilft jetzt Rudi beim Sortieren
+ stadt.info.kap=kap;for(let k=1;k<=5;k++)wechselSetzen('k'+k,kap>k);[U.k1,U.k2,U.k3,U.k4,U.frei].forEach((u,k)=>u.value=+(kap>k+1));U.grenze.value=grenze(W.zeit,kap);W.spiegeln?.();
 }
 // ---------- Etwas ansprechen ----------
 A.tu=async d=>{

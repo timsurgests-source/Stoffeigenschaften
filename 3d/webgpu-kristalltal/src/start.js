@@ -1,13 +1,14 @@
 import * as T from 'three/webgpu';
 import {SunLight} from 'three/addons/lights/SunLight.js';
 import {SunLightNode} from 'three/addons/lights/SunLightNode.js';
-import {W,U,fortschritt} from './welt.js';
-import {ZEITEN} from './licht.js';
+import {positionWorld,vec3} from 'three/tsl';
+import {W,U,sonneAuf,fortschritt} from './welt.js';
+import {ZEITEN,grenze} from './licht.js';
 import {N} from './stand.js';
 import {himmelBau,zeitSetzen,nebelKnoten} from './himmel.js';
 import {schichtenLaden,rauschBild} from './schichten.js';
-import {gelaendeBau,G} from './gelaende.js';
-import {wasserBau,wasser} from './wasser.js';
+import {gelaendeBau,G,sonneFern} from './gelaende.js';
+import {wasserBau,wasser,spiegelNeu} from './wasser.js';
 import {stadtBau,stadt} from './stadt.js';
 import {scanBau,scan,schattenLaden,schattenFertig} from './scan.js';
 import {weit} from './netze.js';
@@ -41,14 +42,16 @@ async function start(){
  const sonne=W.sonne=new SunLight(0xffffff,1);sonne.castShadow=true;sonne.shadow.camera.far=+q.get('sf')||150;sonne.shadow.camera.near=.5;sonne.shadow.mapSize.setScalar(+q.get('sm')||2048);sonne.shadow.normalBias=.04;sonne.shadow.radius=1.6;szene.add(sonne);
  sonne.shadow.autoUpdate=false;let nr=0;W.schattenTakt=1;W.takt.push(()=>{if(nr++%W.schattenTakt===0)sonne.shadow.needsUpdate=true});
  rauschBild();ladeText('Stadt, Berge und Himmel werden geladen …');const ohne=(q.get('ohne')||'').split(','),mit=(n,f,x)=>ohne.includes(n)?0:f(szene,x),kern=mit('spiel',kernLaden);   // ?ohne=stadt,baum,... laesst zum Pruefen Teile weg
- await Promise.all([himmelBau(szene,R),schichtenLaden()]);await Promise.all([gelaendeBau(szene),schattenLaden()]);sonne.shadow._cameras[0].layers.enable(2);sonne.shadow._cameras[1].layers.set(3);   // naher und ferner Schatten zeichnen verschiedene Netze (scan.js)
+ await Promise.all([himmelBau(szene,R),schichtenLaden()]);await Promise.all([gelaendeBau(szene),schattenLaden()]);sonne.colorNode=vec3(U.sonneFarbe).mul(sonneAuf(positionWorld)).mul(sonneFern(positionWorld));   // Schattengrenze des Berges am Morgen
+ sonne.shadow._cameras[0].layers.enable(2);sonne.shadow._cameras[1].layers.set(3);   // naher und ferner Schatten zeichnen verschiedene Netze (scan.js)
  await Promise.all([mit('wasser',wasserBau),mit('stadt',stadtBau),mit('scan',scanBau),mit('baum',baumBau)]);schattenFertig(szene);mit('gras',grasBau);mit('pfuetzen',pfuetzenBau);mit('effekte',effekteBau);if(stadt.info)mit('betrieb',betriebBau);await mit('spiel',spielBau,kern);
  szene.fogNode=nebelKnoten();
- bildBau(R,szene,kam);W.zeitGesetzt=z=>{stimmung(z);B.neustart();figuren.leucht.value=(W.zeit==='nacht'?1.1:.8)/z.belichtung};
+ bildBau(R,szene,kam);W.spiegeln=()=>{W.spiegelt=2};W.takt.push(()=>{if(W.spiegelt&&!--W.spiegelt&&!W.raum)spiegelNeu([gras.gruppe,pfuetzen.gruppe])});   // Spiegelbilder von See und Halle neu aufnehmen
+ W.zeitGesetzt=z=>{stimmung(z);U.grenze.value=q.has('grenze')?+q.get('grenze'):grenze(W.zeit,stadt.info?.kap||1);B.neustart();W.spiegeln();figuren.leucht.value=(W.zeit==='nacht'?1.1:.8)/z.belichtung};
  const zeit=[q.get('zeit'),N.zeit].find(z=>ZEITEN[z])||'morgen';await zeitSetzen(zeit,szene);
  spiel.frei=q.has('kam')||q.has('test')&&!q.has('spiel');if(q.has('kam')){const K=q.get('kam').split(',').map(Number);kam.position.set(K[0],K[1],K[2]);kam.lookAt(K[3],K[4],K[5])}
  let t=performance.now();
- const bild=W.bild=dt=>{W.dt=dt;W.t+=dt;U.zeit.value=W.t;U.dt.value=dt;for(const f of (W.raum||W).takt)f(dt);B.takt();B.kette.render()};   // W.raum = Huettenlabor, wenn man gerade drin ist
+ const bild=W.bild=dt=>{W.dt=dt;W.t+=dt;U.zeit.value=W.t;U.dt.value=dt;for(const f of (W.raum||W).takt)f(dt);B.takt();B.kette.render()};   // W.raum = Salzlabor, wenn man gerade drin ist
  if(q.has('s'))B.pass.setResolutionScale(+q.get('s'));
  Object.assign(window,{weit,ZEITEN,W,T,B,U,G,zeitSetzen,wasser,stadt,scan,gras,baum,pfuetzen,effekte,figuren,spiel,guete,funken,betrieb,O,A,Ton,labor,raum,fang,tierwelt,fahrt});
  if(q.has('test')){if(q.has('stufe'))gueteSetzen(+q.get('stufe'));O.lade.remove();R.info.autoReset=false;window.lauf=async n=>{const z=[];for(let i=0;i<n;i++){const a=performance.now();R.info.reset();bild(1/30);await R.backend.device.queue.onSubmittedWorkDone();z.push(Math.round(performance.now()-a))}return z};window.BEREIT=1;return}
@@ -66,5 +69,5 @@ async function start(){
 oberflaeche();
 fortschritt((a,b)=>ladeStand(.9*a/Math.max(24,b)));
 start().catch(e=>{console.error(e);window.FEHLER=String(e&&e.stack||e);
- if(e.art==='gpu')hinweis('Neuere Software nötig','Das neue Erzberg nutzt die Grafiktechnik WebGPU. Auf dem iPad geht das ab iPadOS 26 in Safari, am Computer in einem aktuellen Chrome oder Edge. Bis dahin kannst du im bisherigen Erzberg spielen: Dein Spielstand ist derselbe.','Einstellungen → Allgemein → Softwareupdate');
+ if(e.art==='gpu')hinweis('Neuere Software nötig','Das neue Kristalltal nutzt die Grafiktechnik WebGPU. Auf dem iPad geht das ab iPadOS 26 in Safari, am Computer in einem aktuellen Chrome oder Edge. Bis dahin kannst du im bisherigen Kristalltal spielen: Dein Spielstand ist derselbe.','Einstellungen → Allgemein → Softwareupdate');
  else hinweis('Das hat nicht geklappt','Beim Laden ist etwas schiefgegangen. Lade die Seite bitte noch einmal neu.',String(e&&e.message||e).slice(0,140))});

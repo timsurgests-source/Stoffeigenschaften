@@ -1,7 +1,7 @@
-// Gelaende: Hoehen, Netz, Bodenmaterial (Schichten mischen nach Hoehe, Naesse, Pfuetzen), fernes Land
+// Gelaende: Hoehen, Netz, Bodenmaterial (Schnee, Eis, Pflaster unter Schnee, Fels in Baendern), Berge rundum
 import * as T from 'three/webgpu';
-import {Fn,If,vec2,vec3,vec4,float,int,texture,mix,max,min,dot,smoothstep,clamp,positionWorld,normalize,dFdx,dFdy,cameraViewMatrix,cameraPosition,select,step,sin,cos,length,abs,varying,struct,attribute,normalWorldGeometry,specularColor,specularColorBlended,specularF90} from 'three/tsl';
-import {U,lade,entpacke} from './welt.js';
+import {Fn,If,fract,floor,hash,pow,vec2,vec3,vec4,float,int,texture,mix,max,min,dot,smoothstep,clamp,positionWorld,normalize,dFdx,dFdy,cameraViewMatrix,cameraPosition,select,step,sin,cos,length,abs,varying,struct,attribute,normalWorldGeometry,specularColor,specularColorBlended,specularF90} from 'three/tsl';
+import {U,sonneAuf,lade,entpacke} from './welt.js';
 import {teilen} from './netze.js';
 import {S,nPack} from './schichten.js';
 async function bildTextur(name,linear=true){
@@ -15,7 +15,7 @@ export function hoehe(x,z){ // Gelaendehoehe am Punkt (ohne Treppen und Bruecken
 }
 export const G={};const Erg=struct({c:'vec3',r:'float',n:'vec3',pf:'float',w:'float',g:'vec3'},'Boden');
 export async function gelaendeBau(szene){
- const [inf,hb,nb,fb,...t]=await Promise.all([lade('gelaende/gelaende.json','json'),entpacke('gelaende/hoehe.bin'),entpacke('gelaende/netz.bin'),entpacke('gelaende/fern.bin'),...['misch0','misch1','misch2','gras'].map(n=>bildTextur(`gelaende/${n}.webp`)),bildTextur('gelaende/schatten.webp')]);
+ const [inf,hb,nb,fb,...t]=await Promise.all([lade('gelaende/gelaende.json','json'),entpacke('gelaende/hoehe.bin'),entpacke('gelaende/netz.bin'),entpacke('gelaende/fern.bin'),...['misch0','misch1','misch2','gras'].map(n=>bildTextur(`gelaende/${n}.webp`)),bildTextur('gelaende/schatten.webp'),bildTextur('gelaende/fern_n.webp'),bildTextur('gelaende/fern_h.webp')]);
  N=inf.n;mn=inf.min;mx=inf.max;const d=new Uint8Array(hb);H=new Float32Array(N*N);
  for(let j=0;j<N;j++){let v=0;for(let i=0;i<N;i++){const q=j*N+i;v=(v+d[q]+(d[N*N+q]<<8))&65535;H[q]=mn+v/65535*(mx-mn)}}
  const B=H.slice();inf.deckel[0].forEach((q,i)=>B[q]=mn+inf.deckel[1][i]/65535*(mx-mn));   // B = gezeichnete Hoehe: ueber dem Stollen liegt der Berg, gegangen wird darunter
@@ -24,7 +24,7 @@ export async function gelaendeBau(szene){
   nt[q*4]=(x/l*.5+.5)*255;nt[q*4+1]=(z/l*.5+.5)*255;nt[q*4+2]=255;nt[q*4+3]=255}
  const nm=new T.DataTexture(nt,N,N);nm.magFilter=T.LinearFilter;nm.minFilter=T.LinearMipmapLinearFilter;nm.generateMipmaps=true;nm.needsUpdate=true;
  const hf=new Uint16Array(N*N);for(let i=0;i<N*N;i++)hf[i]=T.DataUtils.toHalfFloat(H[i]);const ht=new T.DataTexture(hf,N,N,T.RedFormat,T.HalfFloatType);ht.magFilter=ht.minFilter=T.LinearFilter;ht.needsUpdate=true;G.hoeheT=texture(ht);
- G.misch=t.slice(0,3).map(x=>texture(x));G.gras=texture(t[3]);G.schatten=t[4]?texture(t[4]):null;G.normale=texture(nm);G.grasBild=t[3];G.bilder=t;
+ G.misch=t.slice(0,3).map(x=>texture(x));G.gras=texture(t[3]);G.schatten=t[4]?texture(t[4]):null;G.normale=texture(nm);G.fernN=texture(t[5]);G.fernH=texture(t[6]);G.grasBild=t[3];G.bilder=t;
  const mat=bodenMaterial();G.mat=mat;G.kacheln=[];
  // 16 Kacheln
  const g=new T.Group();g.name='Gelaende';let o=0;const u32=new Uint32Array(nb,0,nb.byteLength>>2),u16=new Uint16Array(nb);let by=0;
@@ -33,11 +33,12 @@ export async function gelaendeBau(szene){
   const ge=new T.BufferGeometry();ge.setAttribute('position',new T.BufferAttribute(p,3));ge.setIndex(new T.BufferAttribute(ix,1));ge.computeBoundingSphere();ge.computeBoundingBox();
   const m=new T.Mesh(ge,mat);m.receiveShadow=true;m.castShadow=true;m.matrixAutoUpdate=false;g.add(m);G.kacheln.push(m)});
  szene.add(g);schattenLand(szene);
- // fernes Land mit dem Stufenberg: je Punkt x y z, Wand, Berg
- const [fv,fi,rv]=inf.fern,o1=fv*20+fi*2,o2=o1+rv*12,fg=new T.BufferGeometry(),fp=new T.InterleavedBuffer(new Float32Array(fb.slice(0,fv*20)),5);fg.setAttribute('position',new T.InterleavedBufferAttribute(fp,3,0));fg.setAttribute('berg',new T.InterleavedBufferAttribute(fp,2,3));fg.setIndex(new T.BufferAttribute(new Uint16Array(fb.slice(fv*20,o1)),1));fg.computeVertexNormals();
+ // Berge rundum: Gitterplatz (2 m) und Hoehe je Punkt
+ const [fv,fi,rv,,y0,y1]=inf.fern,o1=fv*6+fi*2,o2=o1+rv*12,fg=new T.BufferGeometry(),fq=new Uint16Array(fb.slice(0,fv*6)),fp=new Float32Array(fv*3);for(let i=0;i<fv;i++){fp[i*3]=fq[i]*2-2048;fp[i*3+1]=y0+fq[fv*2+i]/65535*(y1-y0);fp[i*3+2]=fq[fv+i]*2-2048}
+ fg.setAttribute('position',new T.BufferAttribute(fp,3));fg.setIndex(new T.BufferAttribute(new Uint16Array(fb.slice(fv*6,o1)),1));fg.computeVertexNormals();
  // Randstreifen: 8 m rund um die Karte, mit demselben Material wie der Boden darin
  const rg=new T.BufferGeometry(),rm=new T.Mesh(rg,mat);rg.setAttribute('position',new T.BufferAttribute(new Float32Array(fb.slice(o1,o2)),3));rg.setIndex(new T.BufferAttribute(new Uint16Array(fb.slice(o2)),1));rm.name='Randstreifen';rm.receiveShadow=true;rm.matrixAutoUpdate=false;szene.add(rm);
- const fm=fernMaterial();G.fern=fg;for(const q of Object.values(teilen(fg,(x,z)=>Math.floor(Math.atan2(z,x)*4/Math.PI)))){const m=new T.Mesh(q,fm);m.name='Fern';m.matrixAutoUpdate=false;szene.add(m)}   // acht Himmelsrichtungen
+ const fm=fernMaterial();G.fern=fg;G.fernNetze=[];for(const q of Object.values(teilen(fg,(x,z)=>Math.floor(Math.atan2(z,x)*4/Math.PI)))){const m=new T.Mesh(q,fm);m.name='Fern';m.matrixAutoUpdate=false;szene.add(m);G.fernNetze.push(m)}   // acht Himmelsrichtungen
 }
 // Grobes Gelaende (2 m) nur fuer den fernen Schatten: je Punkt die tiefste Stelle der Umgebung, damit nichts ueber den echten Boden ragt; flaches Land wirft keinen Schatten und fehlt
 function schattenLand(szene){
@@ -46,53 +47,58 @@ function schattenLand(szene){
  for(let j=0;j<n-1;j++)for(let i=0;i<n-1;i++){const a=j*n+i;if(Math.max(hoch[a],hoch[a+1],hoch[a+n],hoch[a+n+1])>.5)ix.push(a,a+n,a+1,a+1,a+n,a+n+1)}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setIndex(ix);const m=new T.Mesh(g,new T.MeshBasicNodeMaterial());m.castShadow=true;m.layers.set(3);m.matrixAutoUpdate=false;m.name='Schatten Land';szene.add(m);
 }
-// Wo stehen Pfuetzen, wo ist das Pflaster nass? (gemeinsam fuer Boden und Spiegelschicht)
+// Wo steht Wasser, wo ist das Pflaster nass? Nur, wo Salz den Schnee getaut hat (gemeinsam fuer Boden und Spiegelschicht)
 export function pfuetzenMaske(p,by,h,pfl,weg,gross,fein){
- const flach=smoothstep(.93,.985,by),senke=smoothstep(.60,.90,fein.r.mul(.52).add(gross.b.mul(.30)).add(gross.r.mul(.18)).add(U.nass.sub(.5).mul(.30))).mul(pfl.add(weg.mul(.55))).mul(flach).toVar();
- return {pf:smoothstep(.02,.16,senke.mul(1.15).sub(h.mul(.62)).sub(.12)).mul(pfl.add(weg)).min(1),nass:max(senke.mul(.85),pfl.mul(U.nass).mul(.55))};
+ const flach=smoothstep(.93,.985,by),senke=smoothstep(.60,.90,fein.r.mul(.52).add(gross.b.mul(.30)).add(gross.r.mul(.18)).add(U.nass.sub(.5).mul(.30))).mul(pfl).mul(flach).toVar();
+ return {pf:smoothstep(.02,.16,senke.mul(1.15).sub(h.mul(.62)).sub(.12)).mul(pfl).min(1),nass:max(senke.mul(.85),pfl.mul(U.nass).mul(.55))};
 }
+// Die Hauptstrasse wird im letzten Kapitel geraeumt und sparsam gestreut (U.frei)
+export const geraeumt=xz=>U.frei.mul(smoothstep(3.5,3.0,abs(xz.x))).mul(smoothstep(19,20.4,xz.y)).mul(smoothstep(80.5,78.6,xz.y));
+// Gesteinsbaender des Salzbergs: rosa Steinsalz, weisser Anhydrit und Kalk, grauer Ton, rotbraunes Haselgebirge, darin feine Lagen. Leicht gekippt, nah und fern gleich
+export const gestein=P=>{const w=S.r.sample(P.xz.mul(1/170)).level(0),y=P.y.add(P.x.mul(.045)).add(w.r.sub(.5).mul(15)).add(S.r.sample(P.xz.mul(1/29)).level(0).g.sub(.5).mul(2.2)).toVar(),q=(x,l)=>S.r.sample(vec2(x,y.div(l))).level(0).toVar(),a=q(.31,34),b=q(.77,34),f=q(.53,9.5);
+ const c=mix(mix(mix(mix(vec3(.330,.325,.340),vec3(.555,.372,.355),smoothstep(.36,.48,a.r)),vec3(.690,.655,.645),smoothstep(.53,.60,a.g)),vec3(.350,.228,.205),smoothstep(.60,.66,b.r)),vec3(.680,.590,.575),smoothstep(.58,.70,f.g).mul(.6)).mul(f.r.sub(.5).mul(.6).add(1));
+ return mix(c,mix(vec3(.395,.385,.385),vec3(.530,.500,.485),a.r).mul(f.r.sub(.5).mul(.25).add(1)),smoothstep(70,185,P.y).mul(.86))};   // oben gehen die Baender in graues Kalkgestein ueber
+// Glitzern: einzelne Eiskristalle im Schnee blitzen beim Vorbeigehen auf. Liefert einen Faktor fuer die Farbe, darum glitzert es nur, wo Licht hinfaellt
+export const glitzern=(p,V,weit)=>{const z=p.xz.mul(34).toVar(),i=floor(z).toVar(),s=i.x.mul(12.9898).add(i.y.mul(78.233)).toVar(),h=k=>fract(sin(s.add(k)).mul(43758.5453)),pk=length(fract(z).sub(vec2(h(1),h(2)).mul(.5).add(.25)));
+ return smoothstep(.30,.08,pk).mul(pow(max(sin(h(3).mul(6.283).add(dot(V,vec3(h(4),h(5),h(6)).sub(.5)).mul(38))),0),24)).mul(step(.80,h(7))).mul(smoothstep(24,8,weit))};
 // --- Boden: liefert Farbe, Rauheit, Welt-Normale fuer einen Weltpunkt. Fels (Schicht 4) wird an steilen Waenden von der Seite belegt, sonst zoege er Streifen
 export function boden(p,basisN,opt={}){
- const xz=p.xz,uv=xz.add(HW).div(HW*2),m=G.misch.map(t=>t.sample(uv).rgb),w=[m[0].r,m[0].g,m[0].b,m[1].r,m[1].g,m[1].b,m[2].r,m[2].g];
+ const xz=p.xz,uv=xz.add(HW).div(HW*2),m=G.misch.map(t=>t.sample(uv).rgb),aus=step(HW-.3,max(abs(p.x),abs(p.z))).mul(smoothstep(.82,.62,basisN.y)),w=[m[0].r,m[0].g,m[0].b,m[1].r,m[1].g,m[1].b,m[2].r,m[2].g].map((x,k)=>k===4?max(x,aus):x.mul(aus.oneMinus()));   // aus: der Streifen am Kartenrand hat keine eigene Mischung
  const i0=int(0).toVar(),i1=int(1).toVar(),w0=float(-1).toVar(),w1=float(-1).toVar();
  w.forEach((x,k)=>{const v=x.toVar();If(v.greaterThan(w0),()=>{w1.assign(w0);i1.assign(i0);w0.assign(v);i0.assign(k)}).ElseIf(v.greaterThan(w1),()=>{w1.assign(v);i1.assign(k)})});
  const gx=dFdx(p).toVar(),gy=dFdy(p).toVar(),dx=gx.xz,dy=gy.xz,wand=basisN.y.lessThan(.80).toVar(),quer=abs(basisN.x).add(S.r.sample(vec2(p.x.add(p.z),p.y).mul(1/2.7)).level(1).g.sub(.5).mul(.62)).greaterThan(abs(basisN.z)).toVar(),seite=v=>select(wand,select(quer,vec2(v.z,v.y.negate()),vec2(v.x,v.y.negate())),v.xz),pf_=seite(p).toVar(),fx=seite(gx).toVar(),fy=seite(gy).toVar();
- const s0=float(1).div(S.meter.element(i0)).toVar(),s1=float(1).div(S.meter.element(i1)).toVar();
- const gross=S.r.sample(xz.mul(1/61)).toVar(),fein=S.r.sample(xz.mul(1/13.7).add(.37)).toVar();
- const weich=mix(1,6,smoothstep(28,80,length(p.sub(cameraPosition)))).toVar(),g0=s0.mul(select(i0.equal(3),weich,float(1))).toVar(),g1=s1.mul(select(i1.equal(3),weich,float(1))).toVar();   // Waldboden: von weitem unscharf, sonst sieht man das Bild sich wiederholen
+ const s0=float(1).div(S.meter.element(i0)).toVar(),s1=float(1).div(S.meter.element(i1)).toVar(),D=p.sub(cameraPosition).toVar(),fern=length(D).toVar();
+ const gross=S.r.sample(xz.mul(1/61)).toVar(),fein=S.r.sample(xz.mul(1/13.7).add(.37)).toVar(),korn=S.r.sample(xz.mul(1/3.3).add(.11)).toVar();
+ const weich=mix(1,5,smoothstep(28,80,fern)).toVar(),g0=s0.mul(select(i0.equal(3),weich,float(1))).toVar(),g1=s1.mul(select(i1.equal(3),weich,float(1))).toVar();   // Waldboden: von weitem unscharf, sonst sieht man das Bild sich wiederholen
  const hole=(t,i,s,g)=>{const f=i.equal(4);return t.sample(select(f,pf_,xz).mul(s)).depth(i).grad(select(f,fx,dx).mul(g),select(f,fy,dy).mul(g))};
  const h0=hole(S.h,i0,s0,g0).r.toVar(),h1=hole(S.h,i1,s1,g1).r.toVar();
- const a0=w0.add(h0.mul(.55)).add(fein.r.sub(.5).mul(.25)),a1=w1.add(h1.mul(.55)),t=smoothstep(-.10,.10,a1.sub(a0)).mul(step(.02,w1)).toVar();
+ const a0=w0.add(h0.mul(.45)).add(fein.r.sub(.5).mul(.25)),a1=w1.add(h1.mul(.45)),t=smoothstep(-.12,.12,a1.sub(a0)).mul(step(.02,w1)).toVar();
  const A=mix(hole(S.a,i0,s0,g0),hole(S.a,i1,s1,g1),t).toVar(),nn=mix(nPack(hole(S.n,i0,s0,g0)),nPack(hole(S.n,i1,s1,g1)),t).toVar(),h=mix(h0,h1,t).toVar();
  const ist=k=>mix(i0.equal(k).toFloat(),i1.equal(k).toFloat(),t);
- const pfl=ist(0).add(ist(7)).toVar(),wiese=ist(1).toVar(),halde=ist(2).toVar(),fels=ist(4).toVar(),kiesel=ist(6).toVar(),weg=ist(5).toVar(),wald=ist(3).toVar();
- const c=A.rgb.toVar(),r=mix(A.a,.95,halde.mul(.5)).toVar(),stark=float(1).toVar();
- // Naturboden: fleckweise dasselbe Bild gedreht und verschoben, dazu grosse Farbflecken; beides gegen sichtbare Wiederholung
- const dr=(v,g)=>vec2(v.y,v.x.negate()).mul(g.mul(.83));c.assign(mix(c,S.a.sample(dr(xz,s0).add(.37)).depth(i0).grad(dr(dx,g0),dr(dy,g0)).rgb,smoothstep(.42,.58,gross.g.mul(.45).add(fein.b.mul(.55))).mul(t.oneMinus()).mul(min(wiese.add(halde).add(wald).add(weg),1))));
- If(fels.greaterThan(.05),()=>{const s=1/17.3;c.assign(mix(c,c.mul(dot(S.a.sample(pf_.mul(s)).depth(int(4)).grad(fx.mul(s),fy.mul(s)).rgb,vec3(.24,.68,.08)).mul(6.6).add(.22)),fels.mul(.75)))});   // grosse Gesteinsbaender ueber den feinen
- c.mulAssign(mix(vec3(.72,.74,.78),vec3(1.26,1.22,1.14),gross.r.mul(.65).add(gross.g.mul(.35))));
- c.assign(mix(c,c.mul(vec3(1.45,1.18,.62)),wiese.mul(smoothstep(.45,.85,gross.b)).mul(.55)));c.mulAssign(mix(vec3(1),vec3(1.50,1.26,.92),wiese));
- // in der Ferne stehen die Halme lichter: dort bekommt der Boden die mittlere Farbe der Halme, sonst wirkt das Gras gepunktet
- const gm=G.gras.sample(uv).rgb,weit=smoothstep(12,48,length(xz.sub(cameraPosition.xz)));
- c.assign(mix(c,mix(vec3(.106,.108,.029),vec3(.178,.144,.056),smoothstep(.40,.80,gross.b).mul(.70).add(.12)),weit.mul(gm.r).mul(.85)));
- c.assign(mix(c,vec3(.27,.215,.105),weit.mul(gm.g).mul(gm.r.oneMinus()).mul(.5)));
- // Naesse: am Wasser und in Senken des Pflasters (die Spiegelung selbst macht pfuetzen.js)
- const ufer=smoothstep(.35,.85,m[2].r),k=pfuetzenMaske(p,basisN.y,h,pfl,weg,gross,fein),pf=k.pf.toVar();
- const nassheit=max(ufer.mul(.9),k.nass).toVar();
- c.mulAssign(mix(1,.50,nassheit));r.assign(mix(r,r.mul(.42),nassheit));
- c.mulAssign(mix(1,.80,pf));r.assign(mix(r,.62,pf));stark.assign(float(1).sub(pf.mul(.80)));
+ const pfl=ist(0).toVar(),schnee=ist(1).toVar(),eis=ist(2).toVar(),wald=ist(3).toVar(),fels=ist(4).toVar(),weg=ist(5).toVar(),kiesel=ist(6).toVar();
+ const c=A.rgb.toVar(),r=float(A.a).toVar(),stark=mix(float(1),float(.55),eis).toVar();
+ // Naturboden: fleckweise dasselbe Bild gedreht und verschoben, gegen sichtbare Wiederholung
+ const dr=(v,g)=>vec2(v.y,v.x.negate()).mul(g.mul(.83));c.assign(mix(c,S.a.sample(dr(xz,s0).add(.37)).depth(i0).grad(dr(dx,g0),dr(dy,g0)).rgb,smoothstep(.42,.58,gross.g.mul(.45).add(fein.b.mul(.55))).mul(t.oneMinus()).mul(min(schnee.add(wald).add(weg).add(eis),1))));
+ c.mulAssign(mix(vec3(.90,.925,.97),vec3(1.05,1.035,1.01),gross.r.mul(.65).add(gross.g.mul(.35))));
+ If(fels.greaterThan(.04),()=>{const s=1/17.3,b=gestein(p).mul(dot(S.a.sample(pf_.mul(s)).depth(int(4)).grad(fx.mul(s),fy.mul(s)).rgb,vec3(.24,.68,.08)).mul(1.5).add(.42));c.assign(mix(c,mix(c,vec3(dot(c,vec3(.24,.68,.08))),.6).mul(b).div(.39),fels))});   // Baender, darueber grosse Flecken
  nn.assign(normalize(vec3(nn.xy.mul(stark).mul(opt.relief??1.15),nn.z)));
- // Herbstlaub liegt lose obenauf, auch auf dem Pflaster: dieselben Blaetter wie im Wald, nur wo ihr Hoehenbild sie zeigt
- const lb=m[2].b.toVar();If(lb.greaterThan(.02),()=>{const s=1/1.7,u=xz.mul(s).add(.21),lx=dx.mul(weich.mul(s)),ly=dy.mul(weich.mul(s)),L=S.a.sample(u).depth(int(3)).grad(lx,ly).toVar(),q=S.h.sample(u).depth(int(3)).grad(lx,ly).r,k=smoothstep(0,.09,q.mul(.55).add(fein.g.mul(.26)).add(gross.a.mul(.16)).add(lb.mul(.40)).sub(.76)).mul(pf.oneMinus()).toVar();c.assign(mix(c,L.rgb.mul(mix(vec3(1.55,1.22,.60),vec3(1.05,.72,.42),gross.g)),k));r.assign(mix(r,.72,k));nn.assign(mix(nn,vec3(L.r.sub(L.g).sub(.12).mul(1.6),L.g.sub(.35).mul(.9),1).normalize(),k.mul(.7)))});
- const B=basisN,Ns=select(quer,vec3(0,nn.y,nn.x),vec3(nn.x,nn.y,0)),N2=normalize(select(wand.and(fels.greaterThan(.5)),B.mul(nn.z).add(Ns),vec3(B.x.add(nn.x.mul(B.y)),B.y.mul(nn.z),B.z.sub(nn.y.mul(B.y)))));
- return {c,r:clamp(r,.03,1),n:N2,h,pfuetze:pf,nass:nassheit,wiese:max(wiese,max(wald,halde).mul(.8)),glut:vec3(0)};
+ const B=basisN,Ns=select(quer,vec3(0,nn.y,nn.x),vec3(nn.x,nn.y,0)),N2=normalize(select(wand.and(fels.greaterThan(.5)),B.mul(nn.z).add(Ns),vec3(B.x.add(nn.x.mul(B.y)),B.y.mul(nn.z),B.z.sub(nn.y.mul(B.y))))).toVar();
+ // Schneedecke: fuellt erst die Fugen des Pflasters, dann deckt sie die Steine zu (misch2.b); auf Felsabsaetzen bleibt Schnee liegen, an den Waenden Flugschnee in den Rissen
+ const d=m[2].b.mul(geraeumt(xz).mul(.93).oneMinus()).toVar(),k=max(smoothstep(0,.20,d.mul(1.28).add(korn.b.sub(.5).mul(.20)).sub(h.mul(.62)).sub(.11)).mul(smoothstep(.01,.05,d)),fels.mul(smoothstep(.56,.74,N2.y.add(fein.g.sub(.5).mul(.34)).sub(h.mul(.16)))).mul(.97)).toVar();
+ If(k.greaterThan(.004),()=>{const q=S.a.sample(xz.mul(1/3.4).add(.13)).depth(int(1)).grad(dx.mul(1/3.4),dy.mul(1/3.4)).rgb;c.mulAssign(mix(1,.74,k.mul(k.oneMinus()).mul(3).min(1)));c.assign(mix(c,q.mul(mix(.95,1.03,gross.g)),k));r.assign(mix(r,.84,k));N2.assign(normalize(mix(N2,normalize(mix(B,N2,.35)),k)))});
+ const weiss=max(k,schnee.add(wald.mul(.6)).add(weg.mul(.5)).min(1)).toVar();
+ // Naesse: am Wasser und auf der gestreuten Strasse
+ const ufer=kiesel.mul(smoothstep(2.9,2.3,p.y)),K=pfuetzenMaske(p,basisN.y,h,pfl.mul(geraeumt(xz)).mul(k.oneMinus()),weg,gross,fein),pf=K.pf.toVar(),nassheit=max(ufer.mul(.9),K.nass).toVar();
+ c.mulAssign(mix(1,.50,nassheit));r.assign(mix(r,r.mul(.42),nassheit));c.mulAssign(mix(1,.80,pf));r.assign(mix(r,.62,pf));
+ If(weiss.greaterThan(.3).and(fern.lessThan(26)),()=>{c.addAssign(vec3(9.,9.3,10.).mul(glitzern(p,D.div(fern),fern)).mul(weiss))});
+ return {c,r:clamp(r,.03,1),n:N2,h,pfuetze:pf,nass:nassheit,wiese:weiss,glut:vec3(0)};
 }
 export function basisNormale(p){const n=G.normale.sample(p.xz.add(HW+.25).div(HW*2+.5)).rg.mul(2).sub(1);return vec3(n.x,n.x.mul(n.x).add(n.y.mul(n.y)).oneMinus().max(.0025).sqrt(),n.y)}
 export const LAMPE=vec3(30,16.5,6.6);           // Farbe x Staerke des Laternenlichts
 // Licht einer Lampe auf einer Flaeche der Farbe c. Gespeichert ist die Wurzel der Beleuchtung. Weiche Obergrenze fuer das zurueckgeworfene Licht, sonst brennen helle Waende neben den Lampen weiss aus
 export const lampLicht=(w,c)=>{const l=w.mul(w),h=l.mul(dot(c,vec3(.3,.6,.1)));return l.div(h.mul(h).mul(1/.033**2).add(1).sqrt())};
-// Laternen leuchten abends und nachts (U.lampen), die Grubenlampen im Stollen immer (U.grube)
-export const lampenAn=P=>mix(U.lampen,U.grube,smoothstep(-61.4,-63.4,P.z).mul(smoothstep(-78,-75.8,P.z)).mul(step(abs(P.x.add(53.2)),5.4)).mul(step(abs(P.y.sub(17)),3.4)));
+// Laternen leuchten abends und nachts (U.lampen), die Grubenlampen in den Stollen und Hallen immer (U.grube)
+export const lampenAn=P=>mix(U.lampen,U.grube,smoothstep(-58.4,-59.8,P.z));
 export const schalenLicht=(em,c,n,P,ao)=>{If(U.blitz.w.greaterThan(.005),()=>{const l=U.blitz.xyz.sub(P).toVar(),d2=dot(l,l);em.addAssign(c.mul(U.blitzFarbe).mul(max(dot(n,l).div(d2.sqrt().add(.01)),0).mul(.9).add(.1)).div(d2.add(2)).mul(U.blitz.w).mul(ao))});   // kurzes helles Licht: Magnesium, Knallgas
  If(U.schale.greaterThan(.005),()=>{   // Feuerschein der grossen Schale auf dem Markt, flackert
  const l=U.schaleOrt.sub(P).toVar(),d2=dot(l,l),t=U.zeit,fl=sin(t.mul(7.3)).mul(.07).add(sin(t.mul(12.7).add(1)).mul(.05)).add(sin(t.mul(3.1)).mul(.06)).add(1);
@@ -100,32 +106,25 @@ export const schalenLicht=(em,c,n,P,ao)=>{If(U.blitz.w.greaterThan(.005),()=>{co
 export function bodenSchatten(p){return G.schatten?G.schatten.sample(p.xz.add(HW).div(HW*2)):vec4(1,0,0,1)}
 function bodenMaterial(){
  const m=new T.MeshStandardNodeMaterial({metalness:0}),p=positionWorld;
- const e=Fn(()=>{const b=boden(p,basisNormale(p)),g=vec3(b.glut).toVar();schalenLicht(g,b.c,b.n,p,float(1));return Erg(b.c,b.r,b.n,b.pfuetze,b.wiese,g)})().toVar(),sl=bodenSchatten(p).toVar();
+ const e=Fn(()=>{const b=boden(p,select(max(abs(p.x),abs(p.z)).greaterThan(HW),normalWorldGeometry,basisNormale(p))),g=vec3(b.glut).toVar();schalenLicht(g,b.c,b.n,p,float(1));return Erg(b.c,b.r,b.n,b.pfuetze,b.wiese,g)})().toVar(),sl=bodenSchatten(p).toVar();
  m.colorNode=e.get('c');m.roughnessNode=e.get('r');m.normalNode=normalize(cameraViewMatrix.mul(vec4(e.get('n'),0)).xyz);m.aoNode=sl.r;m.emissiveNode=e.get('c').mul(sl.g.mul(sl.g)).mul(LAMPE).mul(U.lampen).add(e.get('g'));
- m.setupSpecular=()=>{const g=mix(1,.22,e.get('w'));specularColor.assign(vec3(.04).mul(g));specularColorBlended.assign(vec3(.04).mul(g));specularF90.assign(g)};   // Wiese glaenzt nicht wie eine glatte Flaeche
+ m.setupSpecular=()=>{const g=mix(1,.45,e.get('w'));specularColor.assign(vec3(.04).mul(g));specularColorBlended.assign(vec3(.04).mul(g));specularF90.assign(g)};   // Schnee glaenzt nicht wie eine glatte Flaeche
  return m;
 }
-// Die beiden Feldwege laufen hinter der Karte in Boegen weiter (hier fuer die Baeume, im Bild unten dieselbe Formel)
-export const wegMitte=x=>{const d=Math.abs(x)-HW;return x<0?79.65+24*(1-Math.cos(d/62)):44.5-.067*d-20*(1-Math.cos(d/58))};
-// Fernes Land: Wiesen, bunter Herbstwald, in der Mitte der Stufenberg aus rotem Erz (berg.x = 1 an den Waenden; berg.y = Stufe + Anteil der Wandhoehe, -1 = kein Berg). Nach dem Finale leuchtet eine Goldader quer durch die Stufen
+// Trifft die Sonne die Berge? Gespeichert ist je Tageszeit, wie hoch das Land davor ragt (tan des Winkels)
+export const sonneFern=P=>{const u=P.xz.sub(vec2(-640,-900)).div(1280).toVar(),drin=smoothstep(0,.04,min(min(u.x,u.y),min(u.x.oneMinus(),u.y.oneMinus()))),h=dot(G.fernH.sample(u).rgb,U.fernSonne);return mix(1,smoothstep(-.035,.035,U.sonneTan.sub(h)),drin.mul(smoothstep(126,138,max(abs(P.x),abs(P.z)))))};
+// Berge rundum: Schnee auf den Absaetzen, Fels in Baendern an den Waenden, dunkler Fichtenwald dazwischen
 const hell=c=>dot(c,vec3(.24,.68,.08));
+export const fernWald=xz=>{const a=S.r.sample(xz.mul(1/310)).level(0),b=S.r.sample(xz.mul(1/83)).level(0);return smoothstep(.36,.56,a.r.mul(.5).add(b.g.mul(.5)))};
 function fernMaterial(){
- const m=new T.MeshStandardNodeMaterial({roughness:.95,metalness:0});
- const F=Fn(()=>{const p=positionWorld,b_=varying(attribute('berg','vec2'),'vBerg').toVar(),n=normalWorldGeometry,a=S.r.sample(p.xz.mul(1/310)).toVar(),b=S.r.sample(p.xz.mul(1/74)).toVar(),f=S.r.sample(p.xz.mul(1/19)).toVar(),rand=smoothstep(52,7,max(abs(p.x),abs(p.z)).sub(HW).add(f.r.sub(.5).mul(22))).toVar(),wald=smoothstep(.34,.48,a.r.mul(.7).add(b.g.mul(.3)).add(p.y.mul(.0012))).mul(rand.oneMinus()).toVar();   // rand: 1 direkt hinter dem Randstreifen
-  // Wald: Kronen aus demselben Laubbild, sehr gross gezogen; dunkle Fichten dazwischen
-  const kr=S.a.sample(p.xz.mul(1/27)).depth(int(3)).rgb.toVar(),k=hell(kr),wiese=mix(vec3(.098,.092,.032),vec3(.150,.122,.050),b.r),laub=mix(mix(vec3(.30,.170,.035),vec3(.185,.080,.024),smoothstep(.35,.68,b.b)),vec3(.120,.110,.030),smoothstep(.50,.72,f.g)),nadel=vec3(.024,.034,.018),baum=mix(laub,nadel,smoothstep(.40,.62,b.a.mul(.5).add(f.r.mul(.5)))).mul(k.mul(6.2).add(.12));
-  const qu=abs(n.x).greaterThan(abs(n.z)),uv=select(qu,vec2(p.z,p.y.negate()),vec2(p.x,p.y.negate())).toVar(),f1=S.a.sample(uv.mul(1/43)).depth(int(4)).rgb,f2=S.a.sample(uv.mul(vec2(1/19,1/12))).depth(int(4)).rgb;
-  const st=b_.y.floor(),t=b_.y.sub(st).toVar(),lage=S.r.sample(vec2(st.mul(.137).add(.05),p.x.mul(1/900))).toVar(),fels=f2.mul(hell(f1).mul(5.4).add(.22)).mul(mix(vec3(.80,.84,.90),vec3(1.16,1.0,.88),lage.r)).toVar();
-  const geroell=mix(S.a.sample(p.xz.mul(1/9.7)).depth(int(2)).rgb,S.a.sample(p.xz.mul(1/14)).depth(int(5)).rgb,b.g).toVar(),stufe=mix(geroell,mix(wiese,baum,smoothstep(.46,.58,f.r.mul(.5).add(b.b.mul(.5)))),smoothstep(.42,.58,b.r.mul(.6).add(f.g.mul(.4))).mul(.9));
-  // am Fuss jeder Wand Geroell, an der Oberkante heller Bruch und ein Saum aus Gras
-  const w1=smoothstep(.40,.04,t.add(f.b.sub(.5).mul(.34))),w2=smoothstep(.80,.96,t.add(f.r.sub(.5).mul(.18)));fels.assign(mix(fels,geroell.mul(1.12),w1.mul(.85)));fels.mulAssign(mix(.86,1.22,smoothstep(.25,.95,t)));fels.assign(mix(fels,wiese.mul(1.15),w2.mul(.7)));
-  // am Rand gehen die Boeden der Karte weiter: Anteile der acht Schichten an der Grenze (die Bilder enden dort und halten ihren letzten Wert), Mittelfarbe je Schicht
-  const uv0=p.xz.add(HW).div(HW*2),m0=G.misch[0].sample(uv0).rgb,m1=G.misch[1].sample(uv0).rgb,m2=G.misch[2].sample(uv0).rgb,gm=G.gras.sample(uv0).r,q1=S.r.sample(p.xz.mul(1/61)).toVar(),halme=mix(vec3(.106,.108,.029),vec3(.178,.144,.056),smoothstep(.40,.80,q1.b).mul(.70).add(.12)),nah=vec3(.150,.141,.131).mul(m0.r).add(mix(vec3(.098,.102,.024),halme,gm.mul(.85)).mul(m0.g)).add(vec3(.168,.092,.060).mul(m0.b)).add(vec3(.172,.108,.050).mul(m1.r)).add(vec3(.180,.101,.071).mul(m1.g)).add(vec3(.191,.097,.062).mul(m1.b)).add(vec3(.210,.190,.165).mul(m2.r)).add(vec3(.088,.092,.102).mul(m2.g)).mul(hell(S.a.sample(p.xz.mul(1/3.1)).depth(int(3)).rgb).mul(3.2).add(.62)).mul(mix(.80,1.20,q1.r));
-  const land=mix(mix(mix(wiese,baum,wald),nah,rand),vec3(.165,.140,.118).mul(hell(f2).mul(4.5).add(.35)),smoothstep(.78,.60,n.y)),berg=mix(stufe,fels,smoothstep(.35,.65,b_.x)),dw=abs(p.x).sub(HW).toVar(),mitte=select(p.x.lessThan(0),cos(dw.div(62)).oneMinus().mul(24).add(79.65),float(44.5).sub(dw.mul(.067)).sub(cos(dw.div(58)).oneMinus().mul(20))),weg=smoothstep(4.2,2.4,abs(p.z.sub(mitte)).add(f.b.sub(.5).mul(2.4))).mul(step(0,dw)).mul(smoothstep(620,380,dw)),c=select(b_.y.lessThan(-.5),mix(land,vec3(.191,.097,.062).mul(mix(.80,1.15,b.r)),weg),berg).toVar();
-  // Goldader: schraeg von rechts unten nach links oben, in Stuecken
-  const q=S.r.sample(vec2(p.x,p.y).mul(1/53)).toVar(),q2=S.r.sample(vec2(p.x,p.y).mul(1/17)).toVar(),li=p.x.sub(float(74).sub(p.y.mul(.78)).add(q.r.sub(.5).mul(46)).add(q2.g.sub(.5).mul(15))),br=q2.b.mul(3.0).add(.5),g=smoothstep(br,br.mul(.35),abs(li)).mul(smoothstep(.34,.52,q.b)).mul(b_.x).mul(step(0,b_.y)).toVar();c.assign(mix(c,vec3(.50,.33,.09),g.mul(.7)));
-  return vec4(c,g.mul(sin(U.zeit.mul(.8).add(q2.r.mul(20))).mul(.25).add(.75)))})().toVar();
- m.aoNode=mix(1,bodenSchatten(positionWorld).r,smoothstep(52,7,max(abs(positionWorld.x),abs(positionWorld.z)).sub(HW)));m.colorNode=F.rgb;m.emissiveNode=vec3(1.0,.62,.14).mul(F.a).mul(U.gold).mul(.85);
- m.setupSpecular=()=>{specularColor.assign(vec3(.009));specularColorBlended.assign(vec3(.009));specularF90.assign(.22)};   // sonst glaenzt das Land im Gegenlicht wie eine Strasse
+ const m=new T.MeshStandardNodeMaterial({roughness:.92,metalness:0});
+ const F=Fn(()=>{const p=positionWorld,u=p.xz.sub(vec2(-640,-900)).div(1280).toVar(),drin=smoothstep(0,.03,min(min(u.x,u.y),min(u.x.oneMinus(),u.y.oneMinus()))).toVar(),q=G.fernN.sample(u).rgb.toVar(),nx=q.r.mul(2).sub(1),nz=q.g.mul(2).sub(1),n=normalize(mix(normalWorldGeometry,vec3(nx,nx.mul(nx).add(nz.mul(nz)).oneMinus().max(.01).sqrt(),nz),drin)).toVar(),ao=mix(float(.92),q.b,drin);
+  const b=S.r.sample(p.xz.mul(1/74)).toVar(),f=S.r.sample(p.xz.mul(1/19)).toVar(),qu=abs(n.x).greaterThan(abs(n.z)),uv=select(qu,vec2(p.z,p.y.negate()),vec2(p.x,p.y.negate())).toVar(),f1=hell(S.a.sample(uv.mul(1/43)).depth(int(4)).rgb),f2=S.a.sample(uv.mul(vec2(1/19,1/13))).depth(int(4)).rgb.toVar();
+  const weit=smoothstep(200,900,length(p.sub(cameraPosition))),steil=smoothstep(.80,.60,min(n.y,normalWorldGeometry.y.add(.14)).add(smoothstep(110,300,p.y).mul(.20)).add(f.r.sub(.5).mul(.20)).add(b.b.sub(.5).mul(.10)).sub(f1.sub(.39).mul(.25))).toVar(),fels=f2.div(.39).mul(gestein(p)).mul(f1.mul(1.5).add(.42)).toVar();
+  const wald=fernWald(p.xz).mul(steil.oneMinus()).mul(smoothstep(300,170,p.y.add(f.g.mul(40)))).toVar(),kr=hell(S.a.sample(p.xz.mul(1/23)).depth(int(3)).rgb),schnee=vec3(.735,.765,.815).mul(mix(.92,1.03,b.r)).toVar();
+  const c=mix(mix(schnee,mix(vec3(.095,.115,.115),vec3(.46,.51,.57),smoothstep(.30,.78,kr.add(f.b.sub(.5).mul(.2)))),wald.mul(.86)),mix(fels,schnee,smoothstep(.62,.80,f2.g.mul(.9).add(f.g.mul(.35))).mul(.35)),steil).toVar();
+  return Erg(c,float(.9),n,ao,wald,vec3(0))})().toVar();
+ m.colorNode=F.get('c');m.aoNode=F.get('pf');m.normalNode=normalize(cameraViewMatrix.mul(vec4(F.get('n'),0)).xyz);
+ m.setupSpecular=()=>{specularColor.assign(vec3(.012));specularColorBlended.assign(vec3(.012));specularF90.assign(.25)};   // sonst glaenzt das Land im Gegenlicht wie eine Strasse
  return m;
 }

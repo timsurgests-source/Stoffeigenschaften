@@ -4,7 +4,7 @@ set -eo pipefail; B=$(cd -P "$(dirname "$0")" && pwd); cd "${1:?Arbeitsordner fe
 stadt(){ $PY bau/stadt.py | tail -n 1; (node packen.mjs welt_roh/stadt fertig/stadt.netz .06,.15 & node packen.mjs welt_roh/scan fertig/scan.netz .06,.15 & (node schattennetz.mjs | tail -n 1; node packen.mjs welt_roh/schatten fertig/schatten.netz .10) & wait); $PY bau/karte.py | tail -n 1; }
 L="mira hugo sina jasper ada otto hedda frida rudi aurelius ben lea bodo_hafen tr_e1 tr_e2 tr_e3"; K="rosti kupfi erzi zinki alumi schlacki thermi aurix"; G="rostor kupferon erzgon zinkaron alumax schlackor thermion aurixion"; M="$B/../../models"
 zahl(){ local z=$1; shift; for f in $@; do echo $f:$z; done; }
-gelaende(){ $PY bau/gelaende.py | tail -n 1; (node gelaende_netz.mjs & $PY bau/bach.py | tail -n 1 & $PY bau/gelaende_webp.py & wait); }
+gelaende(){ $PY bau/gelaende.py | tail -n 1; (node gelaende_netz.mjs & $PY bau/gelaende_webp.py & wait); }
 baum(){ $PY bau/baeume.py | tail -n 1; node packen.mjs welt_roh/baum fertig/baum.netz; $PY bau/karte.py | tail -n 1; }
 # Frischer Arbeitsordner: Vorlagen werden einmal geladen und vereinfacht, und die Stadt entsteht zweimal, weil sie die Schatten der Baeume braucht (die Baeume wiederum die Stadt)
 modelle(){ [ -e scan_roh/felge.json ] || { python3 -I bau/hole.py scans; node scans.mjs; }; }

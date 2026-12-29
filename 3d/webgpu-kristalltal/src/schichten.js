@@ -1,10 +1,10 @@
-// Textur-Schichten: 24 gescannte Oberflaechen in zwei komprimierten Textur-Stapeln (Farbe+Rauheit, Normale)
+// Textur-Schichten: gescannte Oberflaechen in zwei komprimierten Textur-Stapeln (Farbe+Rauheit, Normale)
 import * as T from 'three/webgpu';
 import {KTX2Loader} from 'three/addons/loaders/KTX2Loader.js';
 import {texture,uniformArray,vec2,vec3} from 'three/tsl';
 import {W,lade} from './welt.js';
-export const NAMEN=['pflaster','wiese','halde','wald','fels','weg','kiesel','platten','bruch','ziegel','putz_alt','putz','blech','schiefer','schindel','balken','planken','planken_grau','lack','quader','rost','eisen','kupfer','rinde'];
-export const METER=[2.6,2.4,2.2,2.4,5.2,2.6,2.2,2.4,2.4,2.5,3.0,2.0,1.6,2.7,2.6,.9,2.0,1.5,1.2,3.0,2.2,1.5,1.5,.9];   // wie bau/schichten.json
+export const NAMEN=['pflaster','schnee','eis','wald','fels','weg','kiesel','acker','bruch','ziegel','putz_alt','putz','salzfels','schiefer','schindel','balken','planken','planken_grau','lack','quader','rost','eisen','kupfer','rinde','reisig','blockholz'];
+export const METER=[2.4,3.4,5.6,2.4,5.2,2.1,2.2,2.25,2.4,2.5,3,2,3,2.7,2.6,0.9,2,1.5,1.2,3,2.2,1.5,1.5,0.9,2,2.2];   // wie bau/schichten.json
 export const S={};let ktx;
 export function ktxLader(){if(!ktx){ktx=new KTX2Loader().setTranscoderPath(new URL('../webgpu/lib/basis/',document.baseURI).href).setWorkerLimit(4);ktx.detectSupport(W.R)}return ktx}
 export async function ktxBild(name,gewicht=1){const b=await lade(name,'arrayBuffer',gewicht);return new Promise((ok,f)=>ktxLader().parse(b,ok,f))}
@@ -15,7 +15,7 @@ export function stapel(l,farbraum,wrap=true){
 }
 export async function schichtenLaden(){
  const nr=i=>String(i).padStart(2,'0'),alle=(e,n)=>Promise.all([...Array(n).keys()].map(i=>ktxBild(`schicht/${nr(i)}_${e}.ktx2`)));
- const [a,n,h]=await Promise.all([alle('a',24),alle('n',24),alle('h',8)]);
+ const [a,n,h]=await Promise.all([alle('a',NAMEN.length),alle('n',NAMEN.length),alle('h',8)]);
  S.a=texture(stapel(a,T.SRGBColorSpace));S.n=texture(stapel(n,T.NoColorSpace));S.h=texture(stapel(h,T.NoColorSpace));S.meter=uniformArray(METER,'float');
 }
 // Normale aus x (rgb) und y (alpha) auspacken
