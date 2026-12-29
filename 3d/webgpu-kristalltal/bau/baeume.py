@@ -104,13 +104,13 @@ def fichte(seed,H=13.,R=2.9,kb=.45,ton=(.62,.68,.78),lay=1,kacheln=(5,6),dicht=1
         for i in (0,1):karte(ach(H)+v3(0,H-1.15,0),az+i*1.571,1.25,.62,1.52,1.56,.0,int(kacheln[i%len(kacheln)]),1.05)
         aus[f'l{s}']=dict(P=np.array(P),N=np.array(N),UV=np.array(U),T=np.array(T),X=np.array(X),L=np.zeros(nn),Z=np.array(Z),A=np.clip(A,.12,1),I=np.array(I));d=M.daten();Q=d['P'];rel=np.clip((Q[:,1]-kb)/(H-kb),0,1);d['A']=np.where(Q[:,1]<kb+.3,.75,.42+.3*rel);d['Z']=np.clip(Q[:,1]/H,0,1)**1.5*.5;d['X']=np.zeros(len(Q));d['L']=np.zeros(len(Q));aus[f'h{s}']=d
     return aus,H
-def farn(seed,r=.62,ton=(1.,1.,1.),kc=2):             # Farnbueschel: drei bis fuenf gekreuzte Bilder
+def farn(seed,r=.62,ton=(1.,1.,1.),kc=2,karten=(5,2)):   # Halme, kahler Strauch: gekreuzte Bilder, die am Boden stehen
     rng=np.random.default_rng(seed);aus={};e=.004;ku,kv=kc%KA,kc//KA
-    for s,k in enumerate((5,2)):
+    for s,k in enumerate(karten):
         P,N,U,T,X,Z,A,I=[],[],[],[],[],[],[],[];n=0
         for i in range(k):
             az=i*3.14159/k+rng.random()*.4;q=v3(math.cos(az),0,math.sin(az));w=v3(-q[2],0,q[0]);g=r*rng.uniform(.85,1.15);nei=rng.normal()*.18;m=w*rng.normal()*.08
-            for x,y in ((-1,0),(1,0),(1,1),(-1,1)):P.append(q*x*g+v3(0,(y*2*.93-.30)*g,0)+w*nei*y*g+m);N.append(ein(v3(0,1,0)+q*x*.5+w*.3));U.append(((ku+.5+x*.5*(1-2*e))/KA,(kv+1-e-y*(1-2*e))/KH));T.append(np.array(ton)*(1+rng.normal()*.08));X.append(i*47);Z.append(y*.55);A.append(.45+.55*y)
+            for x,y in ((-1,0),(1,0),(1,1),(-1,1)):P.append(q*x*g+v3(0,(y*1.92-.05)*g,0)+w*nei*y*g+m);N.append(ein(v3(0,1,0)+q*x*.5+w*.3));U.append(((ku+.5+x*.5*(1-2*e))/KA,(kv+1-e-y*(1-2*e))/KH));T.append(np.array(ton)*(1+rng.normal()*.08));X.append(i*47);Z.append(y*.55);A.append(.45+.55*y)
             I+=[n,n+1,n+2,n,n+2,n+3];n+=4
         aus[f'l{s}']=dict(P=np.array(P),N=np.array(N),UV=np.array(U),T=np.array(T),X=np.array(X),L=np.zeros(n),Z=np.array(Z),A=np.array(A),I=np.array(I))
     return aus,.8
@@ -149,10 +149,10 @@ def birke(seed,H=11.5,br=2.2,kb=2.6,staemme=1,ton=(1.,1.,1.),kacheln=(0,1),stamm
         for P,E,r,k in teile:holz(M,P,E,r,k,mr,0,rinde,sei,1.45)
         aus[f'h{s}']=holzteil(M,H,.55,Lg,rng);aus[f'l{s}']=haenge(M,rng,waehle(dd),Lg,kr,gr,kacheln,ton,H,kb)
     return aus,H
-# Goldene Birken, goldene Laerchen, dunkle Fichten, Herbststraeucher, Herbstastern, rostbrauner Farn
-ARTEN=dict(birke0=lambda:birke(11),birke1=lambda:birke(23,9.6,1.9,2.0,staemme=2,ton=(1.04,.94,.9)),birke2=lambda:birke(37,13.2,2.5,3.4,ton=(.97,1.05,1.)),laerche0=lambda:fichte(19,13.6,2.6,1.1,(.82,.74,.80),kacheln=(4,),dicht=1.35),fichte0=lambda:fichte(7,12.4,3.0,.35,(.60,.66,.72)),fichte1=lambda:fichte(31,16.5,3.3,2.4,(.54,.60,.66)),
- busch0=lambda:busch(3,1.0,1.35,(1,1,1)),busch1=lambda:busch(9,1.1,1.1,(1.35,.72,.60)),bluete=lambda:busch(15,.62,.72,(.92,.86,.95),kacheln=(7,),gr=.95,dd=.26),farn=lambda:farn(5,ton=(1.,1.,1.)))
-MASSE=dict(birke0=(6.6,5.9),birke1=(5.8,4.9),birke2=(7.6,6.8),laerche0=(7.5,6.8),fichte0=(6.9,6.2),fichte1=(8.8,8.2),busch0=(1.6,.7),busch1=(1.6,.7),bluete=(1.1,.4),farn=(1.,.4))   # Umkugel: Halbmesser, Hoehe der Mitte
+# Verschneite Fichten, Birken mit Raureif, kahle Straeucher mit Reif, verschneite Latschen, Tannengruen mit Beeren (Blumenkaesten), trockene Halme
+ARTEN=dict(birke0=lambda:birke(11,ton=(.50,.50,.51)),birke1=lambda:birke(23,9.6,1.9,2.0,staemme=2,ton=(.49,.50,.51)),birke2=lambda:birke(37,13.2,2.5,3.4,ton=(.50,.51,.52)),fichte0=lambda:fichte(7,12.4,3.0,.35,(.49,.50,.51)),fichte1=lambda:fichte(31,16.5,3.3,1.9,(.48,.49,.50)),fichte2=lambda:fichte(43,6.6,1.9,.10,(.50,.51,.52)),
+ busch0=lambda:farn(5,1.0,(.48,.49,.50),3,(5,3)),busch1=lambda:busch(9,1.1,1.0,(.50,.50,.51),kacheln=(4,)),bluete=lambda:busch(15,.62,.72,(.50,.50,.50),kacheln=(7,),gr=.95,dd=.26),farn=lambda:farn(8,.46,(.52,.50,.48),2,(4,2)))
+MASSE=dict(birke0=(6.6,5.9),birke1=(5.8,4.9),birke2=(7.6,6.8),fichte0=(6.9,6.2),fichte1=(8.8,8.2),fichte2=(3.9,3.3),busch0=(1.6,.8),busch1=(1.6,.7),bluete=(1.1,.4),farn=(.8,.4))   # Umkugel: Halbmesser, Hoehe der Mitte
 def bild(teile,w,px,hoch,breit,y0,licht=None,tafel=None,ss=2,rinde=((.16,.12,.085),(.20,.13,.09))):  # senkrechte Ansicht eines Baums (Bildtafel mit Durchsicht): Farbe, Normale, Verschattung, Deckung
     import cv2;from embreex import rtcore_scene as rs;from embreex.mesh_construction import TriangleMesh;a_,n_=tafel;H,W_=a_.shape[:2]
     P=np.concatenate([t['P'] for t in teile]).astype(np.float32);I=[];o=0
@@ -164,7 +164,7 @@ def bild(teile,w,px,hoch,breit,y0,licht=None,tafel=None,ss=2,rinde=((.16,.12,.08
         if not len(offen):break
         q=s.run(O[offen],D[offen],output=True);tr=q['primID']>=0;offen=offen[tr];f=I[q['primID'][tr]];u,v=q['u'][tr][:,None],q['v'][tr][:,None];mi=lambda B:B[f[:,0]]*(1-u-v)+B[f[:,1]]*u+B[f[:,2]]*v
         uv=mi(UV);ho=hz[f[:,0]]>0;x=np.clip((uv[:,0]*W_).astype(int),0,W_-1);y=np.clip((uv[:,1]*H).astype(int),0,H-1);al=np.where(ho,1.,a_[y,x,3]);ok=al>.45;z=offen[ok];n=mi(N)[ok];n/=np.linalg.norm(n,axis=1,keepdims=True)+1e-9;nn=n_[y,x][ok]*2-1
-        c=np.where(ho[:,None],np.array(rinde[0]),a_[y,x,:3])*mi(T);C[z]=c[ok];K[z]=1;n=np.where(ho[ok][:,None],n,n+(r_*nn[:,:1]+h_*nn[:,1:2])*.5);Na[z]=n/(np.linalg.norm(n,axis=1,keepdims=True)+1e-9);AO[z]=mi(A[:,None])[ok][:,0]*np.where(ho[ok],.6,n_[y,x,2][ok]*.6+.4);b=~ok;O[offen[b]]+=D[offen[b]]*(q['tfar'][tr][b]+.004)[:,None];offen=offen[b]
+        ng=np.cross(P[f[:,1]]-P[f[:,0]],P[f[:,2]]-P[f[:,0]]);ng*=np.sign(ng@w)[:,None];auf=np.clip((ng[:,1]/(np.linalg.norm(ng,axis=1)+1e-9)+.12)/.42,0,1);auf=np.where(ho|(uv[:,1]<.5),1.,auf*auf*(3-2*auf))[:,None];c=np.where(ho[:,None],np.array(rinde[0]),a_[y,x,:3]*auf+(1-auf)*np.array([.040,.062,.056]))*mi(T)*np.where(ho,1.,2.)[:,None];C[z]=c[ok];K[z]=1;n=np.where(ho[ok][:,None],n,n+(r_*nn[:,:1]+h_*nn[:,1:2])*.5);Na[z]=n/(np.linalg.norm(n,axis=1,keepdims=True)+1e-9);AO[z]=mi(A[:,None])[ok][:,0]*np.where(ho[ok],.6,n_[y,x,2][ok]*.6+.4);b=~ok;O[offen[b]]+=D[offen[b]]*(q['tfar'][tr][b]+.004)[:,None];offen=offen[b]
     k=lambda a:cv2.resize(a.astype(np.float32),(px,px),interpolation=cv2.INTER_AREA);w_=k(K.reshape(m,m));t=np.maximum(w_,1e-4);C=k(C.reshape(m,m,3))/t[...,None];Nb=np.stack([Na@r_,Na@h_,Na@w],1);Nb=k(Nb.reshape(m,m,3))/t[...,None];return C,Nb,k(AO.reshape(m,m))/t,w_
 def tafel():
     import cv2;from zweige import lin;a=cv2.imread('roh_tex/zweig_a.png',-1).astype(np.float32)/255;n=cv2.imread('roh_tex/zweig_n.png').astype(np.float32)/255;return np.dstack([lin(a[...,2::-1]),a[...,3]]),n[...,::-1]
@@ -181,34 +181,33 @@ if __name__=='__main__' and len(sys.argv)>1 and sys.argv[1]=='probe':
     import cv2;TF=tafel()
     with Pool(4) as p:e={(n,k):b for n,k,b in p.imap_unordered(_probe,[(n,k) for n in ARTEN for k in (0,1,2) if k<2 or n[:4] in ('birk','laer','fich')],chunksize=1)}
     cv2.imwrite('bl2.png',(np.vstack([np.hstack([e[n,k] for n in l]) for l,q in ((list(ARTEN)[:6],3),(list(ARTEN)[6:]+list(ARTEN)[:2],2)) for k in range(q)])[...,::-1]*255).astype(np.uint8))
-if __name__=='__main__':
+if __name__=='__main__' and 'bilder' not in sys.argv:
     t0=time.time();B=alle();T=[]
     for n in ARTEN:
         a,H=B[n]
         for k in sorted(a):T.append(dict(name=f'{n}_{k}',info=dict(h=H),**a[k]))
         print(n,{k:len(a[k]['I'])//(3 if a[k]['I'].ndim==1 else 1) for k in sorted(a)},end=' | ')
     print();pk.schreib('welt_roh/baum',T);print(round(time.time()-t0,1),'s')
-# --- Standorte: einzelne Birken stehen in plan.BIRKEN (der Boden legt dort Laub aus), Wald in plan.WALD
+# --- Standorte: einzelne Baeume stehen in plan.BAEUME, Wald in plan.WALD, dazu Fichten auf den Absaetzen des Salzbergs
 def standorte():
     import cv2,gzip,plan as p
     h=np.load('welt_roh/h_bild.npy').astype(np.float32);boden=lambda x,z,g=(h.shape[0]-1)/256:float(cv2.remap(h,np.float32([[(x+128)*g]]),np.float32([[(z+128)*g]]),cv2.INTER_LINEAR)[0,0])
-    lies=lambda f:cv2.imread(f'welt_roh/{f}.png').astype(np.float32)/255;m0,m1,m2,gr=lies('misch0'),lies('misch1'),lies('misch2'),lies('gras');px=lambda v:int(np.clip((v+128)*4,0,1023));an=lambda A,x,z:float(A[px(z),px(x)])
-    wiese,halde,wald,fels,erde=m0[...,1],m0[...,0],m1[...,2],m1[...,1],m1[...,0];ab=lambda m:cv2.distanceTransform(m.astype(np.uint8),cv2.DIST_L2,5)/4
-    platz=np.load('welt_roh/platz.npy').copy();ufer=cv2.resize(np.load('welt_roh/ufer.npy').astype(np.float32),(1024,1024));berg=cv2.resize(np.load('welt_roh/berg.npy').astype(np.float32),(1024,1024));frei=ab(platz)
-    # Strassen, Wege und Gleise frei halten (aus dem Plan, die Bodenmischung zeigt auch natuerliche Erde)
-    gx=(np.arange(1024)+.5)/4-128;GX,GZ=np.meshgrid(gx,gx);W_=np.zeros((1024,1024),np.uint8);q8=lambda P:np.round((np.array([(a[0],a[1]) for a in P])+128)*4*8).astype(np.int32)
-    for w in p.WEGE:cv2.polylines(W_,[q8(w['p'] if isinstance(w,dict) and 'p' in w else w['k'])],False,1,max(1,int((w['b']*2)*4)),cv2.LINE_8,3)
-    cv2.polylines(W_,[q8(p.BAHN)],False,1,int(3.4*4),cv2.LINE_8,3)
-    for a in (p.MARKT,p.TERRASSE,p.HUETTENHOF,p.SCHROTTPLATZ):cv2.rectangle(W_,(px(a[0]),px(a[2])),(px(a[1]),px(a[3])),1,-1)
+    lies=lambda f:cv2.imread(f'welt_roh/{f}.png').astype(np.float32)/255;m0,m1,m2=lies('misch0'),lies('misch1'),lies('misch2');px=lambda v:int(np.clip((v+128)*4,0,1023));an=lambda A,x,z:float(A[px(z),px(x)])
+    eis,wald=m0[...,0],m1[...,2];ab=lambda m:cv2.distanceTransform(m.astype(np.uint8),cv2.DIST_L2,5)/4;kl=lambda n:cv2.resize(np.load(f'welt_roh/{n}.npy').astype(np.float32),(1024,1024))
+    platz=np.load('welt_roh/platz.npy').copy();ufer,berg=kl('ufer'),kl('berg');frei=ab(platz)
+    # Strassen, Wege und Gleise frei halten (aus dem Plan)
+    gx=(np.arange(1024)+.5)/4-128;W_=np.zeros((1024,1024),np.uint8);q8=lambda P:np.round((np.array([(a[0],a[1]) for a in P])+128)*4*8).astype(np.int32)
+    for w in p.WEGE:cv2.polylines(W_,[q8(p.kurve(w['p'],8))],False,1,max(1,int((w['b']*2)*4)),cv2.LINE_8,3)
+    cv2.polylines(W_,[q8([a for a in p.BAHN if a[1]>p.MUND])],False,1,int(3.*4),cv2.LINE_8,3)
+    for a in (p.MARKT,(p.GRADIERWERK[0]-3,p.GRADIERWERK[1]+3,p.GRADIERWERK[2]-3,p.GRADIERWERK[3]+3),(60.5,85,5.5,26.5),p.FELD,(5,29,-56,-49)):cv2.rectangle(W_,(px(a[0]),px(a[2])),(px(a[1]),px(a[3])),1,-1)
     strasse=ab(W_==0);hs=cv2.resize(h,(1024,1024),interpolation=cv2.INTER_AREA);gz_,gx_=np.gradient(hs,.25);steil=cv2.GaussianBlur(np.hypot(gx_,gz_),(0,0),2.)
     dach=cv2.resize(np.frombuffer(gzip.decompress(open('fertig/karte.gz','rb').read()),np.uint8)[2*1024*1024:].reshape(512,512),(1024,1024),interpolation=cv2.INTER_NEAREST);haus=ab(dach<8);info=json.load(open('fertig/stadt.json'))
     rng=np.random.default_rng(5);O=[]
     def setz(a,x,z,s=1.,dreh=None,tief=.06):O.append([a,round(x,2),round(boden(x,z)-tief,3),round(z,2),round(s,3),round(float(rng.random()*6.283 if dreh is None else dreh),3)])
-    BAUM=('birk','laer','fich');nah=lambda x,z,d,arten=BAUM:any((o[1]-x)**2+(o[3]-z)**2<d*d and o[0][:4] in arten for o in O);birke_=lambda:'birke%d'%rng.choice(3,p=(.42,.30,.28))
-    def offen(x,z,r=0.):                             # freie Blicke: Hochgras, Tueren, Weide, Stollen, Kessel, Portal
-        if any(math.hypot(x-a,z-b)<c+1.2+r for k in p.HOCHGRAS for a,b,c in p.HOCHGRAS[k]):return False
+    BAUM=('birk','fich');nah=lambda x,z,d,arten=BAUM:any((o[1]-x)**2+(o[3]-z)**2<d*d and o[0][:4] in arten for o in O)
+    def offen(x,z,r=0.):                             # freie Blicke: Tueren, Weide, Stollen, Eisbahn
         if p.WEIDE[0]-r<x<p.WEIDE[1]+r and p.WEIDE[2]-r<z<p.WEIDE[3]+r:return False
-        if -62-r<x<-44+r and -80<z<-50 or cv2.pointPolygonTest(np.float32(p.KESSEL),(float(x),float(z)),True)>-1.5-r:return False
+        if any(abs(x-a)<5+r and p.MUND-5<z<p.MUND+10 for a in (8,-46)):return False
         return all(math.hypot(x-(t[0]+t[3]*3.),z-(t[2]+t[4]*3.))>3.4+r for t in info['tueren'].values())
     # Der gepruefte Wald bleibt stehen (assets/baum.json): Eine kleine Aenderung an der Stadt soll nicht jeden Baum verschieben. NEU=1 wuerfelt ihn neu, danach alle Orte ansehen
     wald_=os.path.join(os.path.dirname(os.path.realpath(__file__)),'..','assets','baum.json')
@@ -216,72 +215,65 @@ def standorte():
         w=json.load(open(wald_))
         for nr,x,_,z,s,dreh,*_ in w['orte']:
             a=w['arten'][nr]
-            if s<{'bluete':.55,'busch1':.4}.get(a,0):continue                             # Pflanzkaesten folgen unten
+            if a=='bluete':continue                                                       # Blumenkaesten folgen unten
             if an(frei,x,z)<.2:print(a,(x,z),'weicht, der Platz ist jetzt bebaut');continue
-            setz(a,x,z,s,dreh,dict(farn=.03,busc=.10,blue=.08).get(a[:4],.06))
+            setz(a,x,z,s,dreh,dict(farn=.03,busc=.10).get(a[:4],.06))
     else:
-        # Birken an Strassen, Plaetzen und in Gaerten (von Hand)
-        for i,(x,z,g) in enumerate(p.BIRKEN):
+        for i,(x,z,g,art) in enumerate(p.BAEUME):    # von Hand gesetzt: 0 Fichte, 1 Birke
             d=(an(frei,x,z),an(haus,x,z),an(strasse,x,z),an(ufer,x,z))
-            if d[0]<.35 or d[1]<.6 or d[3]<.3:print('Birke',i,(x,z),'steht schlecht: frei %.1f Haus %.1f Weg %.1f Ufer %.1f'%d)
-            setz('birke1' if d[1]<2.4 or i%4==1 else 'birke2' if i%5==2 and d[1]>4 else 'birke0',x,z,g*(.72 if d[1]<2.4 else .88))
-        # Wald: Fichten, dazwischen goldene Laerchen und Birken; am Rand junge Baeume. Unter dem Berg mehr Laerchen
-        for nr,(um,dichte) in enumerate(p.WALD):
+            if d[0]<.35 or d[1]<.6 or d[2]<.2 or d[3]<.3:print('Baum',i,(x,z),'steht schlecht: frei %.1f Haus %.1f Weg %.1f Ufer %.1f'%d)
+            setz(('fichte2' if g<.6 else 'fichte0' if g<1.05 else 'fichte1') if art==0 else 'birke1' if d[1]<2.4 or i%4==1 else 'birke2' if i%5==2 and d[1]>4 else 'birke0',x,z,g*(1.7 if art==0 and g<.6 else .9 if art==0 else .82))
+        for nr,(um,dichte) in enumerate(p.WALD):     # Fichtenwald, am Rand junge Baeume und ein paar bereifte Birken
             U=np.array(um,float);ct=np.float32(U);fl=cv2.contourArea(ct);ziel=int(fl/100*dichte);k=0
             for _ in range(ziel*30):
                 x,z=rng.uniform(U[:,0].min(),U[:,0].max()),rng.uniform(U[:,1].min(),U[:,1].max());rand=cv2.pointPolygonTest(ct,(float(x),float(z)),True)
-                if rand<-2.5 or abs(x)>127 or abs(z)>127 or an(wald,x,z)<.22 or an(steil,x,z)>.95 or an(ufer,x,z)<1.5 or an(strasse,x,z)<1.6 or (max(abs(x),abs(z))<119 and an(frei,x,z)<1.) or an(haus,x,z)<3 or not offen(x,z,1.5):continue
-                jung=rand<3.5 and rng.random()<.40
-                if nah(x,z,1.8 if jung else 2.4+1.6*rng.random()):continue
-                r=rng.random();b_=.50 if rand<5 else .16;l_=.34 if nr==4 else .17
-                if jung:setz('fichte0' if r<.45 else birke_() if r<.85 else 'laerche0',x,z,rng.uniform(.28,.60))
-                elif r<b_:setz(birke_(),x,z,rng.uniform(.78,1.12))
-                elif r<b_+l_:setz('laerche0',x,z,rng.uniform(.80,1.15))
-                else:setz('fichte%d'%(an(strasse,x,z)<5 or rng.random()<(.42 if rand<7 else .70)),x,z,rng.uniform(.74,1.10))
+                if rand<-2.5 or abs(x)>127 or abs(z)>127 or an(wald,x,z)<.2 or an(steil,x,z)>.95 or an(ufer,x,z)<1.5 or an(strasse,x,z)<1.6 or (max(abs(x),abs(z))<119 and an(frei,x,z)<1.) or an(haus,x,z)<3 or not offen(x,z,1.5):continue
+                jung=rand<4 and rng.random()<.45
+                if nah(x,z,1.7 if jung else 2.5+1.7*rng.random()):continue
+                if jung:setz('fichte2',x,z,rng.uniform(.40,1.05))
+                elif rng.random()<(.16 if rand<5 else .04):setz('birke%d'%rng.integers(3),x,z,rng.uniform(.75,1.05))
+                else:setz('fichte%d'%(rng.random()<(.42 if rand<7 else .66)),x,z,rng.uniform(.72,1.12))
                 k+=1
                 if k>=ziel:break
             print('Wald',nr,k,'von',ziel)
-        # Pionierbirken und kleine Laerchen auf den Stufen des Bergs und am Hang ueber der Bahn
-        k=0
-        for _ in range(9000):
-            x,z=rng.uniform(-126,126),rng.uniform(-127,-52);r=rng.random();s=rng.uniform(.20,.62)
-            if (an(berg,x,z)<.5 and an(wiese,x,z)+an(erde,x,z)*.5<.5) or an(steil,x,z)>.55 or an(ufer,x,z)<1.6 or an(strasse,x,z)<2.2 or an(frei,x,z)<.9 or an(haus,x,z)<3 or not offen(x,z,1.) or nah(x,z,3.4+3*rng.random()) or math.sin(x*.11+1.3)*math.sin(z*.13)+.4*math.sin(x*.31+z*.23)<-.1:continue
-            setz(birke_() if r<.66 else 'laerche0' if r<.88 else 'fichte0',x,z,s);k+=1
-            if k>=95:break
-        print('Pioniere',k)
-        # Farn im Wald, Straeucher an Raendern und Haeusern, Herbstastern an Hauswaenden und auf der Halde
+        k=0                                          # Salzberg: Fichten auf den Absaetzen, in Gruppen
+        for _ in range(12000):
+            x,z=rng.uniform(-126,126),rng.uniform(-127,-50);s=rng.uniform(.34,.95)
+            if an(berg,x,z)<1. or an(steil,x,z)>.62 or an(frei,x,z)<.9 or an(strasse,x,z)<1.6 or not offen(x,z,1.) or nah(x,z,2.6+2.6*rng.random()) or math.sin(x*.11+1.3)*math.sin(z*.13)+.4*math.sin(x*.31+z*.23)<-.18:continue
+            setz('fichte2' if s<.5 else 'fichte%d'%(rng.random()<.3),x,z,s*(1.7 if s<.5 else 1.));k+=1
+            if k>=130:break
+        print('Fichten am Salzberg',k)
         def streu(a,n,ab_,x0,x1,z0,z1,ok,s0,s1,tief=.05,arten=None):
             k=0
             for _ in range(n*60):
                 x,z=rng.uniform(x0,x1),rng.uniform(z0,z1)
-                if an(frei,x,z)<.35 or an(ufer,x,z)<.5 or an(steil,x,z)>.9 or not ok(x,z) or nah(x,z,ab_,arten or (a[:4],)):continue
+                if an(frei,x,z)<.35 or an(ufer,x,z)<.5 or an(steil,x,z)>.8 or an(strasse,x,z)<.35 or not ok(x,z) or nah(x,z,ab_,arten or (a[:4],)):continue
                 setz(a,x,z,rng.uniform(s0,s1),tief=tief);k+=1
                 if k>=n:break
             print(a,k,'von',n);return k
         TP=np.array([(o[1],o[3]) for o in O if o[0][:4] in BAUM]);bei=lambda x,z:float(np.sqrt(((TP-(x,z))**2).sum(1).min()))
-        streu('farn',230,.9,-124,124,-124,126,lambda x,z:an(wald,x,z)>.45 and an(strasse,x,z)>.35 and .5<bei(x,z)<3.2,.75,1.35,.03)
-        for a,mal,s in (('busch0',84,(.55,1.2)),('busch1',62,(.5,1.1))):streu(a,mal,1.9,-118,118,-112,112,lambda x,z:an(strasse,x,z)>.9 and an(wiese,x,z)>.35 and offen(x,z,.3) and (an(haus,x,z)<2.6 or 1.2<bei(x,z)<3.4) and rng.random()<.6,*s,tief=.10,arten=('busc','blue'))
-        streu('bluete',70,1.3,-100,100,-66,84,lambda x,z:an(strasse,x,z)>.35 and .5<an(haus,x,z)<1.9 and an(wiese,x,z)>.30 and offen(x,z,.2),.6,1.05,.08,('blue','busc'))
-    for i,(x,y,z,g) in enumerate(json.load(open('welt_roh/kaesten.json'))):          # Pflanzkaesten: Astern, dazwischen kleine rote Straeucher
-        for d in (-.27,.27):setz('bluete' if (i+(d>0))%3 else 'busch1',x+(d if g==90 else 0),z+(d if g==0 else 0),.50 if (i+(d>0))%3 else .27,tief=-.33)
+        for a,mal,s in (('busch0',96,(.55,1.15)),('busch1',84,(.45,1.0))):streu(a,mal,1.9,-122,122,-112,96,lambda x,z:an(strasse,x,z)>.9 and offen(x,z,.3) and (an(haus,x,z)<2.8 or 1.2<bei(x,z)<4.2) and rng.random()<.6,*s,tief=.12,arten=('busc',))
+        streu('farn',170,1.,-122,122,-110,96,lambda x,z:offen(x,z,.1) and (an(haus,x,z)<2.2 or an(ufer,x,z)<4 or bei(x,z)<2.6),.7,1.35,.04)
+    for i,(x,y,z,g) in enumerate(json.load(open('welt_roh/kaesten.json'))):          # Blumenkaesten: Tannengruen mit roten Beeren
+        for d in (-.27,.27):O.append(['bluete',round(x+(d if g==90 else 0),2),round(y+.10,3),round(z+(d if g==0 else 0),2),round(float(rng.uniform(.40,.50)),3),round(float(rng.random()*6.283),3)])
     L=info['lampen'];aus=[]
     for o in O:
         d=sorted(((l[0]-o[1])**2+(l[1]-o[2]-2.)**2+(l[2]-o[3])**2,l) for l in L)[0];aus.append(o+([*d[1][:3],d[1][3] if len(d[1])>3 else 1.] if d[0]<15*15 else [0,0,0,0]))
     # weicher Schatten unter Kronen fuer den Boden; Staemme fuer die Laufkarte
-    S=np.ones((1024,1024),np.float32);KR=dict(birk=2.5,laer=2.4,fich=2.7,farn=.55)
+    S=np.ones((1024,1024),np.float32);KR=dict(birk=2.3,fich=2.7,farn=.4)
     for o in O:
-        r=KR.get(o[0][:4],.95)*o[4];x,z=o[1],o[3];a,b=np.clip([int((x-r*2+128)*4),int((x+r*2+128)*4)+1],0,1024);c,d=np.clip([int((z-r*2+128)*4),int((z+r*2+128)*4)+1],0,1024);X,Z=np.meshgrid(gx[a:b],gx[c:d]);dd=((X-x)**2+(Z-z)**2)/r**2;S[c:d,a:b]*=1-((.46 if o[0][:4]=='fich' else .28)*np.exp(-dd*.9)+(.35*np.exp(-dd*22) if o[0][:4] in BAUM else 0))
-    np.save('welt_roh/baumschatten.npy',np.maximum(S,.30));json.dump([[o[1],o[3],round({'birk':.17,'laer':.20,'fich':.24}[o[0][:4]]*o[4]+.04,2)] for o in O if o[0][:4] in BAUM]+[[o[1],o[3],round(.42*o[4],2)] for o in O if o[0][:4]=='busc' and o[4]>.8],open('welt_roh/staemme.json','w'));return aus,(np.minimum(frei,haus)>.6)
+        r=KR.get(o[0][:4],.95)*o[4];x,z=o[1],o[3];a,b=np.clip([int((x-r*2+128)*4),int((x+r*2+128)*4)+1],0,1024);c,d=np.clip([int((z-r*2+128)*4),int((z+r*2+128)*4)+1],0,1024);X,Z=np.meshgrid(gx[a:b],gx[c:d]);dd=((X-x)**2+(Z-z)**2)/r**2;S[c:d,a:b]*=1-((.46 if o[0][:4]=='fich' else .16)*np.exp(-dd*.9)+(.35*np.exp(-dd*22) if o[0][:4] in BAUM else 0))
+    np.save('welt_roh/baumschatten.npy',np.maximum(S,.30));json.dump([[o[1],o[3],round({'birk':.17,'fich':.24}[o[0][:4]]*o[4]+.04,2)] for o in O if o[0][:4] in BAUM]+[[o[1],o[3],round(.42*o[4],2)] for o in O if o[0][:4]=='busc' and o[4]>.8],open('welt_roh/staemme.json','w'));return aus,(np.minimum(frei,haus)>.6)
 def karte(O,frei):
     import cv2;h=cv2.resize(np.load('welt_roh/h.npy'),(1024,1024)).astype(np.float32);sch=np.clip(.72+cv2.Sobel(h,cv2.CV_32F,1,0,ksize=3)*.5,.35,1.1);m0,m1,m2=(cv2.imread(f'welt_roh/misch{i}.png').astype(np.float32)/255 for i in range(3));F=dict(p=(m0[...,2],(150,150,160)),w=(m0[...,1],(90,170,120)),a=(m0[...,0],(95,95,100)),f=(m1[...,2],(60,110,80)),s=(m1[...,1],(120,125,130)),g=(m1[...,0],(140,190,210)),pl=(m2[...,1],(185,190,195)))
     m=(sum(a[...,None]*np.array(f,np.float32) for a,f in F.values())*sch[...,None]).clip(0,255).astype(np.uint8);m[~frei]=(m[~frei]*.45).astype(np.uint8);q=lambda v:int((v+128)*4)
-    FA=dict(birke0=(40,215,250),birke1=(30,185,255),birke2=(70,235,240),laerche0=(20,130,240),fichte0=(60,120,30),fichte1=(35,85,20),busch0=(70,150,190),busch1=(60,90,200),bluete=(220,90,230),farn=(60,120,190));RA=dict(birk=2.3,laer=2.3,fich=2.4,farn=.5)
+    FA=dict(birke0=(40,215,250),birke1=(30,185,255),birke2=(70,235,240),fichte0=(60,120,30),fichte1=(35,85,20),fichte2=(90,160,60),busch0=(70,150,190),busch1=(60,90,200),bluete=(60,60,230),farn=(60,120,190));RA=dict(birk=2.3,fich=2.4,farn=.5)
     for o in O:cv2.circle(m,(q(o[1]),q(o[3])),max(2,int(RA.get(o[0][:4],1)*o[4]*4)),FA[o[0]],-1 if o[0][:4] in ('farn','busc','blue') else 2)
     cv2.imwrite('baumkarte.png',m)
-if __name__=='__main__':
+if __name__=='__main__' and 'bilder' not in sys.argv:
     O,frei=standorte();json.dump(dict(arten=list(ARTEN),masse=[MASSE[a] for a in ARTEN],orte=[[list(ARTEN).index(o[0]),*o[1:]] for o in O]),open('fertig/baum.json','w'),separators=(',',':'));karte(O,frei);from collections import Counter;print(Counter(o[0] for o in O))
 # --- Bilder: Rinde und ferne Baeume (flache Tafeln)
-def rinde():                                         # rinde0 = weisse Birkenrinde (Schicht 23 aus schichten.py); rinde1 (Nadelbaeume) kommt aus dem Salzhafen
+def rinde():                                         # rinde0 = weisse Birkenrinde (Schicht 23 aus schichten.py); rinde1 (Nadelbaeume) kommt aus dem gemeinsamen Ordner
     import cv2
     for t in 'an':cv2.imwrite(f'roh_tex/rinde0_{t}.png',cv2.resize(cv2.imread(f'roh_tex/23_{t}.png',-1),(512,512),interpolation=cv2.INTER_AREA))
 def _fern(x):
@@ -290,7 +282,7 @@ def _fern(x):
 if __name__=='__main__' and len(sys.argv)>1 and sys.argv[1]=='bilder':
     import cv2;from zweige import ablegen;TF=tafel()
     rinde()
-    X=list(enumerate([('birke0',(0,.05,1)),('fichte1',(0,.05,1)),('laerche0',(1,.05,.2)),('birke1',(0,.05,1)),('fichte0',(.7,.05,-.7)),('birke2',(0,.05,1)),('laerche0',(-.6,.05,-.8)),('birke0',(-1,.05,.3))]))
+    X=list(enumerate([('fichte0',(0,.05,1)),('fichte1',(0,.05,1)),('fichte0',(1,.05,.2)),('fichte1',(.7,.05,-.7)),('fichte2',(0,.05,1)),('fichte1',(-1,.05,.3)),('fichte0',(-.6,.05,-.8)),('birke0',(0,.05,1))]))
     with Pool(4) as p:B=sorted(p.imap_unordered(_fern,X),key=lambda b:b[0])
     ablegen([b[:5] for b in B],'roh_tex/fern');z=cv2.imread('roh_tex/zweig_n.png');cv2.imwrite('roh_tex/zweig_n2.png',cv2.resize(z,(1024,512),interpolation=cv2.INTER_AREA))
     J=[dict(ein='roh_tex/zweig_a.png',aus='ktx/baum/zweig_a.ktx2',art='farbe',q=190),dict(ein='roh_tex/zweig_n2.png',aus='ktx/baum/zweig_n.ktx2',art='daten',q=170),dict(ein='roh_tex/fern_a.png',aus='ktx/baum/fern_a.ktx2',art='farbe',q=200),dict(ein='roh_tex/fern_n.png',aus='ktx/baum/fern_n.ktx2',art='daten',q=150)]

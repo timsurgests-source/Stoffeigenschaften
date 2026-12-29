@@ -10,7 +10,7 @@ baum(){ $PY bau/baeume.py | tail -n 1; node packen.mjs welt_roh/baum fertig/baum
 modelle(){ [ -e scan_roh/felge.json ] || { python3 -I bau/hole.py scans; node scans.mjs; }; }
 moebel(){ [ -e roh_labor/12_m.png ] || { python3 -I bau/hole.py labor; LISTE=bau/labor_scans.json node scans.mjs; $PY bau/labor_tex.py; }; }
 laub(){ mkdir -p alt roh_tex ktx/baum; for t in a n; do [ -e alt/zweig_$t.png ] || node bau/pruefung/ktx_lesen.mjs "$B/../../webgpu-glutheim/assets/baum/zweig_$t.ktx2=alt/zweig_$t.png"; done   # Fichte, Farn und Strauch: Bilder aus Glutheim
- [ -e roh_tex/23_n.png ] || { python3 -I bau/hole.py 1k sakura_bark; NUR=rinde $PY bau/schichten.py; }; $PY bau/zweige.py erzberg; $PY bau/baeume.py bilder; (for i in 0 1 2; do node ktx.mjs auftrag_baum.json $i/3 & done; wait); }
+ [ -e roh_tex/23_n.png ] || { python3 -I bau/hole.py 1k sakura_bark; NUR=rinde $PY bau/schichten.py; }; $PY bau/zweige.py kristalltal; $PY bau/baeume.py bilder; (for i in 0 1 2; do node ktx.mjs auftrag_baum.json $i/3 & done; wait); }
 stadt_ganz(){ stadt; [ -e welt_roh/baumschatten.npy ] || { baum; stadt; }; }
 case "$2" in
  gelaende) modelle; gelaende; stadt_ganz;;

@@ -235,13 +235,13 @@ def horizont(y,az,schritt,weit):                 # groesster Steigungswinkel (ta
 for a_ in range(0,360,30):ao+=1/(1+np.maximum(horizont(yq,a_,1.25,90),0)**2)/12
 hw=[horizont(yq,a_,1.25,900) for a_ in SONNE_AZ]
 cv2.imwrite(f'{Z}/fern_n.png',np.dstack([ao*255,(-gz/l_*.5+.5)*255,(-gx/l_*.5+.5)*255]).clip(0,255).astype(np.uint8));cv2.imwrite(f'{Z}/fern_h.png',cv2.resize(np.dstack([hw[2],hw[1],hw[0]]).clip(0,1)*255,(512,512),interpolation=cv2.INTER_AREA).astype(np.uint8))
-# Randstreifen: setzt den feinen Boden 8 m weit fort (je Meter ein Querschnitt), aussen genau auf den Kanten des Rasters. An der Grenze haengt eine Schuerze herunter, damit kein Spalt offen bleibt
-RA=H+8.;q=np.arange(-H,H);rx=np.r_[q,q*0+H,-q,q*0-H];rz=np.r_[q*0-H,q,q*0+H,-q];n_=len(rx);w=np.array([H,H+1.5,H+4,RA])[:,None]/H;QX,QZ=w*rx,w*rz;QY=alles(Feld(QX.ravel(),QZ.ravel()))[0].reshape(QX.shape);i0,i1=int((2048-RA)/2),int((2048+RA)/2)
-ax=np.where(np.abs(rz)>=np.abs(rx),np.where(rz<0,np.interp(QX[3],gf,fy[i0]),np.interp(QX[3],gf,fy[i1])),np.where(rx<0,np.interp(QZ[3],gf,fy[:,i0]),np.interp(QZ[3],gf,fy[:,i1])));nah_=grenze(bild,rx,rz)
-QY+=(ax-QY[3])*((w*H-H)/8)**2+(nah_-QY[0])*(1-(w*H-H)/8)**2;QX=np.vstack([rx,rx,QX]);QZ=np.vstack([rz,rz,QZ]);QY=np.vstack([nah_-.004,nah_-1.6,QY]);QY[2]=nah_-.012;K=[]
+# Randstreifen: setzt den feinen Boden 8 m weit fort (alle 0,5 m ein Querschnitt), aussen genau auf den Kanten des Rasters. An der Grenze haengt eine Schuerze herunter, damit kein Spalt offen bleibt
+RA=H+8.;q=np.arange(-H,H,.5);rx=np.r_[q,q*0+H,-q,q*0-H];rz=np.r_[q*0-H,q,q*0+H,-q];n_=len(rx);w=np.array([H,H+2.5,RA])[:,None]/H;QX,QZ=w*rx,w*rz;QY=alles(Feld(QX.ravel(),QZ.ravel()))[0].reshape(QX.shape);i0,i1=int((2048-RA)/2),int((2048+RA)/2)
+ax=np.where(np.abs(rz)>=np.abs(rx),np.where(rz<0,np.interp(QX[2],gf,fy[i0]),np.interp(QX[2],gf,fy[i1])),np.where(rx<0,np.interp(QZ[2],gf,fy[:,i0]),np.interp(QZ[2],gf,fy[:,i1])));nah_=grenze(bild,rx,rz)
+QY+=(ax-QY[2])*((w*H-H)/8)**2+(nah_-QY[0])*(1-(w*H-H)/8)**2;QX=np.vstack([rx,rx,QX]);QZ=np.vstack([rz,rz,QZ]);QY=np.vstack([nah_-.004,nah_-1.6,QY]);QY[2]=nah_-.012;K=[]
 for i in range(n_):
     j=(i+1)%n_;K+=[i,n_+i,j,j,n_+i,n_+j]
-    for r_ in (2,3,4):a,b_,c_,d_=r_*n_+i,r_*n_+j,(r_+1)*n_+i,(r_+1)*n_+j;K+=[a,b_,c_,b_,d_,c_]
+    for r_ in (2,3):a,b_,c_,d_=r_*n_+i,r_*n_+j,(r_+1)*n_+i,(r_+1)*n_+j;K+=[a,b_,c_,b_,d_,c_]
 RV=np.stack([QX.ravel(),QY.ravel(),QZ.ravel()],1);RV.astype(np.float32).tofile(f'{Z}/rand_v.bin');np.array(K).astype(np.uint16).tofile(f'{Z}/rand_i.bin');np.save(f'{Z}/rand_v.npy',RV);np.save(f'{Z}/rand_i.npy',np.array(K));print('Randstreifen',len(K)//3,'Dreiecke')
 # --- Vorschau: Relief mit Farben
 F_=np.array([[.42,.40,.38],[.88,.91,.97],[.60,.78,.88],[.55,.58,.55],[.62,.44,.40],[.72,.74,.78],[.40,.38,.36],[.62,.58,.55]]);c=np.einsum('khw,kc->hwc',b,F_);c=mix(c,np.array([.90,.93,.98]),(np.clip(decke,0,1)*(b[1]<.5))[...,None]*.85);c=c*(1-hafer[...,None]*.6)+hafer[...,None]*np.array([.85,.55,.65])*.6

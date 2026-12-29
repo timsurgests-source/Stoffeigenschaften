@@ -16,7 +16,7 @@ class F:                                # Rahmen: Ursprung + Achsen u (rechts), 
     def ab(s,u,v,w=0):return F(s.p(u,v,w),s.u,s.v,s.w)
     def dreh(s,g):c,n=math.cos(math.radians(g)),math.sin(math.radians(g));return F(s.o,s.u*c+s.w*-n if 0 else s.u*c-s.w*n,s.v)
 class Netz:
-    def __init__(s):s.P=[];s.N=[];s.UV=[];s.L=[];s.T=[];s.X=[];s.I=[];s.n=0;s.rng=np.random.default_rng(1);s.off=(0.,0.);s.da=[]
+    def __init__(s):s.P=[];s.N=[];s.UV=[];s.L=[];s.T=[];s.X=[];s.I=[];s.Z=[];s.n=0;s.rng=np.random.default_rng(1);s.off=(0.,0.);s.da=[];s.trocken=0.   # trocken = 1: hier bleibt kein Schnee liegen (Innenraeume, warme Dinge)
     def neu(s,p,r=.1):       # True, wenn hier noch keiner steht (Eckstein, Pfeiler): zwei gleiche Teile ineinander wuerden flimmern
         if any(math.hypot(p[0]-q[0],p[2]-q[2])<r and abs(p[1]-q[1])<1 for q in s.da):return False
         s.da.append(p);return True
@@ -24,7 +24,7 @@ class Netz:
         P=np.asarray(P,float);k=len(P);N=np.asarray(N,float);N=np.broadcast_to(N,(k,3)) if N.ndim==1 else N
         if not np.any(UV):a=ein(kr3((0,1,0) if abs(N[0][1])<.9 else (0,0,1),N[0]));UV=np.c_[P@a,-(P@kr3(N[0],a))]   # ohne Musterkoordinaten wuerfelt die Grafikkarte das Licht aus
         if isinstance(layer,str) and layer in STAHL:extra=STAHL[layer] if np.isscalar(extra) and not extra else extra;layer='rost';UV=np.asarray(UV,float)+((s.n*.6180339)%9,(s.n*.4142135)%9)   # jedes Teil an einer anderen Stelle des Musters
-        s.P.append(P);s.N.append(N);s.UV.append(np.asarray(UV,float));s.L.append(np.full(k,ID[layer] if isinstance(layer,str) else layer));s.T.append(np.broadcast_to(np.asarray(tint,float),(k,3)));s.X.append(np.full(k,extra) if np.isscalar(extra) else extra);s.I.append(np.asarray(I).reshape(-1,3)+s.n);s.n+=k
+        s.P.append(P);s.N.append(N);s.UV.append(np.asarray(UV,float));s.L.append(np.full(k,ID[layer] if isinstance(layer,str) else layer));s.T.append(np.broadcast_to(np.asarray(tint,float),(k,3)));s.X.append(np.full(k,extra) if np.isscalar(extra) else extra);s.Z.append(np.full(k,float(s.trocken)));s.I.append(np.asarray(I).reshape(-1,3)+s.n);s.n+=k
     def quad(s,a,b,c,d,layer,tint=(1,1,1),uv=None,extra=0,teil=0,off=None): # a unten links, b unten rechts, c oben rechts, d oben links (von aussen)
         a,b,c,d=(q.tolist() if hasattr(q,'tolist') else [float(x) for x in q] for q in (a,b,c,d));ux,uy,uz=b[0]-a[0],b[1]-a[1],b[2]-a[2];vx,vy,vz=d[0]-a[0],d[1]-a[1],d[2]-a[2];nx,ny,nz=uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx;l=math.sqrt(nx*nx+ny*ny+nz*nz)
         if l<=1e-9:px,py,pz=c[0]-b[0],c[1]-b[1],c[2]-b[2];qx,qy,qz=-ux,-uy,-uz;nx,ny,nz=py*qz-pz*qy,pz*qx-px*qz,px*qy-py*qx;l=math.sqrt(nx*nx+ny*ny+nz*nz)
@@ -146,7 +146,7 @@ class Netz:
             for j in range(n):a=i*(n+1)+j;I+=[a,a+n+1,a+1,a+1,a+n+1,a+n+2]
         s.add(P,N,UV,I,layer,tint,extra)
     def daten(s):
-        return dict(P=np.concatenate(s.P).astype(np.float32),N=np.concatenate(s.N).astype(np.float32),UV=np.concatenate(s.UV).astype(np.float32),L=np.concatenate(s.L).astype(np.uint8),T=np.concatenate(s.T).astype(np.float32),X=np.concatenate(s.X).astype(np.uint8),I=np.concatenate(s.I).astype(np.uint32))
+        return dict(P=np.concatenate(s.P).astype(np.float32),N=np.concatenate(s.N).astype(np.float32),UV=np.concatenate(s.UV).astype(np.float32),L=np.concatenate(s.L).astype(np.uint8),T=np.concatenate(s.T).astype(np.float32),X=np.concatenate(s.X).astype(np.uint8),Z=np.concatenate(s.Z).astype(np.float32),I=np.concatenate(s.I).astype(np.uint32))
 def bogen(u,v0,b,h,stich=None,n=8):    # Oeffnung mit Segment- oder Rundbogen: Mitte u, Unterkante v0, Breite b, Gesamthoehe h
     if not stich:return Polygon([(u-b/2,v0),(u+b/2,v0),(u+b/2,v0+h),(u-b/2,v0+h)])
     r=(b*b/4+stich*stich)/(2*stich);k=v0+h-r;w=math.asin(min(1,b/2/r));w=w if stich<=b/2+1e-6 else math.pi-w
