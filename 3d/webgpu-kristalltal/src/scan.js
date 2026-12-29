@@ -1,10 +1,10 @@
-// Eingescannte Modelle (Poly Haven, CC0): Felsbloecke, Totholz, Kisten, Oelfaesser, Pflanzkaesten, Hydranten, altes Werkzeug. Ein Texturstapel (1024)
+// Eingescannte Modelle (Poly Haven, CC0): Felsbloecke, Totholz, Kisten, Oelfaesser, Pflanzkaesten, Hydranten. Ein Texturstapel (1024)
 import * as T from 'three/webgpu';
-import {Fn,vec3,vec4,float,int,attribute,varying,uv,mix,max,dot,smoothstep,clamp,normalize,cameraViewMatrix,positionWorld,struct,select,texture} from 'three/tsl';
+import {Fn,If,length,cameraPosition,vec3,vec4,float,int,attribute,varying,uv,mix,max,dot,smoothstep,clamp,normalize,cameraViewMatrix,positionWorld,struct,select,texture} from 'three/tsl';
 import {W,U} from './welt.js';
 import {S,nPack,ktxBild,stapel,NAMEN} from './schichten.js';
 import {netzLaden,netzSetzen,tangenten,zerlegen,weitDazu,weitTakt} from './netze.js';
-import {LAMPE,lampLicht,schalenLicht} from './gelaende.js';
+import {LAMPE,lampLicht,schalenLicht,glitzern} from './gelaende.js';
 import {wechselDazu} from './stadt.js';
 export const scan={teile:{}};const Erg=struct({c:'vec3',r:'float',n:'vec3',e:'vec3',ao:'float'},'Scan'),FELS=NAMEN.indexOf('fels'),BILDER=[0,1,2,3,4,5,7,10,11,13,15,16,17,18,19];   // Dateinummern der Lagen (Reihenfolge wie LAGE in bau/scan_tex.py)
 function material(A_,N_,fels){
@@ -12,12 +12,13 @@ function material(A_,N_,fels){
  const e=Fn(()=>{
   const q=uv().toVar(),i=vI.x.mul(255).add(.5).floor().toInt().toVar(),t=tangenten(q),a=A_.sample(q).depth(i).grad(t.dx,t.dy).toVar(),nn=nPack(N_.sample(q).depth(i).grad(t.dx,t.dy),1.1).toVar();
   const c=a.rgb.mul(vT.rgb).mul(2).toVar(),r=a.a.toVar(),n=t.neu(nn).toVar(),ao=vT.a.toVar(),em=vec3(0).toVar();
-  if(fels){ // Feinzeichnung aus der Fels-Oberflaeche, Moos oben (Anteil je Stein), nasser Fuss am Bach
+  if(fels){ // Feinzeichnung aus der Fels-Oberflaeche, nasser Fuss am See
    const N=t.N,w=vec3(N.x.abs(),N.y.abs(),N.z.abs()).pow(vec3(3)).toVar(),su=w.x.add(w.y).add(w.z),z=select(w.x.greaterThan(w.z),P.zy,P.xy),uvd=select(w.y.div(su).greaterThan(.6),P.xz,z).mul(1/2.3).toVar(),d=S.a.sample(uvd).depth(int(FELS)).rgb.toVar(),dl=dot(d,vec3(.33)).div(.20).toVar();
    c.mulAssign(mix(1,clamp(dl,.35,1.9),.62));const g=S.r.sample(P.xz.mul(1/23).add(P.y.mul(.05))).toVar();c.mulAssign(mix(.82,1.16,g.g));
-   const moos=smoothstep(.42,.80,n.y.add(g.r.sub(.5).mul(.9))).mul(vI.y);c.assign(mix(c,vec3(.070,.092,.024).mul(dl.mul(.6).add(.5)),moos.mul(.82)));r.assign(mix(r,.95,moos));
-   c.assign(mix(c,c.mul(vec3(.38,.42,.34)),vI.w.mul(.9)));r.assign(mix(r,r.mul(.35),vI.w));
+   c.assign(mix(c,c.mul(vec3(.44,.45,.47)),vI.w.mul(.9)));r.assign(mix(r,r.mul(.35),vI.w));
   }
+  const z_=S.r.sample(P.xz.mul(1/5.3)).toVar(),D=P.sub(cameraPosition),weit=length(D).toVar(),schnee=smoothstep(fels?.40:.60,fels?.62:.84,mix(t.N.y,n.y,.3).add(z_.r.sub(.5).mul(.5))).mul(smoothstep(.40,.72,ao)).mul(vI.y).mul(vI.w.oneMinus()).toVar();   // Schnee obenauf (Anteil je Stueck)
+  c.assign(mix(c,vec3(.755,.780,.825).mul(mix(.93,1.04,z_.g)),schnee));r.assign(mix(r,.86,schnee));n.assign(normalize(mix(n,t.N,schnee.mul(.5))));If(schnee.greaterThan(.3).and(weit.lessThan(26)),()=>{c.addAssign(vec3(9.,9.3,10.).mul(glitzern(P,D.div(weit),weit)).mul(schnee))});
   em.addAssign(c.mul(lampLicht(vI.z,c)).mul(LAMPE).mul(U.lampen));schalenLicht(em,c,n,P,ao);
   return Erg(max(c,0),clamp(r,.08,1),n,em,ao);
  })().toVar();

@@ -41,7 +41,7 @@ const kubus=n=>new T.CubeRenderTarget(n,{type:T.HalfFloatType,generateMipmaps:tr
 const ORTE={see:{t:kubus(512),p:[0,5,190],c:[0,0,340],r:480,weit:4000},halle:{t:kubus(256),p:[-47,16,-92],c:[-46,11.7,-92],r:18,weit:60}};
 export const spiegelbild=(o,P,R,stufe)=>{const {t,p,c,r}=ORTE[o],q=P.sub(vec3(...c)).toVar(),b=dot(q,R).toVar(),s=b.negate().add(b.mul(b).sub(dot(q,q)).add(r*r).max(0).sqrt());return cubeTexture(t.texture,P.add(R.mul(s)).sub(vec3(...p))).level(stufe).rgb};
 // Neu aufnehmen, wenn sich das Licht geaendert hat (Tageszeit, Kapitel). weg = was nicht ins Bild gehoert
-export function spiegelNeu(weg=[]){const an=[wasser.see,wasser.sole,...weg].filter(m=>m?.visible);for(const m of an)m.visible=false;for(const o of Object.values(ORTE)){const k=o.kamera||=new T.CubeCamera(.3,o.weit,o.t);k.position.set(...o.p);k.updateMatrixWorld();const h=W.kuppel&&W.kuppel.position.clone();W.kuppel?.position.set(...o.p);W.kuppel?.updateMatrixWorld();k.update(W.R,W.szene);if(h)W.kuppel.position.copy(h)}for(const m of an)m.visible=true}
+export function spiegelNeu(weg=[]){const an=[wasser.see,wasser.sole,...weg].filter(m=>m?.visible);for(const m of an)m.visible=false;for(const m of W.hallen||[])m.visible=true;for(const o of Object.values(ORTE)){const k=o.kamera||=new T.CubeCamera(.3,o.weit,o.t);k.position.set(...o.p);k.updateMatrixWorld();const h=W.kuppel&&W.kuppel.position.clone();W.kuppel?.position.set(...o.p);W.kuppel?.updateMatrixWorld();k.update(W.R,W.szene);if(h)W.kuppel.position.copy(h)}for(const m of an)m.visible=true}
 function material(sole){
  const m=new T.MeshPhysicalNodeMaterial({metalness:0,ior:1.333,transparent:true,depthWrite:true});m.blending=T.NoBlending;m.color.setRGB(0,0,0);m.envMapIntensity=0;
  const KR=wasser.kr,grund=xz=>G.hoeheT.sample(xz.add(128.25).div(256.5)).level(0).r;
@@ -59,7 +59,7 @@ function material(sole){
   const unten=SZ.sample(uB).level(0).rgb,licht=U.sonneFarbe.mul(sonneAuf(P)).mul(U.sonne.y.max(0).mul(.35).add(.03)).add(himmelGrob(vec3(0,1,0)).mul(2.2)).toVar(),la=bodenSchatten(P).g.toVar();
   const dl=exp((sole?vec3(.62,.13,.17):vec3(.72,.27,.25)).mul(weg).negate()).toVar(),streu=sole?vec3(.030,.150,.150).mul(U.grube):vec3(.010,.031,.040).mul(licht.add(LAMPE.mul(la.mul(la)).mul(U.lampen).mul(1.4)));
   return Erg(unten.mul(dl).add(streu.mul(float(1).sub(dl))).mul(float(1).sub(F)).add(him.mul(F)).mul(wasser.hell),N,rauh.max(.05))})().toVar();
- m.emissiveNode=e.get('licht');m.normalNode=normalize(cameraViewMatrix.mul(vec4(e.get('n'),0)).xyz);m.roughnessNode=e.get('r');m.colorNode=vec3(0);return m;
+ m.emissiveNode=e.get('licht');m.normalNode=normalize(cameraViewMatrix.mul(vec4(e.get('n'),0)).xyz);m.roughnessNode=e.get('r');m.colorNode=vec3(0);m.aoNode=float(0);return m;   // ao 0: sonst kaeme das Himmelslicht der Umgebung noch einmal dazu, auch in der Kaverne
 }
 export function wasserBau(szene){
  wasser.kr=kraeusel();

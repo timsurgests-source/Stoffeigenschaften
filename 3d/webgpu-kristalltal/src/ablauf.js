@@ -1,5 +1,6 @@
 // Verbindung zum 2D-Spiel, dem "Kern": Es laeuft unsichtbar in einem Rahmen mit und liefert Gespraeche, Aufgaben, Raetsel, Fang und Spielstand.
 // Hier steht: was beim Ansprechen passiert, wohin der goldene Stern zeigt, die Alltagsfunde, die Truhen und was sich mit den Kapiteln in der Stadt aendert.
+import {grubeSetzen} from './himmel.js';
 import * as T from 'three/webgpu';
 import {W,U} from './welt.js';
 import {grenze} from './licht.js';
@@ -68,7 +69,7 @@ export function stand(){
 // Die Stadt aendert sich mit jedem geschafften Kapitel (kap = laufendes Kapitel 1 bis 5, 6 = alles geschafft). Morgens sinkt dabei die Schattengrenze, bis die Sonne den Markt erreicht
 export const DUNST=[1,1,.74,.52,.33,.17,0];
 function stadtbild(kap){
- stadt.info.kap=kap;for(let k=1;k<=5;k++)wechselSetzen('k'+k,kap>k);[U.k1,U.k2,U.k3,U.k4,U.frei].forEach((u,k)=>u.value=+(kap>k+1));U.grenze.value=grenze(W.zeit,kap);W.spiegeln?.();
+ stadt.info.kap=kap;for(let k=1;k<=5;k++)wechselSetzen('k'+k,kap>k);[U.k1,U.k2,U.k3,U.k4,U.frei].forEach((u,k)=>u.value=+(kap>k+1));grubeSetzen();U.grenze.value=grenze(W.zeit,kap);W.spiegeln?.();
 }
 // ---------- Etwas ansprechen ----------
 A.tu=async d=>{

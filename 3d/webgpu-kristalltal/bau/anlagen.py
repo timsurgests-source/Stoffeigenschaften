@@ -3,7 +3,7 @@ from netz import *
 from haeuser import *
 SITZE=[]                                                    # Spitzen und Firste: Sitzplaetze fuer Dohlen
 def laterne(M,x,y,z,arm=None,h=3.5):   # arm = Richtung der Wandlaterne; h unter 1 = kurzer Fuss auf einem Pfeiler
-    g=(.32,.34,.37)
+    g=(.17,.18,.20)
     if arm is None and h<1:M.dreh((x,y,z),[(.17,0),(.17,.05),(.06,.12),(.045,h-.12),(.11,h-.04),(.13,h)],10,'eisen',g);o=v3(x,y+h,z)
     elif arm is None:
         M.dreh((x,y,z),[(.24,0),(.24,.12),(.14,.55),(.16,.61),(.07,.72),(.052,1.7),(.042,h-.35),(.07,h-.3),(.05,h-.22),(.13,h)],8,'eisen',g)
@@ -16,7 +16,7 @@ def laterne(M,x,y,z,arm=None,h=3.5):   # arm = Richtung der Wandlaterne; h unter
     for k in range(n):
         a,b,c,d=pt(r0,k+1,.03),pt(r0,k,.03),pt(r1,k,H),pt(r1,k+1,H);M.quad(a,b,c,d,'putz',(1.2,1.05,.8),extra=LAMPE);M.rohr([pt(r0+.008,k,.0),pt(r1+.008,k,H+.01)],.014,'eisen',g,n=3)
         M.quad(pt(r1+.04,k+1,H),pt(r1+.04,k,H),pt(.07,k,H+.2),pt(.07,k+1,H+.2),'kupfer',(.55,.6,.6))
-    M.dreh(o,[(.13,-.02),(.17,.0),(.17,.03),(.0,.03)],6,'eisen',g);M.dreh(o+v3(0,H+.19,0),[(.075,0),(.085,.05),(.03,.1),(.045,.16),(0,.22)],6,'eisen',g)
+    M.dreh(o,[(.13,-.02),(.17,.0),(.17,.03),(.0,.03)],6,'eisen',g);M.dreh(o+v3(0,H+.19,0),[(.075,0),(.085,.05),(.03,.1),(.045,.16),(0,.22)],6,'eisen',g);M.trocken or M.dreh(o+v3(0,H,0),[(.262,.012),(.300,.045),(.292,.11),(.225,.20),(.115,.275),(.03,.30)],10,'schnee')
     return [round(float(q),3) for q in o+v3(0,.24,0)]
 def bank_(M,x,y,z,g):
     f=F((x,y,z),(math.sin(math.radians(g)),0,math.cos(math.radians(g))),(0,1,0))
@@ -36,7 +36,7 @@ def sack(M,x,y,z,g,l=.78,b=.46,h=.26,ton=(1.,.84,.60)):
     if (fn*(P[t[:,0]]-mi)).sum()<0:t=t[:,::-1];fn=-fn
     nn=np.zeros_like(P)
     for k in range(3):np.add.at(nn,t[:,k],fn)
-    M.add(P,nn/np.maximum(np.linalg.norm(nn,axis=1,keepdims=True),1e-9),U,t.ravel(),'putz_alt',ton)
+    M.add(P,nn/np.maximum(np.linalg.norm(nn,axis=1,keepdims=True),1e-9),U,t.ravel(),'putz',ton)
 def marktstand(M,x,y,z,g,farbe,waren=None):   # waren(M,f): eigene Auslage statt der Koerbe
     f=F((x,y,z),(math.sin(math.radians(g)),0,math.cos(math.radians(g))),(0,1,0));b,t=2.6,1.5
     for u in (0,b):

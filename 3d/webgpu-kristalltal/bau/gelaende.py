@@ -133,7 +133,7 @@ eis=np.where(am<.0,eis,-1.);boden_=Y_SEE-np.clip(.22+np.clip(-am,0,99)*.30,0,7.5
 glatt_=1-ss(-1.2,.2,eb_);eisy=Y_EIS+(1-glatt_)*np.clip(.05+.10*fbm(6,3,88),0,.16)+np.exp(-((eb_-.8)/.5)**2)*(.26+.12*rausch(2.,89))*ss(1.2,3.,WD[[w['n'] for w in WG].index('eis')][0])
 h=np.where(am<0,np.where(eis>0,eisy,mix(boden_,eisy,ss(-.5,0,eis)*.0)),h);h=np.where((am<0)&(np.abs(X-STEG[0])<1e-9),h,h)
 # --- Solebecken: Vertiefung mit steinernem Rand (gebaut in der Stadt)
-h=np.where(beck<0,mix(BECKEN[4]-1.05,9.,ss(-1.,0,beck)*0),h)
+h=np.where(beck<.46,BECKEN[4]-1.18,h)
 # --- Salzberg innen: gezeichnet wird aussen der Berg (bild), begangen werden Stollen, Hallen und Rutsche (h). loch = Oeffnungen an den Mundloechern, dort fehlt das Bodennetz
 bild=h.copy();loch=np.zeros((N,N),bool);gang=np.zeros((N,N),bool);hr=[]
 def halle_r(Q,k):a=np.arctan2((ZZ-Q['z'])/Q['b'],(X-Q['x'])/Q['a']);return np.hypot((X-Q['x'])/Q['a'],(ZZ-Q['z'])/Q['b'])/hallenrand(k,a)
@@ -144,7 +144,7 @@ h=np.where((sole<0)&(hr[1]<1.02),SOLESEE['y']+.10-np.clip(.15-sole*.42,0,1.7),h)
 for S in (OBEN,UNTEN):
     l=stollenlinie(S);d,_=linie(l,[p[2] for p in l]);i=0 if S is OBEN else 1;g_=(d<S['b']+.3)&(ZZ<MUND+.1)&(ZZ>S['p'][-1][1]-2.);gang|=g_;h=np.where(g_,S['y'],h);h=np.where((d<4.2)&(hr[i]<1.02)&(ZZ>S['p'][-1][1]-3),mix(h,S['y'],ss(4.2,2.2,d)),h)
     vor_=(d<3.2)&(ZZ>=MUND-.2)&(ZZ<MUND+3.5);h=np.where(vor_,S['y'],h);bild=np.where(vor_,S['y'],bild)
-    um=(d<S['b']+.8)&(ZZ<MUND-.2)&(ZZ>MUND-3.4);bild=np.where(um,np.minimum(bild,S['y']+S['hoch']+.42),bild);gb=(d<S['b']+.45)&(ZZ<MUND-.05)&(ZZ>MUND-3.4);loch|=(cv2.dilate((gb&(bild<S['y']+S['hoch']+.32)).astype(np.uint8),np.ones((5,5),np.uint8))>0)&gb
+    um=(d<S['b']+.8)&(ZZ<MUND-.2)&(ZZ>MUND-4.6);bild=np.where(um,np.minimum(bild,S['y']+S['hoch']+.42),bild);gb=(d<S['b']+.45)&(ZZ<MUND-.05)&(ZZ>MUND-4.6);loch|=(cv2.dilate((gb&(bild<S['y']+S['hoch']+.32)).astype(np.uint8),np.ones((5,5),np.uint8))>0)&gb
 rd,ry=linie(RUTSCHBAHN,[p[2] for p in RUTSCHBAHN]);rin=(rd<RUTSCHE['b']+.3)&(X<RUTSCHE['p'][0][0]+.4)&(X>RUTSCHE['p'][-1][0]-.4);h=np.where(rin,ry,h);innen_=(hr[0]<1.)|(hr[1]<1.)|gang|rin
 np.save(f'{Z}/innen.npy',innen_);np.save(f'{Z}/h_bild.npy',bild.astype(np.float32));np.save(f'{Z}/loch.npy',loch)
 hz,hx=np.gradient(bild,.25);stei=np.hypot(hx,hz);np.save(f'{Z}/ufer.npy',am.astype(np.float16));np.save(f'{Z}/berg.npy',bs.astype(np.float16));np.save(f'{Z}/eis.npy',eis.astype(np.float16));np.save(f'{Z}/sole.npy',sole.astype(np.float16))
@@ -169,10 +169,11 @@ for w,(d,_,v) in zip(WG,WD):
 yard=1-ss(-.4,1.,hofplatz+n1*.6);leg(5,yard*.96);leg(5,(1-ss(-.5,.8,recht(5.4,28.6,-55.,-49.8)+n1*.6))*.95);leg(5,(1-ss(-.4,.8,np.minimum(grad_+.6,beck-3.6)+n1*.6))*.9)
 leg(5,(1-ss(-.6,.6,weide+n1*.5))*ss(-.35,.35,n2+n1*.4)*.8);leg(7,1-ss(-.5,.4,feld+n1*.35))
 mk=1-ss(-.1,.35,markt+n3*.18);leg(0,np.maximum(sm,mk)*1.);leg(0,(1-ss(-.1,.5,recht(6,17,81,87.4)+n3*.2)));leg(5,1-ss(-.1,.5,np.hypot(X-KANZEL[0],ZZ-KANZEL[1])-KANZEL[3]))
-# Markt: freigeraeumte Bahnen zwischen den Tueren, sonst flache Schneeinseln mit weichem Rand
-lauf=np.minimum.reduce([linie([(a[0],a[1]),(c[0],c[1])]) for a,c in (((0,19),(0,-19)),((-22,2),(22,1.5)),((-22,-10),(-3,-1)),((-22,15),(-4,4)),((22,-9),(4,-1)),((22,13),(4,5)),((17.5,-19),(2,-4)),((12.5,19),(2,7)),((-12.5,19),(-9,8)),((8,-19),(3,-6)),((-21.4,-17.6),(-6,-3)))])
-ring=np.hypot(X-GITTER[0],ZZ-GITTER[1]);insel=ss(1.5,3.4,lauf+n1*1.0+n2*.8)*ss(4.6,6.2,ring+n1*.6)*ss(1.2,2.6,np.hypot(X-STAND[0],ZZ-STAND[1])-1.6+n1*.4);rest=ss(.25,.75,n2*.6+n1*.5)*.34
-decke=np.where(mk>.02,np.maximum(insel,rest*.8+.10),decke);decke=np.where((sm>.02)&(mk<.5),np.maximum(.80+.16*n1-spur*.86,0),decke);decke=np.where((recht(6,17,81,87.4)<.4)&(sm<.5),.55+.4*n1,decke);decke=np.maximum(decke,ss(1.4,.1,hd+n1*.3)*.62*np.maximum(mk,sm)*(1-ss(.8,.2,0*X)));decke=np.maximum(decke,wall*.95)
+# Markt: geraeumtes Pflaster mit einem Hauch Schnee in den Fugen; die dicken Schneefelder (plan.MARKTSCHNEE) baut stadt.py als eigene Form darauf
+insel=np.zeros((N,N))
+for p in MARKTSCHNEE:insel=np.maximum(insel,ss(.25,-.45,np.minimum.reduce([np.hypot(X-x,ZZ-z)-r for x,z,r in p])))
+rest=ss(.0,.9,n2*.6+n1*.5+rausch(1.4,170)*.25)*.46+.10
+decke=np.where(mk>.02,np.maximum(insel,rest),decke);decke=np.where((sm>.02)&(mk<.5),np.maximum(.80+.16*n1-spur*.86,0),decke);decke=np.where((recht(6,17,81,87.4)<.4)&(sm<.5),.55+.4*n1,decke);decke=np.maximum(decke,ss(1.4,.1,hd+n1*.3)*.62*np.maximum(mk,sm)*(1-ss(.8,.2,0*X)));decke=np.maximum(decke,wall*.95)
 leg(2,(eis>-.3)*(am<.05)*1.);eisschnee=np.where(am<0,ss(-.15,.55,n2*.8+n1*.35+ss(1.6,-.4,am+2.4)*.0)*ss(-.4,.8,eb_)*.95,0);eisschnee=np.maximum(eisschnee,np.exp(-((eb_-.8)/.6)**2)*(am<0)*.98);decke=np.where(am<.05,eisschnee,decke)
 leg(6,ss(1.1,.1,am+n1*.5)*ss(-.6,-.05,am)*.9);leg(6,(am<=0)*(eis<=-.3)*1.);decke=np.where((am>0)&(am<1.4),ss(.2,1.2,am+n1*.6)*.9,decke)
 leg(4,cv2.GaussianBlur(cv2.dilate((stei>1.9).astype(np.uint8),np.ones((5,5),np.uint8)).astype(np.float32),(3,3),.6)*(bs>-1.5))

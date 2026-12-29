@@ -1,6 +1,6 @@
-// Baeume und Straeucher: Zweigbilder auf Tafeln, Wind im Vertex-Shader, durchscheinendes Licht; ferner Wald als flache Tafeln
+// Baeume und Straeucher im Winter: Zweigbilder mit Schnee auf Tafeln, Wind im Vertex-Shader, durchscheinendes Licht; ferner Wald als flache Tafeln
 import * as T from 'three/webgpu';
-import {Fn,vec2,vec3,vec4,float,bool,attribute,varying,uv,mix,max,min,abs,dot,cross,smoothstep,clamp,normalize,cameraViewMatrix,cameraPosition,positionWorld,positionLocal,positionPrevious,normalLocal,sin,cos,dFdx,dFdy,log2,length,texture,interleavedGradientNoise,screenCoordinate,fract} from 'three/tsl';
+import {Fn,vec2,vec3,vec4,float,bool,attribute,varying,uv,mix,max,min,abs,dot,cross,smoothstep,clamp,normalize,cameraViewMatrix,cameraPosition,positionWorld,positionLocal,positionPrevious,normalLocal,sin,cos,dFdx,dFdy,log2,length,texture,interleavedGradientNoise,screenCoordinate,fract,sign,step} from 'three/tsl';
 import {W,U,lade,zufall,klemm} from './welt.js';
 import {S,nPack,ktxBild,stapel} from './schichten.js';
 import {netzLaden,tangenten} from './netze.js';
@@ -23,15 +23,15 @@ const deckung=(a,q,gr)=>{const x=dFdx(q.mul(gr)),y=dFdy(q.mul(gr)),l=max(log2(ma
 function laubMaterial(A,N_){
  const m=new T.MeshSSSNodeMaterial({side:T.DoubleSide,roughness:.58,metalness:0});m.specularIntensity=.42;m.positionNode=stellung(true);
  const q=uv(),P=positionWorld,vT=varying(attribute('ton','vec4'),'vTonB'),vD=varying(dreh(),'vDreh'),a=A.sample(q).bias(-1.1).toVar(),nm=N_.sample(q).toVar(),t=tangenten(q);   // schaerfere Bildstufe: die Kantenglaettung sammelt ueber mehrere Bilder, sonst verschwimmen die Ruten zu Riesenblaettern
- const V=normalize(cameraPosition.sub(P)),ng=normalize(cross(dFdx(P),dFdy(P))),schraeg=smoothstep(.06,.34,abs(dot(ng,V))),al=deckung(a.a,q,vec2(2048,1024)).mul(schraeg);
+ const V=normalize(cameraPosition.sub(P)),ng=normalize(cross(dFdx(P),dFdy(P))),blick=dot(ng,V).mul(sign(ng.y)),schraeg=smoothstep(.06,.34,abs(blick)),al=deckung(a.a,q,vec2(2048,1024)).mul(schraeg);
  m.maskNode=al.mul(loch(P)).greaterThan(rauschStufe().mul(.42).add(.29));m.maskShadowNode=A.sample(q).a.greaterThan(.42);
- const g=S.r.sample(P.xz.mul(1/9).add(P.y.mul(.11))).toVar(),c=a.rgb.mul(vT.rgb).mul(2).mul(mix(vec3(.86,.93,.90),vec3(1.16,1.08,.86),g.g)).mul(vD.z).toVar();
+ const g=S.r.sample(P.xz.mul(1/9).add(P.y.mul(.11))).toVar(),weiss=smoothstep(.16,.42,min(a.r,min(a.g,a.b))).mul(step(.5,q.y)),bild=mix(a.rgb,vec3(.040,.062,.056),weiss.mul(smoothstep(.12,-.10,blick)).mul(.92)),c=bild.mul(mix(vT.rgb.mul(2),vec3(1),weiss.mul(.7))).mul(mix(vec3(.90,.94,.97),vec3(1.06,1.04,1.0),g.g)).mul(mix(vD.z,1,weiss.mul(.8))).toVar();   // der Schnee liegt oben auf den Zweigen: von unten sieht man die dunklen Nadeln
  const N=normalize(t.T.mul(nm.x.mul(2).sub(1)).add(t.B.mul(nm.y.mul(2).sub(1)).negate()).mul(.62).add(t.N)).toVar(),ao=vT.a.mul(mix(.45,1,nm.z)).toVar();
  m.colorNode=c;m.normalNode=normalize(cameraViewMatrix.mul(vec4(N,0)).xyz);m.aoNode=ao;m.emissiveNode=c.mul(laterne(P,N)).mul(ao);
- m.thicknessColorNode=c.mul(mix(vec3(1.25,1.22,.48),vec3(1.1,.9,1.15),smoothstep(0,.06,c.b.sub(c.g)))).mul(ao.mul(.9).add(.1));m.thicknessDistortionNode=float(.35);m.thicknessAmbientNode=float(.05);m.thicknessAttenuationNode=float(.85);m.thicknessPowerNode=float(3);m.thicknessScaleNode=float(1.5);return m}
+ m.thicknessColorNode=c.mul(vec3(1.02,1.02,1.0)).mul(ao.mul(.9).add(.1));m.thicknessDistortionNode=float(.35);m.thicknessAmbientNode=float(.05);m.thicknessAttenuationNode=float(.85);m.thicknessPowerNode=float(3);m.thicknessScaleNode=float(1.5);return m}
 function holzMaterial(A,N_){
  const m=new T.MeshStandardNodeMaterial({metalness:0});m.positionNode=stellung(false);const q=uv().mul(vec2(1/1.1,1/1.4)),P=positionWorld,i=varying(attribute('info','vec4'),'vInfoH').x.mul(255).add(.5).floor().toInt(),vT=varying(attribute('ton','vec4'),'vTonH'),t=tangenten(q),a=A.sample(q).depth(i).toVar(),nn=nPack(N_.sample(q).depth(i),1.5),N=t.neu(nn).toVar();
- const g=S.r.sample(P.xz.mul(.9).add(P.y.mul(.35))).toVar(),moos=smoothstep(.45,.9,N.z.negate().mul(.35).add(g.g.mul(.8)).add(N.y.mul(.3))),c=mix(a.rgb.mul(vT.rgb).mul(1.35),vec3(.050,.066,.020),moos.mul(i.equal(0).select(.16,.55))).toVar();
+ const g=S.r.sample(P.xz.mul(.9).add(P.y.mul(.35))).toVar(),schnee=max(smoothstep(.42,.70,N.y.mul(.85).add(g.g.sub(.5).mul(.5))),smoothstep(.66,.92,N.z.negate().mul(.35).add(g.g.mul(.85))).mul(.7)),c=mix(a.rgb.mul(vT.rgb).mul(1.35),vec3(.74,.77,.82),schnee.mul(.92)).toVar();   // Schnee auf den Aesten, Flugschnee an der Nordseite der Staemme
  m.colorNode=c;m.roughnessNode=clamp(a.a.mul(1.05),.4,1);m.normalNode=normalize(cameraViewMatrix.mul(vec4(N,0)).xyz);m.aoNode=vT.a;m.emissiveNode=c.mul(laterne(P,N)).mul(vT.a);
  m.maskNode=loch(P).greaterThan(rauschStufe().mul(.98).add(.01));m.maskShadowNode=bool(true);return m}
 // ferner Wald: steht dort, wo auch die Berge Waldfarbe haben (fernWald in gelaende.js), dazu einzelne Fichten auf den Absaetzen
@@ -44,7 +44,7 @@ function fernwald(szene,A,N_,anzahl){
  const m=new T.MeshStandardNodeMaterial({roughness:.9,metalness:0,side:T.DoubleSide}),vU=varying(vec2(0),'vFernU'),vR=varying(vec3(1,0,0),'vFernR'),vZ=varying(vec3(0,0,1),'vFernZ'),vI=varying(vec4(0),'vFernI');
  m.positionNode=Fn(()=>{const o=ort(),i=dreh(),z=cameraPosition.sub(o.xyz).toVar(),zz=normalize(vec3(z.x,0,z.z)).toVar(),re=vec3(zz.z,0,zz.x.negate()),k=i.x,x=positionLocal.x.mul(i.z);vU.assign(vec2(k.mod(4).add(x.mul(.985).add(.5)).div(4),k.div(4).floor().add(float(1).sub(positionLocal.y.mul(.985).add(.008))).div(2)));vR.assign(re.mul(i.z));vZ.assign(zz);vI.assign(i);const w=o.xyz.add(re.mul(positionLocal.x.mul(o.w))).add(vec3(0,positionLocal.y.mul(o.w),0));positionPrevious.assign(w);return w})();
  const f=A.sample(vU).bias(-1.2).toVar(),nn=N_.sample(vU).bias(-1.2).toVar(),nx=nn.x.mul(2).sub(1),ny=nn.y.mul(2).sub(1),nz=nx.mul(nx).add(ny.mul(ny)).oneMinus().max(.05).sqrt(),N=normalize(vR.mul(nx.mul(.6)).add(vec3(0,1,0).mul(ny.mul(.6).add(.55))).add(vZ.mul(nz.mul(.55))));   // weich wie die nahen Kronen, sonst wirken die Tafeln wie Saeulen. Schaerfere Bildstufe, sonst sieht man die Bloecke der Bildkompression
- m.maskNode=deckung(f.a,vU,vec2(2048,1024)).greaterThan(rauschStufe().mul(.5).add(.25));m.colorNode=f.rgb.mul(vI.y.mul(1.12)).mul(mix(vec3(.85,.95,.9),vec3(1.15,1.05,.85),vI.w));m.normalNode=normalize(cameraViewMatrix.mul(vec4(N,0)).xyz);m.aoNode=nn.z.mul(.85);
+ m.maskNode=deckung(f.a,vU,vec2(2048,1024)).greaterThan(rauschStufe().mul(.5).add(.25));m.colorNode=f.rgb.mul(vI.y.mul(1.12)).mul(mix(vec3(.90,.95,1.0),vec3(1.08,1.04,.98),vI.w));m.normalNode=normalize(cameraViewMatrix.mul(vec4(N,0)).xyz);m.aoNode=nn.z.mul(.85);
  const me=new T.Mesh(q,m);me.name='Fernwald';me.frustumCulled=false;szene.add(me);baum.fern=me}
 export async function baumBau(szene){
  const [N,J,za,zn,fa,fn_,r0a,r1a,r0n,r1n]=await Promise.all([netzLaden('baum.netz'),lade('baum.json','json'),...['zweig_a','zweig_n','fern_a','fern_n','rinde0_a','rinde1_a','rinde0_n','rinde1_n'].map(n=>ktxBild(`baum/${n}.ktx2`))]);

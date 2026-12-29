@@ -40,6 +40,16 @@ def leiste(M,a,b,br,h,quer=None,seg=.55):                      # schmaler Schnee
     for i in range(n+1):
         k=(.55 if i in (0,n) else 1)*r.uniform(.72,1.25);p=a+d*(L*i/n+(.012 if i==n else -.012 if i==0 else 0));G.append([p+q*br*x*(.5 if abs(x)>.9 else .5)+UP*h*(y*k-.08) for x,y in ((-1.0,0.),(-1.06,.42),(-.55,.95),(.0,1.08),(.55,.95),(1.06,.42),(1.0,0.))])
     e0,e1=[p*.5+(a+UP*h*.1)*.5-d*.012 for p in G[0]],[p*.5+(b+UP*h*.1)*.5+d*.012 for p in G[-1]];gitterhaut(M,[e0,*G,e1])
+def schneefeld(M,p,h=.16,rand=.55,ras=1.1):                     # liegen gebliebener Schnee mit rundem Rand auf geraeumtem Pflaster; p = Umriss (x,z)
+    import shapely;from scipy.spatial import Delaunay
+    p=p.buffer(0).simplify(.03);w=wellen(M.rng);Q=[]
+    for d in (0.,.03,.09,.19,.33,.55,.9):
+        q=p.buffer(-d)
+        for g in (q.geoms if hasattr(q,'geoms') else [q]):
+            if g.is_empty:continue
+            for r in (g.exterior,*g.interiors):n=max(6,round(r.length/(.24+d*.5)));Q+=[r.interpolate(i/n,True).coords[0] for i in range(n)]
+    x0,z0,x1,z1=p.bounds;Q+=[(x+.5*ras*(j%2),z) for j,z in enumerate(np.arange(z0,z1,ras*.87)) for x in np.arange(x0,x1,ras)];Q=np.array(Q);d=np.where(shapely.contains_xy(p.buffer(1e-4),Q[:,0],Q[:,1]),shapely.distance(shapely.points(Q),p.boundary),-1);k=(d>=-.5)&((d<1e-3)|(d>.02));Q,d=Q[k],np.maximum(d[k],0);I=Delaunay(Q).simplices;c=Q[I].mean(1);I=I[shapely.contains_xy(p,c[:,0],c[:,1])]
+    k=np.minimum(1,d/rand);H=h*np.sqrt(np.maximum(0,1-(1-k)**2))*np.array([1+.22*w(x*.8,z*.8) for x,z in Q])-.02*(d<1e-3);P=np.array([v3(x,BODEN[0](x,z)+a,z) for (x,z),a in zip(Q,H)]);fn=np.cross(P[I[:,1]]-P[I[:,0]],P[I[:,2]]-P[I[:,0]]);u=fn[:,1]<0;I[u]=I[u][:,::-1];fn[u]*=-1;ok=np.linalg.norm(fn,axis=1)>1e-7;I,fn=I[ok],fn[ok];n=np.zeros_like(P);[np.add.at(n,I[:,j],fn) for j in range(3)];n/=np.maximum(np.linalg.norm(n,axis=1,keepdims=True),1e-9);M.add(P,n,P[:,[0,2]],I.reshape(-1),'schnee')
 def dom(M,c,r,h,n=10):M.dreh(c,[(r*.99,-.015),(r*1.07,h*.25),(r*1.0,h*.60),(r*.66,h*.93),(0,h)],n,'schnee')      # runde Kappe
 def wehe(M,f,u0,u1,br=1.,h=.5,tief=0.):                       # angewehter Schnee an einer Wand (Rahmen f, Wand bei w=tief)
     L=u1-u0;n=max(3,round(L/1.1));w1,w2=wellen(M.rng),wellen(M.rng);G=[]
@@ -57,14 +67,13 @@ def schneehaufen(M,x,z,r,h,g=0.,lang=1.,n=18):                # weicher Haufen, 
     gitterhaut(M,G)
 def zapfen(M,P):                                              # viele Eiszapfen auf einmal: P = [(Ort, Laenge, Halbmesser)]
     if not P:return
-    r=M.rng;t=np.arange(5)*2*math.pi/5;ri=[(0,1.),(.28,.70),(.62,.38)];V=[];N=[];I=[];T_=[];o=0
+    r=M.rng;t=np.arange(4)*math.pi/2+.4;ri=[(0,1.),(.42,.55)];V=[];N=[];I=[];T_=[];o=0
     for p,l,q in P:
         x,z=r.normal(0,.02,2);k=r.uniform(.92,1.06)
         for y,e in ri:[(V.append((p[0]+math.cos(a)*q*e+x*y*l,p[1]-y*l,p[2]+math.sin(a)*q*e+z*y*l)),N.append((math.cos(a),-.12,math.sin(a))),T_.append((.86*k,.98*k,1.10*k))) for a in t]
         V.append((p[0]+x*l,p[1]-l,p[2]+z*l));N.append((0,-1,0));T_.append((1.1,1.16,1.2))
-        for j in range(2):
-            for i in range(5):a,b=o+j*5+i,o+j*5+(i+1)%5;I+=[(a,b,a+5),(b,b+5,a+5)]
-        I+=[(o+10+i,o+10+(i+1)%5,o+15) for i in range(5)];o+=16
+        for i in range(4):a,b=o+i,o+(i+1)%4;I+=[(a,b,a+4),(b,b+4,a+4),(a+4,b+4,o+8)]
+        o+=9
     N=np.array(N);N/=np.linalg.norm(N,axis=1,keepdims=True);V=np.array(V);M.add(V,N,np.c_[V[:,0]+V[:,2],V[:,1]],np.array(I),'eis',np.array(T_),FROST)
 def traufzapfen(M,a,b,lang=.6,dicht=1.):                      # Reihe von Eiszapfen von a nach b, in Gruppen
     a,b=np.asarray(a,float),np.asarray(b,float);L=np.linalg.norm(b-a);r=M.rng;n=int(L*4.6*dicht);ph=r.uniform(0,6.28,3);P=[]

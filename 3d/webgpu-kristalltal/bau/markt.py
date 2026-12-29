@@ -12,6 +12,7 @@ def raum(M,B,a0,a1,d0,d1,v0,v1,boden_,wand,decke,lo=None,balken=(),ho=BRAUN*1.3,
     M.trocken=1.;(l,t)=boden_;M.quad(B.p(a0,v0+.004,-d0),B.p(a1,v0+.004,-d0),B.p(a1,v0+.004,-d1),B.p(a0,v0+.004,-d1),l,t,teil=1.);l,t=wand;M.flaeche(B,Box(a0,v0,a1,v1),l,t,raster=.9,w=-d1);[M.flaeche(f,Box(0,v0,d1-d0,v1),l,t,raster=.9) for f in (F(B.p(a0,0,-d0),-B.w,UP),F(B.p(a1,0,-d1),B.w,UP))];l_,t_=decke;M.quad(B.p(a0,v1,-d1),B.p(a1,v1,-d1),B.p(a1,v1,-d0),B.p(a0,v1,-d0),l_,t_,teil=1.4)
     if vorn:p=Box(a0,v0,a1,v1);M.flaeche(B,p.difference(lo) if lo is not None else p,l,np.array(t)*.95,raster=1.,w=-d0,rueck=True)
     [M.balken(B.p(a0,v1-.10,-w),B.p(a1,v1-.10,-w),.20,.22,tint=ho) for w in balken]
+def blatt(M,q,aussen,innen,d=.025,teil=.9):q=[np.asarray(p,float) for p in q];n=ein(np.cross(q[1]-q[0],q[3]-q[0]))*d;M.quad(*q,*aussen,teil=teil);M.quad(q[1]-n,q[0]-n,q[3]-n,q[2]-n,*innen,teil=teil)   # duenne Platte: aussen und innen im Abstand d (nie zwei Flaechen genau aufeinander)
 # ---------- Salinenturm ----------
 def eckhaut(M,c,R,layer,ton,extra=0,oben=True,n=9):             # Haut mit quadratischem, gerundetem Querschnitt: R = [(halbe Breite, Hoehe, Rundung 0..1)]
     G=[]
@@ -55,7 +56,7 @@ def salinenturm(M,B,b=13.,t=13.):                              # 30 m hoch: unte
         [bk((-.02,y),(w+.02,y),.28,.20) for y in Y];[bk((x,Y[0]),(x,ht)) for x in X]
         for x0,x1,s in ((X[0],X[1],1),(X[2],X[3],-1)):
             for y0,y1,r in ((9.7,12.9,s),(13.1,ht-.2,-s)):bk((x0+.1,y0) if r>0 else (x1-.1,y0),(x1-.1,y1) if r>0 else (x0+.1,y1),.20,.13)
-    uf=C.ab(w_/2,14.55,.12);r=1.62;M.dreh(uf.p(0,0,-.10),[(r*1.14,0),(r*1.14,.16),(r*1.05,.24),(r*1.0,.14),(0,.14)],44,'kupfer',GOLDTON,achse=uf.w,extra=BLANK);M.flaeche(uf,kreis(0,0,r,44),'putz',(1.5,1.30,.92),raster=9,w=.05,extra=LAMPE)
+    uf=C.ab(w_/2,14.55,.12);r=1.62;M.dreh(uf.p(0,0,-.10),[(r*1.14,0),(r*1.14,.16),(r*1.05,.24),(r*1.0,.14),(0,.14)],44,'kupfer',GOLDTON,achse=uf.w,extra=BLANK);M.flaeche(uf,kreis(0,0,r,44),'putz',(.66,.58,.42),raster=9,w=.05,extra=5)
     for i in range(12):a=i*math.pi/6;d=np.array((math.sin(a),math.cos(a)));l=.20 if i%3==0 else .12;M.balken(uf.p(*(d*r*(.93-l)),.056),uf.p(*(d*r*.93),.056),r*(.075 if i%3==0 else .045),.014,hoch=uf.w,layer='eisen',tint=SCHWARZ,fase=0,ohne='w')
     # Glockenstube: Boden, Gelaender mit Schnee, Pfosten, Glockenstuhl
     g=.62;D=B.ab(-k-g,0,k+g);w2=w_+2*g;t2=T_+2*g;M.kasten(D,0,w2,ht,ht+.20,-t2,0,'planken_grau',(.95,.85,.76),fase=0,teil=2.)
@@ -70,7 +71,7 @@ def salinenturm(M,B,b=13.,t=13.):                              # 30 m hoch: unte
     gk=mi+UP*(ht+3.0);[M.balken(gk+v3(s*1.2,-2.8,0),gk+v3(s*1.0,.1,0),.22,.22,tint=HO*1.2) for s in (-1,1)];M.balken(gk+v3(-1.4,.1,0),gk+v3(1.4,.1,0),.26,.28,tint=HO*1.2)
     # Dach: geschweift, dicke Schneehaube, Eiszapfen rundum
     y0=ht+3.55;hw=w_/2+1.75;pr=[(0,.0),(.10,.40),(.22,1.02),(.36,1.98),(.52,3.42),(.68,5.22),(.84,7.15),(1.,8.95)];R_=[(hw*(1-u)+.42*u,h) for u,h in pr];ri=lambda d,o:[(r+o,h+d) for r,h in R_]
-    eckhaut(M,mi+UP*y0,[(r,h+.02,.05) for r,h in R_],'planken',(.62,.50,.42),oben=False);n=10;[eckhaut(M,mi+UP*y0,[(hw+.01,-.10,.05),(hw+.05,-.10,.05),(hw+.05,.16,.05),(hw-.02,.16,.05)],'balken',HO)]
+    eckhaut(M,mi+UP*y0,[(r-(.03 if i else 0),h-.02*(i>0),.16+.10*i) for i,(r,h) in enumerate(R_)],'planken',(.62,.50,.42),oben=False);n=10;[eckhaut(M,mi+UP*y0,[(hw+.01,-.10,.05),(hw+.05,-.10,.05),(hw+.05,.16,.05),(hw-.02,.16,.05)],'balken',HO)]
     for s in range(4):
         w=s*math.pi/2;d=v3(math.cos(w),0,math.sin(w));q=v3(-math.sin(w),0,math.cos(w))
         hr=lambda r_:float(np.interp(-r_,[-z[0] for z in R_],[z[1] for z in R_]))-.10
@@ -113,7 +114,7 @@ def esse(M,E,oben,glut=None):                                  # gemauerte Esse 
     for i,(x,z) in enumerate(K):
         h=.94+.22*max(0,1-math.hypot(x,z)/.52)+.03;q=zufallsrahmen(r,E.p(x,h,.75+z),UP,1.2);s=r.uniform(.045,.085);(M if glut is None else glut).kasten(q,-s,s,-s*.7,s*.7,-s*.8,s*.8,'putz',(.95,.34+.10*(i%3),.10),fase=.012,extra=GLUT) if math.hypot(x,z)<.34 else M.kasten(q,-s,s,-s*.7,s*.7,-s*.8,s*.8,'bruch',(.17,.16,.16),fase=.012)
     un=[E.p(a,1.98,w) for a,w in ((-1.3,.0),(1.3,.0),(1.3,1.5),(-1.3,1.5))];ob=[E.p(a,3.5,w) for a,w in ((-.45,.0),(.45,.0),(.45,.65),(-.45,.65))]
-    for k in (1,2,3):j=(k+1)%4;q=[un[j],un[k],ob[k],ob[j]];M.quad(*q,'kupfer',(.62,.52,.46),teil=.8);M.quad(q[1],q[0],q[3],q[2],'eisen',(.20,.18,.18),teil=1.)
+    for k in (1,2,3):j=(k+1)%4;blatt(M,[un[j],un[k],ob[k],ob[j]],('kupfer',(.62,.52,.46)),('eisen',(.20,.18,.18)))
     [M.balken(un[a],un[b],.09,.09,layer='eisen',tint=(.30,.28,.28),fase=0) for a,b in ((1,2),(2,3),(3,0))];M.kasten(E,-.45,.45,3.5,oben,0,.65,'kupfer',(.62,.52,.46),ohne='vVw')
 # ---------- Salzlabor ----------
 def erlenmeyer(M,q,s=1.):                                      # Zeichen: Kolben mit Kristall
@@ -176,7 +177,7 @@ def siedehaus(M,T,B,b=17.,t=20.):                              # T(name) liefert
     M.trocken=1.;M.quad(P.p(-pb,.78,pt_),P.p(pb,.78,pt_),P.p(pb,.78,-pt_),P.p(-pb,.78,-pt_),'schnee',(.92,.92,.93),teil=.6);S_=T('sole_pfanne');S_.quad(P.p(-pb+.03,1.03,pt_-.03),P.p(pb-.03,1.03,pt_-.03),P.p(pb-.03,1.03,-pt_+.03),P.p(-pb+.03,1.03,-pt_+.03),'schnee',(.42,.47,.49),teil=.5,extra=WASSER)
     # Brodenfang aus Brettern: fuehrt den Dampf nach oben
     un=[P.p(a*(pb+.35),2.85,w*(pt_+.35)) for a,w in ((-1,-1),(1,-1),(1,1),(-1,1))];ob=[P.p(a*1.5,4.72,w*1.0) for a,w in ((-1,-1),(1,-1),(1,1),(-1,1))]
-    for k in range(4):j=(k+1)%4;q=[un[j],un[k],ob[k],ob[j]];M.quad(*q,'planken',(.70,.56,.47),teil=.8);M.quad(q[1],q[0],q[3],q[2],'planken',(.40,.33,.29),teil=1.);M.balken(un[k],un[j],.14,.14,tint=HO*1.1);[M.balken(un[k],ob[k],.12,.12,tint=HO*1.1)]
+    for k in range(4):j=(k+1)%4;blatt(M,[un[j],un[k],ob[k],ob[j]],('planken',(.70,.56,.47)),('planken',(.40,.33,.29)));M.balken(un[k],un[j],.14,.14,tint=HO*1.1);[M.balken(un[k],ob[k],.12,.12,tint=HO*1.1)]
     [M.rohr([un[k],un[k]+UP*1.85],.014,'eisen',EIS,n=5) for k in range(4)]
     # Salzfuder auf Trockengestellen, Rechen, Saecke, Bottiche, Holzform
     R=B.ab(0,0,-d);V=regal(M,R,1.1,6.2,.55,2.75,.52,3)+[];V2=regal(M,R,10.8,15.9,.55,2.75,.52,3)
@@ -284,10 +285,10 @@ def wundersalz(M,x,y,z,g):                                     # Salvatores Stan
     f=marktstand(M,x,y,z,g,(1.35,.44,.08),waren);b,t=2.6,1.5
     schneeplatte(M,f.p(-.16,2.14,.58),f.u,ein(UP*.52-f.w*2.1),b*1.12,2.16,.17,(1,1,1,1),.42,.8);sack(M,*f.p(-.42,0,-.4),1.5,.8,.5,.3,(1.12,1.0,.8));sack(M,*f.p(-.45,.27,-.42),1.7,.72,.46,.27,(1.12,1.0,.8));kiste(M,*f.p(b+.42,0,-.30),g,.62,.5,.36,('salzfels',(1.3,.66,.60),SALZ));return f
 def standschild(M,f,text,ton=(.36,.05,.04)):q=f.ab(1.3,2.98,.10);[M.balken(f.p(u,2.2,.0),f.p(u,3.2,.06),.06,.06) for u in (.12,2.48)];holzschild(M,q,text,0,0,2.75,.50,.40,ton)
-def schlitten(M,x,y,z,g,seed=3):                                # Hornschlitten mit rosa Salzwuerfeln
+def schlitten(M,x,y,z,g,seed=3,voll=True):                                # Hornschlitten mit rosa Salzwuerfeln
     f=F((x,y,z),(math.sin(math.radians(g)),0,math.cos(math.radians(g))),UP);h=np.array((.95,.72,.52))
     for s in (-1,1):
         w=s*.42;M.rohr([f.p(-1.05,.05,w),f.p(-.4,.04,w),f.p(.6,.04,w),f.p(.95,.10,w),f.p(1.22,.30,w),f.p(1.36,.62,w*.96),f.p(1.34,.95,w*.90)],[.032,.034,.034,.034,.032,.028,.022],'planken',h,n=7);[M.balken(f.p(u,.05,w),f.p(u,.36,w),.06,.06,tint=h*.9) for u in (-.8,0,.7)];M.balken(f.p(-1.0,.38,w),f.p(1.0,.38,w),.07,.06,tint=h)
     [M.kasten(f,u-.09,u+.09,.40,.43,-.52,.52,'planken',h*1.05*M.rng.uniform(.88,1.08),fase=.006) for u in np.arange(-.9,.95,.2)];r=np.random.default_rng(seed)
-    for u,v,w,s,k in ((-.52,.43,-.22,.23,0),(-.05,.43,.20,.21,1),(-.48,.43,.27,.18,2),(.42,.43,-.12,.25,0),(-.02,.43,-.26,.17,1),(.45,.43,.32,.15,2),(-.24,.86,-.02,.19,0),(.26,.90,.02,.14,1)):salzwuerfel(M,F(f.p(u,v+s,w),ein(f.u+f.w*r.uniform(-.5,.5)),UP),s,s,s,np.array((ROSA,HELLROSA,(1.36,.78,.70))[k])*r.uniform(.92,1.08),.02)
+    for u,v,w,s,k in ((-.52,.43,-.22,.23,0),(-.05,.43,.20,.21,1),(-.48,.43,.27,.18,2),(.42,.43,-.12,.25,0),(-.02,.43,-.26,.17,1),(.45,.43,.32,.15,2),(-.24,.86,-.02,.19,0),(.26,.90,.02,.14,1)) if voll else ():salzwuerfel(M,F(f.p(u,v+s,w),ein(f.u+f.w*r.uniform(-.5,.5)),UP),s,s,s,np.array((ROSA,HELLROSA,(1.36,.78,.70))[k])*r.uniform(.92,1.08),.02)
     M.rohr([f.p(1.30,.60,-.38),f.p(1.75,.30,-.10),f.p(2.1,.06,.2),f.p(2.3,.02,.05)],.012,'putz',(.75,.62,.42),n=5)

@@ -39,7 +39,7 @@ def krankenwagen(M,f):                                          # Hecktueren ste
     for s in (-1,1):                                            # Tuerfluegel, weit offen
         a=math.radians(108);d=ein(-f.w*s*math.cos(a)-f.u*math.sin(a));g=F(P(-.01,0,s*.90),d,f.v);M.kasten(g,.0,.87,.62,2.40,-.028,.028,'putz',we,fase=.012,extra=LACK)
         for r in (1,-1):z=F(g.p(0,0,0),g.u*r,g.v);scheibe_(M,F(z.o+z.w*.026,z.u,z.v),Box(*(sorted((r*.14,r*.74))[0],1.62,sorted((r*.14,r*.74))[1],2.18)),.06);M.kasten(z,*sorted((r*.02,r*.85)),1.30,1.42,.028,.033,'putz',bl,extra=LACK,ohne='w')
-        q=F(P(0 if s>0 else 5.,0,s*1.094),f.u*s,f.v);x=1.20 if s>0 else 3.80;schrift(M,q,'KRANKENWAGEN',x,1.60,.148,'putz',bl,w=.0,d=.006,extra=LACK,font='LiberationSans-Bold');aeskulap(M,q,x,1.82,.52,bl,.012)
+        q=F(P(0 if s>0 else 5.,0,s*1.094),f.u*s,f.v);x=1.20 if s>0 else 3.80;schrift(M,q,'RETTUNGSWAGEN',x,1.60,.140,'putz',bl,w=.0,d=.006,extra=LACK,font='LiberationSans-Bold');aeskulap(M,q,x,1.82,.52,bl,.012)
     for u in (4.45,):M.dreh(P(u,DA-.02,0),[(.13,0),(.13,.05),(.105,.06),(.10,.16),(.06,.22),(0,.235)],16,'putz',(.05,.16,1.05),extra=LEUCHT);M.dreh(P(u,DA-.02,0),[(.14,0),(.14,.05)],16,'eisen',CH,extra=BLANK)
     schneeplatte(M,P(.55,DA-.02,.80),f.u,-f.w,3.1,1.6,.15,(1,1,1,1),.6,.8);return b,P(1.6,2.2,0)
 def streuwagen(M,f):                                            # orangefarbenes Streufahrzeug mit Raeumschild und Streuteller
@@ -72,7 +72,7 @@ def schneemann(M,x,y,z,g,s=1.,hut='zylinder'):
 def skier(M,f,u,ton=(.55,.07,.05)):                             # ein Paar Holzski mit Stoecken, an die Wand gelehnt
     for i in (0,1):
         P=[f.p(u+i*.13,.0,.42),f.p(u+i*.12,1.4,.12),f.p(u+i*.11,1.72,.06),f.p(u+i*.11,1.86,.10)]
-        for a,b in zip(P,P[1:]):M.balken(a,b,.085,.018,hoch=f.w,layer='planken',tint=np.array(ton)*1.4,fase=0,extra=LACK)
+        for a,b in zip(P,P[1:]):M.balken(a,b,.085,.018,hoch=f.w,layer='planken',tint=np.array(ton)*1.4,fase=0)
         M.rohr([f.p(u+.42+i*.16,.0,.36),f.p(u+.40+i*.10,1.25,.06)],.011,'planken',(1.3,1.0,.7),n=5);M.dreh(f.p(u+.42+i*.157,.10,.336),[(.075,0),(.08,.01),(.075,.02)],10,'rinde',(.6,.45,.35))
 def rodel(M,x,y,z,g,lehnt=False,ton=(1.25,.98,.70)):             # Kinderschlitten
     M.trocken=1.;f=rahmen(x,y,z,g);f=f if not lehnt else F(f.p(0,.02,.30),ein(f.v*.93-f.w*.34),ein(f.w*.93+f.v*.34));h=np.array(ton)
@@ -148,6 +148,18 @@ def eisprobe(M,f):                                              # Tisch fuer "Sa
     M.kasten(f,-.13,.0,.82,1.52,-.30,-.27,'planken',(1.3,1.05,.8),fase=.01);M.rohr([f.p(-.065,.90,-.26),f.p(-.065,1.40,-.26)],.014,'putz',(1.3,1.4,1.45),n=7,extra=LACK);M.rohr([f.p(-.065,.90,-.257),f.p(-.065,1.10,-.257)],.009,'putz',(.08,.20,.85),n=6);an_kugel(M,f.p(-.065,.89,-.25),.026,(.08,.20,.85));[M.kasten(f,-.045,-.012 if i%2 else .0,.95+i*.05,.954+i*.05,-.27,-.267,'putz',(.05,.05,.05)) for i in range(9)];schrift(M,f,'\u22125 \u00b0C',-.065,1.46,.055,'putz',(.05,.05,.05),w=-.268,d=.003,font='LiberationSans-Bold')
     M.dreh(f.p(.82,.82,.05),[(0,0),(.10,0),(.11,.02),(.11,.24),(.105,.24),(.10,.20),(0,.20)],14,'putz',(1.3,1.25,1.1));M.trocken=0.;return [f.p(u,.846,0) for u in (-.52,.38)]
 def ortsschild(M,x,y,z,g,text,b=3.2,ton=(.30,.17,.09)):f=rahmen(x,y,z,g);h=BRAUN*1.5;[M.balken(f.p(s*(b/2+.12),-.4,0),f.p(s*(b/2+.12),2.35,0),.16,.16,tint=h) for s in (-1,1)];M.kasten(f,-b/2,b/2,1.55,2.12,-.035,.03,'planken',np.array(ton)*.9,fase=.01);holzschild(M,f.ab(0,0,.03),text,0,1.835,b,.57,.52,ton);M.balken(f.p(-b/2-.35,2.32,0),f.p(b/2+.35,2.32,0),.17,.15,tint=h);leiste(M,f.p(-b/2-.33,2.40,0),f.p(b/2+.33,2.40,0),.21,.14)
+def leitprobe(M,f):                                             # Versuch im Siedehaus: links reines Wasser, Lampe dunkel; rechts Salzwasser, Lampe hell. f = Mitte vorn am Boden; liefert (Ort, Lampe)
+    tisch(M,f,1.7,.72,.84,(1.0,.80,.62));vo=M.trocken;M.trocken=1.
+    for u,t,an_ in ((-.44,'REINES WASSER',0),(.44,'SALZWASSER',1)):
+        M.dreh(f.p(u+.16,.84,.02),[(0,.004),(.085,.004),(.092,.02),(.092,.20),(.086,.20),(.086,.165),(0,.165)],16,'putz',(1.15,1.4,1.5),extra=LACK);[M.kasten(f,u+.16+s*.045-.012,u+.16+s*.045+.012,.90,1.10,.015,.024,'eisen',(.75,.72,.68),extra=BLANK) for s in (-1,1)]      # Glas mit zwei Staeben
+        M.kasten(f,u-.24,u-.10,.84,.90,-.07,.07,'planken',(.62,.42,.30),fase=.008);M.dreh(f.p(u-.17,.90,0),[(.032,0),(.032,.03),(.024,.045)],10,'kupfer',MESS,extra=BLANK);M.dreh(f.p(u-.17,.94,0),[(.022,0),(.045,.04),(.052,.075),(.040,.115),(0,.135)],12,'putz',(1.55,1.35,.72) if an_ else (.55,.56,.52),extra=LEUCHT if an_ else LACK)
+        M.kasten(f,u-.09,u+.05,.84,.93,-.20,-.10,'putz',(.75,.10,.05),fase=.008,extra=LACK);M.rohr([f.p(u+.115,1.10,.02),f.p(u+.02,1.16,.0),f.p(u-.09,.98,.0),f.p(u-.11,.89,.02)],.006,'putz',(.70,.05,.04),n=5);M.rohr([f.p(u+.205,1.10,.02),f.p(u+.21,1.14,-.10),f.p(u+.10,1.0,-.17),f.p(u+.04,.92,-.15)],.006,'putz',(.05,.10,.45),n=5);M.rohr([f.p(u-.08,.92,-.15),f.p(u-.14,.96,-.10),f.p(u-.17,.905,-.03)],.006,'putz',(.05,.05,.06),n=5)
+        M.kasten(f,u-.32,u+.32,.67,.79,.336,.35,'putz',(1.4,1.38,1.28));schrift(M,f,t,u,.73,.050,'putz',(.05,.05,.05),w=.35,d=.003,font='LiberationSans-Bold')
+    M.trocken=vo;return f.p(0,1.0,.1),f.p(.27,1.02,.05)
+def kochstelle(M,q):                                            # Tisch-Aufbau zum Eindampfen: Brenner, Dreibein, Schale; q = Mitte der Tischplatte. Liefert die Mitte der Schale (Wasser und Salz sind eigene Teile)
+    vo=M.trocken;M.trocken=1.;M.dreh(q.p(0,0,0),[(0,0),(.055,0),(.055,.02),(.018,.03),(.016,.12),(.020,.125),(.012,.13),(0,.10)],12,'kupfer',MESS,extra=BLANK);[M.rohr([q.p(math.cos(a)*.15,.0,math.sin(a)*.15),q.p(math.cos(a)*.115,.225,math.sin(a)*.115)],.007,'eisen',EIS,n=5) for a in (.5,2.6,4.7)];M.dreh(q.p(0,.22,0),[(.12,0),(.13,0),(.13,.010),(.12,.010),(.12,0)],18,'eisen',EIS)
+    M.dreh(q.p(0,.225,0),[(0,0),(.05,.004),(.10,.028),(.145,.075),(.150,.078),(.147,.084),(.095,.036),(.05,.014),(0,.012)],24,'putz',(1.5,1.49,1.45),extra=LACK);M.kasten(q,.30,.52,0,.05,-.13,.09,'putz',(1.1,1.08,1.0),fase=.01,extra=LACK);M.dreh(q.p(.41,.05,-.02),[(0,0),(.02,.0),(.02,.03),(.095,.035),(.095,.045),(0,.045)],16,'eisen',(.75,.75,.76),extra=BLANK);M.kasten(q,.33,.49,.012,.042,.09,.094,'putz',(.05,.09,.07));schrift(M,q,'150,0 g',.41,.027,.022,'putz',(.25,1.5,.55),w=.094,d=.001,font='LiberationSans-Bold')
+    [salzglas(M,q.p(-.30-.13*i,0,-.05+.04*i),.045,.12) for i in range(2)];M.trocken=vo;return q.p(0,.252,0)
 # ---------- See: Bootshaeuser, Steg, Eisbahn ----------
 def bootshaus(M,B,b,t,boden,ton,seed):                          # Holzhaus auf Pfaehlen, Tor zum See
     r=M.rng=np.random.default_rng(seed);h=2.7;S,N_,R=seiten(B,b,t);ton=np.array(ton);T_=Box(b/2-1.7,-.12,b/2+1.7,2.35);M.quad(B.p(-.9,0,1.2),B.p(b+.9,0,1.2),B.p(b+.9,0,-t-.6),B.p(-.9,0,-t-.6),'planken_grau',(1.,.86,.74),teil=1.2);[M.kasten(f,a,b_,-.24,-.01,w0,w1,'planken',(.72,.58,.47),teil=2.) for f,a,b_,w0,w1 in ((B,-.92,b+.92,1.14,1.22),(R,-.92,b+.92,.54,.62),(S,-1.2,t+.6,.84,.92),(N_,-.6,t+1.2,.84,.92))]
