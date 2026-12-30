@@ -41,7 +41,7 @@ function kraeusel(n=256){
  const t=new T.DataTexture(d,n,n);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return texture(t)}
 // Wuerfelbilder der Umgebung: See = Berge, Himmel und Stadt von einem Punkt ueber dem Wasser, Halle = Salzkaverne. Damit sie auch neben dem Aufnahmeort stimmen, trifft der Strahl erst eine gedachte Kugel (Mitte C, Halbmesser r)
 const kubus=n=>new T.CubeRenderTarget(n,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter});
-const ORTE={see:{t:kubus(512),p:[0,5,190],c:[0,0,340],r:480,weit:4000},halle:{t:kubus(256),p:[-47,16,-92],c:[-46,11.7,-92],r:18,weit:60}};
+const ORTE={see:{t:kubus(384),p:[0,5,190],c:[0,0,340],r:480,weit:4000},halle:{t:kubus(128),p:[-47,16,-92],c:[-46,11.7,-92],r:18,weit:60}};
 export const spiegelbild=(o,P,R,stufe)=>{const {t,p,c,r}=ORTE[o],q=P.sub(vec3(...c)).toVar(),b=dot(q,R).toVar(),s=b.negate().add(b.mul(b).sub(dot(q,q)).add(r*r).max(0).sqrt());return cubeTexture(t.texture,P.add(R.mul(s)).sub(vec3(...p))).level(stufe).rgb};
 // Neu aufnehmen, wenn sich das Licht geaendert hat (Tageszeit, Kapitel). weg = was nicht ins Bild gehoert
 export function spiegelNeu(weg=[]){const an=[wasser.see,wasser.sole,...weg].filter(m=>m?.visible);for(const m of an)m.visible=false;for(const m of W.hallen||[])m.visible=true;for(const o of Object.values(ORTE)){const k=o.kamera||=new T.CubeCamera(.3,o.weit,o.t);k.position.set(...o.p);k.updateMatrixWorld();const h=W.kuppel&&W.kuppel.position.clone();W.kuppel?.position.set(...o.p);W.kuppel?.updateMatrixWorld();k.update(W.R,W.szene);if(h)W.kuppel.position.copy(h)}for(const m of an)m.visible=true}

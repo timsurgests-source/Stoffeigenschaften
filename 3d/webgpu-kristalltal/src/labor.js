@@ -10,6 +10,7 @@ import {O,zeichen,blende,melden} from './oberflaeche.js';
 import {figuren,figurenTakt} from './figuren.js';
 import {himmelRuht} from './himmel.js';
 import {G} from './gelaende.js';
+import {scan} from './scan.js';
 import {spiel,schau} from './spiel.js';
 import {A as K} from './ablauf.js';
 import {Ton} from './ton.js';
@@ -122,7 +123,7 @@ const AUF='Das Salzlabor wird aufgeschlossen …';
 function wechsel(H){wechselt=true;const s=O.blende.firstChild;s.textContent=H?H.wo:'Zurück ins Salzlabor …';s.classList.add('an');let gut=true;blende(async()=>{if(zu)try{await(H?hin(H):rein())}catch(e){gut=false;console.error(e)}}).finally(()=>{wechselt=false;s.classList.remove('an');setTimeout(()=>{s.textContent=AUF},500);if(!gut&&zu){kaputt();const f=zu;zu=null;f()}})}
 const kaputt=()=>{labor.kaputt=true;melden('Der Laborraum lässt sich gerade nicht laden. Du kannst hier trotzdem forschen.','kolben')};
 // Im Raum braucht die Stadt weder Schattenkarte noch Himmelsbild noch Bodenkarten: 80 MB weniger Grafikspeicher. Beim naechsten Bild der Stadt entsteht alles von selbst neu
-const stadtRuht=()=>{W.sonne.shadow.map?.setSize(1,1);himmelRuht(true);for(const b of G.bilder){b.dispose();b.needsUpdate=true}},stadtWacht=()=>{W.sonne.shadow.needsUpdate=true;himmelRuht(false)};
+const stadtRuht=()=>{W.sonne.shadow.map?.setSize(1,1);himmelRuht(true);for(const b of [...G.bilder,...scan.bilder]){b.dispose();b.needsUpdate=true}},stadtWacht=()=>{W.sonne.shadow.needsUpdate=true;himmelRuht(false)};
 // In den Laborraum, von draussen oder vom Versuch in der Stadt
 async function rein(){
  await raumBau();A?.weg();A=null;if(ort)ortEnde();fensterBild();const s=raum.szene,f=spiel.held;

@@ -6,7 +6,7 @@ import {S,nPack,ktxBild,stapel,NAMEN} from './schichten.js';
 import {netzLaden,netzSetzen,tangenten,zerlegen,weitDazu,weitTakt} from './netze.js';
 import {LAMPE,lampLicht,schalenLicht,glitzern} from './gelaende.js';
 import {wechselDazu} from './stadt.js';
-export const scan={teile:{}};const Erg=struct({c:'vec3',r:'float',n:'vec3',e:'vec3',ao:'float'},'Scan'),FELS=NAMEN.indexOf('fels'),BILDER=[0,1,2,3,4,5,7,10,11,13,15,16,17,18,19];   // Dateinummern der Lagen (Reihenfolge wie LAGE in bau/scan_tex.py)
+export const scan={teile:{}};const Erg=struct({c:'vec3',r:'float',n:'vec3',e:'vec3',ao:'float'},'Scan'),FELS=NAMEN.indexOf('fels'),BILDER=[0,1,2,3,4,5,7,10,11,13,15,17,18];   // Dateinummern der Lagen (Reihenfolge wie LAGE in bau/scan_tex.py)
 function material(A_,N_,fels){
  const m=new T.MeshStandardNodeMaterial({metalness:0}),P=positionWorld,vT=varying(attribute('ton','vec4'),'vTon'),vI=varying(attribute('info','vec4'),'vInfo');
  const e=Fn(()=>{
@@ -34,7 +34,7 @@ export function schattenFertig(szene){const P=[],I=[];for(const g of FEST){const
  if(!I.length)return;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);const x=new T.Mesh(g,sm);x.castShadow=true;x.layers.set(3);x.name='Schatten fern';x.matrixAutoUpdate=false;szene.add(x)}
 export async function scanBau(szene){
  const alle=e=>Promise.all(BILDER.map(i=>ktxBild(`scan/k${String(i).padStart(2,'0')}_${e}.ktx2`))),[N,ka,kn]=await Promise.all([netzLaden('scan.netz',3),alle('a'),alle('n')]);
- const A=texture(stapel(ka,T.SRGBColorSpace)),Nn=texture(stapel(kn,T.NoColorSpace)),fels=material(A,Nn,1),holz=material(A,Nn,0);
+ const A=texture(stapel(ka,T.SRGBColorSpace)),Nn=texture(stapel(kn,T.NoColorSpace)),fels=material(A,Nn,1),holz=material(A,Nn,0);scan.bilder=[A.value,Nn.value];
  for(const n in N){const x=scan.teile[n]=weitDazu(netzSetzen(new T.Mesh(N[n],/^fels/.test(n)?fels:holz)));x.name='Scan '+n;x.castShadow=x.receiveShadow=true;x.matrixAutoUpdate=false;szene.add(x);wechselDazu(n,x,...schattenDazu(x,n))}
  W.takt.push(()=>weitTakt(W.kamera.position));
 }

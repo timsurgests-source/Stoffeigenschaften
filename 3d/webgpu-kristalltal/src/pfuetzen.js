@@ -10,7 +10,7 @@ export const pfuetzen={weit:uniform(70),hell:uniform(.6),hell2:uniform(2.6)};
 function material(){
  const m=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false});m.positionNode=Fn(()=>{const p=positionLocal.add(vec3(0,.012,0)).toVar();positionPrevious.assign(p);return p})();
  const e=Fn(()=>{
-  const P=positionWorld,xz=P.xz,d=P.sub(cameraPosition).toVar(),dist=length(d).toVar(),V=d.div(dist).toVar(),uv=xz.add(128).div(256),m0=G.misch[0].sample(uv),decke=G.misch[2].sample(uv).b.toVar(),fein=S.r.sample(xz.mul(1/13.7).add(.37)).toVar(),korn=S.r.sample(xz.mul(1/3.3).add(.11));
+  const P=positionWorld,xz=P.xz,d=P.sub(cameraPosition).toVar(),dist=length(d).toVar(),V=d.div(dist).toVar(),uv=xz.add(128).div(256),m0=G.misch[0].sample(uv),decke=G.misch[1].sample(uv).a.toVar(),fein=S.r.sample(xz.mul(1/13.7).add(.37)).toVar(),korn=S.r.sample(xz.mul(1/3.3).add(.11));
   // Eis: blank, wo kein Schnee liegt; Reif und Risse sind matt
   const qe=xz.div(METER[2]),A=S.a.sample(qe).depth(int(2)),matt=smoothstep(.10,.42,A.a),eis=smoothstep(.55,.85,m0.b).mul(smoothstep(.30,.08,decke.add(korn.b.sub(.5).mul(.16)))).mul(matt.mul(.86).oneMinus()).toVar();
   // Strasse nach dem Streuen

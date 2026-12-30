@@ -8,6 +8,12 @@ async function bildTextur(name,linear=true){
  const bm=await createImageBitmap(await lade(name,'blob'),{colorSpaceConversion:'none',premultiplyAlpha:'none'});
  const t=new T.Texture(bm);t.flipY=false;t.colorSpace=linear?T.NoColorSpace:T.SRGBColorSpace;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t;
 }
+// Bodenkarten: Die Dateien haben je drei Kanaele, im Grafikspeicher zaehlen aber immer vier. Darum liegen sie dort zu viert zusammen
+async function bildDaten(name){const bm=await createImageBitmap(await lade(name,'blob'),{colorSpaceConversion:'none',premultiplyAlpha:'none'}),c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(bm,0,0);bm.close();return x.getImageData(0,0,c.width,c.height).data}
+function karteAus(n,...k){const f=k.length,d=new Uint8Array(n*n*f);k.forEach(([b,i],q)=>{const s=Math.sqrt(b.length/4)/n;for(let y=0,p=q;y<n;y++)for(let x=0;x<n;x++,p+=f)d[p]=b[(y*n*s+x)*s*4+i]});   // n = Kantenlaenge, k = [Bilddaten, Kanal]; aus groesseren Bildern nur jeder zweite Punkt
+ const t=new T.DataTexture(d,n,n,f===2?T.RGFormat:T.RGBAFormat);t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t}
+// Wo steht was in G.misch? Die acht Bodenarten [Bild, Kanal] in der Reihenfolge der Schichten, danach die Schneedecke. In den ersten drei Kanaelen des dritten Bildes liegt der Bewuchs (gras.js)
+export const MISCH=[[0,0],[0,1],[0,2],[0,3],[1,0],[1,1],[1,2],[2,3],[1,3]];
 let H,N,mn,mx,HW=128;
 export function hoehe(x,z){ // Gelaendehoehe am Punkt (ohne Treppen und Bruecken)
  let u=(x+HW)*2,v=(z+HW)*2;u=u<0?0:u>N-1.001?N-1.001:u;v=v<0?0:v>N-1.001?N-1.001:v;const i=u|0,j=v|0,a=u-i,b=v-j,q=j*N+i;
@@ -15,16 +21,17 @@ export function hoehe(x,z){ // Gelaendehoehe am Punkt (ohne Treppen und Bruecken
 }
 export const G={};const Erg=struct({c:'vec3',r:'float',n:'vec3',pf:'float',w:'float',g:'vec3'},'Boden');
 export async function gelaendeBau(szene){
- const [inf,hb,nb,fb,...t]=await Promise.all([lade('gelaende/gelaende.json','json'),entpacke('gelaende/hoehe.bin'),entpacke('gelaende/netz.bin'),entpacke('gelaende/fern.bin'),...['misch0','misch1','misch2','gras'].map(n=>bildTextur(`gelaende/${n}.webp`)),bildTextur('gelaende/schatten.webp'),bildTextur('gelaende/fern_n.webp'),bildTextur('gelaende/fern_h.webp')]);
+ const [inf,hb,nb,fb,...t]=await Promise.all([lade('gelaende/gelaende.json','json'),entpacke('gelaende/hoehe.bin'),entpacke('gelaende/netz.bin'),entpacke('gelaende/fern.bin'),...['misch0','misch1','misch2','gras'].map(n=>bildDaten(`gelaende/${n}.webp`)),bildDaten('gelaende/fern_n.webp'),bildDaten('gelaende/fern_h.webp'),bildTextur('gelaende/schatten.webp')]);
  N=inf.n;mn=inf.min;mx=inf.max;const d=new Uint8Array(hb);H=new Float32Array(N*N);
  for(let j=0;j<N;j++){let v=0;for(let i=0;i<N;i++){const q=j*N+i;v=(v+d[q]+(d[N*N+q]<<8))&65535;H[q]=mn+v/65535*(mx-mn)}}
  const B=H.slice();inf.deckel[0].forEach((q,i)=>B[q]=mn+inf.deckel[1][i]/65535*(mx-mn));   // B = gezeichnete Hoehe: ueber dem Stollen liegt der Berg, gegangen wird darunter
  // Normalen + Naehe zum Wasser als Textur
- const nt=new Uint8Array(N*N*4);for(let j=0;j<N;j++)for(let i=0;i<N;i++){const q=j*N+i,a=B[j*N+Math.max(0,i-1)],b=B[j*N+Math.min(N-1,i+1)],c=B[Math.max(0,j-1)*N+i],e=B[Math.min(N-1,j+1)*N+i],x=a-b,z=c-e,l=Math.hypot(x,2,z);
-  nt[q*4]=(x/l*.5+.5)*255;nt[q*4+1]=(z/l*.5+.5)*255;nt[q*4+2]=255;nt[q*4+3]=255}
- const nm=new T.DataTexture(nt,N,N);nm.magFilter=T.LinearFilter;nm.minFilter=T.LinearMipmapLinearFilter;nm.generateMipmaps=true;nm.needsUpdate=true;
+ const nt=new Uint8Array(N*N*2);for(let j=0;j<N;j++)for(let i=0;i<N;i++){const q=j*N+i,a=B[j*N+Math.max(0,i-1)],b=B[j*N+Math.min(N-1,i+1)],c=B[Math.max(0,j-1)*N+i],e=B[Math.min(N-1,j+1)*N+i],x=a-b,z=c-e,l=Math.hypot(x,2,z);
+  nt[q*2]=(x/l*.5+.5)*255;nt[q*2+1]=(z/l*.5+.5)*255}
+ const nm=new T.DataTexture(nt,N,N,T.RGFormat);nm.magFilter=T.LinearFilter;nm.minFilter=T.LinearMipmapLinearFilter;nm.generateMipmaps=true;nm.needsUpdate=true;
  const hf=new Uint16Array(N*N);for(let i=0;i<N*N;i++)hf[i]=T.DataUtils.toHalfFloat(H[i]);const ht=new T.DataTexture(hf,N,N,T.RedFormat,T.HalfFloatType);ht.magFilter=ht.minFilter=T.LinearFilter;ht.needsUpdate=true;G.hoeheT=texture(ht);
- G.misch=t.slice(0,3).map(x=>texture(x));G.gras=texture(t[3]);G.schatten=t[4]?texture(t[4]):null;G.normale=texture(nm);G.fernN=texture(t[5]);G.fernH=texture(t[6]);G.grasBild=t[3];G.bilder=t;
+ const [m0,m1,m2,gr,fn,fh,sch]=t;G.bilder=[karteAus(1024,[m0,0],[m0,1],[m0,2],[m1,0]),karteAus(1024,[m1,1],[m1,2],[m2,0],[m2,2]),karteAus(1024,[gr,0],[gr,1],[gr,2],[m2,1]),karteAus(1024,[fn,0],[fn,1]),karteAus(512,[fh,0],[fh,1],[fh,2],[fn,2]),sch];
+ const k=G.bilder.map(x=>texture(x));G.misch=k.slice(0,3);[,,G.gras,G.fernN,G.fernH,G.schatten]=k;G.normale=texture(nm);
  const mat=bodenMaterial();G.mat=mat;G.kacheln=[];
  // 16 Kacheln
  const g=new T.Group();g.name='Gelaende';let o=0;const u32=new Uint32Array(nb,0,nb.byteLength>>2),u16=new Uint16Array(nb);let by=0;
@@ -63,7 +70,7 @@ export const glitzern=(p,V,weit)=>{const z=p.xz.mul(34).toVar(),i=floor(z).toVar
  return smoothstep(.30,.08,pk).mul(pow(max(sin(h(3).mul(6.283).add(dot(V,vec3(h(4),h(5),h(6)).sub(.5)).mul(38))),0),24)).mul(step(.80,h(7))).mul(smoothstep(24,8,weit))};
 // --- Boden: liefert Farbe, Rauheit, Welt-Normale fuer einen Weltpunkt. Fels (Schicht 4) wird an steilen Waenden von der Seite belegt, sonst zoege er Streifen
 export function boden(p,basisN,opt={}){
- const xz=p.xz,uv=xz.add(HW).div(HW*2),m=G.misch.map(t=>t.sample(uv).rgb),aus=step(HW-.3,max(abs(p.x),abs(p.z))).mul(smoothstep(.82,.62,basisN.y)),w=[m[0].r,m[0].g,m[0].b,m[1].r,m[1].g,m[1].b,m[2].r,m[2].g].map((x,k)=>k===4?max(x,aus):x.mul(aus.oneMinus()));   // aus: der Streifen am Kartenrand hat keine eigene Mischung
+ const xz=p.xz,uv=xz.add(HW).div(HW*2),m=G.misch.map(t=>t.sample(uv).toVar()),aus=step(HW-.3,max(abs(p.x),abs(p.z))).mul(smoothstep(.82,.62,basisN.y)),w=MISCH.slice(0,8).map(([b,i],k)=>{const x=m[b]['rgba'[i]];return k===4?max(x,aus):x.mul(aus.oneMinus())});   // aus: der Streifen am Kartenrand hat keine eigene Mischung
  const i0=int(0).toVar(),i1=int(1).toVar(),w0=float(-1).toVar(),w1=float(-1).toVar();
  w.forEach((x,k)=>{const v=x.toVar();If(v.greaterThan(w0),()=>{w1.assign(w0);i1.assign(i0);w0.assign(v);i0.assign(k)}).ElseIf(v.greaterThan(w1),()=>{w1.assign(v);i1.assign(k)})});
  const gx=dFdx(p).toVar(),gy=dFdy(p).toVar(),dx=gx.xz,dy=gy.xz,wand=basisN.y.lessThan(.80).toVar(),quer=abs(basisN.x).add(S.r.sample(vec2(p.x.add(p.z),p.y).mul(1/2.7)).level(1).g.sub(.5).mul(.62)).greaterThan(abs(basisN.z)).toVar(),seite=v=>select(wand,select(quer,vec2(v.z,v.y.negate()),vec2(v.x,v.y.negate())),v.xz),pf_=seite(p).toVar(),fx=seite(gx).toVar(),fy=seite(gy).toVar();
@@ -83,8 +90,8 @@ export function boden(p,basisN,opt={}){
  If(fels.greaterThan(.04),()=>{const s=1/17.3,b=gestein(p).mul(dot(S.a.sample(pf_.mul(s)).depth(int(4)).grad(fx.mul(s),fy.mul(s)).rgb,vec3(.24,.68,.08)).mul(1.5).add(.42));c.assign(mix(c,mix(c,vec3(dot(c,vec3(.24,.68,.08))),.6).mul(b).div(.39),fels))});   // Baender, darueber grosse Flecken
  nn.assign(normalize(vec3(nn.xy.mul(stark).mul(opt.relief??1.15),nn.z)));
  const B=basisN,Ns=select(quer,vec3(0,nn.y,nn.x),vec3(nn.x,nn.y,0)),N2=normalize(select(wand.and(fels.greaterThan(.5)),B.mul(nn.z).add(Ns),vec3(B.x.add(nn.x.mul(B.y)),B.y.mul(nn.z),B.z.sub(nn.y.mul(B.y))))).toVar();
- // Schneedecke: fuellt erst die Fugen des Pflasters, dann deckt sie die Steine zu (misch2.b); auf Felsabsaetzen bleibt Schnee liegen, an den Waenden Flugschnee in den Rissen
- const d=m[2].b.mul(geraeumt(xz).mul(.93).oneMinus()).toVar(),k=max(smoothstep(0,.20,d.mul(1.28).add(korn.b.sub(.5).mul(.20)).sub(h.mul(.62)).sub(.11)).mul(smoothstep(.01,.05,d)),fels.mul(smoothstep(.56,.74,N2.y.add(fein.g.sub(.5).mul(.34)).sub(h.mul(.16)))).mul(.97)).toVar();
+ // Schneedecke: fuellt erst die Fugen des Pflasters, dann deckt sie die Steine zu; auf Felsabsaetzen bleibt Schnee liegen, an den Waenden Flugschnee in den Rissen
+ const d=m[1].a.mul(geraeumt(xz).mul(.93).oneMinus()).toVar(),k=max(smoothstep(0,.20,d.mul(1.28).add(korn.b.sub(.5).mul(.20)).sub(h.mul(.62)).sub(.11)).mul(smoothstep(.01,.05,d)),fels.mul(smoothstep(.56,.74,N2.y.add(fein.g.sub(.5).mul(.34)).sub(h.mul(.16)))).mul(.97)).toVar();
  If(k.greaterThan(.004),()=>{const q=S.a.sample(xz.mul(1/3.4).add(.13)).depth(int(1)).grad(dx.mul(1/3.4),dy.mul(1/3.4)).rgb;c.mulAssign(mix(1,.74,k.mul(k.oneMinus()).mul(3).min(1)));c.assign(mix(c,q.mul(mix(.95,1.03,gross.g)),k));r.assign(mix(r,.84,k));N2.assign(normalize(mix(N2,normalize(mix(B,N2,.35)),k)))});
  const weiss=max(k,schnee.add(wald.mul(.6)).add(weg.mul(.5)).min(1)).toVar();
  // Naesse: am Wasser und auf der gestreuten Strasse
@@ -118,7 +125,7 @@ const hell=c=>dot(c,vec3(.24,.68,.08));
 export const fernWald=xz=>{const a=S.r.sample(xz.mul(1/310)).level(0),b=S.r.sample(xz.mul(1/83)).level(0);return smoothstep(.36,.56,a.r.mul(.5).add(b.g.mul(.5)))};
 function fernMaterial(){
  const m=new T.MeshStandardNodeMaterial({roughness:.92,metalness:0});
- const F=Fn(()=>{const p=positionWorld,u=p.xz.sub(vec2(-640,-900)).div(1280).toVar(),drin=smoothstep(0,.03,min(min(u.x,u.y),min(u.x.oneMinus(),u.y.oneMinus()))).toVar(),q=G.fernN.sample(u).rgb.toVar(),nx=q.r.mul(2).sub(1),nz=q.g.mul(2).sub(1),n=normalize(mix(normalWorldGeometry,vec3(nx,nx.mul(nx).add(nz.mul(nz)).oneMinus().max(.01).sqrt(),nz),drin)).toVar(),ao=mix(float(.92),q.b,drin);
+ const F=Fn(()=>{const p=positionWorld,u=p.xz.sub(vec2(-640,-900)).div(1280).toVar(),drin=smoothstep(0,.03,min(min(u.x,u.y),min(u.x.oneMinus(),u.y.oneMinus()))).toVar(),q=G.fernN.sample(u).rg.toVar(),nx=q.r.mul(2).sub(1),nz=q.g.mul(2).sub(1),n=normalize(mix(normalWorldGeometry,vec3(nx,nx.mul(nx).add(nz.mul(nz)).oneMinus().max(.01).sqrt(),nz),drin)).toVar(),ao=mix(float(.92),G.fernH.sample(u).a,drin);
   const b=S.r.sample(p.xz.mul(1/74)).toVar(),f=S.r.sample(p.xz.mul(1/19)).toVar(),qu=abs(n.x).greaterThan(abs(n.z)),uv=select(qu,vec2(p.z,p.y.negate()),vec2(p.x,p.y.negate())).toVar(),f1=hell(S.a.sample(uv.mul(1/43)).depth(int(4)).rgb),f2=S.a.sample(uv.mul(vec2(1/19,1/13))).depth(int(4)).rgb.toVar();
   const weit=smoothstep(200,900,length(p.sub(cameraPosition))),steil=smoothstep(.80,.60,min(n.y,normalWorldGeometry.y.add(.14)).add(smoothstep(110,300,p.y).mul(.20)).add(f.r.sub(.5).mul(.20)).add(b.b.sub(.5).mul(.10)).sub(f1.sub(.39).mul(.25))).toVar(),fels=f2.div(.39).mul(gestein(p)).mul(f1.mul(1.5).add(.42)).toVar();
   const wald=fernWald(p.xz).mul(steil.oneMinus()).mul(smoothstep(300,170,p.y.add(f.g.mul(40)))).toVar(),kr=hell(S.a.sample(p.xz.mul(1/23)).depth(int(3)).rgb),schnee=vec3(.735,.765,.815).mul(mix(.92,1.03,b.r)).toVar();

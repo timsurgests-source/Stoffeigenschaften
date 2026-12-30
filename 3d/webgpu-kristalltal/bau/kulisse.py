@@ -2,12 +2,11 @@
 # S = Teile fuer scan.netz ("fels..." bekommt den Fels-Stoff); X = Schneemenge (0..255), Z = Naesse (0..1)
 import numpy as np,json,math,cv2,os
 from plan import *
-from scan_tex import LAGE,ATLAS
+from scan_tex import LAGE
 _c={}
 def scan(n):
     if n not in _c:
         k=json.load(open(f'scan_roh/{n}.json'));b=open(f'scan_roh/{n}.bin','rb').read();F=np.frombuffer(b,np.float32,k['nv']*8).reshape(-1,8).copy()
-        if n in ATLAS:F[:,6:8]=(np.clip(F[:,6:8],0,1)+ATLAS[n])*.5
         _c[n]=(F,np.frombuffer(b,np.uint32,k['ni'],k['nv']*32).reshape(-1,3),k)
     return _c[n]
 GEFAESSE=[]                                        # Faesser und Eimer: Art, x, y, z, Drehung, Groesse, Farbton
@@ -34,7 +33,7 @@ def kulisse(S,boden,h,T,frei_von=()):
     weg[px(MARKT[2]):px(MARKT[3]),px(MARKT[0]):px(MARKT[1])]=1;weg=cv2.distanceTransform(1-weg,cv2.DIST_L2,5)/4;wald=m1[...,2];gesetzt=[];rs=np.random.default_rng(77)
     def setz(teil,n,x,y,z,dreh=0.,s=1.,ax=0.,az=0.,ton=(1,1,1),mitte=None,moos=1.,nass=None):   # dreh um y (Grad), ax/az = Kippung vor dem Drehen, moos = Schneemenge, nass = Wasserhoehe
         F_,I,k=scan(n);P,N=F_[:,:3].astype(float).copy(),F_[:,3:6].astype(float).copy()
-        if n in ('hydrant','fass3','felswand'):P-=np.array([(P[:,0].min()+P[:,0].max())/2,0,(P[:,2].min()+P[:,2].max())/2])
+        if n in ('hydrant','fass3'):P-=np.array([(P[:,0].min()+P[:,0].max())/2,0,(P[:,2].min()+P[:,2].max())/2])
         if mitte is not None:P-=np.array(mitte)
         def rot(a,i,j,V):c,q=math.cos(math.radians(a)),math.sin(math.radians(a));V=V.copy();a_,b_=V[:,i].copy(),V[:,j].copy();V[:,i]=c*a_-q*b_;V[:,j]=q*a_+c*b_;return V
         for a,i,j in ((ax,1,2),(az,0,1),(dreh,2,0)):
