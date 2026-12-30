@@ -35,16 +35,16 @@ M=teil('salzamt',2);f,b,t=front('salzamt');q=salzamt(M,f);wandlampen(M,f,q['lamp
 # ---------- Nordosten: Salzlabor ----------
 M=teil('salzlabor',3);f,b,t=front('salzlabor');q=salzlabor(M,f);TUER['salzlabor']=tuer_(f,q['tuer']);wandlampen(M,f,q['lampen'],1.);sitz(*f.p(b/2,q['K']['first']+.3,-t/2))
 # ---------- Westen: Ionenschmiede, Siedehaus mit Schornstein ----------
-M=teil('ionenschmiede',4);f,b,t=front('ionenschmiede');IS=f;q=ionenschmiede(M,tk('nach_k2'),f);TUER['ionenschmiede']=tuer_(f,b/2);wandlampen(M,f,q['lampen'],.9);licht(q['innen'],.8);INFO.update(esse=ru(q['esse']),amboss=ru(q['amboss']));sitz(*f.p(b/2,q['K']['first']+.3,-t/2))
-M=teil('siedehaus',5);f,b,t=front('siedehaus');SH=f;q=siedehaus(M,tk,f);TUER['siedehaus']=tuer_(f,8.5);wandlampen(M,f,q['lampen'],.9);licht(q['innen'],.85);INFO.update(pfanne=ru(q['pfanne']),feuer=[ru(p) for p in q['feuer']],haube=ru(q['first']))
+M=teil('ionenschmiede',4);f,b,t=front('ionenschmiede');IS=f;q=ionenschmiede(M,tk('nach_k2'),f);TUER['ionenschmiede']=tuer_(f,b/2);wandlampen(M,f,q['lampen'],.9);licht(q['innen'],1.4);INFO.update(esse=ru(q['esse']),amboss=ru(q['amboss']));sitz(*f.p(b/2,q['K']['first']+.3,-t/2))
+M=teil('siedehaus',5);f,b,t=front('siedehaus');SH=f;q=siedehaus(M,tk,f);TUER['siedehaus']=tuer_(f,8.5);wandlampen(M,f,q['lampen'],.9);licht(q['innen'],1.7);INFO.update(pfanne=ru(q['pfanne']),feuer=[ru(p) for p in q['feuer']],haube=ru(q['first']))
 lp=leitprobe(M,F(f.p(5.0,.02,-2.0),f.u,UP));FUND['leitet']=ru(lp[0]);INFO['leitlampe']=ru(lp[1])
 q=F(f.p(12.6,.02,-1.5),f.u,UP);tisch(M,q,1.3,.7,.84,(1.0,.80,.62));INFO['eindampf']=ru(kochstelle(M,q.ab(0,.84,0)))                                   # Tisch fuer "Meerwasser eindampfen"
 S,N_,R=seiten(f,b,t);hs.holzstapel(M,F(S.p(0,0,.10),S.u,UP),3.0,11.5,1.9);hs.holzstapel(M,F(R.p(0,0,.10),R.u,UP),2.,7.,1.5);rundschlot(M,auf(KAMIN[0],KAMIN[1],-.2),KAMIN[3],KAMIN[2],.86);wehe(M,N_,.6,t-.6,1.2,.6,.05)
 # ---------- Osten: Waagehaus, Gitterwerk ----------
 M=teil('waagehaus',6);f,b,t=front('waagehaus');q=waagehaus(M,f);TUER['waagehaus']=tuer_(f,q['tuer']);wandlampen(M,f,q['lampen'],.8);INFO['waage']=ru(q['waage']);sitz(*f.p(b/2,q['K']['first']+.3,-t/2))
-M=teil('gitterwerk',61);f,b,t=front('gitterwerk');GW=f;q=gitterwerk(M,f);TUER['gitterwerk']=tuer_(f,b/2);wandlampen(M,f,q['lampen'],.9);licht(q['innen'],.8);INFO['gittertisch']=ru(q['tisch'])
+M=teil('gitterwerk',61);f,b,t=front('gitterwerk');GW=f;q=gitterwerk(M,f);TUER['gitterwerk']=tuer_(f,b/2);wandlampen(M,f,q['lampen'],.9);licht(q['innen'],1.2);INFO['gittertisch']=ru(q['tisch'])
 # ---------- Sueden: Salzladen, Gasthof ----------
-M=teil('salzladen',7);f,b,t=front('salzladen');q=salzladen(M,f);wandlampen(M,f,q['lampen'],.8);licht(q['innen'],.8);FUND.update({k:ru(q[k]) for k in ('etikett','kristall','schmelz')});sitz(*f.p(b/2,q['K']['first']+.3,-t/2))
+M=teil('salzladen',7);f,b,t=front('salzladen');q=salzladen(M,f);wandlampen(M,f,q['lampen'],.8);licht(q['innen'],1.1);FUND.update({k:ru(q[k]) for k in ('etikett','kristall','schmelz')});sitz(*f.p(b/2,q['K']['first']+.3,-t/2))
 M=teil('gasthof',71);f,b,t=front('s1');q=gasthof(M,f);wandlampen(M,f,q['lampen'],.8)
 # ---------- Marktplatz: Sockel, Marktstand, Schlitten, Schneefelder ----------
 M=teil('markt',8);y=Y_MARKT;g_=sockel(M,(GITTER[0],y,GITTER[1]));INFO['gitter']=ru((GITTER[0],y+g_,GITTER[1]));WS=wundersalz(M,STAND[0],y,STAND[1],180);INFO['stand']=ru(WS.p(1.3,1.,.3))
@@ -54,11 +54,11 @@ schneemann(M,12.9,y+.13,10.4,200,1.05);schneemann(M,14.5,y+.12,9.8,215,.7,'muetz
 rodel(M,*auf(17.4,16.9),110);an.karre(M,*auf(-18.4,8.4),70)
 # ---------- Salzberg: Portale, Stollen, Hallen, Rutsche, Kanzel, Verladung ----------
 RO,RU=wandpunkt(0,BERGWERK,x=8.35)[1]-.45,wandpunkt(1,KAVERNE,x=-46.3)[1]-.45
-M=teil('stollen_o',10);L,_=stollen(M,OBEN,MUND,RO,boden,'BERGWERK',seed=5);licht(L,.9);erzgleis(M,BAHN)
-M=teil('stollen_u',11);L,_=stollen(M,UNTEN,MUND,RU,boden,'SALZKAVERNE',seed=6,bohlen=True);licht(L,.9);rohrleitung(M,[(-47.75,14.30,RU-.2),(-47.52,14.32,-72.),(-47.44,14.32,-67.),(-47.44,14.32,-61.4),(-48.3,14.32,-60.6)],.085)
-M=teil('bergwerk',12);BW=bergwerk(M,boden,IN);licht(BW['licht'],1.5)
+M=teil('stollen_o',10);L,_=stollen(M,OBEN,MUND,RO,boden,'BERGWERK',seed=5);licht(L,.50);erzgleis(M,BAHN)
+M=teil('stollen_u',11);L,_=stollen(M,UNTEN,MUND,RU,boden,'SALZKAVERNE',seed=6,bohlen=True);licht(L,.55);rohrleitung(M,[(-47.75,14.30,RU-.2),(-47.52,14.32,-72.),(-47.44,14.32,-67.),(-47.44,14.32,-61.4),(-48.3,14.32,-60.6)],.085)
+M=teil('bergwerk',12);BW=bergwerk(M,boden,IN);licht(BW['licht'],.95)
 M=teil('kaverne',13);KV=kaverne(M,boden,IN);licht(KV['licht'],1.7)
-M=teil('rutsche',14);licht(rutsche(M,wandpunkt(0,BERGWERK,z=-91.,nord=True)[0]+.45,wandpunkt(1,KAVERNE,z=-93.)[0]-.45),.7)
+M=teil('rutsche',14);licht(rutsche(M,wandpunkt(0,BERGWERK,z=-91.,nord=True)[0]+.45,wandpunkt(1,KAVERNE,z=-93.)[0]-.45),.42)
 M=teil('verladung',15);licht([verladung(M,boden)],.8);M=teil('kanzel',16);licht([kanzel(M,boden)],.7);FUND['stollen']=ru((6.35,17.0+1.5,-60.8))
 # ---------- Gradierwerk, Soleleitung, Solebecken ----------
 M=teil('gradierwerk',17);q=gradierwerk(M,tk,boden);GR=q;[lampe(M,*(np.asarray(p,float)+v3(d*.02,0,0)),arm=(d,0,0),st=.9) for p,d in zip(q['lampen'],(1,1,-1,-1))];licht(q['innen'],.7);INFO['steg_gradier']=ru(q['steg']);FUND['gradier']=ru((-58.0,boden(-58.,10.)+1.3,10.))

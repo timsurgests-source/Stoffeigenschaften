@@ -2,7 +2,7 @@
 import * as T from 'three/webgpu';
 import {Fn,vec2,vec3,vec4,float,texture,uniform,atan,asin,exp2,exp,fract,mix,max,dot,pow,smoothstep,clamp,positionWorld,cameraPosition,normalize,fog,abs,select,positionLocal,length,sin,cos} from 'three/tsl';
 import {W,U,sonneAuf,lade,misch} from './welt.js';
-import {ZEITEN} from './licht.js';
+import {ZEITEN,stand} from './licht.js';
 const GRAD=Math.PI/180,bilder={};let meta;
 const leer=new T.DataTexture(new Uint16Array(4),1,1,T.RGBAFormat,T.HalfFloatType);leer.needsUpdate=true;
 const grob=texture(leer),fein=texture(leer),spanne=uniform(1),stufen=uniform(2.5),hub=uniform(0);
@@ -57,18 +57,27 @@ export async function himmelBau(szene,R){
 const mitte=new T.DataTexture(new Uint8Array([128,128,128,255]),1,1);mitte.needsUpdate=true;
 export function himmelRuht(ja){const f=bilder[W.zeit]?.f;if(!f)return;fein.value=ja?mitte:f;if(ja){f.dispose();f.needsUpdate=true}}
 // Grubenlampen: brennen Tag und Nacht gleich hell, aber erst, wenn Halinas Kapitel geschafft ist
-export const grubeSetzen=()=>{U.grube.value=.78/W.z.belichtung*misch(.05,1,U.k1.value)};
-export async function zeitSetzen(n,szene){
- const z=ZEITEN[n],{g,f,m}=await bild(n);W.zeit=n;W.z=z;
- grob.value=g;fein.value=f;spanne.value=(90-m.unten)*GRAD;hub.value=z.hub||0;stufen.value=m.stufen;
- const az=z.az*GRAD,ho=z.hoehe*GRAD;U.sonne.value.set(Math.cos(az)*Math.cos(ho),Math.sin(ho),Math.sin(az)*Math.cos(ho));
- U.drehung.value=az-(m.sonne_u-.5)*Math.PI*2;U.hang.value.set(Math.cos(az)*.12,Math.sin(az)*.12);U.sonneTan.value=Math.tan(ho);U.fernSonne.value.set(...(n==='morgen'?[1,0,0]:n==='abend'?[0,0,1]:[0,1,0]));U.himmel.value.setRGB(...(z.himmelTon||[1,1,1]).map(v=>v*z.himmel));U.sonneFarbe.value.setRGB(...z.sonne);
- const b=z.nebel;U.nebelDichte.value=b.dichte;U.dunstDichte.value=b.dunst||0;U.dunstHoehe.value=b.dunstHoehe||2.5;U.nebelHoehe.value=b.hoehe;U.nebelFarbe.value.setRGB(...b.farbe);U.nebelSonne.value.setRGB(...b.sonne);
- U.nass.value=z.nass;U.lampen.value=z.lampen;grubeSetzen();U.fenster.value=z.fenster;U.fensterHell.value=Math.min(1,.52/z.belichtung);U.see.value.setRGB(...z.see);U.scheibe.value=z.scheibe;U.umgebung.value=z.umgebung/z.himmel;
- if(W.sonne){W.sonne.color.setRGB(1,1,1);const s=Math.max(...z.sonne);W.sonne.color.setRGB(z.sonne[0]/s,z.sonne[1]/s,z.sonne[2]/s);W.sonne.intensity=s;W.sonne.position.copy(U.sonne.value).multiplyScalar(100)}
- const sh=Math.sin(ho);bodenFarbe.value.setRGB(...[.70,.735,.79].map((a,i)=>a/Math.PI*(z.sonne[i]*sh*.7*(z.sonnig??1)+m.E[i]*z.himmel)));      // Schnee wirft viel Licht zurueck
- bergFarbe.value.setRGB(...[.64,.61,.60].map((a,i)=>a/Math.PI*(z.sonne[i]*.42*(z.sonnig??1)+m.E[i]*z.himmel*.8)));
+export const grubeSetzen=()=>{if(W.z)U.grube.value=.78/W.z.belichtung*misch(.05,1,U.k1.value)};
+// Stand, Farbe und Richtung der Sonne; u = wie weit der Morgen fortgeschritten ist (licht.js, stand)
+export function sonnenstand(u){
+ const z=W.z,s=z.spaeter||z,ho=misch(z.hoehe,s.hoehe,u)*GRAD,az=z.az*GRAD,f=z.sonne.map((v,i)=>misch(v,s.sonne[i],u)),m=Math.max(...f);W.stand=u;
+ U.sonne.value.set(Math.cos(az)*Math.cos(ho),Math.sin(ho),Math.sin(az)*Math.cos(ho));U.sonneTan.value=Math.tan(ho);U.sonneFarbe.value.setRGB(...f);for(const n of ['lampen','fenster'])U[n].value=misch(z[n],s[n],u);   // spaeter am Morgen gehen die Laternen aus
+ if(W.sonne){W.sonne.color.setRGB(f[0]/m,f[1]/m,f[2]/m);W.sonne.intensity=m;W.sonne.position.copy(U.sonne.value).multiplyScalar(100)}
+}
+// Umgebungslicht aus Himmel, Schnee und Bergen; der Schnee wirft viel Sonnenlicht zurueck
+export function umgebungslicht(){
+ const z=W.z,m=meta[W.zeit],szene=W.szene,so=U.sonneFarbe.value.toArray(),teil=misch(z.sonnig??1,z.spaeter?.sonnig??z.sonnig??1,W.stand);W.umgebungBei=W.stand;
+ bodenFarbe.value.setRGB(...[.70,.735,.79].map((a,i)=>a/Math.PI*(so[i]*U.sonne.value.y*.7*teil+m.E[i]*z.himmel)));
+ bergFarbe.value.setRGB(...[.64,.61,.60].map((a,i)=>a/Math.PI*(so[i]*.42*teil+m.E[i]*z.himmel*.8)));
  const alt=umRT;umRT=pm.fromScene(umScene,.02,.1,50);szene.environment=umRT.texture;szene.environmentIntensity=z.umgebung/z.himmel;if(alt)alt.dispose();
+}
+export async function zeitSetzen(n){
+ const z=ZEITEN[n],{g,f,m}=await bild(n),az=z.az*GRAD;W.zeit=n;W.z=z;
+ grob.value=g;fein.value=f;spanne.value=(90-m.unten)*GRAD;hub.value=z.hub||0;stufen.value=m.stufen;sonnenstand(stand(n,W.kap||1));
+ U.drehung.value=az-(m.sonne_u-.5)*Math.PI*2;U.hang.value.set(Math.cos(az)*.12,Math.sin(az)*.12);U.fernSonne.value.set(...(n==='morgen'?[1,0,0]:n==='abend'?[0,0,1]:[0,1,0]));U.himmel.value.setRGB(...(z.himmelTon||[1,1,1]).map(v=>v*z.himmel));
+ const b=z.nebel;U.nebelDichte.value=b.dichte;U.dunstDichte.value=b.dunst||0;U.dunstHoehe.value=b.dunstHoehe||2.5;U.nebelHoehe.value=b.hoehe;U.nebelFarbe.value.setRGB(...b.farbe);U.nebelSonne.value.setRGB(...b.sonne);
+ U.nass.value=z.nass;grubeSetzen();U.fensterHell.value=Math.min(1,.52/z.belichtung);U.see.value.setRGB(...z.see);U.scheibe.value=z.scheibe;U.umgebung.value=z.umgebung/z.himmel;
+ umgebungslicht();
  for(const k in bilder)if(k!==n){const q=bilder[k];q.g.dispose();q.f.dispose();q.f.image.close?.();delete bilder[k]}   // nur den Himmel dieser Tageszeit behalten, jeder belegt 37 MB
  W.zeitGesetzt&&W.zeitGesetzt(z);
 }

@@ -205,6 +205,11 @@ def standorte():
     rng=np.random.default_rng(5);O=[]
     def setz(a,x,z,s=1.,dreh=None,tief=.06):O.append([a,round(x,2),round(boden(x,z)-tief,3),round(z,2),round(s,3),round(float(rng.random()*6.283 if dreh is None else dreh),3)])
     BAUM=('birk','fich');nah=lambda x,z,d,arten=BAUM:any((o[1]-x)**2+(o[3]-z)**2<d*d and o[0][:4] in arten for o in O)
+    def drin(x,z):                                   # im Grundriss eines Hauses: auch in den begehbaren Raeumen waechst nichts
+        for q in p.HAEUSER:
+            a=math.radians(q['g']);dx,dz=x-q['fx'],z-q['fz'];u,w=dx*math.sin(a)+dz*math.cos(a),-dx*math.cos(a)+dz*math.sin(a)
+            if abs(u)<q['b']/2+.15 and -q['t']-.15<w<.15:return True
+        return False
     def offen(x,z,r=0.):                             # freie Blicke: Tueren, Weide, Stollen, Eisbahn
         if p.WEIDE[0]-r<x<p.WEIDE[1]+r and p.WEIDE[2]-r<z<p.WEIDE[3]+r:return False
         if any(abs(x-a)<5+r and p.MUND-5<z<p.MUND+10 for a in (8,-46)):return False
@@ -216,7 +221,7 @@ def standorte():
         for nr,x,_,z,s,dreh,*_ in w['orte']:
             a=w['arten'][nr]
             if a=='bluete':continue                                                       # Blumenkaesten folgen unten
-            if an(frei,x,z)<.2:print(a,(x,z),'weicht, der Platz ist jetzt bebaut');continue
+            if an(frei,x,z)<.2 or drin(x,z):print(a,(x,z),'weicht, der Platz ist jetzt bebaut');continue
             setz(a,x,z,s,dreh,dict(farn=.03,busc=.10).get(a[:4],.06))
     else:
         for i,(x,z,g,art) in enumerate(p.BAEUME):    # von Hand gesetzt: 0 Fichte, 1 Birke
@@ -252,8 +257,8 @@ def standorte():
                 if k>=n:break
             print(a,k,'von',n);return k
         TP=np.array([(o[1],o[3]) for o in O if o[0][:4] in BAUM]);bei=lambda x,z:float(np.sqrt(((TP-(x,z))**2).sum(1).min()))
-        for a,mal,s in (('busch0',96,(.55,1.15)),('busch1',84,(.45,1.0))):streu(a,mal,1.9,-122,122,-112,96,lambda x,z:an(strasse,x,z)>.9 and offen(x,z,.3) and (an(haus,x,z)<2.8 or 1.2<bei(x,z)<4.2) and rng.random()<.6,*s,tief=.12,arten=('busc',))
-        streu('farn',170,1.,-122,122,-110,96,lambda x,z:offen(x,z,.1) and (an(haus,x,z)<2.2 or an(ufer,x,z)<4 or bei(x,z)<2.6),.7,1.35,.04)
+        for a,mal,s in (('busch0',96,(.55,1.15)),('busch1',84,(.45,1.0))):streu(a,mal,1.9,-122,122,-112,96,lambda x,z:an(strasse,x,z)>.9 and offen(x,z,.3) and (an(haus,x,z)<2.8 or 1.2<bei(x,z)<4.2) and not drin(x,z) and rng.random()<.6,*s,tief=.12,arten=('busc',))
+        streu('farn',170,1.,-122,122,-110,96,lambda x,z:offen(x,z,.1) and (an(haus,x,z)<2.2 or an(ufer,x,z)<4 or bei(x,z)<2.6) and not drin(x,z),.7,1.35,.04)
     for i,(x,y,z,g) in enumerate(json.load(open('welt_roh/kaesten.json'))):          # Blumenkaesten: Tannengruen mit roten Beeren
         for d in (-.27,.27):O.append(['bluete',round(x+(d if g==90 else 0),2),round(y+.10,3),round(z+(d if g==0 else 0),2),round(float(rng.uniform(.40,.50)),3),round(float(rng.random()*6.283),3)])
     L=info['lampen'];aus=[]

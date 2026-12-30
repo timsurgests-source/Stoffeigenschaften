@@ -30,7 +30,7 @@ const CSS=`
 function anzeigeBau(){
  const s=document.createElement('style');s.textContent=CSS;document.head.append(s);const e=O.lab=document.createElement('div');e.id='lab';
  e.innerHTML=`<div id="lab-schilder"></div><button id="lab-zu">${zeichen('zurueck')}<span>Zum Marktplatz</span></button><div id="lab-lauf" role="status"><b></b><span>Tippen zum Überspringen</span></div>`;document.body.append(e);
- O.blende.innerHTML='<span>Das Hüttenlabor wird aufgeschlossen …</span>';$('#lab-zu').onclick=()=>K.taste({key:'Escape'});finger();
+ O.blende.innerHTML='<span>Das Salzlabor wird aufgeschlossen …</span>';$('#lab-zu').onclick=()=>K.taste({key:'Escape'});finger();
 }
 // ---------- Wo steht das 2D-Spiel gerade? ----------
 function lesen(){if(labor.fest)return labor.fest;const s=K.B.fenster(),l=K.B.ui().l7||{},an=s==='lab7';return{an,x:an?l.x||'':k.x||'',ph:an?l.phase:k.ph,p:l.phase==='run'?l.p:/obs|deut|done/.test(l.phase)?1:0}}
@@ -45,7 +45,7 @@ function folgen(){
 // Kreidetafel an der Wand: welcher Versuch, welche Schritte sind geschafft
 const SCHRITTE=[['safety','Sicherheit'],['pred','Vermutung'],['ready run','Versuch'],['obs','Beobachtung'],['deut','Deutung']];
 function kreide(){
- const e=A&&K.B.versuche().find(e=>e.id===A.id);if(!e)return raum.kreide.male('Hüttenlabor',[['Erst die Sicherheit,'],['dann eine Vermutung,','#ffe9a8'],['dann beobachten und deuten.']]);
+ const e=A&&K.B.versuche().find(e=>e.id===A.id);if(!e)return raum.kreide.male('Salzlabor',[['Erst die Sicherheit,'],['dann eine Vermutung,','#ffe9a8'],['dann beobachten und deuten.']]);
  const i=k.ph==='done'?9:SCHRITTE.findIndex(s=>s[0].includes(k.ph));raum.kreide.male(e.n.replace(' ★',''),SCHRITTE.map(([,n],j)=>[(j<i?'✓ ':j===i?'→ ':'    ')+n,j<i?'#c9f0b4':j===i?'#ffe9a8':'#ffffff']));
 }
 // ---------- Schilder an den Geraeten und Stoffen ----------
@@ -111,7 +111,7 @@ const stadtLicht=()=>{for(const l of LICHTER){const v=merk[l];if(v.copy)U[l].val
 function raumAn(){raumLicht(W.zeit);U.himmel.value.multiplyScalar(.10);U.sonne.value.copy(raum.L.richtung.value);U.sonneFarbe.value.multiplyScalar(.15);U.lampen.value=0;B.pass.scene=raum.szene;W.raum=raum;stimmung(raum.z);figuren.leucht.value=.8/raum.z.belichtung;B.g.strahl.value=B.g.tief.value=0}
 // Lehrerversuch im Freien: das Bild wird kurz dunkel, dann steht man auf dem Hof neben der Giesshalle. Hugo kommt mit
 function hofWechsel(){
- wechselt=true;const s=O.blende.firstChild,H=VERSUCHE.thermit.hof;s.textContent=draus?'Zurück ins Hüttenlabor …':'Dieser Versuch findet im Freien statt …';s.classList.add('an');
+ wechselt=true;const s=O.blende.firstChild,H=VERSUCHE.thermit.hof;s.textContent=draus?'Zurück ins Salzlabor …':'Dieser Versuch findet im Freien statt …';s.classList.add('an');
  blende(async()=>{
   if(!zu)return;A?.weg();A=null;Ton.geraete(new Set,0);
   if(!draus){
@@ -120,7 +120,7 @@ function hofWechsel(){
    const hu=spiel.dinge.find(d=>d.id==='hugo').f;merk.hugo={pos:hu.pos.clone(),dreh:hu.dreh};for(const [f,[x,z]] of [[spiel.held,H.leute.held],[hu,H.leute.hugo]]){hof.localToWorld(f.pos.set(x,0,z));f.pos.y=spiel.steh(f.pos.x,f.pos.z);f.dreh=Math.atan2(hof.position.x-f.pos.x,hof.position.z-f.pos.z);f.neu=true;f.spiele('Idle')}spiel.held.umzug(W.szene);U.held.value.copy(spiel.held.pos);
   }else{hofEnde();raumAn();stadtRuht();const f=spiel.held;figuren.szene=raum.szene;raum.szene.add(figuren.flecken);f.pos.set(1.02,0,1.66);f.dreh=2.62;f.umzug(raum.szene);Ton.raum('labor')}
   war='';folgen();kameraStart();if(draus)Object.assign(kam,blickZiel(),{d:9.5,g:.35});B.neustart();bilder(3);await W.R.backend.device.queue.onSubmittedWorkDone();
- }).finally(()=>{wechselt=false;s.classList.remove('an');setTimeout(()=>{s.textContent='Das Hüttenlabor wird aufgeschlossen …'},500)});
+ }).finally(()=>{wechselt=false;s.classList.remove('an');setTimeout(()=>{s.textContent='Das Salzlabor wird aufgeschlossen …'},500)});
 }
 function hofEnde(){draus=false;const f=spiel.dinge.find(d=>d.id==='hugo').f;f.pos.copy(merk.hugo.pos);f.dreh=merk.hugo.dreh;f.neu=true}
 // Im Raum braucht die Stadt weder Schattenkarte noch Himmelsbild noch Bodenkarten: 80 MB weniger Grafikspeicher. Beim naechsten Bild der Stadt entsteht alles von selbst neu

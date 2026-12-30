@@ -98,11 +98,11 @@ export const LAMPE=vec3(30,16.5,6.6);           // Farbe x Staerke des Laternenl
 // Licht einer Lampe auf einer Flaeche der Farbe c. Gespeichert ist die Wurzel der Beleuchtung. Weiche Obergrenze fuer das zurueckgeworfene Licht, sonst brennen helle Waende neben den Lampen weiss aus
 export const lampLicht=(w,c)=>{const l=w.mul(w),h=l.mul(dot(c,vec3(.3,.6,.1)));return l.div(h.mul(h).mul(1/.033**2).add(1).sqrt())};
 // Laternen leuchten abends und nachts (U.lampen), die Grubenlampen in den Stollen und Hallen immer (U.grube)
-export const lampenAn=P=>mix(U.lampen,U.grube,smoothstep(-58.4,-59.8,P.z));
+export const lampenAn=P=>mix(U.lampen,U.grube.mul(smoothstep(-1.6,1.6,P.z.sub(U.welle))),smoothstep(-58.4,-59.8,P.z));
 export const schalenLicht=(em,c,n,P,ao)=>{If(U.blitz.w.greaterThan(.005),()=>{const l=U.blitz.xyz.sub(P).toVar(),d2=dot(l,l);em.addAssign(c.mul(U.blitzFarbe).mul(max(dot(n,l).div(d2.sqrt().add(.01)),0).mul(.9).add(.1)).div(d2.add(2)).mul(U.blitz.w).mul(ao))});   // kurzes helles Licht: Magnesium, Knallgas
- If(U.schale.greaterThan(.005),()=>{   // Feuerschein der grossen Schale auf dem Markt, flackert
+ If(U.schale.greaterThan(.005),()=>{   // Feuerschein der Esse oder der Pfannenfeuer (betrieb.js), flackert; er reicht bis an die Waende des Hauses
  const l=U.schaleOrt.sub(P).toVar(),d2=dot(l,l),t=U.zeit,fl=sin(t.mul(7.3)).mul(.07).add(sin(t.mul(12.7).add(1)).mul(.05)).add(sin(t.mul(3.1)).mul(.06)).add(1);
- em.addAssign(c.mul(vec3(1,.36,.09)).mul(max(dot(n,l).div(d2.sqrt().add(.01)),0).mul(.85).add(.15)).div(d2.add(3)).mul(U.schale.mul(95).mul(fl)).mul(ao))})};
+ em.addAssign(c.mul(vec3(1,.36,.09)).mul(max(dot(n,l).div(d2.sqrt().add(.01)),0).mul(.85).add(.15)).div(d2.add(3)).mul(U.schale.mul(95).mul(fl)).mul(smoothstep(58,26,d2)).mul(ao))})};
 export function bodenSchatten(p){return G.schatten?G.schatten.sample(p.xz.add(HW).div(HW*2)):vec4(1,0,0,1)}
 function bodenMaterial(){
  const m=new T.MeshStandardNodeMaterial({metalness:0}),p=positionWorld;

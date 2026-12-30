@@ -109,7 +109,7 @@ function kreideTafel(){
   schrift(56,1);x.fillText(kopf,58,92,900);x.lineWidth=4;x.beginPath();x.moveTo(56,114);x.bezierCurveTo(300,104,520,122,Math.min(960,70+x.measureText(kopf).width),110);x.stroke();schrift(38);zeilen.forEach((z,i)=>{x.fillStyle=z[1]||'#fff';x.fillText(z[0],62,176+i*56,900)});
   // Kreideabrieb: feine Luecken in der Schrift
   x.globalCompositeOperation='destination-out';for(let i=0;i<9000;i++){x.fillStyle=`rgba(0,0,0,${Math.random()*.6})`;x.fillRect(Math.random()*1024,Math.random()*592,1.6,1.6)}x.globalCompositeOperation='source-over';t.needsUpdate=true};
- male('Hüttenlabor',[]);return{t,male};
+ male('Salzlabor',[]);return{t,male};
 }
 // ---------- Licht nach Tageszeit ----------
 export function raumLicht(n){

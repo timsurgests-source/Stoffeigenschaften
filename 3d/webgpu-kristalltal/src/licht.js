@@ -1,6 +1,6 @@
 // Tageszeiten: Sonnenstand (Welt: x Osten, z Sueden; Himmelsrichtungen wie SONNE_AZ in bau/plan.py), Lichtfarben, Nebel (dunst = Seerauch), Belichtung, Farbstimmung
 export const ZEITEN={
- morgen:{name:'Frostmorgen',az:56,hoehe:11,sonne:[11.8,7.0,4.4],himmel:1.0,hub:.42,umgebung:1.5,belichtung:.40,sonnig:.4,
+ morgen:{name:'Frostmorgen',az:56,hoehe:11,sonne:[11.8,7.0,4.4],spaeter:{hoehe:25,sonne:[13.0,9.9,7.2],sonnig:.7,lampen:.16,fenster:.40},himmel:1.0,hub:.42,umgebung:1.5,belichtung:.40,sonnig:.4,
   nebel:{dichte:.00042,hoehe:90,farbe:[.62,.66,.86],sonne:[.62,.36,.24],dunst:.012,dunstHoehe:2.4},strahlen:.5,nass:.5,lampen:.60,fenster:.80,see:[.012,.030,.036],scheibe:.7,
   grad:{kontrast:1.12,satt:1.12,warm:[1.02,1.0,.985],schatten:[.965,.990,1.05]}},
  mittag:{name:'Glitzermittag',az:82,hoehe:27,sonne:[13.6,12.4,10.6],himmel:1.25,hub:.40,umgebung:1.15,belichtung:.33,
@@ -16,4 +16,7 @@ export const ZEITEN={
 export const REIHE=['morgen','mittag','abend','nacht'];
 // Hoehe der Schattengrenze in der Stadtmitte (m): morgens je Kapitel, am Abend liegt nur noch der Berg im Licht
 export const GRENZE={morgen:[40,40,32,24,18,14,-40],mittag:[-100],abend:[27],nacht:[-100]};
+// Mit der Geschichte wird es spaeter am Morgen: So weit ist die Sonne vom Stand oben zum Stand spaeter geklettert (0 bis 1). Erst zum Schluss scheint sie ueber die Daecher auf den Markt
+const STAND=[0,0,.04,.08,.13,.20,1];
+export const stand=(zeit,kap)=>zeit==='morgen'?STAND[Math.min(kap,6)]:0;
 export const grenze=(zeit,kap)=>{const g=GRENZE[zeit];return g[Math.min(kap,g.length-1)]};

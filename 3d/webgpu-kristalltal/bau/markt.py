@@ -2,7 +2,7 @@
 from dinge import *
 import anlagen as an
 from anlagen import sack,bank_,marktstand,laterne
-W_=PUTZE['weiss'];HO=BRAUN*1.05;BB=(1.65,1.50,1.36);NA,CL=(.50,.20,1.25),(.16,1.10,.38)      # dunkler Blockbau; Ionen: Natrium violett und klein, Chlorid gruen und gross
+W_=PUTZE['weiss'];HO=BRAUN*1.05;BB=(1.65,1.50,1.36);NA,CL=(.36,.17,.82),(.10,.56,.21)      # dunkler Blockbau; Ionen: Natrium violett und klein, Chlorid gruen und gross
 MG,OX,CA=(1.05,1.10,1.20),(1.25,.10,.07),(1.20,.62,.10)
 BRETT=(.105,.052,.032);SCHRIFT=(1.25,.92,.42)                                                # Schriftbretter: dunkles Holz, matt goldene Buchstaben
 def ion(M,p,r,ton,n=16):M.dreh(np.asarray(p,float)-UP*r,[(r*math.sin(t),r*(1-math.cos(t))) for t in np.linspace(0,math.pi,n//2+2)],n,'putz',ton,extra=IONE)
@@ -202,12 +202,12 @@ def waagehaus(M,B,b=12.,t=11.):                                # Drehpunkt der W
     holzschild(M,B.ab(0,0,z+.17),'WAAGEHAUS',b/2,tr+.55,5.0,.70,.56);M.rohr([B.p(b/2,tr-.18,z),B.p(b/2,tr-1.02,z)],.045,'eisen',EIS,n=8);M.dreh(B.p(b/2,tr-1.12,z-.11),[(0,0),(.17,0),(.17,.22),(0,.22)],18,'kupfer',MESS,achse=B.w,extra=BLANK)
     return dict(tuer=K['tu'],waage=B.p(b/2,tr-1.12,z),lampen=[B.p(b/2+s*1.8,2.75,0) for s in (-1,1)],K=K)
 def waagebalken(M,l=2.45):                                     # Ursprung = Drehpunkt; laengs z (Nord-Sued), Zeiger nach unten
-    f=F((0,0,0),(0,0,1),UP);p=Polygon([(-l,.0),(-l*.5,.05),(-.25,.20),(.25,.20),(l*.5,.05),(l,.0),(l,-.07),(l*.5,-.05),(.22,-.10),(-.22,-.10),(-l*.5,-.05),(-l,-.07)][::-1]);platte(M,f,p,-.045,.045,'eisen',(.34,.30,.29));platte(M,f,p.buffer(-.022,join_style=2).difference(p.buffer(-.042,join_style=2)),.045,.052,'kupfer',GOLDTON,extra=BLANK,rueck=False)
+    f=F((0,0,0),(0,0,1),UP);p=Polygon([(-l,.0),(-l*.5,.05),(-.25,.20),(.25,.20),(l*.5,.05),(l,.0),(l,-.07),(l*.5,-.05),(.22,-.10),(-.22,-.10),(-l*.5,-.05),(-l,-.07)][::-1]);platte(M,f,p.buffer(.028,join_style=2),-.05,.05,'kupfer',(1.0,.70,.30),extra=BLANK);platte(M,f,p.buffer(-.012,join_style=2),.05,.056,'putz',(.42,.06,.05),rueck=False,extra=LACK);platte(M,f,p.buffer(-.012,join_style=2),-.056,-.05,'putz',(.42,.06,.05),extra=LACK)
     for s in (-1,1):M.dreh((0,-.03,s*l),[(.0,-.06),(.075,-.06),(.075,.06),(0,.06)],12,'kupfer',MESS,achse=(1,0,0),extra=BLANK)
     M.kasten(f,-.022,.022,-.92,-.08,-.075,-.055,'eisen',(.75,.10,.06));M.dreh((0,.26,0),[(.0,-.07),(.08,-.03),(.09,.03),(.04,.10),(0,.14)],12,'kupfer',GOLDTON,extra=BLANK)
-def waagschale(M,tief=2.75,r=.62):                             # Ursprung = Aufhaengung; Schale haengt an drei Ketten
-    [M.rohr([(0,-.03,0),(0,-.28,0)],.014,'eisen',EIS,n=5)];M.dreh((0,-.36,0),[(0,0),(.07,.03),(.05,.09),(0,.10)],10,'kupfer',MESS,extra=BLANK)
-    for i in range(3):a=i*2*math.pi/3+.5;M.rohr([(0,-.32,0),(math.cos(a)*r*.96,-tief+.10,math.sin(a)*r*.96)],.013,'eisen',(.42,.38,.36),n=5)
+def waagschale(M,tief=2.75,r=.70):                             # Ursprung = Aufhaengung; Schale haengt an drei Ketten
+    [M.rohr([(0,-.03,0),(0,-.28,0)],.018,'kupfer',MESS,n=5,extra=BLANK)];M.dreh((0,-.36,0),[(0,0),(.07,.03),(.05,.09),(0,.10)],10,'kupfer',MESS,extra=BLANK)
+    for i in range(3):a=i*2*math.pi/3+.5;M.rohr([(0,-.32,0),(math.cos(a)*r*.96,-tief+.10,math.sin(a)*r*.96)],.016,'kupfer',MESS,n=5,extra=BLANK)
     M.dreh((0,-tief,0),[(0,-.02),(r*.55,.0),(r*.9,.05),(r,.13),(r*1.03,.13),(r*.93,.03),(r*.56,-.03),(0,-.05)][::-1],28,'kupfer',(.92,.62,.30),extra=BLANK);M.dreh((0,-tief,0),[(r,.115),(r*.9,.045),(r*.55,.0),(0,-.01)],28,'kupfer',(.75,.50,.26),extra=BLANK)
 def block(M,c,s,ton,text,layer='putz',extra=LACK,h=None):      # Wuerfel mit Formel auf zwei Seiten
     c=np.asarray(c,float);h=h or s;q=F(c,(0,0,1),UP);M.kasten(q,-s,s,0,2*h,-s,s,layer,ton,fase=.03,extra=extra,teil=.8)

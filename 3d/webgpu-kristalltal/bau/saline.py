@@ -74,8 +74,13 @@ def solebecken(M,T,boden,cx=-85.,cz=3.,a=9.5,b=6.5,wy=8.86,rand=9.):
     c=v3(cx-1.6,7.8,cz);M.dreh(c,[(.62,0),(.55,.25),(.26,.55),(.20,1.6),(.26,2.35),(.75,2.72),(1.35,2.80),(1.42,2.88),(1.30,3.02),(.80,3.24),(0,3.34)],28,'kupfer',(1.0,.66,.44),extra=BLANK);M.trocken=0.
     w=T('becken_wasser');w.trocken=1.;haut(w,[[E(t,k,0) for t in W] for k in (-.02,-1.6,-3.4,-5.0,-6.499)],'schnee',(.30,.46,.50),WASSER,mitte=v3(cx,-90,cz));v=T('vor_k4')
     G=[[v3(cx+math.cos(t)*(a-.02)*q,7.92+.16*(1-q**6)+.05*math.sin(5*t+q*4),cz+math.sin(t)*(b-.02)*q) for t in W] for q in (1.,.92,.75,.5,.25,.02)];gitterhaut(v,G)                                   # leer: eine duenne Schneedecke auf dem Boden
-    k=T('nach_k4');k.trocken=1.
-    for i in range(22):t=2*math.pi*i/22;p=c+v3(math.cos(t)*1.40,2.86,math.sin(t)*1.40);z=v3(math.cos(t),0,math.sin(t));s=v3(-math.sin(t),0,math.cos(t))*.10;P=[p+z*.03,p+z*.12-UP*.35,p+z*.17-UP*1.0,p+z*.19-UP*1.75];[ blatt(k,[a_-s,a_+s,b_+s,b_-s],('schnee',(1.1,1.2,1.25)),('schnee',(1.1,1.2,1.25)),.03) for a_,b_ in zip(P,P[1:])]
+    k=T('nach_k4');k.trocken=1.;q=np.random.default_rng(17)                                  # Vorhang aus duennen Wasserfaeden, sie reissen unten in Tropfen auf
+    for i in range(46):
+        t=2*math.pi*(i+q.uniform(-.3,.3))/46;z=v3(math.cos(t),0,math.sin(t));p=c+z*1.41+UP*2.86;l=q.uniform(1.0,1.78);s_=q.uniform(.009,.017);P=[p+z*(.10*math.sqrt(u))-UP*(l*u) for u in (0,.22,.55,1.)];k.rohr(P,[s_*1.5,s_,s_*.8,s_*.45],'schnee',(.92,1.06,1.10),n=4,extra=FROST)
+        if l<1.6:[k.dreh(p+z*(.11+.02*w)-UP*(l+.13+.16*w),[(0,0),(.013,.018),(.010,.04),(0,.058)],5,'schnee',(.95,1.08,1.12),extra=FROST) for w in range(int((1.76-l)/.18)+1)]
+    G=[]                                                                                          # Schnee liegt rings um den Beckenrand und deckt die Kante zum Boden zu; an der Treppe ist er weggeschaufelt
+    for u,h_ in ((0,-.10),(.10,.05),(.30,.12),(.60,.10),(.85,.02),(1.,-.16)):G.append([E(t,.76+u*(1.35+.30*math.sin(5*t)+.18*math.sin(11*t+1)),rand+.05+h_*(1+.35*math.sin(3*t+2))*(1-.9*math.exp(-(math.sin(t/2)/.09)**2)) if u else rand-.04) for t in W])
+    gitterhaut(M,G,'schnee')
     return dict(pilz=c+UP*2.9,mitte=v3(cx,wy,cz))
 def solerinne(M,T,P,boden,schritt=3.6,name=None):              # offene Holzrinne auf Boecken; P = (x,z,Hoehe der Rinnensohle)
     P=[v3(x,y,z) for x,z,y in P];h=np.array((.86,.69,.56));S_=T('nach_k4');E_=T('vor_k4');weg=0.;b=.19

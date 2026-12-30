@@ -1,6 +1,6 @@
 // Wer und was steht wo in Kristalltal? x = Osten, z = Sueden (Meter, 0/0 ist die Mitte des Marktplatzes), d = Blickrichtung.
 // Die Kuerzel (id) sind dieselben wie im 2D-Spiel: darueber findet ablauf.js das passende Feld, die Namen und die Gespraeche.
-export const START=[4.5,76,Math.PI];
+export const START=[1.6,77.4,Math.PI];
 export const LEUTE=[
  {id:'halina',x:0,z:-17,d:[.15,1]},{id:'kris',x:17.5,z:-17.4,d:[-.2,1]},{id:'ina',x:-20.4,z:-10,d:[1,.1]},{id:'gitta',x:20.4,z:13,d:[-1,-.1]},
  {id:'konrad',x:20.4,z:-9,d:[-1,.1]},{id:'sola',x:-20.4,z:15,d:[1,-.1]},{id:'mina',x:6.6,z:46,d:[-1,-.2]},{id:'bernd',x:66.6,z:23,d:[-.2,-1]},
@@ -24,8 +24,8 @@ export const MON=[
 ];
 export const IMWEG=[];                                          // was der Begegnungskamera im Weg steht, ohne auf der Laufkarte zu sein (x, z, Halbmesser)
 export const GROSS={wuerfli:'wuerfelix',solix:'solimar',streuli:'streumax',katio:'kationix',anio:'anionix',gitti:'gittaron',leiti:'leitron',halitor:'halitron'};   // Form ab Stufe 3
-// Hier begegnen einem wilde Stoffmon (Mitte und Radius). z = Salzkaverne, k = Bergwerk (Kennzeichen der Felder im 2D-Spiel)
-export const HOCHGRAS={z:[[-46,-92,20]],k:[[10,-89,18]]};
+// Kristallfelder: hier begegnen einem wilde Stoffmon (Mitte und Radius wie in bau/plan.py). z = Salzkaverne, k = Bergwerk (Kennzeichen der Felder im 2D-Spiel)
+export const HOCHGRAS={z:[[-34,-86,7],[-38,-99,6.5],[-60,-87,6],[-47,-84,5]],k:[[20,-86,6],[17,-95,6],[3,-94,6],[1,-84,5]]};
 // Die Rutsche vom Bergwerk in die Kaverne: hier steigt man ein, hier kommt man an
 export const RUTSCHE={oben:[-5.6,-90.6],unten:[-28.6,-92.6]};
 // Drinnen ist es warm: dort sieht man keinen Atem (x von, x bis, z von, z bis): Ionenschmiede, Siedehaus, Gitterwerk, Salzladen
@@ -45,7 +45,7 @@ export const SINGEN=[[-20,46],[22.6,52],[-74,14.6],[-78,-14],[49,31],[60.6,52],[
 export const HOLZ=[[6.5,9.5,89.8,112.4],[42.8,49.2,-59,-52.8],[15.8,22,-51.6,-48.6],[-50.6,-45.4,-95.6,-85],[7,18,20.4,29.8]];
 export const EIS=[-60,-8,97.5,119];                             // Rechteck um die feste Eisflaeche: dort rutscht man
 // kleine Hinweise auf dem Ladebild
-export const TIPPS=['Der goldene Stern zeigt dir, wo es weitergeht. Tippe ihn an, dann läufst du von allein hin.','Goldene Kugeln schweben über Dingen aus dem Alltag, bei denen es um Salze geht.','In der Salzkaverne und im Bergwerk leben wilde Stoffmon. Geh dort ruhig ein paar Schritte umher.','Die Stoffmon von Kristalltal fressen nur Stoffe, die du schon untersucht hast.','Mit jedem Kapitel scheint die Sonne ein Stück tiefer ins Tal.','Vom Bergwerk führt eine Rutsche hinunter in die Salzkaverne.','Auf dem zugefrorenen See rutscht man weit. Probier es aus!','Im Menü kannst du die Tageszeit ändern. Nachts leuchten in Kristalltal alle Laternen.'];
+export const TIPPS=['Der goldene Stern zeigt dir, wo es weitergeht. Tippe ihn an, dann läufst du von allein hin.','Goldene Kugeln schweben über Dingen aus dem Alltag, bei denen es um Salze geht.','In den Kristallfeldern von Salzkaverne und Bergwerk leben wilde Stoffmon. Lauf dort ein paar Schritte umher.','Die Stoffmon von Kristalltal fressen nur Stoffe, die du schon untersucht hast.','Mit jedem Kapitel scheint die Sonne ein Stück tiefer ins Tal.','Vom Bergwerk führt eine Rutsche hinunter in die Salzkaverne.','Auf dem zugefrorenen See rutscht man weit. Probier es aus!','Im Menü kannst du die Tageszeit ändern. Nachts leuchten in Kristalltal alle Laternen.'];
 // Salze im Alltag: Orte aus stadt.json, a[0] ist die richtige Antwort. k = Hoehe der goldenen Kugel ueber dem Ort in m. Texte wie im bisherigen Kristalltal. blick(Ort, stadt.info, betrieb) = eigene Kamera [Standpunkt, Ziel, Bildwinkel]
 const ort=n=>i=>i.fund?.[n]||[0,9,0];
 export const TIPP="Denk an Ionen und das Ionengitter.",THEMA="Salze und Ionen";

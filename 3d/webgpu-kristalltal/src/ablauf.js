@@ -1,9 +1,9 @@
 // Verbindung zum 2D-Spiel, dem "Kern": Es laeuft unsichtbar in einem Rahmen mit und liefert Gespraeche, Aufgaben, Raetsel, Fang und Spielstand.
 // Hier steht: was beim Ansprechen passiert, wohin der goldene Stern zeigt, die Alltagsfunde, die Truhen und was sich mit den Kapiteln in der Stadt aendert.
-import {grubeSetzen} from './himmel.js';
+import {grubeSetzen,sonnenstand,umgebungslicht} from './himmel.js';
 import * as T from 'three/webgpu';
 import {W,U} from './welt.js';
-import {grenze} from './licht.js';
+import {grenze,stand as standDerSonne} from './licht.js';
 import {loadCore} from './kern.js';
 import {FENSTER} from './fenster.js';
 import {N,sichern,lies,funde,punkte,fundDazu,urne,teamZurueck} from './stand.js';
@@ -68,7 +68,7 @@ export function stand(){
 }
 // Die Stadt aendert sich mit jedem geschafften Kapitel (kap = laufendes Kapitel 1 bis 5, 6 = alles geschafft). Morgens sinkt dabei die Schattengrenze, bis die Sonne den Markt erreicht
 function stadtbild(kap){
- stadt.info.kap=kap;for(let k=1;k<=5;k++)wechselSetzen('k'+k,kap>k);[U.k1,U.k2,U.k3,U.k4,U.frei].forEach((u,k)=>u.value=+(kap>k+1));grubeSetzen();U.grenze.value=grenze(W.zeit,kap);W.spiegeln?.();
+ stadt.info.kap=kap;for(let k=1;k<=5;k++)wechselSetzen('k'+k,kap>k);[U.k1,U.k2,U.k3,U.k4,U.frei].forEach((u,k)=>u.value=+(kap>k+1));W.kap=kap;if(W.z){grubeSetzen();sonnenstand(standDerSonne(W.zeit,kap));if(W.umgebungBei!==W.stand)umgebungslicht()}U.grenze.value=grenze(W.zeit,kap);W.spiegeln?.();
 }
 // ---------- Etwas ansprechen ----------
 A.tu=async d=>{

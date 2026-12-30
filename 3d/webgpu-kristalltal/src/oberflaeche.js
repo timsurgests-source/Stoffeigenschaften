@@ -81,21 +81,21 @@ export const zeichen=(n,s='')=>`<svg viewBox="0 0 24 24" fill="none" stroke="cur
 export const O={};const el=(t,id,html='',wo=document.body)=>{const e=document.createElement(t);if(id)e.id=id;e.innerHTML=html;wo.append(e);return e};
 export function oberflaeche(){
  const s=document.createElement('style');s.textContent=css;document.head.append(s);
- O.lade=el('div','lade',`<h1 class="titelschrift">Erzberg</h1><h2>Dem Glanz auf der Spur</h2><div class="bahn"><i></i></div><p></p><small></small>`);O.balken=O.lade.querySelector('i');O.lade.querySelector('p').textContent=TIPPS[Math.random()*TIPPS.length|0];
+ O.lade=el('div','lade',`<h1 class="titelschrift">Kristalltal</h1><h2>Den Salzen auf der Spur</h2><div class="bahn"><i></i></div><p></p><small></small>`);O.balken=O.lade.querySelector('i');O.lade.querySelector('p').textContent=TIPPS[Math.random()*TIPPS.length|0];
  O.blende=el('div','blende');O.hud=el('div','hud');
- const li=el('div','links','',O.hud);O.auftrag=el('div','auftrag','<b></b><span></span><div id="fort"></div>',li);O.labor=el('button','labor',zeichen('kolben')+'<span>Hüttenlabor</span>',li);O.labor.hidden=true;
+ const li=el('div','links','',O.hud);O.auftrag=el('div','auftrag','<b></b><span></span><div id="fort"></div>',li);O.labor=el('button','labor',zeichen('kolben')+'<span>Salzlabor</span>',li);O.labor.hidden=true;
  O.mess=el('div','mess','',O.hud);O.mess.hidden=true;
- O.leiste=el('div','leiste','',O.hud);const kn=(id,z,n)=>{const b=el('button',id,zeichen(z),O.leiste);b.className='rund';b.setAttribute('aria-label',n);b.title=n;return b};O.buch=kn('buch','buch','Forscherbuch: Team, Metallkartei, Aufträge');O.ton=kn('ton','ton','Ton');O.menue=kn('menue','menue','Menü');O.foto=kn('foto','zu','Foto-Modus beenden');O.foto.hidden=true;
+ O.leiste=el('div','leiste','',O.hud);const kn=(id,z,n)=>{const b=el('button',id,zeichen(z),O.leiste);b.className='rund';b.setAttribute('aria-label',n);b.title=n;return b};O.buch=kn('buch','buch','Forscherbuch: Team, Salzkartei, Aufträge');O.ton=kn('ton','ton','Ton');O.menue=kn('menue','menue','Menü');O.foto=kn('foto','zu','Foto-Modus beenden');O.foto.hidden=true;
  O.name=el('div','name','',O.hud);O.zeichen=el('button','zeichen',zeichen('stern')+'<span></span>',O.hud);O.zeichen.setAttribute('aria-label','Zum Ziel laufen');O.pad=el('div','pad','<div id="knauf"></div>',O.hud);O.knauf=O.pad.firstChild;O.tat=el('button','tat','',O.hud);O.tat.hidden=true;
- O.rede=el('div','rede','<header><b></b><span></span></header><p></p><p class="rueck"></p><div class="wahl"></div><div class="weiter">Weiter ▸</div>');O.ort=el('div','ort','<h1 class="titelschrift">Erzberg</h1><h2></h2>');O.tippen=el('div','tippen','Tippen zum Überspringen');O.tafel=el('div','tafel');O.meldung=el('div','meldung');O.tech=el('div','tech');O.tech.hidden=true;O.tech.onclick=()=>{O.tech.hidden=true};
+ O.rede=el('div','rede','<header><b></b><span></span></header><p></p><p class="rueck"></p><div class="wahl"></div><div class="weiter">Weiter ▸</div>');O.ort=el('div','ort','<h1 class="titelschrift">Kristalltal</h1><h2></h2>');O.tippen=el('div','tippen','Tippen zum Überspringen');O.tafel=el('div','tafel');O.meldung=el('div','meldung');O.tech=el('div','tech');O.tech.hidden=true;O.tech.onclick=()=>{O.tech.hidden=true};
  document.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('dblclick',e=>e.preventDefault());
 }
 export const ladeStand=v=>{O.balken.style.width=Math.round(v*100)+'%'};
 export const ladeText=t=>{O.lade.querySelector('small').textContent=t};
 export function ladeWeg(){O.lade.style.opacity=0;setTimeout(()=>O.lade.remove(),1300)}
-export function hinweis(ueber,text,klein=''){if(!O.lade.isConnected)document.body.append(O.lade);O.lade.style.opacity=1;O.lade.querySelector('h2').textContent=ueber;O.lade.querySelector('.bahn').style.display='none';O.lade.querySelector('p').textContent=text;const s=O.lade.querySelector('small');s.textContent=klein;if(!O.lade.querySelector('a'))s.insertAdjacentHTML('afterend','<a href="../welt.html?w=5">Zum bisherigen Erzberg</a>')}
+export function hinweis(ueber,text,klein=''){if(!O.lade.isConnected)document.body.append(O.lade);O.lade.style.opacity=1;O.lade.querySelector('h2').textContent=ueber;O.lade.querySelector('.bahn').style.display='none';O.lade.querySelector('p').textContent=text;const s=O.lade.querySelector('small');s.textContent=klein;if(!O.lade.querySelector('a'))s.insertAdjacentHTML('afterend','<a href="../welt.html?w=5">Zum bisherigen Kristalltal</a>')}
 export const auftrag=(k,t)=>{O.auftrag.querySelector('b').textContent=k;O.auftrag.querySelector('span').textContent=t};
-export function ort(unter,ms=5200,titel=''){O.ort.querySelector('h2').textContent=unter;O.ort.querySelector('h1').textContent=titel||'Erzberg';O.ort.classList.toggle('szene',!!titel);O.ort.classList.add('an');clearTimeout(ort.t);ort.t=setTimeout(()=>O.ort.classList.remove('an'),ms)}
+export function ort(unter,ms=5200,titel=''){O.ort.querySelector('h2').textContent=unter;O.ort.querySelector('h1').textContent=titel||'Kristalltal';O.ort.classList.toggle('szene',!!titel);O.ort.classList.add('an');clearTimeout(ort.t);ort.t=setTimeout(()=>O.ort.classList.remove('an'),ms)}
 export const warte=ms=>new Promise(r=>setTimeout(r,ms));
 export async function blende(f){O.blende.style.opacity=1;await warte(400);try{await f()}finally{O.blende.style.opacity=0}}
 // ---------- Fenster ----------
