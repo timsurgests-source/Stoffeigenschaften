@@ -32,12 +32,12 @@ export const RUTSCHE={oben:[-5.6,-90.6],unten:[-28.6,-92.6]};
 export const DRINNEN=[[-38,-23.6,-17.5,-2.6],[-43,-23.6,6,23.6],[23.6,37,6,19.8],[7,18,20.6,29.6]];
 // Geraeusche der Stadt: Aufnahme, Meter bis zur halben Lautstaerke, Lautstaerke, Tempo, Quellen (Ort x, y, z, dazu auf Wunsch eigene Reichweite und Staerke 0 bis 1; i = stadt.info)
 export const GERAEUSCHE=[
- ['rieseln',9,.40,1,i=>i.kap>4&&[[-61.5,12,-13,13,1],[-61.5,12,15,13,1],[-61.5,14,1,9,.6]]],               // Sole rieselt durch das Gradierwerk
- ['pfanne',6,.46,1,i=>[[i.pfanne[0],i.pfanne[1]+.4,i.pfanne[2],7,i.kap>4?1:.5]]],                         // die Sole siedet
- ['dampf',7,.24,1,i=>[[i.haube[0],i.haube[1],i.haube[2],13,i.kap>4?.9:.3]]],
- ['loren',9,.60,1,i=>i.loren&&[[i.loren[0],i.loren[1],i.loren[2],10,i.loren[3]]]],
- ['flamme',4,.40,1,i=>[[i.esse[0],i.esse[1],i.esse[2],5,i.kap>2?1:0],[i.feuer[1][0],i.feuer[1][1],i.feuer[1][2],3.4,.6]]],
- ['wind',26,.20,1,()=>[[46,24,-56,24,1],[-62,20,-20,16,.5],[10,6,112,22,.7]]],                            // Wind an der Kanzel, auf dem Gradierwerk und ueber dem See
+ ['sole',9,.62,1,i=>i.kap>4&&[[-61.5,12,-13,20,1],[-61.5,12,15,20,1],[-61.5,14,1,16,.8]]],               // Sole rieselt durch das Gradierwerk
+ ['pfanne',6,.62,1,i=>[[i.pfanne[0],i.pfanne[1]+.4,i.pfanne[2],17,i.kap>4?1:.5]]],                         // die Sole siedet
+ ['dampf',7,.34,1,i=>[[i.haube[0],i.haube[1],i.haube[2],20,i.kap>4?.9:.3]]],
+ ['loren',9,.62,1,i=>i.loren&&[[i.loren[0],i.loren[1],i.loren[2],18,i.loren[3]]]],
+ ['flamme',4,.55,1,i=>[[i.esse[0],i.esse[1],i.esse[2],12,i.kap>2?1:0],[i.feuer[1][0],i.feuer[1][1],i.feuer[1][2],6,.6]]],
+ ['wind',26,.34,1,()=>[[46,24,-56,24,1],[-62,20,-20,16,.4],[10,6,112,24,.6],[-34,6,110,30,.5],[96,14,30,24,.35]]],                            // Wind an der Kanzel, auf dem Gradierwerk und ueber dem See
 ];
 // Baeume, in denen am Tag Meisen und Finken sitzen: Dorfstrasse, Kurpark, Hof, Seeufer
 export const SINGEN=[[-20,46],[22.6,52],[-74,14.6],[-78,-14],[49,31],[60.6,52],[-46,86],[24,79]];

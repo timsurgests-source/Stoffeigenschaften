@@ -104,11 +104,12 @@ function hase(hx,hz){
 }
 // ---------- Enten: schwimmen hintereinander ihre Runde in der offenen Rinne neben dem Steg, ab und zu gruendelt eine ----------
 function enten(){
- const M=[17.5,105],R=[5.2,3.4],ort=s=>[M[0]+Math.cos(s)*R[0]+Math.sin(s*2.3)*.5,M[1]+Math.sin(s)*R[1]],F=['erpel','ente','ente'].map((n,i)=>{const f=tier(n,0,0,0,{fern:60,nah:11,schatten:0});f.s=-i*.17;f.tauch=zuf(6,22);return f});
+ const M=[17.5,105],R=[5.2,3.4],ort=s=>[M[0]+Math.cos(s)*R[0]+Math.sin(s*2.3)*.5,M[1]+Math.sin(s)*R[1]],F=['erpel','ente','ente'].map((n,i)=>{const f=tier(n,0,0,0,{fern:60,nah:11,schatten:0});f.s=-i*.17;f.tauch=zuf(6,22);return f});let quak=5;
  lebt.push(dt=>F.forEach((f,i)=>{
   const soll=i?F[i-1].s-.17:null;f.tauch-=dt;let v=.05*(i?klemm(1+(soll-f.s)*7,.15,2.4):F.some(q=>q.ziel==='Tauch')?.35:1);
   if(f.ziel==='Tauch'){v=0;if(f.tauch<0){f.spiele('Swim');f.tauch=zuf(14,36)}}else if(f.tauch<0){f.spiele('Tauch');f.tauch=4.5}else f.spiele(v>.02?'Swim':'Idle');
-  f.s+=v*dt;const [x,z]=ort(f.s),[x1,z1]=ort(f.s+.02);f.pos.set(x,2.188,z);wende(f,Math.atan2(x1-x,z1-z),dt,4)}));
+  f.s+=v*dt;const [x,z]=ort(f.s),[x1,z1]=ort(f.s+.02);f.pos.set(x,2.188,z);wende(f,Math.atan2(x1-x,z1-z),dt,4);
+  if(!i&&(quak-=dt)<0){quak=Math.random()<.5?zuf(.35,.7):zuf(7,24);Ton.tier('ente',x,z,0,zuf(.92,1.08))}}));
 }
 // ---------- Kinder auf dem Eis: laufen Runden, gleiten und legen sich in die Kurve. Kommt der Forscher nah heran, bremsen sie und winken ----------
 function eislaeufer(name,a,b,s0,v0,ri){
