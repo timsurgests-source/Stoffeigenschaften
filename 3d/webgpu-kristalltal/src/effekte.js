@@ -42,7 +42,7 @@ function puffBau(szene){
   vU.assign(positionLocal.xy);vA.assign(vec4(l.clamp(0,1),a.y.min(1),a.z,fract(a.z.mul(17))));vP.assign(c);vT.assign(v.z);return cameraProjectionMatrix.mul(v)})();
  rauchFertig(m,wolke(vU,vA,vP,vT));const me=pw.mesh=new T.Mesh(g,m);me.name='Wolken';me.frustumCulled=false;me.renderOrder=26;me.visible=false;szene.add(me);W.takt.push(()=>{if(me.visible&&W.t>pw.an)me.visible=false});
 }
-// Gluehende Spritzer, die im Bogen fliegen: spritzer(Ort, weit = Schwung, n = Anteil, richt = zusaetzliche Richtung, farbe: ueber 1 = heller und dicker, dick = Breite der Funken, fuer nahe Kameras kleiner): Hammerschlag, Abstich, Thermit
+// Gluehende Spritzer, die im Bogen fliegen: spritzer(Ort, weit = Schwung, n = Anteil, richt = zusaetzliche Richtung, farbe: ueber 1 = heller und dicker, dick = Breite der Funken, fuer nahe Kameras kleiner): Hammerschlag, brennendes Magnesium
 const SE=9,SJ=46,sw={o:uniformArray([...Array(SE)].map(()=>new T.Vector4(0,-500,0,-99)),'vec4'),a:uniformArray([...Array(SE)].map(()=>new T.Vector4(0,0,0,1)),'vec4'),b:uniformArray([...Array(SE)].map(()=>new T.Vector4(1,.62,.20,1)),'vec4'),nr:0,an:-99,dick:uniform(1)};
 export function spritzer(p,{weit=1,n=1,richt=[0,0,0],farbe=[1,.62,.20],dick=1}={}){if(!sw.mesh)return;sw.dick.value=dick;const i=sw.nr++%SE;sw.o.array[i].set(p.x,p.y,p.z,W.t);sw.a.array[i].set(...richt,weit);sw.b.array[i].set(...farbe,n);sw.mesh.visible=true;sw.an=W.t+2}
 function spritzerBau(szene){

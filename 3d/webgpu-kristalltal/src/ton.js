@@ -73,7 +73,7 @@ let blatt=null,drin=false;const imBerg=(x,y,z)=>z<-59.3&&x<36&&y<30;            
 const seite=(x,z)=>{const e=W.kamera.matrixWorld.elements,l=Math.hypot(x,z)||1;return(e[0]*x+e[2]*z)/l};
 function umgebung(){
  if(!probe||W.raum||!W.kamera)return;const {x,y,z}=W.kamera.position,nacht=W.zeit==='nacht',berg=imBerg(x,y,z);
- for(const [n,l,v,,quellen] of GERAEUSCHE){let best=0,px=0;for(const q of quellen(stadt.info)){if(!q)continue;const d=Math.hypot(q[0]-x,(q[1]-y)*.7,q[2]-z),r=q[3]||l,a=1/(1+(d/r*2)**2)*klemm((r*4-d)/r,0,1)*(q[4]??1)*(berg===imBerg(q[0],q[1],q[2])?1:.3);if(a>best){best=a;px=seite(q[0]-x,q[2]-z)*klemm(d/6,0,.8)}}lauf[n].setze(v*best);lauf[n].q[0].p.pan.setTargetAtTime(px,c.currentTime,.3)}
+ for(const [n,l,v,,quellen] of GERAEUSCHE){let best=0,px=0;for(const q of quellen(stadt.info)||[]){const d=Math.hypot(q[0]-x,(q[1]-y)*.7,q[2]-z),r=q[3]||l,a=1/(1+(d/r*2)**2)*klemm((r*4-d)/r,0,1)*(q[4]??1)*(berg===imBerg(q[0],q[1],q[2])?1:.3);if(a>best){best=a;px=seite(q[0]-x,q[2]-z)*klemm(d/6,0,.8)}}lauf[n].setze(v*best);lauf[n].q[0].p.pan.setTargetAtTime(px,c.currentTime,.3)}
  const wald=klemm((Math.hypot(x,z)-45)/40,0,1);vonFern(nacht,wald,berg);
  if(!blatt){const q=rauschen(),f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=380;f.Q.value=.5;blatt=gain(0,umw);q.connect(f);f.connect(blatt);q.start()}
  blatt.gain.setTargetAtTime((.012+.028*Math.random()**2)*(.6+.9*wald)*(berg?.2:1),c.currentTime,1.6);                    // kalte Luft zieht durch das Tal

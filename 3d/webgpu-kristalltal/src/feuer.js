@@ -1,7 +1,7 @@
 // Flammen, Lichtschein, Glut und Funken.
 // Eine Flamme ist ein leuchtender Rauminhalt: In einem Kasten um sie herum wird der Blick in kleinen Schritten verfolgt. Farbe und Helligkeit haengen von der Hoehe und vom Abstand zur Mitte ab
 import * as T from 'three/webgpu';
-import {Fn,Loop,vec2,vec3,vec4,float,attribute,varying,uv,mix,max,min,smoothstep,clamp,normalize,cameraViewMatrix,cameraProjectionMatrix,cameraPosition,positionWorld,positionLocal,positionView,normalWorldGeometry,pow,select,uniform,length,abs,exp,fract,step,screenUV,screenCoordinate,interleavedGradientNoise} from 'three/tsl';
+import {Fn,Loop,vec2,vec3,vec4,float,attribute,varying,uv,mix,max,min,smoothstep,clamp,cameraViewMatrix,cameraProjectionMatrix,cameraPosition,positionWorld,positionLocal,positionView,pow,select,uniform,length,abs,exp,fract,step,screenUV,screenCoordinate,interleavedGradientNoise} from 'three/tsl';
 import {W,U,zufall,funkeln,schein} from './welt.js';
 import {S} from './schichten.js';
 import {TZ,tiefeZu} from './wasser.js';
@@ -9,9 +9,6 @@ export const objekt=(v,k)=>uniform(v).onObjectUpdate(({object})=>object.userData
 const v4=(...a)=>new T.Vector4(...a),_v=new T.Vector3();
 // form: Unruhe, Feinheit, Tempo | innen/aussen: Farbe + Helligkeit bzw. Kugelform (0 Tropfen, 1 Ball) | fuss: Blau am Fuss, dunkler Kern, Deckkraft (Russ), Breite am Fuss
 const ARTEN={
- span:{form:[.42,3.4,1.25],innen:[1,.80,.42,12],aussen:[1,.42,.08,0],fuss:[.25,.35,.45,.7]},
- zink:{form:[.70,3.6,.95],innen:[.74,1,.84,10],aussen:[.24,.80,.62,0],fuss:[.15,.05,.40,.85]},
- thermit:{form:[.95,2.2,1.9],innen:[1,.76,.36,15],aussen:[1,.40,.07,.10],fuss:[0,0,.55,1]},
  natrium:{form:[.62,3.2,1.25],innen:[1,.74,.16,20],aussen:[1,.45,.02,.15],fuss:[0,0,.40,.9]},
  magnesium:{form:[.55,5.0,1.3],innen:[1,.98,.95,40],aussen:[.86,.92,1,.45],fuss:[0,0,.2,.8]},
 };
@@ -64,16 +61,10 @@ export class Brenngut{
 }
 // zt je Punkt aus einer Funktion der Lage bestimmen
 export function mitZeit(g,f){const p=g.attributes.position,z=new Float32Array(p.count);for(let i=0;i<p.count;i++)z[i]=f(p.getX(i),p.getY(i),p.getZ(i),i);g.setAttribute('zt',new T.BufferAttribute(z,1));g.deleteAttribute('uv');return g}
-// ---------- Funken und Blaeschen: viele kleine Punkte, die zur Kamera zeigen. f(i,r) liefert [x,y,z,Groesse,Helligkeit] oder null ----------
+// ---------- Funken: viele kleine Punkte, die zur Kamera zeigen. f(i,r) liefert [x,y,z,Groesse,Helligkeit] oder null ----------
 let fuM=null;export class Glutfunken{
  constructor(n,farbe=[1,.45,.10]){this.n=n;this.o=new Float32Array(n*4);this.a=new Float32Array(n*3);this.farbe=farbe;const g=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(1,1));this.oA=new T.InstancedBufferAttribute(this.o,4);this.aA=new T.InstancedBufferAttribute(this.a,3);g.setAttribute('ort',this.oA);g.setAttribute('fa',this.aA);g.instanceCount=n;
   if(!fuM){const m=fuM=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false,blending:T.AdditiveBlending}),o=attribute('ort','vec4');m.vertexNode=Fn(()=>{const c=cameraViewMatrix.mul(vec4(o.xyz,1)).toVar();c.xy.addAssign(attribute('position','vec3').xy.mul(o.w));return cameraProjectionMatrix.mul(c)})();m.colorNode=Fn(()=>{const r=length(uv().sub(.5)).mul(2);return funkeln(varying(attribute('fa','vec3'),'vFu').mul(exp(r.mul(r).mul(-7)).mul(smoothstep(1,.7,r))))})();m.ohneBewegung=true}
   this.m=new T.Mesh(g,fuM);this.m.frustumCulled=false;this.m.renderOrder=35;this.m.visible=false;const r=zufall(41);this.r=[...Array(n)].map(()=>[r(),r(),r(),r()])}
  setze(f,an=true){const m=this.m;m.visible=an;if(!an)return;for(let i=0;i<this.n;i++){const q=f(i,this.r[i]);if(!q){this.o[i*4+3]=0;continue}_v.set(q[0],q[1],q[2]);m.parent.localToWorld(_v);this.o.set([_v.x,_v.y,_v.z,q[3]],i*4);this.a.set(this.farbe.map(c=>c*q[4]),i*3)}this.oA.needsUpdate=this.aA.needsUpdate=true}
-}
-// Gasblaeschen im Wasser: heller Rand, durchsichtige Mitte
-let blM=null;const _m=new T.Matrix4(),_q=new T.Quaternion(),_s=new T.Vector3();export class Blasen{
- constructor(n){if(!blM){const m=blM=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,depthTest:false,fog:false,premultipliedAlpha:true});m.outputNode=Fn(()=>{const N=normalize(normalWorldGeometry),d=normalize(positionWorld.sub(cameraPosition)),c=abs(N.dot(d)),r=pow(float(1).sub(c),1.6).toVar(),l=pow(max(N.y,0),6);return vec4(objekt(v4(),'licht').xyz.mul(r.mul(.9).add(l.mul(.7)).add(.04)),r.mul(.55).add(.05))})()}
-  this.m=new T.InstancedMesh(new T.SphereGeometry(1,10,8),blM,n);this.m.frustumCulled=false;this.m.renderOrder=27;this.m.visible=false;this.m.userData={licht:v4(1,1,1,1)};this.n=n;const r=zufall(23);this.r=[...Array(n)].map(()=>[r(),r(),r(),r()])}
- setze(f,licht){let n=0;for(let i=0;i<this.n;i++){const q=f(i,this.r[i]);if(q){_m.compose(_v.set(q[0],q[1],q[2]),_q.identity(),_s.setScalar(q[3]));this.m.setMatrixAt(n++,_m)}}this.m.count=n;this.m.visible=n>0;this.m.instanceMatrix.needsUpdate=true;if(licht)this.m.userData.licht.set(licht.r,licht.g,licht.b,1)}
 }

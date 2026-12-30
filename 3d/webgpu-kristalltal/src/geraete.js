@@ -16,8 +16,8 @@ export class Aufbau{
  gef(art,x,y=0,z=0,o){const q=new Gefaess(art,{ohneFuss:y>.003,...o});q.g.position.set(x,y,z);this.gruppe.add(q.g);return q}
  fertig(takt){if(this.b.g.length)this.gruppe.add(this.b.netz());if(this.gl.g.length)this.gruppe.add(this.gl.netz());let vor=0;this.takt=p=>{for(const [t,f] of this.knall)if(vor<t&&p>=t&&p-vor<.2)f();vor=p;takt(p)};return this}
  // Licht der Flamme im Raum
- licht(x,y,z,f,st){const l=raum.brenner;l.position.copy(this.gruppe.localToWorld(V(x,y,z)));l.color.setRGB(...f);l.intensity=st}
- weg(){this.gruppe.removeFromParent();this.gruppe.traverse(o=>{if(o.isInstancedMesh)o.dispose();else if(o.geometry&&!o.geometry.geteilt)o.geometry.dispose();if(o.material?.map?.isCanvasTexture){o.material.map.dispose();o.material.dispose()}});raum.brenner.intensity=0}
+ licht(x,y,z,f,st){const l=raum.brenner;if(!l)return;l.position.copy(this.gruppe.localToWorld(V(x,y,z)));l.color.setRGB(...f);l.intensity=st}
+ weg(){this.gruppe.removeFromParent();this.gruppe.traverse(o=>{if(o.isInstancedMesh)o.dispose();else if(o.geometry&&!o.geometry.geteilt)o.geometry.dispose();if(o.material?.map?.isCanvasTexture){o.material.map.dispose();o.material.dispose()}});if(raum.brenner)raum.brenner.intensity=0}
 }
 // ---------- Stativ, Klemme, Brenner ----------
 export function stativ(b,x,z,h){b.add(new T.CylinderGeometry(.062,.066,.010,40),LACK,.35,.3,new T.Matrix4().makeTranslation(x,.005,z));b.stab(V(x,.01,z),V(x,h,z),.0048,STAHL,.20,1);b.stab(V(x,h,z),V(x,h+.004,z),.0048,STAHL,.2,1,.002)}
@@ -28,8 +28,6 @@ export function klemme(b,a,z,weite=.012){const d=z.clone().sub(a),l=d.length();d
 export function brenner(A,x,hahn=x<0?-.544:.544,z=0){const b=A.b,s=Math.sign(hahn-x)||1;b.dreh([[0,0],[.044,0],[.045,.005],[.034,.010],[.014,.017],[.0110,.026],[.0110,.034],[0,.034]],V(x,0,z),LACK,.32,.6);b.dreh([[.0115,.034],[.0122,.036],[.0122,.052],[.0115,.054],[.0080,.0545]],V(x,0,z),MESSING,.25,1);b.dreh([[.0080,.05],[.0080,.121],[.0092,.122],[.0092,.126],[.0066,.126],[.0066,.112]],V(x,0,z),STAHL,.24,1);b.stab(V(x,.026,z),V(x+s*.030,.026,z-.022),.0042,MESSING,.3,1);
  b.rohr([V(x+s*.028,.026,z-.020),V(x+s*.070,.022,z-.055),V(misch(x,hahn,.42),.0065,-.15),V(misch(x,hahn,.80),.0065,-.24),V(hahn+s*.022,.020,-.322),V(hahn,.056,-.372),V(hahn,.063,-.392)],.0060,GUMMI,.55,0,48);
  const f=flamme();f.position.set(x,.125,z);A.dazu(f);return st=>{f.userData.staerke=st;f.visible=st>.01}}
-// Punkte einer Leitung mit runden Ecken (Radius r): fuer Glasrohre und Schlaeuche
-export function knick(l,r=.012){const q=[l[0]];for(let i=1;i<l.length-1;i++){const a=l[i-1].clone().sub(l[i]),b=l[i+1].clone().sub(l[i]),k=Math.min(r,a.length()*.45,b.length()*.45);a.setLength(k);b.setLength(k);const u=l[i].clone().add(a),w=l[i].clone().add(b);q.push(u);for(const t of [.25,.5,.75])q.push(u.clone().multiplyScalar((1-t)**2).addScaledVector(l[i],2*t*(1-t)).addScaledVector(w,t*t));q.push(w)}q.push(l.at(-1));return q}
 // Ort eines Punktes aus einer bewegten Gruppe in den Koordinaten des Aufbaus
 export const punkt=(g,x,y,z)=>{g.updateMatrix();return V(x,y,z).applyMatrix4(g.matrix)};
 export const kasten=(b,x,y,z,r,p,f,rau,met,w)=>{const g=new RoundedBoxGeometry(x,y,z,2,r);return b.add(g,f,rau,met,new T.Matrix4().compose(p,new T.Quaternion().setFromEuler(new T.Euler(...(w||[0,0,0]))),V(1,1,1)))};
