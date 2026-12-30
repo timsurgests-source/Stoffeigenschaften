@@ -1,4 +1,5 @@
 // Labor ohne Stadt und Spiel ansehen (schnell):   node labor.js Breite Hoehe 'name|versuch|p|zeit|js' ...    -> la_<name>.png
+// eindampf und streusalz laufen in der Stadt (Siedehaus, Bernds Hof): mit stueck.js ansehen
 // versuch leer = leerer Tisch; p = Fortschritt 0…1; zeit = abend, abendrot, mittag, nacht; js wird vor dem Bild ausgefuehrt. Env: S (Aufloesung), N (Bilder), T_ (Bilder davor mit laufender Zeit), FREI (freier Bildteil, z. B. .02,.60,.1,.95)
 const srv=require('./srv'),{chromium}=require('playwright'),[,,B_,H_,...l]=process.argv;
 (async()=>{const b=await chromium.launch({channel:'chromium',args:['--enable-unsafe-webgpu','--use-webgpu-adapter=swiftshader','--use-vulkan=swiftshader','--enable-features=Vulkan','--use-angle=vulkan']});

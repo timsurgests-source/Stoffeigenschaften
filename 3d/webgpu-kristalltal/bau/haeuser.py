@@ -210,7 +210,7 @@ def haus(M,B,b,t,eg=3.05,og=2.65,ng=1,gi=4.4,first='w',unten='bruch',uton=(1,1,1
         if an:
             ecken(M,f,w,.36,eg-.05,li,re,fein=f is B);x0,x1=-.03 if li<2 else .012,w+.03 if re<2 else w-.012;gr=[x0]
             if f is B:
-                for o in sorted(offen):gr+=[o[0]-o[2]/2,o[0]+o[2]/2] if o[1]<.36 else []
+                for o in sorted(offen):gr+=[o[0]-o[2]/2-.012,o[0]+o[2]/2+.012] if o[1]<.36 else []
             gr.append(x1);[M.kasten(f,p,q,-.7,.36,-.05,.075,'bruch',SOCKEL*(1. if unten=='bruch' else .9),fase=.02 if f is B else 0,ohne='wv',teil=1.5) for p,q in zip(gr[::2],gr[1::2])]
     k=kragen if oben=='fach' else 0;C=B.ab(0,0,k);T=t+k;S,N_,R=seiten(C,b,T);tr=eg+og*ng
     if k:

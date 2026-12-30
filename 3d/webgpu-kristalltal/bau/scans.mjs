@@ -5,9 +5,9 @@ const io=new NodeIO().registerExtensions(ALL_EXTENSIONS);fs.mkdirSync('scan_roh'
 // name: [Quelle, Filter auf Material/Knoten, Zieldreiecke, Fehler (Anteil), Gewicht uv]
 const L=process.env.LISTE?JSON.parse(fs.readFileSync(process.env.LISTE)).map(([a,b,c,d,e])=>[a,b,new RegExp(c),d,e]):[
  ['stumpf','tree_stump_01',/./,620,.08],['totholz','dead_tree_trunk_02',/./,820,.06],['block1','rock_09',/./,300,.12],['block2','rock_07',/./,360,.12],['block3','namaqualand_boulder_02',/./,460,.12],
- ['fels5','coast_rocks_05',/./,420,.12],['fels3','coast_land_rocks_03',/./,500,.13],['felswand','namaqualand_cliff_02',/./,1500,.12],['rundling','boulder_01',/./,420,.12],
+ ['fels5','coast_rocks_05',/./,420,.12],['fels3','coast_land_rocks_03',/./,500,.13],['rundling','boulder_01',/./,420,.12],
  ['kiste1','wooden_crate_01',/./,320,.06],['kiste2','wooden_crate_02',/./,320,.06],['hydrant','fire_hydrant',/^fire_hydrant @(?!.*chain)/,760,.05],['kasten','planter_box_01',/./,200,.06],
- ['fass3','barrel_03',/./,520,.05],['schweisswagen','portable_welding_cart',/./,1900,.05],['bohrer','old_drill_press',/./,1700,.05],['schraubstock','bench_vice_01',/./,900,.05],['felge','rusted_wheel_rim_01',/./,420,.05],
+ ['fass3','barrel_03',/./,520,.05],
 ];
 const nur=process.argv.slice(2);
 for(const [name,q,f,ziel,err] of L){if(nur.length&&!nur.includes(name))continue;

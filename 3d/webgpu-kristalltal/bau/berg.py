@@ -24,7 +24,7 @@ def stollen(M,S,z0,z1,boden,text,r=2.,hw=1.7,seed=5,bohlen=False,schild_lang=4.6
     L=stollenlinie(S);M.trocken=1.;aus=[];st=lambda a,b,s:[fuehre(L,z) for z in np.linspace(a,b,max(2,int(round(abs(b-a)/s))+1))];zm=z0-4.6
     gewoelbe(M,st(z0+.02,zm-.55,.7),r,hw,'bruch',(.95,.88,.85),n=12);gewoelbe(M,st(zm,z1-.05,.62),r+.12,hw,'salzfels',FE*1.08,.17,seed,n=12)
     c,d=fuehre(L,zm);f=F(c,np.cross(UP,d),UP);P=lambda q,t:(-q*math.cos(t),hw+q*math.sin(t));M.flaeche(f,Polygon([(-r-.5,-.05)]+[P(r+.5,t) for t in np.linspace(0,math.pi,16)]+[(r+.5,-.05),(r+.01,-.05)]+[P(r+.01,t) for t in np.linspace(math.pi,0,16)]+[(-r-.01,-.05)]).buffer(0),'quader',STEIN*.7,raster=1.2,w=.03)
-    B=st(z0+.25,z1-.3,.8);haut(M,[[c+ein(np.cross(d,UP))*x+UP*y for x,y in ((-r-.1,.03),(-1.2,.004),(0,.0),(1.2,.004),(r+.1,.03))] for c,d in B],'salzfels',FE*.80,mitte=B[0][0]-UP*50);q=np.random.default_rng(seed)
+    B=st(z0+.25,z1-.3,.8);haut(M,[[c+ein(np.cross(d,UP))*x+UP*y for x,y in ((-r-.1,.042),(-1.2,.016),(0,.012),(1.2,.016),(r+.1,.042))] for c,d in B],'salzfels',FE*.80,mitte=B[0][0]-UP*50);q=np.random.default_rng(seed)
     for c,d in B[1:-1]:
         s=ein(np.cross(d,UP))
         for k in range(5):x=q.choice([-1,1])*q.uniform(1.45,1.95);w=q.uniform(.04,.13);salzwuerfel(M,zufallsrahmen(q,c+s*x+d*q.uniform(-.4,.4)+UP*w*.4,UP,.8),w,w*.8,w,np.array((ROSA,HELLROSA,KLAR)[k%3])*q.uniform(.8,1.05),.0 if w<.08 else .008)
@@ -99,8 +99,9 @@ def kristallfeld(M,x,z,r,fl,seed,innen,dichte=1.,gross=.34):   # Kristallrasen: 
     q=np.random.default_rng(seed);n=int(math.pi*r*r*.62*dichte)
     for i in range(n):
         a,b=q.uniform(0,6.28),r*math.sqrt(q.random());X,Z=x+math.cos(a)*b,z+math.sin(a)*b*.9
-        if not innen(X,Z):continue
-        s=gross*q.uniform(.35,1.)*(1.15-.55*b/r);t=(ROSA,HELLROSA,KLAR,HELLROSA)[int(q.integers(4))];p=v3(X,fl(X,Z)-.02,Z)
+        l=min(math.hypot(X-u,Z-v)/w for u,v,w in LICHTUNG)
+        if not innen(X,Z) or l<.42:continue
+        s=gross*q.uniform(.35,1.)*(1.15-.55*b/r)*(1 if l>1.15 else .45);t=(ROSA,HELLROSA,KLAR,HELLROSA)[int(q.integers(4))];p=v3(X,fl(X,Z)-.02,Z)
         if s>gross*.78:kristallgruppe(M,p,UP,s*1.35,4,t,.30,.045)
         else:
             for _ in range(int(q.integers(2,5))):w=s*q.uniform(.22,.52);c=p+v3(q.normal(0,s*.55),0,q.normal(0,s*.55));salzwuerfel(M,zufallsrahmen(q,c+UP*w*.45,UP,.38),w,w*q.uniform(.8,1.3),w*q.uniform(.8,1.1),np.array(t)*q.uniform(.85,1.12),0)
@@ -178,7 +179,7 @@ def kaverne(M,boden,innen):                                     # untere Halle: 
     for i in range(70):                                         # Salzzapfen in Gruppen
         p=an_wand(PW,q,6,10);l=q.uniform(.4,1.9)*(1.3 if q.random()<.2 else .8);salztropfen(M,p+UP*.1,l,.05+l*.085,q)
     # Bohlenweg vom Stollen zum See, Solepumpe, Holzrohr in den Stollen
-    bohlensteg(M,[(-46.6,-85.8),(-48.2,-90.2),(-49.6,-95.4)],.85,12.10,gel=(1,1),tief=2.6);p=v3(-50.9,12.10,-94.6);bohlensteg(M,[(-49.4,-94.6),(-52.2,-94.0)],.8,12.10,gel=(0,1),tief=2.6)
+    bohlensteg(M,[(-46.6,-85.8),(-48.2,-90.2),(-49.6,-95.4)],.85,12.10,gel=(1,1),tief=2.6);p=v3(-50.9,12.10,-94.6);bohlensteg(M,[(-49.4,-94.6),(-52.2,-94.0)],.8,12.086,gel=(0,1),tief=2.6)
     c=v3(-51.7,12.12,-94.1);M.dreh(c-UP*2.2,[(.17,0),(.17,3.7),(.20,3.74),(.20,3.84),(0,3.90)],12,'balken',(1.0,.84,.70));[M.dreh(c+UP*v,[(.18,0),(.185,.0),(.185,.07),(.18,.07)],12,'eisen',(.36,.33,.31)) for v in (.15,.85,1.45)];M.balken(c+v3(-.75,1.92,.30),c+v3(.42,1.50,-.16),.07,.09,tint=(.95,.76,.60));M.rohr([c+v3(.30,1.55,-.12),c+v3(.30,.55,-.12)],.02,'eisen',(.4,.38,.36),n=5)     # Pumpe mit Schwengel
     s_=[c+v3(0,1.28,.12),v3(-51.4,14.25,-90.6),v3(-50.6,14.30,-85.4),v3(-48.6,14.30,sz-1.2),v3(-47.75,14.30,sz+.9)];rohrleitung(M,s_);[(M.rohr([v3(a[0],fl(a[0],a[2])-.1,a[2]),a-UP*.05],.075,'balken',(.82,.68,.56),n=7)) for a in s_[1:4]]
     for i,(x,z,r) in enumerate(HOCHGRAS['z']):kristallfeld(M,x,z,r*.88,fl,320+i,drin,.9,.42)

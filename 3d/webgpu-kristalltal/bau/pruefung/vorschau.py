@@ -4,7 +4,7 @@ import sys,os,numpy as np,cv2,math
 sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))
 import packen as pk
 from netz import METER,ID
-NAMEN=list(ID);MITTEL=dict(wiese=(.060,.078,.022),kiesel=(.21,.19,.165),ziegel=(.235,.105,.066),putz_alt=(.52,.50,.45),putz=(.60,.58,.53),balken=(.105,.080,.058),planken=(.105,.066,.044),planken_grau=(.155,.140,.120),lack=(.42,.42,.42),quader=(.255,.215,.150),eisen=(.085,.058,.043),kupfer=(.20,.30,.27))
+NAMEN=list(ID);MITTEL=dict(kiesel=(.21,.19,.165),ziegel=(.235,.105,.066),putz_alt=(.52,.50,.45),putz=(.60,.58,.53),balken=(.105,.080,.058),planken=(.105,.066,.044),planken_grau=(.155,.140,.120),lack=(.42,.42,.42),quader=(.255,.215,.150),eisen=(.085,.058,.043),kupfer=(.20,.30,.27))
 _t={}
 def tex(l):
     if l not in _t:

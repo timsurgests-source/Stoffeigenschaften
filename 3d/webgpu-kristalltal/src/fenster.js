@@ -15,11 +15,11 @@ body{color:var(--ink);font-weight:500}
 @keyframes auf{from{opacity:0;transform:translate(-50%,16px)}}
 /* Fenster */
 .screen,#screen:has(.wname){background:rgba(6,9,13,.42);padding:calc(16px + env(safe-area-inset-top,0px)) 18px calc(16px + env(safe-area-inset-bottom,0px));animation:sicht .25s ease-out}
-.screen.solid{background:radial-gradient(120% 90% at 50% 105%,#6d3f24 0,#2a2430 42%,#0b1016 80%)}
+.screen.solid{background:radial-gradient(120% 90% at 50% 105%,#7d4f5e 0,#28364a 42%,#0b1016 80%)}
 @keyframes sicht{from{opacity:0}}
 .win{width:min(960px,100%);border:1px solid var(--rand);border-radius:24px;background:rgba(17,24,33,.95);box-shadow:0 24px 80px rgba(0,0,0,.5);scrollbar-width:thin;scrollbar-color:rgba(255,213,150,.35) transparent}
 .win.narrow{width:min(620px,100%)}
-.win-head{padding:16px 14px 12px 26px;background:linear-gradient(100deg,#5d2417 0,#3a1f1c 30%,#1a2029 72%)!important;border-bottom:1px solid rgba(255,190,130,.22);color:#ffeed4}
+.win-head{padding:16px 14px 12px 26px;background:linear-gradient(100deg,#77384a 0,#45303f 34%,#18242f 74%)!important;border-bottom:1px solid rgba(255,196,196,.24);color:#ffeed4}
 .win-head h2{font-size:23px;font-weight:400;letter-spacing:.13em;text-transform:uppercase;line-height:1.2}
 .win-head .wname{margin-left:12px;font:500 14px var(--f-body);letter-spacing:.02em;text-transform:none;color:var(--muted);opacity:1;white-space:nowrap}
 .win-head .x,#win-tts{width:44px;height:44px;border:1px solid var(--rand);border-radius:50%;background:#22303d;color:var(--ink);font-size:17px;font-weight:600;display:grid;place-items:center;flex:none}
@@ -97,7 +97,6 @@ details.heft{border:1px solid var(--rand);border-radius:16px;background:var(--fe
 .bubble{background:var(--feld2)!important;color:var(--ink)!important;border-color:var(--rand)!important}
 /* Labor und Begegnung: das Fenster sitzt schmal am Rand. Den Versuch sieht man auf dem Tisch (labor.js), das Stoffmon in der Welt (fang.js) statt in der Zeichnung */
 body.rand .screen,body.rand #screen:has(.wname){display:block;padding:0;background:none;animation:none}body.rand .win{width:100%;height:100%;max-height:none;border-radius:inherit;background:rgba(12,18,26,.88);box-shadow:none}
-body.ofen .win-body>svg{display:none!important}   /* der Ofen steht nebenan in 3D (modellofen.js) */
 body.rand .win-body>.stage{display:none}body.rand .win-body{padding:14px 18px 20px 20px;gap:12px}body.rand .win-head{padding:11px 10px 10px 20px}body.rand .win-head h2{font-size:19px;letter-spacing:.10em}body.rand .stoffs{grid-template-columns:repeat(auto-fill,minmax(142px,1fr))}body.rand .win th{font-size:10.5px;letter-spacing:0;white-space:nowrap}body.rand .win td{overflow-wrap:normal;word-break:normal;hyphens:auto}
 body.fang .screen{display:flex;flex-direction:column}body.fang .win{height:auto;max-height:100%}@media(orientation:portrait){body.fang .screen{justify-content:flex-end}}
 body.fang .enc{display:block}body.fang .scene{display:block;min-height:0;padding:16px 18px 0;border:0;background:none}body.fang .scene>:not(.plate){display:none}
