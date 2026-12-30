@@ -191,8 +191,9 @@ if __name__=='__main__':
         schatten=(np.dstack([np.zeros_like(sA),np.sqrt(np.clip(sL,0,1)),np.clip(sA,0,1)])*255).astype(np.uint8)
     os.makedirs('fertig/gelaende',exist_ok=True);cv2.imwrite('fertig/gelaende/schatten.webp',schatten,[cv2.IMWRITE_WEBP_QUALITY,88])
     # Was in den offenen Haeusern steht, sieht man nur durch Tor und Fenster: eigene Teile <haus>_i ohne Schattenwurf, die schon in der Naehe grober werden (src/netze.js)
+    masken={}
     for n in ('salzlabor','ionenschmiede','siedehaus','waagehaus','gitterwerk','salzladen'):
-        d=D[n];f,b,t=front(n);q=d['P']-f.o;u,v,w=q@f.u,q@f.v,q@f.w;drin=((u>.24)&(u<b-.24)&(w<-.24)&(w>-t+.24)&(v<6.4))[d['I']].all(1)
+        d=D[n];f,b,t=front(n);q=d['P']-f.o;u,v,w=q@f.u,q@f.v,q@f.w;drin=((u>.24)&(u<b-.24)&(w<-.24)&(w>-t+.24)&(v<6.4))[d['I']].all(1);masken[n]=drin
         for m,maske in ((n+'_i',drin),(n,~drin)):I=d['I'][maske];i,neu=np.unique(I,return_inverse=True);D[m]={**{k:v_[i] for k,v_ in d.items() if k!='I'},'I':neu.reshape(-1,3).astype(np.uint32)}
-    pk.schreib('welt_roh/stadt',[dict(name=k,**d) for k,d in D.items() if k[:2]!='s:']);pk.schreib('welt_roh/scan',[dict(name=k[2:],**d) for k,d in D.items() if k[:2]=='s:'])
+    np.savez('welt_roh/drin.npz',**masken);pk.schreib('welt_roh/stadt',[dict(name=k,**d) for k,d in D.items() if k[:2]!='s:']);pk.schreib('welt_roh/scan',[dict(name=k[2:],**d) for k,d in D.items() if k[:2]=='s:'])
     json.dump(dict(sitze=[ru(q) for q in an.SITZE],schlote=hs.SCHLOTE,lampen=[ru(l) for l in LAMPEN],**INFO),open('fertig/stadt.json','w'));print('fertig',round(time.time()-t0,1),'s','(ohne Schatten)' if SCHNELL else '')

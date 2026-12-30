@@ -16,6 +16,7 @@ def laterne(M,x,y,z,arm=None,h=3.5):   # arm = Richtung der Wandlaterne; h unter
     for k in range(n):
         a,b,c,d=pt(r0,k+1,.03),pt(r0,k,.03),pt(r1,k,H),pt(r1,k+1,H);M.quad(a,b,c,d,'putz',(1.2,1.05,.8),extra=LAMPE);M.rohr([pt(r0+.008,k,.0),pt(r1+.008,k,H+.01)],.014,'eisen',g,n=3)
         M.quad(pt(r1+.04,k+1,H),pt(r1+.04,k,H),pt(.07,k,H+.2),pt(.07,k+1,H+.2),'kupfer',(.55,.6,.6))
+    M.dreh(o+v3(0,H,0),[(.19,-.003),(.278,.011)],10,'eisen',g)                  # Unterseite des Huts, sonst sieht man von unten hindurch
     M.dreh(o,[(.13,-.02),(.17,.0),(.17,.03),(.0,.03)],6,'eisen',g);M.dreh(o+v3(0,H+.19,0),[(.075,0),(.085,.05),(.03,.1),(.045,.16),(0,.22)],6,'eisen',g);M.trocken or M.dreh(o+v3(0,H,0),[(.262,.012),(.300,.045),(.292,.11),(.225,.20),(.115,.275),(.03,.30)],10,'schnee')
     return [round(float(q),3) for q in o+v3(0,.24,0)]
 def bank_(M,x,y,z,g):

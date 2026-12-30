@@ -196,6 +196,7 @@ def bottich(M,p,r=.6,h=.8,voll=1):                             # Holzbottich mit
 # ---------- Waagehaus: grosse Balkenwaage unter dem vorspringenden Giebel ----------
 def waagehaus(M,B,b=12.,t=11.):                                # Drehpunkt der Waage in K['waage']; Balken und Schalen sind eigene bewegliche Teile
     K=hs.haus(M,B,b,t,eg=3.55,og=3.35,gi=4.4,first='w',unten='putz',uton=PUTZE['weiss'],oben='planken',giebel='bretter',holz=HO,laden=GRUENL,tuer_u=.5,fenster_eg=(.17,.83),og1=2.5,schlote=1,fenst=False,vor=0);C=K['C'];tr=K['tr'];z=2.05
+    hs.giebelwand(M,C,b,tr,4.4,0,'bretter',PUTZE['weiss'],HO,1,fenst=False)                                                   # mit og1 laesst haus() den vorderen Giebel weg
     for s in (-1,1):                                            # Streben und Pfetten tragen das Vordach
         x=b/2+s*(b/2-.35);M.balken(B.p(x,tr-.30,-.2),B.p(x,tr-.30,2.35),.26,.28,tint=HO);M.balken(B.p(x,tr-2.5,.05),B.p(x,tr-.45,1.9),.22,.22,tint=HO)
     M.balken(B.p(.2,tr-.02,z),B.p(b-.2,tr-.02,z),.30,.34,tint=HO);[M.balken(B.p(b/2+s*2.2,tr+.1,z),B.p(b/2+s*.12,tr+3.0,z),.20,.18,hoch=B.w,tint=HO) for s in (-1,1)];M.balken(B.p(b/2,tr,z),B.p(b/2,tr+4.0,z),.24,.22,hoch=B.w,tint=HO)

@@ -44,31 +44,38 @@ def stollen(M,S,z0,z1,boden,text,r=2.,hw=1.7,seed=5,bohlen=False,schild_lang=4.6
     for k in range(9 if not bohlen else 12):                    # Kristallnester in den Waenden
         z=q.uniform(z1+1,zm-1);c,d=fuehre(L,z);s=ein(np.cross(d,UP))*q.choice([-1,1]);v=q.uniform(.2,2.0);kristallgruppe(M,c+s*(r+.10)+UP*v,ein(-s+UP*.25),q.uniform(.16,.34),5,(ROSA,HELLROSA,KLAR)[k%3],.6,.012)
     M.trocken=0.;f=mundloch(M,fuehre(L,z0)[0],v3(0,0,1),3.55,3.55,5.15,4.4,text,r,hw,lang=schild_lang);return aus,f
+KANTEN={}                                                      # Rand der Oeffnungen in den Hallenwaenden: (Halle, Oeffnung) -> [(Punkt, Punkt)], schliesst rahmen_oeffnung
 def halle(M,k,S,boden,innen,loecher,seed,n=84,m=10,tief=1.7):  # Waende und Kuppel aus Steinsalz mit grossen Facetten; loecher = [(Mitte, Halbmesser)] bleiben offen
     q=np.random.default_rng(seed);W=np.linspace(0,2*math.pi,n,endpoint=False);R=hallenrand(k,W);X,Z,A,B_,y0,h=S['x'],S['z'],S['a'],S['b'],S['y'],S['h'];g=q.random((m//2+2,n//4));g=np.concatenate([g,g[:,:1]],1);D=cv2.resize(g.astype(np.float32),(n+1,m+1),interpolation=cv2.INTER_LINEAR)[:,:n];g2=q.random((m+1,n)).astype(np.float32);P=np.zeros((m+1,n,3))
     for j in range(m+1):
         t=j/m;rr,y=(1.,h*.42*(t/.36)) if t<.36 else (max(.0,math.cos((t-.36)/.64*math.pi/2))**.80,h*(.42+.58*math.sin((t-.36)/.64*math.pi/2)))
         for i in range(n):
             a=W[i];p=v3(X+A*R[i]*math.cos(a)*rr,y0-.25*(j==0)+y,Z+B_*R[i]*math.sin(a)*rr);no=ein(v3(math.cos(a)/A,0,math.sin(a)/B_)*(1.02-t)+UP*t*.12);fr=min([1.]+[min(1.,max(0.,(math.dist((p[0],p[1]*.7,p[2]),(c[0],c[1]*.7,c[2]))-r_-.4)/2.2)) for c,r_ in loecher]);P[j,i]=p+no*fr*(tief*D[j,i]+.38*g2[j,i])*(1. if j<m else 0)
-    c0=v3(X,y0+h*.35,Z);pp=[];uv=[]
+    c0=v3(X,y0+h*.35,Z);offen={};fest=[]
     for j in range(m):
         for i in range(n):
             i1=(i+1)%n;q_=[P[j,i],P[j,i1],P[j+1,i1],P[j+1,i]]
             for tri in ((0,1,2),(0,2,3)) if (i+j)%2 else ((0,1,3),(1,2,3)):
-                T=[q_[e] for e in tri];ce=sum(T)/3
-                if any(math.dist(ce,c)<r_ for c,r_ in loecher):continue
+                T=[q_[e] for e in tri];ce=sum(T)/3;zu=next((e for e,(c,r_) in enumerate(loecher) if math.dist(ce,c)<r_),None)
+                if zu is not None:
+                    for a_,b_ in ((0,1),(1,2),(2,0)):offen[frozenset((tuple(T[a_]),tuple(T[b_])))]=zu
+                    continue
                 nn=np.cross(T[1]-T[0],T[2]-T[0]);l=np.linalg.norm(nn)
                 if l<1e-6:continue
                 nn/=l;o=[0,1,2]
                 if nn@(c0-ce)<0:nn=-nn;o=[0,2,1]
-                ax=int(np.argmax(np.abs(nn)*(1,.8,1)));vv=[(p_[2],-p_[1]) if ax==0 else (p_[0],p_[2]) if ax==1 else (p_[0],-p_[1]) for p_ in T];M.add([T[e] for e in o],nn,[vv[e] for e in o],[0,1,2],'salzfels',np.array((1.06,.98,.96))*q.uniform(.84,1.12))
+                fest.extend((T[o[e]],T[o[(e+1)%3]]) for e in range(3));ax=int(np.argmax(np.abs(nn)*(1,.8,1)));vv=[(p_[2],-p_[1]) if ax==0 else (p_[0],p_[2]) if ax==1 else (p_[0],-p_[1]) for p_ in T];M.add([T[e] for e in o],nn,[vv[e] for e in o],[0,1,2],'salzfels',np.array((1.06,.98,.96))*q.uniform(.84,1.12))
+    for e in range(len(loecher)):KANTEN[k,e]=[]
+    for a_,b_ in fest:
+        e=offen.get(frozenset((tuple(a_),tuple(b_))))
+        if e is not None:KANTEN[k,e].append((a_,b_))
     # Boden aus der Gelaendehoehe
     def fl(x,z):
         for s in (1.,.97,.94,.9,.85):
             u,v=X+(x-X)*s,Z+(z-Z)*s;a,b=int((v+128)*4),int((u+128)*4)
             if innen[min(a,1024),min(b,1024)]:return boden(u,v)
         return y0
-    st=.62;xs=np.arange(X-A*1.2,X+A*1.2,st);zs=np.arange(Z-B_*1.2,Z+B_*1.2,st);ok=lambda x,z:math.hypot((x-X)/A,(z-Z)/B_)<1.10*hallenrand(k,math.atan2((z-Z)/B_,(x-X)/A));id_={};V=[];I=[]
+    st=.62;xs=np.arange(X-A*1.2,X+A*1.2,st);zs=np.arange(Z-B_*1.2,Z+B_*1.2,st);ok=lambda x,z:math.hypot((x-X)/A,(z-Z)/B_)<1.20*hallenrand(k,math.atan2((z-Z)/B_,(x-X)/A));id_={};V=[];I=[]
     def v_(i,j):
         if (i,j) not in id_:x,z=xs[i],zs[j];id_[i,j]=len(V);V.append((x,fl(x,z),z))
         return id_[i,j]
@@ -78,9 +85,22 @@ def halle(M,k,S,boden,innen,loecher,seed,n=84,m=10,tief=1.7):  # Waende und Kupp
     V=np.array(V);t=np.array(I).reshape(-1,3);fn=np.cross(V[t[:,1]]-V[t[:,0]],V[t[:,2]]-V[t[:,0]]);nn=np.zeros_like(V);[np.add.at(nn,t[:,e],fn) for e in range(3)];nn/=np.linalg.norm(nn,axis=1,keepdims=True);M.add(V,nn,V[:,[0,2]],I,'salzfels',FE*np.random.default_rng(seed).uniform(.80,.94,(len(V),1)));return fl,P
 def an_wand(P,q,j0,j1):                                         # zufaelliger Punkt auf der fertigen Wand (Reihen j0..j1) und die Richtung in die Halle
     j,i=int(q.integers(j0,min(j1,len(P)-1))),int(q.integers(P.shape[1]));k=(i+1)%P.shape[1];s,t=q.random(2);p=(P[j,i]*(1-s)+P[j,k]*s)*(1-t)+(P[j+1,i]*(1-s)+P[j+1,k]*s)*t;return p
-def rahmen_oeffnung(M,c,d,b,h,br=.75,hw=None):                 # Bretterwand mit Tuerstock um eine Oeffnung, damit der Uebergang Stollen -> Halle sauber ist
+def rahmen_oeffnung(M,c,d,b,h,br=.75,hw=None,rand=()):                 # Bretterwand mit Tuerstock um eine Oeffnung, damit der Uebergang Stollen -> Halle sauber ist
     f=F(c,np.cross(UP,ein(d)),UP);hw=hw if hw is not None else h-b;loch=Polygon([(-b,-.05),(-b,hw)]+[(-b*math.cos(t),hw+(h-hw)*math.sin(t)) for t in np.linspace(0,math.pi,12)[1:-1]]+[(b,hw),(b,-.05)]);W=Box(-b-br,-.1,b+br,h+br*.75);[M.flaeche(f,W.difference(loch),'planken',(.72,.58,.47),raster=1.2,w=w,rueck=ru) for w,ru in ((.06,False),(-.06,True))];M.leibung(f,loch,.06,-.10,'planken',(.62,.50,.41));M.leibung(f,W,.06,-.30,'planken',(.62,.50,.41),aussen=True)
-    [M.balken(f.p(s*(b+.13),-.05,.12),f.p(s*(b+.13),h+.1,.12),.24,.22,tint=(.80,.66,.55)) for s in (-1,1)];M.balken(f.p(-b-.5,h+.18,.14),f.p(b+.5,h+.18,.14),.26,.26,tint=(.80,.66,.55));[M.balken(f.p(s*(b+.10),h-.75,.12),f.p(s*(b-.55),h+.06,.12),.13,.13,hoch=f.w,tint=(.72,.6,.5)) for s in (-1,1)];return f
+    [M.balken(f.p(s*(b+.13),-.05,.12),f.p(s*(b+.13),h+.1,.12),.24,.22,tint=(.80,.66,.55)) for s in (-1,1)];M.balken(f.p(-b-.5,h+.18,.14),f.p(b+.5,h+.18,.14),.26,.26,tint=(.80,.66,.55));[M.balken(f.p(s*(b+.10),h-.75,.12),f.p(s*(b-.55),h+.06,.12),.13,.13,hoch=f.w,tint=(.72,.6,.5)) for s in (-1,1)]
+    U,V=b+br-.14,h+br*.75-.14;lok=lambda p:(float((p-c)@f.u),float((p-c)@UP))                # rand: Bruchkante der Hallenwand. Von dort reicht Fels bis hinter die Bretterwand
+    def hin(p):
+        u,v=lok(p);u=u or 1e-3
+        if v<.4:return f.p(math.copysign(U,u),v,-.14)
+        t=min(U/abs(u),(V-h*.5)/(v-h*.5) if v>h*.5 else 9);return f.p(u*t,h*.5+(v-h*.5)*t,-.14)
+    for a_,b_ in rand:
+        for i in range(6):
+            p,q=a_+(b_-a_)*i/6,a_+(b_-a_)*(i+1)/6;Q=[q,p,hin(p),hin(q)]                 # Drehsinn passend zum Nachbardreieck der Wand
+            for T in ((Q[0],Q[1],Q[2]),(Q[0],Q[2],Q[3])):
+                m=np.cross(T[1]-T[0],T[2]-T[0]);l=np.linalg.norm(m)
+                if l<1e-6:continue
+                M.add(T,m/l,[(p_[0]+p_[2],-p_[1]) for p_ in T],[0,1,2],'salzfels',(.98,.90,.88))
+    return f
 def wandpunkt(k,S,x=None,z=None,nord=False):                   # Punkt auf dem Hallenrand bei gegebenem x (Nord- oder Suedseite) oder z (West- oder Ostseite)
     A=np.linspace(0,2*math.pi,7200);R=hallenrand(k,A);X=S['x']+S['a']*R*np.cos(A);Z=S['z']+S['b']*R*np.sin(A);w=(np.abs(X-x)+1e3*((np.sin(A)<0)!=nord)) if x is not None else (np.abs(Z-z)+1e3*((np.cos(A)<0)!=nord));i=int(np.argmin(w));return X[i],Z[i],A[i]
 def lampenpfahl(M,x,y,z,h=2.3):M.balken((x,y-.2,z),(x,y+h,z),.13,.13,tint=(.85,.70,.58));M.balken((x-.05,y+h-.12,z),(x+.42,y+h-.12,z),.09,.09,tint=(.85,.70,.58));M.balken((x,y+h-.55,z),(x+.30,y+h-.15,z),.06,.06,tint=(.75,.62,.5),fase=0);return grubenlampe(M,(x+.36,y+h-.16,z))
@@ -141,7 +161,7 @@ def wandlampen(M,k,S,W,fl,ein_=1.5,h=2.2):                      # Pfahllampen am
     return aus
 def bergwerk(M,boden,innen):                                    # obere Halle: hier wird rosa Steinsalz gebrochen
     M.trocken=1.;S=BERGWERK;y=S['y'];q=np.random.default_rng(71);sx,sz,_=wandpunkt(0,S,x=8.35);rx,rz,_=wandpunkt(0,S,z=-91.,nord=True);fl,PW=halle(M,0,S,boden,innen,[((8.35,y+1.5,sz),2.75),((rx,y+1.2,-91.),2.2)],31,n=80,m=9,tief=1.5);drin=lambda x,z:innen[int((z+128)*4),int((x+128)*4)] and math.hypot((x-S['x'])/S['a'],(z-S['z'])/S['b'])<.93 and min(math.hypot(x-p_[0],z-p_[1]) for p_ in BAHN)>1.4
-    rahmen_oeffnung(M,v3(8.35,y,sz-.35),v3(0,0,-1),2.02,3.68,1.35,hw=1.7);g=rahmen_oeffnung(M,v3(rx+.45,y,-91.0),v3(1,0,-.03),1.42,2.85,1.15,hw=1.45);holzschild(M,g.ab(0,0,.27),'BERGMANNSRUTSCHE',0,3.30,3.5,.46,.36,BRETT)
+    rahmen_oeffnung(M,v3(8.35,y,sz-.35),v3(0,0,-1),2.02,3.68,1.35,hw=1.7,rand=KANTEN[0,0]);g=rahmen_oeffnung(M,v3(rx+.45,y,-91.0),v3(1,0,-.03),1.42,2.85,1.15,hw=1.45,rand=KANTEN[0,1]);holzschild(M,g.ab(0,0,.27),'BERGMANNSRUTSCHE',0,3.30,3.5,.46,.36,BRETT)
     L=wandlampen(M,0,S,(.18,.62,2.0,2.62,3.65,4.25,4.95,5.6),fl);L.append(kronleuchter(M,(3.6,y+4.35,-88.2),4.2))
     # Abbauwand im Osten: abgetreppte Bloecke, Keile, Leiter, Geruest
     for i,(x,z,b,h,t) in enumerate(((27.6,-93.6,1.5,1.7,1.3),(26.2,-96.2,1.3,1.2,1.2),(28.2,-90.6,1.2,2.5,1.4),(27.9,-88.0,1.4,1.5,1.2),(24.0,-98.2,1.3,1.8,1.2),(25.6,-94.9,.7,.7,.6),(27.2,-92.2,.8,3.2,1.0),(21.6,-99.4,1.4,1.1,1.1))):
@@ -168,7 +188,7 @@ def bergwerk(M,boden,innen):                                    # obere Halle: h
     M.trocken=0.;return dict(licht=L,fl=fl,rim=(sx,sz),west=rx)
 def kaverne(M,boden,innen):                                     # untere Halle: mannshohe Kristalle um einen Solesee
     M.trocken=1.;S=KAVERNE;y=S['y'];q=np.random.default_rng(83);sx,sz,_=wandpunkt(1,S,x=-46.3);ox,oz,_=wandpunkt(1,S,z=-93.);fl,PW=halle(M,1,S,boden,innen,[((-46.35,y+1.5,sz),2.75),((ox,y+1.2,-93.1),2.2)],47,n=88,m=11,tief=2.2);drin=lambda x,z:innen[int((z+128)*4),int((x+128)*4)] and math.hypot((x-S['x'])/S['a'],(z-S['z'])/S['b'])<.93 and boden(x,z)>11.9
-    rahmen_oeffnung(M,v3(-46.35,y,sz-.35),v3(0,0,-1),2.02,3.68,1.35,hw=1.7);rahmen_oeffnung(M,v3(ox-.45,y+.02,-93.1),v3(-1,0,-.05),1.42,2.85,1.15,hw=1.45);L=wandlampen(M,1,S,(.55,1.02,2.15,2.75,5.7),fl)
+    rahmen_oeffnung(M,v3(-46.35,y,sz-.35),v3(0,0,-1),2.02,3.68,1.35,hw=1.7,rand=KANTEN[1,0]);rahmen_oeffnung(M,v3(ox-.45,y+.02,-93.1),v3(-1,0,-.05),1.42,2.85,1.15,hw=1.45,rand=KANTEN[1,1]);L=wandlampen(M,1,S,(.55,1.02,2.15,2.75,5.7),fl)
     # Riesenkristalle: am Rand, auf der Insel im See, haengend unter der Decke
     for i,(x,z,s,t,k) in enumerate(((-33.0,-80.4,3.0,0,7),(-28.8,-84.4,2.1,1,6),(-58.8,-80.4,2.7,1,7),(-64.0,-84.0,3.3,0,7),(-66.0,-90.4,1.9,2,6),(-35.4,-105.0,3.4,1,7),(-30.4,-101.4,2.4,0,6),(-42.2,-107.0,2.5,2,7),(-51.6,-106.0,3.9,0,8),(-60.0,-103.6,3.2,2,7),(-26.6,-98.0,1.8,2,5),(-39.8,-78.0,1.8,2,5),(-54.0,-78.4,2.0,0,5),(-66.4,-97.6,2.2,1,5))):riesenkristall(M,v3(x,min(fl(x,z),y)-.15,z),s,(ROSA,HELLROSA,KLAR)[t],.30,500+i,k)
     riesenkristall(M,v3(-56.8,9.9,-99.6),3.6,HELLROSA,.34,540,7);riesenkristall(M,v3(-47.0,10.3,-100.8),2.1,KLAR,.4,541,6);riesenkristall(M,v3(-60.4,10.8,-95.2),1.3,ROSA,.4,542,5)

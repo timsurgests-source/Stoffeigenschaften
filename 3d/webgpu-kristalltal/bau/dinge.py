@@ -71,7 +71,7 @@ def glattes_rauschen(q,n,m,k):                                                  
     a=cv2.resize(q.normal(size=(max(2,n//k+2),max(2,m//k+2))).astype(np.float32),(m,n),interpolation=cv2.INTER_CUBIC);return a/max(1e-6,a.std())
 def gewoelbe(M,St,r,hw,layer,ton,rau=0.,seed=1,loch=None,n=14,teil=None):              # Tonne aus Ringen: St = [(Mitte,Richtung)], hw = Hoehe der geraden Wand; Innenseite sichtbar. loch = (i0,i1,j0,j1) ausgelassene Felder
     q=np.random.default_rng(seed);pr=[(-r,-.06),(-r,hw*.36),(-r,hw*.70)]+[(-r*math.cos(t),hw+r*math.sin(t)) for t in np.linspace(0,math.pi,n)]+[(r,hw*.70),(r,hw*.36),(r,-.06)];m=len(pr);k=len(St);R1=glattes_rauschen(q,k,m,3)*rau+glattes_rauschen(q,k,m,1)*rau*.55 if rau else np.zeros((k,m))
-    G=np.zeros((k,m,3));bog=np.concatenate([[0],np.cumsum([math.dist(a,b) for a,b in zip(pr,pr[1:])])]);lauf=np.concatenate([[0],np.cumsum([np.linalg.norm(b[0]-a[0]) for a,b in zip(St,St[1:])])])
+    G=np.zeros((k,m,3));bog=np.concatenate([[0],np.cumsum([math.dist(a,b) for a,b in zip(pr,pr[1:])])]);lauf=np.concatenate([[0],np.cumsum([np.linalg.norm(b[0]-a[0]) for a,b in zip(St,St[1:])])]);R1=R1*np.clip((np.minimum(lauf,lauf[-1]-lauf)-.6)/1.2,0,1)[:,None]   # an beiden Enden glatt, damit am Uebergang keine Ritze bleibt
     for i,(c,d) in enumerate(St):
         s=ein(np.cross(d,UP))
         for j,(x,y) in enumerate(pr):o=v3(0,0,0);nx,ny=(x,max(0,y-hw));l=math.hypot(nx,ny) or 1;f=1-max(0,R1[i,j])/r*1.0;G[i,j]=c+s*x*f+UP*(y if y<=hw else hw+(y-hw)*f)
