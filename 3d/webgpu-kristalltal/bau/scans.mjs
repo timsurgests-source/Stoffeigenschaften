@@ -19,7 +19,7 @@ for(const [name,q,f,ziel,err] of L){if(nur.length&&!nur.includes(name))continue;
  if(!n){console.log(name,'nichts gefunden');continue}
  let pos=new Float32Array(P),at=new Float32Array(n*5),ind=new Uint32Array(I);for(let i=0;i<n;i++){at[i*5]=N[i*3];at[i*5+1]=N[i*3+1];at[i*5+2]=N[i*3+2];at[i*5+3]=U[i*2];at[i*5+4]=U[i*2+1]}
  const roh=ind.length/3;let [r,e]=M.simplifyWithAttributes(ind,pos,3,at,5,[.35,.35,.35,1.2,1.2],null,ziel*3,err,[]);let art='';
- if(r.length/3>ziel*1.25){const q2=M.simplifyWithAttributes(ind,pos,3,at,5,[.15,.15,.15,1,1],null,ziel*3,err*4,/fass|fels|block|rundling|wagen|bohrer|schraub|felge/.test(name)?['Prune','Permissive']:['Prune']);if(q2[0].length<r.length){[r,e]=q2;art=' (nachgiebig)'}}
+ if(r.length/3>ziel*1.25){const q2=M.simplifyWithAttributes(ind,pos,3,at,5,[.15,.15,.15,1,1],null,ziel*3,err*4,/fass|fels|block|rundling/.test(name)?['Prune','Permissive']:['Prune']);if(q2[0].length<r.length){[r,e]=q2;art=' (nachgiebig)'}}
  const um=new Map(),ids=[],o=new Uint32Array(r.length);r.forEach((v,i)=>{if(!um.has(v)){um.set(v,ids.length);ids.push(v)}o[i]=um.get(v)});
  const F=new Float32Array(ids.length*8);const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];ids.forEach((v,i)=>{for(let k=0;k<3;k++){F[i*8+k]=pos[v*3+k];F[i*8+3+k]=N[v*3+k];lo[k]=Math.min(lo[k],pos[v*3+k]);hi[k]=Math.max(hi[k],pos[v*3+k])}F[i*8+6]=U[v*2];F[i*8+7]=U[v*2+1]});
  fs.writeFileSync(`scan_roh/${name}.bin`,Buffer.concat([Buffer.from(F.buffer),Buffer.from(o.buffer)]));fs.writeFileSync(`scan_roh/${name}.json`,JSON.stringify({nv:ids.length,ni:o.length,lo,hi,quelle:q}));

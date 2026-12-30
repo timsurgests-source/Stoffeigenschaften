@@ -7,7 +7,7 @@ zahl(){ local z=$1; shift; for f in $@; do echo $f:$z; done; }
 gelaende(){ $PY bau/gelaende.py | tail -n 1; (node gelaende_netz.mjs & $PY bau/gelaende_webp.py & wait); }
 baum(){ $PY bau/baeume.py | tail -n 1; node packen.mjs welt_roh/baum fertig/baum.netz; $PY bau/karte.py | tail -n 1; }
 # Frischer Arbeitsordner: Vorlagen werden einmal geladen und vereinfacht, und die Stadt entsteht zweimal, weil sie die Schatten der Baeume braucht (die Baeume wiederum die Stadt)
-modelle(){ [ -e scan_roh/felge.json ] || { python3 -I bau/hole.py scans; node scans.mjs; }; }
+modelle(){ [ -e scan_roh/fass3.json ] || { python3 -I bau/hole.py scans; node scans.mjs; }; }
 moebel(){ [ -e roh_labor/12_m.png ] || { python3 -I bau/hole.py labor; LISTE=bau/labor_scans.json node scans.mjs; $PY bau/labor_tex.py; }; }
 laub(){ mkdir -p alt roh_tex ktx/baum; for t in a n; do [ -e alt/zweig_$t.png ] || node bau/pruefung/ktx_lesen.mjs "$B/../../webgpu-glutheim/assets/baum/zweig_$t.ktx2=alt/zweig_$t.png"; done   # Fichte, Farn und Strauch: Bilder aus Glutheim
  [ -e roh_tex/23_n.png ] || { python3 -I bau/hole.py 1k sakura_bark; NUR=rinde $PY bau/schichten.py; }; $PY bau/zweige.py kristalltal; $PY bau/baeume.py bilder; (for i in 0 1 2; do node ktx.mjs auftrag_baum.json $i/3 & done; wait); }
