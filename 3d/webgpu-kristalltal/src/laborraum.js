@@ -1,5 +1,5 @@
-// Huettenlabor: der Raum. Eigene Szene mit eingerechnetem Licht (bau/labor.py), echter Sonne durch die Fenster, Lampe unter der Haube, Flammenlicht und Spiegelungen
-// Koordinaten: x vom Fenster in den Raum, y hoch, z nach Sueden; Boden y=0, Tischplatte y=0,90
+// Salzlabor: der Raum. Eigene Szene mit eingerechnetem Licht (bau/labor.py), echter Sonne durch die Fenster, Lampe unter der Haube, Flammenlicht und Spiegelungen
+// Koordinaten: x vom Fenster in den Raum, y hoch, Boden y=0, Tischplatte y=0,90. In der Stadt schauen die Fenster nach Sueden: x zeigt nach Norden, z nach Osten
 import * as T from 'three/webgpu';
 import {Fn,If,Loop,vec2,vec3,vec4,float,attribute,varying,uv,mix,max,min,dot,smoothstep,clamp,normalize,cameraViewMatrix,cameraPosition,positionWorld,positionView,struct,pow,select,texture,uniform,uniformArray,reflect,length,abs,cubeTexture,exp,sin,fract,screenCoordinate,screenUV,interleavedGradientNoise,luminance} from 'three/tsl';
 import {W,U,lade} from './welt.js';
@@ -8,12 +8,13 @@ import {netzLaden,netzSetzen,tangenten} from './netze.js';
 import {TZ,tiefeZu} from './wasser.js';
 const V=(x,y,z)=>new T.Vector3(x,y,z),GRAD=Math.PI/180;
 export const raum={szene:null,takt:[],brenner:null,info:null,hell:1};
-// Licht je Tageszeit: Sonnenhoehe, Farben, Lampen, Faktor fuer den Blick aus dem Fenster, Belichtung, Farbstimmung
+// Licht je Tageszeit: Sonnenstand (Himmelsrichtung im Raum = Stadt + 90 Grad), Farben, Lampen, Faktor fuer den Blick aus dem Fenster, Belichtung, Farbstimmung
 export const LICHT={
- abend:{hoehe:14,sonne:[8.2,5.0,2.4],him:[4.4,3.5,2.9],lampe:.80,draussen:.42,strahl:.6,belichtung:1.4,grad:{kontrast:1.08,satt:1.08,warm:[1.02,1,.97],schatten:[.98,1,1.03]}},
- morgen:{hoehe:24,sonne:[1.5,1.35,1.2],him:[6.6,6.5,6.7],lampe:.80,draussen:.60,strahl:.9,belichtung:1.4,grad:{kontrast:1.05,satt:1.08,warm:[1.02,1,.98],schatten:[.98,1,1.03]}},   // Nebel vor den Fenstern: weiches Licht, fast keine Schatten
- mittag:{hoehe:34,sonne:[8.0,7.6,6.8],him:[7.4,8.2,9.2],lampe:.45,draussen:.50,strahl:.4,belichtung:1.45,grad:{kontrast:1.06,satt:1.12,warm:[1.01,1,.99],schatten:[.99,1,1.02]}},
- nacht:{hoehe:26,sonne:[.60,.80,1.15],him:[.16,.22,.34],lampe:1.05,draussen:1.8,strahl:1,belichtung:1.4,grad:{kontrast:1.05,satt:1.05,warm:[1.02,1,.97],schatten:[.97,1,1.04]}},
+ morgen:{az:146,hoehe:22,sonne:[.9,.80,.80],him:[5.6,6.3,7.7],lampe:.92,draussen:.62,strahl:.5,belichtung:1.4,grad:{kontrast:1.06,satt:1.10,warm:[1.02,1,.98],schatten:[.97,1,1.04]}},   // der Markt liegt noch im Schatten des Berges
+ sonnig:{az:146,hoehe:25,sonne:[9.0,7.2,5.2],him:[6.2,6.7,7.8],lampe:.55,draussen:.50,strahl:.8,belichtung:1.4,grad:{kontrast:1.07,satt:1.12,warm:[1.02,1,.98],schatten:[.98,1,1.03]}},   // Morgen, wenn die Geschichte geschafft ist: Sonne auf dem Markt
+ mittag:{az:172,hoehe:29,sonne:[8.4,7.9,7.0],him:[7.2,8.1,9.4],lampe:.40,draussen:.50,strahl:.4,belichtung:1.4,grad:{kontrast:1.06,satt:1.12,warm:[1.01,1,.99],schatten:[.98,1,1.03]}},
+ abend:{az:215,hoehe:20,sonne:[.55,.28,.24],him:[3.6,2.7,3.3],lampe:1.0,draussen:.55,strahl:.5,belichtung:1.4,grad:{kontrast:1.08,satt:1.10,warm:[1.02,1,.98],schatten:[.97,1,1.04]}},   // Abendrot nur oben am Berg
+ nacht:{az:172,hoehe:30,sonne:[.60,.80,1.15],him:[.16,.22,.34],lampe:1.05,draussen:1.8,strahl:1,belichtung:1.4,grad:{kontrast:1.05,satt:1.05,warm:[1.02,1,.97],schatten:[.97,1,1.04]}},
 };
 const L={him:uniform(new T.Color()),sonne:uniform(new T.Color()),lampe:uniform(new T.Color()),richtung:uniform(V(-1,.2,.3)),strahl:uniform(1),draussen:uniform(1),streu:uniform(new T.Color()),spiegel:uniform(1),glut:uniform(1)};raum.L=L;   // streu = Licht, das ein weisses Ding mitten auf dem Tisch zurueckwirft; spiegel = wie hell die Spiegelbilder sind; glut = Ofenfeuer
 const LAMPE=new T.Color(1,.63,.33);
@@ -28,7 +29,7 @@ export const kasten=(P,R)=>{const r=select(abs(R).lessThan(1e-4),vec3(1e-4),R),i
 const Erg=struct({c:'vec3',r:'float',n:'vec3',e:'vec3',me:'float',li:'vec3',sp:'vec3'},'Labor');
 function wandMaterial(A_,N_,tafelT){
  const m=new T.MeshStandardNodeMaterial(),P=positionWorld,vT=varying(attribute('ton','vec4'),'vTon'),vI=varying(attribute('info','vec4'),'vInfo'),sk=skala;
- const meter=uniformArray([...METER,.62,2,1,1,1,1,1,1,1,1,1,.6,1],'float');
+ const meter=uniformArray([...METER.slice(0,24),.62,2,1,1,1,1,1,1,1,1,1,.6,1],'float');
  const e=Fn(()=>{
   const q=uv().toVar(),i=vI.x.mul(255).add(.5).floor().toInt().toVar(),art=vI.y.mul(255).add(.5).floor().toInt().toVar(),t=tangenten(q),me=float(0).toVar(),c=vT.rgb.mul(2).toVar(),r=float(.85).toVar(),n=t.N.toVar(),em=vec3(0).toVar();
   const V_=normalize(P.sub(cameraPosition)).toVar(),f=S.r.sample(P.xz.mul(.37).add(P.y.mul(.21))).toVar();
@@ -39,9 +40,9 @@ function wandMaterial(A_,N_,tafelT){
    c.mulAssign(a.rgb);r.assign(a.a);n.assign(t.neu(nn));
    // Tischplatte: geoelt, mit Wasserraendern und Kratzern
    If(i.equal(24),()=>{const w=S.r.sample(P.xz.mul(1.7)).toVar();r.assign(mix(r.mul(.80),r.mul(1.05),w.g).max(.40));c.assign(mix(vec3(luminance(c)),c,.80).mul(mix(.95,1.25,w.r)))});
-   // Backstein: Russschleier zur Decke hin und fleckig gebrannte Steine; Steinboden: abgelaufen und etwas blank; Kacheln: Glasur glaenzt
-   If(i.equal(9),()=>{const g=S.r.sample(vec2(P.x.add(P.z).mul(.19),P.y.mul(.23))).toVar();c.mulAssign(mix(.80,1.12,g.r.mul(.6).add(g.g.mul(.4))));c.mulAssign(mix(vec3(1),vec3(.62,.60,.60),smoothstep(2.3,3.5,P.y).mul(mix(.5,1,g.b))))});
-   If(i.equal(7),()=>{r.mulAssign(mix(.62,1.0,f.g));c.mulAssign(mix(.78,1.10,f.r))});If(i.equal(35),()=>{r.assign(mix(r.mul(.55),r,f.g.mul(.4)).max(.10))})})
+   // Putz: leicht fleckig; Dielen: abgelaufen und etwas blank; Kacheln: Glasur glaenzt
+   If(i.equal(11),()=>{const g=S.r.sample(vec2(P.x.add(P.z).mul(.19),P.y.mul(.23))).toVar();c.mulAssign(mix(vec3(.86,.85,.83),vec3(1.04),smoothstep(.2,.8,g.r.mul(.6).add(g.g.mul(.4)))))});
+   If(i.equal(25),()=>{r.assign(r.mul(mix(.66,1.0,f.g)).max(.30));c.mulAssign(mix(.80,1.08,f.r))});If(i.equal(35),()=>{r.assign(mix(r.mul(.55),r,f.g.mul(.4)).max(.10))})})
   .ElseIf(art.equal(1),()=>{r.assign(.13);c.mulAssign(.8)})
   .ElseIf(art.equal(5),()=>{r.assign(mix(.34,.62,f.g));c.mulAssign(mix(.86,1.03,f.r.mul(.5).add(f.b.mul(.5))))})
   .ElseIf(art.equal(3),()=>{em.assign(c.mul(L.lampe).mul(5.2));r.assign(.3)})
@@ -65,17 +66,17 @@ function wandMaterial(A_,N_,tafelT){
 export const fensterMaske=(z,y,w)=>{let s=float(0);for(const [m,b] of raum.info.fenster){const d=z.sub(m),{br,fh,st}=raum.info,r=(b*b/4+st*st)/(2*st),my=br+fh-r;
  s=s.add(smoothstep(w,w.negate(),abs(d).sub(b/2-.05)).mul(smoothstep(w.negate(),w,y.sub(br+.05))).mul(smoothstep(w,w.negate(),length(vec2(d,y.sub(my))).sub(r-.05))))}return s};
 // Solange man draussen ist, gibt der Raum Oberflaechen und Schattenkarten frei (55 MB). Beim naechsten Betreten entstehen sie von selbst neu
-export function raumRuht(){for(const t of raum.bilder){t.dispose();t.needsUpdate=true}for(const l of [raum.sonne,raum.lampe])l.shadow.map?.setSize(1,1);raum.foto.t.setSize(1,1)}
+export function raumRuht(){if(raum.szene){for(const t of raum.bilder){t.dispose();t.needsUpdate=true}for(const l of [raum.sonne,raum.lampe])l.shadow.map?.setSize(1,1);raum.foto.t.setSize(1,1)}}
 // ---------- Aufbau ----------
 let bau=null;export const raumBau=()=>bau||=bauen().catch(e=>{bau=null;throw e});
 async function bauen(){
  const nr=i=>String(i).padStart(2,'0'),alle=e=>Promise.all([...Array(13).keys()].map(i=>ktxBild(`labor/${nr(i)}_${e}.ktx2`,.3)));
  const [N,inf,a,n]=await Promise.all([netzLaden('labor.netz',1),lade('labor.json','json'),alle('a'),alle('n')]);raum.info=inf;skala=vec3(...inf.skala);
- const s=raum.szene=new T.Scene();s.name='Huettenlabor';s.background=new T.Color(0);
+ const s=raum.szene=new T.Scene();s.name='Salzlabor';s.background=new T.Color(0);
  raum.kreide=kreideTafel();const b=raum.bilder=[stapel(a,T.SRGBColorSpace),stapel(n,T.NoColorSpace)],mat=wandMaterial(texture(b[0]),texture(b[1]),texture(raum.kreide.t));
  const m=netzSetzen(new T.Mesh(N.raum,mat));m.castShadow=m.receiveShadow=true;m.matrixAutoUpdate=false;m.name='Laborraum';s.add(m);raum.netz=m;raum.tischLicht=tischLicht(m,inf.skala);
  // Sonne durch die Fenster, Tischlampe, Brennerflamme
- const so=raum.sonne=new T.DirectionalLight(0xffffff,1);so.castShadow=true;so.shadow.mapSize.setScalar(2048);so.shadow.radius=2.2;so.shadow.normalBias=.012;so.shadow.bias=-.0004;Object.assign(so.shadow.camera,{left:-3.1,right:3.1,top:2.9,bottom:-2.7,near:.5,far:14});so.target.position.set(1.9,1.0,0);s.add(so,so.target);
+ const so=raum.sonne=new T.DirectionalLight(0xffffff,1);so.castShadow=true;so.shadow.mapSize.setScalar(2048);so.shadow.radius=2.2;so.shadow.normalBias=.012;so.shadow.bias=-.0004;Object.assign(so.shadow.camera,{near:.5,far:14});so.target.position.set(1.9,1.0,0);s.add(so,so.target);
  const sp=raum.lampe=new T.SpotLight(LAMPE,1,4,62*GRAD,.75,2);sp.position.set(1.6,1.985,0);sp.target.position.set(1.6,0,0);sp.castShadow=true;sp.shadow.mapSize.setScalar(1024);sp.shadow.radius=3;sp.shadow.normalBias=.008;sp.shadow.camera.near=.12;sp.shadow.camera.far=3;s.add(sp,sp.target);
  const br=raum.brenner=new T.PointLight(new T.Color(1,.62,.30),0,9,2);br.position.set(1.6,1.1,0);s.add(br);
  so.shadow.autoUpdate=sp.shadow.autoUpdate=false;let k=0;raum.takt.push(()=>{if(k++%W.schattenTakt===0)so.shadow.needsUpdate=sp.shadow.needsUpdate=true});
@@ -113,8 +114,11 @@ function kreideTafel(){
 }
 // ---------- Licht nach Tageszeit ----------
 export function raumLicht(n){
- const z=raum.z=LICHT[n]||LICHT.abend,h=z.hoehe*GRAD,az=161*GRAD,d=L.richtung.value.set(Math.cos(az)*Math.cos(h),Math.sin(h),Math.sin(az)*Math.cos(h));
+ const z=raum.z=LICHT[n==='morgen'&&W.kap>5?'sonnig':n]||LICHT.morgen,h=z.hoehe*GRAD,az=z.az*GRAD,d=L.richtung.value.set(Math.cos(az)*Math.cos(h),Math.sin(h),Math.sin(az)*Math.cos(h));
  raum.sonne.position.copy(raum.sonne.target.position).addScaledVector(d,7);const s=Math.max(...z.sonne);raum.sonne.color.setRGB(...z.sonne.map(v=>v/s));L.strahl.value=z.strahl;raumHell(1);
+ // Schattenkarte so gross wie der Raum aus Sicht der Sonne
+ const c=raum.sonne.shadow.camera,m=raum.sonne.target.position,q=V(0,1,0).cross(d).normalize(),o=d.clone().cross(q),b=[9,-9,9,-9];for(const x of [-.5,6.45])for(const y of [0,3.55])for(const v of [-2.65,2.65]){const p=V(x,y,v).sub(m),e=p.dot(q),f=p.dot(o);b[0]=Math.min(b[0],e);b[1]=Math.max(b[1],e);b[2]=Math.min(b[2],f);b[3]=Math.max(b[3],f)}
+ Object.assign(c,{left:b[0],right:b[1],bottom:b[2],top:b[3]});c.updateProjectionMatrix();
 }
 // Raum abdunkeln, damit man Flammen gut sieht: 1 = normal, 0 = finster. Alle Lichter und Spiegelbilder gehen gemeinsam zurueck, das Licht der Flamme kommt dazu
 const flamme=new T.Color();

@@ -1,7 +1,8 @@
-// Huettenlabor: wie Glas, Fluessigkeiten, Koerner, Dampf und Flamme aussehen. Dazu Gefaesse, die ihren Inhalt selbst richtig hoch fuellen
+// Salzlabor: wie Glas, Kristalle, Fluessigkeiten, Koerner, Gas, Dampf und Flamme aussehen. Dazu Gefaesse, die ihren Inhalt selbst richtig hoch fuellen
 import * as T from 'three/webgpu';
-import {Fn,If,vec2,vec3,vec4,float,attribute,varying,uv,mix,max,min,dot,smoothstep,clamp,normalize,cameraViewMatrix,cameraProjectionMatrix,cameraPosition,positionWorld,positionLocal,positionView,normalWorldGeometry,normalLocal,faceDirection,pow,select,uniform,reflect,refract,length,abs,exp,sin,cos,fract,floor,hash,screenUV,atan,sqrt,step,vertexColor,dFdx,dFdy,struct} from 'three/tsl';
+import {Fn,If,Loop,vec2,vec3,vec4,float,attribute,varying,uv,mix,max,min,dot,smoothstep,clamp,normalize,cameraViewMatrix,cameraProjectionMatrix,cameraPosition,positionWorld,positionLocal,positionView,normalWorldGeometry,normalLocal,faceDirection,pow,select,uniform,reflect,refract,length,abs,exp,sin,cos,fract,floor,hash,screenUV,atan,sqrt,step,vertexColor,dFdx,dFdy,struct,sign,modelWorldMatrix,modelWorldMatrixInverse,screenCoordinate,interleavedGradientNoise} from 'three/tsl';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {W,U,klemm,zufall} from './welt.js';
 import {S} from './schichten.js';
 import {SZ,TZ,tiefeZu} from './wasser.js';
@@ -43,7 +44,7 @@ let _fest;export function fest(){if(_fest)return _fest;const m=_fest=new T.MeshS
  m.colorNode=vertexColor().rgb.mul(mix(.88,1.06,k.r));m.roughnessNode=q.x.mul(mix(.82,1.2,k.g)).clamp(.06,1);m.metalnessNode=q.y;return m}
 // ---------- Was man durch Glas oder Fluessigkeit sieht: Tisch, Raum oder Bildschirm in Richtung D ----------
 const spiegelbild=(P,R,r=.04)=>spiegel(kasten(P,R),r);
-const hinter=(X,D)=>{const t=select(D.y.lessThan(-.001),float(.902).sub(X.y).div(D.y.min(-.001)),float(99)).toVar(),q=kasten(X,D).add(MITTE).toVar(),B=select(t.lessThan(length(q.sub(X))),X.add(D.mul(t)),q).toVar(),c=cameraProjectionMatrix.mul(cameraViewMatrix.mul(vec4(B,1))).toVar(),u=c.xy.div(c.w.max(.01)).mul(vec2(.5,-.5)).add(.5).toVar();
+const hinter=(X,D,h=.902)=>{const t=select(D.y.lessThan(-.001),float(h).sub(X.y).div(D.y.min(-.001)),float(99)).toVar(),q=kasten(X,D).add(MITTE).toVar(),B=select(t.lessThan(length(q.sub(X))),X.add(D.mul(t)),q).toVar(),c=cameraProjectionMatrix.mul(cameraViewMatrix.mul(vec4(B,1))).toVar(),u=c.xy.div(c.w.max(.01)).mul(vec2(.5,-.5)).add(.5).toVar();
  const drin=smoothstep(0,.05,u.x).mul(smoothstep(1,.95,u.x)).mul(smoothstep(0,.05,u.y)).mul(smoothstep(1,.95,u.y)).mul(step(.05,c.w));return mix(spiegel(B.sub(MITTE),.10),SZ.sample(u.clamp(.001,.999)).level(0).rgb,drin)};
 // Durchgang durch einen runden Koerper: ku=0 Zylinder (Neigung bleibt), ku=1 Kugel. Liefert Richtung danach
 const durch=(d,N,di,n,ku)=>{const h=normalize(di.xz.add(1e-5)),nz=N.xz.sub(h.mul(dot(N.xz,h).mul(2))),nX=normalize(mix(vec3(nz.x,N.y,nz.y),N.sub(di.mul(dot(N,di).mul(2))),ku)).toVar(),dr=refract(di,nX.negate(),float(n)).toVar();return select(dot(dr,dr).lessThan(.01),di,dr)};
@@ -81,6 +82,52 @@ let _fl;export function fluessig(){if(_fl)return _fl;const m=_fl=new T.MeshBasic
   // Schichtgrenze und Rand der Oberflaeche
   const gr=smoothstep(.0022,0,abs(y.sub(peg.y))).mul(float(1).sub(em)).mul(step(peg.y,peg.x.sub(.001))).mul(vorn.toFloat()),ra=smoothstep(.0030,.0004,peg.x.sub(P.y)).mul(vorn.toFloat());aus.mulAssign(float(1).sub(gr.mul(.45)));aus.assign(mix(aus,aus.mul(.55).add(L.streu.mul(.10)),ra));
   const sp=spiegelbild(E,reflect(d,N)).min(9).mul(F),so=L.sonne.mul(pow(max(dot(N,normalize(L.richtung.sub(d))),0),500).mul(.5));return vec4(aus.add(sp).add(so),1)})();return m}
+// ---------- Blick durch eine Lupe: Was mit linse/achse gezeichnet wird, sieht man nur durch die runde Linse. linse = Mitte (Welt) + Radius (0 = ueberall sichtbar), achse = Blickrichtung der Lupe + Hoehe des Untergrunds (Welt) ----------
+const lupenRand=(P,li,ax)=>{const d=P.sub(cameraPosition),t=dot(li.xyz.sub(cameraPosition),ax.xyz).div(dot(d,ax.xyz));return select(t.greaterThan(1),float(9),length(cameraPosition.add(d.mul(t)).sub(li.xyz)).div(li.w.max(.001)))};
+const lupe=()=>({linse:new T.Vector4(0,0,0,0),achse:new T.Vector4(0,0,1,.902)});
+// ---------- Salzkristall: Quader mit glatten Flaechen. Der Blick wird hineingebrochen und innen gespiegelt, bis er wieder hinausfindet ----------
+const KRG=new RoundedBoxGeometry(2,2,2,2,.06);KRG.geteilt=true;let _kr;
+function kristallStoff(){
+ if(_kr)return _kr;const m=_kr=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:true,fog:false});m.blending=T.NoBlending;
+ const kr=objekt(new T.Vector4(),'kr'),li=objekt(new T.Vector4(),'linse'),ax=objekt(new T.Vector4(),'achse'),lok=varying(positionLocal,'vKrLok'),zu=(v,w)=>modelWorldMatrixInverse.mul(vec4(v,w)).xyz;   // kr = Truebung, Farbe
+ m.outputNode=Fn(()=>{
+  const P=positionWorld;li.w.greaterThan(0).and(lupenRand(P,li,ax).greaterThan(1)).discard();
+  const d=normalize(P.sub(cameraPosition)).toVar(),N=normalize(normalWorldGeometry).toVar(),c=clamp(dot(N,d).negate(),.02,1).toVar(),F=float(.046).add(pow(float(1).sub(c),5).mul(.85)).toVar();
+  const X=P.toVar(),D=refract(d,N,float(1/1.54)).toVar(),aus=vec3(L.streu).mul(.35).toVar(),fertig=float(0).toVar(),kante=float(0).toVar();
+  Loop(4,()=>{const o=zu(X,1).toVar(),e=zu(D,0).toVar(),i=vec3(1).div(select(abs(e).lessThan(1e-4),vec3(1e-4),e)).toVar(),t=max(vec3(-1).sub(o).mul(i),vec3(1).sub(o).mul(i)).toVar(),l=min(t.x,min(t.y,t.z)).max(0).toVar(),q=abs(o.add(e.mul(l))).toVar();
+   const a=select(t.x.lessThanEqual(l),vec3(sign(i.x),0,0),select(t.y.lessThanEqual(l),vec3(0,sign(i.y),0),vec3(0,0,sign(i.z)))),n=normalize(modelWorldMatrix.mul(vec4(a,0)).xyz).toVar();
+   kante.addAssign(smoothstep(.90,.99,q.x.add(q.y).add(q.z).sub(max(q.x,max(q.y,q.z))).sub(min(q.x,min(q.y,q.z)))).mul(float(1).sub(fertig)));X.addAssign(D.mul(l));
+   const r=refract(D,n.negate(),float(1.54)).toVar(),raus=dot(r,r).greaterThan(.01).toVar();If(raus.and(fertig.lessThan(.5)),()=>{aus.assign(hinter(X.add(r.mul(.002)),normalize(r),ax.w).min(7));fertig.assign(1)});D.assign(select(raus,D,reflect(D,n.negate())))});
+  // Schleier aus winzigen Einschluessen, helle Kanten, Glanz
+  const w=S.r.sample(lok.xy.mul(.21).add(lok.z.mul(.13)).add(kr.x)).toVar(),w2=S.r.sample(lok.zy.mul(.57).add(lok.x.mul(.31))).toVar(),tr=clamp(kr.x.mul(smoothstep(.30,.85,w.r.mul(.65).add(w2.g.mul(.35))).mul(1.5).add(.35)),0,.96);
+  const s=spiegelbild(P,reflect(d,N)).min(9).mul(F),so=L.sonne.mul(pow(max(dot(N,normalize(L.richtung.sub(d))),0),420).mul(.6)),weiss=vec3(L.streu).mul(vec3(.90,.95,1));
+  return vec4(mix(aus.mul(kr.yzw),weiss.mul(.92),tr).add(weiss.mul(kante.min(2).mul(.16))).add(s).add(so),1)})();return m}
+// Quader b x h x t (Meter), Mitte im Ursprung. trueb 0 = glasklar, 1 = milchig
+export function kristall(b,h,t,{trueb=.14,farbe=[1,1,1]}={}){const m=new T.Mesh(KRG,kristallStoff());m.scale.set(b/2,h/2,t/2);m.userData={kr:new T.Vector4(trueb,...farbe),...lupe()};m.castShadow=true;m.renderOrder=24.5;return m}
+// schwarzer Untergrund, wie man ihn durch die Lupe sieht
+let _ug;export function lupenGrund(b,t){_ug||=(()=>{const m=new T.MeshBasicNodeMaterial({fog:false,side:T.DoubleSide}),li=objekt(new T.Vector4(),'linse'),ax=objekt(new T.Vector4(),'achse');m.colorNode=Fn(()=>{const r=lupenRand(positionWorld,li,ax).toVar();r.greaterThan(1).discard();const p=positionWorld.xz,f=S.r.sample(p.mul(vec2(3.1,9.7))).r,k=S.r.sample(p.mul(23)).g;return vec3(L.streu).mul(vec3(.020,.024,.032)).mul(mix(.6,1.5,f)).mul(mix(.75,1.3,k)).mul(mix(1.7,.55,r.mul(r)))})();return m})();
+ const g=new T.PlaneGeometry(b,t);g.rotateX(-PI/2);const m=new T.Mesh(g,_ug);m.userData=lupe();return m}
+// Stahl durch die Lupe gesehen (Spitze einer Nadel)
+let _ls;export function lupenStahl(g){_ls||=(()=>{const m=new T.MeshBasicNodeMaterial({fog:false}),li=objekt(new T.Vector4(),'linse'),ax=objekt(new T.Vector4(),'achse');m.colorNode=Fn(()=>{const P=positionWorld;lupenRand(P,li,ax).greaterThan(1).discard();const d=normalize(P.sub(cameraPosition)),N=normalize(normalWorldGeometry);return spiegelbild(P,reflect(d,N),.32).min(5).mul(vec3(.62,.64,.68)).add(vec3(L.streu).mul(.10))})();return m})();const m=new T.Mesh(g,_ls);m.userData=lupe();return m}
+// ---------- Kleine Salzwuerfel: f(i,r) liefert [x,y,z,Kante,rx,ry,rz] oder null ----------
+export class Wuerfelchen{
+ constructor(n,farbe=[.84,.84,.86],rau=.26){const m=new T.MeshStandardNodeMaterial({roughness:rau,metalness:0});m.color.setRGB(...farbe);m.emissiveNode=vec3(...farbe).mul(U.himmel).mul(.45);this.n=n;this.m=new T.InstancedMesh(new T.BoxGeometry(1,1,1),m,n);this.m.frustumCulled=false;this.m.castShadow=this.m.receiveShadow=true;const r=zufall(29);this.r=[...Array(n)].map(()=>[r(),r(),r(),r()])}
+ setze(f){let n=0;for(let i=0;i<this.n;i++){const q=f(i,this.r[i]);if(!q||q[3]<3e-5)continue;_m.compose(_p.set(q[0],q[1],q[2]),_q.setFromEuler(_e.set(q[4]||0,q[5]||0,q[6]||0)),_s.setScalar(q[3]));this.m.setMatrixAt(n++,_m)}this.m.count=n;this.m.visible=n>0;this.m.instanceMatrix.needsUpdate=true}
+}
+// ---------- Farbiges Gas und Rauch in einem Zylinder: schlucken Licht (ga), streuen es zurueck (gs) ----------
+let gasM=null;function gasStoff(){
+ if(gasM)return gasM;const v4=()=>new T.Vector4(),ga=objekt(v4(),'ga'),gs=objekt(v4(),'gs'),gf=objekt(v4(),'gf'),gh=objekt(v4(),'gh');   // ga = Schluckvermoegen + Rauch | gs = Farbe des Rauchs + Zug nach oben | gf = Radius, unten, oben | gh = Dichte oben, Fuellhoehe, Ungleichheit
+ const tau=Fn(()=>{const d=normalize(positionWorld.sub(cameraPosition)).toVar(),o=modelWorldMatrixInverse.mul(vec4(cameraPosition,1)).xyz.toVar(),e=modelWorldMatrixInverse.mul(vec4(d,0)).xyz.toVar(),A=dot(e.xz,e.xz).max(1e-6),B=dot(o.xz,e.xz),D=B.mul(B).sub(A.mul(dot(o.xz,o.xz).sub(gf.x.mul(gf.x)))).max(0).sqrt(),ey=select(abs(e.y).lessThan(1e-5),float(1e-5),e.y),a=gf.y.sub(o.y).div(ey),b=gf.z.sub(o.y).div(ey);
+  const kos=positionView.z.negate().div(length(positionWorld.sub(cameraPosition))),zS=tiefeZu(TZ.sample(screenUV).level(0).r).negate().div(kos),t0=max(B.negate().sub(D).div(A),min(a,b)).toVar(),t1=min(min(B.negate().add(D).div(A),max(a,b)),zS).toVar(),l=t1.sub(t0).max(0).toVar(),j=interleavedGradientNoise(screenCoordinate.add(fract(U.zeit.mul(5.7)).mul(91))),s=float(0).toVar();
+  Loop(7,({i})=>{const p=o.add(e.mul(t0.add(l.mul(float(i).add(j).div(7))))).toVar(),h=p.y.sub(gf.y).div(gf.z.sub(gf.y)).toVar(),n=S.r.sample(vec2(p.x.add(p.z.mul(.6)).mul(7.5),p.y.mul(5).sub(U.zeit.mul(gs.w)))),m=S.r.sample(vec2(p.z.sub(p.x.mul(.4)).mul(17),p.y.mul(12).sub(U.zeit.mul(gs.w).mul(2.1)).add(.37)));s.addAssign(mix(float(1),gh.x,h).mul(smoothstep(gh.y.add(.06),gh.y.sub(.10),h.add(n.g.sub(.5).mul(.22)))).mul(mix(float(1),n.r.mul(1.25).add(m.r.mul(.75)),gh.z)))});return s.mul(l).div(7)});
+ const bau=r=>{const m=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false});m.blending=T.CustomBlending;m.blendEquation=T.AddEquation;m.blendSrc=r?T.OneFactor:T.ZeroFactor;m.blendDst=r?T.OneFactor:T.SrcColorFactor;m.blendSrcAlpha=T.ZeroFactor;m.blendDstAlpha=T.OneFactor;m.ohneBewegung=true;return m},M1=bau(0),M2=bau(1);
+ M1.outputNode=Fn(()=>{const t=tau().toVar();return vec4(exp(ga.xyz.mul(t).negate()).mul(exp(ga.w.mul(t).negate())),1)})();
+ M2.outputNode=Fn(()=>vec4(gs.xyz.mul(L.streu).mul(float(1).sub(exp(ga.w.mul(tau()).negate()))),1))();return gasM=[M1,M2]}
+export class Gas{
+ constructor(r,y0,y1){const g=new T.CylinderGeometry(r,r,y1-y0,40,1);g.translate(0,(y0+y1)/2,0);g.deleteAttribute('uv');this.m=new T.Group();const D={ga:new T.Vector4(),gs:new T.Vector4(1,1,1,.05),gf:new T.Vector4(r,y0,y1,0),gh:new T.Vector4(1,2,.5,0)};this.D=D;gasStoff().forEach((q,i)=>{const m=new T.Mesh(g,q);m.userData=D;m.renderOrder=25+i*.1;this.m.add(m)});this.t=this.m.children}
+ // a = Schluckvermoegen je Meter [r,g,b], rauch = Truebung je Meter, farbe des Rauchs
+ setze(a,rauch=0,farbe=[1,1,1],{oben=1,hoch=2,ungleich=.5,zug=.05}={}){this.D.ga.set(...a,rauch);this.D.gs.set(...farbe,zug);this.D.gh.set(oben,hoch,ungleich,0);this.t[0].visible=rauch>.01||Math.max(...a)>.01;this.t[1].visible=rauch>.01}
+}
 // ---------- Koerner: Schuettgut mit bis zu drei Stoffen ----------
 const KornErg=struct({c:'vec3',n:'vec2',me:'float'},'Korn');
 let _korn;export function korn(){if(_korn)return _korn;const m=_korn=new T.MeshStandardNodeMaterial({side:T.DoubleSide}),v4=()=>new T.Vector4(),k1=objekt(v4(),'k1'),k2=objekt(v4(),'k2'),k3=objekt(v4(),'k3'),kg=objekt(v4(),'kg'),lok=varying(positionLocal,'vKoLok'),ln=varying(normalLocal,'vKoN');   // k = Farbe + aufsummierter Anteil; kg = Korngroesse, Naesse, Metall von k1, Glitzern
@@ -99,6 +146,8 @@ const flaeche=()=>{const g=new T.PlaneGeometry(1,1);g.rotateX(-PI/2);return g};
 // ---------- Gefaesse ----------
 const FORM={ // innen = Hohlraum, aussen = sichtbare Wand
  becher:{innen:[[0,.005],[.045,.005],[.050,.009],[.052,.016],[.052,.019],[.052,.138]],aussen:[[0,0],[.047,0],[.0528,.004],[.0545,.012],[.0545,.137],[.0575,.1415],[.0572,.143],[.0525,.1385],[.0522,.016],[.045,.0052],[0,.0052]],tuelle:1},
+ // Standzylinder fuer Gase
+ zylinder:{innen:[[0,.0065],[.0335,.0065],[.0340,.0085],[.0340,.199]],aussen:[[0,0],[.0465,0],[.0480,.0025],[.0470,.0065],[.0385,.0095],[.0366,.0150],[.0366,.1910],[.0445,.1950],[.0445,.2000],[.0343,.2000],[.0340,.0068],[0,.0064]]},
  porzellan:{innen:[[0,.0115],[.02,.0130],[.04,.0195],[.056,.0305],[.068,.045],[.0745,.056]],fest:[[.17,.215,.26],.14],aussen:[[0,.006],[.028,.006],[.030,.0],[.033,.0],[.036,.0085],[.052,.019],[.066,.034],[.0755,.050],[.079,.0575],[.0775,.0595],[.0745,.0565],[.068,.0455],[.056,.031],[.04,.0200],[.02,.0135],[0,.0120]],tuelle:1},
 };
 export const EINHEIT=1.25e-4;                                            // 1 Mengeneinheit = 125 ml
