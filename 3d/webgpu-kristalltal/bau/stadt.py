@@ -77,19 +77,19 @@ f=F(v3(5.3,boden(5.3,36.6),36.6),ein(v3(0,boden(5.3,43.)-boden(5.3,36.6),6.4)),U
 # ---------- Bernds Hof ----------
 M=teil('hof',27);f,b,t=front('hof');q=scheune(M,f);TUER['hof']=tuer_(f,b/2);licht(q['innen'],.9);wandlampen(M,f,q['lampen'],.9);dorf(M,'hofhaus');silo(M,SILO[0],boden(*SILO[:2]),SILO[1],SILO[2],SILO[3]);ortsschild(M,*auf(67.4,5.6),0,'BERNDS HOF')
 x,z=64.3,22.6;f=F(v3(x,boden(x,z),z),(0,0,-1),UP);q=eisprobe(M,f);INFO['eisprobe']=[ru(p) for p in q]
-M=teil('weide_',28);x0,x1,z0,z1=WEIDE;holzzaun(M,[(x0,z0),(x1,z0),(x1,z1),(x0,z1),(x0,24.9)],boden);holzzaun(M,[(x0,22.6),(x0,z0)],boden);f=F(v3(x1-1.,boden(x1-3.,31.),28.6),(0,0,1),UP);raeufe_unterstand(M,f);trog(M,*auf(92.4,35.6),90)
+M=teil('weide_',28);x0,x1,z0,z1=WEIDE;holzzaun(M,[(x0,22.6),(x0,z0),(x1,z0),(x1,z1),(x0,z1),(x0,24.9)],boden);f=F(v3(x1-1.,boden(x1-3.,31.),28.6),(0,0,1),UP);raeufe_unterstand(M,f);trog(M,*auf(92.4,35.6),90)
 FUND['leckstein']=ru(leckstein(M,*auf(89.3,27.0),0));FUND['duenger']=ru(duengersaecke(M,*auf(80.,45.2),270));[heuballen(M,F(v3(*auf(x,z)),ein(v3(math.cos(a),0,math.sin(a))),UP),0,j*.5,0) for x,z,a,j in ((95.6,20.2,.3,0),(96.9,20.6,.1,0),(96.2,20.4,.25,1))]
 holzzaun(M,[(54.,45.),(66.,44.6),(78.,44.6)],boden);holzzaun(M,[(82.4,44.8),(97.,45.)],boden)
 # ---------- See: Bootshaeuser, Steg, Eisbahn ----------
 M=teil('see',29)
 for i,n in enumerate(('b1','b2','b3')):f,b,t=front(n);bootshaus(M,f,b,t,boden,((.95,.42,.30),(.92,.74,.52),(.50,.62,.70))[i],40+i);wandlampen(M,seiten(f,b,t)[2],[seiten(f,b,t)[2].p(b*.3-.95,2.45,0)],.6)
-sx,sz0,sz1,sb=STEG;INFO['steg']=[sx,sz0-.8,sz1,3.0,sb];bohlensteg(M,[(sx,sz0-.8),(sx,sz1)],sb,3.0,(.90,.78,.68),2.4,(0,0),2.6);[lampe(M,x,3.0,z,st=.9) for x,z in ((sx-sb+.14,sz0+1.),(sx+sb-.14,sz0+10.),(sx-sb+.14,sz1-.4))];eistafel(M,-22.2,boden(-22.2,96.),96.,100)
+sx,sz0,sz1,sb=STEG;INFO['steg']=[sx,sz0-.8,sz1,3.0,sb];bohlensteg(M,[(sx,sz0-.8),(sx,sz1)],sb,3.0,(.90,.78,.68),2.4,(0,0),2.6);[lampe(M,x,3.0,z,st=.9) for x,z in ((sx-sb+.14,sz0+1.),(sx+sb-.14,sz0+10.),(sx-sb+.14,sz1-.4))];eistafel(M,-21.7,boden(-21.7,96.),96.,55)
 ex,ez,ea,eb=EISBAHN
 for s,g in ((-1,180),(1,0)):hockeytor(M,ex+s*14.5,Y_EIS,ez,g)
-MASTEN=[(ex+math.cos(a)*(ea+.6),ez+math.sin(a)*(eb+.5)) for a in (-2.62,-1.98,-1.17,-.52,.55,1.2,1.95,2.6)];OB=[lichtmast(M,x,max(Y_EIS,boden(x,z)),z) for x,z in MASTEN];[schneehaufen(M,x,z,1.1,.45,a) for x,z,a in ((-41.,94.6,.2),(-36.4,94.0,1.),(-15.6,97.6,.4))]
+MASTEN=[(ex+math.cos(a)*(ea+.6),ez+math.sin(a)*(eb+.5)) for a in (-2.62,-1.98,-1.35,-.52,.55,1.2,1.95,2.6)];OB=[lichtmast(M,x,max(Y_EIS,boden(x,z)),z) for x,z in MASTEN];[schneehaufen(M,x,z,1.1,.45,a) for x,z,a in ((-41.,94.6,.2),(-36.4,94.0,1.),(-15.6,97.6,.4))]
 [stelle(M,ruderboot,x,boden(x,z)+.42,z,g) for x,z,g in ((29.4,91.2,70),(27.0,90.2,82))];[M.balken((x-.9,boden(x,z)+.14,z+d),(x+.9,boden(x,z)+.14,z+d),.18,.24,tint=BRAUN*1.6) for x,z in ((29.4,91.2),(27.0,90.2)) for d in (-1.1,1.1)]
 # ---------- Laternen: erst die gesetzten, dann entlang aller Wege abwechselnd links und rechts ----------
-M=teil('laternen',30);L1=[(-6.9,-6.6),(6.9,-6.6),(-6.9,10.2),(6.9,10.2),(-17.8,-2.4),(-18.6,6.6),(18.2,-1.4),(18.4,5.6),(-4.2,18.8),(4.4,20.6),(-9.4,-17.2),(27.6,-56.0),(-41.2,-52.4),(-74.4,-7.4),(-74.4,13.4),(-96.6,-7.2),(-96.6,13.2),(-85.,-12.4),(-85.,18.6),(64.6,11.2),(78.8,16.4),(63.2,25.),(87.8,22.6),(33.6,86.2),(47.4,86.6),(-13.4,83.8),(-20.4,95.)];mast(M,*L1,st=1.1);LP=list(L1)+[(l[0],l[2]) for l in LAMPEN]
+M=teil('laternen',30);L1=[(-6.9,-6.6),(6.9,-6.6),(-6.9,10.2),(6.9,10.2),(-17.8,-2.4),(-18.6,6.6),(18.2,-1.4),(18.4,5.6),(-4.2,18.8),(4.4,20.6),(-9.4,-17.2),(27.6,-56.0),(-41.2,-52.4),(-74.4,-7.4),(-74.4,13.4),(-96.6,-7.2),(-96.6,13.2),(-85.,-12.4),(-85.,18.6),(64.6,11.2),(78.8,16.4),(63.2,25.),(87.8,22.6),(33.6,86.2),(47.4,86.6),(-11.4,85.2),(-19.6,94.6)];mast(M,*L1,st=1.1);LP=list(L1)+[(l[0],l[2]) for l in LAMPEN]
 for p in WEGE:
     P=[(a,c) for a,c,_ in kurve(p['p'],8)];s=0.;seite=1;ziel=7. if p['art']==0 else 9.
     for a,b in zip(P,P[1:]):
@@ -100,12 +100,12 @@ for p in WEGE:
         mast(M,(x,z));LP.append((x,z));s=0.;seite=-seite;ziel=13. if p['art']==0 else 16.
 # ---------- Kleinkram ----------
 M=teil('klein',31)
-for x,z,g in ((-3.75,46.,180),(3.9,51.6,0),(-3.9,58.6,180),(-33.6,4.9,270),(-53.,4.9,270),(34.6,-1.4,90),(49.,5.,270),(62.,4.9,270),(-28.,82.6,270),(-48.,83.6,270),(24.,76.4,90),(52.,84.6,270),(14.6,75.6,270),(-2.,-46.4,90),(-53.4,-14.,0),(-54.4,20.,0),(-36.,52.,45),(57.6,90.6,270)):an.bank_(M,*auf(x,z),g);k=rahmen(*auf(x,z),g);leiste(M,k.p(-.95,.47,-.22),k.p(.95,.47,-.22),.34,.07)
+for x,z,g in ((-3.75,46.,180),(3.9,51.6,0),(-3.9,58.6,180),(-33.6,4.9,270),(-53.,4.9,270),(34.6,-1.4,90),(49.,5.,270),(62.,4.9,270),(-28.,82.6,270),(-48.,83.6,270),(24.,76.4,90),(52.,84.6,270),(14.6,75.6,270),(-2.,-46.4,90),(-53.4,-14.,0),(-54.4,20.,0),(-34.6,50.6,45),(57.6,90.6,270)):an.bank_(M,*auf(x,z),g);k=rahmen(*auf(x,z),g);leiste(M,k.p(-.95,.47,-.22),k.p(.95,.47,-.22),.34,.07)
 au.haltestelle(M,*auf(8.2,76.6),0);wegweiser(M,*auf(-4.3,32.9),'KRISTALLTAL','SALINENTURM \u00b7 SALZLABOR \u00b7 BERGWERK',(('IONENSCHMIEDE',-23,-10),('SIEDEHAUS',-23,15),('GRADIERWERK',-58,2),('SALZKAVERNE',-46,-20),('WAAGEHAUS',23,-9),('GITTERWERK',23,13),('BERNDS HOF',72,20)))
 for x,z,g,t_ in ((-42.6,-53.4,75,'SALZKAVERNE'),(12.6,-50.2,70,'BERGWERK')):gebietstafel(M,rahmen(*auf(x,z),g),t_,('Vorsicht! Hier leben','wilde Stoffmon.'))
-for x,z,g in ((-14.8,43.6,60),(21.6,43.4,200),(-59.8,4.9+3.,120),(36.4,8.4,30),(-30.4,72.6,90),(47.6,72.4,90)):vogelhaus(M,*auf(x,z),g)
-schneemann(M,*auf(-16.6,73.4),100,.95);schneemann(M,*auf(33.2,72.6),70,1.);schneemann(M,*auf(-37.6,-4.4),40,.85,'muetze');[rodel(M,*auf(x,z),g) for x,z,g in ((-15.2,73.9,40),(-11.2,86.4,120),(-36.2,-4.9,10))]
-for P in ([(-15.4,36.),(-20.4,36.4),(-20.6,44.4),(-14.4,45.)],[(14.6,53.4),(19.4,53.6),(19.6,63.),(14.4,63.4)],[(-37.,-12.6),(-51.6,-12.8),(-52.,-3.6)],[(36.2,-12.6),(74.,-12.8)],[(-55.6,17.),(-44.6,17.2)],[(38.4,16.2),(50.,16.)],[(-17.4,64.4),(-30.4,64.8)],[(20.4,64.6),(47.,64.2)]):holzzaun(M,P,boden,.92,2.0)
+for x,z,g in ((-14.8,43.6,60),(21.6,43.4,200),(-51.6,23.6,120),(36.4,8.4,30),(-33.6,61.6,90),(47.6,72.4,90)):vogelhaus(M,*auf(x,z),g)
+schneemann(M,*auf(-16.6,73.4),100,.95);schneemann(M,*auf(33.8,73.4),70,1.);schneemann(M,*auf(-37.6,-4.4),40,.85,'muetze');[rodel(M,*auf(x,z),g) for x,z,g in ((-15.2,73.9,40),(-11.2,86.4,120),(-36.2,-4.9,10))]
+for P in ([(-15.4,36.),(-20.4,36.4),(-20.6,44.4),(-14.4,45.)],[(14.6,53.4),(19.4,53.6),(19.6,63.),(14.4,63.4)],[(-37.,-12.6),(-51.6,-12.8),(-52.,-3.6)],[(36.2,-12.6),(74.,-12.8)],[(-54.5,17.),(-44.6,17.2)],[(38.4,16.2),(50.,16.)],[(-17.4,64.4),(-29.3,64.8)],[(20.4,64.6),(47.,64.2)]):holzzaun(M,P,boden,.92,2.0)
 for x,z,r,h_ in ((-3.7,22.6,1.3,.65),(4.0,48.4,1.1,.5),(-3.8,60.9,1.2,.6),(3.9,66.,1.,.5),(-27.,5.2,1.2,.6),(-41.,-1.,1.1,.5),(30.,-1.8,1.2,.6),(38.,4.9,1.1,.5),(-24.,84.2,1.3,.6),(20.,76.4,1.1,.55),(-68.,-4.2,1.,.45),(70.,8.,.1,.1),(66.2,8.4,1.2,.6),(75.6,9.6,1.3,.65),(27.6,-47.,1.4,.7)):schneehaufen(M,x,z,r,h_,x)
 for n,s,u0,u1,ho_ in (('salzamt','N',2.,7.,1.2),('waagehaus','S',2.,7.,1.1),('s1','R',2.,8.,1.3),('praxis','R',2.,6.,1.1)):f,b,t=front(n);f=dict(zip('SNR',seiten(f,b,t)))[s];hs.holzstapel(M,F(f.p(0,0,.10),f.u,UP),u0,u1,ho_)
 for n,l in (('salzamt','SNR'),('salzlabor','SNR'),('ionenschmiede','SNR'),('waagehaus','NR'),('gitterwerk','SNR'),('salzladen','SNR'),('s1','SN')):
@@ -116,7 +116,7 @@ for n,l in (('salzamt','SNR'),('salzlabor','SNR'),('ionenschmiede','SNR'),('waag
 M=teil('bus',32);bz=BUS['z'];p0,p1=v3(BUS['x']+3.4,boden(BUS['x']+3.4,bz),bz),v3(BUS['x']-3.4,boden(BUS['x']-3.4,bz),bz);f=F(p0,p1-p0,UP);f=F(p0,f.u,np.cross(np.cross(f.u,UP),f.u));au.bus(M,f);[LAMPEN.append([*f.p(6.62,1.0,s*.74).tolist(),.3]) for s in (-1,1)]
 # ---------- Was sich mit den Kapiteln aendert: vor_k<n> bis zum Abschluss, nach_k<n> danach ----------
 M=tk('vor_k1');tafel_frei(M,*auf(19.4,-46.6),250,('F\u00d6RDERUNG','RUHT'),1.5,GESCHL,1.5);schlitten(M,8.6,y+.02,-13.6,20,voll=False)
-M=tk('nach_k1');tafel_frei(M,*auf(19.4,-46.6),250,('GL\u00dcCK AUF',),1.5,OFFEN,1.5);schlitten(M,8.6,y+.02,-13.6,20);[kiste(M,*auf(x,z),g,.8,.6,.45,('salzfels',ROSA,SALZ)) for x,z,g in ((24.2,-18.6,80),(24.3,-17.5,95),(10.6,-19.2,5))]
+M=tk('nach_k1');tafel_frei(M,*auf(19.4,-46.6),250,('GL\u00dcCK AUF',),1.5,OFFEN,1.5);schlitten(M,8.6,y+.02,-13.6,20);[kiste(M,*auf(x,z),g,.8,.6,.45,('salzfels',ROSA,SALZ)) for x,z,g in ((23.5,-19.2,4),(22.3,-19.25,-5),(10.6,-19.2,5))]
 M=tk('vor_k2');tafel(M,IS.ab(0,0,-.42),7.5,2.2,'GESCHLOSSEN',GESCHL)
 M=tk('nach_k4');M=tk('vor_k4')
 M=tk('vor_k5');standschild(M,WS,'WUNDERSALZ!');[schneehaufen(M,x,z,r,h_,z) for x,z,r,h_ in ((-2.7,24.6,.9,.4),(2.5,41.,.8,.35),(-2.6,53.6,.9,.42),(2.7,61.6,.9,.4),(-2.5,71.,.8,.36))]

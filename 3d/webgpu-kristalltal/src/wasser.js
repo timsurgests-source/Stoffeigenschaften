@@ -11,21 +11,24 @@ export const Y_SEE=2.2,SOLESEE={x:-52,z:-96.6,a:10.4,b:6.2,y:11.72};            
 const tt=new T.DepthTexture(1,1);tt.type=T.FloatType;tt.name='Tiefe hinter dem Wasser';
 export const SZ=viewportTexture(screenUV,null,new T.FramebufferTexture()),TZ=viewportDepthTexture(screenUV,null,tt);
 export const tiefeZu=d=>depthToViewZ(d,cameraNear,cameraFar,W.kamera);
-// Bildschirm-Spiegelung: Strahl im Bildraum verfolgen. Liefert rgb + Treffer
+// Bildschirm-Spiegelung: Strahl im Bildraum verfolgen. Liefert rgb + Treffer.
+// Verschwindet der Strahl hinter etwas, wird die Stelle genau gesucht: Liegt er dort weiter als etwa 1 m dahinter, ist er nur darunter durchgelaufen (Steg, Laternenmast) und laeuft weiter. Sonst gaebe es dort ein Punktmuster
 export const spiegelung=(P,Rv,rausch,schritte=16,weit=1.42)=>{
  const erg=vec4(0).toVar(),t=float(.35).add(rausch.mul(.3)).toVar(),letzt=float(0).toVar(),da=float(0).toVar();
  const zuUv=q=>{const c=cameraProjectionMatrix.mul(vec4(q,1));return vec3(c.xy.div(c.w).mul(vec2(.5,-.5)).add(.5),c.w)};
  Loop(schritte,()=>{
   const Q=P.add(Rv.mul(t)).toVar(),s=zuUv(Q).toVar();
   If(s.z.lessThan(.05).or(s.x.lessThan(0)).or(s.x.greaterThan(1)).or(s.y.lessThan(0)).or(s.y.greaterThan(1)),()=>{Break()});
-  const z=tiefeZu(TZ.sample(s.xy).level(0).r).toVar(),diff=z.sub(Q.z).toVar(); // >0: Strahl ist hinter der Flaeche
-  If(diff.greaterThan(0).and(diff.lessThan(t.sub(letzt).mul(1.6).add(.5))),()=>{da.assign(1);Break()});
+  const diff=tiefeZu(TZ.sample(s.xy).level(0).r).sub(Q.z).toVar(); // >0: Strahl ist hinter der Flaeche
+  If(diff.greaterThan(0).and(diff.lessThan(t.sub(letzt).mul(1.6).add(.5))),()=>{
+   const a=letzt.toVar(),b=t.toVar();
+   Loop({start:0,end:5,type:'int',name:'fein'},()=>{const m=a.add(b).mul(.5).toVar(),q=P.add(Rv.mul(m)).toVar(),d=tiefeZu(TZ.sample(zuUv(q).xy).level(0).r).sub(q.z).toVar();If(d.greaterThan(0),()=>{b.assign(m);diff.assign(d)}).Else(()=>{a.assign(m)})});
+   If(diff.lessThan(t.mul(.04).add(.9)),()=>{da.assign(b);Break()});
+  });
   letzt.assign(t);t.assign(t.mul(weit).add(.12));
  });
- If(da.greaterThan(.5),()=>{
-  const a=letzt.toVar(),b=t.toVar();
-  Loop(5,()=>{const m=a.add(b).mul(.5).toVar(),Q=P.add(Rv.mul(m)).toVar(),s=zuUv(Q).toVar(),z=tiefeZu(TZ.sample(s.xy).level(0).r);If(z.greaterThan(Q.z),()=>{b.assign(m)}).Else(()=>{a.assign(m)})});
-  const s=zuUv(P.add(Rv.mul(b))).xy.toVar(),rand=smoothstep(0,.07,s.x).mul(smoothstep(1,.93,s.x)).mul(smoothstep(0,.05,s.y)).mul(smoothstep(1,.96,s.y));
+ If(da.greaterThan(0),()=>{
+  const s=zuUv(P.add(Rv.mul(da))).xy.toVar(),rand=smoothstep(0,.07,s.x).mul(smoothstep(1,.93,s.x)).mul(smoothstep(0,.05,s.y)).mul(smoothstep(1,.96,s.y));
   erg.assign(vec4(SZ.sample(s).level(0).rgb.min(vec3(24)),rand));
  });
  return erg;

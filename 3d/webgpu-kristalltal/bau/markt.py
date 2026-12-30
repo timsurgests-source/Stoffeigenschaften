@@ -60,14 +60,14 @@ def salinenturm(M,B,b=13.,t=13.):                              # 30 m hoch: unte
     for i in range(12):a=i*math.pi/6;d=np.array((math.sin(a),math.cos(a)));l=.20 if i%3==0 else .12;M.balken(uf.p(*(d*r*(.93-l)),.056),uf.p(*(d*r*.93),.056),r*(.075 if i%3==0 else .045),.014,hoch=uf.w,layer='eisen',tint=SCHWARZ,fase=0,ohne='w')
     # Glockenstube: Boden, Gelaender mit Schnee, Pfosten, Glockenstuhl
     g=.62;D=B.ab(-k-g,0,k+g);w2=w_+2*g;t2=T_+2*g;M.kasten(D,0,w2,ht,ht+.20,-t2,0,'planken_grau',(.95,.85,.76),fase=0,teil=2.)
-    for f,w in ((D,w2),)+tuple(zip(seiten(D,w2,t2),(t2,t2,w2))):
-        M.kasten(f,-.03,w+.03,ht-.14,ht+.24,-.10,.05,'balken',HO,teil=2.);n=12
+    for ks,(f,w) in enumerate(((D,w2),)+tuple(zip(seiten(D,w2,t2),(t2,t2,w2)))):      # jede Seite baut nur ihren linken Eckpfosten, sonst stehen dort zwei genau ineinander
+        o_=.014*(ks in (1,2));M.kasten(f,-.03+o_,w+.03-o_,ht-.14-o_,ht+.24-o_,-.10,.05,'balken',HO,teil=2.);n=12
         for i in range(n+1):x=.12+(w-.24)*i/n;M.balken(f.p(x,ht-.9,-g+.02),f.p(x,ht-.1,-.15),.13,.15,tint=HO)
-        for x in np.linspace(.14,w-.14,7):M.balken(f.p(x,ht+.2,-.14),f.p(x,ht+1.25,-.14),.13,.13,tint=HO)
+        for x in np.linspace(.14,w-.14,7)[:-1]:M.balken(f.p(x,ht+.2,-.14),f.p(x,ht+1.25,-.14),.13,.13,tint=HO)
         M.balken(f.p(0,ht+1.28,-.14),f.p(w,ht+1.28,-.14),.17,.12,tint=HO*1.1);M.balken(f.p(0,ht+.42,-.14),f.p(w,ht+.42,-.14),.08,.10,tint=HO);leiste(M,f.p(.05,ht+1.34,-.14),f.p(w-.05,ht+1.34,-.14),.20,.13,quer=f.w,seg=.7)
         for i in range(int(w/.17)):x=.2+i*.17;M.kasten(f,x-.055,x+.055,ht+.46,ht+1.20,-.165,-.135,'planken',np.array((.62,.50,.42))*M.rng.uniform(.8,1.15),ohne='vV')
-        for x in (.62,w*.34,w*.66,w-.62):M.balken(f.p(x,ht+.2,-.62),f.p(x,ht+3.7,-.62),.26,.26,tint=HO);[M.balken(f.p(x,ht+2.7,-.62),f.p(x+s*.8,ht+3.6,-.62),.13,.13,tint=HO) for s in (-1,1) if .7<x+s*.8<w-.7]
-        M.balken(f.p(.4,ht+3.72,-.62),f.p(w-.4,ht+3.72,-.62),.26,.28,tint=HO)
+        for x in (.62,w*.34,w*.66,w-.62):x>w-.7 or M.balken(f.p(x,ht+.2,-.62),f.p(x,ht+3.7,-.62),.26,.26,tint=HO);[M.balken(f.p(x,ht+2.7,-.62),f.p(x+s*.8,ht+3.6,-.62),.13,.13,tint=HO) for s in (-1,1) if .7<x+s*.8<w-.7]
+        M.balken(f.p(.4,ht+3.72,-.62),f.p(w-.4,ht+3.72,-.62),.30,.28,tint=HO)
     gk=mi+UP*(ht+3.0);[M.balken(gk+v3(s*1.2,-2.8,0),gk+v3(s*1.0,.1,0),.22,.22,tint=HO*1.2) for s in (-1,1)];M.balken(gk+v3(-1.4,.1,0),gk+v3(1.4,.1,0),.26,.28,tint=HO*1.2)
     # Dach: geschweift, dicke Schneehaube, Eiszapfen rundum
     y0=ht+3.55;hw=w_/2+1.75;pr=[(0,.0),(.10,.40),(.22,1.02),(.36,1.98),(.52,3.42),(.68,5.22),(.84,7.15),(1.,8.95)];R_=[(hw*(1-u)+.42*u,h) for u,h in pr];ri=lambda d,o:[(r+o,h+d) for r,h in R_]
@@ -158,7 +158,7 @@ def siedehaus(M,T,B,b=17.,t=20.):                              # T(name) liefert
     of=(8.5,-.6,7.4,4.55,None);warm=lambda s,x:1-1.25*math.exp(-(((s-7.4)/3.6)**2+((x-6.4)/2.5)**2)**2)
     K=hs.haus(M,B,b,t,eg=4.9,og=0,ng=0,gi=6.7,first='w',unten='bruch',uton=(1.02,1.0,.98),giebel='bretter',holz=HO,offen=[of],fenster_eg=(2.35/17,14.65/17),schlote=0,laden=None,dach_=dict(maske=warm,ras=.62,eis=1.35),fenst=False)
     [M.balken(B.p(8.5+s*3.62,-.1,.06),B.p(8.5+s*3.62,4.0,.06),.34,.34,tint=HO) for s in (-1,1)];M.balken(B.p(4.3,4.02,.08),B.p(12.7,4.02,.08),.42,.36,tint=HO);[M.balken(B.p(8.5+s*3.5,2.9,.12),B.p(8.5+s*2.4,3.9,.12),.20,.18,hoch=B.w,tint=HO) for s in (-1,1)];leiste(M,B.p(4.35,4.24,.17),B.p(12.65,4.24,.17),.20,.12,quer=B.w)
-    C=K['C'];tr=K['tr'];G=C.ab(0,0,.02);[fenster(M,G,b/2+x,tr+1.35,1.05,1.45,tiefe=.02,spr=(2,3),bank=None,laden=(.10,.07,.055),licht=20) for x in (-1.25,1.25)];[M.balken(C.p(b/2+s*x,tr+.2,.03),C.p(b/2+s*x,tr+6.7*(1-x/8.5)-.25,.03),.20,.14,hoch=C.w,tint=HO,ohne='w') for s in (-1,1) for x in (2.7,5.2)];M.balken(C.p(4.3,tr+3.3,.05),C.p(b-4.3,tr+3.3,.05),.24,.16,hoch=C.w,tint=HO,ohne='w');[M.kasten(C,b/2+s*.75-.5,b/2+s*.75+.5,tr+3.6,tr+4.7,.0,.03,'planken',(.42,.34,.29),ohne='w') for s in (-1,1)]
+    C=K['C'];tr=K['tr'];G=C.ab(0,0,.04);[fenster(M,G,b/2+x,tr+1.35,1.05,1.45,tiefe=.02,spr=(2,3),bank=None,laden=(.10,.07,.055),licht=20) for x in (-1.25,1.25)];[M.balken(C.p(b/2+s*x,tr+.2,.03),C.p(b/2+s*x,tr+6.7*(1-x/8.5)-.25,.03),.20,.14,hoch=C.w,tint=HO,ohne='w') for s in (-1,1) for x in (2.7,5.2)];M.balken(C.p(4.3,tr+3.3,.05),C.p(b-4.3,tr+3.3,.05),.24,.16,hoch=C.w,tint=HO,ohne='w');[M.kasten(C,b/2+s*.75-.5,b/2+s*.75+.5,tr+3.6,tr+4.7,.0,.03,'planken',(.42,.34,.29),ohne='w') for s in (-1,1)]
     holzschild(M,C.ab(0,0,.03),'SIEDEHAUS',8.5,tr+.62,6.6,.90,.56)
     # Dampfhaube auf dem First: Lamellen, durch die der Dampf abzieht
     fy=tr+6.7;H=F(C.p(b/2,fy-.55,-3.6),-C.w,UP);l=7.6;[(M.kasten(F(H.p(0,0,s*.95),H.u*s,UP),*(sorted((0,s*l))),-.4,.34,-.10,0,'planken',(.62,.50,.42)),[M.balken(H.p(x,-.4,s*.95),H.p(x,1.62,s*.95),.16,.16,tint=HO) for x in np.linspace(.08,l-.08,6)],[M.kasten(F(H.p(0,.46+i*.22,s*.92),H.u*s,ein(UP*.8+H.w*s*-.6)),*(sorted((0,s*l))),-.12,.12,-.012,.012,'planken',np.array((.70,.56,.47))*(.9+.05*(i%3))) for i in range(5)]) for s in (-1,1)]
@@ -171,7 +171,7 @@ def siedehaus(M,T,B,b=17.,t=20.):                              # T(name) liefert
         for i in range(9):r=M.rng;s=r.uniform(.035,.065);q=zufallsrahmen(r,P.p(x+r.uniform(-.32,.32),.15+r.uniform(0,.07),pt_+.26+r.uniform(0,.05)),UP,1.);(T('nach_k4') if (i%3 or x) else M).kasten(q,-s*1.6,s*1.6,-s*.6,s*.6,-s*.7,s*.7,'putz',(.95,.36+.09*(i%3),.10),fase=.01,extra=GLUT)
     RO=(.44,.34,.30)                                            # Pfanne aus genieteten Eisenblechen
     for f,w in ((P.ab(-pb,0,pt_),2*pb),(F(P.p(pb,0,pt_),-P.w,UP),2*pt_),(F(P.p(pb,0,-pt_),-P.u,UP),2*pb),(F(P.p(-pb,0,-pt_),P.w,UP),2*pt_)):
-        M.kasten(f,-.04,w+.04,.74,1.14,-.04,.04,'rost',RO,teil=1.2);M.kasten(f,-.06,w+.06,1.12,1.17,-.07,.07,'eisen',(.42,.38,.36),teil=1.4);[M.dreh(f.p(.2+i*(w-.4)/round(w/.42),.92,.04),[(.022,0),(.016,.012),(0,.014)],6,'eisen',(.45,.40,.38),achse=f.w) for i in range(round(w/.42)+1)]
+        e_=.012*(w==2*pt_);M.kasten(f,-.04+e_,w+.04-e_,.74,1.14,-.04,.04,'rost',RO,teil=1.2);M.kasten(f,-.06,w+.06,1.12,1.17-e_,-.07,.07,'eisen',(.42,.38,.36),teil=1.4);[M.dreh(f.p(.2+i*(w-.4)/round(w/.42),.92,.04),[(.022,0),(.016,.012),(0,.014)],6,'eisen',(.45,.40,.38),achse=f.w) for i in range(round(w/.42)+1)]
         n=round(w/.34)
         for i in range(n):r=M.rng;kr=r.uniform(.05,.11);M.dreh(f.p(w*(i+r.uniform(.2,.8))/n,1.0+r.uniform(-.02,.03),-.06-kr*.4),[(kr*1.3,-.05),(kr,.03),(kr*.5,.07),(0,.08)],7,'schnee',(1.22,1.21,1.19))    # Salzkruste am Rand
     M.trocken=1.;M.quad(P.p(-pb,.78,pt_),P.p(pb,.78,pt_),P.p(pb,.78,-pt_),P.p(-pb,.78,-pt_),'schnee',(.92,.92,.93),teil=.6);S_=T('sole_pfanne');S_.quad(P.p(-pb+.03,1.03,pt_-.03),P.p(pb-.03,1.03,pt_-.03),P.p(pb-.03,1.03,-pt_+.03),P.p(-pb+.03,1.03,-pt_+.03),'schnee',(.42,.47,.49),teil=.5,extra=WASSER)
@@ -208,7 +208,7 @@ def waagebalken(M,l=2.45):                                     # Ursprung = Dreh
 def waagschale(M,tief=2.75,r=.70):                             # Ursprung = Aufhaengung; Schale haengt an drei Ketten
     [M.rohr([(0,-.03,0),(0,-.28,0)],.018,'kupfer',MESS,n=5,extra=BLANK)];M.dreh((0,-.36,0),[(0,0),(.07,.03),(.05,.09),(0,.10)],10,'kupfer',MESS,extra=BLANK)
     for i in range(3):a=i*2*math.pi/3+.5;M.rohr([(0,-.32,0),(math.cos(a)*r*.96,-tief+.10,math.sin(a)*r*.96)],.016,'kupfer',MESS,n=5,extra=BLANK)
-    M.dreh((0,-tief,0),[(0,-.02),(r*.55,.0),(r*.9,.05),(r,.13),(r*1.03,.13),(r*.93,.03),(r*.56,-.03),(0,-.05)][::-1],28,'kupfer',(.92,.62,.30),extra=BLANK);M.dreh((0,-tief,0),[(r,.115),(r*.9,.045),(r*.55,.0),(0,-.01)],28,'kupfer',(.75,.50,.26),extra=BLANK)
+    M.dreh((0,-tief,0),[(0,-.02),(r*.55,.0),(r*.9,.05),(r,.13),(r*1.03,.13),(r*.93,.03),(r*.56,-.03),(0,-.05)][::-1],28,'kupfer',(.92,.62,.30),extra=BLANK);M.dreh((0,-tief,0),[(r*.975,.118),(r*.9,.064),(r*.55,.014),(0,-.005)],28,'kupfer',(.75,.50,.26),extra=BLANK)
 def block(M,c,s,ton,text,layer='putz',extra=LACK,h=None):      # Wuerfel mit Formel auf zwei Seiten
     c=np.asarray(c,float);h=h or s;q=F(c,(0,0,1),UP);M.kasten(q,-s,s,0,2*h,-s,s,layer,ton,fase=.03,extra=extra,teil=.8)
     for g in (F(c,(0,0,1),UP),F(c,(0,0,-1),UP)):formel(M,g,0,h,text,s*.72,(1.5,1.48,1.4) if sum(ton)<2.2 else (.08,.07,.07),s+.002,.012)

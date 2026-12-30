@@ -24,10 +24,10 @@ export function teilen(g,feld){
 }
 export const zerlegen=(N,...namen)=>{for(const n of namen)if(N[n]){const t=teilen(N[n],(x,z)=>n+' '+Math.round(x/64)+' '+Math.round(z/64));delete N[n];Object.assign(N,t)}return N};
 export function netzSetzen(m){const k=m.geometry.userData;m.scale.setScalar(k.s);m.position.set(...k.mi);m.updateMatrix();return m}
-// Weit weg reicht die grobe Dreiecksliste (bau/packen.mjs): ab weit.ab[0] m die mittlere, ab weit.ab[1] m die grobe, gemessen bis zur naechsten Ecke des Teils (nah < 1: frueher)
+// Weit weg reicht die grobe Dreiecksliste (bau/packen.mjs): ab weit.ab[0] m die mittlere, ab weit.ab[1] m die grobe, gemessen bis zur naechsten Ecke des Teils (nah < 1: frueher). Bleibt von einem Teil (Eiszapfen) in der Ferne nichts uebrig, wird es gar nicht gezeichnet
 export const weit={ab:[32,105],mal:1},FERN=[];
-export function weitDazu(m,nah=1){const s=m.geometry.userData.stufen;if(s?.length>1)FERN.push({g:m.geometry,s,b:m.geometry.boundingBox.clone().applyMatrix4(m.matrix),i:0,nah});return m}
-export function weitTakt(p){for(const f of FERN){const d=f.b.distanceToPoint(p)/weit.mal/f.nah;let i=0;while(i<weit.ab.length&&d>weit.ab[i]*(f.i>i?1:1.06))i++;i=Math.min(i,f.s.length-1);if(i!==f.i){f.i=i;f.g.setDrawRange(...f.s[i])}}}
+export function weitDazu(m,nah=1){const s=m.geometry.userData.stufen;if(s?.length>1)FERN.push({m,ebene:m.layers.mask,g:m.geometry,s,b:m.geometry.boundingBox.clone().applyMatrix4(m.matrix),i:0,nah});return m}
+export function weitTakt(p){for(const f of FERN){const d=f.b.distanceToPoint(p)/weit.mal/f.nah;let i=0;while(i<weit.ab.length&&d>weit.ab[i]*(f.i>i?1:1.06))i++;i=Math.min(i,f.s.length-1);if(i!==f.i){f.i=i;f.g.setDrawRange(...f.s[i]);f.m.layers.mask=f.s[i][1]?f.ebene:0}}}
 // Tangenten aus den Bildschirm-Ableitungen: T entlang u, B entlang v (im Bild nach unten). q = Texturkoordinate (toVar)
 export function tangenten(q){
  const N=normalize(normalWorldGeometry).toVar(),dx=dFdx(q).toVar(),dy=dFdy(q).toVar(),px=dFdx(positionWorld).toVar(),py=dFdy(positionWorld).toVar(),sg=sign(dx.x.mul(dy.y).sub(dx.y.mul(dy.x))).toVar();

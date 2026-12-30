@@ -139,7 +139,7 @@ def wandlampen(M,k,S,W,fl,ein_=1.5,h=2.2):                      # Pfahllampen am
     for a in W:R=hallenrand(k,a);x,z=S['x']+(S['a']*R-ein_)*math.cos(a),S['z']+(S['b']*R-ein_)*math.sin(a);aus.append(lampenpfahl(M,x,fl(x,z),z,h))
     return aus
 def bergwerk(M,boden,innen):                                    # obere Halle: hier wird rosa Steinsalz gebrochen
-    M.trocken=1.;S=BERGWERK;y=S['y'];q=np.random.default_rng(71);sx,sz,_=wandpunkt(0,S,x=8.35);rx,rz,_=wandpunkt(0,S,z=-91.,nord=True);fl,PW=halle(M,0,S,boden,innen,[((8.35,y+1.5,sz),2.75),((rx,y+1.2,-91.),2.2)],31,n=80,m=9,tief=1.5);drin=lambda x,z:innen[int((z+128)*4),int((x+128)*4)] and math.hypot((x-S['x'])/S['a'],(z-S['z'])/S['b'])<.93
+    M.trocken=1.;S=BERGWERK;y=S['y'];q=np.random.default_rng(71);sx,sz,_=wandpunkt(0,S,x=8.35);rx,rz,_=wandpunkt(0,S,z=-91.,nord=True);fl,PW=halle(M,0,S,boden,innen,[((8.35,y+1.5,sz),2.75),((rx,y+1.2,-91.),2.2)],31,n=80,m=9,tief=1.5);drin=lambda x,z:innen[int((z+128)*4),int((x+128)*4)] and math.hypot((x-S['x'])/S['a'],(z-S['z'])/S['b'])<.93 and min(math.hypot(x-p_[0],z-p_[1]) for p_ in BAHN)>1.4
     rahmen_oeffnung(M,v3(8.35,y,sz-.35),v3(0,0,-1),2.02,3.68,1.35,hw=1.7);g=rahmen_oeffnung(M,v3(rx+.45,y,-91.0),v3(1,0,-.03),1.42,2.85,1.15,hw=1.45);holzschild(M,g.ab(0,0,.27),'BERGMANNSRUTSCHE',0,3.30,3.5,.46,.36,BRETT)
     L=wandlampen(M,0,S,(.18,.62,2.0,2.62,3.65,4.25,4.95,5.6),fl);L.append(kronleuchter(M,(3.6,y+4.35,-88.2),4.2))
     # Abbauwand im Osten: abgetreppte Bloecke, Keile, Leiter, Geruest

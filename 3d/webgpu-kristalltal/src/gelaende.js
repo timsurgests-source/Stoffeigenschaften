@@ -36,8 +36,8 @@ export async function gelaendeBau(szene){
  // Berge rundum: Gitterplatz (2 m) und Hoehe je Punkt
  const [fv,fi,rv,,y0,y1]=inf.fern,o1=fv*6+fi*2,o2=o1+rv*12,fg=new T.BufferGeometry(),fq=new Uint16Array(fb.slice(0,fv*6)),fp=new Float32Array(fv*3);for(let i=0;i<fv;i++){fp[i*3]=fq[i]*2-2048;fp[i*3+1]=y0+fq[fv*2+i]/65535*(y1-y0);fp[i*3+2]=fq[fv+i]*2-2048}
  fg.setAttribute('position',new T.BufferAttribute(fp,3));fg.setIndex(new T.BufferAttribute(new Uint16Array(fb.slice(fv*6,o1)),1));fg.computeVertexNormals();
- // Randstreifen: 8 m rund um die Karte, mit demselben Material wie der Boden darin
- const rg=new T.BufferGeometry(),rm=new T.Mesh(rg,mat);rg.setAttribute('position',new T.BufferAttribute(new Float32Array(fb.slice(o1,o2)),3));rg.setIndex(new T.BufferAttribute(new Uint16Array(fb.slice(o2)),1));rm.name='Randstreifen';rm.receiveShadow=true;rm.matrixAutoUpdate=false;szene.add(rm);
+ // Randstreifen: 8 m rund um die Karte, mit demselben Material wie der Boden darin. Ohne eigene Normalen gilt jede Wand als flach und der Fels zieht Streifen
+ const rg=new T.BufferGeometry(),rm=new T.Mesh(rg,mat);rg.setAttribute('position',new T.BufferAttribute(new Float32Array(fb.slice(o1,o2)),3));rg.setIndex(new T.BufferAttribute(new Uint16Array(fb.slice(o2)),1));rg.computeVertexNormals();rm.name='Randstreifen';rm.receiveShadow=true;rm.matrixAutoUpdate=false;szene.add(rm);
  const fm=fernMaterial();G.fern=fg;G.fernNetze=[];for(const q of Object.values(teilen(fg,(x,z)=>Math.floor(Math.atan2(z,x)*4/Math.PI)))){const m=new T.Mesh(q,fm);m.name='Fern';m.matrixAutoUpdate=false;szene.add(m);G.fernNetze.push(m)}   // acht Himmelsrichtungen
 }
 // Grobes Gelaende (2 m) nur fuer den fernen Schatten: je Punkt die tiefste Stelle der Umgebung, damit nichts ueber den echten Boden ragt; flaches Land wirft keinen Schatten und fehlt

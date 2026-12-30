@@ -2,7 +2,7 @@
 # Aufruf im Arbeitsordner:  SCHNELL=1 ./bl/bin/python bau/pruefung/stehen.py   (etwa 1 min; ZEILEN=80 mehr zeigen, NUR=bank_ nur Paare mit diesem Namen, AUS=laterne,haus Namen weglassen, BEI='x,z,r' was steht an einem Ort)
 import sys,os,time,json,types,functools,numpy as np
 B=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));sys.path.insert(0,B)
-import netz,packen as pk,anlagen,ausbau,orte,haeuser,kleines,modellofen,zeche,huette,revier,wahrzeichen
+import netz,packen as pk,anlagen,ausbau,orte,haeuser,dinge,schnee,markt,saline,berg,dorf,wahrzeichen
 t0=time.time();NAMEN=[];offen=[None];alt=netz.Netz.add
 def neues(n):NAMEN.append(n);return len(NAMEN)-1
 def merke(M,i):K=M.__dict__.setdefault('K',[]);K+=[i]*(len(M.I)-len(K))              # Nummer des Gegenstands je Stueck im Netz
@@ -17,7 +17,7 @@ def huelle(f):
             for M in a:
                 if isinstance(M,netz.Netz):merke(M,i)
     return g
-for m in (anlagen,ausbau,orte,haeuser,zeche,huette,revier,wahrzeichen,modellofen,kleines):
+for m in (anlagen,ausbau,orte,haeuser,dinge,schnee,markt,saline,berg,dorf,wahrzeichen):
     for k,f in list(vars(m).items()):
         if isinstance(f,types.FunctionType) and f.__module__ not in('netz','packen','shapely') and not hasattr(f,'__wrapped__'):setattr(m,k,huelle(f))
 ZEILE={}
@@ -32,7 +32,8 @@ q=open(B+'/stadt.py').read();g={'__name__':'stadt','__file__':B+'/stadt.py'};exe
 O=[]                                                                                       # (Name, Teil, Punkte je Dreieck)
 for k,m in g['T'].items():
     if k in g['FREI'] or k=='brunnenwasser':continue
-    d=m.daten();H=np.repeat(m.K,[len(np.asarray(I).reshape(-1,3)) for I in m.I]);D=np.asarray(d['P'],float)[np.asarray(d['I']).reshape(-1,3)]
+    if not hasattr(m,'K'):continue
+    merke(m,neues('fertig'));d=m.daten();H=np.repeat(m.K,[len(np.asarray(I).reshape(-1,3)) for I in m.I]);D=np.asarray(d['P'],float)[np.asarray(d['I']).reshape(-1,3)]
     for i in np.unique(H):O.append((NAMEN[i],k,D[H==i]))
 for k,s in g['S'].items():
     n=0
@@ -68,7 +69,7 @@ for i,o in enumerate(O):                                                        
     if max(b_[0],b_[2])>4.5 or b_[1]<.25 or lo[i][1]-g['boden'](m[0],m[2])>1.7:continue
     e=min((abstand(K_(w),m[0],m[2])-w['b'],w['b']) for w in g['WEGE']);q=abstand(g['BAHN'],m[0],m[2])
     if e[0]<-.35:print('AUF DEM WEG  %-14s (%s) bei %.1f %.1f, %.1f m vom Rand (halbe Breite %.1f)'%(o[0],o[1],m[0],m[2],-e[0],e[1]))
-    if q<2.4 and hi[i][1]>12.9:print('AM GLEIS     %-14s (%s) bei %.1f %.1f, %.1f m von der Mitte'%(o[0],o[1],m[0],m[2],q))
+    if q<1.6 and hi[i][1]>17.3 and lo[i][1]<19.5:print('AM GLEIS     %-14s (%s) bei %.1f %.1f, %.1f m von der Mitte'%(o[0],o[1],m[0],m[2],q))
 def linie(P,L):                                                                            # Abstand vieler Punkte (x,z) zu einem Linienzug und Hoehe der Linie dort
     a,b=L[:-1],L[1:];v=b-a;d=np.full(len(P),1e9);y=np.zeros(len(P))
     for A,V in zip(a,v):
@@ -77,13 +78,13 @@ def linie(P,L):                                                                 
         t=np.clip((P-A[:2])@V[:2]/l,0,1);q=np.hypot(P[:,0]-A[0]-V[0]*t,P[:,1]-A[1]-V[1]*t);k=q<d;d[k]=q[k];y[k]=A[2]+V[2]*t[k]
     return d,y
 def punkte(D):return np.concatenate([D.reshape(-1,3),D.mean(1),(D[:,0]+D[:,1])/2,(D[:,1]+D[:,2])/2,(D[:,2]+D[:,0])/2])
-bahn=np.array([(x,z,y) for x,z,y in g['BAHN']],float);lk=np.concatenate(g['T']['lok'].P);wa=np.concatenate(g['T']['wagen'].P);br=max(np.abs(q[:,0 if np.ptp(q[:,0])<np.ptp(q[:,2]) else 2]).max() for q in (lk,wa));ho=max(lk[:,1].max(),wa[:,1].max())
-print('Zug: halbe Breite %.2f, Hoehe %.2f'%(br,ho));wege=[(np.array([(a[0],a[1],a[2] if len(a)>2 else 0) for a in K_(w)],float),w['b']) for w in g['WEGE']]
+bahn=np.array([(x,z,y) for x,z,y in g['BAHN']],float);lk=np.concatenate(g['T']['wagen_leer'].P);wa=np.concatenate(g['T']['wagen'].P);br=max(np.abs(q[:,0 if np.ptp(q[:,0])<np.ptp(q[:,2]) else 2]).max() for q in (lk,wa));ho=max(lk[:,1].max(),wa[:,1].max())
+print('Lore: halbe Breite %.2f, Hoehe %.2f'%(br,ho));wege=[(np.array([(a[0],a[1],a[2] if len(a)>2 else 0) for a in K_(w)],float),w['b']) for w in g['WEGE']]
 for i,(n,k,D) in enumerate(O):
     P=punkte(D)
     if (hi[i][0]>bahn[:,0].min()-2 and lo[i][0]<bahn[:,0].max()+2 and lo[i][2]<-30) and n not in('erzgleis','uebergang','schweissnaht'):
         d,y=linie(P[:,[0,2]],bahn);h_=P[:,1]-y;m=(d<br+.12)&(h_>.32)&(h_<ho+.1)
-        if m.sum()>2:q=P[m].mean(0);print('IM LICHTRAUM DES ZUGS  %-14s (%s) bei %.1f %.1f, bis %.2f m an die Mitte, Hoehe ueber Gleis %.1f bis %.1f'%(n,k,q[0],q[2],d[m].min(),h_[m].min(),h_[m].max()))
+        if m.sum()>2:q=P[m].mean(0);print('IM WEG DER LOREN  %-14s (%s) bei %.1f %.1f, bis %.2f m an die Mitte, Hoehe ueber Gleis %.1f bis %.1f'%(n,k,q[0],q[2],d[m].min(),h_[m].min(),h_[m].max()))
     if k in('wald',) or n[:4]=='scan' or n in('haus','laterne','wimpel','erzgleis','telegraf') or max(hi[i]-lo[i])<4.5:continue
     for L,b_ in wege:                                                                      # lange Dinge (Zaeune, Mauern, Leinen) quer ueber einem Weg
         if hi[i][0]<L[:,0].min()-b_ or lo[i][0]>L[:,0].max()+b_ or hi[i][2]<L[:,1].min()-b_ or lo[i][2]>L[:,1].max()+b_:continue

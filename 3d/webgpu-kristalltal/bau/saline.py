@@ -30,9 +30,9 @@ def gradierwerk(M,T,boden,z0=-22.,z1=28.,xm=-61.8,y0=9.,t0=-1.2,t1=5.2):   # 50 
         for q in (-1,1):f=F(X(q*3.05,0,a if q<0 else b),v3(0,0,1 if q<0 else -1),UP);M.kasten(f,0,L,-.6,.52,-.08,0,'planken',(.72,.58,.48),fase=0,teil=1.6);M.kasten(f,-.02,L+.02,.50,.58,-.16,.05,'planken_grau',(1.0,.88,.76),fase=.01,teil=2.);leiste(M,f.p(.05,.58,-.05),f.p(L-.05,.58,-.05),.20,.11,quer=f.w,seg=.8)
         for z,s in ((a,-1),(b,1)):
             if abs(z-t0)<.1 or abs(z-t1)<.1:continue
-            f=F(X(3.05,0,z),v3(-1,0,0),UP) if s<0 else F(X(-3.05,0,z),v3(1,0,0),UP);M.kasten(f,0,6.1,-.6,.56,-.08,.0,'planken',(.72,.58,.48),teil=1.6)
-            pr=Polygon([(.62,.56),(5.48,.56),(4.42,7.9),(1.68,7.9)]);M.flaeche(f,pr,'planken',(.50,.41,.35),raster=1.4,w=-.05);k=lambda p,q,s_=.2:M.balken(f.p(*p,.02),f.p(*q,.02),s_,.13,hoch=f.w,tint=ho,ohne='w',fase=0)
-            k((.55,.6),(1.6,7.9),.24);k((5.55,.6),(4.5,7.9),.24);[k((.55+(y-.6)*.144,y),(5.55-(y-.6)*.144,y)) for y in (.72,3.2,5.7,7.8)];[k(*z_,.16) for z_ in (((1.0,.8),(5.1,3.1)),((5.1,.8),(1.0,3.1)),((1.3,3.3),(4.8,5.6)),((4.8,3.3),(1.3,5.6)))]
+            f=F(X(3.05,0,z),v3(-1,0,0),UP) if s<0 else F(X(-3.05,0,z),v3(1,0,0),UP);M.kasten(f,.012,6.088,-.6,.56,-.08,.012,'planken',(.72,.58,.48),teil=1.6)
+            pr=Polygon([(.62,.56),(5.48,.56),(4.42,7.9),(1.68,7.9)]);M.flaeche(f,pr,'planken',(.50,.41,.35),raster=1.4,w=-.05);k=lambda p,q,s_=.2,v=0:M.balken(f.p(*p,.02+v),f.p(*q,.02+v),s_,.13,hoch=f.w,tint=ho,ohne='w',fase=0)   # v: Hoelzer, die sich kreuzen, liegen 14 mm versetzt
+            k((.55,.6),(1.6,7.9),.24);k((5.55,.6),(4.5,7.9),.24);[k((.55+(y-.6)*.144,y),(5.55-(y-.6)*.144,y),.2,.014) for y in (.72,3.2,5.7,7.8)];[k(*z_,.16,-.014-.014*(j%2)) for j,z_ in enumerate((((1.0,.8),(5.1,3.1)),((5.1,.8),(1.0,3.1)),((1.3,3.3),(4.8,5.6)),((4.8,3.3),(1.3,5.6))))]
             aus.setdefault('koepfe',[]).append(f)
         M.quad(X(-3.0,.10,b),X(3.0,.10,b),X(3.0,.10,a),X(-3.0,.10,a),'planken',(.35,.30,.27),teil=1.5)
         S_=T('nach_k4');S_.quad(X(-3.0,.36,b-.05),X(3.0,.36,b-.05),X(3.0,.36,a+.05),X(-3.0,.36,a+.05),'schnee',(.40,.42,.42),teil=1.,extra=WASSER);E_=T('vor_k4');gitterhaut(E_,[[X(x,.20+.10*math.sin(x*1.7+z*.9)+.08*math.sin(z*2.3),z) for z in np.linspace(a+.05,b-.05,round(L/.9))] for x in np.linspace(-3.0,3.0,6)][::-1])
@@ -54,14 +54,14 @@ def gradierwerk(M,T,boden,z0=-22.,z1=28.,xm=-61.8,y0=9.,t0=-1.2,t1=5.2):   # 50 
     for f,w in A:
         n=2 if w<7 else 3;fe=[(w*(i+.5)/n,eg+1.35,1.0,1.45) for i in range(n)];M.flaeche(f,Box(0,eg,w,og).difference(unary_union([bogen(*q) for q in fe])),'blockholz',BB,raster=1.2,off=(M.rng.random()*2,0));[fenster(M,f,*q,tiefe=.05,spr=(2,3),laden=GRUENL,licht=20) for q in fe];k=lambda p,q,s=.2,t_=.14:M.balken(f.p(*p,.02),f.p(*q,.02),s,t_,hoch=f.w,tint=HO,fase=.01,ohne='w');[k((-.02,y),(w+.02,y),.26,.18) for y in (eg+.25,og-.14)];[k((x,eg),(x,og)) for x in (.10,w-.10)];[k((x,eg+.4),(x+s*.85,og-.3),.15,.11) for x,s in ((.22,1),(w-.22,-1)) if n==2]
     g=.55;D=B.ab(-g,0,g);w2,t2=b+2*g,t+2*g;M.kasten(D,0,w2,og,og+.18,-t2,0,'planken_grau',(.95,.85,.76),teil=2.)
-    for f,w in ((D,w2),)+tuple(zip(seiten(D,w2,t2),(t2,t2,w2))):
-        M.kasten(f,-.03,w+.03,og-.16,og+.20,-.10,.05,'balken',HO,teil=2.);m=round(w/1.05)
+    for ks,(f,w) in enumerate(((D,w2),)+tuple(zip(seiten(D,w2,t2),(t2,t2,w2)))):      # jede Seite baut nur ihren linken Eckpfosten
+        o_=.014*(ks in (1,2));M.kasten(f,-.03+o_,w+.03-o_,og-.16-o_,og+.20-o_,-.10,.05,'balken',HO,teil=2.);m=round(w/1.05)
         for i in range(m+1):x=.12+(w-.24)*i/m;M.balken(f.p(x,og-.85,-g+.02),f.p(x,og-.12,-.15),.13,.15,tint=HO,fase=0)
-        for x in np.linspace(.14,w-.14,max(4,round(w/1.9)+1)):M.balken(f.p(x,og+.18,-.14),f.p(x,og+1.22,-.14),.13,.13,tint=HO)
+        for x in np.linspace(.14,w-.14,max(4,round(w/1.9)+1))[:-1]:M.balken(f.p(x,og+.18,-.14),f.p(x,og+1.22,-.14),.13,.13,tint=HO)
         M.balken(f.p(0,og+1.25,-.14),f.p(w,og+1.25,-.14),.17,.12,tint=HO*1.1);M.balken(f.p(0,og+.40,-.14),f.p(w,og+.40,-.14),.08,.10,tint=HO);leiste(M,f.p(.05,og+1.31,-.14),f.p(w-.05,og+1.31,-.14),.20,.13,quer=f.w,seg=.7)
         [M.kasten(f,x-.055,x+.055,og+.44,og+1.18,-.165,-.135,'planken',np.array((.62,.50,.42))*M.rng.uniform(.8,1.15),ohne='vV') for x in np.arange(.2,w-.1,.17)]
-        for x in (.62,w-.62) if w<9 else (.62,w/2,w-.62):M.balken(f.p(x,og+.18,-.62),f.p(x,og+3.35,-.62),.24,.24,tint=HO);[M.balken(f.p(x,og+2.45,-.62),f.p(x+s*.75,og+3.3,-.62),.12,.12,tint=HO) for s in (-1,1) if .7<x+s*.75<w-.7]
-        M.balken(f.p(.4,og+3.38,-.62),f.p(w-.4,og+3.38,-.62),.24,.26,tint=HO)
+        for x in (.62,w-.62) if w<9 else (.62,w/2,w-.62):x>w-.7 or M.balken(f.p(x,og+.18,-.62),f.p(x,og+3.35,-.62),.24,.24,tint=HO);[M.balken(f.p(x,og+2.45,-.62),f.p(x+s*.75,og+3.3,-.62),.12,.12,tint=HO) for s in (-1,1) if .7<x+s*.75<w-.7]
+        M.balken(f.p(.4,og+3.38,-.62),f.p(w-.4,og+3.38,-.62),.28,.26,tint=HO)
     tr=og+3.5;satteldach(M,B.p(-.1,tr,.1),-B.w,B.u,t+.2,b+.2,4.3,'schindel',(1,.96,.92),ue=1.25,og=(1.,1.),walm=(1,1),holz=HO,schnee=.42,ras=.9,eis=1.6);sp=B.p(b/2,tr+4.55,-t/2);M.dreh(sp,[(.20,-.4),(.14,.1),(.06,.3),(.05,1.5),(0,1.52)],8,'kupfer',(1.05,.52,.32));salzwuerfel(M,F(sp+UP*.75,ein(v3(1,.0,1)),ein(v3(.4,1,-.4))),.24,.24,.24,(1.36,1.22,1.24))
     M.quad(B.p(-.05,tr-.02,-t),B.p(b+.05,tr-.02,-t),B.p(b+.05,tr-.02,0),B.p(-.05,tr-.02,0),'planken',(.50,.42,.36),teil=2.)
     holzschild(M,B.ab(0,0,.10),'GRADIERWERK',b/2,eg+.62,5.2,.62,.52);holzschild(M,R.ab(0,0,.10),'KURPARK',b/2,eg+.62,4.2,.62,.56);aus.update(lampen=[B.p(b/2+s*2.45,2.9,0) for s in (-1,1)]+[R.p(b/2+s*2.45,2.9,0) for s in (-1,1)],innen=lm,steg=X(0,top+.2,0),turm=B.p(b/2,tr+2,-t/2));return aus

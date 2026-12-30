@@ -130,6 +130,6 @@ export function tiereBau(h){
  kuh('kuh',1,[91.75,27.05,-Math.PI/2,'Leck']);kuh('kuh_grau',.97,[100.6,30.2,Math.PI/2,'Fress']);kuh('kuh',.93,[100.7,33.1,Math.PI/2,'Fress']);
  for(const p of [[42,44],[-38,58],[-98,34],[62,-36]])hase(...p);enten();
  eislaeufer('lea',11.5,5.4,.4,2.5,1);eislaeufer('ida',8.2,3.8,2.6,2.1,1);eislaeufer('emma',9.8,4.7,4.5,2.8,1);
- tier('katze_schlaeft',-25.4,10.62,20.6,{fern:55,nah:9,dreh:1.9,schatten:0});   // im Siedehaus auf den warmen Saecken
+ tier('katze_schlaeft',-26.5,10.79,9.6,{fern:55,nah:9,dreh:1.9,schatten:0});   // im Siedehaus oben auf den Salzsaecken
 }
 export function tiereTakt(dt,tempo){rennt=tempo;for(const f of lebt)f(dt)}

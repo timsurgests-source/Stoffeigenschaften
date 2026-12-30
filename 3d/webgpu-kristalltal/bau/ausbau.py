@@ -119,7 +119,7 @@ def kiste(M,x,y,z,g,b,t,h,inhalt=None,tint=(1.05,.95,.85)):  # offene Holzkiste,
     for i in range(2):v0,v1=h*i/2+.006,h*(i+1)/2-.006;M.kasten(f,0,b,v0,v1,-d,0,'planken',tint,fase=.004);M.kasten(f,0,b,v0,v1,-t,-t+d,'planken',tint,fase=.004);M.kasten(f,0,d,v0,v1,-t+d,-d,'planken',np.array(tint)*.92);M.kasten(f,b-d,b,v0,v1,-t+d,-d,'planken',np.array(tint)*.92)
     for u in (.03,b-.03):
         for w in (.012,-t-.012):M.kasten(f,u-.03,u+.03,0,h,w-.012,w+.012,'balken',(.9,.8,.7))
-    M.kasten(f,0,b,.0,.02,-t,0,'planken',np.array(tint)*.6,ohne='v')
+    M.kasten(f,.012,b-.012,.0,.02,-t+.012,-.012,'planken',np.array(tint)*.6,ohne='v')
     if inhalt:c=f.p(b/2,h*.72,-t/2);n=9;G=[[f.p(d+(b-2*d)*i/n,h*.70+.10*h*math.sin(math.pi*i/n)*math.sin(math.pi*j/n)*2.2,-t+d+(t-2*d)*j/n) for j in range(n+1)] for i in range(n+1)];haut(M,G,inhalt[0],inhalt[1],inhalt[2] if len(inhalt)>2 else 0,mitte=f.p(b/2,-9,-t/2))
 def lampion(M,c,ton):                             # Papierlampion unter dem Punkt c: Bahnen, die zur Mitte hin heller leuchten, dunkle Drahtringe dazwischen, Kappen aus Holz, Quaste
     o=c-v3(0,.43,0);P=[(.056,.0),(.106,.045),(.137,.10),(.147,.155),(.137,.21),(.106,.265),(.056,.31)];ton=np.array(ton)
