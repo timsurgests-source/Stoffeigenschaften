@@ -19,8 +19,8 @@ Diese Datei reicht, um in einem neuen Chat weiterzumachen. Gearbeitet wird nur i
 **Rechenlast** (gemessen an 16 Orten): Stufe 0 höchstens 1,19 Millionen Dreiecke und 239 Zeichenbefehle, Stufe 3 höchstens 1,60 Millionen und 257. Grafikspeicher in iPad-Größe auf Stufe 2: Stadt 348 MB, Labor 332 MB (Grenze 350). Beim Start werden 128 Dateien mit zusammen 49 MB geladen (Grenze 50).
 
 ## Als Nächstes
-- Den Nutzer fragen, ob ein Pull Request angelegt und zusammengeführt werden soll. Nur auf sein ausdrückliches Ja.
-- Danach auf einem echten iPad ansehen und anhören: Tempo, Klang, Bedienung. Das ging hier nicht (der Prüfrechner hat keine Grafikkarte).
+- Die Welt ist mit Pull Request 62 (1.1.2027, auf das Ja des Nutzers) ins Hauptprojekt gekommen. Online: https://timsurgests-source.github.io/Stoffeigenschaften/3d/webgpu-kristalltal/ · Für jeden weiteren Pull Request wieder fragen.
+- Auf einem echten iPad ansehen und anhören: Tempo, Klang, Bedienung. Das ging hier nicht (der Prüfrechner hat keine Grafikkarte).
 - Entscheidung des Nutzers: Bekommt die neue Welt im Spiel einen Knopf?
 - Ideen für später (im Auftrag unter „Wenn Zeit bleibt“): Punktzahl für Tempo auf der Bergmannsrutsche. Die anderen zwei (Eisbahn, Gittermodell) gibt es.
 
