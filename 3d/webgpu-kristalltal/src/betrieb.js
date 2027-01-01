@@ -46,6 +46,11 @@ export function betriebBau(szene){
  W.takt.push(dt=>{gd+=dt*.16;const h=Math.sin(W.t*.8)*.05,w=U.k3.value*3;const da=betrieb.paar??U.k2.value;ip.visible=da>.02&&w<.02;if(ip.visible){const s=sanft(0,1,da);ip.scale.setScalar(Math.max(s,.01));ip.position.y=gy+1.05+h;ip.rotation.y=gd*1.6}
   S_.forEach((g,j)=>{const u=sanft(0,1,w-j);g.visible=u>.001;g.position.y=gy+1.62+h+(1-u)*2.6;g.scale.setScalar(misch(.55,1,u));g.rotation.y=gd+(1-u)*1.8})});
  betrieb.gitter=V(gx,gy+1.62,gz);
+ // Gittermodell im Gitterwerk: das Gitter vom Markt noch einmal, kleiner. Es dreht sich langsam. Beim Ansehen (an) dreht man es mit dem Finger und trennt die drei Schichten (auf)
+ const mo=new T.Group(),MS=[0,1,2].map(j=>{const g=lose('gitter'+j);mo.add(g);return g}),mq=new T.Quaternion(),me=new T.Euler(0,0,0,'YXZ');mo.position.set(...i.modell);mo.scale.setScalar(.38);mo.rotation.y=.5;mo.name='Gittermodell';szene.add(mo);let hand=0,weit=0;
+ const md=betrieb.modell={an:false,auf:false,dreh(x,y){hand=3;mo.quaternion.premultiply(mq.setFromAxisAngle(A_.setFromMatrixColumn(W.kamera.matrixWorld,0),y*.009)).premultiply(mq.setFromAxisAngle(HOCH,x*.009))}};
+ W.takt.push(dt=>{if(!(mo.visible=W.kamera.position.distanceTo(mo.position)<34))return;if((hand-=dt)<0)mo.quaternion.premultiply(mq.setFromAxisAngle(HOCH,dt*.22));if(!md.an){me.setFromQuaternion(mo.quaternion);const k=Math.exp(-dt*2);me.x*=k;me.z*=k;mo.quaternion.setFromEuler(me)}
+  weit+=((md.an&&md.auf)-weit)*(1-Math.exp(-dt*3));MS.forEach((g,j)=>g.position.y=(j-1)*.70*weit)});
  // Solebecken fuellt sich, das Boot liegt auf dem unterirdischen Solesee
  const bw=lose('becken_wasser'),bo=lose('boot',[-53.1,11.74,-96.1]);W.takt.push(()=>{const k=U.k4.value;bw.visible=k>.01;bw.position.y=misch(7.9,i.becken[1],sanft(0,1,k));bo.position.y=11.74+Math.sin(W.t*.9)*.012;bo.rotation.set(Math.sin(W.t*.7)*.018,.16+Math.sin(W.t*.23)*.03,Math.sin(W.t*.55+1)*.008)});
  // Feuerschein (gelaende.js, schalenLicht): Es gibt nur einen Ort, deshalb gilt das Feuer, das der Kamera naeher ist. Dazwischen blendet es weich ueber

@@ -7,11 +7,12 @@ import {grenze,stand as standDerSonne} from './licht.js';
 import {loadCore} from './kern.js';
 import {FENSTER} from './fenster.js';
 import {N,sichern,lies,funde,punkte,fundDazu,urne,teamZurueck} from './stand.js';
-import {ALLTAG,TIPP,THEMA,HOCHGRAS} from './orte.js';
+import {ALLTAG,TIPP,THEMA,HOCHGRAS,MODELL} from './orte.js';
 import {O,auftrag,fortschrittZeigen,tafel,tafelZu,rede,warte,punkt,zeichen} from './oberflaeche.js';
 import {hilfe} from './buch.js';
 import {spiel,schau,nahSehen,formen} from './spiel.js';
 import {stadt,wechselSetzen} from './stadt.js';
+import {betrieb} from './betrieb.js';
 import {kapitelSzene,szenenTakt} from './szenen.js';
 import {funken} from './effekte.js';
 import {Ton,leiser} from './ton.js';
@@ -72,7 +73,7 @@ function stadtbild(kap){
 }
 // ---------- Etwas ansprechen ----------
 A.tu=async d=>{
- if(d.art==='alltag')return fund(d);if(d.art==='mon')return stoffmon(d);if(d.art==='truhe')return truhe(d);
+ if(d.art==='alltag')return fund(d);if(d.art==='mon')return stoffmon(d);if(d.art==='truhe')return truhe(d);if(d.art==='modell')return gitterModell(d);
  if(d.text){nahSehen(d);try{await rede(d.name,d.text)}finally{schau(null)}return}
  if(d.f){spiel.S.redet=d.f;d.f.spiele('Explain')}else if(d.art==='schild')nahSehen(d);
  try{B.interact(d.fx,d.fy);await ruhe()}finally{if(d.art==='schild')schau(null)}
@@ -89,6 +90,12 @@ async function stoffmon(d){
 }
 async function truhe(d){
  nahSehen(d);try{Ton.spiel('tuer');d.oeffnen();await warte(650);funken(V(d.pos.x,d.pos.y+.7,d.pos.z));B.chest(d.nr);await ruhe();d.weg=true}finally{schau(null)}
+}
+// ---------- Gittermodell im Gitterwerk: mit dem Finger drehen (spiel.js), Schichten trennen ----------
+async function gitterModell(d){
+ const m=betrieb.modell;m.an=true;nahSehen(d);
+ try{while(await rede(d.name,[m.auf?MODELL.i:MODELL.t],{unter:MODELL.u,bleibt:1,wahl:[[m.auf?'Schichten zusammen':'Schichten trennen','auf'],['Weitergehen','']]})){m.auf=!m.auf;nahSehen(d);Ton.spiel('tick')}}
+ finally{m.an=m.auf=false;O.rede.classList.remove('an');O.hud.classList.add('an');schau(null)}
 }
 // ---------- Alltagsfunde: Gegenstand ansehen, Frage beantworten, sammeln ----------
 async function fund(d){

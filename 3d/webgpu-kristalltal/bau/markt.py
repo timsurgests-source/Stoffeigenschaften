@@ -221,14 +221,14 @@ def gitterwerk(M,B,b=14.,t=13.):
     T_=B.ab(7.,0,-4.3);M.kasten(T_,-1.5,1.5,.70,.78,-.75,.75,'planken',(1.15,.88,.64),fase=.015,teil=1.);[M.balken(T_.p(x,0,z),T_.p(x,.72,z),.13,.13,tint=(.95,.76,.6)) for x in (-1.3,1.3) for z in (-.6,.6)]    # Werktisch mit dem Gitter, aus dem spaeter Leiti springt
     g=F(T_.p(0,1.36,0),ein(B.u*.92+B.w*.39),UP);gitter(M,g.o,3,.42,.085,.135,stab=.014,f=g);M.kasten(F(T_.p(0,.78,0),g.u,UP),-.55,.55,0,.05,-.55,.55,'planken',(.5,.36,.28),fase=.01);[M.rohr([T_.p(x,.80,.45),T_.p(x+.10,.80,.62)],.014,'eisen',(.6,.6,.62),n=6) for x in (-1.2,-1.1,1.1)]
     for x,n,c,r in ((-1.15,7,NA,.055),(1.10,6,CL,.085)):kiste(M,*T_.p(x,.78,-.35),math.degrees(math.atan2(B.u[0],B.u[2])),.52,.40,.16,('putz',(.3,.25,.2)));[ion(M,T_.p(x-.17+.17*(i%3),.92+.03*(i//6),-.45+.17*(i//3%2)),r,c,10) for i in range(n)]
-    # zwei fertige Gitter auf Sockeln: NaCl links, MgO rechts; ein grosses haengt unter der Decke
+    # zwei Sockel: links schwebt das Kochsalz-Gitter zum Drehen (betrieb.js setzt es hierher), rechts steht MgO
     for x,tk,ta,rk,ra,a,n in ((3.0,NA,CL,.10,.18,.30,'NaCl'),(11.0,MG,OX,.085,.155,.27,'MgO')):
-        S_=B.ab(x,0,-2.6);M.kasten(S_,-.62,.62,0,.80,-.62,.62,'planken',(.70,.50,.36),fase=.02,ohne='v',teil=1.);M.kasten(S_,-.68,.68,.80,.86,-.68,.68,'planken',(1.0,.74,.52),fase=.012);gitter(M,S_.p(0,.88+a+ra,0),3,a,rk,ra,tk,ta,stab=0,f=F(S_.o,ein(B.u*.9+B.w*(.43 if x<7 else -.43)),UP));M.kasten(S_,-.30,.30,.42,.70,.62,.64,'putz',(1.5,1.46,1.36));formel(M,S_,0,.56,n,.15,(.07,.06,.05),.64)
+        S_=B.ab(x,0,-2.6);M.kasten(S_,-.62,.62,0,.80,-.62,.62,'planken',(.70,.50,.36),fase=.02,ohne='v',teil=1.);M.kasten(S_,-.68,.68,.80,.86,-.68,.68,'planken',(1.0,.74,.52),fase=.012);x<7 or gitter(M,S_.p(0,.88+a+ra,0),3,a,rk,ra,tk,ta,stab=0,f=F(S_.o,ein(B.u*.9-B.w*.43),UP));M.kasten(S_,-.30,.30,.42,.70,.62,.64,'putz',(1.5,1.46,1.36));formel(M,S_,0,.56,n,.15,(.07,.06,.05),.64)
     W_1=B.ab(0,0,-d);V=regal(M,W_1,1.0,4.3,1.35,3.05,.36,3,(.72,.54,.40))
     for i,v in enumerate(V[:3]):
         for j in range(5):c,r=((NA,.075),(CL,.12),(MG,.07),(OX,.11),(CA,.085))[(i+j)%5];kiste(M,*W_1.p(1.38+j*.64,v,.18),math.degrees(math.atan2(B.u[0],B.u[2])),.50,.28,.14,('putz',(.3,.25,.2)));[ion(M,W_1.p(1.24+j*.64+.14*k,v+.12,.17),r,c,8) for k in range(3)]
     tafel_hoch(M,W_1,10.2,2.30,3.6,1.45,'Na⁺ + Cl⁻ → NaCl','Mg²⁺ + O²⁻ → MgO','Ca²⁺ + 2 Cl⁻ → CaCl₂');tafel_hoch(M,W_1,7.,2.45,1.7,.62,'+ und − = 0');L=[haengelampe(M,B.p(u,4.1,w),.6) for u,w in ((3.6,-3.6),(10.4,-3.6))];M.trocken=0.
-    return dict(lampen=[B.p(7.+s*3.75,3.0,0) for s in (-1,1)],innen=L,tisch=T_.p(0,1.36,0),K=K)
+    return dict(lampen=[B.p(7.+s*3.75,3.0,0) for s in (-1,1)],innen=L,tisch=T_.p(0,1.36,0),modell=B.p(3.,1.70,-2.6),K=K)
 # ---------- Salzladen ----------
 def salzladen(M,B,b=11.,t=10.):
     tb=(5.5,-.6,2.5,3.45,.45);fe=[(2.05,.85,2.5,2.0,.25),(8.95,.85,2.5,2.0,.25)];TK=np.array(GRUENL)

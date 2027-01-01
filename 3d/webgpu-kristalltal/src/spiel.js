@@ -5,7 +5,7 @@ import {W,U,klemm,misch,sanft} from './welt.js';
 import {hoehe} from './gelaende.js';
 import {frei,steh,sicht,karteLaden} from './karte.js';
 import {Figur,figurenLaden,grosseLaden,figurenTakt,figuren} from './figuren.js';
-import {START,LEUTE,HAEUSER,SCHILDER,TRUHEN,MON,GROSS,ALLTAG,RUTSCHE,EIS,DRINNEN} from './orte.js';
+import {START,LEUTE,HAEUSER,SCHILDER,TRUHEN,MON,GROSS,ALLTAG,RUTSCHE,EIS,DRINNEN,MODELL} from './orte.js';
 import {O,ort,blende,redeWeiter} from './oberflaeche.js';
 import {ZEITEN} from './licht.js';
 import {zeitSetzen} from './himmel.js';
@@ -41,6 +41,7 @@ export async function spielBau(szene,kern){
  for(const m of MON){const i=A.B.mons().find(q=>q.sp===m.sp),f=monFigur(m);f.pos.copy(auf(m.x,m.z));f.dreh=f.grund=Math.random()*6.28;tiere.push(f);dazu({id:m.sp,art:'mon',f,mon:i,selten:m.selten,pos:f.pos,hoehe:f.hoehe,r:m.selten?1.7:3.2,name:f.name===m.sp?i.n:i.evo,tun:'Ansehen'});pruef(m.sp,m.x,m.z)}
  for(const it of ALLTAG){const p=it.p(stadt.info);dazu({id:'fund_'+it.id,art:'alltag',it,pos:V(...p),hoehe:.55,r:it.r||2.2,name:it.n,tun:'Ansehen',auge:.45,kugel:!funde()[it.id]})}
  dazu({id:'rutsche',art:'rutsche',pos:auf(...RUTSCHE.oben),hoehe:1.5,r:2.1,name:'Bergmannsrutsche',tun:'Rutschen'});
+ dazu({id:'modell',art:'modell',it:MODELL,pos:V(...stadt.info.modell),hoehe:.75,r:2,name:MODELL.n,tun:'Drehen',dreh:betrieb.modell?.dreh});
  kugelnBau(szene);tiereBau(held);eingabe();stand();W.takt.unshift(takt);
  effekte.leute=()=>[held,...leute,...tierwelt.kinder,...tierwelt.figuren.filter(f=>f.mund)];effekte.drinnen=p=>DRINNEN.some(([a,b,c,d])=>p.x>a&&p.x<b&&p.z>c&&p.z<d);
 }
@@ -58,7 +59,7 @@ function eingabe(){
  pad.onpointerdown=e=>{halt();pid=e.pointerId;pad.setPointerCapture(pid);lenk(e)};pad.onpointermove=e=>{if(e.pointerId===pid)lenk(e)};pad.onlostpointercapture=pad.onpointercancel=los;
  const c=W.R.domElement,zeig=new Map();let kneif=0,tipp=null;
  c.addEventListener('pointerdown',e=>{if(spiel.fahrt){spiel.fahrt.ende();return}zeig.set(e.pointerId,[e.clientX,e.clientY]);tipp=zeig.size===1?{x:e.clientX,y:e.clientY,t:performance.now()}:null;c.setPointerCapture(e.pointerId);kneif=0});
- c.addEventListener('pointermove',e=>{const p=zeig.get(e.pointerId);if(!p||O.fremd())return;const dx=e.clientX-p[0],dy=e.clientY-p[1];if(tipp&&Math.hypot(e.clientX-tipp.x,e.clientY-tipp.y)<9)return;tipp=null;p[0]=e.clientX;p[1]=e.clientY;if(zeig.size===1){const k=e.pointerType==='touch'?.0056:.0042;S.gier-=dx*k;S.nick=klemm(S.nick+dy*k*.72,-.42,1.25);S.ruhe=1.4}else{const [a,b]=[...zeig.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(kneif)S.weit=klemm(S.weit*kneif/d,2.1,spiel.foto?16:8);kneif=d}});
+ c.addEventListener('pointermove',e=>{const p=zeig.get(e.pointerId);if(!p||O.fremd())return;const dx=e.clientX-p[0],dy=e.clientY-p[1];if(tipp&&Math.hypot(e.clientX-tipp.x,e.clientY-tipp.y)<9)return;tipp=null;p[0]=e.clientX;p[1]=e.clientY;if(blick?.dreh)blick.dreh(dx,dy);else if(zeig.size===1){const k=e.pointerType==='touch'?.0056:.0042;S.gier-=dx*k;S.nick=klemm(S.nick+dy*k*.72,-.42,1.25);S.ruhe=1.4}else{const [a,b]=[...zeig.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(kneif)S.weit=klemm(S.weit*kneif/d,2.1,spiel.foto?16:8);kneif=d}});
  c.addEventListener('pointerup',e=>{if(tipp&&performance.now()-tipp.t<350){if(O.rede.classList.contains('an'))redeWeiter();else if(!O.offen()&&!spiel.foto&&!blick)antippen(e.clientX,e.clientY)}tipp=null});
  for(const n of ['pointerup','pointercancel','lostpointercapture'])c.addEventListener(n,e=>{zeig.delete(e.pointerId);kneif=0});
  c.addEventListener('wheel',e=>{e.preventDefault();if(!O.fremd())S.weit=klemm(S.weit*(1+Math.sign(e.deltaY)*.09),2.1,spiel.foto?16:8)},{passive:false});
@@ -103,7 +104,7 @@ export function fahrt(){
 }
 // Eigene Kameraeinstellung (Schautafel, Stoffmon, kurze Szenen): {p,z,fov}; hart = Schnitt statt Fahrt
 let blick=null,bw=0;const _bp=V(0,0,0),_bz=V(0,0,0);
-export function nahSehen(d){if(d.it?.blick){const [a,b,fov]=d.it.blick(d.pos,stadt.info,betrieb),p=V(...a),z=V(...b);return schau({p,z,fov,ohneHeld:1,tief:p.distanceTo(z)})}const h=held.pos,p=d.pos,r=d.stand?V(d.stand[0]-p.x,0,d.stand[1]-p.z):V(h.x-p.x,0,h.z-p.z);if(r.lengthSq()<.02)r.set(0,0,1);r.normalize();const m=V(p.x,p.y+(d.art==='schild'?d.hoehe*.62:d.art==='truhe'?.45:.05),p.z),w=Math.max(1.3,sicht(m,r,d.it?.r?6.5:d.art==='schild'?d.weit||2.9:2.4)-.15);schau({p:m.clone().addScaledVector(r,w).add(V(r.z*.25*w*.5,d.auge??.25,-r.x*.25*w*.5)),z:m,fov:50,ohneHeld:1,tief:w})}
+export function nahSehen(d){if(d.it?.blick){const [a,b,fov]=d.it.blick(d.pos,stadt.info,betrieb),p=V(...a),z=V(...b);return schau({p,z,fov,ohneHeld:1,tief:p.distanceTo(z),dreh:d.dreh})}const h=held.pos,p=d.pos,r=d.stand?V(d.stand[0]-p.x,0,d.stand[1]-p.z):V(h.x-p.x,0,h.z-p.z);if(r.lengthSq()<.02)r.set(0,0,1);r.normalize();const m=V(p.x,p.y+(d.art==='schild'?d.hoehe*.62:d.art==='truhe'?.45:.05),p.z),w=Math.max(1.3,sicht(m,r,d.it?.r?6.5:d.art==='schild'?d.weit||2.9:2.4)-.15);schau({p:m.clone().addScaledVector(r,w).add(V(r.z*.25*w*.5,d.auge??.25,-r.x*.25*w*.5)),z:m,fov:50,ohneHeld:1,tief:w})}
 export function schau(b,hart=false){if(b){if(!blick||hart){_bp.copy(b.p);_bz.copy(b.z)}blick=b;if(hart){bw=1;B.neustart?.()}}else{blick=null;if(hart){bw=0;augeDa=false;B.neustart?.()}}}
 // ---------- Takt ----------
 const auge=V(0,0,0);let augeDa=false;

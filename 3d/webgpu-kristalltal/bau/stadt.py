@@ -42,7 +42,7 @@ q=F(f.p(12.6,.02,-1.5),f.u,UP);tisch(M,q,1.3,.7,.84,(1.0,.80,.62));INFO['eindamp
 S,N_,R=seiten(f,b,t);hs.holzstapel(M,F(S.p(0,0,.10),S.u,UP),3.0,11.5,1.9);hs.holzstapel(M,F(R.p(0,0,.10),R.u,UP),2.,7.,1.5);rundschlot(M,auf(KAMIN[0],KAMIN[1],-.2),KAMIN[3],KAMIN[2],.86);wehe(M,N_,.6,t-.6,1.2,.6,.05)
 # ---------- Osten: Waagehaus, Gitterwerk ----------
 M=teil('waagehaus',6);f,b,t=front('waagehaus');q=waagehaus(M,f);TUER['waagehaus']=tuer_(f,q['tuer']);wandlampen(M,f,q['lampen'],.8);INFO['waage']=ru(q['waage']);sitz(*f.p(b/2,q['K']['first']+.3,-t/2))
-M=teil('gitterwerk',61);f,b,t=front('gitterwerk');GW=f;q=gitterwerk(M,f);TUER['gitterwerk']=tuer_(f,b/2);wandlampen(M,f,q['lampen'],.9);licht(q['innen'],1.2);INFO['gittertisch']=ru(q['tisch'])
+M=teil('gitterwerk',61);f,b,t=front('gitterwerk');GW=f;q=gitterwerk(M,f);TUER['gitterwerk']=tuer_(f,b/2);wandlampen(M,f,q['lampen'],.9);licht(q['innen'],1.2);INFO['gittertisch']=ru(q['tisch']);INFO['modell']=ru(q['modell'])
 # ---------- Sueden: Salzladen, Gasthof ----------
 M=teil('salzladen',7);f,b,t=front('salzladen');q=salzladen(M,f);wandlampen(M,f,q['lampen'],.8);licht(q['innen'],1.1);FUND.update({k:ru(q[k]) for k in ('etikett','kristall','schmelz')});sitz(*f.p(b/2,q['K']['first']+.3,-t/2))
 M=teil('gasthof',71);f,b,t=front('s1');q=gasthof(M,f);wandlampen(M,f,q['lampen'],.8)

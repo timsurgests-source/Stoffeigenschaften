@@ -22,6 +22,10 @@ export const MON=[
  {sp:'katio',x:1.5,z:-86,r:2.4,art:'schweb',h:.16,s:.92},{sp:'anio',x:17,z:-84.5,r:2.4,art:'schweb',h:.12,s:.86},{sp:'gitti',x:14.5,z:-96,r:2.2,art:'huepf',s:.9},
  {sp:'leiti',x:17.6,z:9.2,r:.6,art:'huepf',s:.8,selten:1},{sp:'halitor',x:-4.4,z:-15.4,r:.6,art:'schweb',h:.24,s:1.05,selten:1},
 ];
+// Gittermodell zum Drehen im Gitterwerk (betrieb.js): Name, kleine Zeile, Text, Text bei getrennten Schichten, Blick (Kamera, Ziel, Oeffnungswinkel)
+export const MODELL={n:'Kochsalz-Gitter',u:'Ziehen dreht das Modell',t:'So sind die Ionen im Kochsalz geordnet: Kleine Natrium-Ionen Na⁺ (violett) und große Chlorid-Ionen Cl⁻ (grün) wechseln sich in allen drei Richtungen ab.',
+ i:'Such das Na⁺ genau in der Mitte: Vier Cl⁻ liegen in seiner Schicht daneben, eins liegt darüber und eins darunter. Im Kristall hat jedes Ion 6 Nachbarn mit entgegengesetzter Ladung.',
+ blick:(p,_,b)=>{const auf=b.modell.auf,hoch=innerWidth<innerHeight,D=(hoch?3:2.5)*(auf?1.34:1),n=auf?.50:.26,w=D*Math.cos(n);return [[p.x-.56*w,p.y+D*Math.sin(n),p.z+.83*w],[p.x,p.y-D*(hoch?.19:auf?.15:.13),p.z],46]}};
 export const IMWEG=[];                                          // was der Begegnungskamera im Weg steht, ohne auf der Laufkarte zu sein (x, z, Halbmesser)
 export const GROSS={wuerfli:'wuerfelix',solix:'solimar',streuli:'streumax',katio:'kationix',anio:'anionix',gitti:'gittaron',leiti:'leitron',halitor:'halitron'};   // Form ab Stufe 3
 // Kristallfelder: hier begegnen einem wilde Stoffmon (Mitte und Radius wie in bau/plan.py). z = Salzkaverne, k = Bergwerk (Kennzeichen der Felder im 2D-Spiel)
