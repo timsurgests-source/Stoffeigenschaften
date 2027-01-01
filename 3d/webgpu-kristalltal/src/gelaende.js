@@ -1,6 +1,6 @@
 // Gelaende: Hoehen, Netz, Bodenmaterial (Schnee, Eis, Pflaster unter Schnee, Fels in Baendern), Berge rundum
 import * as T from 'three/webgpu';
-import {Fn,If,fract,floor,hash,pow,vec2,vec3,vec4,float,int,texture,mix,max,min,dot,smoothstep,clamp,positionWorld,normalize,dFdx,dFdy,cameraViewMatrix,cameraPosition,select,step,sin,cos,length,abs,varying,struct,attribute,normalWorldGeometry,specularColor,specularColorBlended,specularF90} from 'three/tsl';
+import {Fn,If,fract,floor,hash,pow,vec2,vec3,vec4,float,int,texture,mix,max,min,dot,smoothstep,clamp,positionWorld,normalize,dFdx,dFdy,cameraViewMatrix,cameraPosition,select,step,sin,cos,length,abs,varying,struct,attribute,normalWorldGeometry,specularColor,specularColorBlended,specularF90,cross} from 'three/tsl';
 import {U,sonneAuf,lade,entpacke} from './welt.js';
 import {teilen} from './netze.js';
 import {S,nPack} from './schichten.js';
@@ -98,7 +98,9 @@ export function boden(p,basisN,opt={}){
  const ufer=kiesel.mul(smoothstep(2.9,2.3,p.y)),K=pfuetzenMaske(p,basisN.y,h,pfl.mul(geraeumt(xz)).mul(k.oneMinus()),weg,gross,fein),pf=K.pf.toVar(),nassheit=max(ufer.mul(.9),K.nass).toVar();
  c.mulAssign(mix(1,.50,nassheit));r.assign(mix(r,r.mul(.42),nassheit));c.mulAssign(mix(1,.80,pf));r.assign(mix(r,.62,pf));
  If(weiss.greaterThan(.3).and(fern.lessThan(26)),()=>{c.addAssign(vec3(9.,9.3,10.).mul(glitzern(p,D.div(fern),fern)).mul(weiss))});
- return {c,r:clamp(r,.03,1),n:N2,h,pfuetze:pf,nass:nassheit,wiese:weiss,glut:vec3(0)};
+ // Das Eis auf dem See ist im Gelaende eine Wand bis zum Grund. Unter Wasser bleibt sie dunkel und matt, so sieht man nur eine duenne Platte
+ const q=cross(gx,gy).toVar(),unten=smoothstep(.90,.70,abs(q.y).div(length(q).add(1e-12))).mul(smoothstep(2.14,1.90,p.y)).toVar();c.mulAssign(mix(1,.04,unten));r.assign(mix(r,1,unten));
+ return {c,r:clamp(r,.03,1),n:N2,h,pfuetze:pf,nass:nassheit,wiese:max(weiss,unten.mul(1.8)),glut:vec3(0)};   // wiese 1,8: gar kein Glanz (siehe setupSpecular)
 }
 export function basisNormale(p){const n=G.normale.sample(p.xz.add(HW+.25).div(HW*2+.5)).rg.mul(2).sub(1);return vec3(n.x,n.x.mul(n.x).add(n.y.mul(n.y)).oneMinus().max(.0025).sqrt(),n.y)}
 export const LAMPE=vec3(30,16.5,6.6);           // Farbe x Staerke des Laternenlichts

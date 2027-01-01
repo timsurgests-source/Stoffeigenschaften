@@ -49,6 +49,7 @@ Diese Datei reicht, um in einem neuen Chat weiterzumachen. Gearbeitet wird nur i
 - **Tiere bauen:** `bash bau/neu.sh "$PWD" tiere`. Alle Figuren zusammen dürfen höchstens 2048 Knochen haben (`PLATZ` in `src/figuren.js`), `rundum.js` meldet den Stand.
 - **Ton bauen:** Aufnahmen holen `python3 -I bau/klang.py hol klang_roh`, schneiden `./bl/bin/python bau/klang.py bau klang_roh fertig/klang`, nach `assets/klang/` kopieren. Fehlt ein Name aus `GERAEUSCHE` in `klang.json`, bleibt nur dieser Klang still.
 - **Oberflächen neu:** `NUR=weg ./bl/bin/python bau/schichten.py`, danach `node ktx.mjs bau/auftrag_bilder.json 0/3` (auch `1/3`, `2/3`). Nummern ohne eigene Datei kommen aus dem Salzhafen.
+- **Eis auf dem See** ist im Gelände eine Wand bis zum Seegrund. `boden` in `src/gelaende.js` macht sie unter Wasser dunkel und matt (`unten`), sonst leuchtet sie türkis.
 - **Nie zwei Flächen genau aufeinander legen**, mindestens 1 cm Abstand, sonst flimmern sie.
 - Die Lichtberechnung der Stadt würfelt bei jedem Bau ein wenig. Zwei Bauten sind deshalb nie Byte für Byte gleich.
 - In Szenen `danach.push(…)` für alles, was im Dunkeln zurückgesetzt wird. Wer der Kamera im Weg steht, wird für die Einstellung unsichtbar.
