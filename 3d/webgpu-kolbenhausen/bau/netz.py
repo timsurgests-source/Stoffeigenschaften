@@ -6,7 +6,7 @@ import mapbox_earcut as ec
 _S=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'schichten.json')))['schichten']
 ID={s['name']:i for i,s in enumerate(_S)};METER=[s['meter'] for s in _S]
 GLAS,LAMPE,WASSER=1,2,4        # Sonderwerte (extra)
-STAHL=dict(stahl=15,stahl_neu=16)   # gestrichener Stahl in jeder Farbe (stadt.js): stahl mit Rostflecken aus der Schicht rost, stahl_neu frisch lackiert
+STAHL=dict(stahl=15,stahl_neu=16)   # gestrichener Stahl in jeder Farbe (stadt.js): stahl mit Rostflecken aus der Schicht eisen, stahl_neu frisch lackiert
 v3=lambda *a:np.array(a,float)
 def ein(v):v=np.asarray(v,float);return v/max(1e-9,math.sqrt(v.dot(v)))
 def kr3(a,b):a0,a1,a2=a;b0,b1,b2=b;return np.array((a1*b2-a2*b1,a2*b0-a0*b2,a0*b1-a1*b0),float)   # Kreuzprodukt zweier einzelner Vektoren (np.cross ist dafuer sehr langsam)
@@ -23,7 +23,7 @@ class Netz:
     def add(s,P,N,UV,I,layer,tint=(1,1,1),extra=0):
         P=np.asarray(P,float);k=len(P);N=np.asarray(N,float);N=np.broadcast_to(N,(k,3)) if N.ndim==1 else N
         if not np.any(UV):a=ein(kr3((0,1,0) if abs(N[0][1])<.9 else (0,0,1),N[0]));UV=np.c_[P@a,-(P@kr3(N[0],a))]   # ohne Musterkoordinaten wuerfelt die Grafikkarte das Licht aus
-        if isinstance(layer,str) and layer in STAHL:extra=STAHL[layer] if np.isscalar(extra) and not extra else extra;layer='rost';UV=np.asarray(UV,float)+((s.n*.6180339)%9,(s.n*.4142135)%9)   # jedes Teil an einer anderen Stelle des Musters
+        if isinstance(layer,str) and layer in STAHL:extra=STAHL[layer] if np.isscalar(extra) and not extra else extra;layer='eisen';UV=np.asarray(UV,float)+((s.n*.6180339)%9,(s.n*.4142135)%9)   # jedes Teil an einer anderen Stelle des Musters
         s.P.append(P);s.N.append(N);s.UV.append(np.asarray(UV,float));s.L.append(np.full(k,ID[layer] if isinstance(layer,str) else layer));s.T.append(np.broadcast_to(np.asarray(tint,float),(k,3)));s.X.append(np.full(k,extra) if np.isscalar(extra) else extra);s.I.append(np.asarray(I).reshape(-1,3)+s.n);s.n+=k
     def quad(s,a,b,c,d,layer,tint=(1,1,1),uv=None,extra=0,teil=0,off=None): # a unten links, b unten rechts, c oben rechts, d oben links (von aussen)
         a,b,c,d=(q.tolist() if hasattr(q,'tolist') else [float(x) for x in q] for q in (a,b,c,d));ux,uy,uz=b[0]-a[0],b[1]-a[1],b[2]-a[2];vx,vy,vz=d[0]-a[0],d[1]-a[1],d[2]-a[2];nx,ny,nz=uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx;l=math.sqrt(nx*nx+ny*ny+nz*nz)

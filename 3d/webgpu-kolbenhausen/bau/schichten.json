@@ -11,7 +11,7 @@
  {"name": "sinter", "quelle": "rock_boulder_dry", "meter": 3.0},
  {"name": "putz_alt", "quelle": "yellow_plaster", "meter": 3.0},
  {"name": "putz", "quelle": "", "meter": 2.0},
- {"name": "dachziegel", "quelle": "clay_roof_tiles_02", "meter": 2.0},
+ {"name": "dachziegel", "quelle": "clay_roof_tiles_02", "meter": 4.0},
  {"name": "lavastein", "quelle": "rock_wall_17", "meter": 2.2},
  {"name": "kacheln", "quelle": "eigen", "meter": 1.2},
  {"name": "balken", "quelle": "", "meter": 0.9},
