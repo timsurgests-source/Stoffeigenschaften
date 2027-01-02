@@ -5,9 +5,10 @@ const io=new NodeIO().registerExtensions(ALL_EXTENSIONS);fs.mkdirSync('scan_roh'
 // name: [Quelle, Filter auf Material/Knoten, Zieldreiecke, Fehler (Anteil), Gewicht uv]
 const L=process.env.LISTE?JSON.parse(fs.readFileSync(process.env.LISTE)).map(([a,b,c,d,e])=>[a,b,new RegExp(c),d,e]):[
  ['stumpf','tree_stump_01',/./,620,.08],['totholz','dead_tree_trunk_02',/./,820,.06],['block1','rock_09',/./,300,.12],['block2','rock_07',/./,360,.12],['block3','namaqualand_boulder_02',/./,460,.12],
- ['fels5','coast_rocks_05',/./,420,.12],['fels3','coast_land_rocks_03',/./,500,.13],['felswand','namaqualand_cliff_02',/./,1500,.12],['rundling','boulder_01',/./,420,.12],
- ['kiste1','wooden_crate_01',/./,320,.06],['kiste2','wooden_crate_02',/./,320,.06],['hydrant','fire_hydrant',/^fire_hydrant @(?!.*chain)/,760,.05],['kasten','planter_box_01',/./,200,.06],
- ['fass3','barrel_03',/./,520,.05],['schweisswagen','portable_welding_cart',/./,1900,.05],['bohrer','old_drill_press',/./,1700,.05],['schraubstock','bench_vice_01',/./,900,.05],['felge','rusted_wheel_rim_01',/./,420,.05],
+ ['fels5','coast_rocks_05',/./,420,.12],['fels3','coast_land_rocks_03',/./,500,.13],['rundling','boulder_01',/./,420,.12],
+ ['kiste1','wooden_crate_01',/./,320,.06],['kiste2','wooden_crate_02',/./,320,.06],['fass3','barrel_03',/./,520,.05],
+ ['korb','wicker_basket_01',/./,700,.05],['giesskanne','watering_can_metal_01',/./,700,.05],['holzeimer','wooden_bucket_02',/./,620,.05],['besen','wooden_broom',/./,520,.05],
+ ['vase','antique_ceramic_vase_01',/./,460,.04],['katzenstein','concrete_cat_statue',/./,900,.05],['weinfass','wine_barrel_01',/./,700,.05],['krug','jug_01',/./,460,.04],
 ];
 const nur=process.argv.slice(2);
 for(const [name,q,f,ziel,err] of L){if(nur.length&&!nur.includes(name))continue;
@@ -19,7 +20,7 @@ for(const [name,q,f,ziel,err] of L){if(nur.length&&!nur.includes(name))continue;
  if(!n){console.log(name,'nichts gefunden');continue}
  let pos=new Float32Array(P),at=new Float32Array(n*5),ind=new Uint32Array(I);for(let i=0;i<n;i++){at[i*5]=N[i*3];at[i*5+1]=N[i*3+1];at[i*5+2]=N[i*3+2];at[i*5+3]=U[i*2];at[i*5+4]=U[i*2+1]}
  const roh=ind.length/3;let [r,e]=M.simplifyWithAttributes(ind,pos,3,at,5,[.35,.35,.35,1.2,1.2],null,ziel*3,err,[]);let art='';
- if(r.length/3>ziel*1.25){const q2=M.simplifyWithAttributes(ind,pos,3,at,5,[.15,.15,.15,1,1],null,ziel*3,err*4,/fass|fels|block|rundling|wagen|bohrer|schraub|felge/.test(name)?['Prune','Permissive']:['Prune']);if(q2[0].length<r.length){[r,e]=q2;art=' (nachgiebig)'}}
+ if(r.length/3>ziel*1.25){const q2=M.simplifyWithAttributes(ind,pos,3,at,5,[.15,.15,.15,1,1],null,ziel*3,err*4,/fass|fels|block|rundling|korb|kanne|eimer|besen|katze/.test(name)?['Prune','Permissive']:['Prune']);if(q2[0].length<r.length){[r,e]=q2;art=' (nachgiebig)'}}
  const um=new Map(),ids=[],o=new Uint32Array(r.length);r.forEach((v,i)=>{if(!um.has(v)){um.set(v,ids.length);ids.push(v)}o[i]=um.get(v)});
  const F=new Float32Array(ids.length*8);const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];ids.forEach((v,i)=>{for(let k=0;k<3;k++){F[i*8+k]=pos[v*3+k];F[i*8+3+k]=N[v*3+k];lo[k]=Math.min(lo[k],pos[v*3+k]);hi[k]=Math.max(hi[k],pos[v*3+k])}F[i*8+6]=U[v*2];F[i*8+7]=U[v*2+1]});
  fs.writeFileSync(`scan_roh/${name}.bin`,Buffer.concat([Buffer.from(F.buffer),Buffer.from(o.buffer)]));fs.writeFileSync(`scan_roh/${name}.json`,JSON.stringify({nv:ids.length,ni:o.length,lo,hi,quelle:q}));

@@ -1,6 +1,6 @@
 // Was fliesst: Bach mit Wasserfall, See, Meer und Lava; dazu die Spiegelungen: im Bild (Strahl) und fuer den See aus einem Wuerfelbild der Umgebung
 import * as T from 'three/webgpu';
-import {Fn,If,Loop,Break,vec2,vec3,vec4,float,texture,cubeTexture,uniform,mix,max,min,dot,smoothstep,clamp,exp,pow,normalize,reflect,length,abs,fract,sin,positionLocal,positionWorld,positionView,positionPrevious,cameraPosition,cameraViewMatrix,cameraProjectionMatrix,cameraNear,cameraFar,screenUV,screenSize,screenCoordinate,interleavedGradientNoise,viewportTexture,viewportDepthTexture,varying,struct,select,attribute,depthToViewZ} from 'three/tsl';
+import {Discard,Fn,If,Loop,Break,vec2,vec3,vec4,float,texture,cubeTexture,uniform,mix,max,min,dot,smoothstep,clamp,exp,pow,normalize,reflect,length,abs,fract,sin,positionLocal,positionWorld,positionView,positionPrevious,cameraPosition,cameraViewMatrix,cameraProjectionMatrix,cameraNear,cameraFar,screenUV,screenSize,screenCoordinate,interleavedGradientNoise,viewportTexture,viewportDepthTexture,varying,struct,select,attribute,depthToViewZ} from 'three/tsl';
 import {W,U,lade,entpacke} from './welt.js';
 import {himmelGrob,himmelFarbe} from './himmel.js';
 import {G,LAMPE,bodenSchatten} from './gelaende.js';
@@ -90,7 +90,8 @@ export async function wasserBau(szene){
  const vF=varying(attribute('fluss','vec4'),'vFluss'),vA=varying(attribute('art','vec3'),'vFlussArt'),grund=xz=>G.hoeheT.sample(xz.add(128.25).div(256.5)).level(0).r;
  const bild=(t,s,dv,takt)=>{const a=fract(U.zeit.div(takt)),b=fract(a.add(.5)),w=abs(a.mul(2).sub(1)),q=k=>t.sample(s.sub(vec2(0,dv.mul(k.sub(.5)).mul(takt))));return mix(q(a),q(b).add(0),w)};    // zwei versetzte Phasen: das Muster fliesst, ohne sich zu verzerren
  const e=Fn(()=>{
-  const P=positionWorld,xz=P.xz,V=normalize(P.sub(cameraPosition)).toVar(),dist=length(P.sub(cameraPosition)).toVar(),t=normalize(vF.xy).toVar(),s=vec2(vF.z,vF.w),v=vA.x,tief=P.y.sub(grund(xz)).max(0).toVar();
+  const P=positionWorld,xz=P.xz,V=normalize(P.sub(cameraPosition)).toVar(),dist=length(P.sub(cameraPosition)).toVar(),t=normalize(vF.xy).toVar(),s=vec2(vF.z,vF.w),v=vA.x,unten_=smoothstep(7.06,7.42,P.y).toVar();Discard(P.y.lessThan(S.r.sample(xz.mul(.11)).r.mul(.11).add(6.985)));   // unten_: am See laufen Schaum und Kraeusel aus, der Rand des Bachs ist unregelmaessig
+  const tief=P.y.sub(grund(xz)).max(0).toVar();
   const a=bild(KR,s.mul(vec2(1,.55)).mul(1/3.4),v.mul(.55/3.4),2.6).toVar(),b=bild(KR,s.mul(vec2(1.25,.52)).mul(1/1.15).add(.3),v.mul(.62/1.15),1.4).toVar(),ruhig=smoothstep(.12,.8,v).mul(.8).add(.2),k=ruhig.mul(smoothstep(0,.35,tief).mul(.6).add(.4)).toVar(),nn=a.xy.sub(.5).mul(.40).add(b.xy.sub(.5).mul(.30)).mul(k).mul(mix(1,.42,smoothstep(8,45,dist))).toVar();
   const sl=vec2(t.y.negate(),t.x).mul(nn.x).add(t.mul(nn.y)).toVar(),N=normalize(vec3(sl.x.negate(),1,sl.y.negate())).toVar(),rauh=clamp(k.mul(.10).add(smoothstep(12,70,dist).mul(.16)).add(.05),.05,.4).toVar();
   const Rf=reflect(V,N).toVar();Rf.y.assign(abs(Rf.y).add(.02));Rf.assign(normalize(Rf));const co=clamp(dot(N,V.negate()),.02,1),F=float(.02).add(float(.98).mul(pow(float(1).sub(co),5))).toVar();
@@ -101,7 +102,7 @@ export async function wasserBau(szene){
   const unten=SZ.sample(uB).level(0).rgb,dl=exp(vec3(.95,.42,.36).mul(weg).negate()).toVar(),so=U.sonne,licht=U.sonneFarbe.mul(so.y.max(0).mul(.35).add(.03)).add(himmelGrob(vec3(0,1,0)).mul(2.2)).toVar(),la=bodenSchatten(P).g.toVar();licht.addAssign(LAMPE.mul(la.mul(la)).mul(U.lampen).mul(1.4));
   const streu=vec3(.012,.030,.030).mul(licht),koerper=unten.mul(dl).add(streu.mul(float(1).sub(dl))).toVar();
   const f1=bild(schaumT,s.mul(vec2(1,.62)).mul(.42),v.mul(.62*.42),2.2).toVar(),f2=bild(schaumT,s.mul(vec2(1.3,.8)).mul(1.15).add(.4),v.mul(.92),1.1).toVar(),ff=f1.r.mul(.6).add(f2.g.mul(.4)).toVar();
-  const kante=smoothstep(.30,.0,weg).mul(.62).mul(smoothstep(.2,1.,v).mul(.8).add(.2)),strom=smoothstep(.55,.95,a.z.mul(.6).add(b.z.mul(.4))).mul(smoothstep(.7,1.9,v)).mul(.5),sm=clamp(vA.y.add(kante).add(strom),0,1).toVar(),sch=smoothstep(float(1).sub(sm).mul(.92).add(.06),float(1).sub(sm).mul(.92).add(.40),ff).mul(smoothstep(0,.15,sm)).toVar();
+  const kante=smoothstep(.30,.0,weg).mul(.62).mul(smoothstep(.2,1.,v).mul(.8).add(.2)),strom=smoothstep(.55,.95,a.z.mul(.6).add(b.z.mul(.4))).mul(smoothstep(.7,1.9,v)).mul(.5),sm=clamp(vA.y.add(kante).add(strom),0,1).mul(unten_).toVar(),sch=smoothstep(float(1).sub(sm).mul(.92).add(.06),float(1).sub(sm).mul(.92).add(.40),ff).mul(smoothstep(0,.15,sm)).toVar();
   return Erg(mix(koerper.mul(float(1).sub(F)).add(him.mul(F)),licht.mul(ff.mul(.20).add(.085)),sch.mul(.84)).mul(wasser.hell),N,mix(rauh,.8,sch));
  })().toVar();
  m.emissiveNode=e.get('licht');m.normalNode=normalize(cameraViewMatrix.mul(vec4(e.get('n'),0)).xyz);m.roughnessNode=e.get('r');m.colorNode=vec3(0);

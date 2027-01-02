@@ -43,7 +43,7 @@ def labor(M,B,b=19.,t=14.):
     # Mittelbau mit Giebel
     C=B.ab(0,0,vor);m=(a+c)/2;br=c-a;th=8.15;gi=1.95;o=[dict(u=m,v=.36,b=2.05,h=2.95,s=1.02,art='t'),dict(u=m,v=4.55,b=3.7,h=3.35,s=1.85,art='g',n=16,spr=(6,3),licht=LI)]
     W(C,Polygon([(a,-.6),(c,-.6),(c,th),(a,th)]),o,raster=.95)
-    for f,l in ((F(C.p(a,0,0),-B.w,UP) if 0 else F(C.p(a,0,-vor-4.),B.w,UP),0),(F(C.p(c,0,0),-B.w,UP),1)):M.flaeche(f,Box(0,-.6,vor+4.,th),'putz_alt',pz,raster=1.5,off=M.off)
+    for f,l in ((F(C.p(a,0,-vor-4.),B.w,UP),0),(F(C.p(c,0,0),-B.w,UP),1)):M.flaeche(f,Box(0,-.6,vor+4.,th),'putz_alt',pz,raster=1.5,off=M.off)
     gesims(M,C.ab(0,th-.40,0),[(a,-vor-4.),(a,0),(c,0),(c,-vor-4.)][::1],KRANZ,ton=ra,zu=False);g=Polygon([(a,th),(c,th),(m,th+gi)]);M.flaeche(C,g,'putz_alt',pz,raster=1.,off=M.off,w=-.10)
     em=C.ab(m,th+.78,-.10);M.dreh(em.o,[(.56,0),(.56,.05),(.49,.08),(.47,.04)],28,'quader',ra,achse=em.w);M.flaeche(em,kreis(0,0,.47),'putz',BLAUS,raster=9,w=.03,extra=LACK);M.flaeche(em,Polygon([(-.25,-.27),(.25,-.27),(.07,.06),(.07,.24),(.10,.28),(-.10,.28),(-.07,.24),(-.07,.06)]),'putz',(1.6,1.6,1.55),raster=9,w=.045,extra=LACK);M.flaeche(em,Polygon([(-.215,-.24),(.215,-.24),(.115,-.07),(-.115,-.07)]),'putz',(.12,1.3,1.3),raster=9,w=.05,extra=LACK)
     fl=satteldach(M,C.p(a,th,0),-B.w,B.u,t+vor-2.2,br,gi,'dachziegel',ue=.38,og=(.34,.1),walm=(0,0),sparren=(0,0),dick=.11,raster=1.2)
@@ -63,7 +63,7 @@ def labor(M,B,b=19.,t=14.):
             if f.o[0]>B.p(c+.55,0,0)[0] or d@B.w<-.2:turmfenster(M,f,.92,h_,ra,licht=LI if y0<2 else None)
     # Gesimse, Ecksteine, Sockel, Daecher
     P=[(c-.3,-t),(0,-t),(0,0),(a,0)];P=[(b,-t+so),(b,-t),(0,-t),(0,0),(a,0)][::1]
-    for v,pr in ((eg-.08,GURT),(tr-.37,KRANZ)):gesims(M,B.ab(0,v,0),P[::1] if 0 else [(0,0),(a,0)],pr,ton=ra,zu=False);gesims(M,B.ab(0,v,0),[(b,-tw*0-t+so),(b,-t),(0,-t),(0,0)],pr,ton=ra,zu=False)
+    for v,pr in ((eg-.08,GURT),(tr-.37,KRANZ)):gesims(M,B.ab(0,v,0),[(0,0),(a,0)],pr,ton=ra,zu=False);gesims(M,B.ab(0,v,0),[(b,-tw*0-t+so),(b,-t),(0,-t),(0,0)],pr,ton=ra,zu=False)
     for f,x0,x1,l_ in ((B,-.055,a,[]),(N_,-.055,t+.055,[]),(R,-.055,b+.055,[bogen(9.5,-1,1.64,3.7)]),(S,t-so,t+.055,[]),(C,a-.055,c+.055,[bogen(m,-1,2.4,4.4)])):
         p=Box(x0,-.7,x1,.80);p=p.difference(unary_union(l_)) if l_ else p
         for g in (p.geoms if hasattr(p,'geoms') else [p]):platte(M,f,g,0,.055,'lavastein',(1,1,1),rueck=False,raster=1.3);q=g.bounds;M.kasten(f,q[0],q[2],.80,.87,0,.085,'quader',LAVA_*1.2,fase=.015,ohne='w',teil=2.)
@@ -82,7 +82,7 @@ def kuppel(M):                                           # Kupferkuppel mit Spal
     M.dreh((0,0,0),prof[:3],n,'kupfer',PAT*.9);R=lambda p,a:v3(r*math.cos(p)*math.cos(a),.24+r*math.sin(p),r*math.cos(p)*math.sin(a));G=[]
     for i,p in enumerate(np.linspace(0,math.pi/2*.97,15)):
         b_=math.asin(min(.999,w/2/max(r*math.cos(p),.37)));G.append([R(p,a) for a in np.linspace(math.pi/2+b_,math.pi/2+2*math.pi-b_,49)])
-    au.haut(M,G,'kupfer',PAT,mitte=(0,0,0));in_=[[v3(0,.2,0)+(x-v3(0,.2,0))*.975 for x in z] for z in G];au.haut(M,in_,'kupfer',(.25,.22,.20),mitte=(0,50,0)) if 0 else None
+    au.haut(M,G,'kupfer',PAT,mitte=(0,0,0));in_=[[v3(0,.2,0)+(x-v3(0,.2,0))*.975 for x in z] for z in G]
     M.dreh((0,.24,0),[(r*.93*math.cos(t),r*.93*math.sin(t)) for t in np.linspace(0,math.pi/2,10)],30,'putz',(.03,.035,.05))
     for a in np.linspace(math.pi/2+.30,math.pi/2+2*math.pi-.30,13):M.rohr([R(p,a)*v3(1.006,1,1.006) for p in np.linspace(0,math.pi/2*.93,11)],.036,'kupfer',GOLD_,n=5,extra=BLANK)
     for s in (-1,1):K=[v3(s*(w/2+.04),.24+math.sin(p)*(r+.05),math.cos(p)*(r+.05)) for p in np.linspace(0,math.pi/2*1.06,14)];[M.balken(x,y,.11,.13,hoch=ein(x+y),layer='kupfer',tint=MESS,fase=0) for x,y in zip(K,K[1:])]
@@ -154,7 +154,7 @@ def zuhause(M,B,b=12.,t=10.):                             # liefert Orte: regal 
         u,v,w_,h_=f;i_=bogen(u,v+.06,w_-.13,h_-.12);[M.flaeche(B,p.difference(i_),'lack',WEISS,raster=1.2,w=w0,rueck=r) for w0,r in ((-.14,False),(-.20,True))];M.leibung(B,i_,-.14,-.20,'lack',np.array(WEISS)*.8,teil=.8);M.kasten(B,u-.024,u+.024,v+.06,v+h_-.06,-.20,-.14,'lack',WEISS,ohne='vV');M.kasten(B,u-w_/2,u+w_/2,v+h_*.66-.02,v+h_*.66+.02,-.195,-.145,'lack',WEISS,ohne='uU');laeden(M,B,u,v,w_,h_,la);M.kasten(B,u-w_/2-.2,u+w_/2+.2,v-.115,v-.005,-wd,.14,'quader',ra,fase=.02,ohne='w')
     for s in (-1,1):q=F(B.p(6.+s*1.21,0,-.30),-B.w,UP);M.kasten(q,0,1.10,fv+.02,2.05,-.03,.03,'lack',(.13,.40,.95),fase=.012);[M.kasten(q,.12,.98,y0,y1,-.042,.042,'lack',(.15,.46,1.05),fase=.01) for y0,y1 in ((.22,.95),(1.10,1.90))]      # Tuerfluegel stehen offen
     M.kasten(B,4.5,7.5,-.35,fv,-wd,.55,'quader',ra*.90,fase=.025,ohne='v',teil=1.)
-    q=ausleger(M,B,8.05,3.05,.8);platte(M,q,Box(-.40,-.20,.40,.20),-.02,.02,'lack',(.13,.40,.95));beidseits(M,q,lambda g:schrift(M,g,'ZUHAUSE',0,0,.115,'putz',(1.6,1.5,1.3),w=.02,d=.006))
+    q=B.ab(6.,3.27,.02);M.kasten(q,-.62,.62,-.16,.16,0,.03,'putz',(1.6,1.55,1.4),fase=.008);M.kasten(q,-.59,.59,-.13,.13,.03,.034,'putz',(.10,.30,.80),ohne='w');M.kasten(q,-.575,.575,-.115,.115,.034,.038,'putz',(1.6,1.55,1.4));schrift(M,q,'ZUHAUSE',0,0,.14,'putz',(.10,.30,.80),w=.038,d=.006)
     fx=lambda x,v:dict(u=x,v=v,b=1.06,h=1.55,art='f');bt=dict(u=6.,v=eg+.06,b=1.5,h=2.35,art='b',spr=(3,4));W=lambda f,w,oe,**k:wandfeld(M,f,w,oe,pz,ra,la,**k)
     W(B,Box(0,eg,b,tr),[fx(2.45,eg+.90),bt,fx(9.55,eg+.90)]);balkon(M,B,4.55,7.45,eg+.05,ton=ra)
     for f,w in ((N_,t),(S,t),(R,b)):
@@ -167,7 +167,7 @@ def zuhause(M,B,b=12.,t=10.):                             # liefert Orte: regal 
     D=ziegeldach(M,B,b,t,tr,.36,ton=(1,1,1));kamin(M,D['fl'][1].p(D['fl'][1].sg*3.,2.9,0),.85,ton=(1.4,1.2,1.05));verwittern(M,ab,B.o[1],tr,77)
     # Innenraum: Boden aus Kacheln, helle Waende mit blauem Band, Balkendecke
     a0,a1,de=wd,b-wd,3.34;wt=np.array((1.34,1.24,1.04));M.quad(B.p(a0,fv+.004,-.02),B.p(a1,fv+.004,-.02),B.p(a1,fv+.004,-d),B.p(a0,fv+.004,-d),'kacheln',(1.06,.99,.90),uv=[(0,0),(a1-a0,0),(a1-a0,-d),(0,-d)],teil=1.);M.quad(B.p(a0,de,-d),B.p(a1,de,-d),B.p(a1,de,-wd),B.p(a0,de,-wd),'planken',(1.5,1.2,.95),teil=1.2)
-    WN,WS,WB=F(B.p(a1,0,-d),B.w,UP) if 0 else F(B.p(a0,0,-wd),-B.w,UP),F(B.p(a1,0,-d),B.w,UP),B.ab(0,0,-d);lr=((WB,a0,a1),(WN,0,d-wd),(WS,0,d-wd))
+    WN,WS,WB=F(B.p(a0,0,-wd),-B.w,UP),F(B.p(a1,0,-d),B.w,UP),B.ab(0,0,-d);lr=((WB,a0,a1),(WN,0,d-wd),(WS,0,d-wd))
     for f,x0,x1 in lr:M.flaeche(f,Box(x0,fv,x1,de),'putz',wt,raster=.9);M.kasten(f,x0,x1,fv,fv+.14,0,.025,'planken',(.62,.42,.32),ohne='wvuU',teil=1.2);M.flaeche(f,Box(x0,1.18,x1,1.25),'putz',(.10,.34,.72),raster=1.5,w=.003)
     M.flaeche(B,Box(a0,fv,a1,de).difference(unary_union(lo+[tuo])),'putz',wt,raster=1.,w=-wd,rueck=True);[M.balken(B.p(a0,de-.07,-w),B.p(a1,de-.07,-w),.18,.20,tint=(.95,.72,.56)) for w in (1.6,3.2,4.8,6.4)]
     H=(1.25,.92,.66);I=lambda u,w,g=0:dreh_rahmen(B,u,fv,w,g)
@@ -187,7 +187,7 @@ def zuhause(M,B,b=12.,t=10.):                             # liefert Orte: regal 
     q=I(a1-1.05,-5.55,0);M.kasten(q,-.55,.55,.16,.36,-1.35,1.0,'planken',H,fase=.015);[M.kasten(q,-.60,.60,0,h_,w0,w0+.07,'planken',H,fase=.015) for h_,w0 in ((1.05,-1.42),(.62,1.0))];M.kasten(q,-.52,.52,.36,.56,-1.33,.98,'putz',(1.5,1.46,1.36),fase=.05);M.kasten(q,-.40,.40,.55,.70,-1.25,-.85,'putz',(1.6,1.56,1.48),fase=.06);fl=((.80,.16,.10),(.12,.36,.72),(1.3,.78,.16),(.16,.50,.32),(1.45,1.35,1.1))
     for i in range(5):
         for j in range(7):M.kasten(q,-.57+i*.228,-.57+(i+1)*.228,.545+.014*((i+j)%2),.585,-.72+j*.235,-.72+(j+1)*.235,'putz',np.array(fl[(i*2+j*3)%5])*M.rng.uniform(.85,1.1),ohne='vuUwW')
-    for s in (-1,1):g=F(q.p(s*.575,0,-.72 if s>0 else .925),q.w*(1 if s>0 else -1)*-1 if 0 else (q.w*-s),UP);[M.quad(g.p(-j*.235*1.-.235,.30,.0) if 0 else q.p(s*.578,.30,-.72+(j+(s<0))*.235),q.p(s*.578,.30,-.72+(j+(s>0))*.235),q.p(s*.578,.58,-.72+(j+(s>0))*.235),q.p(s*.578,.58,-.72+(j+(s<0))*.235),'putz',np.array(fl[(j*3+(8 if s>0 else 0))%5])*.95) if s<0 else M.quad(q.p(s*.578,.30,-.72+(j+1)*.235),q.p(s*.578,.30,-.72+j*.235),q.p(s*.578,.58,-.72+j*.235),q.p(s*.578,.58,-.72+(j+1)*.235),'putz',np.array(fl[(j*3+8)%5])*.95) for j in range(7)]
+    for s in (-1,1):g=F(q.p(s*.575,0,-.72 if s>0 else .925),(q.w*-s),UP);[M.quad(q.p(s*.578,.30,-.72+(j+(s<0))*.235),q.p(s*.578,.30,-.72+(j+(s>0))*.235),q.p(s*.578,.58,-.72+(j+(s>0))*.235),q.p(s*.578,.58,-.72+(j+(s<0))*.235),'putz',np.array(fl[(j*3+(8 if s>0 else 0))%5])*.95) if s<0 else M.quad(q.p(s*.578,.30,-.72+(j+1)*.235),q.p(s*.578,.30,-.72+j*.235),q.p(s*.578,.58,-.72+j*.235),q.p(s*.578,.58,-.72+(j+1)*.235),'putz',np.array(fl[(j*3+8)%5])*.95) for j in range(7)]
     n=I(a1-2.05,-6.55,0);M.kasten(n,-.24,.24,0,.52,-.22,.22,'planken',H,fase=.012);M.dreh(n.p(0,.52,0),[(.07,0),(.07,.02),(.015,.04),(.015,.22)],12,'kupfer',MESS,extra=BLANK);M.dreh(n.p(0,.70,0),[(.14,0),(.08,.17)],14,'putz',(1.5,1.1,.62),extra=LAMPE);aus.setdefault('lampen',[]).append(n.p(0,.78,0))
     # Schreibtisch am rechten Fenster mit Mikroskop, Buechern und Forscherheft
     q=I(a1-.55,-2.35,-90);tisch(M,q,1.7,.72,.76,(1.3,1.0,.76));buecher(M,q,-.80,-.28,.76,-.34,3);M.kasten(q,.05,.40,.76,.785,-.12,.14,'putz',(.13,.38,.80),fase=.004);m_=q.ab(-.05,.76,-.16);M.kasten(m_,-.07,.07,0,.025,-.09,.07,'eisen',(.3,.3,.32),fase=.008);M.rohr([m_.p(0,.02,-.06),m_.p(0,.16,-.09),m_.p(0,.27,-.05)],.016,'eisen',(.3,.3,.32),n=8);M.dreh(m_.p(0,.13,.03),[(.014,0),(.02,.05),(.022,.18),(.027,.19),(.027,.23),(.018,.235)],12,'kupfer',MESS,achse=ein(UP*.92-m_.w*.38),extra=BLANK);M.kasten(m_,-.05,.05,.085,.095,-.04,.06,'eisen',(.25,.25,.27))

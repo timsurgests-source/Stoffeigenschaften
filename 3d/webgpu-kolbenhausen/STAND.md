@@ -15,11 +15,16 @@ Diese Datei reicht, um in einem neuen Chat weiterzumachen. Gearbeitet wird nur i
 6. **Bäume und Blumen**: `bau/zweige.py` (16 Kacheln), `bau/baeume.py` (23 Pflanzenarten und alle Standorte), `src/baeume.js`, `src/gras.js` (Gras, Mohn, Wiesenblumen).
 7. **Orte**: `src/orte.js` (Leute, Proben, Stoffmon, Truhen, Schilder, Legenden), `bau/karte.py` (Laufkarte; prüft, dass jeder Ort erreichbar ist).
 
+8. **Licht, Schatten, Felsen**: eingerechnetes Licht für die ganze Stadt (`bau/stadt.py` ohne `SCHNELL=1`, etwa 7 Minuten), Schattennetze (`bau/schattennetz.mjs`), Felsen und Gegenstände aus Scans (`bau/kulisse.py`, `bau/scan_tex.py`).
+9. **Regeln und Texte**: `src/regeln.js`, wortgleich mit dem bisherigen Spiel (prüft `node bau/vergleich.mjs`).
+
+Schalter der Geschichte (alle im Bild geprüft): `stadt.info.da` (gefangene Stoffmon), `stadt.info.etappe`, `stadt.setzen(name,fertig)` für `arena fest tropfi brocki voltaro magnetix frosti`, `U.k1 U.k2 U.k4 U.brunnen U.kalk`, `effekte.feuer.value`, `kolben.setzen(n)`, `betrieb.bus.schmuck.visible`.
+
 ## In Arbeit
-- Feinschliff der Stadt: eingerechnetes Licht (`bau/stadt.py` ohne `SCHNELL=1`), Schattennetze, Felsen aus Scans, `bau/neu.sh`.
+- Spielen ohne Kern: `src/stand.js` (Spielstand, derselbe Eintrag wie im bisherigen Kolbenhausen), `src/ablauf.js`, `src/spiel.js`, Figuren für Kolbenhausen.
 
 ## Als Nächstes
-Spielen ohne Kern, Geschichte, Labor, Stoffmon, Leben und Ton, Prüfen. Solange das fehlt, läuft die Seite nur mit `?ohne=scan,spiel`.
+Geschichte, Labor, Stoffmon, Leben und Ton, Prüfen. Solange das Spiel fehlt, läuft die Seite nur mit `?ohne=spiel`. `bau/neu.sh` und die Liste in `bau/hole.py` müssen noch auf Kolbenhausen umgestellt werden.
 
 ## Entscheidungen
 - Der Lageplan folgt Teil C des Auftrags. Vulkan und Schneeberge stehen weiter weg und sind größer als dort, vom Platz aus sieht man sie gleich groß, aber natürlicher.

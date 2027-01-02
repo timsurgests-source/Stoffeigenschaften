@@ -64,7 +64,7 @@ def erzwagen(M,f,voll=True):                                                    
     c=np.array((.33,.12,.075));[M.kasten(f,-.98,.98,.40,.52,s*.36-.05,s*.36+.05,'eisen',(.36,.33,.32)) for s in (-1,1)];[M.kasten(f,s*.98-.05,s*.98+.05,.34,.56,-.50,.50,'eisen',(.36,.33,.32),fase=.01) for s in (-1,1)];[M.dreh(f.p(s*1.03,.46,0),[(0,0),(.05,0),(.05,.08),(.12,.09),(.12,.12),(0,.13)],12,'eisen',(.4,.38,.38),achse=f.u*s) for s in (-1,1)]
     for u in (-.55,.55):[M.dreh(f.p(u,.24,s*.33),[(0,0),(.26,0),(.26,.03),(.235,.035),(.235,.09),(.19,.09),(.17,.05),(0,.06)],16,'eisen',(.52,.48,.46),achse=f.w*s) for s in (-1,1)];M.rohr([f.p(u,.24,-.34),f.p(u,.24,.34)],.04,'eisen',EIS,n=6)
     pr=[(-.70,1.30),(-.62,.92),(-.28,.60),(.28,.60),(.62,.92),(.70,1.30)]
-    for (a,b),(d,e) in zip(pr,pr[1:]):M.quad(f.p(.92,b,a),f.p(-.92,b,a),f.p(-.92,e,d),f.p(.92,e,d),'stahl',c,teil=.9) if 0 else M.quad(f.p(-.92,b,a),f.p(.92,b,a),f.p(.92,e,d),f.p(-.92,e,d),'stahl',c*.55,teil=.9);M.quad(f.p(.92,b,a),f.p(-.92,b,a),f.p(-.92,e,d),f.p(.92,e,d),'stahl',c,teil=.9)
+    for (a,b),(d,e) in zip(pr,pr[1:]):M.quad(f.p(-.92,b,a),f.p(.92,b,a),f.p(.92,e,d),f.p(-.92,e,d),'stahl',c*.55,teil=.9);M.quad(f.p(.92,b,a),f.p(-.92,b,a),f.p(-.92,e,d),f.p(.92,e,d),'stahl',c,teil=.9)
     for s in (-1,1):q=F(f.p(s*.92,0,0),f.w*-s,UP);p=Polygon([(z*-s,y) for z,y in pr]);p=p if p.exterior.is_ccw else Polygon(list(p.exterior.coords)[::-1]);M.flaeche(q,p,'stahl',c,raster=1.5,w=.012);M.flaeche(q,p,'stahl',c*.55,raster=1.5,w=-.012,rueck=True);[M.balken(f.p(s*.95,.52,z),f.p(s*.95,1.22,z*1.9),.06,.05,hoch=f.u,layer='eisen',tint=EIS,fase=0) for z in (-.30,.30)]
     [M.rohr([f.p(-.95,1.30,s*.70),f.p(.95,1.30,s*.70)],.028,'eisen',EIS,n=5) for s in (-1,1)]
     if voll:

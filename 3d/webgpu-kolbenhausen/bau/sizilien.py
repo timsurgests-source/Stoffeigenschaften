@@ -4,6 +4,7 @@ import anlagen as an
 KALK_=np.array((1.72,1.72,1.72));LAVA_=np.array((.30,.35,.50));TERRA=np.array((1.34,.56,.30));EISENT=(.16,.17,.19)
 PUTZ=dict(ocker=(1.24,.80,.27),rosa=(1.30,.80,.64),rot=(.92,.27,.16),apri=(1.40,.84,.43),creme=(1.46,1.26,.92),weiss=(1.62,1.56,1.46),blau=(.84,1.10,1.34),salbei=(.90,1.04,.72),gelb=(1.50,1.12,.46),terra=(1.16,.52,.30))
 LADEN=dict(tuerkis=(.10,.80,.82),gruen=(.13,.46,.27),blau=(.13,.40,.95),braun=(.42,.22,.13),rot=(.78,.14,.09),weiss=(1.7,1.68,1.6),salbei=(.45,.72,.55))
+TUEREN=[]                                                # Haustueren (x, z): kulisse.py stellt nichts davor
 PFLANZEN=[]                                              # Blumenkaesten, Kuebel, Kletterpflanzen: baeume.py setzt dort Blaetter und Blueten hinein
 def pflanze(art,p,w=(0,0,1),b=1.,t=.3,h=.5,**k):PFLANZEN.append(dict(art=art,p=[round(float(v),3) for v in p],w=[round(float(v),3) for v in w],b=round(float(b),2),t=round(float(t),2),h=round(float(h),2),saat=len(PFLANZEN),**k))
 # ---------- Profile entlang eines Grundrisses ----------
@@ -105,7 +106,7 @@ def topf(M,x,y,z,r=.26,h=.44,ton=TERRA,art='blumen',farbe=None,ph=None,ring=True
 def kasten_blumen(M,f,u,v,b,art='geranie',farbe=None):   # Tonkasten vor einem Fenster
     M.kasten(f,u-b/2,u+b/2,v,v+.18,.05,.25,'putz',TERRA*M.rng.uniform(.85,1.1),fase=.012);[M.kasten(f,u+s*b*.32-.02,u+s*b*.32+.02,v-.05,v,.0,.24,'eisen',EISENT) for s in (-1,1)];pflanze(art,f.p(u,v+.18,.15),f.w,b,.22,.34,farbe=int(M.rng.integers(4)) if farbe is None else farbe)
 def haustuer(M,f,u,v0,b,h,s,ton,tiefe=.26,oberlicht=True):    # zweifluegelige Holztuer mit Fuellungen, im Bogen ein Oberlicht; blaue und gruene Tueren sind gestrichen
-    ton=np.array(ton,float);HL='lack' if max(ton[1],ton[2])>ton[0] else 'planken';o=bogen(u,v0,b,h,s,12);k=v0+h-s-.02 if s and oberlicht else 99;M.flaeche(f,o.intersection(Box(u-b,v0,u+b,k)) if k<99 else o,HL,ton,raster=1.4,w=-tiefe)
+    TUEREN.append((float(f.p(u,v0,0)[0]),float(f.p(u,v0,0)[2])));ton=np.array(ton,float);HL='lack' if max(ton[1],ton[2])>ton[0] else 'planken';o=bogen(u,v0,b,h,s,12);k=v0+h-s-.02 if s and oberlicht else 99;M.flaeche(f,o.intersection(Box(u-b,v0,u+b,k)) if k<99 else o,HL,ton,raster=1.4,w=-tiefe)
     if k<99:
         g=o.intersection(Box(u-b,k+.07,u+b,99)).buffer(-.055);M.flaeche(f,o.intersection(Box(u-b,k,u+b,99)).difference(g),'lack',ton*.8,raster=9,w=-tiefe+.02);M.flaeche(f,g,'putz',(int(M.rng.integers(60,245))/128.,.2,.4),raster=9,w=-tiefe,extra=GLAS);M.kasten(f,u-b/2,u+b/2,k-.02,k+.08,-tiefe,-tiefe+.07,'lack',ton*.85,ohne='w')
         for a in (-.6,0,.6):M.kasten(F(f.p(u,k+.07,-tiefe),f.u*math.cos(a)+f.v*-math.sin(a),f.v*math.cos(a)+f.u*math.sin(a)),-.018,.018,0,(s if s else .3)*.92-.06,0,.03,'eisen',EISENT,ohne='w')

@@ -42,7 +42,7 @@ for r,y in ((1.80,.72),(1.04,1.765),(.53,2.435)):scheibe(M,v3(BRUNNEN[0],Y+y,BRU
 for w0 in (1,-1):                                                     # Treppe zur Arena mit Kachelstufen, Wangen und Steinkugeln
     x=ARENA['x']+w0*4.22;wangenmauer(M,[(x,10.,-18.3),(x,11.5,-23.3),(x,11.5,-27.3),(x,13.,-31.9)],.62,.5,unten=3.4);[pfeiler(M,x,y,z,.68,1.02) for y,z in ((10.,-18.05),(11.5,-23.3),(11.5,-27.3),(13.,-32.1))]
 kacheltreppe(M,ARENA['x'],3.98,-18.8,10.,-23.2,11.5);kacheltreppe(M,ARENA['x'],3.98,-27.4,11.5,-31.8,13.)
-for x,z,g in ((6.1,6.3,315),(-5.2,-6.4,135),(6.2,-6.2,45),(-20.9,1.4,180),(20.9,1.8,0) if 0 else (17.2,20.9,90),(-4.6,10.9,225)):an.bank_(M,x,boden(x,z),z,g)
+for x,z,g in ((6.1,6.3,315),(-5.2,-6.4,135),(6.2,-6.2,45),(-20.9,1.4,180),(17.2,20.9,90),(-4.6,10.9,225)):an.bank_(M,x,boden(x,z),z,g)
 S_=an.marktstand(M,STAND[0]-.35,Y,STAND[1]-1.3,180,(.16,.52,.20),karls_waren);INFO['stand']=ru(S_.p(1.3,0,0))
 for x,z,g,v in ((-14.9,12.6,20,'apfel'),(-14.7,6.6,70,'apfel')):ot.korb(M,x,Y,z,g,1.25,v)
 for i,(x,z,g) in enumerate(((-15.6,13.2,8),(-16.3,13.1,95),(-15.9,13.15,40))):zitronenkiste(M,x,Y+(.30 if i==2 else 0),z,g,i+3)
@@ -52,7 +52,6 @@ M=teil('haus_west',4);f,b,t=front('zuhause');M.rng=np.random.default_rng(11);q=z
 f,K=haus_(M,'kueche',12,(.5,),putz='creme',laden='gruen',achsen=(.17,.5,.83),balkone=((0,0),(2,2)),kaesten=(),tuerton=(.14,.40,.24),unten=(0,2),toepfe=False);FK=f
 for u in (1.87,9.13):wf=bogen(u,.55,2.2,2.2,.3);gewaende(M,f,u,.55,2.2,2.2,.3,br=.14,ton=KALK_);M.flaeche(f,wf,'putz',(.03,.03,.03),raster=9,w=.004);fenster(M,f.ab(0,0,.05),u,.55,2.2,2.2,.3,tiefe=.03,spr=(4,2),bank=None);M.kasten(f,u-1.3,u+1.3,.43,.55,0,.2,'quader',KALK_,fase=.02,ohne='w');markise(M,f,u-1.45,u+1.45,3.02,1.3,.45,((.14,.50,.22),(1.55,1.5,1.4)))
 ladenschild(M,f,5.5,3.32-.05,2.9,'KARLS K\u00dcCHE',(.10,.32,.18))
-for x,z,g in ((-18.9,18.0,0),(-18.6,10.9,90) if 0 else (-17.6,15.4,40)):pass
 M=teil('haus_nord',5);f,K=haus_(M,'s1',13,(.33,.67),putz='apri',laden='gruen',balkone=((1,1),),kaesten=(0,2));pflanze('wein',f.p(.25,0,.15),f.w,1.2,.4,4.6)
 M=teil('haus_sued',6);f,K=haus_(M,'s2',14,(.34,.66),putz='ocker',laden='blau',balkone=((0,0),(2,2)),achsen=(.16,.5,.84),kaesten=(),tuerton=(.13,.40,.95));pflanze('bougainvillea',f.p(.3,0,.18),f.w,1.6,.5,5.9,farbe=0)
 f,K=haus_(M,'s3',15,(.34,.66),putz='rot',laden='tuerkis',balkone=((0,2),),achsen=(.16,.5,.84),kaesten=(0,2),tuerton=(.10,.50,.55))
@@ -74,7 +73,7 @@ caferunde(M,-18.3,17.0,(.14,.50,.22),1.2)
 M=teil('gasse_west',8);f,K=haus_(M,'w2',18,(.34,),putz='rosa',laden='tuerkis',balkone=((1,1),),kaesten=(0,2),pfl=('blumen','oleander'));W2=f;f,K=haus_(M,'w3',19,(.66,),putz='blau',laden='weiss',balkone=((0,0),),kaesten=(1,2),pfl=('oleander','blumen'));pflanze('bougainvillea',f.p(10.7,0,.18),f.w,1.4,.45,5.4,farbe=0);leine_oben(M,(-38.2,9+5.5,1.9),(-38.0,9+5.3,8.3),2);leine_oben(M,(-44.0,9+4.9,8.3),(-44.1,9+5.2,1.9),5)
 M=teil('gasse_ost',9);f,K=haus_(M,'e3',20,(.66,),putz='creme',laden='blau',balkone=((0,0),),kaesten=(1,2),pfl=('blumen','oleander'),tuerton=(.13,.40,.95));f,K=haus_(M,'e4',21,(.34,),putz='rosa',laden='gruen',balkone=((1,1),),kaesten=(0,2));pflanze('wein',f.p(.3,0,.15),f.w,1.2,.4,4.8);leine_oben(M,(38.4,10.2+5.4,-1.5),(38.3,10.2+5.2,5.3),7)
 M=teil('dorfstrasse',10);f,K=haus_(M,'n1',22,(.5,),putz='gelb',laden='gruen',balkone=((1,1),),kaesten=(0,2),pfl=('oleander','blumen'));f,K=haus_(M,'n2',23,(.66,),putz='weiss',laden='blau',balkone=((0,0),),kaesten=(1,2),tuerton=(.13,.40,.95));pflanze('bougainvillea',f.p(10.7,0,.18),f.w,1.5,.5,5.6,farbe=0);N2=f
-f,b,t=front('oma');OM=f;f,K=haus_(M,'oma',24,(.34,.66),putz=(1.42,.98,.86),laden='gruen',balkone=((1,1),),kaesten=(0,2),pfl=('blumen','oleander'),tuerton=(.16,.46,.26));TUER['d_oma']=tuer_(f,K['tuer']);M.kasten(f.ab(K['tuer'],3.02,.03),-.62,.62,-.16,.16,0,.03,'putz',(1.6,1.55,1.4),fase=.008);schrift(M,f.ab(K['tuer'],3.02,.03),'OMA HILDE',0,0,.15,'putz',(.10,.34,.20),w=.03,d=.006);pflanze('rose' if 0 else 'bougainvillea',f.p(11.6,0,.18),f.w,1.6,.5,5.2,farbe=2)
+f,b,t=front('oma');OM=f;f,K=haus_(M,'oma',24,(.34,.66),putz=(1.42,.98,.86),laden='gruen',balkone=((1,1),),kaesten=(0,2),pfl=('blumen','oleander'),tuerton=(.16,.46,.26));TUER['d_oma']=tuer_(f,K['tuer']);M.kasten(f.ab(K['tuer'],3.02,.03),-.62,.62,-.16,.16,0,.03,'putz',(1.6,1.55,1.4),fase=.008);schrift(M,f.ab(K['tuer'],3.02,.03),'OMA HILDE',0,0,.15,'putz',(.10,.34,.20),w=.03,d=.006);pflanze('bougainvillea',f.p(11.6,0,.18),f.w,1.6,.5,5.2,farbe=2)
 # ---------- Omas Garten ----------
 M=teil('garten',11);g0,g1,g2,g3=GARTEN;ot.zaun(M,[(g1,g2),(g0,g2),(g0,g3),(-25.6,g3)],boden,ton=(1.5,1.35,1.1));ot.zaun(M,[(-22.2,g3),(g1,g3),(g1,52.6)],boden,ton=(1.5,1.35,1.1));ot.zaun(M,[(g1,g2),(g1,39.6)],boden,ton=(1.5,1.35,1.1))
 beet(M,-32.4,-28.6,46.6,53.6,boden,1,0);beet(M,-32.6,-28.8,42.2,45.2,boden,2,0)
@@ -86,7 +85,7 @@ def huehnerstall(M,x,y,z,g):
     for s,w in (('v',0),('h',-t)):[M.kasten(f,-b/2+.2*i,-b/2+.2*i+.19,.6,1.62,w-.03,w+.0,'planken',np.array(H)*q.uniform(.85,1.1)) for i in range(10) if not(s=='v' and i in (4,5))]
     for s in (-1,1):P=Polygon([(-t,.6),(0,.6),(0,1.62),(-t/2,2.25),(-t,1.62)]);k=F(f.p(s*b/2,0,0),f.w,UP);platte(M,k,P,-.02,.02,'planken',np.array(H),raster=.7)
     M.flaeche(f,Box(-.2,.6,.2,1.35),'putz',(.02,.02,.02),raster=9,w=-.06);M.kasten(f,-.2,.2,1.35,1.62,-.03,0,'planken',H);M.kasten(F(f.p(0,.62,0),f.u,ein(-f.w*1.0+UP*.58)),-.17,.17,-1.12,0,-.015,.015,'planken',(1.2,.9,.66));[M.kasten(F(f.p(0,.62,0),f.u,ein(-f.w*1.0+UP*.58)),-.17,.17,-1.05+.2*i,-1.02+.2*i,.0,.04,'planken',(1.,.75,.55)) for i in range(5)]
-    for s in (-1,1):k=F(f.p(0,2.28,-t/2),f.u*s,ein(f.w*-s*(t/2+.25)*1.+UP*.0+f.w*s*0-UP*-.0) if 0 else ein(UP*.63-f.w*s*(t/2)*1.));l=math.hypot(.63,t/2)+.25;M.kasten(k,-b/2-.15,b/2+.15,-l,0,-.0,.045,'planken_grau',(1.1,1.,.9),fase=.008)
+    for s in (-1,1):k=F(f.p(0,2.28,-t/2),f.u*s,ein(UP*.63-f.w*s*(t/2)*1.));l=math.hypot(.63,t/2)+.25;M.kasten(k,-b/2-.15,b/2+.15,-l,0,-.0,.045,'planken_grau',(1.1,1.,.9),fase=.008)
     return f
 huehnerstall(M,-31.2,boden(-31.2,39.6),39.6,140);waescheleine(M,(-22.6,48.4),(-22.4,54.2),boden,3);an.bank_(M,-18.4,boden(-18.4,49.6),49.6,0);ot.eimer(M,-27.6,boden(-27.6,47.2),47.2);an.karre(M,-26.6,boden(-26.6,51.6),51.6,70);[kuerbis(M,x,boden(x,z),z,r_,i) for i,(x,z,r_) in enumerate(((-28.0,45.4,.22),(-27.6,45.9,.16),(-28.2,46.2,.19)))]
 # Laube mit Wein am Gartentor
@@ -136,12 +135,12 @@ def strassenrand(x0,x1,s):
     for a,b in zip(RD,RD[1:]):
         if x0<=a[0]<=x1:d=np.array((b[0]-a[0],b[1]-a[1]));d/=math.hypot(*d);P.append((a[0]-d[1]*s*4.3,a[1]+d[0]*s*4.3))
     Q=[P[0]];[Q.append(p) for p in P if math.dist(p,Q[-1])>2.4];return Q
-for x0,x1,s in ((-112,-78,1),(-74,-47,1),(-16,-1,1) if 0 else (-19,-3,1),(30,62,1),(68,112,1),(-104,-66,-1),(-40,-28,-1),(44,80,-1)):an.mauer(M,[(x,boden(x,z),z) for x,z in strassenrand(x0,x1,s)],.72,.44) if 0 else trockenmauer(M,strassenrand(x0,x1,s),boden,lambda x,z:boden(x,z)+.72,.46)
+for x0,x1,s in ((-112,-78,1),(-74,-47,1),(-19,-3,1),(30,62,1),(68,112,1),(-104,-66,-1),(-40,-28,-1),(44,80,-1)):trockenmauer(M,strassenrand(x0,x1,s),boden,lambda x,z:boden(x,z)+.72,.46)
 # ---------- Schilder ----------
 M=teil('schilder',26);x,z=3.6,18.;wegweiser(M,x,boden(x,z),z,'KOLBENHAUSEN','ARENA \u00b7 ALTE MINE',(('SCHNEEFELD',-37,-30.6),('SEE',-57,5),('VULKAN',28,-41),('ZITRONENHAIN',55,4.6)))
 for x,z,g,t_,zz in ((20.2,-70.,90,'ALTE MINE',('Vorsicht: Im Ger\u00f6ll','wohnen Stoffmon!')),(55.,4.6,0,'ZITRONENHAIN',('Hier wachsen saure','Fr\u00fcchte.')),(-37.,-30.6,160,'SCHNEEFELD',('So kalt, dass','Wasser gefriert.')),(28.,-41.,55,'ZUM VULKAN',('Hei\u00df, hei\u00dfer,','am hei\u00dfesten!'))):gebietstafel(M,rahmen(x,boden(x,z),z,g),t_,zz)
 # ---------- Laternen: erst die gesetzten, dann entlang aller Wege abwechselnd links und rechts ----------
-M=teil('laternen',27);L1=[(-4.6,-10.4),(7.6,-11.6),(8.4,7.6),(-10.6,-5.),(-15.6,-14.8),(18.6,-16.6),(-6.2,16.6),(6.4,20.6),(-19.6,20.4),(19.8,4.6),(19.9,-1.6),(-20.2,8.2),(-20.2,2.2),(-13.6,-29.0) if 0 else (-13.4,-32.9),(-3.,-34.9),(13.,-79.),(30.,-80.6),(-57.6,8.6),(-7.4,76.2),(20.4,77.2),(-60.,-88.),(69.,-3.4)]
+M=teil('laternen',27);L1=[(-4.6,-10.4),(7.6,-11.6),(8.4,7.6),(-10.6,-5.),(-15.6,-14.8),(18.6,-16.6),(-6.2,16.6),(6.4,20.6),(-19.6,20.4),(19.8,4.6),(19.9,-1.6),(-20.2,8.2),(-20.2,2.2),(-13.4,-32.9),(-3.,-34.9),(13.,-79.),(30.,-80.6),(-57.6,8.6),(-7.4,76.2),(20.4,77.2),(-60.,-88.),(69.,-3.4)]
 frei_=lambda x,z:True;L1=[p for p in L1 if not imhaus(p[0],p[1],.3)];mast(M,*L1,st=1.1);LP=list(L1)+[(l[0],l[2]) for l in LAMPEN];fl_=np.load('welt_roh/bach.npy')
 for p in WEGE:
     P=[(a,c) for a,c,_ in linienzug(p,8)];s=0.;seite=1;ziel=7. if p['art']==0 else 10.
@@ -156,15 +155,15 @@ M=teil('klein',28);rk=np.random.default_rng(41)
 for n,us in (('e3',(1.2,9.6)),('e4',(1.3,)),('w2',(9.7,)),('n1',(1.0,9.9)),('n2',(9.4,)),('s3',(1.1,10.9)),('s2',(3.9,))):
     f,b,t=front(n)
     for u in us:p=f.p(u,0,.5);topf(M,p[0],boden(p[0],p[2]),p[2],rk.uniform(.22,.34),rk.uniform(.38,.56),art=('blumen','oleander','lavendel')[int(rk.integers(3))])
-for x,z in ((-4.9,-17.2),(-11.3,-17.2),(2.,-17.0) if 0 else (20.9,-17.4),(13.5,18.9) if 0 else (6.4,19.2),(-6.5,19.3),(20.9,19.2),(-20.9,-16.9)):topf(M,x,boden(x,z),z,.40,.62,art='zitrone',ph=1.7)
-for x,z,g in ((-47.,8.6,270),(-54.,2.2,90),(31.4,5.0,270),(47.4,-.8,90),(-3.6,30.4,180),(3.5,58.4,0),(-3.6,62.6,180),(-25.,-27.6,90),(58.2,5.0,90) if 0 else (71.4,4.6,90),(87.9,6.,180),(101.6,-3.,0),(-56.,21.4,180),(-59.8,41.4,150),(-95.,50.4,270) if 0 else (-94.,45.8,90),(-114.2,23.,0),(-62.6,-22.4,160),(-38.,-36.8,90),(-20.,79.2,90) if 0 else (-34.2,92.4,0),(56.,89.8,270),(18.6,-64.,20) if 0 else (23.6,-64.6,0),(75.,-60.6,60)):an.bank_(M,x,boden(x,z),z,g)
+for x,z in ((-4.9,-17.2),(-11.3,-17.2),(20.9,-17.4),(6.4,19.2),(-6.5,19.3),(20.9,19.2),(-20.9,-16.9)):topf(M,x,boden(x,z),z,.40,.62,art='zitrone',ph=1.7)
+for x,z,g in ((-47.,8.6,270),(-54.,2.2,90),(31.4,5.0,270),(47.4,-.8,90),(-3.6,30.4,180),(3.5,58.4,0),(-3.6,62.6,180),(-25.,-27.6,90),(71.4,4.6,90),(87.9,6.,180),(101.6,-3.,0),(-56.,21.4,180),(-59.8,41.4,150),(-94.,45.8,90),(-114.2,23.,0),(-62.6,-22.4,160),(-38.,-36.8,90),(-34.2,92.4,0),(56.,89.8,270),(23.6,-64.6,0),(75.,-60.6,60)):an.bank_(M,x,boden(x,z),z,g)
 for x,z,g in ((-48.6,10.,90),(40.,62.,20)):pass
 ot.picknicktisch(M,59.4,boden(59.4,96.6),96.6,20);ot.picknicktisch(M,-59.6,boden(-59.6,35.2),35.2,70);an.karre(M,61.6,boden(61.6,-9.4),-9.4,200);an.karre(M,33.2,boden(33.2,-83.),-83.,30)
-an.sack(M,-17.4,boden(-17.4,11.6),11.6,.3);an.sack(M,-17.6,boden(-17.6,12.4),12.4,1.2);ot.lore(M,34.6,boden(34.6,-101.),-101.,60) if 0 else None
+an.sack(M,-17.4,boden(-17.4,11.6),11.6,.3,ton=(.62,.46,.27));an.sack(M,-17.6,boden(-17.6,12.4),12.4,1.2,ton=(.56,.42,.25))
 # ---------- Was sich im Spiel aendert: vor_<name> bis dahin, nach_<name> danach ----------
 torfluegel(teil('vor_arena',30),False);torfluegel(teil('nach_arena',31),True)
 M=teil('nach_fest',32);goldkolben(M,-2.3,boden(-2.3,-33.9),-33.9)
-for a,b,d in (((-21.8,15.9,-1.),(-3.9,14.6,-10.4),.9),((21.8,16.,-5.),(4.9,14.6,-10.4),.9),((-21.6,15.8,10.),(-8.6,16.2,19.8),.8),((21.6,15.9,8.),(10.,16.2,19.8),.8),((-7.4,16.,20.2),(7.4,16.,20.2),1.1),((-5.2,15.2,40.),(4.8,15.4,38.),.9),((-5.2,15.2,50.),(4.8,15.2,51.),.9),((-4.,13.5,-10.4),(4.,13.5,-10.4),.5),((-21.9,15.6,4.),(-21.9,15.6,4.1),0) if 0 else ((-12.9,18.6,-34.4),(-3.1,18.6,-34.4),.6)):au.wimpel(M,a,b,d)
+for a,b,d in (((-21.8,15.9,-1.),(-3.9,14.6,-10.4),.9),((21.8,16.,-5.),(4.9,14.6,-10.4),.9),((-21.6,15.8,10.),(-8.6,16.2,19.8),.8),((21.6,15.9,8.),(10.,16.2,19.8),.8),((-7.4,16.,20.2),(7.4,16.,20.2),1.1),((-5.2,15.2,40.),(4.8,15.4,38.),.9),((-5.2,15.2,50.),(4.8,15.2,51.),.9),((-4.,13.5,-10.4),(4.,13.5,-10.4),.5),*(((a[0],13.42,a[1]),(b[0],13.42,b[1]),d) for a,b,d in (((-6.2,16.6),(8.4,7.6),.6),((8.4,7.6),(7.6,-11.6),.7),((-4.6,-10.4),(-15.6,-14.8),.5),((7.6,-11.6),(18.6,-16.6),.5),((-20.2,8.2),(-6.2,16.6),.6),((8.4,7.6),(19.8,4.6),.5),((-10.6,-5.),(-20.2,2.2),.5),((-4.6,-10.4),(-10.6,-5.),.35))),((-12.9,18.6,-34.4),(-3.1,18.6,-34.4),.6)):au.wimpel(M,a,b,d)
 def seerosen(M):                                                      # nach Tropfi: Seerosen am Ufer
     q=np.random.default_rng(12)
     for cx,cz,n in ((-66.,13.6,15),(-67.4,21.6,13),(-64.6,-4.6,12),(-72.,31.,10)):
@@ -203,7 +202,7 @@ def ballon(M):                                                        # Heissluf
     for i in range(n):M.dreh((0,0,0),prof,2,'putz',((.90,.14,.10),(1.55,1.45,1.25),(1.45,.85,.12),(.10,.42,.80))[i%4],von=2*math.pi*i/n,bis=2*math.pi*(i+1)/n,extra=0)
     M.dreh((0,0,0),[(.54,2.62),(0,2.9)],n,'putz',(.30,.12,.08));ot.dauben(M,v3(0,0,0),[(.48,0),(.52,.4),(.56,.86)],18,(1.2,.80,.45),innen=.04);M.dreh((0,0,0),[(.50,.84),(.60,.86),(.60,.94),(.50,.95)],18,'planken',(.9,.5,.3));[M.rohr([(math.cos(a)*.54,.9,math.sin(a)*.54),(math.cos(a)*.56,2.62,math.sin(a)*.56)],.014,'putz',(1.1,.95,.7),n=4) for a in np.arange(8)*math.pi/4]
 ballon(teil('ballon',50))
-M=teil('bus',51);f=F((-3.4,0,0),(1,0,0),UP);f=F(f.o,f.u,UP);au.bus(M,f);M=teil('busschmuck',52);[au.wimpel(M,(-2.3,2.55,s*1.13),(1.6,2.55,s*1.13),.22,.42,laternen=False) for s in (-1,1)];[pflanze('blumen',(3.5,1.5,0),(1,0,0),1.,.3,.4,farbe=0)] if 0 else None
+M=teil('bus',51);f=F((-3.4,0,0),(1,0,0),UP);f=F(f.o,f.u,UP);au.bus(M,f);M=teil('busschmuck',52);[au.wimpel(M,(-2.3,2.55,s*1.13),(1.6,2.55,s*1.13),.22,.42,laternen=False) for s in (-1,1)]
 FREI=('kuppel','kranarm','magnet','last','windrad','windfahne','boot','truhe_unten','truhe_deckel','drachen','ballon','bus','busschmuck')
 # ---------- gescannte Modelle (scan_roh/, Texturen in scan_tex.py): S = Teile fuer scan.netz ----------
 S={}

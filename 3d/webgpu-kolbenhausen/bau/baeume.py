@@ -266,6 +266,7 @@ def standorte():
             a=alt['arten'][nr]
             if r[5] if len(r)>5 else 0:continue                     # Toepfe, Kaesten und Ranken folgen unten
             if an(frei,x,z)<.2 and max(abs(x),abs(z))<119:print(a,(x,z),'weicht, der Platz ist jetzt bebaut');continue
+            if a=='kiefer0' and an(schnee,x,z)>.55:a='fichte%d'%(int(abs(x)*7)%2);s*=.9                   # im tiefen Schnee stehen nur verschneite Fichten
             setz(a,x,z,s,dreh,y=y,tief=0)
     else:
         for i,(x,z,g,art) in enumerate(p.BAEUME):
@@ -282,7 +283,7 @@ def standorte():
                 x,z=rng.uniform(U[:,0].min(),U[:,0].max()),rng.uniform(U[:,1].min(),U[:,1].max());rand=cv2.pointPolygonTest(ct,(float(x),float(z)),True)
                 if rand<-1 or abs(x)>127 or abs(z)>127:continue
                 art=A_[rng.choice(len(A_),p=W0)];a=KL[art][rng.integers(len(KL[art]))];s=rng.uniform(.74,1.10)*(rng.uniform(.5,.8) if rand<3 and rng.random()<.35 else 1);r=R_(a)*s
-                if art==6 and an(schnee,x,z)<.35 or art!=6 and art!=5 and an(schnee,x,z)>.25:continue
+                if art==6 and an(schnee,x,z)<.35 or art==5 and an(schnee,x,z)>.55 or art!=6 and art!=5 and an(schnee,x,z)>.25:continue
                 if an(steil,x,z)>(1.05 if art in (5,6) else .80) or an(ufer,x,z)<1.6 or an(lava,x,z)<7 or an(weg,x,z)<.8+r*.35 or (max(abs(x),abs(z))<119 and an(frei,x,z)<1.) or an(haus,x,z)<1.2+r*.7 or not offen(x,z,r*.55) or nah(x,z,r):continue
                 setz(a,x,z,s);k+=1
             print('Wald',nr,k,'von',ziel,end=' | ')
