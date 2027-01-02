@@ -99,6 +99,8 @@ platz(platzd+.3,Y_PLATZ,.8);h=np.where(am<=-.2,np.minimum(h,tief),h)
 bild=h.copy();S=STOLLEN;MUND=S['mund'];l=stollenlinie();gd=linie(l);kx,kz,ka,kb,kh=S['kammer'];kr=np.hypot((X-kx)/ka,(ZZ-kz)/kb)*(1+.07*np.sin(3*np.arctan2(ZZ-kz,X-kx)+.6));gang=(gd<S['b']+.3)&(ZZ<MUND+.1)&(ZZ>S['p'][-1][1]-2.)
 innen_=gang|(kr<1.02);h=np.where(innen_,S['y']+np.where(gang,0,rausch(2,75)*.03),h);vor_=(gd<3.2)&(ZZ>=MUND-.2)&(ZZ<MUND+3.);h=np.where(vor_,S['y'],h);bild=np.where(vor_,S['y'],bild)
 um=(gd<S['b']+.9)&(ZZ<MUND-.2)&(ZZ>MUND-4.4);bild=np.where(um,np.maximum(np.minimum(bild,S['y']+S['hoch']+.5),S['y']),bild);gb=(gd<S['b']+.45)&(ZZ<MUND-.05)&(ZZ>MUND-4.4);loch=(cv2.dilate((gb&(bild<S['y']+S['hoch']+.4)).astype(np.uint8),np.ones((5,5),np.uint8))>0)&gb
+# --- Bachbruecke: begangen wird die Bruecke, gezeichnet wird darunter das Bachbett
+K_=BACHBRUECKE;j0,j1=int((K_['z']-3.1+128)*4),int((K_['z']+2.9+128)*4);t_=((np.arange(j0,j1+1)-j0)/(j1-j0))[:,None];g_=1-ss(2.1,2.8,np.abs(X[j0:j1+1]-K_['x']));bild[j0:j1+1]=np.minimum(bild[j0:j1+1],(bild[j0][None]*(1-t_)+bild[j1][None]*t_)*g_+bild[j0:j1+1]*(1-g_))
 np.save(f'{Z}/innen.npy',innen_);np.save(f'{Z}/h_bild.npy',bild.astype(np.float32));np.save(f'{Z}/loch.npy',loch);np.save(f'{Z}/ufer.npy',am.astype(np.float16));np.save(f'{Z}/bach.npy',bd.astype(np.float16));np.save(f'{Z}/lava.npy',np.minimum(teich,sd).astype(np.float16))
 hz,hx=np.gradient(bild,.25);stei=np.hypot(hx,hz)
 # --- Bodenmischung (0 pflaster 1 wiese 2 asche 3 wald 4 fels 5 weg 6 kies 7 schnee und Kalk)

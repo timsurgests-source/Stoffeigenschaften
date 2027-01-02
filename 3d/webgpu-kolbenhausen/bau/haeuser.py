@@ -47,7 +47,7 @@ def schornstein(M,p,h,b=.62,t=.62,layer='putz_alt',tint=(1.2,1.12,1.)):
     for s in (-.15,.15):M.dreh(f.p(s,h+.06),[(.1,0),(.085,.34)],10,'putz',(1.1,.52,.30))
 
 def gewaende(M,f,u,v0,b,h,stich=None,br=.15,vor=.04,ton=TUFF,schluss=False):   # Einfassung einer Oeffnung aus hellem Tuffstein
-    p=bogen(u,v0,b,h,stich,8);a=bogen(u,v0,b+2*br,h+br,stich*(b+2*br)/b if stich else None,8);r=a.difference(p.union(Box(u-b/2,v0-1,u+b/2,v0+.01)));un=[lambda m,d:m[1]<v0+.005];o=tuple(M.rng.random(2)*3)
+    n=8 if b<1.5 else 12 if b<2.6 else 20;p=bogen(u,v0,b,h,stich,n);a=bogen(u,v0,b+2*br,h+br,stich*(b+2*br)/b if stich else None,n);r=a.difference(p.union(Box(u-b/2,v0-1,u+b/2,v0+.01)));un=[lambda m,d:m[1]<v0+.005];o=tuple(M.rng.random(2)*3)
     M.flaeche(f,r,'quader',ton,raster=.6,w=vor,off=o);M.leibung(f,a,vor,0,'quader',ton,aussen=True,offen=un,teil=9);M.leibung(f,p,vor,0,'quader',ton,offen=un,teil=9)
     if schluss:k=v0+h;M.kasten(f,u-.13,u+.13,k-.04,k+br+.12,0,vor+.05,'quader',ton*1.05,fase=.015,ohne='w')
 def mauer_wand(M,f,W,v0,v1,oe,layer='bruch',ton=(1,1,1),raster=1.1,tief=.30,einf=True): # Mauer mit Oeffnungen dict(u,v,b,h,s)

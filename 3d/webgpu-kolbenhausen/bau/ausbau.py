@@ -87,7 +87,7 @@ def bus(M,f):                                  # f: u nach vorn, v hoch, w nach 
     M.rohr([P(4.25,1.0,W+.05),P(4.25,1.34,W+.05)],.012,'eisen',ch,n=6)
     u=st[-1][0]+.004;q=F(P(u,0,0),-f.w,f.v)
     for a,b in ((-.71,-.03),(.03,.71)):scheibe(q,Box(a,1.52,b,2.08),.07)
-    M.kasten(q,-.62,.62,2.14,2.38,-.02,.05,'putz',sw,fase=.012,extra=LACK,ohne='w');M.flaeche(q,Box(-.57,2.175,.57,2.345),'putz',(1.0,.80,.42),raster=9,w=.052,extra=LEUCHT);schrift(M,q,'LINIE 7',0,2.26,.105,'putz',(.03,.03,.03),w=.052,d=.004,font='LiberationSans-Bold',weit=.10)
+    M.kasten(q,-.62,.62,2.14,2.38,-.02,.05,'putz',sw,fase=.012,extra=LACK,ohne='w');M.flaeche(q,Box(-.57,2.175,.57,2.345),'putz',(1.0,.80,.42),raster=9,w=.052,extra=LEUCHT);schrift(M,q,'LINIE 1',0,2.26,.105,'putz',(.03,.03,.03),w=.052,d=.004,font='LiberationSans-Bold',weit=.10)
     q=F(P(st[0][0]-.004,0,0),f.w,f.v);scheibe(q,Box(-.46,1.55,.46,1.92),.08)
     for s in (-1,1):M.dreh(P(.10,1.12,s*.52),[(0,.05),(.05,.045),(.06,0)][::-1],12,'putz',(1.3,.10,.05),achse=-f.u,extra=LEUCHT)
     vorbau(M,f,pe,cr)
@@ -101,7 +101,7 @@ def haltestelle(M,x,y,z,g):
     f=rahmen(x,y,z,g);e=(.36,.37,.40);M.dreh((x,y,z),[(.19,0),(.17,.05),(.06,.09),(.036,.14),(.034,2.72),(.05,2.74),(.0,2.80)],12,'eisen',e);k=lambda r,n=36:Polygon([(r*math.cos(t),2.36+r*math.sin(t)) for t in np.linspace(0,2*math.pi,n,endpoint=False)])
     for s in (1,-1):
         q=f if s>0 else F(f.o,-f.u,f.v);gr=(.02,.22,.09);M.flaeche(q,k(.29),'putz',FARBE['gelb'],raster=9,w=.05,extra=LACK);M.flaeche(q,k(.32).difference(k(.265)),'putz',gr,raster=9,w=.053,extra=LACK);schrift(M,q,'H',0,2.36,.27,'putz',gr,w=.052,d=.004,font='LiberationSans-Bold')
-        M.flaeche(q,Box(-.36,1.66,.36,1.94),'putz',FARBE['gelb'],raster=9,w=.045,extra=LACK);schrift(M,q,'LINIE 7',0,1.80,.125,'putz',(.03,.03,.03),w=.045,d=.004,font='LiberationSans-Bold')
+        M.flaeche(q,Box(-.36,1.66,.36,1.94),'putz',FARBE['gelb'],raster=9,w=.045,extra=LACK);schrift(M,q,'LINIE 1',0,1.80,.125,'putz',(.03,.03,.03),w=.045,d=.004,font='LiberationSans-Bold')
     M.leibung(f,k(.32),.053,-.053,'eisen',e,aussen=True,teil=9);M.leibung(f,Box(-.36,1.66,.36,1.94),.045,-.045,'eisen',e,aussen=True,teil=9)
 # ---------- Haufen, Kleinkram ----------
 def haufen(M,x,y,z,r,h,layer='halde',tint=(1,1,1),saat=1,misch=None,flach=1.25,extra=0,kiste=None):   # misch: zweite Farbe in Flecken; kiste = (Rahmen, halbe Breite, halbe Tiefe): fuellt einen Behaelter bis an die Waende
