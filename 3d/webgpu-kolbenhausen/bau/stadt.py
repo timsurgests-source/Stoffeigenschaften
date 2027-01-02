@@ -35,8 +35,8 @@ def ladenschild(M,f,u,v,b,text,ton,gold=(1.6,1.5,1.3)):M.kasten(f,u-b/2,u+b/2,v-
 M=teil('labor',1);f,b,t=front('labor');LB=f;q=labor(M,f,b,t);licht(q['lampen'],1.1);INFO['schlot']=ru(q['schlot']);TUER['d_lab']=tuer_(f.ab(0,0,.62),9.5);INFO['kuppel']=ru(f.p(LAB['turm'][0],LAB['kuppel'],LAB['turm'][1]));[wandlampe(M,R_,u,2.9,.8) for R_,u in ((seiten(f,b,t)[2],8.3),(seiten(f,b,t)[2],10.7))]
 for u,v,w_,hh,fa in ((-.2,0.,5.6,6.4,0),):pflanze('bougainvillea',f.p(.9,0,.18),f.w,2.2,.55,6.9,farbe=0)
 for u in (.45,5.55):p=f.p(u,0,.55);topf(M,p[0],Y,p[2],.33,.55,art='oleander',ph=1.3,farbe=1)
-M=teil('kolben',2);kolbensockel(M,(0,Y,0));kolbenskala(M,(0,Y,0));K,i0,i1=schwanenhals(M,LB.p(5.2,7.9,-1.2),(0,Y,0));INFO['rohr']=[ru(p) for p in K];INFO['rohrglas']=[i0,i1];INFO['kolben']=dict(y=Y+GK['y'],profil=GK['profil'])
-k=K[(i0+i1)//2];stuetze(M,k[0],k[2],Y,k[1]-Y-.02,(k[2]-K[i0][2],0,-(k[0]-K[i0][0])) if 0 else ein(K[i1]-K[i0]))
+M=teil('kolben',2);kolbensockel(M,(0,Y,0));kolbenskala(M,(0,Y,0));K,i0,i1,h_,d_=schwanenhals(M,LB.p(5.25,7.35,-2.1),(0,Y,0));INFO['rohr']=[ru(p) for p in K];INFO['rohrglas']=[i0,i1];INFO['kolben']=dict(y=Y+GK['y'],profil=GK['profil'])
+for q_ in (5.6,11.9):p=h_(q_);stuetze(M,p[0],p[2],Y,p[1]-Y,d_)
 M=teil('platz',3);INFO['brunnen']=[ru(p) for p in brunnen(M,BRUNNEN[0],BRUNNEN[1],Y)]
 for r,y in ((1.80,.72),(1.04,1.765),(.53,2.435)):scheibe(M,v3(BRUNNEN[0],Y+y,BRUNNEN[1]),r,'quader',(.45,1.15,1.25),WASSER,24)
 for w0 in (1,-1):                                                     # Treppe zur Arena mit Kachelstufen, Wangen und Steinkugeln
@@ -102,7 +102,7 @@ trockenmauer(M,[(-27.9,-20.),(-27.8,-29.2),(-20.,-29.9),(-14.6,-29.3)][::-1],HO,
 for x,z in ((3.2,-32.6),(19.6,-32.4),(-26.4,-28.4),(21.9,-24.6)):topf(M,x,Y,z,.38,.62,art='oleander',ph=1.5)
 an.bank_(M,8.4,Y,-32.9,90);[ot.fass(M,x,Y,z,g,.9) for x,z,g in ((14.4,-32.9,10),(15.3,-33.0,60))]
 # ---------- Alte Mine ----------
-M=teil('mine',14);licht(mundloch(M),.9);SH=minenhof(M,boden);INFO['kran']=ru(kranbahn(M,5.6,-96.6,STOLLEN['y'],7.));INFO['erzhaufen']=[4.2,boden(4.2,-87.6),-87.6]
+M=teil('mine',14);licht(mundloch(M),.9);SH=minenhof(M,boden);INFO['kran']=ru(kranbahn(M,5.6,-96.6,STOLLEN['y'],7.));INFO['erzhaufen']=[4.2,round(boden(4.2,-87.6),2),-87.6];INFO['erzwagen']=[13.75,STOLLEN['y'],-94.2]
 M=teil('stollen',15);licht(stollen(M),.75);INFO['stollen']=[ru((x,STOLLEN['y'],z)) for x,z in stollenlinie()]
 # ---------- Zitronenhain ----------
 M=teil('hain',16);hain(M,boden)
@@ -111,13 +111,16 @@ M=teil('presse',17);f,b,t=front('presse');M.rng=np.random.default_rng(25);licht(
 M=teil('kalk',18);KB=kalkbecken(M,boden);KW=teil('kalkwasser',19);kalkwasser(KW,KB)
 M=teil('ufer',20);licht(steg(M,boden),.9);INFO['boot']=[-67.6,Y_SEE+.02,7.35,0.];bachbruecke(M,boden)
 # ---------- Huette ----------
-M=teil('huette',21);f,b,t=front('huette');M.rng=np.random.default_rng(26);licht(huette(M,f,b,t),.9);TUER['d_huette']=tuer_(f,3.)
+M=teil('huette',21);f,b,t=front('huette');M.rng=np.random.default_rng(26);licht(huette(M,f,b,t),.9);hs.SCHLOTE.insert(0,[*ru(f.p(7.6,7.1,-5.6)),.95]);TUER['d_huette']=tuer_(f,3.)
 # ---------- Vulkanfeld ----------
 M=teil('vulkan',22);INFO['lavazaun']=[ru(p) for p in lavagelaender(M,boden)];vulkanlager(M,64.8,boden(64.8,-54.6),-54.6,110);INFO['flammen']=[feuerschale(M,x,boden(x,z),z,.9,.5) for x,z in ((72.6,-63.4),(85.6,-72.0),(74.8,-82.6))]
 # ---------- Wetterstation, Blitzwiese ----------
 M=teil('wiese',23);a,c=wetterstation(M,14.2,boden(14.2,99.),99.);INFO['windrad']=ru(a);INFO['windfahne']=ru(c);blitzbaum(M,-45.,boden(-45.,109.),109.);BM=[blitzfaenger(M,x,boden(x,z),z) for x,z in ((-51.,98.),(-43.,113.),(-31.,111.),(-26.6,100.))]
 # ---------- Haltestelle ----------
-M=teil('halt',24);hx,hz=HALTESTELLE;au.haltestelle(M,hx,boden(hx,hz),hz,0)
+M=teil('halt',24);hx,hz=HALTESTELLE;au.haltestelle(M,hx,boden(hx,hz),hz,0);RD_=[(a,b) for a,b,_ in linienzug(WEGE[1],10)];BW=[(BUS['x'],BUS['z'])]
+for a,b in zip(RD_,RD_[1:]):                                          # Weg des Busses: aus der Haltebucht auf die rechte Spur der Landstrasse nach Osten
+    if a[0]>BUS['x']+6 and a[0]<127:d=np.array((b[0]-a[0],b[1]-a[1]));d/=math.hypot(*d);k=1.65;BW.append((a[0]-d[1]*k,a[1]+d[0]*k))
+INFO['busweg']=[ru((x,boden(x,z),z)) for x,z in BW]
 def wartehaus(M,x,y,z):                                               # kleines gemauertes Wartehaeuschen mit Ziegeldach, offen zur Strasse
     f=F((x-1.7,y,z),(-1,0,0),UP);f=F((x+1.7,y,z),(-1,0,0),UP);b,t,hh=3.4,1.7,2.35;S,N_,R=seiten(f,b,t);pz=np.array(PUTZ['gelb'])
     for g,w in ((S,t),(N_,t),(R,b)):o=bogen(w/2,1.15,.7,.75,.35,8) if g is not R else None;p=Box(0,-.5,w,hh);M.flaeche(g,p.difference(o) if o is not None else p,'putz_alt',pz,raster=1.1);k=F(g.p(w,0,-.24),-g.u,UP);M.flaeche(k,Box(.24,0,w-.24,hh).difference(o) if o is not None else Box(.24,0,w-.24,hh),'putz_alt',pz*.95,raster=1.2);o is not None and (M.leibung(g,o,0,-.24,'quader',KALK_*.9),);platte(M,g,Box(-.05,-.6,w+.05,.55),0,.05,'lavastein',(1,1,1),raster=1.2,rueck=False)
@@ -138,7 +141,7 @@ for x0,x1,s in ((-112,-78,1),(-74,-47,1),(-16,-1,1) if 0 else (-19,-3,1),(30,62,
 M=teil('schilder',26);x,z=3.6,18.;wegweiser(M,x,boden(x,z),z,'KOLBENHAUSEN','ARENA \u00b7 ALTE MINE',(('SCHNEEFELD',-37,-30.6),('SEE',-57,5),('VULKAN',28,-41),('ZITRONENHAIN',55,4.6)))
 for x,z,g,t_,zz in ((20.2,-70.,90,'ALTE MINE',('Vorsicht: Im Ger\u00f6ll','wohnen Stoffmon!')),(55.,4.6,0,'ZITRONENHAIN',('Hier wachsen saure','Fr\u00fcchte.')),(-37.,-30.6,160,'SCHNEEFELD',('So kalt, dass','Wasser gefriert.')),(28.,-41.,55,'ZUM VULKAN',('Hei\u00df, hei\u00dfer,','am hei\u00dfesten!'))):gebietstafel(M,rahmen(x,boden(x,z),z,g),t_,zz)
 # ---------- Laternen: erst die gesetzten, dann entlang aller Wege abwechselnd links und rechts ----------
-M=teil('laternen',27);L1=[(-4.6,-10.4),(4.6,-10.4),(8.4,7.6),(-10.6,-5.),(-15.6,-14.8),(18.6,-16.6),(-6.2,16.6),(6.4,20.6),(-19.6,20.4),(19.8,4.6),(19.9,-1.6),(-20.2,8.2),(-20.2,2.2),(-13.6,-29.0) if 0 else (-13.4,-32.9),(-3.,-34.9),(13.,-79.),(30.,-80.6),(-57.6,8.6),(-7.4,76.2),(20.4,77.2),(-60.,-88.),(69.,-3.4)]
+M=teil('laternen',27);L1=[(-4.6,-10.4),(7.6,-11.6),(8.4,7.6),(-10.6,-5.),(-15.6,-14.8),(18.6,-16.6),(-6.2,16.6),(6.4,20.6),(-19.6,20.4),(19.8,4.6),(19.9,-1.6),(-20.2,8.2),(-20.2,2.2),(-13.6,-29.0) if 0 else (-13.4,-32.9),(-3.,-34.9),(13.,-79.),(30.,-80.6),(-57.6,8.6),(-7.4,76.2),(20.4,77.2),(-60.,-88.),(69.,-3.4)]
 frei_=lambda x,z:True;L1=[p for p in L1 if not imhaus(p[0],p[1],.3)];mast(M,*L1,st=1.1);LP=list(L1)+[(l[0],l[2]) for l in LAMPEN];fl_=np.load('welt_roh/bach.npy')
 for p in WEGE:
     P=[(a,c) for a,c,_ in linienzug(p,8)];s=0.;seite=1;ziel=7. if p['art']==0 else 10.
@@ -178,6 +181,8 @@ seerosen(teil('nach_tropfi',33))
 M=teil('vor_brocki',34);brocken(M,(21.0,STOLLEN['y']+1.35,-104.5),1.85,7,'basalt',(1.2,1.12,1.06),.86,26,.14);[brocken(M,(21.+a,STOLLEN['y']+.2,-103.2+c),s,40+i,'basalt',(1.15,1.08,1.02),.8,10) for i,(a,c,s) in enumerate(((-1.7,.2,.42),(1.6,.5,.36),(-.5,1.0,.28),(.9,1.2,.22)))]
 M=teil('nach_brocki',35);brocken(M,(26.9,STOLLEN['y']+1.35,-103.9),1.85,7,'basalt',(1.2,1.12,1.06),.86,26,.14);[brocken(M,(26.9+a,STOLLEN['y']+.2,-102.4+c),s,40+i,'basalt',(1.15,1.08,1.02),.8,10) for i,(a,c,s) in enumerate(((-1.7,.2,.42),(1.6,.5,.36),(-.5,.9,.28)))]
 M=teil('nach_voltaro',36);INFO['kette']=[ru(p) for p in lampenkette(M,BM)]
+for k_,voll in (('vor_magnetix',False),('nach_magnetix',True)):        # Erzwagen unter dem Kran: erst leer, nach Magnetix voll Eisenerz
+    M=teil(k_,38+voll);d_=ein(v3(14.6-13.,0,-95.6+90.));o_=v3(13.75,STOLLEN['y']+.15,-94.2);erzwagen(M,F(o_,d_,UP),voll)
 def eisblumen(M):                                                     # nach Frosti: Kristalle aus Eis um die Huette und am Bach
     q=np.random.default_rng(21)
     for cx,cz,n,R_ in ((-60.,-90.4,7,2.),(-73.6,-94.,6,1.8),(-50.,-88.6,7,2.2),(-64.6,-82.,5,1.5),(-55.,-97.,6,2.)):

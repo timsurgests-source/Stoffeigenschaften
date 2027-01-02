@@ -211,21 +211,26 @@ def presse(M,B,b=9.,t=7.):                               # Steinhaus mit grossem
     for i,(u,w,g) in enumerate(((5.1,.55,0),(5.75,.50,8),(5.4,.52,-4))):p=B.p(u,(.0 if i<2 else .30),w);zitronenkiste(M,p[0],p[1],p[2],90-i*6,i)
     schild(M,B.ab(0,0,.02),'ZITRONENPRESSE',3.1,3.28,2.6,.28,(.10,.34,.20),(1.5,1.4,1.1),gr=.44) if 0 else schild(M,B.ab(0,0,.02),'PRESSE',7.,2.86,1.6,.34,(.10,.30,.18),(1.6,1.5,1.2));return aus
 # ---------- Kalkterrassen ----------
-def kalkbecken(M,boden):                                 # Kalkterrassen wie in Pamukkale: runde Becken mit wulstigen weissen Raendern, Stufe ueber Stufe. Liefert je Becken Umriss und Wasserhoehe
-    K=KALK;q=np.random.default_rng(6);aus=[]
+def kalkbecken(M,boden):                                 # Kalkterrassen wie in Pamukkale: runde Becken mit wulstigen weissen Raendern, Stufe ueber Stufe, an den Waenden herabhaengender Kalk. Liefert je Becken Umriss und Wasserhoehe
+    K=KALK;q=np.random.default_rng(11);aus=[]
+    def wand(x0,z0,z1,t_,y,yu,ph):                       # halbrunde Beckenwand von z0 nach z1, t_ weit vorgewoelbt; liefert die Innenkante
+        br=z1-z0;n=max(12,round(br/.17));Q=[];R=[]
+        for j in range(n+1):
+            w=math.pi*j/n;f_=1+.07*math.sin(w*3+ph[0])+.04*math.sin(w*7+ph[1]);zz=(z0+z1)/2-br/2*math.cos(w);dx=t_*max(0,math.sin(w))**.9*f_;nx,nz=math.sin(w)*br/2+.02,-math.cos(w)*t_;l=math.hypot(nx,nz);nx/=l;nz/=l;h=y-yu;rp=.5+.5*math.sin(j*2.1+ph[2]*3);b_=.08+.10*h;z_=.05*(rp-.5)+.03*math.sin(j*5.3)
+            pr=[(-.42,-.55),(-.30,-.12),(-.19,.02),(-.06,.065),(.07,.045),(.15,-.05),(.17+b_*.5+z_*.5,-.20*h-.03),(.15+b_+z_,-.48*h),(.06+b_*.6+z_*1.5,-.78*h),(-.02+z_*1.4+.10*rp,-h)]
+            Q.append([v3(x0+dx+nx*d,y+e,zz+nz*d) for d,e in pr]);R.append((float(x0+dx-nx*.12),float(zz-nz*.12)))
+        au.haut(M,Q,'sinter',np.array((1.02,1.0,.97))*q.uniform(.95,1.03),mitte=v3(x0-1.2,y-h*.9,(z0+z1)/2));return R
     for i,(ys,a,b_) in enumerate(K['becken']):
-        tief=(.95,.62,.60,1.15,1.05,1.15)[i];xb=K['x0']-b_-.30;yu=min(K['becken'][i-1][0] if i and i!=3 else ys-.8,ys-.5)-.25;z=K['z']-K['b']+.9*q.random();G=[z]
-        while z<K['z']+K['b']-2.2:z+=q.uniform(2.3,4.4);G.append(z)
+        xb=K['x0']-b_-.30;xf=K['x0']-a-.55;frei=(1.15,.85,.75,1.75,1.55,1.6)[i];yu=min(K['becken'][i-1][0] if i and i!=3 else ys-.8,ys-.5)-.3;rand=K['b']-(0,1.5,3.,0,1.2,3.4)[i];z=K['z']-rand+1.4*q.random();G=[z]
+        while z<K['z']+rand-2.:z+=q.choice((q.uniform(1.7,2.6),q.uniform(2.8,4.2),q.uniform(4.2,5.8)));G.append(z)
         for k,(z0,z1) in enumerate(zip(G,G[1:])):
-            y=ys+q.uniform(-.05,.05);br=z1-z0;t_=tief*q.uniform(.62,1.)*min(1,br/3.2);xf=K['x0']-a-.42;n=max(10,round(br/.20));ph=q.random(3)*6.28
-            pr=[(-.34,-.50),(-.24,-.10),(-.15,.030),(-.03,.070),(.08,.045),(.15,-.05),(.19,-.22),(.23,-.48),(.34,min(-.75,(yu-y)*.75)),(.40,min(-.95,yu-y))];Q=[];R=[]
-            for j in range(n+1):
-                t=j/n;w=math.pi*t;zz=z0+br*t;dx=t_*math.sin(w)**.62;nx,nz=1.,-(.9*math.cos(w)*(1 if 0<t<1 else 1.3));l=math.hypot(nx,nz);nx/=l;nz/=l;Q.append([v3(xf+dx+nx*d*(1+.10*math.sin(t*23+ph[0]))+(.035*math.sin(zz*13+ph[1])+.02*math.sin(zz*31)) *(1 if e<-.1 and d>0 else 0),y+e,zz+nz*d) for d,e in pr]);R.append((float(xf+dx-.10),float(zz)))
-            au.haut(M,Q,'sinter',np.array((1.02,1.0,.97))*q.uniform(.95,1.03),mitte=v3(xf-1.2,y-1.6,(z0+z1)/2));aus.append(dict(y=round(y-.015,3),rand=R,hinten=xb))
+            y=ys+q.uniform(-.11,.11);br=z1-z0;t_=min(frei,br*q.uniform(.30,.52));ph=q.random(3)*6.28;v_=q.uniform(-.10,.22);R=wand(xf+v_,z0-.12,z1+.12,t_,y,yu,ph);aus.append(dict(y=round(y-.015,3),rand=R,hinten=xb))
             if k:                                        # Wulst zwischen zwei Becken
                 m=8;H=[]
-                for j in range(m+1):x=xf+.06-(xf-xb+.1)*j/m;s_=.10*math.sin(j*1.1+ph[2]);H.append([v3(x,y+e,z0+s_+d) for d,e in ((-.26,-.45),(-.17,-.08),(-.07,.045),(.07,.045),(.17,-.08),(.26,-.45))])
+                for j in range(m+1):x=xf+.22-(xf-xb+.3)*j/m;s_=.16*math.sin(j*1.1+ph[2])*min(1,j/2);H.append([v3(x,y+e,z0+s_+d) for d,e in ((-.30,-.5),(-.19,-.10),(-.08,.05),(.08,.05),(.19,-.10),(.30,-.5))])
                 au.haut(M,H,'sinter',(1.02,1.,.97),mitte=v3((xf+xb)/2,y-1.,z0))
+            if br>2.6 and t_>.7 and q.random()<.75:      # kleines Becken, das wie ein Balkon an der Wand haengt
+                r_=q.uniform(.55,.95);zm=(z0+z1)/2+q.uniform(-.18,.18)*br;y2=y-q.uniform(.26,.42);x2=xf+v_+t_*math.sqrt(max(.05,1-((zm-(z0+z1)/2)/(br/2))**2))-.18;R=wand(x2,zm-r_,zm+r_,r_*.85,y2,yu,q.random(3)*6.28);aus.append(dict(y=round(y2-.015,3),rand=R,hinten=x2-.35))
     return aus
 def kalkwasser(M,B):                                     # Wasserspiegel der Becken; die Farbe macht der Shader (nach Laugo tuerkis)
     for i,k in enumerate(B):

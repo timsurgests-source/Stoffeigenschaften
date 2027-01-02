@@ -88,11 +88,17 @@ def kuppel(M):                                           # Kupferkuppel mit Spal
     for s in (-1,1):K=[v3(s*(w/2+.04),.24+math.sin(p)*(r+.05),math.cos(p)*(r+.05)) for p in np.linspace(0,math.pi/2*1.06,14)];[M.balken(x,y,.11,.13,hoch=ein(x+y),layer='kupfer',tint=MESS,fase=0) for x,y in zip(K,K[1:])]
     M.dreh((0,.24+r*.985,0),[(.42,-.06),(.40,.06),(.20,.16),(.10,.30),(.14,.42),(.10,.54),(.03,.62),(.02,1.15),(0,1.2)],16,'kupfer',GOLD_,extra=BLANK)
     d=ein(v3(0,math.sin(math.radians(38)),math.cos(math.radians(38))));o=v3(0,.95,.35);M.dreh(o,[(0,0),(.20,0),(.22,.05),(.22,.9),(.25,.92),(.25,1.0),(.27,1.02),(.27,2.9),(.30,2.92),(.30,3.02),(.33,3.04),(.33,4.55),(.37,4.58),(.37,4.80),(.33,4.82),(.31,4.70)],22,'kupfer',MESS,achse=d,extra=BLANK);M.dreh(o+d*1.05,[(.276,0),(.276,1.80)],22,'planken',(.62,.34,.22),achse=d);M.dreh(o+d*4.72,[(0,.04),(.20,.03),(.31,0)][::-1],22,'putz',(.05,.10,.20),achse=d,extra=LACK);M.rohr([o+d*1.2+v3(.30,.12,0),o+d*2.2+v3(.34,.12,0)],.045,'kupfer',MESS,n=8,extra=BLANK)
-def schwanenhals(M,a,c,r=.15):                           # Kupferrohr vom Labor (Punkt a an der Wand, Richtung nach aussen +z) hinauf und hinueber in den Hals des Grossen Kolbens (Mitte c, Boden); liefert die Mittellinie
-    a,c=np.asarray(a,float),np.asarray(c,float);m=c+UP*(GK['y']+GK['h']);d=ein((a-m)*v3(1,0,1));L=math.hypot(a[0]-m[0],a[2]-m[2]);P=[a+d*.5,a,a-d*.35+UP*.10,a-d*.55+UP*.5,a-d*.62+UP*1.2];y1=m[1]+2.2;P+=[a-d*.62+UP*(y1-a[1]-1.2),a-d*.95+UP*(y1-a[1]-.35),a-d*1.7+UP*(y1-a[1])]
-    P+=[m+d*1.7+UP*2.25,m+d*.95+UP*2.12,m+d*.38+UP*1.72,m+d*.06+UP*1.0,m+UP*.2,m-UP*.55];K=np.array(kurve([tuple(p) for p in P],6));i0=7*6+1;i1=i0+4;M.rohr(K[:i0+1],r,'kupfer',KUP,n=14,extra=BLANK);M.rohr(K[i1:],r,'kupfer',KUP,n=14,extra=BLANK)   # dazwischen ein Rohr aus Glas: dort sieht man die Fluessigkeit laufen (src/grosserkolben.js)
-    for i in [i for i in range(3,len(K)-3,7) if not i0<=i<=i1]+[i0,i1]:t=ein(K[i+1]-K[i-1]);M.dreh(K[i]-t*.05,[(r,0),(r+.035,.01),(r+.035,.09),(r,.10)],14,'kupfer',MESS,achse=t,extra=BLANK)
-    return K,i0,i1
+def ecken_rund(P,r,n=8):                                  # Linienzug mit runden Boegen an den Ecken (r = Abstand des Bogenanfangs von der Ecke)
+    P=[np.asarray(p,float) for p in P];K=[P[0]]
+    for a,b,c in zip(P,P[1:],P[2:]):d,e=ein(a-b),ein(c-b);K+=[(b+d*r)*(1-t)**2+b*2*t*(1-t)+(b+e*r)*t*t for t in np.linspace(0,1,n)]
+    return K+[P[-1]]
+def schwanenhals(M,a,c,r=.17,glas=(6.4,9.6)):            # Kupferrohr vom Labordach (Punkt a unter der Dachhaut) hinauf, hinueber und in den Hals des Grossen Kolbens (Mitte c am Boden). Liefert Mittellinie und die Stelle mit dem Glasrohr (Abstand von der Kolbenmitte)
+    a,c=np.asarray(a,float),np.asarray(c,float);m=c+UP*(GK['y']+GK['h']);d=ein((a-m)*v3(1,0,1));L=math.hypot(a[0]-m[0],a[2]-m[2]);y=m[1]+1.55;h_=lambda q:m+d*q+UP*(y-m[1]+.05*q)   # das Rohr faellt leicht zum Kolben hin
+    K=ecken_rund([a,v3(a[0],h_(L)[1],a[2]),h_(glas[1])],1.1);i0=len(K)-1;K+=[h_(q) for q in np.linspace(glas[1],glas[0],5)[1:]];i1=len(K)-1;K+=ecken_rund([h_(glas[0]),h_(0),m-UP*.55],1.1)[1:];K=np.array(K)
+    M.rohr(K[:i0+1],r,'kupfer',KUP,n=16,extra=BLANK);M.rohr(K[i1:],r,'kupfer',KUP,n=16,extra=BLANK)   # dazwischen ein Rohr aus Glas: dort sieht man die Fluessigkeit laufen (src/grosserkolben.js)
+    fl=lambda p,t,b=.10:M.dreh(p-t*b/2,[(r,0),(r+.045,.008),(r+.045,b-.008),(r,b)],16,'kupfer',MESS,achse=t,extra=BLANK)
+    for p,t in ((v3(a[0],a[1]+2.0,a[2]),UP),(h_(glas[1]),d),(h_(glas[0]),d),(h_(glas[1]+.30),d),(h_(glas[0]-.30),d),(h_((L+glas[1])/2),d),(h_(1.15),d),(v3(m[0],y-1.15,m[2]),UP)):fl(np.asarray(p,float),t)
+    return K,i0,i1,h_,d
 def stuetze(M,x,z,y,ho,d):                               # schlanker Eisenpfosten mit Schnoerkeln, traegt das Rohr
     o=v3(x,y,z);M.dreh(o,[(.26,0),(.26,.10),(.16,.16),(.12,.60),(.15,.66),(.085,.80),(.065,ho-.5),(.10,ho-.44),(.07,ho-.34),(.05,ho-.1)],10,'eisen',EISENT);d=ein(np.array(d,float));q=np.cross(UP,d)
     M.rohr([o+UP*(ho)+(q*math.cos(t)+UP*math.sin(t))*.19 for t in np.linspace(-math.pi*1.15,math.pi*.15,11)],.028,'eisen',EISENT,n=5)

@@ -18,7 +18,6 @@ import {A,stand,ziel} from './ablauf.js';
 import {Ton} from './ton.js';
 import {knoepfe} from './buch.js';
 import {tiereBau,tiereTakt} from './tiere.js';
-import {ofenBau,modell} from './modellofen.js';
 export const spiel={an:false,fahrt:null,foto:false};
 const V=(x,y,z)=>new T.Vector3(x,y,z),tasten=new Set(),joy={x:0,y:0},leute=[],tiere=[],dinge=[];
 const S={gier:.06,nick:.15,weit:4.5,ist:4.5,ruhe:0,redet:null,tempo:0,zeig:0,geh:null};let letzt=null;let held,nah=null;
@@ -40,7 +39,6 @@ export async function spielBau(szene,kern){
   const d=dazu({id:'truhe'+i,art:'truhe',nr:c.i,pos:g.position,hoehe:.8,r:2,stand:s,name:'Alte Truhe',tun:'Öffnen',auge:.9,offen:0,soll:0,oeffnen(){this.soll=1}});d.deckel=deckel;if(A.B.chestOpen(c.i)){d.weg=true;d.offen=d.soll=1}});
  for(const m of MON){const i=A.B.mons().find(q=>q.sp===m.sp),f=monFigur(m);f.pos.copy(auf(m.x,m.z));f.dreh=f.grund=Math.random()*6.28;tiere.push(f);dazu({id:m.sp,art:'mon',f,mon:i,selten:m.selten,pos:f.pos,hoehe:f.hoehe,r:m.selten?1.7:3.2,name:f.name===m.sp?i.n:i.evo,tun:'Ansehen'});pruef(m.sp,m.x,m.z)}
  for(const it of ALLTAG){const p=it.p(stadt.info);dazu({id:'fund_'+it.id,art:'alltag',it,pos:V(...p),hoehe:.55,r:it.r||2.2,name:it.n,tun:'Ansehen',auge:.45,kugel:!funde()[it.id]})}
- ofenBau(szene);if(modell.an){const c=modell.mitte,s=[c.x-2.25,c.z];pruef('Schnittmodell',...s);dazu({id:'modell',art:'modell',pos:V(c.x-.4,c.y-.3,c.z),hoehe:2.9,r:2.4,stand:s,name:'Schnittmodell vom Hochofen',tun:'Ansehen',it:{blick:()=>modell.blick()},get text(){return modell.text()}})}
  kugelnBau(szene);tiereBau(held);eingabe();stand();W.takt.unshift(takt);
 }
 // Goldene Kugeln ueber Alltagsdingen, die noch nicht gefunden sind

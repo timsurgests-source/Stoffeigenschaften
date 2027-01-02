@@ -15,7 +15,6 @@ import {funken} from './effekte.js';
 import {Ton,leiser} from './ton.js';
 import {labor} from './labor.js';
 import {fangTakt} from './fang.js';
-import {ofenTakt} from './modellofen.js';
 export const A={B:null,g:null,neu:false};const V=(x,y,z)=>new T.Vector3(x,y,z);
 let B=null,core=null,frei=false,war=false,z=null,fertig=[],feld=null,gesehen=0,szene=false;   // gesehen = Kapitel, das die Stadt gerade zeigt
 // Laeuft im Innern des 2D-Spiels: Stand der Welt 5 herausgeben, Toene und Stimmen nach draussen melden (das 2D-Spiel selbst bleibt unveraendert)
@@ -42,7 +41,7 @@ export async function kernLaden(){
 O.kern=()=>frei&&B.busy();                                                                                                      // gerade ist ein Gespraech oder Fenster des Kerns offen
 // ---------- Jedes Bild: oeffnet oder schliesst sich im Kern etwas? ----------
 A.takt=()=>{
- if(!B)return;szenenTakt(W.dt);fangTakt(W.dt);ofenTakt(W.dt);if(frei&&!szene&&A.g.kap>gesehen&&!O.offen()&&!spiel.S.redet&&!spiel.fahrt&&!spiel.foto&&!labor.an)neuesKapitel();
+ if(!B)return;szenenTakt(W.dt);fangTakt(W.dt);if(frei&&!szene&&A.g.kap>gesehen&&!O.offen()&&!spiel.S.redet&&!spiel.fahrt&&!spiel.foto&&!labor.an)neuesKapitel();
  if(frei&&!labor.an&&B.fenster()==='lab5'&&!labor.kaputt)labor.betreten();
  const b=O.kern();if(b===war&&(b||!fertig.length))return;war=b;core.style.pointerEvents=b?'auto':'none';   // zweite Bedingung: Gespraech ging zwischen zwei Bildern auf und wieder zu
  if(b){O.hud.classList.remove('an');return}
@@ -68,7 +67,7 @@ export function stand(){
 // Die Stadt aendert sich mit jedem geschafften Kapitel (kap = laufendes Kapitel 1 bis 5, 6 = alles geschafft). Der Nebel lichtet sich dabei Stueck fuer Stueck
 export const DUNST=[1,1,.74,.52,.33,.17,0];
 function stadtbild(kap){
- const a=spiel.dinge.find(d=>d.id==='aurelius')?.f;stadt.info.kap=kap;for(let k=1;k<=5;k++)wechselSetzen('k'+k,kap>k);U.k1.value=+(kap>1);U.k2.value=+(kap>2);U.gold.value=+(kap>5);U.dunst.value=DUNST[kap];
+ const a=spiel.dinge.find(d=>d.id==='aurelius')?.f;stadt.info.kap=kap;for(let k=1;k<=5;k++)wechselSetzen('k'+k,kap>k);U.k1.value=+(kap>1);U.k2.value=+(kap>2);U.dunst.value=DUNST[kap];
  if(a&&kap>5&&!a.fertig){a.fertig=1;a.pos.set(72.6,spiel.steh(72.6,53.2),53.2);a.dreh=a.grund=1.3;a.neu=true}                          // Aurelius hilft jetzt Rudi beim Sortieren
 }
 // ---------- Etwas ansprechen ----------

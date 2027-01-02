@@ -17,11 +17,12 @@ import {baumBau,baum} from './baeume.js';
 import {pfuetzenBau,pfuetzen} from './pfuetzen.js';
 import {effekteBau,effekte,funken} from './effekte.js';
 import {betriebBau,betrieb} from './betrieb.js';
+import {kolbenBau,kolben} from './grosserkolben.js';
 import {bildBau,stimmung,B} from './bild.js';
 import {figuren} from './figuren.js';
 import {spielBau,spiel,fahrt,titel} from './spiel.js';
 import {kernLaden,A} from './ablauf.js';
-import {labor} from './labor.js';import {fang} from './fang.js';import {modell} from './modellofen.js';import {tierwelt} from './tiere.js';
+import {labor} from './labor.js';import {fang} from './fang.js';import {tierwelt} from './tiere.js';
 import {raum} from './laborraum.js';
 import {Ton} from './ton.js';
 import {oberflaeche,O,ladeStand,ladeText,ladeWeg,hinweis} from './oberflaeche.js';
@@ -44,16 +45,16 @@ async function start(){
  rauschBild();ladeText('Dorf, Berge und Himmel werden geladen …');const ohne=(q.get('ohne')||'').split(','),mit=(n,f,x)=>ohne.includes(n)?0:f(szene,x),kern=mit('spiel',kernLaden);   // ?ohne=stadt,baum,... laesst zum Pruefen Teile weg
  await Promise.all([himmelBau(szene,R),schichtenLaden()]);await Promise.all([gelaendeBau(szene),schattenLaden()]);sonne.colorNode=vec3(U.sonneFarbe).mul(sonneFern(positionWorld));   // die Berge werfen ihren Schatten aus einer Karte
   sonne.shadow._cameras[0].layers.enable(2);sonne.shadow._cameras[1].layers.set(3);   // naher und ferner Schatten zeichnen verschiedene Netze (scan.js)
- await Promise.all([mit('wasser',wasserBau),mit('stadt',stadtBau),mit('scan',scanBau),mit('baum',baumBau)]);schattenFertig(szene);mit('gras',grasBau);mit('pfuetzen',pfuetzenBau);mit('effekte',effekteBau);if(stadt.info)mit('betrieb',betriebBau);await mit('spiel',spielBau,kern);
+ await Promise.all([mit('wasser',wasserBau),mit('stadt',stadtBau),mit('scan',scanBau),mit('baum',baumBau)]);schattenFertig(szene);mit('gras',grasBau);mit('pfuetzen',pfuetzenBau);mit('effekte',effekteBau);if(stadt.info){mit('kolben',kolbenBau);mit('betrieb',betriebBau)}await mit('spiel',spielBau,kern);
  szene.fogNode=nebelKnoten();
- bildBau(R,szene,kam);W.spiegeln=()=>{W.spiegelt=2};W.takt.push(()=>{if(W.spiegelt&&!--W.spiegelt&&!W.raum)spiegelNeu([gras.gruppe,pfuetzen.gruppe])});   // Spiegelbild fuer den See neu aufnehmen
+ bildBau(R,szene,kam);W.spiegeln=()=>{W.spiegelt=2};W.takt.push(()=>{if(W.spiegelt&&!--W.spiegelt&&!W.raum)spiegelNeu([gras.gruppe,pfuetzen.gruppe,kolben.gruppe])});   // Spiegelbilder fuer See und Kolben neu aufnehmen
  W.zeitGesetzt=z=>{stimmung(z);B.neustart();W.spiegeln();figuren.leucht.value=(W.zeit==='nacht'?1.1:.8)/z.belichtung};
  const zeit=[q.get('zeit'),N.zeit].find(z=>ZEITEN[z])||'morgen';await zeitSetzen(zeit,szene);
  spiel.frei=q.has('kam')||q.has('test')&&!q.has('spiel');if(q.has('kam')){const K=q.get('kam').split(',').map(Number);kam.position.set(K[0],K[1],K[2]);kam.lookAt(K[3],K[4],K[5])}
  let t=performance.now();
  const bild=W.bild=dt=>{W.dt=dt;W.t+=dt;U.zeit.value=W.t;U.dt.value=dt;for(const f of (W.raum||W).takt)f(dt);B.takt();B.kette.render()};   // W.raum = Labor, wenn man gerade drin ist
  if(q.has('s'))B.pass.setResolutionScale(+q.get('s'));
- Object.assign(window,{weit,ZEITEN,W,T,B,U,G,zeitSetzen,wasser,stadt,scan,gras,baum,pfuetzen,effekte,figuren,spiel,guete,funken,betrieb,O,A,Ton,labor,raum,fang,tierwelt,modell,fahrt});
+ Object.assign(window,{weit,ZEITEN,W,T,B,U,G,zeitSetzen,wasser,stadt,scan,gras,baum,pfuetzen,effekte,figuren,spiel,guete,funken,betrieb,O,A,Ton,labor,raum,fang,tierwelt,kolben,fahrt});
  if(q.has('test')){if(q.has('stufe'))gueteSetzen(+q.get('stufe'));O.lade.remove();R.info.autoReset=false;window.lauf=async n=>{const z=[];for(let i=0;i<n;i++){const a=performance.now();R.info.reset();bild(1/30);await R.backend.device.queue.onSubmittedWorkDone();z.push(Math.round(performance.now()-a))}return z};window.BEREIT=1;return}
  gueteSetzen(q.has('stufe')?+q.get('stufe'):guete.stufe);if(q.has('stufe'))guete.auto=false;
  addEventListener('resize',()=>{kam.aspect=innerWidth/innerHeight;kam.updateProjectionMatrix();gueteSetzen(guete.stufe)});
