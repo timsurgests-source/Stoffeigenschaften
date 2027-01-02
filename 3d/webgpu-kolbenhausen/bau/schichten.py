@@ -18,11 +18,28 @@ def ziel(c,mittel,satt=1.,kontrast=1.):  # auf Ziel-Mittelfarbe (linear, RGB) br
     l=grau(d);d=np.maximum(l+(d-l)*satt,0);return np.clip((d**kontrast)*m,0,1)
 def wellen(h,sig):return h-weich(h,sig,mode='wrap')
 # leere Quelle = Schicht kommt aus dem gemeinsamen Vorrat des Salzhafens
-TON=dict(pflaster=((.150,.140,.130),.60,1.08),halde=((.168,.092,.060),.95,1.),wald=((.172,.108,.050),.95,1.),fels=((.178,.100,.070),.78,1.10),weg=((.205,.105,.068),.90,.95),platten=((.088,.092,.102),.7,1.05),
- bruch=((.235,.205,.168),.75,1.05),blech=((.300,.310,.320),.6,1.),schiefer=((.082,.088,.100),.7,1.),schindel=((.098,.094,.090),.7,1.),rost=((.360,.215,.125),1.05,1.),rinde=((.470,.455,.425),.25,1.))
+TON=dict(pflaster=((.118,.110,.106),.45,1.05),asche=((.052,.045,.043),.50,1.),wald=((.150,.108,.058),.90,1.),weg=((.330,.250,.160),.80,.95),schnee=((.800,.830,.870),.45,.55),bruch=((.205,.176,.150),.55,1.05),sinter=((.800,.755,.670),.50,.80),
+ putz_alt=((.610,.585,.545),.35,1.0),dachziegel=((.430,.178,.078),.85,1.05),lavastein=((.098,.089,.085),.45,1.05),basalt=((.066,.060,.060),.50,1.05),rinde=((.205,.120,.076),.90,1.05))
+def kacheln():                                    # bemalte Kacheln wie in Sizilien: 4 x 4 Stueck auf 1,2 m, Blau und Gelb auf weisser Glasur, jede ein wenig anders
+    q=np.random.default_rng(5);m=S//4;y,x=np.mgrid[0:m,0:m]/m-.5;r=np.hypot(x,y);w=np.arctan2(y,x);k=lambda d:np.clip(.5-d*m/2.2,0,1)[...,None]
+    weiss,blau,gelb,gruen=(np.array(c) for c in ((.74,.72,.66),(.030,.095,.33),(.72,.36,.045),(.055,.24,.12)));C=np.zeros((S,S,3));Hh=np.zeros((S,S));R=np.zeros((S,S))
+    eck=np.minimum.reduce([np.hypot(x-a,y-b) for a in(-.5,.5) for b in(-.5,.5)]);rand=.5-np.maximum(abs(x),abs(y))
+    for i in range(4):
+        for j in range(4):
+            wa=q.normal(0,.006,4);w_=w+wa[0]*4;c=np.broadcast_to(weiss*(1+q.normal(0,.025)),(m,m,3)).copy();mal=lambda d,f:c*(1-k(d))+f*(1+q.normal(0,.05))*k(d)
+            c=mal(abs(eck-.33+wa[1])-.030,blau);c=mal(abs(eck-.245+wa[1])-.012,gelb);c=mal(eck-.10,blau);c=mal(eck-.055,gelb)
+            if (i+j)%2:
+                blatt=r-(.10+.155*np.abs(np.cos(w_*2))**1.6);c=mal(blatt,blau);c=mal(r-(.06+.085*np.abs(np.cos(w_*2))**2.),weiss);c=mal(r-.052,gelb)
+                for a in range(4):t=a*np.pi/2+np.pi/4;c=mal(np.hypot((x-np.cos(t)*.155)*1.,(y-np.sin(t)*.155))-.030,gruen)
+            else:
+                c=mal(r-(.13+.050*np.cos(w_*8)),gelb);c=mal(r-(.085+.030*np.cos(w_*8)),blau);c=mal(r-.036,weiss);c=mal(abs(r-.215)-.007,blau)
+            c*=(1+weich(q.standard_normal((m,m)),9)[...,None]*.5);f=np.clip((rand-.012)*m/3,0,1);c=c*f[...,None]+np.array((.20,.18,.155))*(1-f[...,None]);s_=np.s_[i*m:i*m+m,j*m:j*m+m]
+            C[s_]=c;Hh[s_]=f*(1-np.clip(.035-rand,0,.035)*9)+(x*q.normal(0,.10)+y*q.normal(0,.10))+weich(q.standard_normal((m,m)),14)*.5;R[s_]=.80-f*.62
+    gy,gx=np.gradient(weich(Hh,1.,mode='wrap'));n=np.dstack([gx*3.2,gy*3.2,np.ones((S,S))]);n/=np.linalg.norm(n,axis=2,keepdims=True);cv2.imwrite(f'{Z}/14_a.png',(np.dstack([srgb(C[...,::-1]),R])*255+.5).clip(0,255).astype(np.uint8));nx=(-n[...,0]*.5+.5);ny=(n[...,1]*.5+.5);cv2.imwrite(f'{Z}/14_n.png',(np.dstack([nx,nx,nx,ny])*255+.5).clip(0,255).astype(np.uint8));print(14,'kacheln eigen')
+if 'kacheln' in os.environ.get('NUR','kacheln').split():kacheln()
 for i,s in enumerate(L):
     k=s['quelle']
-    if not k or s['name'] not in os.environ.get('NUR',s['name']).split():continue        # NUR='weg halde' = nur diese Schichten neu
+    if k in ('','eigen') or s['name'] not in os.environ.get('NUR',s['name']).split():continue        # NUR='weg halde' = nur diese Schichten neu
     a=lin(f1(bild(k,'_diff'))[...,:3]);n=f1(bild(k,'_nor_gl'))[...,:3][...,::-1]
     arm=bild(k,'_arm');ao=None
     if arm is not None:arm=f1(arm)[...,::-1];ao=arm[...,0];r=arm[...,1]
@@ -30,14 +47,11 @@ for i,s in enumerate(L):
         r=f1(bild(k,'_rough'));r=r if r.ndim==2 else r[...,0]
     h=bild(k,'_disp');h=None if h is None else f1(h if h.ndim==2 else h[...,0])
     if h is not None:h=(h-np.percentile(h,.5))/(np.percentile(h,99.5)-np.percentile(h,.5));h=np.clip(h,0,1)
-    if s['name']=='schiefer':sn=lambda q:None if q is None else cv2.resize(q[68:988],(S,S),interpolation=cv2.INTER_LINEAR);a,n,r,h,ao=map(sn,(a,n,r,h,ao))   # die Firstreihe der Vorlage wegschneiden, sonst laeuft alle 3 m ein heller Streifen uebers Dach
     if ao is None and h is not None:ao=np.clip(1+wellen(h,14)*1.6,.35,1)
     if ao is not None:a=a*(.45+.55*ao[...,None])
     nm=s['name']
-    if nm=='blech':a=a*(.42+.58*h[...,None])                  # Wellblech: in den Taelern dunkler
+    if nm in ('pflaster','asche','weg','schnee','bruch','putz_alt','lavastein'):g=grau(a)[...,0];a=a/(weich(g,S*.05,mode='wrap')/g.mean())[...,None]**.9      # helle und dunkle Flecken des Fotos ausgleichen, sonst sieht man, wie es sich wiederholt
     if nm in TON:a=ziel(a,*TON[nm])
-    if nm=='weg':g_=grau(a)/grau(a).mean();v=np.where(g_>1.25,1.25+(g_-1.25)*.16,g_);w_=np.clip((g_-1.25)/.6,0,1);a=a*(v/np.maximum(g_,1e-4));a=a*(1-w_*.6)+grau(a)*np.array((.80,.98,1.20))*w_*.6   # weisse Kiesel abdunkeln, sonst liegen im Gras lauter weisse Schnipsel
-    if nm=='rinde':g_=grau(a)/grau(a).mean();dun=np.clip((.88-cv2.GaussianBlur(g_[...,0],(0,0),1.2))*5,0,1)[...,None];a=a*(1-dun*.86)   # Birke: weisse Rinde mit dunklen Querstreifen
     col=srgb(a);out=np.dstack([col,r]);cv2.imwrite(f'{Z}/{i:02d}_a.png',(out*255+.5).clip(0,255).astype(np.uint8))
     nn=np.dstack([n[...,0]]*3+[n[...,1]]);cv2.imwrite(f'{Z}/{i:02d}_n.png',(nn*255+.5).clip(0,255).astype(np.uint8))
     if h is not None and i<8:cv2.imwrite(f'{Z}/{i:02d}_h.png',(cv2.resize(h,(512,512),interpolation=cv2.INTER_AREA)*255+.5).astype(np.uint8))

@@ -37,24 +37,31 @@ WEGE=[
 ]
 # Wasser
 Y_SEE=7.;SEE=(-86.,8.,27.,33.);STEG=(5.,-59.,-70.6,1.15,7.52)  # Seespiegel; Mitte und Halbachsen; Steg: z, x von, x bis, halbe Breite, Hoehe
-BACH=dict(b=1.9,p=[(-80.,-91.,25.2),(-78.,-86.,24.7),(-74.6,-78.,23.3),(-73.,-70.,21.),(-75.4,-61.,17.6),(-78.,-52.,14.),(-77.6,-43.,11.),(-77.,-34.,8.7),(-77.6,-27.,7.55),(-80.,-20.,6.9)],bruecke=(-77.,-31.4))   # Wasserspiegel entlang des Bachs
-# Kalkterrassen am Westufer: Hoehe des Wassers je Becken und Abstand des Beckenrands von der Uferlinie (x = -111.4 nach Westen)
-KALK=dict(x=-119.,z=8.,a=9.5,b=17.,stufen=((7.55,1.7),(8.25,3.4),(8.95,5.0),(10.35,8.6),(11.15,10.6),(12.,12.8)))
+# Bach aus dem Schneefeld: (x, z, Wasserspiegel, halbe Breite). Zwischen den beiden Stuecken faellt er ueber eine Felskante
+BACH_OBEN=[(-82.,-100.,25.0,1.1),(-79.,-90.,24.75,1.4),(-75.6,-81.,24.35,1.6),(-73.6,-71.4,23.9,1.7)]
+BACH=[(-73.4,-68.8,16.6,3.1),(-74.2,-62.,16.2,2.2),(-77.2,-53.,14.2,1.7),(-77.8,-44.,11.4,1.8),(-77.2,-36.,9.0,1.9),(-77.2,-29.,7.75,2.0),(-79.,-22.,7.1,2.6),(-80.,-16.,6.95,3.4)]
+FALLKANTE=-71.2;BACHBRUECKE=dict(x=-77.2,z=-31.4,y=9.1,lang=7.2,b=1.35)
+# Kalkterrassen am Westufer: je Stufe der Wasserspiegel und der Abstand von der Uferlinie x0 nach Westen (vorderer und hinterer Rand). Zwischen der dritten und der vierten Stufe laeuft der Weg hindurch
+KALK=dict(x0=-111.4,z=8.,b=17.,becken=((7.5,.5,1.9),(8.2,2.0,3.2),(8.9,3.3,4.4),(10.35,7.2,9.3),(11.15,9.4,11.6),(12.,11.7,14.4)))
 GARTEN=(-34.,-17.,36.,56.)                                    # Omas Garten: x0,x1,z0,z1
 # Zitronenhain: Mauerlinien (x je z) und Hoehe der Terrasse darueber
 MAUERN=[[(61.4,-21.),(61.6,-12.),(61.,2.),(60.,13.),(58.4,27.)],[(79.2,-22.),(78.4,-11.),(76.6,2.),(74.,13.),(70.6,27.)],[(86.6,-22.),(85.6,-11.),(84.,2.),(82.2,13.),(78.6,27.)],[(94.,-21.),(93.2,-11.),(91.5,2.),(89.5,13.),(86.,26.)],[(101.4,-18.),(100.4,-10.),(98.6,2.),(96.6,13.),(94.,24.)]]
 STUFEN=(10.4,12.,13.5,15.,16.5,18.)
-# Vulkanfeld und Lava: Teich (Mitte, Halbachsen, Spiegel), Strom vom Hang herunter (x,z,Halbmesser)
-LAVA=dict(teich=(98.,-85.,8.,6.,15.2),strom=[(118.,-160.,1.7),(112.5,-142.,1.6),(110.,-126.,1.55),(107.4,-114.,1.5),(104.2,-103.,1.6),(100.,-92.,2.1)])
+# Vulkanfeld und Lava: Teich (Mitte, Halbachsen, Spiegel), Strom vom Krater den Hang herunter (x, z, Spiegel, halbe Breite)
+LAVA=dict(teich=(98.,-85.,8.,6.,15.2),strom=[(285.,-421.,181.,2.2),(277.,-392.,160.,3.),(262.,-356.,130.,3.),(240.,-318.,100.,3.2),(214.,-282.,74.,3.2),(188.,-248.,55.,3.),(163.,-214.,41.,2.8),(141.,-184.,32.,2.5),(125.,-160.,26.4,2.),(114.6,-142.,23.,1.7),(110.,-126.,20.2,1.55),(107.4,-114.,18.3,1.5),(104.2,-103.,16.8,1.6),(100.6,-93.,15.7,2.)])
 # Mine: Stollen in der Felswand im Norden, hinten eine kleine Kammer mit Malachit
 STOLLEN=dict(p=[(21.,-104.),(21.,-109.),(20.6,-116.)],y=17.,b=1.9,hoch=3.3,mund=-106.4,kammer=(20.,-117.6,4.4,3.9,4.6))     # Mittellinie, Boden, halbe Breite, Hoehe, z der Stirnwand, Kammer: Mitte, Halbachsen, Hoehe
 GEBIETE=dict(vulkan=(78.,-72.,30.,23.),mine=(20.,-93.,22.,14.),schnee=(-62.,-92.,27.,17.),zitronen=(82.,4.,27.,23.),blitz=(-38.,102.,28.,16.),blumen=(56.,98.,30.,16.))     # Mitte, Halbachsen
 HALTESTELLE=(14.,75.6);START=(0.,15.);BUS=dict(x=21.,z=73.8)
-# Fernes Land: Vulkankrater (x, z, Hoehe des Rands ueber 0, Halbmesser des Kraters), Schneeberge (x, z, Hoehe, Breite), gruene Berge, Meer, Salzhafen im Dunst
-VULKAN=(178.,-335.,198.,19.)
-GIPFEL=[(-196,-410,236,150),(-300,-330,190,130),(-110,-500,176,140),(-420,-430,210,170),(-330,-190,120,100),(-30,-640,150,150)]
-HUEGEL=[(-20,-250,56,80),(60,-420,84,110),(-255,-70,62,80),(-300,60,70,95),(-250,190,40,80),(300,-60,76,110),(360,110,84,120),(270,210,34,80),(-60,-190,34,48),(400,-300,110,160),(520,-60,120,170),(-480,-60,130,170),(-460,240,90,160),(540,330,90,170)]
+# Fernes Land (im Dorf und in der Ferne dieselbe Formel, siehe gelaende.py): Vulkan (Krater x, z, Hoehe des Rands, Halbmesser), Schneeberge (x, z, Hoehe, Breite), runde Berge (x, z, Hoehe, Breite in x und z)
+VULKAN=(285.,-440.,185.,20.)
+GIPFEL=[(-150.,-586.,205.,165.),(-262.,-500.,165.,140.),(-50.,-650.,165.,140.),(-400.,-560.,190.,165.),(-370.,-300.,125.,115.),(60.,-800.,170.,180.),(-600.,-380.,170.,170.)]
+HUEGEL=[(-70.,-190.,6.8,50.,75.),(18.,-178.,9.6,34.,60.),(-196.,2.,-6.4,61.,73.),(168.,-6.,28.3,34.,81.),(-190.,-150.,-10.,75.,87.),(190.,-120.,-12.,110.,106.),(-180.,110.,-5.1,74.,65.),(190.,70.,-9.1,79.,47.),   # diese acht sorgen dafuer, dass das Land genau am Kartenrand anschliesst
+ (-20.,-320.,34.,90.,80.),(100.,-520.,52.,130.,120.),(-280.,-130.,60.,95.,90.),(-310.,90.,56.,110.,90.),(-470.,-60.,120.,160.,170.),(-420.,260.,62.,140.,110.),
+ (340.,-130.,66.,120.,100.),(430.,70.,92.,140.,120.),(300.,220.,26.,90.,60.),(560.,260.,110.,170.,130.),(620.,-200.,140.,190.,180.),(480.,-700.,120.,200.,200.)]
 Y_MEER=-14.;SALZHAFEN=(-36.,850.)
+# Die Landstrasse laeuft hinter der Karte weiter (x, z, Hoehe)
+STRASSE_FERN=[[(-128.,89.,8.8),(-150.,91.2,8.9),(-190.,97.,9.1),(-240.,110.,9.3),(-300.,118.,9.6),(-360.,106.,11.),(-430.,96.,14.),(-520.,110.,18.)],[(128.,43.2,10.9),(150.,41.,11.6),(190.,37.,13.),(236.,40.,14.6),(280.,58.,16.),(330.,92.,16.),(370.,140.,14.),(400.,200.,11.)]]
 def kurve(P,k=8):                                              # Linienzug als weiche Kurve (Catmull-Rom), alle Werte je Punkt mit
     P=[tuple(2*a-b for a,b in zip(P[0],P[1])),*P,tuple(2*a-b for a,b in zip(P[-1],P[-2]))];L=[]
     for i in range(1,len(P)-2):
@@ -66,12 +73,15 @@ def linienzug(w,k=10):                                         # Mittellinie ein
     for a,b in zip(w['p'],w['p'][1:]):
         n=max(1,round(math.dist(a[:2],b[:2])/.8));L+=[tuple(u+(v-u)*i/n for u,v in zip(a,b)) for i in range(n)]
     return L+[tuple(map(float,w['p'][-1]))]
-def mauer_x(i,z):                                              # Lage der i-ten Mauer bei z
-    P=MAUERN[i];P=sorted(P,key=lambda p:p[1]);Z=[p[1] for p in P];z=min(max(z,Z[0]),Z[-1])
+MAUERLINIE=[kurve(m,10) for m in MAUERN]
+def mauer_x(i,z):                                              # Lage der i-ten Terrassenmauer bei z
+    P=MAUERLINIE[i];z=min(max(z,P[0][1]),P[-1][1])
     for a,b in zip(P,P[1:]):
         if z<=b[1]:t=(z-a[1])/(b[1]-a[1]);return a[0]+(b[0]-a[0])*t
     return P[-1][0]
-SONNE_AZ=(38.,78.,156.)                                        # Himmelsrichtung der Sonne morgens, mittags, abends (0 Osten, 90 Sueden), wie in src/licht.js
+def stollenlinie():return [(x,z) for x,z in kurve(STOLLEN['p'],8)]
+MINE_BODEN=[(1.,-84.),(-1.,-93.),(3.5,-101.),(11.,-105.4),(21.,-106.4),(31.,-105.6),(39.,-101.),(42.,-93.),(39.,-85.),(28.,-79.),(12.,-79.)]    # ebener Platz vor der Mine, im Norden steht die Felswand
+SONNE_AZ=(40.,80.,158.)                                        # Himmelsrichtung der Sonne morgens, mittags, abends (0 Osten, 90 Sueden), wie in src/licht.js
 # Wald: Umriss, Dichte der Baeume je 100 m2, Mischung {Art: Anteil}. Arten: 0 Pinie, 1 Zypresse, 2 Olive, 3 Mandelbaum mit Blueten, 4 Steineiche, 5 Bergkiefer, 6 verschneite Fichte
 WALD=[
  ([(-131,-131),(-131,-40),(-120,-38),(-104,-44),(-94,-62),(-92,-80),(-96,-104),(-80,-116),(-44,-118),(-36,-131)],2.2,{6:.8,5:.2}),
@@ -103,3 +113,6 @@ BAEUME=[(-4.9,-20.4,.9,1),(-11.1,-20.4,.9,1),(-4.9,-25.6,.95,1),(-11.1,-25.6,.95
  (56.4,-4.6,.9,1),(56.6,8.8,.9,1),(63.2,-15.4,.8,2),(107.,-8.,.95,1),(107.4,8.,.95,1),(106.,20.,.95,2),(-40.,-28.6,.9,3),(-20.6,-36.6,.85,2)]
 BAEUME=[b for b in BAEUME if b[2]>0]
 ZITRONEN=[(66.,-17.4),(71.8,-17.6),(63.6,7.6),(69.8,8.6),(73.2,6.4),(69.4,13.2),(64.4,21.8),(70.,21.9),(74.2,-15.6),(80.,-17.),(81.6,-10.6),(80.6,-4.4),(79.2,7.),(78.2,12.8),(76.,17.6),(75.2,24.),(88.2,-17.4),(89.2,-11.2),(88.8,-4.6),(86.6,13.),(84.6,18.6),(84.,24.6),(95.4,-16.4),(96.6,-10.2),(95.6,-4.2),(94.2,6.6),(93.2,12.),(91.,16.6),(90.4,24.2),(102.8,-13.),(103.6,-6.4),(104.4,7.),(99.,7.4),(99.2,13.),(103.,23.4),(96.6,22.6)]     # Zitronenbaeume auf den Terrassen
+# Hohes Gras und Blumen (x, z, Halbmesser) je Wiese; in LICHTUNG steht ein Stoffmon, dort bleibt es kurz
+HOCHGRAS=dict(blitz=[(-38.,102.,7.),(-50.,104.,6.),(-25.,107.,5.5),(-33.,112.,5.)],blumen=[(44.,99.,7.),(58.,101.,8.),(72.,99.,6.),(80.,94.,4.5)])
+LICHTUNG=[(-38.,102.,2.6),(48.,97.,2.6),(68.,99.,2.2),(-61.6,24.,1.8)]

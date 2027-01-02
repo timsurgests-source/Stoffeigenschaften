@@ -3,7 +3,7 @@ import {W,lade,klemm} from './welt.js';
 import {O,zeichen} from './oberflaeche.js';
 import {A} from './ablauf.js';
 import {effekte} from './effekte.js';
-import {G} from './gelaende.js';
+import {G,MISCH} from './gelaende.js';
 import {gebaut} from './karte.js';
 import {stadt} from './stadt.js';
 import {GERAEUSCHE,HOLZ,SINGEN} from './orte.js';
@@ -76,12 +76,10 @@ function umgebung(){
  blatt.gain.setTargetAtTime((.014+.034*Math.random()**2)*(.6+.9*wald)*(berg?.25:1),c.currentTime,1.6);                    // Wind in den Blaettern
 }
 // Schritte: Stein auf Treppen und Pflaster, sonst je nach Boden
-const BODEN=['stein','gras','kies','gras','stein','kies','kies','stein','gras'];                              // Reihenfolge der Mischbilder: Pflaster, Wiese, Halde | Wald, Fels, Weg | Kiesel, Platten, trockenes Gras
-let bodenBild=null;
+const BODEN=['stein','gras','kies','gras','stein','kies','kies','schnee'];                              // in der Reihenfolge von MISCH: Pflaster, Wiese, Asche, Waldboden, Fels, Sandweg, Kiesel, Schnee oder Kalksinter
 function grund(x,z){
  if(HOLZ.some(h=>x>h[0]&&x<h[1]&&z>h[2]&&z<h[3]))return'holz';if(gebaut(x,z))return'stein';
- if(!bodenBild)bodenBild=G.misch.map(t=>{const e=document.createElement('canvas');e.width=e.height=256;const q=e.getContext('2d',{willReadFrequently:true});q.drawImage(t.value.image,0,0,256,256);return q.getImageData(0,0,256,256).data});
- const i=((klemm(z+128,0,255)|0)*256+(klemm(x+128,0,255)|0))*4,w=BODEN.map((_,k)=>bodenBild[k/3|0][i+k%3]);return BODEN[w.indexOf(Math.max(...w))];
+ const i=((klemm((z+128)*4,0,1023)|0)*1024+(klemm((x+128)*4,0,1023)|0))*4,w=BODEN.map((_,q)=>{const [b,k]=MISCH[q];return G.misch[b].value.image.data[i+k]}),n=BODEN[w.indexOf(Math.max(...w))];return n==='schnee'&&z>-34?'stein':n;
 }
 function schritt(x,z,tempo,fuss){if(!an||!probe)return;const n=grund(x,z);stueck(n,{v:{stein:.42,holz:.25,gras:.36,kies:.36}[n]*(.55+.45*tempo/5.6)*(.85+.3*Math.random()),k:.95+.1*Math.random(),pan:fuss*.14,h:imBerg(x,16,z)?.45:0})}
 // Tierlaute: [Lautstaerke, Meter bis zur halben Lautstaerke, Hall, Versatz im Bild der Bewegung]

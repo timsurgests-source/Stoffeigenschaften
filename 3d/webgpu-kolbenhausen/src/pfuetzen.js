@@ -10,7 +10,7 @@ export const pfuetzen={weit:uniform(70),hell:uniform(.6),hell2:uniform(2.6)};
 function material(){
  const m=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false});m.positionNode=Fn(()=>{const p=positionLocal.add(vec3(0,.014,0)).toVar();positionPrevious.assign(p);return p})();
  const e=Fn(()=>{
-  const P=positionWorld,xz=P.xz,d=P.sub(cameraPosition).toVar(),dist=length(d).toVar(),V=d.div(dist).toVar(),uv=xz.add(128).div(256),m2=G.misch[2].sample(uv),pfl=smoothstep(.35,.65,G.misch[0].sample(uv).r.add(m2.g)).toVar(),weg=smoothstep(.35,.65,G.misch[1].sample(uv).b).toVar();
+  const P=positionWorld,xz=P.xz,d=P.sub(cameraPosition).toVar(),dist=length(d).toVar(),V=d.div(dist).toVar(),uv=xz.add(128).div(256),pfl=smoothstep(.35,.65,G.misch[0].sample(uv).r).toVar(),weg=smoothstep(.35,.65,G.misch[1].sample(uv).g).toVar();
   const by=basisNormale(P).y,q=xz.div(METER[0]),h=S.h.sample(q).depth(int(0)).r,gross=S.r.sample(xz.mul(1/61)),fein=S.r.sample(xz.mul(1/13.7).add(.37)),k=pfuetzenMaske(P,by,h,pfl,weg,gross,fein),pf=k.pf.toVar(),film=k.nass.mul(float(1).sub(pf)).mul(pfl).toVar(),nah=smoothstep(pfuetzen.weit,pfuetzen.weit.mul(.62),dist).toVar();
   const st=max(pf,film.mul(.62)).mul(nah).toVar();Discard(st.lessThan(.015));
   const t=U.zeit,w1=S.r.sample(xz.mul(.9).add(vec2(t.mul(.05),t.mul(.03)))).ba.sub(.5),w2=S.r.sample(xz.mul(2.3).sub(vec2(t.mul(.07),t.mul(-.045)))).ab.sub(.5),kn=nPack(S.n.sample(q).depth(int(0))).xy.mul(vec2(1,-1)),n2=mix(kn.mul(.16),w1.add(w2).mul(.030).mul(U.windStaerke),smoothstep(.2,.8,pf)).toVar();
