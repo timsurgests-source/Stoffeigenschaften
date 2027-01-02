@@ -11,11 +11,15 @@ Diese Datei reicht, um in einem neuen Chat weiterzumachen. Gearbeitet wird nur i
 
 4. **Landschaft**: `bau/landform.py` (große Form nah und fern), `bau/gelaende.py` (Karte 256 × 256 m), `bau/fern.py` (Berge, Vulkan, Küste rundum), `bau/bach.py` (Bach, Wasserfall, Lava), `src/gelaende.js` (Boden- und Fernmaterial), `src/wasser.js` (Bach, See mit Spiegelbild, Meer, Lava), `src/himmel.js`, `src/licht.js` (Frühlingsmorgen, heller Mittag, goldener Abend, Sternennacht). 24 Oberflächen in `bau/schichten.json`.
 
+5. **Stadt**: `bau/stadt.py` setzt alles zusammen; die Bausteine stehen in `bergwerk.py dorf.py umland.py sizilien.py wahrzeichen.py kleines.py haeuser.py anlagen.py ausbau.py`. Dazu `src/stadt.js` (Zeichnen, Wechselteile), `src/betrieb.js` (Bus, Kran, Windrad, Boot, Fahnen), `src/effekte.js` (Vulkan, Rauch, Flammen), `src/grosserkolben.js` (Großer Kolben mit Füllstand).
+6. **Bäume und Blumen**: `bau/zweige.py` (16 Kacheln), `bau/baeume.py` (23 Pflanzenarten und alle Standorte), `src/baeume.js`, `src/gras.js` (Gras, Mohn, Wiesenblumen).
+7. **Orte**: `src/orte.js` (Leute, Proben, Stoffmon, Truhen, Schilder, Legenden), `bau/karte.py` (Laufkarte; prüft, dass jeder Ort erreichbar ist).
+
 ## In Arbeit
-- Stadt (`bau/stadt.py` und die Bausatz-Dateien sind noch die von Erzberg). Bis sie steht, läuft die Seite nur mit `?ohne=stadt,scan,baum,gras,pfuetzen,effekte,spiel`.
+- Feinschliff der Stadt: eingerechnetes Licht (`bau/stadt.py` ohne `SCHNELL=1`), Schattennetze, Felsen aus Scans, `bau/neu.sh`.
 
 ## Als Nächstes
-Stadt, Bäume, Spielen ohne Kern, Geschichte, Labor, Stoffmon, Leben und Ton, Prüfen.
+Spielen ohne Kern, Geschichte, Labor, Stoffmon, Leben und Ton, Prüfen. Solange das fehlt, läuft die Seite nur mit `?ohne=scan,spiel`.
 
 ## Entscheidungen
 - Der Lageplan folgt Teil C des Auftrags. Vulkan und Schneeberge stehen weiter weg und sind größer als dort, vom Platz aus sieht man sie gleich groß, aber natürlicher.

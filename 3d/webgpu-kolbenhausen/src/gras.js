@@ -5,7 +5,7 @@ import {W,U} from './welt.js';
 import {S} from './schichten.js';
 import {G,LAMPE} from './gelaende.js';
 export const gras={stufen:[],an:true};
-const STUFEN=[{d:.13,n:292,r:18.2,seg:3,hm:5,max:21000,b:.0105,streu:.13},{d:.25,n:400,r:49,seg:2,hm:4,max:26000,b:.021,streu:.26},{d:.58,n:400,r:115,seg:1,hm:3,max:26000,b:.062,streu:.5},{d:.21,n:190,r:19,blume:1,max:2600}];
+const STUFEN=[{d:.13,n:292,r:18.2,seg:3,hm:5,max:21000,b:.0105,streu:.13},{d:.25,n:400,r:49,seg:2,hm:4,max:26000,b:.021,streu:.26},{d:.58,n:400,r:115,seg:1,hm:3,max:26000,b:.062,streu:.5},{d:.21,n:210,r:21,blume:1,max:6000}];
 const vp=uniform(new T.Matrix4()),kam=uniform(new T.Vector3()),dichteU=uniform(1),HW=128;
 const Args=struct({anzahl:'uint',instanzen:{type:'uint',atomic:true},ab:'uint',basis:'uint',erste:'uint'},'GrasArgs');
 function halm(seg,hm){const p=[],ix=[],q=[];for(let k=0;k<hm;k++){const o=p.length/3;for(let i=0;i<seg;i++){p.push(-1,i/seg,k,1,i/seg,k)}p.push(0,1,k);for(let i=0;i<seg-1;i++){const a=o+i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2)}const a=o+(seg-1)*2;ix.push(a,a+1,a+2)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(ix);return g}
@@ -21,7 +21,7 @@ export function grasBau(szene){
    const xz=z.add(vec2(r1,r2)).mul(s.d).toVar(),di=length(xz.sub(kam.xz)).toVar();
    If(di.lessThan(s.r).and(max(abs(xz.x),abs(xz.y)).lessThan(HW-1)),()=>{
     const uv=xz.add(HW).div(HW*2).toVar(),m=G.gras.sample(uv).level(0).rgb.toVar(),aus=smoothstep(s.r,s.r*.78,di),ein=innen?smoothstep(innen*.74,innen*.98,di):float(1);
-    const bw=S.r.sample(xz.mul(1/19)).level(0).toVar(),bw2=S.r.sample(xz.mul(1/7.3)).level(0).toVar(),wiese=m.r.mul(.96),hafer=m.g.mul(smoothstep(.34,.62,bw2.b.mul(.7).add(bw2.r.mul(.3)))).mul(.62),dich=(BL?m.r.mul(smoothstep(.52,.76,bw.g.mul(.6).add(bw2.r.mul(.4)))).mul(.40):max(wiese,hafer)).mul(aus).mul(ein).mul(dichteU);
+    const bw=S.r.sample(xz.mul(1/19)).level(0).toVar(),bw2=S.r.sample(xz.mul(1/7.3)).level(0).toVar(),wiese=m.r.mul(.96),hafer=m.g.mul(smoothstep(.34,.62,bw2.b.mul(.7).add(bw2.r.mul(.3)))).mul(.62),dich=(BL?max(m.r.mul(smoothstep(.52,.76,bw.g.mul(.6).add(bw2.r.mul(.4)))).mul(.30),G.misch[1].sample(uv).level(0).a.mul(smoothstep(.20,.62,bw2.g.mul(.6).add(bw.r.mul(.5)))).mul(.62)):max(wiese,hafer)).mul(aus).mul(ein).mul(dichteU);
     If(r3.lessThan(dich),()=>{
      const y=G.hoeheT.sample(xz.add(HW+.25).div(HW*2+.5)).level(0).r.toVar(),c=vp.mul(vec4(xz.x,y.add(.2),xz.y,1)).toVar(),w=c.w.add(1.1);
      If(c.w.greaterThan(-.6).and(abs(c.x).lessThan(w)).and(abs(c.y).lessThan(w)),()=>{
@@ -71,11 +71,11 @@ function blumen(szene,g,D,E){
  m.positionNode=Fn(()=>{
   const d=D.element(instanceIndex).toVar(),e=E.element(instanceIndex).toVar(),art=floor(d.w.div(10)).toVar(),h=d.w.sub(art.mul(10)).mul(1.12).add(.07).toVar(),q=positionLocal.toVar(),sd=uint(abs(d.x).mul(977)).mul(uint(7919)).add(uint(abs(d.z).mul(991))),ph=hash(sd).mul(6.2832).toVar(),r=hash(sd.add(5)).toVar();
   const wv=U.wind.xz,w=S.r.sample(d.xz.mul(1/34).sub(wv.mul(U.zeit.mul(.055)))).level(0),boe=smoothstep(.25,.85,w.r.mul(.7).add(w.g.mul(.3))).mul(U.windStaerke),le=vec2(cos(ph),sin(ph)).mul(.16).add(wv.mul(boe.mul(.42))).add(vec2(sin(U.zeit.mul(3.1).add(ph)),cos(U.zeit.mul(2.7).add(ph))).mul(.035)).toVar();
-  const o=vec3(d.x.add(le.x.mul(h)),d.y.add(h),d.z.add(le.y.mul(h))).toVar(),n=normalize(vec3(le.x.mul(1.4).add(U.sonne.x.mul(.45)),1,le.y.mul(1.4).add(U.sonne.z.mul(.45)))).toVar(),a=normalize(cross(n,vec3(0,0,1))),b=cross(n,a),gr=mix(.016,.027,r).mul(select(art.equal(2),float(1.35),float(1)));
+  const o=vec3(d.x.add(le.x.mul(h)),d.y.add(h),d.z.add(le.y.mul(h))).toVar(),n=normalize(vec3(le.x.mul(1.4).add(U.sonne.x.mul(.45)),1,le.y.mul(1.4).add(U.sonne.z.mul(.45)))).toVar(),a=normalize(cross(n,vec3(0,0,1))),b=cross(n,a),gr=mix(.020,.034,r).mul(select(art.equal(2),float(1.5),float(1)));
   const kopf=step(1.5,q.z),rad=length(q.xy),bl=o.add(a.mul(q.x).add(b.mul(q.y)).mul(gr)).add(n.mul(rad.mul(rad).mul(gr).mul(.35))),st=select(q.z.greaterThan(.5),o,vec3(d.x.add(q.x.mul(.0035)),d.y,d.z)),p=mix(st,bl,kopf).toVar();
   vA.assign(vec4(q.z,art,r,rad));vN.assign(mix(vec3(0,1,0),n,kopf));vL.assign(e.xy);positionPrevious.assign(p);return p;
  })();
- const farbe=Fn(()=>{const art=vA.y,k=step(1.5,vA.x),f=select(art.equal(0),vec3(.80,.78,.72),select(art.equal(1),vec3(.84,.56,.05),select(art.equal(2),vec3(.42,.24,.62),select(art.equal(3),vec3(.56,.30,.62),vec3(.70,.42,.60))))),mi=vec3(.75,.48,.05);return mix(vec3(.07,.12,.03),mix(f,mi,smoothstep(.42,.2,vA.w)),k)})().toVar();
+ const farbe=Fn(()=>{const art=vA.y,k=step(1.5,vA.x),f=select(art.equal(0),vec3(.80,.78,.72),select(art.equal(1),vec3(.84,.56,.05),select(art.equal(2),vec3(.72,.045,.02),select(art.equal(3),vec3(.74,.30,.46),vec3(.30,.22,.66))))),mi=select(art.equal(2),vec3(.03,.02,.02),vec3(.75,.48,.05));return mix(vec3(.07,.12,.03),mix(f,mi,smoothstep(.42,.2,vA.w)),k)})().toVar();
  m.colorNode=farbe;m.normalNode=normalize(cameraViewMatrix.mul(vec4(normalize(vN.mul(faceDirection).add(vec3(0,.5,0))),0)).xyz);m.aoNode=vL.x;m.emissiveNode=farbe.mul(vL.y.mul(vL.y)).mul(LAMPE).mul(U.lampen).mul(.8);
  m.thicknessColorNode=farbe;m.thicknessDistortionNode=float(.2);m.thicknessAmbientNode=float(.05);m.thicknessAttenuationNode=float(.9);m.thicknessPowerNode=float(2.5);m.thicknessScaleNode=float(1.1);
  const me=new T.Mesh(g,m);me.name='Blumen';me.frustumCulled=false;me.receiveShadow=true;szene.add(me);g.mesh=me;
